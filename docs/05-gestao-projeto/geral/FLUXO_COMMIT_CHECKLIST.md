@@ -1,0 +1,66 @@
+# Fluxo de commit e checklist operacional — Bot_Pan
+
+## Objetivo
+Padronizar a rotina de alteração, validação e registro no repositório com um fluxo simples, rígido e rastreável.
+
+## Formato obrigatório de commit
+`<mensagem>_DD-MM-YY_hh:mm`
+
+## Regras do padrão
+- Mensagem curta em português-BR.
+- Sem acentos.
+- Sem espaços.
+- Uma intenção principal por commit.
+- Data e hora sempre no final.
+
+## Exemplos
+- `feat-backend_02-04-26_14:30`
+- `docs-plano_02-04-26_15:05`
+- `fix-mobile_02-04-26_18:10`
+- `chore-estrutura_02-04-26_19:42`
+
+## Fluxo operacional recomendado
+1. Entender a mudança.
+2. Escolher o escopo principal.
+3. Fazer a menor alteração possível.
+4. Validar localmente.
+5. Atualizar documentação se houver impacto.
+6. Registrar tentativa técnica se houver erro ou bloqueio.
+7. Executar commit com o padrão obrigatório.
+
+## Checklist antes do commit
+- [ ] Mudança tem objetivo único
+- [ ] Build ou validação rodou quando aplicável
+- [ ] Docs foram atualizadas se necessário
+- [ ] Nenhuma alteração desnecessária ficou junto
+- [ ] Mensagem do commit segue o formato obrigatório
+- [ ] Data e hora estão corretas
+
+## Checklist por tipo de mudança
+
+### Backend
+- [ ] DTOs validados
+- [ ] Health check e logs revisados
+- [ ] Migrations validadas
+- [ ] Testes mínimos executados
+
+### Web
+- [ ] Build do frontend validado
+- [ ] Variáveis públicas conferidas
+- [ ] Integração com backend verificada
+
+### Mobile
+- [ ] Build de release validado
+- [ ] Permissões revisadas
+- [ ] Integração com backend validada
+
+### Documentação
+- [ ] Índices e README atualizados
+- [ ] Links internos conferidos
+- [ ] Checklist e cronograma ajustados se necessário
+
+## Regra de controle
+Se a mudança for grande demais para um único commit, dividir em duas ou mais partes.
+
+## Critério de fechamento
+Só considerar pronto quando a mudança estiver validada, documentada e registrada com o commit no padrão.

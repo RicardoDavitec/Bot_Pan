@@ -1,0 +1,77 @@
+# AGENTS.md — Bot_Pan
+
+## Objetivo do repositório
+Bot_Pan é um projeto monorepo unificado com backend, web, mobile e documentação operacional.
+
+## Diretrizes gerais
+- Priorizar soluções limpas, rastreáveis e fáceis de manter.
+- Manter documentação e implementação alinhadas.
+- Preservar o padrão de estrutura por apps e docs.
+- Evitar duplicação de conhecimento.
+
+## Estrutura principal
+- `apps/backend`
+- `apps/web`
+- `apps/mobile`
+- `docs/`
+- `.github/skills/`
+
+## Regras por módulo
+### Backend
+- Seguir validação forte de DTOs.
+- Manter health check, logs e tratamento seguro de erros.
+- Registrar tentativas técnicas em `docs/03-compilacao/` quando houver falha ou ajuste de build/deploy.
+- Revisar impactos em `docs/01-arquitetura/backend/` e `docs/05-gestao-projeto/backend/` quando houver mudança estrutural.
+
+### Web
+- Manter fluxo administrativo simples e previsível.
+- Validar env e build antes de publicar.
+- Registrar decisões de interface e operação em docs quando relevante.
+- Revisar impactos em `docs/01-arquitetura/frontend/` e `docs/05-gestao-projeto/frontend/` quando houver mudança estrutural.
+
+### Mobile
+- Priorizar fluxo de emergência e confiabilidade.
+- Separar build de release das tentativas de debug quando aplicável.
+- Registrar tentativas técnicas e lições de build em documentação própria.
+- Revisar impactos em `docs/01-arquitetura/mobile/` e `docs/05-gestao-projeto/mobile/` quando houver mudança estrutural.
+
+### Documentação
+- Toda documentação importante deve ir para `docs/`.
+- Atualizar índices e checklists sempre que houver alteração relevante.
+- Evitar arquivos soltos sem contexto.
+- Usar `docs/05-gestao-projeto/geral/FLUXO_COMMIT_CHECKLIST.md` como referência operacional para commits e validação.
+
+## Skills recomendados
+- `documentar` para planos, guias, progresso e decisões.
+- `registrar-tentativa` para falhas, builds, deploys e configurações.
+- `revisar-docs` para auditoria de estrutura e links.
+- `encerrar-sessao` para resumo formal do dia.
+- `backup` para cópias de segurança.
+- Skills por app:
+  - `build-backend`
+  - `build-web`
+  - `build-mobile`
+
+## Padrão de commit rígido
+### Formato obrigatório
+`<mensagem>_DD-MM-YY_hh:mm`
+
+### Regras
+- Mensagem curta em português-BR.
+- Sem acentos, para evitar atrito entre ferramentas.
+- Sem espaços; usar hífen ou sublinhado se necessário.
+- Incluir data e hora no final.
+- A mensagem deve refletir apenas uma intenção principal.
+
+### Exemplos
+- `feat-backend_02-04-26_14:30`
+- `docs-plano_02-04-26_15:05`
+- `fix-mobile_02-04-26_18:10`
+- `chore-estrutura_02-04-26_19:42`
+
+## Ordem recomendada de trabalho
+1. Entender o impacto.
+2. Executar a menor mudança possível.
+3. Validar localmente.
+4. Registrar docs ou tentativa, se houver.
+5. Comitar com o padrão rígido.
