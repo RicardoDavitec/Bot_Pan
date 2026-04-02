@@ -7,13 +7,13 @@
 | Antes de iniciar | 6 | 6 | 100% |
 | Semana 1 | 5 | 5 | 100% |
 | Semana 2 | 8 | 8 | 100% |
-| Semana 3 | 3 | 4 | 75% |
+| Semana 3 | 4 | 4 | 100% |
 | Semana 4 | 0 | 4 | 0% |
 | Semana 5 | 0 | 4 | 0% |
 | Semana 6 | 0 | 5 | 0% |
 | Encerramento | 0 | 4 | 0% |
 
-**Progresso geral:** 22 de 37 itens concluídos — **59,5%**
+**Progresso geral:** 23 de 37 itens concluídos — **62,2%**
 
 ## Antes de iniciar
 - [x] Confirmar escopo do projeto
@@ -44,7 +44,7 @@
 - [x] Implementar autenticação
 - [x] Implementar usuários
 - [x] Implementar contatos
-- [ ] Implementar device tokens
+- [x] Implementar device tokens
 
 ## Semana 4
 - [ ] Implementar panic events
