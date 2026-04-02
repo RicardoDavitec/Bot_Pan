@@ -66,12 +66,13 @@ export class AuthService {
     try {
       const user = await this.prisma.user.create({
         data: {
+          name: dto.name,
           email: dto.email,
           cpf: dto.cpf,
           passwordHash,
-          name: dto.email.split('@')[0], // Nome padrão é o prefixo do email
           role: 'USER',
           active: true,
+          supportOnly: false,
         },
       });
 
@@ -94,7 +95,6 @@ export class AuthService {
       throw new UnauthorizedException('Refresh token inválido ou expirado');
     }
 
-    const tokenHash = await bcrypt.hash(dto.refreshToken, 10);
     const storedToken = await this.prisma.refreshToken.findFirst({
       where: { userId: payload.sub },
     });

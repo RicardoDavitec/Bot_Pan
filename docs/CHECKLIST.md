@@ -7,17 +7,15 @@
 | Antes de iniciar | 6 | 6 | 100% |
 | Semana 1 | 5 | 5 | 100% |
 | Semana 2 | 8 | 8 | 100% |
-| Semana 3 | 0 | 4 | 0% |
+| Semana 3 | 2 | 4 | 50% |
 | Semana 4 | 0 | 4 | 0% |
 | Semana 5 | 0 | 4 | 0% |
 | Semana 6 | 0 | 5 | 0% |
- | Semana 3 | 1 | 4 | 25% |
 | Encerramento | 0 | 4 | 0% |
 
- **Progresso geral:** 20 de 37 itens concluídos — **54,1%**
-**Progresso geral:** 19 de 37 itens concluídos — **51,4%**
+**Progresso geral:** 21 de 37 itens concluídos — **56,8%**
 
- [x] Implementar autenticação
+## Antes de iniciar
 - [x] Confirmar escopo do projeto
 - [x] Confirmar que a base técnica será inspirada em BotPanLea
 - [x] Confirmar que a documentação seguirá o padrão de simp_bot_pan
@@ -43,8 +41,8 @@
 - [x] Validar boot inicial
 
 ## Semana 3
-- [ ] Implementar autenticação
-- [ ] Implementar usuários
+- [x] Implementar autenticação
+- [x] Implementar usuários
 - [ ] Implementar contatos
 - [ ] Implementar device tokens
 

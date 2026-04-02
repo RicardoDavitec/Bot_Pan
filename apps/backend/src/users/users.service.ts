@@ -1,0 +1,157 @@
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateUserDto, UpdateUserDto } from './dto';
+
+const userSelect = {
+  id: true,
+  name: true,
+  email: true,
+  cpf: true,
+  role: true,
+  active: true,
+  supportOnly: true,
+  cep: true,
+  street: true,
+  number: true,
+  complement: true,
+  neighborhood: true,
+  city: true,
+  state: true,
+  createdAt: true,
+} as const;
+
+@Injectable()
+export class UsersService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(dto: CreateUserDto) {
+    await this.ensureUniqueFields(dto.email, dto.cpf);
+
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+
+    return this.prisma.user.create({
+      data: {
+        name: dto.name,
+        email: dto.email,
+        cpf: dto.cpf,
+        passwordHash,
+        role: dto.role ?? 'USER',
+        active: dto.active ?? true,
+        supportOnly: dto.supportOnly ?? false,
+        cep: dto.cep,
+        street: dto.street,
+        number: dto.number,
+        complement: dto.complement,
+        neighborhood: dto.neighborhood,
+        city: dto.city,
+        state: dto.state,
+      },
+      select: userSelect,
+    });
+  }
+
+  async findAll() {
+    return this.prisma.user.findMany({
+      orderBy: { createdAt: 'desc' },
+      select: userSelect,
+    });
+  }
+
+  async findOne(id: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: userSelect,
+    });
+
+    if (!user) {
+      throw new NotFoundException('Usuário não encontrado');
+    }
+
+    return user;
+  }
+
+  async update(id: string, dto: UpdateUserDto) {
+    await this.ensureExists(id);
+
+    if (dto.email) {
+      await this.ensureUniqueFields(dto.email, undefined, id);
+    }
+
+    if (dto.cpf) {
+      await this.ensureUniqueFields(undefined, dto.cpf, id);
+    }
+
+    const data: Record<string, unknown> = {
+      name: dto.name,
+      email: dto.email,
+      cpf: dto.cpf,
+      role: dto.role,
+      active: dto.active,
+      supportOnly: dto.supportOnly,
+      cep: dto.cep,
+      street: dto.street,
+      number: dto.number,
+      complement: dto.complement,
+      neighborhood: dto.neighborhood,
+      city: dto.city,
+      state: dto.state,
+    };
+
+    if (dto.password) {
+      data.passwordHash = await bcrypt.hash(dto.password, 10);
+    }
+
+    return this.prisma.user.update({
+      where: { id },
+      data,
+      select: userSelect,
+    });
+  }
+
+  async remove(id: string) {
+    await this.ensureExists(id);
+
+    await this.prisma.user.delete({ where: { id } });
+
+    return { message: 'Usuário removido com sucesso' };
+  }
+
+  private async ensureExists(id: string) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+
+    if (!user) {
+      throw new NotFoundException('Usuário não encontrado');
+    }
+  }
+
+  private async ensureUniqueFields(
+    email?: string,
+    cpf?: string,
+    currentUserId?: string,
+  ) {
+    if (email) {
+      const existingEmail = await this.prisma.user.findUnique({
+        where: { email },
+      });
+
+      if (existingEmail && existingEmail.id !== currentUserId) {
+        throw new ConflictException('Email já registrado');
+      }
+    }
+
+    if (cpf) {
+      const existingCpf = await this.prisma.user.findUnique({
+        where: { cpf },
+      });
+
+      if (existingCpf && existingCpf.id !== currentUserId) {
+        throw new ConflictException('CPF já registrado');
+      }
+    }
+  }
+}
