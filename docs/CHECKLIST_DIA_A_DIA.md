@@ -72,9 +72,9 @@
 ## Semana 3 — Domínio principal
 
 ### Dia 11
-- [ ] Implementar auth
-- [ ] Criar DTOs de login
-- [ ] Criar base de autorização
+ [x] Implementar auth
+ [x] Criar DTOs de login
+ [x] Criar base de autorização
 
 ### Dia 12
 - [ ] Implementar users

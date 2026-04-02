@@ -11,11 +11,13 @@
 | Semana 4 | 0 | 4 | 0% |
 | Semana 5 | 0 | 4 | 0% |
 | Semana 6 | 0 | 5 | 0% |
+ | Semana 3 | 1 | 4 | 25% |
 | Encerramento | 0 | 4 | 0% |
 
+ **Progresso geral:** 20 de 37 itens concluídos — **54,1%**
 **Progresso geral:** 19 de 37 itens concluídos — **51,4%**
 
-## Antes de iniciar
+ [x] Implementar autenticação
 - [x] Confirmar escopo do projeto
 - [x] Confirmar que a base técnica será inspirada em BotPanLea
 - [x] Confirmar que a documentação seguirá o padrão de simp_bot_pan
