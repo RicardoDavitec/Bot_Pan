@@ -1,0 +1,69 @@
+import {
+  IsBoolean,
+  IsEmail,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  MinLength,
+} from 'class-validator';
+
+export class CreateUserDto {
+  @IsString({ message: 'Nome deve ser uma string' })
+  @IsNotEmpty({ message: 'Nome é obrigatório' })
+  name!: string;
+
+  @IsEmail({}, { message: 'Email deve ser um endereço de email válido' })
+  @IsNotEmpty({ message: 'Email é obrigatório' })
+  email!: string;
+
+  @IsString({ message: 'CPF deve ser uma string' })
+  @IsNotEmpty({ message: 'CPF é obrigatório' })
+  @Matches(/^\d{11}$/, { message: 'CPF deve conter 11 dígitos' })
+  cpf!: string;
+
+  @IsString({ message: 'Senha deve ser uma string' })
+  @IsNotEmpty({ message: 'Senha é obrigatória' })
+  @MinLength(8, { message: 'Senha deve ter no mínimo 8 caracteres' })
+  password!: string;
+
+  @IsOptional()
+  @IsString({ message: 'Role deve ser uma string' })
+  role?: string;
+
+  @IsOptional()
+  @IsBoolean({ message: 'Active deve ser boolean' })
+  active?: boolean;
+
+  @IsOptional()
+  @IsBoolean({ message: 'supportOnly deve ser boolean' })
+  supportOnly?: boolean;
+
+  @IsOptional()
+  @IsString({ message: 'CEP deve ser uma string' })
+  cep?: string;
+
+  @IsOptional()
+  @IsString({ message: 'Rua deve ser uma string' })
+  street?: string;
+
+  @IsOptional()
+  @IsString({ message: 'Número deve ser uma string' })
+  number?: string;
+
+  @IsOptional()
+  @IsString({ message: 'Complemento deve ser uma string' })
+  complement?: string;
+
+  @IsOptional()
+  @IsString({ message: 'Bairro deve ser uma string' })
+  neighborhood?: string;
+
+  @IsOptional()
+  @IsString({ message: 'Cidade deve ser uma string' })
+  city?: string;
+
+  @IsOptional()
+  @IsString({ message: 'Estado deve ser uma string' })
+  state?: string;
+}
