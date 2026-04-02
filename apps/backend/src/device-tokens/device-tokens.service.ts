@@ -1,0 +1,133 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateDeviceTokenDto } from './dto';
+
+const deviceTokenSelect = {
+  id: true,
+  ownerType: true,
+  ownerId: true,
+  platform: true,
+  token: true,
+  createdAt: true,
+} as const;
+
+@Injectable()
+export class DeviceTokensService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(userId: string, dto: CreateDeviceTokenDto) {
+    const ownership = await this.resolveOwnership(userId, dto.ownerType, dto.ownerId);
+
+    const existing = await this.prisma.deviceToken.findFirst({
+      where: {
+        ownerType: ownership.ownerType,
+        ownerId: ownership.ownerId,
+        token: dto.token,
+      },
+      select: deviceTokenSelect,
+    });
+
+    if (existing) {
+      return this.prisma.deviceToken.update({
+        where: { id: existing.id },
+        data: {
+          platform: dto.platform,
+        },
+        select: deviceTokenSelect,
+      });
+    }
+
+    return this.prisma.deviceToken.create({
+      data: {
+        ownerType: ownership.ownerType,
+        ownerId: ownership.ownerId,
+        platform: dto.platform,
+        token: dto.token,
+      },
+      select: deviceTokenSelect,
+    });
+  }
+
+  async findAll(userId: string) {
+    const contactIds = await this.listOwnedContactIds(userId);
+
+    return this.prisma.deviceToken.findMany({
+      where: {
+        OR: [
+          { ownerType: 'USER', ownerId: userId },
+          { ownerType: 'CONTACT', ownerId: { in: contactIds } },
+        ],
+      },
+      orderBy: { createdAt: 'desc' },
+      select: deviceTokenSelect,
+    });
+  }
+
+  async remove(userId: string, id: string) {
+    const contactIds = await this.listOwnedContactIds(userId);
+
+    const token = await this.prisma.deviceToken.findFirst({
+      where: {
+        id,
+        OR: [
+          { ownerType: 'USER', ownerId: userId },
+          { ownerType: 'CONTACT', ownerId: { in: contactIds } },
+        ],
+      },
+    });
+
+    if (!token) {
+      throw new NotFoundException('Device token não encontrado');
+    }
+
+    await this.prisma.deviceToken.delete({ where: { id } });
+
+    return { message: 'Device token removido com sucesso' };
+  }
+
+  private async resolveOwnership(
+    userId: string,
+    ownerType?: string,
+    ownerId?: string,
+  ) {
+    if (!ownerType || ownerType === 'USER') {
+      return {
+        ownerType: 'USER',
+        ownerId: userId,
+      };
+    }
+
+    if (!ownerId) {
+      throw new BadRequestException('ownerId é obrigatório para ownerType CONTACT');
+    }
+
+    const contact = await this.prisma.emergencyContact.findFirst({
+      where: {
+        id: ownerId,
+        userId,
+      },
+    });
+
+    if (!contact) {
+      throw new BadRequestException('Contato informado não pertence ao usuário autenticado');
+    }
+
+    return {
+      ownerType: 'CONTACT',
+      ownerId,
+    };
+  }
+
+  private async listOwnedContactIds(userId: string) {
+    const contacts = await this.prisma.emergencyContact.findMany({
+      where: { userId },
+      select: { id: true },
+    });
+
+    return contacts.map((contact) => contact.id);
+  }
+}

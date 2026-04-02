@@ -87,9 +87,9 @@
 - [x] Validar regras de vínculo
 
 ### Dia 14
-- [ ] Implementar device tokens
-- [ ] Revisar persistência
-- [ ] Validar segurança do registro
+- [x] Implementar device tokens
+- [x] Revisar persistência
+- [x] Validar segurança do registro
 
 ### Dia 15
 - [ ] Revisar integração do domínio
