@@ -4,6 +4,7 @@ import { AppController } from './app.controller';
 import { HealthController } from './health/health.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
+import { ContactsModule } from './contacts/contacts.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -11,6 +12,7 @@ import { UsersModule } from './users/users.module';
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
     AuthModule,
+    ContactsModule,
     UsersModule,
   ],
   controllers: [AppController, HealthController],
