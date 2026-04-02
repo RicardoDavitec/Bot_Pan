@@ -1,0 +1,31 @@
+{
+  "name": "bot_pan",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/backend",
+    "apps/web",
+    "apps/mobile"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev --workspace=@bot-pan/backend",
+    "build:backend": "npm run build --workspace=@bot-pan/backend",
+    "test:backend": "npm run test --workspace=@bot-pan/backend",
+    "db:push": "npm run db:push --workspace=@bot-pan/backend",
+    "db:seed": "npm run db:seed --workspace=@bot-pan/backend"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@nestjs/jwt": "^11.0.2",
+    "@nestjs/passport": "^11.0.5",
+    "@types/bcrypt": "^6.0.0",
+    "bcrypt": "^6.0.0",
+    "passport": "^0.7.0",
+    "passport-jwt": "^4.0.1"
+  },
+  "devDependencies": {
+    "@types/passport-jwt": "^4.0.1"
+  }
+}

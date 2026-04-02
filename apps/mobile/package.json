@@ -1,0 +1,8 @@
+{
+  "name": "@bot-pan/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "echo \"mobile em construcao\""
+  }
+}
