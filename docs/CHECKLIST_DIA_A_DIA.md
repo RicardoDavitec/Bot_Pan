@@ -24,7 +24,7 @@
 - [x] Criar pastas de suporte em `docs/`
 
 ### Dia 3
-- [ ] Definir scripts da raiz
+- [x] Definir scripts da raiz
 - [x] Definir padrão de nomes de módulos
 - [x] Definir padrão de DTOs e validação
 
@@ -36,36 +36,36 @@
 ### Dia 5
 - [x] Preparar documentação de arquitetura
 - [x] Preparar documentação de setup
-- [ ] Revisar checklist da semana
+- [x] Revisar checklist da semana
 
 ---
 
 ## Semana 2 — Backend base
 
 ### Dia 6
-- [ ] Criar `main.ts`
-- [ ] Aplicar `helmet`
-- [ ] Aplicar CORS por ambiente
+- [x] Criar `main.ts`
+- [x] Aplicar `helmet`
+- [x] Aplicar CORS por ambiente
 
 ### Dia 7
-- [ ] Criar request ID middleware
-- [ ] Criar filtro global de exceções
-- [ ] Criar helper seguro de erro
+- [x] Criar request ID middleware
+- [x] Criar filtro global de exceções
+- [x] Criar helper seguro de erro
 
 ### Dia 8
-- [ ] Criar `app.module.ts`
-- [ ] Criar módulo Prisma
-- [ ] Criar health check
+- [x] Criar `app.module.ts`
+- [x] Criar módulo Prisma
+- [x] Criar health check
 
 ### Dia 9
-- [ ] Integrar Swagger
-- [ ] Configurar `ValidationPipe`
-- [ ] Revisar logs
+- [x] Integrar Swagger
+- [x] Configurar `ValidationPipe`
+- [x] Revisar logs
 
 ### Dia 10
-- [ ] Revisar segurança do backend
-- [ ] Validar boot inicial
-- [ ] Fechar pendências da semana
+- [x] Revisar segurança do backend
+- [x] Validar boot inicial
+- [x] Fechar pendências da semana
 
 ---
 

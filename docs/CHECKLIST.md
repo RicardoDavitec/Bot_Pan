@@ -5,15 +5,15 @@
 | Fase | Concluídos | Total | Progresso |
 |------|------------|-------|-----------|
 | Antes de iniciar | 6 | 6 | 100% |
-| Semana 1 | 2 | 5 | 40% |
-| Semana 2 | 0 | 5 | 0% |
+| Semana 1 | 5 | 5 | 100% |
+| Semana 2 | 8 | 8 | 100% |
 | Semana 3 | 0 | 4 | 0% |
 | Semana 4 | 0 | 4 | 0% |
 | Semana 5 | 0 | 4 | 0% |
 | Semana 6 | 0 | 5 | 0% |
 | Encerramento | 0 | 4 | 0% |
 
-**Progresso geral:** 8 de 37 itens concluídos — **21,6%**
+**Progresso geral:** 19 de 37 itens concluídos — **51,4%**
 
 ## Antes de iniciar
 - [x] Confirmar escopo do projeto
@@ -26,16 +26,19 @@
 ## Semana 1
 - [x] Criar README inicial
 - [x] Criar índice documental
-- [ ] Criar monorepo
-- [ ] Criar scripts raiz
-- [ ] Criar `.env.example`
+- [x] Criar monorepo
+- [x] Criar scripts raiz
+- [x] Criar `.env.example`
 
 ## Semana 2
-- [ ] Criar backbone backend
-- [ ] Criar `main.ts` com segurança e logs
-- [ ] Criar health check
-- [ ] Criar Swagger
-- [ ] Criar filtro global de exceções
+- [x] Criar backbone backend
+- [x] Criar `main.ts` com segurança e logs
+- [x] Criar health check
+- [x] Criar Swagger
+- [x] Criar filtro global de exceções
+- [x] Criar helper seguro de erro
+- [x] Revisar segurança do backend
+- [x] Validar boot inicial
 
 ## Semana 3
 - [ ] Implementar autenticação
