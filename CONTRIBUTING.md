@@ -1,0 +1,32 @@
+# Contribuindo com o Bot_Pan
+
+Obrigado por contribuir com o projeto.
+
+## Regras gerais
+- Manter mudanças pequenas e rastreáveis.
+- Atualizar documentação quando houver impacto funcional.
+- Seguir o padrão rígido de commit definido em `AGENTS.md`.
+- Usar os skills do workspace quando aplicável.
+
+## Fluxo recomendado
+1. Entender o escopo da mudança.
+2. Fazer a menor alteração possível.
+3. Validar localmente.
+4. Atualizar docs se necessário.
+5. Registrar tentativa técnica quando houver erro.
+6. Comitar no padrão do projeto.
+
+## Padrão de commit
+`<mensagem>_DD-MM-YY_hh:mm`
+
+## Áreas principais
+- Backend: `apps/backend`
+- Web: `apps/web`
+- Mobile: `apps/mobile`
+- Documentação: `docs/`
+
+## Antes de abrir PR
+- [ ] Mudança validada
+- [ ] Docs atualizadas quando necessário
+- [ ] Commit no padrão do projeto
+- [ ] Checklist revisado
