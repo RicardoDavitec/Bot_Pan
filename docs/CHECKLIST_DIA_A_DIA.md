@@ -82,9 +82,9 @@
 - [ ] Revisar seed inicial
 
 ### Dia 13
-- [ ] Implementar contacts
-- [ ] Criar DTOs de contatos
-- [ ] Validar regras de vínculo
+- [x] Implementar contacts
+- [x] Criar DTOs de contatos
+- [x] Validar regras de vínculo
 
 ### Dia 14
 - [ ] Implementar device tokens
