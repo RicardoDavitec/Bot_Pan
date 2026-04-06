@@ -3,8 +3,6 @@ services:
     image: postgres:15
     container_name: bot_pan_postgres
     restart: unless-stopped
-    ports:
-      - "5432:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-botpan}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-botpan}
@@ -40,7 +38,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-botpan}:${POSTGRES_PASSWORD:-botpan}@db:5432/${POSTGRES_DB:-botpan}
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-production}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3791,https://panico.franca.sp.gov.br,http://panico.franca.sp.gov.br}
-    command: ["node", "apps/backend/dist/main"]
+    command: ["node", "apps/backend/dist/src/main"]
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:3790/health >/dev/null"]
       interval: 10s

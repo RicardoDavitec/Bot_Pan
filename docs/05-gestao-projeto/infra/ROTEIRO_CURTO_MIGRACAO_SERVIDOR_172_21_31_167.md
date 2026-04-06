@@ -18,7 +18,7 @@ Roteiro objetivo para levar o Bot_Pan do ambiente local ao servidor 172.21.31.16
 ### 2. Subir banco
 - Iniciar PostgreSQL no compose
 - Validar `pg_isready`
-- Confirmar porta `5432`
+- Confirmar acesso interno pela rede do compose
 
 ### 3. Subir backend
 - Build da imagem
