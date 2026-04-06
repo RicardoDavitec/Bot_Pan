@@ -4,8 +4,11 @@ import { AppController } from './app.controller';
 import { HealthController } from './health/health.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
+import { AuditModule } from './audit/audit.module';
 import { ContactsModule } from './contacts/contacts.module';
 import { DeviceTokensModule } from './device-tokens/device-tokens.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { PanicEventsModule } from './panic-events/panic-events.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -13,8 +16,11 @@ import { UsersModule } from './users/users.module';
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
     AuthModule,
+    AuditModule,
     ContactsModule,
     DeviceTokensModule,
+    NotificationsModule,
+    PanicEventsModule,
     UsersModule,
   ],
   controllers: [AppController, HealthController],

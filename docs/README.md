@@ -11,6 +11,7 @@ Centralizar a documentação do projeto em camadas claras, com acesso rápido pa
 - [Decisões](DECISOES.md)
 - [Checklist](CHECKLIST.md)
 - [Checklist dia a dia](CHECKLIST_DIA_A_DIA.md)
+- [Infraestrutura e migração](05-gestao-projeto/infra/README.md)
 
 ## Estrutura sugerida
 - 01-arquitetura

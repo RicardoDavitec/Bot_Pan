@@ -15,7 +15,7 @@
 - [x] Validar estrutura do repositório
 - [x] Criar README raiz
 - [x] Criar índice inicial de docs
-- [ ] Criar `.env.example`
+- [x] Criar `.env.example`
 
 ### Dia 2
 - [x] Criar `apps/backend`
@@ -79,7 +79,7 @@
 ### Dia 12
 - [x] Implementar users
 - [x] Criar DTOs de usuário
-- [ ] Revisar seed inicial
+- [x] Revisar seed inicial
 
 ### Dia 13
 - [x] Implementar contacts
@@ -92,38 +92,38 @@
 - [x] Validar segurança do registro
 
 ### Dia 15
-- [ ] Revisar integração do domínio
-- [ ] Revisar banco
-- [ ] Revisar checklist da semana
+- [x] Revisar integração do domínio
+- [x] Revisar banco
+- [x] Revisar checklist da semana
 
 ---
 
 ## Semana 4 — Fluxo principal
 
 ### Dia 16
-- [ ] Implementar panic events
-- [ ] Criar DTOs do evento
-- [ ] Validar persistência
+- [x] Implementar panic events
+- [x] Criar DTOs do evento
+- [x] Validar persistência
 
 ### Dia 17
-- [ ] Implementar notifications
-- [ ] Criar logs de envio
-- [ ] Revisar resposta de sucesso/erro
+- [x] Implementar notifications
+- [x] Criar logs de envio
+- [x] Revisar resposta de sucesso/erro
 
 ### Dia 18
-- [ ] Implementar auditoria básica
-- [ ] Garantir rastreabilidade
-- [ ] Validar eventos de negócio
+- [x] Implementar auditoria básica
+- [x] Garantir rastreabilidade
+- [x] Validar eventos de negócio
 
 ### Dia 19
-- [ ] Integrar banco e serviços
-- [ ] Revisar relações
+- [x] Integrar banco e serviços
+- [x] Revisar relações
 - [ ] Validar fluxo principal ponta a ponta
 
 ### Dia 20
-- [ ] Fechar pendências da semana
-- [ ] Registrar problemas encontrados
-- [ ] Consolidar decisões
+- [x] Fechar pendências da semana
+- [x] Registrar problemas encontrados
+- [x] Consolidar decisões
 
 ---
 

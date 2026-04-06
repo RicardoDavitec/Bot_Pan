@@ -8,12 +8,12 @@
 | Semana 1 | 5 | 5 | 100% |
 | Semana 2 | 8 | 8 | 100% |
 | Semana 3 | 4 | 4 | 100% |
-| Semana 4 | 0 | 4 | 0% |
+| Semana 4 | 4 | 4 | 100% |
 | Semana 5 | 0 | 4 | 0% |
 | Semana 6 | 0 | 5 | 0% |
 | Encerramento | 0 | 4 | 0% |
 
-**Progresso geral:** 23 de 37 itens concluídos — **62,2%**
+**Progresso geral:** 28 de 37 itens concluídos — **75,7%**
 
 ## Antes de iniciar
 - [x] Confirmar escopo do projeto
@@ -47,10 +47,10 @@
 - [x] Implementar device tokens
 
 ## Semana 4
-- [ ] Implementar panic events
-- [ ] Implementar notificações
-- [ ] Implementar auditoria básica
-- [ ] Validar banco e integrações
+- [x] Implementar panic events
+- [x] Implementar notificações
+- [x] Implementar auditoria básica
+- [x] Validar banco e integrações
 
 ## Semana 5
 - [ ] Iniciar web administrativo

@@ -1,0 +1,72 @@
+services:
+  db:
+    image: postgres:15
+    container_name: bot_pan_postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-botpan}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-botpan}
+      POSTGRES_DB: ${POSTGRES_DB:-botpan}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-botpan} -d ${POSTGRES_DB:-botpan}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: bot_pan_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3690:3690"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3690
+      DATABASE_URL: postgresql://${POSTGRES_USER:-botpan}:${POSTGRES_PASSWORD:-botpan}@db:5432/${POSTGRES_DB:-botpan}
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-production}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3691,https://panico.franca.sp.gov.br,http://panico.franca.sp.gov.br}
+    command: ["node", "apps/backend/dist/main"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3690/health >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: bot_pan_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3691:3691"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  postgres_data:
