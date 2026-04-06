@@ -1,0 +1,27 @@
+FROM node:20-bullseye AS builder
+WORKDIR /app
+
+COPY package.json package-lock.json* ./
+COPY apps/backend/package.json apps/backend/package.json
+RUN npm ci --include=dev --no-audit --no-fund
+
+COPY . .
+RUN npm run build --workspace=@bot-pan/backend
+
+FROM node:20-bullseye-slim
+WORKDIR /app
+ENV NODE_ENV=production
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends curl \
+  && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/package-lock.json ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/apps/backend/dist ./apps/backend/dist
+COPY --from=builder /app/apps/backend/package.json ./apps/backend/package.json
+COPY --from=builder /app/apps/backend/prisma ./apps/backend/prisma
+
+EXPOSE 3690
+CMD ["node", "apps/backend/dist/main"]

@@ -20,15 +20,15 @@ O projeto Bot_Pan está em fase de estruturação documental e operacional. A ba
 - Checklist consolidado com status por fase
 
 ## Progresso geral
-- **8 de 37 itens concluídos**
-- **21,6% de progresso global**
+- **28 de 37 itens concluídos**
+- **75,7% de progresso global**
 
 ## Próximos focos
-1. Criar o monorepo formal
-2. Definir scripts raiz
-3. Criar `.env.example`
-4. Iniciar backbone do backend
-5. Consolidar o padrão de validação e logs
+1. Iniciar interfaces da Semana 5
+2. Consolidar trilha de auditoria
+3. Revisar docs de Semana 4
+4. Preparar Semana 5
+5. Organizar a ordem de execução da Semana 5
 
 ## Observação
 Este resumo deve ser atualizado à medida que o projeto avançar, especialmente após cada fechamento de fase.

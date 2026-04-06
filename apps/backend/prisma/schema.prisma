@@ -30,6 +30,7 @@ model User {
   panicEvents         PanicEvent[]
   receivedPanicAlerts EmergencyContact[] @relation("ContactUser")
   refreshTokens       RefreshToken[]
+  auditLogs           AuditLog[]
 }
 
 model RefreshToken {
@@ -106,4 +107,16 @@ model PanicNotificationLog {
   createdAt    DateTime @default(now()) @map("created_at")
 
   panicEvent PanicEvent @relation(fields: [panicEventId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
