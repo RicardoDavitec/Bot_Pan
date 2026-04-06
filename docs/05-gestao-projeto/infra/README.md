@@ -9,6 +9,7 @@ Centralizar orientações de infraestrutura, migração, deploy e rollback do pr
 - [Roteiro de execução no servidor](ROTEIRO_EXECUCAO_SERVIDOR_172_21_31_167.md)
 - [Guia de deploy no servidor](GUIA_DEPLOY_SERVIDOR_172_21_31_167.md)
 - [Configuração de proxy 80/443](CONFIG_PROXY_80_443_172_21_31_167.md)
+- [Checklist de corte](CHECKLIST_CUTOVER_172_21_31_167.md)
 
 ## Observação
 Este diretório deve concentrar procedimentos operacionais com foco em execução segura e reversão rápida.
