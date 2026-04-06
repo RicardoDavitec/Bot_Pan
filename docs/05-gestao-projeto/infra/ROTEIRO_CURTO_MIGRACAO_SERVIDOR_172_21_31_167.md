@@ -22,12 +22,12 @@ Roteiro objetivo para levar o Bot_Pan do ambiente local ao servidor 172.21.31.16
 
 ### 3. Subir backend
 - Build da imagem
-- Subir serviço na porta `3690`
+- Subir serviço na porta `3790`
 - Testar `curl /` e `curl /health`
 
 ### 4. Subir frontend
 - Build da imagem
-- Subir serviço na porta `3691`
+- Subir serviço na porta `3791`
 - Validar navegação e consumo da API
 
 ### 5. Ajustar DNS
@@ -38,8 +38,8 @@ Roteiro objetivo para levar o Bot_Pan do ambiente local ao servidor 172.21.31.16
 ## Teste mínimo por etapa
 - SSH responde
 - Banco responde
-- Backend responde
-- Frontend responde
+- Backend responde em 3790
+- Frontend responde em 3791
 - Domínio aponta para o serviço correto
 
 ## Rollback curto
