@@ -26,6 +26,9 @@ pnpm-debug.log*
 !.env.example
 !.env.local.example
 
+# Certificates and private material
+.cert/
+
 # OS / editor
 .DS_Store
 Thumbs.db
