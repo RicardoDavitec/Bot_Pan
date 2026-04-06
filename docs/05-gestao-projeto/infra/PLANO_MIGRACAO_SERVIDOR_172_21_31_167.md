@@ -8,7 +8,7 @@ A referência principal usada para montar este plano foi o material operacional 
 ## Objetivo
 - Levar o backend para a porta 3790 via Docker Compose
 - Levar o frontend para a porta 3791 via Docker Compose
-- Subir PostgreSQL na porta 5432 via Docker Compose
+- Subir PostgreSQL apenas na rede interna do Docker Compose
 - Validar o acesso por DNS em https://panico.franca.sp.gov.br e http://panico.franca.sp.gov.br
 - Manter caminho claro de rollback em cada fase
 
@@ -44,6 +44,7 @@ A referência principal usada para montar este plano foi o material operacional 
 - O schema já inclui as entidades necessárias para o fluxo central
 - A base local foi validada com `db push`
 - Para produção, a decisão crítica é entre recriar o schema em vazio ou restaurar a partir de dump/snapshot controlado
+- O banco não deve disputar a porta host com a stack legada; o acesso deve ocorrer via rede interna do compose
 
 ### DNS
 - O DNS já aponta para o destino público, mas há indícios de erro interno e falha de transferência de porta
@@ -102,6 +103,7 @@ A migração deve ocorrer em camadas, com validação ao final de cada camada.
 - `pg_isready` retorna pronto
 - `SELECT 1` funciona
 - Schema esperado existe
+- O banco responde via rede interna do compose, sem necessidade de porta publicada no host
 
 **Rollback desta fase**
 - Parar o container do banco

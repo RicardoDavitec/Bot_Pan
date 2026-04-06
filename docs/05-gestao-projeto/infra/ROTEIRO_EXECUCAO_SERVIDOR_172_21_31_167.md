@@ -24,7 +24,7 @@ Roteiro curto e executável para o corte do Bot_Pan no servidor 172.21.31.167, c
 ### 3. Preparar o novo stack
 - Copiar o repositório Bot_Pan para o destino de produção
 - Garantir que o compose aponta para:
-  - PostgreSQL em 5432
+  - PostgreSQL interno no compose
   - Backend em 3790
   - Frontend em 3791
 - Validar variáveis de ambiente do servidor
@@ -33,6 +33,7 @@ Roteiro curto e executável para o corte do Bot_Pan no servidor 172.21.31.167, c
 - Subir somente o banco primeiro
 - Confirmar `pg_isready`
 - Testar `SELECT 1`
+- Não publicar a porta do banco no host se houver conflito com outra stack ativa
 
 ### 5. Subir backend
 - Subir o backend
