@@ -6,8 +6,8 @@ Este documento organiza a migração do ambiente local do Bot_Pan para o servido
 A referência principal usada para montar este plano foi o material operacional do projeto simp_bot_pan, especialmente os documentos de deploy remoto, correção de backend em servidor e execução via terminal SSH, além do compose com backend, frontend e PostgreSQL em portas dedicadas.
 
 ## Objetivo
-- Levar o backend para a porta 3690 via Docker Compose
-- Levar o frontend para a porta 3691 via Docker Compose
+- Levar o backend para a porta 3790 via Docker Compose
+- Levar o frontend para a porta 3791 via Docker Compose
 - Subir PostgreSQL na porta 5432 via Docker Compose
 - Validar o acesso por DNS em https://panico.franca.sp.gov.br e http://panico.franca.sp.gov.br
 - Manter caminho claro de rollback em cada fase
@@ -33,11 +33,11 @@ A referência principal usada para montar este plano foi o material operacional 
 - Já existe build local validado
 - Já existe saúde básica via controller de health
 - Já existe schema Prisma sincronizado localmente
-- A próxima etapa é containerizar com variáveis de produção e porta 3690
+- A próxima etapa é containerizar com variáveis de produção e porta 3790
 
 ### Frontend
 - O aplicativo web ainda não foi iniciado no repositório Bot_Pan
-- A migração depende de definir primeiro o stack do frontend e a porta 3691
+- A migração depende de definir primeiro o stack do frontend e a porta 3791
 - É preciso decidir se o frontend será apenas build estático ou servidor Node/Next com Docker
 
 ### Banco
@@ -107,16 +107,17 @@ A migração deve ocorrer em camadas, com validação ao final de cada camada.
 - Parar o container do banco
 - Restaurar volume ou dump anterior, se a migração tiver alterado dados de forma indevida
 
-### Fase 3 — Backend 3690
+### Fase 3 — Backend 3790
 1. Construir a imagem do backend.
 2. Subir o backend com dependência do banco saudável.
 3. Validar `/` e `/health` localmente no servidor.
 4. Confirmar logs sem erro de ambiente, Prisma ou conexão.
-5. Testar o backend externamente pela porta 3690.
+5. Testar o backend externamente pela porta 3790.
 
 **Teste desta fase**
-- `curl http://localhost:3690/health` no servidor
-- `curl http://172.21.31.167:3690/health` do lado externo
+- `curl http://localhost:3790/health` no servidor
+- `curl http://localhost:3790/health` no servidor
+- `curl http://172.21.31.167:3790/health` do lado externo
 - Logs sem crash loop
 
 **Rollback desta fase**
@@ -124,15 +125,15 @@ A migração deve ocorrer em camadas, com validação ao final de cada camada.
 - Voltar para a imagem/commit anterior
 - Se necessário, preservar o banco e trocar apenas a camada de aplicação
 
-### Fase 4 — Frontend 3691
+### Fase 4 — Frontend 3791
 1. Definir a estratégia do frontend no Bot_Pan.
-2. Criar o compose do frontend e expor a porta 3691.
+2. Criar o compose do frontend e expor a porta 3791.
 3. Ajustar a URL da API pública apontando para o backend do servidor.
 4. Validar build e start do frontend.
 5. Confirmar navegação mínima e consumo da API.
 
 **Teste desta fase**
-- Página inicial responde na porta 3691
+- Página inicial responde na porta 3791
 - Frontend consegue chamar o backend
 - Sem erro de CORS ou variáveis públicas
 
@@ -188,8 +189,8 @@ A migração deve ocorrer em camadas, com validação ao final de cada camada.
 
 ## Critérios para liberar a migração
 - Banco está saudável
-- Backend responde em 3690
-- Frontend responde em 3691
+- Backend responde em 3790
+- Frontend responde em 3791
 - DNS não rompe o acesso externo
 - Existe rollback testado e documentado
 - A equipe sabe qual comando voltar se algo falhar

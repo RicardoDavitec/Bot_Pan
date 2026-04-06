@@ -23,5 +23,5 @@ COPY --from=builder /app/apps/backend/dist ./apps/backend/dist
 COPY --from=builder /app/apps/backend/package.json ./apps/backend/package.json
 COPY --from=builder /app/apps/backend/prisma ./apps/backend/prisma
 
-EXPOSE 3690
+EXPOSE 3790
 CMD ["node", "apps/backend/dist/main"]

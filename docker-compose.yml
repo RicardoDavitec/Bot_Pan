@@ -32,17 +32,17 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "3690:3690"
+      - "3790:3790"
     environment:
       NODE_ENV: production
       HOST: 0.0.0.0
-      PORT: 3690
+      PORT: 3790
       DATABASE_URL: postgresql://${POSTGRES_USER:-botpan}:${POSTGRES_PASSWORD:-botpan}@db:5432/${POSTGRES_DB:-botpan}
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-production}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3691,https://panico.franca.sp.gov.br,http://panico.franca.sp.gov.br}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3791,https://panico.franca.sp.gov.br,http://panico.franca.sp.gov.br}
     command: ["node", "apps/backend/dist/main"]
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:3690/health >/dev/null"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3790/health >/dev/null"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -61,7 +61,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "3691:3691"
+      - "3791:3791"
     logging:
       driver: json-file
       options:
