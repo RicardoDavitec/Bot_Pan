@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bot_Pan Mobile | Emergência em Saúde</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #040b14;
+        --panel: rgba(15, 23, 42, 0.92);
+        --line: rgba(148, 163, 184, 0.16);
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --danger: #fb7185;
+        --success: #22c55e;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, Arial, Helvetica, sans-serif;
+        background: linear-gradient(160deg, #020817 0%, var(--bg) 100%);
+        color: var(--text);
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+      .phone {
+        width: min(390px, 100%);
+        min-height: 820px;
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(2, 6, 23, 0.98));
+        border: 1px solid var(--line);
+        border-radius: 36px;
+        padding: 22px;
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .badge {
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(56, 189, 248, 0.12);
+        color: #bae6fd;
+        border: 1px solid rgba(56, 189, 248, 0.18);
+        font-size: 0.85rem;
+      }
+      .badge.ok { background: rgba(34, 197, 94, 0.14); color: #bbf7d0; }
+      .badge.warn { background: rgba(251, 191, 36, 0.12); color: #fde68a; }
+      h1, h2, p { margin: 0; }
+      h1 { font-size: 1.25rem; }
+      .muted { color: var(--muted); line-height: 1.5; }
+      .hero {
+        margin-top: 18px;
+        padding: 18px;
+        border-radius: 24px;
+        background: linear-gradient(180deg, rgba(14, 165, 233, 0.14), rgba(15, 23, 42, 0.86));
+        border: 1px solid var(--line);
+      }
+      .patient {
+        margin-top: 14px;
+        display: grid;
+        gap: 10px;
+      }
+      .field {
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: rgba(148, 163, 184, 0.08);
+        border: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .field span:first-child { color: var(--muted); }
+      .button {
+        width: 100%;
+        margin-top: 18px;
+        padding: 18px 16px;
+        border: 0;
+        border-radius: 18px;
+        font-size: 1rem;
+        font-weight: 800;
+        color: #fff;
+        background: linear-gradient(145deg, #f87171, #ef4444);
+        box-shadow: 0 14px 28px rgba(239, 68, 68, 0.28);
+      }
+      .secondary {
+        display: grid;
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .mini {
+        padding: 14px;
+        border-radius: 18px;
+        background: rgba(148, 163, 184, 0.08);
+        border: 1px solid var(--line);
+      }
+      .timeline {
+        margin-top: 16px;
+        display: grid;
+        gap: 10px;
+      }
+      .item {
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: rgba(15, 23, 42, 0.82);
+        border: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .item strong { display: block; }
+      .item small { color: var(--muted); }
+      .footer {
+        margin-top: 18px;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .nav {
+        position: sticky;
+        bottom: 0;
+        margin-top: 16px;
+        padding: 10px;
+        border-radius: 18px;
+        background: rgba(2, 6, 23, 0.92);
+        border: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .nav button {
+        border: 0;
+        padding: 12px 10px;
+        border-radius: 14px;
+        background: rgba(148, 163, 184, 0.08);
+        color: var(--text);
+        font-weight: 700;
+      }
+      .nav button.active {
+        background: linear-gradient(145deg, #e0f2fe, #7dd3fc);
+        color: #00111d;
+      }
+      .screen {
+        display: none;
+      }
+      .screen.active {
+        display: block;
+      }
+      .onboarding {
+        margin-top: 16px;
+        padding: 14px;
+        border-radius: 18px;
+        background: rgba(148, 163, 184, 0.08);
+        border: 1px solid var(--line);
+      }
+      .onboarding h3 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+      }
+      .onboarding p {
+        color: var(--muted);
+        line-height: 1.5;
+        margin: 0 0 10px;
+      }
+      .source-grid {
+        display: grid;
+        gap: 8px;
+      }
+      .signup-form {
+        display: grid;
+        gap: 10px;
+      }
+      .signup-input {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: rgba(2, 6, 23, 0.55);
+        color: var(--text);
+      }
+      .signup-options {
+        display: grid;
+        gap: 8px;
+      }
+      .signup-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: rgba(15, 23, 42, 0.82);
+        border: 1px solid var(--line);
+      }
+      .signup-option small {
+        color: var(--muted);
+        display: block;
+      }
+      .source-pill {
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+      }
+      .source-pill strong { font-size: 0.92rem; }
+      .source-pill span { color: var(--muted); font-size: 0.84rem; }
+      .chip {
+        padding: 10px 12px;
+        border-radius: 999px;
+        background: rgba(34, 197, 94, 0.14);
+        color: #bbf7d0;
+        border: 1px solid rgba(34, 197, 94, 0.18);
+        font-size: 0.84rem;
+      }
+      .chip.alt {
+        background: rgba(251, 191, 36, 0.12);
+        color: #fde68a;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="phone">
+      <div class="top">
+        <div>
+          <h1>Bot_Pan Mobile</h1>
+          <p class="muted">Atendimento de emergência em saúde</p>
+        </div>
+        <div class="badge" id="mobile-api-badge">API: verificando...</div>
+      </div>
+
+      <section class="hero">
+        <h2>Acionamento rápido e acompanhamento</h2>
+        <p class="muted" style="margin-top:10px">
+          O botão do pânico é a porta de entrada rápida para o fluxo assistencial.
+          O app também representa o acompanhamento do atendimento e a integração
+          com contatos e histórico.
+        </p>
+
+        <div class="patient">
+          <div class="field"><span>Paciente</span><span>Maria S.</span></div>
+          <div class="field"><span>Risco</span><span>Alto</span></div>
+          <div class="field"><span>Contato prioritário</span><span>Equipe 24h</span></div>
+          <div class="field"><span>Origem do cadastro</span><span>OPEN_APP</span></div>
+        </div>
+
+        <button class="button">ACIONAR EMERGÊNCIA</button>
+      </section>
+
+      <section class="onboarding screen active" id="screen-home">
+        <h3>Entrada no aplicativo</h3>
+        <p>
+          O app diferencia quem chegou por cadastro livre e quem veio por
+          convite ou apoio da equipe.
+        </p>
+        <div class="source-grid">
+          <div class="source-pill"><strong>OPEN_APP</strong><span>autocadastro</span></div>
+          <div class="source-pill"><strong>SELF_REGISTERED</strong><span>variante livre</span></div>
+          <div class="source-pill"><strong>INVITED</strong><span>convite controlado</span></div>
+        </div>
+        <div class="source-grid" style="margin-top:12px">
+          <div class="source-pill"><strong>Conexão</strong><span id="mobile-health-text">checando /health</span></div>
+        </div>
+      </section>
+
+      <section class="secondary screen" id="screen-status">
+        <div class="mini">
+          <strong>Status do atendimento</strong>
+          <p class="muted" style="margin-top:6px">Em processamento, contatos notificados e evento em rastreio.</p>
+        </div>
+        <div class="mini">
+          <strong>Histórico básico</strong>
+          <div class="timeline">
+            <div class="item"><div><strong>12:40</strong><small>abertura do evento</small></div><span class="chip alt">Aberto</span></div>
+            <div class="item"><div><strong>12:41</strong><small>notificação enviada</small></div><span class="chip">Concluído</span></div>
+            <div class="item"><div><strong>12:45</strong><small>retorno da equipe</small></div><span class="chip alt">Aguardando</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-login">
+        <div class="onboarding">
+          <h3>Login do paciente ou cuidador</h3>
+          <p>Entrada controlada para manter o vínculo com a origem do cadastro.</p>
+          <div class="source-grid">
+            <div class="source-pill"><strong>Email</strong><span>usuario@exemplo.com</span></div>
+            <div class="source-pill"><strong>Senha</strong><span>••••••••</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-history">
+        <div class="onboarding">
+          <h3>Histórico de eventos</h3>
+          <p>Lista curta de ocorrências para consulta rápida.</p>
+          <div class="timeline" style="margin-top:12px">
+            <div class="item"><div><strong>12:40</strong><small>abertura do evento</small></div><span class="chip alt">Aberto</span></div>
+            <div class="item"><div><strong>12:41</strong><small>notificação enviada</small></div><span class="chip">Concluído</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-signup">
+        <div class="onboarding">
+          <h3>Cadastro no aplicativo</h3>
+          <p>Fluxo livre com registro explícito da origem da entrada.</p>
+          <form class="signup-form" id="mobile-signup-form">
+            <input class="signup-input" id="mobile-signup-name" placeholder="Nome" value="Paciente Demo" />
+            <input class="signup-input" id="mobile-signup-email" type="email" placeholder="Email" value="mobile@botpan.local" />
+            <input class="signup-input" id="mobile-signup-cpf" placeholder="CPF" value="12345678901" />
+            <input class="signup-input" id="mobile-signup-password" type="password" placeholder="Senha" value="SenhaTeste123" />
+
+            <div class="signup-options">
+              <label class="signup-option">
+                <input type="radio" name="mobile-signup-source" value="OPEN_APP" checked />
+                <div>
+                  <strong>OPEN_APP</strong>
+                  <small>Cadastro livre no app</small>
+                </div>
+              </label>
+              <label class="signup-option">
+                <input type="radio" name="mobile-signup-source" value="SELF_REGISTERED" />
+                <div>
+                  <strong>SELF_REGISTERED</strong>
+                  <small>Autocadastro explícito</small>
+                </div>
+              </label>
+            </div>
+
+            <button class="button" type="submit">CRIAR CONTA</button>
+          </form>
+          <p class="muted" id="mobile-signup-message" style="margin-top:10px">O cadastro vai para /auth/register.</p>
+        </div>
+      </section>
+
+      <div class="footer">
+        <span class="chip">Áudio</span>
+        <span class="chip">Localização</span>
+        <span class="chip">Contatos</span>
+      </div>
+
+      <nav class="nav" aria-label="Navegação mobile">
+        <button class="active" data-screen="home">Home</button>
+        <button data-screen="login">Login</button>
+        <button data-screen="signup">Cadastro</button>
+        <button data-screen="status">Status</button>
+        <button data-screen="history">Histórico</button>
+      </nav>
+    </main>
+    <script>
+      const API_BASE = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') && location.port === '3791'
+        ? 'http://localhost:3790'
+        : '/api';
+      const mobileApiBadge = document.getElementById('mobile-api-badge');
+      const mobileHealthText = document.getElementById('mobile-health-text');
+      const mobileSignupForm = document.getElementById('mobile-signup-form');
+      const mobileSignupMessage = document.getElementById('mobile-signup-message');
+      const mobileTokenKey = 'botpan_access_token';
+
+      const navButtons = document.querySelectorAll('.nav button');
+      const screens = document.querySelectorAll('.screen');
+      navButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          navButtons.forEach((item) => item.classList.remove('active'));
+          screens.forEach((screen) => screen.classList.remove('active'));
+          button.classList.add('active');
+          const screen = document.getElementById(`screen-${button.dataset.screen}`);
+          if (screen) screen.classList.add('active');
+        });
+      });
+
+      async function checkHealth() {
+        try {
+          const response = await fetch(`${API_BASE}/health`);
+          const data = await response.json();
+          if (data.ok) {
+            mobileApiBadge.textContent = 'API: online';
+            mobileApiBadge.classList.add('ok');
+            mobileHealthText.textContent = 'backend disponível';
+          } else {
+            mobileApiBadge.textContent = 'API: instável';
+            mobileApiBadge.classList.add('warn');
+            mobileHealthText.textContent = 'backend com alerta';
+          }
+        } catch (error) {
+          mobileApiBadge.textContent = 'API: offline';
+          mobileApiBadge.classList.add('warn');
+          mobileHealthText.textContent = 'sem resposta da API';
+        }
+      }
+
+      mobileSignupForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        mobileSignupMessage.textContent = 'Criando conta...';
+        try {
+          const source = document.querySelector('input[name="mobile-signup-source"]:checked')?.value ?? 'OPEN_APP';
+          const response = await fetch(`${API_BASE}/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: document.getElementById('mobile-signup-name').value,
+              email: document.getElementById('mobile-signup-email').value,
+              cpf: document.getElementById('mobile-signup-cpf').value,
+              password: document.getElementById('mobile-signup-password').value,
+              registrationSource: source,
+            }),
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.message || 'Falha no cadastro');
+          }
+
+          localStorage.setItem(mobileTokenKey, data.accessToken);
+          mobileSignupMessage.textContent = `Conta criada com origem ${source}.`;
+        } catch (error) {
+          mobileSignupMessage.textContent = error.message;
+        }
+      });
+
+      checkHealth();
+    </script>
+  </body>
+</html>

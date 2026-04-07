@@ -3,6 +3,8 @@ services:
     image: postgres:15
     container_name: bot_pan_postgres
     restart: unless-stopped
+    ports:
+      - "5532:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-botpan}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-botpan}
@@ -58,6 +60,7 @@ services:
       - backend
     ports:
       - "3791:3791"
+      - "3792:3791"
     logging:
       driver: json-file
       options:

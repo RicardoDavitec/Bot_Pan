@@ -18,6 +18,14 @@ O projeto Bot_Pan está em fase de estruturação documental e operacional. A ba
 - Skills por app criados
 - Fluxo de commit e checklist operacional definidos
 - Checklist consolidado com status por fase
+- **Migração do Docker para o servidor remoto 172.21.31.167 concluída**
+- Painel web: HTML simples como etapa de prototipação; Next.js somente após estabilização dos fluxos centrais
+- App mobile: reorientação para atendimento de emergência em saúde de pacientes de alto risco
+- Botão do pânico consolidado como braço da plataforma de emergência em saúde
+- Escopo consolidado em um único produto de emergência em saúde com módulos assistenciais e operacionais
+- Mocks visuais iniciais criados para web e mobile
+- Plano de retomada do deploy definido para quando a Infra estabilizar DNS e proxy
+- Domínio público ainda diverge do backend esperado; há conflito de redirecionamento e a aplicação pública exposta é a simp_bot_pan, com `/api/health` indo para `/login`
 
 ## Progresso geral
 - **28 de 37 itens concluídos**

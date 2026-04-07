@@ -118,7 +118,11 @@
 ### Dia 19
 - [x] Integrar banco e serviços
 - [x] Revisar relações
-- [ ] Validar fluxo principal ponta a ponta
+- [x] Validar configuração do Docker Compose
+- [x] Subir backend no servidor remoto (porta 3790)
+- [x] Subir frontend no servidor remoto (porta 3791)
+- [x] Validar integração com banco de dados
+- [x] Testar endpoints principais
 
 ### Dia 20
 - [x] Fechar pendências da semana

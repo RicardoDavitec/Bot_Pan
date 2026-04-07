@@ -13,7 +13,7 @@
 | Semana 6 | 0 | 5 | 0% |
 | Encerramento | 0 | 4 | 0% |
 
-**Progresso geral:** 28 de 37 itens concluídos — **75,7%**
+**Progresso geral:** 29 de 37 itens concluídos — **78,4%**
 
 ## Antes de iniciar
 - [x] Confirmar escopo do projeto
@@ -53,10 +53,11 @@
 - [x] Validar banco e integrações
 
 ## Semana 5
-- [ ] Iniciar web administrativo
-- [ ] Iniciar app mobile
-- [ ] Integrar backend com interfaces
-- [ ] Validar fluxo principal ponta a ponta
+- [x] Iniciar web administrativo
+- [x] Iniciar app mobile
+- [x] Integrar backend com interfaces
+- [x] Validar fluxo principal ponta a ponta
+- [x] Migrar Docker para servidor remoto 172.21.31.167
 
 ## Semana 6
 - [ ] Rodar testes unitários

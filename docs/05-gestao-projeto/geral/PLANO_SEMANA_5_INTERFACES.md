@@ -8,6 +8,7 @@ A Semana 5 concentra a entrada do web e do mobile na camada de interface. A meta
 - Iniciar o app mobile de emergência
 - Preparar navegação básica e primeiros fluxos de uso
 - Garantir integração inicial com backend sem acoplar lógica desnecessária
+- Manter o web em base simples enquanto a navegação e o contrato da API amadurecem
 
 ## Prioridade de execução
 1. Base do painel web
@@ -17,18 +18,32 @@ A Semana 5 concentra a entrada do web e do mobile na camada de interface. A meta
 5. Login mobile
 6. Home mobile
 
+## Diretriz de tecnologia para o web
+- Usar HTML simples apenas como base de prototipação e validação visual
+- Migrar para Next.js quando houver estabilidade mínima de:
+	- login
+	- dashboard
+	- usuários
+	- auditoria
+	- contrato da API
+- Evitar migração antecipada para Next.js antes de fechar a navegação e as decisões de interface
+
 ## Entregas esperadas
 ### Web
 - Layout base
 - Login funcional
 - Dashboard inicial
 - Estrutura para usuários e contatos
+- Mock visual criado em [apps/web/public/index.html](../../../apps/web/public/index.html)
 
 ### Mobile
 - Estrutura base do app
 - Login inicial
 - Tela home
 - Pontos de entrada para pânico, contatos e histórico
+- Reorientação para atendimento de emergência em saúde de pacientes de alto risco
+- O botão do pânico permanece como recurso inicial, mas não como único objetivo do produto
+- Mock visual criado em [apps/mobile/public/index.html](../../../apps/mobile/public/index.html)
 
 ## Dependências já resolvidas
 - Backend base validado
@@ -40,8 +55,14 @@ A Semana 5 concentra a entrada do web e do mobile na camada de interface. A meta
 - Evitar expandir escopo visual antes de fechar os fluxos essenciais
 - Não iniciar telas complexas sem definir a navegação mínima
 - Manter o foco em integração e previsibilidade
+- Não migrar o painel para Next.js antes de validar a base funcional das telas essenciais
+- Não restringir o aplicativo ao botão do pânico se o caso de uso principal já indicar atendimento em saúde de alto risco
 
 ## Próximos passos imediatos
 - Consolidar o que entra no Dia 21
 - Definir se o primeiro corte da semana será web ou mobile
 - Revisar quais telas precisam apenas de stub e quais precisam de integração real
+- Confirmar o momento ideal para a migração do web para Next.js após a estabilização dos fluxos essenciais
+- Evoluir a navegação a partir dos mocks já criados
+- Exibir a origem do cadastro de forma explícita na interface web e mobile
+- Diferenciar visualmente cadastro assistido, convite e autocadastro no fluxo de entrada
