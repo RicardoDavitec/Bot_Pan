@@ -23,3 +23,47 @@ Nesta sessão, realizamos as seguintes atividades:
 ---
 
 **Nota:** Documentação gerada automaticamente para referência futura.
+
+---
+
+# Sessão de Trabalho - 7 de Abril de 2026
+
+## Resumo
+Nesta sessão, consolidamos a evolução funcional e documental do Bot_Pan:
+
+1. **Onboarding com origem explícita:**
+   - O backend passou a registrar a origem do cadastro com `registrationSource`.
+   - O schema Prisma foi sincronizado e a coluna física `registration_source` ficou disponível na tabela `User`.
+   - O fluxo de signup livre e o cadastro assistido passaram a diferenciar `OPEN_APP`, `SELF_REGISTERED`, `ASSISTED_PANEL` e `INVITED`.
+
+2. **Frontend e mobile evoluídos:**
+   - Os mocks web e mobile receberam navegação realista, telas de login, cadastro, dashboard, usuários, auditoria e status.
+   - O painel web passou a consumir a API via proxy em `/api`.
+   - O frontend foi publicado também na porta `3792` para testes locais alternativos.
+
+3. **Correção de proxy e cache:**
+   - O Nginx do frontend passou a encaminhar `/api/` para o backend.
+   - Foram adicionados headers `no-store` para reduzir cache de browser.
+   - Foi adicionada versão de página para forçar atualização de conteúdo.
+
+4. **Banco e credenciais:**
+   - O Postgres passou a ser exposto no host em `5532:5432`.
+   - O usuário padrão `admin@botpan.local` foi recriado com senha `senha123`.
+   - O login do admin foi validado com sucesso.
+
+5. **Documentação e organização:**
+   - O contrato da API foi atualizado com o mapeamento Prisma x banco para `registrationSource`.
+   - O plano da Semana 5, checklist e documentação de escopo foram consolidados.
+   - A documentação de sessão foi atualizada para registrar os passos executados.
+
+## Decisões registradas
+- O painel web pode começar como HTML simples, com migração para Next.js após estabilização dos fluxos centrais.
+- O app deve ser tratado como plataforma de emergência em saúde, com o botão do pânico como braço do produto.
+- O cadastro precisa registrar explicitamente a origem de entrada do usuário.
+
+## Resultado final
+- Backend validado.
+- Frontend e mobile com navegação funcional.
+- Fluxo de login e cadastro testado.
+- Admin padrão operacional.
+- Documentação e infraestrutura alinhadas para retomada do deploy.

@@ -73,6 +73,7 @@ export class AuthService {
           role: 'USER',
           active: true,
           supportOnly: false,
+          registrationSource: dto.registrationSource ?? 'SELF_REGISTERED',
         },
       });
 

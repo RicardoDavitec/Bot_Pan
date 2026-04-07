@@ -1,6 +1,7 @@
 import {
   IsBoolean,
   IsEmail,
+  IsIn,
   IsOptional,
   IsString,
   Matches,
@@ -37,6 +38,14 @@ export class UpdateUserDto {
   @IsOptional()
   @IsBoolean({ message: 'supportOnly deve ser boolean' })
   supportOnly?: boolean;
+
+  @IsOptional()
+  @IsString({ message: 'registrationSource deve ser uma string' })
+  @IsIn(['ASSISTED_PANEL', 'INVITED', 'OPEN_APP', 'SELF_REGISTERED'], {
+    message:
+      'registrationSource deve ser ASSISTED_PANEL, INVITED, OPEN_APP ou SELF_REGISTERED',
+  })
+  registrationSource?: 'ASSISTED_PANEL' | 'INVITED' | 'OPEN_APP' | 'SELF_REGISTERED';
 
   @IsOptional()
   @IsString({ message: 'CEP deve ser uma string' })

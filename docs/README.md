@@ -4,6 +4,7 @@
 Centralizar a documentação do projeto em camadas claras, com acesso rápido para desenvolvimento, operação e acompanhamento.
 
 ## Seções principais
+- [Mapa do projeto](MAPA_DO_PROJETO.md)
 - [Resumo executivo](RESUMO_EXECUTIVO.md)
 - [Arquitetura](ARQUITETURA.md)
 - [Estrutura do projeto](ESTRUTURA_PROJETO.md)
@@ -12,6 +13,15 @@ Centralizar a documentação do projeto em camadas claras, com acesso rápido pa
 - [Checklist](CHECKLIST.md)
 - [Checklist dia a dia](CHECKLIST_DIA_A_DIA.md)
 - [Infraestrutura e migração](05-gestao-projeto/infra/README.md)
+- [Plano paralelo sem dependência da Infra](05-gestao-projeto/geral/PLANO_PARALELO_SEM_INFRA.md)
+- [Contrato da API do backend](05-gestao-projeto/geral/CONTRATO_API_BACKEND.md)
+- [Mock de atendimento de emergência em saúde](05-gestao-projeto/geral/PLANO_MOCK_ATENDIMENTO_EMERGENCIA_SAUDE.md)
+- [Escopo consolidado da plataforma](05-gestao-projeto/geral/ESCOPO_CONSOLIDADO_PLATAFORMA_EMERGENCIA_SAUDE.md)
+- [Guia de leitura rápida](06-guias-rapidos/GUIA_LEITURA_RAPIDA.md)
+- [Plano de retomada do deploy](05-gestao-projeto/infra/PLANO_RETOMADA_DEPLOY.md)
+- [Pontos para discutir com a Infra](05-gestao-projeto/infra/PONTOS_PARA_DISCUTIR_COM_INFRA.md)
+- [Comprovação do DNS público](03-compilacao/problemas-e-solucoes/TENTATIVA_2026-04-07_COMPROVACAO_DNS_PUBLICO_172_21_28_255.md)
+- [Diagnóstico de alternância do DNS/proxy](03-compilacao/problemas-e-solucoes/TENTATIVA_2026-04-07_ALTERNANCIA_DNS_PROXY_ROUBO_ACESSO.md)
 
 ## Estrutura sugerida
 - 01-arquitetura
@@ -22,5 +32,25 @@ Centralizar a documentação do projeto em camadas claras, com acesso rápido pa
 - 09-visao-e-escopo
 - 10-imagens
 
+## Estrutura física criada
+- [01-arquitetura](01-arquitetura/README.md)
+- [03-compilacao](03-compilacao/README.md)
+- [05-gestao-projeto](05-gestao-projeto/README.md)
+- [06-guias-rapidos](06-guias-rapidos/README.md)
+- [08-setup](08-setup/README.md)
+- [09-visao-e-escopo](09-visao-e-escopo/README.md)
+- [10-imagens](10-imagens/README.md)
+
 ## Regra
 A documentação deve ajudar a executar, acompanhar e recuperar o projeto sem depender de memória informal.
+
+## Ordem de uso recomendada
+1. Resumo executivo
+2. Visão e escopo
+3. Arquitetura
+4. Cronograma
+5. Checklist
+6. Guia de leitura rápida
+7. Plano paralelo sem dependência da Infra
+8. Infraestrutura e migração
+9. Problemas e soluções

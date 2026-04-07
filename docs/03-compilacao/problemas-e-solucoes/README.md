@@ -1,0 +1,14 @@
+# Problemas e soluções
+
+## Objetivo
+Registrar tentativas, falhas, diagnósticos e correções do projeto.
+
+## Documentos
+- [Falha de backend sem conexão](TENTATIVA_2026-04-06_BACKEND_3790_REFUSED_CONEXAO.md)
+- [DNS apontando para outra aplicação](TENTATIVA_2026-04-06_DNS_PANICO_FRNACA_PONTANDO_APP_OUVIDORIA.md)
+- [Erro SSL no 3790](TENTATIVA_2026-04-06_HTTPS_3790_SSL_PROTOCOL_ERROR.md)
+- [SSH sem rota até o host](TENTATIVA_2026-04-06_SSH_SERVIDOR_NO_ROUTE_HOST.md)
+- [Testes backend sem suite](TENTATIVA_2026-04-06_TESTES_BACKEND_SEM_SUITE.md)
+- [DNS/proxy alternando acesso](TENTATIVA_2026-04-07_ALTERNANCIA_DNS_PROXY_ROUBO_ACESSO.md)
+- [Comprovação do DNS público](TENTATIVA_2026-04-07_COMPROVACAO_DNS_PUBLICO_172_21_28_255.md)
+- [Verificação de DNS e visibilidade externa](TENTATIVA_2026-04-07_VERIFICACAO_DNS_PROXY_VISIBILIDADE_EXTERNA.md)
