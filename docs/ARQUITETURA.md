@@ -26,7 +26,7 @@ O projeto deve seguir um monorepo com separação clara entre backend, web e mob
 
 ## Segurança
 - CORS controlado por ambiente
-- rate limiting em endpoints críticos
+- rate limiting em endpoints críticos previsto para implementação
 - tratamento seguro de erros
 - DTOs validados com class-validator
 

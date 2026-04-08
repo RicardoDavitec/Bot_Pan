@@ -23,20 +23,20 @@ O projeto Bot_Pan está em fase de estruturação documental e operacional. A ba
 - App mobile: reorientação para atendimento de emergência em saúde de pacientes de alto risco
 - Botão do pânico consolidado como braço da plataforma de emergência em saúde
 - Escopo consolidado em um único produto de emergência em saúde com módulos assistenciais e operacionais
-- Mocks visuais iniciais criados para web e mobile
+- Mocks visuais iniciais criados para web e mobile, com integração parcial real aos endpoints de auth e health
 - Plano de retomada do deploy definido para quando a Infra estabilizar DNS e proxy
 - Domínio público ainda diverge do backend esperado; há conflito de redirecionamento e a aplicação pública exposta é a simp_bot_pan, com `/api/health` indo para `/login`
 
 ## Progresso geral
-- **28 de 37 itens concluídos**
-- **75,7% de progresso global**
+- **31 de 37 itens concluídos**
+- **83,8% de progresso global**
 
 ## Próximos focos
-1. Iniciar interfaces da Semana 5
-2. Consolidar trilha de auditoria
-3. Revisar docs de Semana 4
-4. Preparar Semana 5
-5. Organizar a ordem de execução da Semana 5
+1. Preparar Docker e deploy
+2. Fechar documentação final
+3. Revisar checklist de produção
+4. Consolidar trilha de auditoria
+5. Refinar a navegação e o contrato de consumo das interfaces
 
 ## Observação
 Este resumo deve ser atualizado à medida que o projeto avançar, especialmente após cada fechamento de fase.

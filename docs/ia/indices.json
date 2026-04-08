@@ -1,0 +1,22 @@
+{
+  "projeto": "Bot_Pan",
+  "camada": "orientacao-ia",
+  "fontes": {
+    "executivo": "../RESUMO_EXECUTIVO.md",
+    "operacional": "../CHECKLIST.md",
+    "detalhado": "../CHECKLIST_DIA_A_DIA.md",
+    "arquitetura": "../ARQUITETURA.md",
+    "cronograma": "../CRONOGRAMA.md",
+    "decisoes": "../DECISOES.md",
+    "infra": "../05-gestao-projeto/infra/README.md",
+    "contrato_api": "../05-gestao-projeto/geral/CONTRATO_API_BACKEND.md"
+  },
+  "prioridades": [
+    "estado atual",
+    "regras",
+    "checklist",
+    "contrato",
+    "infra",
+    "historico"
+  ]
+}

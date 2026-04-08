@@ -133,6 +133,8 @@
 
 ## Semana 5 — Interfaces
 
+> Nota: esta seção detalha o backlog funcional da evolução das interfaces a partir dos mocks já existentes. O marco executivo da Semana 5 já foi fechado como prototipação e integração inicial; aqui ficam os itens que ainda precisam ser implementados no ciclo funcional.
+
 ### Dia 21
 - [ ] Criar base do painel web
 - [ ] Criar layout inicial
@@ -163,8 +165,8 @@
 ## Semana 6 — Fechamento
 
 ### Dia 26
-- [ ] Rodar testes unitários
-- [ ] Rodar testes e2e
+- [x] Rodar testes unitários
+- [x] Rodar testes e2e
 - [ ] Corrigir falhas críticas
 
 ### Dia 27

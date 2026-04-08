@@ -1,0 +1,18 @@
+{
+  "ordem": [
+    "docs/RESUMO_EXECUTIVO.md",
+    "docs/CHECKLIST.md",
+    "docs/CHECKLIST_DIA_A_DIA.md",
+    "docs/DECISOES.md",
+    "docs/CRONOGRAMA.md",
+    "docs/ARQUITETURA.md",
+    "docs/05-gestao-projeto/geral/CONTRATO_API_BACKEND.md",
+    "docs/05-gestao-projeto/infra/PLANO_RETOMADA_DEPLOY.md"
+  ],
+  "uso": {
+    "executivo": "resumo e estado",
+    "operacional": "checklist e cronograma",
+    "tecnico": "arquitetura e contrato",
+    "infra": "retomada e rollback"
+  }
+}

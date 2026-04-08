@@ -67,3 +67,31 @@ Nesta sessão, consolidamos a evolução funcional e documental do Bot_Pan:
 - Fluxo de login e cadastro testado.
 - Admin padrão operacional.
 - Documentação e infraestrutura alinhadas para retomada do deploy.
+
+---
+
+# Sessão de Trabalho - 8 de Abril de 2026
+
+## Resumo
+Nesta sessão, consolidamos o estado atual do projeto e organizamos o próximo passo operacional:
+
+1. **Leitura do estado atual do MVP:**
+   - O backend já expõe o contrato dos endpoints principais.
+   - O health check e a raiz do serviço estão definidos.
+   - O bloqueio central continua sendo a publicação pública estável da stack correta.
+
+2. **Planejamento da execução seguinte:**
+   - Foi criado o plano de execução para 2026-04-09 com foco em validação da stack, Swagger e smoke test.
+   - O roteiro prioriza infraestrutura, backend e teste mínimo do fluxo autenticado.
+
+3. **Documentação de apoio atualizada:**
+   - O índice de infraestrutura foi atualizado com o novo plano.
+   - O estado da IA permanece coerente com o resumo executivo e com o checklist vigente.
+
+## Decisão registrada
+- Não avançar para um marco de release sem evidência de que o domínio público aponta para o Bot_Pan correto.
+
+## Resultado esperado para a próxima janela
+- Stack correta validada.
+- Backend e frontend demonstráveis.
+- Bloqueios documentados de forma objetiva.
