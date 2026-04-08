@@ -9,6 +9,13 @@ Bot_Pan é um projeto monorepo unificado com backend, web, mobile e documentaç�
 - Preservar o padrão de estrutura por apps e docs.
 - Evitar duplicação de conhecimento.
 
+## Padrão global de resposta
+- Sempre responder nesta ordem: resultado objetivo, estado do plano/checklist, proximo item do plano, e so depois eventuais ideias extras.
+- Antes de sugerir novos caminhos, destacar o item seguinte do checklist ou todo mais relevante.
+- Se houver dois proximos passos claros, mostrar no maximo dois e manter o foco no plano documentado.
+- Quando a tarefa alterar o estado do projeto, atualizar docs, checklist ou todo pertinente antes de encerrar.
+- Evitar encerrar tarefas com muitas alternativas paralelas quando existir um proximo passo definido pelo plano.
+
 ## Estrutura principal
 - `apps/backend`
 - `apps/web`
@@ -40,6 +47,7 @@ Bot_Pan é um projeto monorepo unificado com backend, web, mobile e documentaç�
 - Atualizar índices e checklists sempre que houver alteração relevante.
 - Evitar arquivos soltos sem contexto.
 - Usar `docs/05-gestao-projeto/geral/FLUXO_COMMIT_CHECKLIST.md` como referência operacional para commits e validação.
+- Manter o plano, os checklists e os todo lists como fonte principal de direção para a execução.
 
 ## Skills recomendados
 - `documentar` para planos, guias, progresso e decisões.

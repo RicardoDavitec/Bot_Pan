@@ -12,6 +12,7 @@ Centralizar a documentação do projeto em camadas claras, com acesso rápido pa
 - [Decisões](DECISOES.md)
 - [Checklist](CHECKLIST.md)
 - [Checklist dia a dia](CHECKLIST_DIA_A_DIA.md)
+- [Estrutura documental humana + IA](05-gestao-projeto/geral/ESTRUTURA_DOCUMENTAL_HUMANA_IA.md)
 - [Infraestrutura e migração](05-gestao-projeto/infra/README.md)
 - [Plano paralelo sem dependência da Infra](05-gestao-projeto/geral/PLANO_PARALELO_SEM_INFRA.md)
 - [Contrato da API do backend](05-gestao-projeto/geral/CONTRATO_API_BACKEND.md)
@@ -20,6 +21,7 @@ Centralizar a documentação do projeto em camadas claras, com acesso rápido pa
 - [Guia de leitura rápida](06-guias-rapidos/GUIA_LEITURA_RAPIDA.md)
 - [Plano de retomada do deploy](05-gestao-projeto/infra/PLANO_RETOMADA_DEPLOY.md)
 - [Pontos para discutir com a Infra](05-gestao-projeto/infra/PONTOS_PARA_DISCUTIR_COM_INFRA.md)
+- [Camada de orientação para IA](ia/README.md)
 - [Comprovação do DNS público](03-compilacao/problemas-e-solucoes/TENTATIVA_2026-04-07_COMPROVACAO_DNS_PUBLICO_172_21_28_255.md)
 - [Diagnóstico de alternância do DNS/proxy](03-compilacao/problemas-e-solucoes/TENTATIVA_2026-04-07_ALTERNANCIA_DNS_PROXY_ROUBO_ACESSO.md)
 
@@ -31,6 +33,7 @@ Centralizar a documentação do projeto em camadas claras, com acesso rápido pa
 - 08-setup
 - 09-visao-e-escopo
 - 10-imagens
+- ia
 
 ## Estrutura física criada
 - [01-arquitetura](01-arquitetura/README.md)

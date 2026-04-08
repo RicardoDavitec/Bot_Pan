@@ -31,3 +31,15 @@ Fecha a sessao do dia com registro objetivo em `docs/05-gestao-projeto/geral/`.
 - Nao inventar atividades.
 - Se nao houver commit no dia, registrar o contexto real da conversa.
 - Nao misturar com backup ou auditoria de docs.
+
+## Saida padrao esperada
+- Resultado objetivo do encerramento
+- Estado atual do plano/checklist
+- Proximo item para continuidade no dia seguinte
+- Ideias extras apenas se nao desviarem do fluxo principal
+
+## Ordem fixa de saida
+1. Resultado objetivo
+2. Estado do plano/checklist
+3. Proximo passo
+4. Extras opcionais alinhados ao plano

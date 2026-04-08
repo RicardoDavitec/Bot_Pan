@@ -9,11 +9,13 @@
 | Semana 2 | 8 | 8 | 100% |
 | Semana 3 | 4 | 4 | 100% |
 | Semana 4 | 4 | 4 | 100% |
-| Semana 5 | 0 | 4 | 0% |
-| Semana 6 | 0 | 5 | 0% |
+| Semana 5 | 5 | 5 | 100% |
+| Semana 6 | 2 | 5 | 40% |
 | Encerramento | 0 | 4 | 0% |
 
-**Progresso geral:** 29 de 37 itens concluídos — **78,4%**
+**Progresso geral:** 31 de 37 itens concluídos — **83,8%**
+
+> Observação: a Semana 5 contabiliza o marco de prototipação e integração inicial das interfaces com o backend validado. O detalhamento funcional da evolução das telas permanece registrado em [CHECKLIST_DIA_A_DIA.md](CHECKLIST_DIA_A_DIA.md).
 
 ## Antes de iniciar
 - [x] Confirmar escopo do projeto
@@ -35,8 +37,7 @@
 - [x] Criar `main.ts` com segurança e logs
 - [x] Criar health check
 - [x] Criar Swagger
-- [x] Criar filtro global de exceções
-- [x] Criar helper seguro de erro
+- [x] Criar filtro global de exceções e resposta segura de erro
 - [x] Revisar segurança do backend
 - [x] Validar boot inicial
 
@@ -60,8 +61,8 @@
 - [x] Migrar Docker para servidor remoto 172.21.31.167
 
 ## Semana 6
-- [ ] Rodar testes unitários
-- [ ] Rodar testes e2e
+- [x] Rodar testes unitários
+- [x] Rodar testes e2e
 - [ ] Preparar Docker e deploy
 - [ ] Fechar documentação final
 - [ ] Revisar checklist de produção

@@ -31,3 +31,15 @@ Executa auditoria da documentacao do Bot_Pan com relatorio objetivo e priorizaca
 - Nao usar este skill para criar docs novas de progresso ou log de tentativa.
 - Nao ignorar links quebrados.
 - Nao fazer alteracoes amplas sem confirmar o escopo.
+
+## Saida padrao esperada
+- Resultado objetivo da auditoria
+- Estado atual do plano/checklist de documentos
+- Proximo item de correcao ou validacao
+- Ideias extras apenas se nao desviarem do fluxo principal
+
+## Ordem fixa de saida
+1. Resultado objetivo
+2. Estado do plano/checklist
+3. Proximo passo
+4. Extras opcionais alinhados ao plano

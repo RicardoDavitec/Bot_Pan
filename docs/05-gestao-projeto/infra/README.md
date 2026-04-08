@@ -8,6 +8,7 @@ Centralizar orientações de infraestrutura, migração, deploy e rollback do pr
 - [Roteiro curto de migração](ROTEIRO_CURTO_MIGRACAO_SERVIDOR_172_21_31_167.md)
 - [Roteiro de execução no servidor](ROTEIRO_EXECUCAO_SERVIDOR_172_21_31_167.md)
 - [Guia de deploy no servidor](GUIA_DEPLOY_SERVIDOR_172_21_31_167.md)
+- [Plano de execução 2026-04-09](PLANO_EXECUCAO_2026-04-09.md)
 - [Configuração de proxy 80/443](CONFIG_PROXY_80_443_172_21_31_167.md)
 - [Checklist de corte](CHECKLIST_CUTOVER_172_21_31_167.md)
 - [Plano de retomada do deploy](PLANO_RETOMADA_DEPLOY.md)

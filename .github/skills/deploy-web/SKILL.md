@@ -26,3 +26,15 @@ Executa deploy do web do Bot_Pan com foco em previsibilidade, env pública e int
 - Não misturar com backend ou mobile.
 - Se o problema for de erro ou falha, usar `registrar-tentativa`.
 - Manter o processo simples e repetível.
+
+## Saida padrao esperada
+- Resultado objetivo da acao
+- Estado atual do plano/checklist
+- Proximo item do plano
+- Ideias extras apenas se nao desviarem do fluxo principal
+
+## Ordem fixa de saida
+1. Resultado objetivo
+2. Estado do plano/checklist
+3. Proximo passo
+4. Extras opcionais alinhados ao plano

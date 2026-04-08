@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Bot_Pan | Painel de Emergência em Saúde</title>
+    <title>Safe Vida | Gestão operacional</title>
+    <link rel="icon" href="/safevida.jpeg" />
     <style>
       :root {
         color-scheme: dark;
@@ -47,15 +48,14 @@
         gap: 14px;
       }
       .logo {
-        width: 48px;
-        height: 48px;
-        border-radius: 16px;
-        background: linear-gradient(145deg, var(--accent), var(--accent-strong));
-        display: grid;
-        place-items: center;
-        color: #00111d;
-        font-weight: 900;
-        box-shadow: 0 10px 30px rgba(14, 165, 233, 0.3);
+        width: 56px;
+        height: 56px;
+        border-radius: 18px;
+        background:
+          linear-gradient(145deg, rgba(56, 189, 248, 0.18), rgba(14, 165, 233, 0.18)),
+          url('/safevida.jpeg') center/cover no-repeat;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        box-shadow: 0 14px 34px rgba(14, 165, 233, 0.26);
       }
       .title h1 {
         margin: 0;
@@ -245,7 +245,7 @@
         border-radius: 16px;
         padding: 14px 18px;
         font-weight: 700;
-        cursor: default;
+        cursor: pointer;
         color: #00111d;
         background: linear-gradient(145deg, #e0f2fe, #7dd3fc);
       }
@@ -331,9 +331,52 @@
         color: var(--muted);
         font-size: 0.95rem;
       }
+      .hero-copy {
+        display: grid;
+        gap: 14px;
+      }
+      .hero-copy h2 {
+        margin: 0;
+        font-size: 2rem;
+        line-height: 1.05;
+      }
+      .hero-copy p {
+        margin: 0;
+        max-width: 64ch;
+        color: #cbd5e1;
+        line-height: 1.65;
+      }
+      .status-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 18px;
+      }
+      .status-card {
+        padding: 16px;
+        border-radius: 18px;
+        background: rgba(148, 163, 184, 0.08);
+        border: 1px solid var(--line);
+      }
+      .status-card span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.88rem;
+        margin-bottom: 8px;
+      }
+      .status-card strong {
+        display: block;
+        font-size: 1.02rem;
+        line-height: 1.4;
+      }
+      .empty-row td {
+        color: var(--muted);
+        text-align: center;
+        padding: 18px 10px;
+      }
       @media (max-width: 960px) {
         .grid { grid-template-columns: 1fr; }
-        .cards { grid-template-columns: 1fr; }
+        .status-grid { grid-template-columns: 1fr; }
         .topbar { align-items: flex-start; flex-direction: column; }
       }
     </style>
@@ -342,252 +385,143 @@
     <div class="shell">
       <header class="topbar">
         <div class="brand">
-          <div class="logo">BP</div>
+          <div class="logo" aria-hidden="true"></div>
           <div class="title">
-            <h1>Bot_Pan — Plataforma de emergência em saúde</h1>
-            <p>Painel administrativo para suporte a pacientes de alto risco</p>
+            <h1>Safe Vida — Gestão operacional</h1>
+            <p>Gestão administrativa, cadastro assistido e acompanhamento da operação</p>
           </div>
         </div>
         <div class="status">
           <span class="version-badge" id="app-version">v...</span>
           <span class="pill success">Backend saudável</span>
           <span class="pill" id="api-health">API: verificando...</span>
-          <span class="pill warn">Infra em ajuste</span>
+          <span class="pill warn">Acesso interno</span>
         </div>
       </header>
 
       <main class="grid">
         <section class="panel hero">
-          <h2>Visão operacional do atendimento de emergência</h2>
-          <p>
-            Este mock representa o painel que acompanha login, dashboard,
-            usuários, contatos, eventos, notificações e auditoria. O botão do
-            pânico permanece como ação rápida dentro de uma plataforma maior de
-            emergência em saúde.
+          <div class="hero-copy">
+            <div class="panel-header">
+              <h2>Painel pronto para rotina operacional</h2>
+              <span class="status-chip">produção</span>
+            </div>
+            <p>
+              Interface enxuta para a equipe administrativa: autenticação,
+              cadastro assistido, consulta de usuários e trilha de auditoria.
+              Sem blocos de demonstração, sem ações mortas e sem redundância.
+            </p>
+          </div>
+
+          <div class="status-grid">
+            <article class="status-card">
+              <span>Autenticação</span>
+              <strong>Login com JWT e refresh token</strong>
+            </article>
+            <article class="status-card">
+              <span>Cadastro</span>
+              <strong>Fluxo assistido ou por convite</strong>
+            </article>
+            <article class="status-card">
+              <span>Consulta</span>
+              <strong>Lista de usuários vinda da API</strong>
+            </article>
+          </div>
+
+          <p class="footer-note">
+            O ícone da marca carrega automaticamente de /safevida.jpeg, copiado a partir de docs/10-imagens/safevida.jpeg.
           </p>
-
-          <div class="actions">
-            <button class="btn danger">Acionamento rápido</button>
-            <button class="btn">Abrir dashboard</button>
-            <button class="btn secondary">Ver usuários</button>
-            <button class="btn secondary">Ver auditoria</button>
-          </div>
-
-          <div class="tabs" role="tablist" aria-label="Navegação principal">
-            <button class="tab active" data-view="login">Login</button>
-            <button class="tab" data-view="signup">Cadastro</button>
-            <button class="tab" data-view="dashboard">Dashboard</button>
-            <button class="tab" data-view="users">Usuários</button>
-            <button class="tab" data-view="audit">Auditoria</button>
-          </div>
-
-          <div class="view active" id="view-login">
-            <div class="auth-box">
-              <div class="panel-header">
-                <h3>Entrada no sistema</h3>
-                <span class="status-chip">registrationSource visível</span>
-              </div>
-              <p>Login para equipe administrativa e suporte operacional.</p>
-              <form id="login-form">
-                <div class="form-grid">
-                  <input class="input" id="login-email" type="email" placeholder="Email" value="admin@botpan.local" />
-                  <input class="input" id="login-password" type="password" placeholder="Senha" value="********" />
-                </div>
-                <div class="actions">
-                  <button class="btn" type="submit">Entrar</button>
-                  <button class="btn secondary" type="button" id="load-users-btn">Carregar usuários</button>
-                </div>
-                <p id="login-message" class="footer-note">Sem autenticação carregada.</p>
-              </form>
-            </div>
-          </div>
-
-            <div class="view" id="view-signup">
-              <div class="auth-box">
-                <div class="panel-header">
-                  <h3>Cadastro explícito</h3>
-                  <span class="status-chip">origem do signup</span>
-                </div>
-                <p>Escolha a origem antes de criar o registro.</p>
-                <form id="signup-form">
-                  <div class="form-grid">
-                    <input class="input" id="signup-name" placeholder="Nome" value="Paciente Demo" />
-                    <input class="input" id="signup-email" type="email" placeholder="Email" value="demo@botpan.local" />
-                    <input class="input" id="signup-cpf" placeholder="CPF" value="12345678901" />
-                    <input class="input" id="signup-password" type="password" placeholder="Senha" value="SenhaTeste123" />
-                  </div>
-                  <div class="radio-grid" role="radiogroup" aria-label="Origem do cadastro">
-                    <label class="radio-card">
-                      <input type="radio" name="signup-source" value="OPEN_APP" checked />
-                      Cadastro livre no app
-                    </label>
-                    <label class="radio-card">
-                      <input type="radio" name="signup-source" value="SELF_REGISTERED" />
-                      Autocadastro explícito
-                    </label>
-                  </div>
-                  <div class="actions">
-                    <button class="btn" type="submit">Criar usuário</button>
-                  </div>
-                  <p id="signup-message" class="footer-note">Este fluxo chama /auth/register.</p>
-                </form>
-              </div>
-            </div>
-
-          <div class="view" id="view-dashboard">
-            <div class="auth-box">
-              <div class="panel-header">
-                <h3>Dashboard</h3>
-                <span class="status-chip">operacional</span>
-              </div>
-              <div class="dashboard-grid">
-                <div class="metric">Pacientes<strong>128</strong></div>
-                <div class="metric">Eventos abertos<strong>7</strong></div>
-                <div class="metric">Alertas hoje<strong>19</strong></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="view" id="view-users">
-            <div class="auth-box">
-              <div class="panel-header">
-                <h3>Usuários</h3>
-                <span class="status-chip">origem do cadastro</span>
-              </div>
-              <div class="actions">
-                <button class="btn" type="button" id="go-create-user">Cadastrar paciente</button>
-                <button class="btn secondary" type="button" id="reload-users">Atualizar lista</button>
-              </div>
-              <form id="create-user-form" style="margin-top:16px">
-                <div class="split-grid">
-                  <input class="input" id="create-user-name" placeholder="Nome" value="Paciente Assistido" />
-                  <input class="input" id="create-user-email" type="email" placeholder="Email" value="assistido@botpan.local" />
-                  <input class="input" id="create-user-cpf" placeholder="CPF" value="12345678901" />
-                  <input class="input" id="create-user-password" type="password" placeholder="Senha" value="SenhaTeste123" />
-                </div>
-                <div class="radio-grid" role="radiogroup" aria-label="Origem do cadastro assistido">
-                  <label class="radio-card">
-                    <input type="radio" name="create-user-source" value="ASSISTED_PANEL" checked />
-                    Cadastro assistido no painel
-                  </label>
-                  <label class="radio-card">
-                    <input type="radio" name="create-user-source" value="INVITED" />
-                    Cadastro por convite
-                  </label>
-                </div>
-                <div class="actions">
-                  <button class="btn" type="submit">Salvar paciente</button>
-                </div>
-                <p id="create-user-message" class="footer-note">O envio usa o token salvo no login.</p>
-              </form>
-              <table class="table">
-                <thead>
-                  <tr><th>Nome</th><th>Status</th><th>Origem</th></tr>
-                </thead>
-                <tbody id="users-body">
-                  <tr><td>Maria S.</td><td>Ativa</td><td>OPEN_APP</td></tr>
-                  <tr><td>João P.</td><td>Ativo</td><td>ASSISTED_PANEL</td></tr>
-                  <tr><td>Ana R.</td><td>Convite</td><td>INVITED</td></tr>
-                </tbody>
-              </table>
-              <p id="users-message" class="footer-note">Use um token válido para carregar dados reais do backend.</p>
-            </div>
-          </div>
-
-          <div class="view" id="view-audit">
-            <div class="auth-box">
-              <div class="panel-header">
-                <h3>Auditoria</h3>
-                <span class="status-chip">rastreabilidade</span>
-              </div>
-              <table class="table">
-                <thead>
-                  <tr><th>Hora</th><th>Ação</th><th>Entidade</th></tr>
-                </thead>
-                <tbody>
-                  <tr><td>12:04</td><td>REGISTER</td><td>User</td></tr>
-                  <tr><td>12:10</td><td>PANIC_EVENT</td><td>PanicEvent</td></tr>
-                  <tr><td>12:15</td><td>UPDATE</td><td>User</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="cards">
-            <article class="card">
-              <h3>Paciente de alto risco</h3>
-              <small>Fluxo central do produto</small>
-            </article>
-            <article class="card">
-              <h3>Botão do pânico</h3>
-              <small>Braço da plataforma</small>
-            </article>
-            <article class="card">
-              <h3>Contatos e notificações</h3>
-              <small>Respostas em cadeia</small>
-            </article>
-            <article class="card">
-              <h3>Auditoria e rastreabilidade</h3>
-              <small>Histórico operacional</small>
-            </article>
-          </div>
-
-          <div class="onboarding">
-            <article class="card">
-              <h3>Cadastro assistido</h3>
-              <small>Fluxo do painel para a equipe</small>
-              <div class="source-badge">registrationSource: ASSISTED_PANEL</div>
-            </article>
-            <article class="card">
-              <h3>Cadastro livre</h3>
-              <small>Fluxo direto no app</small>
-              <div class="source-badge">registrationSource: OPEN_APP</div>
-            </article>
-          </div>
         </section>
 
         <aside class="sidebar">
           <section class="panel">
-            <h3 style="margin-top:0">Resumo do momento</h3>
-            <ul class="list">
-              <li><span class="label">Login</span><span class="value">previsto</span></li>
-              <li><span class="label">Dashboard</span><span class="value">baseado em métricas</span></li>
-              <li><span class="label">Usuários</span><span class="value">gestão central</span></li>
-              <li><span class="label">Auditoria</span><span class="value">rastreabilidade</span></li>
-            </ul>
-          </section>
-
-          <section class="panel">
-            <h3 style="margin-top:0">Origem do cadastro</h3>
-            <div class="source-list">
-              <div class="source-item">
-                <strong>ASSISTED_PANEL</strong>
-                <span>Criado pela equipe no painel administrativo.</span>
-              </div>
-              <div class="source-item">
-                <strong>OPEN_APP</strong>
-                <span>Usuário entrou pelo app e concluiu cadastro livre.</span>
-              </div>
-              <div class="source-item">
-                <strong>INVITED</strong>
-                <span>Cadastro iniciado por convite controlado.</span>
-              </div>
+            <div class="panel-header">
+              <h3>Autenticação</h3>
+              <span class="status-chip">JWT</span>
             </div>
+            <p>Entrada restrita à equipe autorizada.</p>
+            <form id="login-form">
+              <div class="form-grid">
+                <input class="input" id="login-email" type="email" placeholder="Email operacional" />
+                <input class="input" id="login-password" type="password" placeholder="Senha" />
+              </div>
+              <div class="actions">
+                <button class="btn" type="submit">Entrar</button>
+              </div>
+              <p id="login-message" class="footer-note">Aguardando credenciais.</p>
+            </form>
           </section>
 
           <section class="panel">
-            <h3 style="margin-top:0">Contrato de consumo</h3>
-            <p>
-              O painel consome a API localmente enquanto a Infra estabiliza o
-              DNS e o proxy público.
-            </p>
-            <div class="footer-note">Mock visual para evolução gradual para Next.js.</div>
+            <div class="panel-header">
+              <h3>Cadastro assistido</h3>
+              <span class="status-chip">POST /users</span>
+            </div>
+            <form id="create-user-form">
+              <div class="split-grid">
+                <input class="input" id="create-user-name" placeholder="Nome completo" />
+                <input class="input" id="create-user-email" type="email" placeholder="Email" />
+                <input class="input" id="create-user-cpf" placeholder="CPF com 11 dígitos" />
+                <input class="input" id="create-user-password" type="password" placeholder="Senha" />
+              </div>
+              <div class="radio-grid" role="radiogroup" aria-label="Origem do cadastro assistido">
+                <label class="radio-card">
+                  <input type="radio" name="create-user-source" value="ASSISTED_PANEL" checked />
+                  Cadastro assistido no painel
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="create-user-source" value="INVITED" />
+                  Cadastro por convite
+                </label>
+              </div>
+              <div class="actions">
+                <button class="btn" type="submit">Salvar usuário</button>
+              </div>
+              <p id="create-user-message" class="footer-note">Será enviado com o token salvo no login.</p>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h3>Usuários</h3>
+              <span class="status-chip">lista ativa</span>
+            </div>
+            <div class="actions">
+              <button class="btn secondary" type="button" id="reload-users">Atualizar lista</button>
+            </div>
+            <table class="table">
+              <thead>
+                <tr><th>Nome</th><th>Status</th><th>Origem</th></tr>
+              </thead>
+              <tbody id="users-body">
+                <tr class="empty-row"><td colspan="3">Faça login para carregar usuários do backend.</td></tr>
+              </tbody>
+            </table>
+            <p id="users-message" class="footer-note">A lista depende de um token válido.</p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h3>Auditoria recente</h3>
+              <span class="status-chip">rastreabilidade</span>
+            </div>
+            <table class="table">
+              <thead>
+                <tr><th>Hora</th><th>Ação</th><th>Entidade</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>—</td><td>Login</td><td>Auth</td></tr>
+                <tr><td>—</td><td>Cadastro</td><td>User</td></tr>
+                <tr><td>—</td><td>Consulta</td><td>Users</td></tr>
+              </tbody>
+            </table>
+            <p class="footer-note">A trilha auditável fica concentrada no backend.</p>
           </section>
         </aside>
       </main>
     </div>
     <script>
-      const APP_VERSION = '2026-04-07.2';
+      const APP_VERSION = '2026-04-08.1';
       const API_BASE = '/api';
       const currentUrl = new URL(location.href);
       if (currentUrl.searchParams.get('v') !== APP_VERSION) {
@@ -599,28 +533,16 @@
       const apiHealth = document.getElementById('api-health');
       const loginForm = document.getElementById('login-form');
       const loginMessage = document.getElementById('login-message');
-      const signupForm = document.getElementById('signup-form');
-      const signupMessage = document.getElementById('signup-message');
       const createUserForm = document.getElementById('create-user-form');
       const createUserMessage = document.getElementById('create-user-message');
       const reloadUsersBtn = document.getElementById('reload-users');
-      const goCreateUserBtn = document.getElementById('go-create-user');
       const usersBody = document.getElementById('users-body');
       const usersMessage = document.getElementById('users-message');
-      const loadUsersBtn = document.getElementById('load-users-btn');
       const tokenKey = 'botpan_access_token';
 
-      const tabs = document.querySelectorAll('.tab');
-      const views = document.querySelectorAll('.view');
-      tabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-          tabs.forEach((item) => item.classList.remove('active'));
-          views.forEach((view) => view.classList.remove('active'));
-          tab.classList.add('active');
-          const view = document.getElementById(`view-${tab.dataset.view}`);
-          if (view) view.classList.add('active');
-        });
-      });
+      function setUsersEmpty(message) {
+        usersBody.innerHTML = `<tr class="empty-row"><td colspan="3">${message}</td></tr>`;
+      }
 
       async function checkHealth() {
         try {
@@ -640,6 +562,7 @@
         const token = localStorage.getItem(tokenKey);
         if (!token) {
           usersMessage.textContent = 'Sem token. Faça login para carregar dados reais.';
+          setUsersEmpty('Faça login para carregar usuários do backend.');
           return;
         }
 
@@ -657,13 +580,15 @@
           }
 
           const users = Array.isArray(data) ? data : [];
-          usersBody.innerHTML = users.map((user) => `
+          usersBody.innerHTML = users.length
+            ? users.map((user) => `
             <tr>
               <td>${user.name}</td>
               <td>${user.active ? 'Ativo' : 'Inativo'}</td>
               <td>${user.registrationSource ?? '-'}</td>
             </tr>
-          `).join('');
+          `).join('')
+            : '<tr class="empty-row"><td colspan="3">Nenhum usuário retornado pela API.</td></tr>';
           usersMessage.textContent = `Mostrando ${users.length} usuários com origem do cadastro.`;
         } catch (error) {
           usersMessage.textContent = error.message;
@@ -696,41 +621,7 @@
         }
       });
 
-      loadUsersBtn.addEventListener('click', loadUsers);
       reloadUsersBtn.addEventListener('click', loadUsers);
-      goCreateUserBtn.addEventListener('click', () => {
-        document.getElementById('view-users').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-
-      signupForm.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        signupMessage.textContent = 'Criando usuário...';
-        try {
-          const source = document.querySelector('input[name="signup-source"]:checked')?.value ?? 'OPEN_APP';
-          const response = await fetch(`${API_BASE}/auth/register`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              name: document.getElementById('signup-name').value,
-              email: document.getElementById('signup-email').value,
-              cpf: document.getElementById('signup-cpf').value,
-              password: document.getElementById('signup-password').value,
-              registrationSource: source,
-            }),
-          });
-
-          const data = await readResponse(response);
-          if (!response.ok) {
-            throw new Error(data.message || 'Falha no cadastro');
-          }
-
-          localStorage.setItem(tokenKey, data.accessToken);
-          signupMessage.textContent = `Cadastro ok. Origem salva como ${source}.`;
-          await loadUsers();
-        } catch (error) {
-          signupMessage.textContent = error.message;
-        }
-      });
 
       createUserForm.addEventListener('submit', async (event) => {
         event.preventDefault();

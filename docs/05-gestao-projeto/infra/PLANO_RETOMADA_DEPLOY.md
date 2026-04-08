@@ -4,7 +4,7 @@
 Preparar a retomada do deploy do Bot_Pan quando a Infra estabilizar DNS, proxy e publicação pública.
 
 ## Estado atual
-- Backend validado com testes básicos passando
+- Backend validado com testes unitários e e2e passando
 - Contrato da API documentado
 - Mocks web e mobile criados
 - DNS público e proxy já diagnosticados

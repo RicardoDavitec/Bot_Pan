@@ -1,11 +1,11 @@
 # Plano da Semana 5 — Interfaces
 
 ## Sumário executivo
-A Semana 5 concentra a entrada do web e do mobile na camada de interface. A meta é sair da fase puramente estrutural e iniciar fluxos navegáveis, previsíveis e conectados ao backend já validado.
+A Semana 5 concentra a entrada do web e do mobile na camada de interface. O marco executivo já contempla mocks visuais e integração parcial com o backend validado; o que segue neste plano é a evolução funcional das telas e da navegação.
 
 ## Objetivo da semana
-- Iniciar o painel web administrativo
-- Iniciar o app mobile de emergência
+- Consolidar o painel web administrativo a partir dos mocks já criados
+- Consolidar o app mobile de emergência a partir dos mocks já criados
 - Preparar navegação básica e primeiros fluxos de uso
 - Garantir integração inicial com backend sem acoplar lógica desnecessária
 - Manter o web em base simples enquanto a navegação e o contrato da API amadurecem
@@ -30,15 +30,15 @@ A Semana 5 concentra a entrada do web e do mobile na camada de interface. A meta
 
 ## Entregas esperadas
 ### Web
-- Layout base
-- Login funcional
-- Dashboard inicial
-- Estrutura para usuários e contatos
+- Layout base em HTML para prototipação
+- Login com integração ao backend validado
+- Dashboard inicial como mock navegável
+- Estrutura para usuários e contatos em evolução
 - Mock visual criado em [apps/web/public/index.html](../../../apps/web/public/index.html)
 
 ### Mobile
-- Estrutura base do app
-- Login inicial
+- Estrutura base do app em HTML para prototipação
+- Login inicial com integração ao backend validado
 - Tela home
 - Pontos de entrada para pânico, contatos e histórico
 - Reorientação para atendimento de emergência em saúde de pacientes de alto risco

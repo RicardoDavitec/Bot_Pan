@@ -5,6 +5,7 @@ Centralizar decisões, planos de execução e materiais de acompanhamento do pro
 
 ## Documentos
 - [Fluxo de commit e checklist](FLUXO_COMMIT_CHECKLIST.md)
+- [Estrutura documental humana + IA](ESTRUTURA_DOCUMENTAL_HUMANA_IA.md)
 - [Contrato da API do backend](CONTRATO_API_BACKEND.md)
 - [Plano da Semana 5 — Interfaces](PLANO_SEMANA_5_INTERFACES.md)
 - [Sessão 2026-04-02 — auth, users, contacts e backup](SESSAO_2026-04-02_SEMANA3_AUTH_USERS_CONTACTS_BACKUP.md)

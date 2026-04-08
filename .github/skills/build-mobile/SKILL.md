@@ -25,3 +25,15 @@ Executa tarefas de build e release do app mobile do Bot_Pan com foco em confiabi
 - Priorizar release quando houver necessidade de teste real.
 - Não misturar com tarefas do backend ou web.
 - Se houver falha, usar `registrar-tentativa`.
+
+## Saida padrao esperada
+- Resultado objetivo da acao
+- Estado atual do plano/checklist
+- Proximo item do plano
+- Ideias extras apenas se nao desviarem do fluxo principal
+
+## Ordem fixa de saida
+1. Resultado objetivo
+2. Estado do plano/checklist
+3. Proximo passo
+4. Extras opcionais alinhados ao plano
