@@ -178,6 +178,10 @@
         display: grid;
         gap: 10px;
       }
+      .auth-form {
+        display: grid;
+        gap: 10px;
+      }
       .signup-input {
         width: 100%;
         padding: 12px 14px;
@@ -292,10 +296,16 @@
         <div class="onboarding">
           <h3>Login do paciente ou cuidador</h3>
           <p>Entrada controlada para manter o vínculo com a origem do cadastro.</p>
-          <div class="source-grid">
-            <div class="source-pill"><strong>Email</strong><span>usuario@exemplo.com</span></div>
-            <div class="source-pill"><strong>Senha</strong><span>••••••••</span></div>
+          <form class="auth-form" id="mobile-login-form">
+            <input class="signup-input" id="mobile-login-email" type="email" placeholder="Email" value="usuario@exemplo.com" />
+            <input class="signup-input" id="mobile-login-password" type="password" placeholder="Senha" value="SenhaTeste123" />
+            <button class="button" type="submit" style="margin-top:4px">ENTRAR</button>
+          </form>
+          <div class="source-grid" style="margin-top:12px">
+            <div class="source-pill"><strong>Sessão</strong><span id="mobile-login-status">aguardando login</span></div>
+            <div class="source-pill"><strong>Token</strong><span id="mobile-token-state">não salvo</span></div>
           </div>
+          <p class="muted" id="mobile-login-message" style="margin-top:10px">Use o login para testar a integração com o backend.</p>
         </div>
       </section>
 
@@ -365,6 +375,10 @@
       const mobileHealthText = document.getElementById('mobile-health-text');
       const mobileSignupForm = document.getElementById('mobile-signup-form');
       const mobileSignupMessage = document.getElementById('mobile-signup-message');
+      const mobileLoginForm = document.getElementById('mobile-login-form');
+      const mobileLoginMessage = document.getElementById('mobile-login-message');
+      const mobileLoginStatus = document.getElementById('mobile-login-status');
+      const mobileTokenState = document.getElementById('mobile-token-state');
       const mobileTokenKey = 'botpan_access_token';
 
       const navButtons = document.querySelectorAll('.nav button');
@@ -399,6 +413,40 @@
         }
       }
 
+      function refreshTokenState() {
+        const token = localStorage.getItem(mobileTokenKey);
+        mobileTokenState.textContent = token ? 'salvo localmente' : 'não salvo';
+        mobileLoginStatus.textContent = token ? 'sessão ativa' : 'aguardando login';
+      }
+
+      mobileLoginForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        mobileLoginMessage.textContent = 'Autenticando...';
+
+        try {
+          const response = await fetch(`${API_BASE}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: document.getElementById('mobile-login-email').value,
+              password: document.getElementById('mobile-login-password').value,
+            }),
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.message || 'Falha no login');
+          }
+
+          localStorage.setItem(mobileTokenKey, data.accessToken);
+          mobileLoginMessage.textContent = 'Login concluído. Token salvo localmente.';
+          refreshTokenState();
+        } catch (error) {
+          mobileLoginMessage.textContent = error.message;
+          refreshTokenState();
+        }
+      });
+
       mobileSignupForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         mobileSignupMessage.textContent = 'Criando conta...';
@@ -429,6 +477,7 @@
       });
 
       checkHealth();
+      refreshTokenState();
     </script>
   </body>
 </html>

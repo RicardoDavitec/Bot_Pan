@@ -7,7 +7,8 @@ Bot_Pan
 - Backend validado com testes unitários e e2e
 - Semana 5 consolidada como prototipação e integração inicial
 - Semana 6 em andamento
-- foco atual em Docker, deploy e documentação final
+- candidato de release interno consolidado em intranet/local
+- foco atual em consolidação de Docker/deploy e lições aprendidas
 - Infra pública ainda com divergência de DNS/proxy
 - Plano de execução para 2026-04-09 criado para validar stack, Swagger e smoke test
 
@@ -16,10 +17,10 @@ Bot_Pan
 - 83,8% de progresso global
 
 ## Próximas ações corretas
-1. preparar Docker e deploy
-2. fechar documentação final
-3. revisar checklist de produção
-4. executar o plano da próxima manhã com evidência objetiva
+1. consolidar Docker e deploy
+2. registrar lições aprendidas
+3. fechar documentação final
+4. revisar checklist de produção
 
 ## Não assumir
 - que o rate limiting já foi implementado

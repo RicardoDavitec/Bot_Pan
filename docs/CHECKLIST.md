@@ -63,9 +63,9 @@
 ## Semana 6
 - [x] Rodar testes unitários
 - [x] Rodar testes e2e
-- [ ] Preparar Docker e deploy
+- [ ] Consolidar Docker e deploy
 - [ ] Fechar documentação final
-- [ ] Revisar checklist de produção
+- [x] Revisar checklist de produção
 
 ## Encerramento
 - [ ] Confirmar que o primeiro release está rastreável

@@ -26,16 +26,17 @@ O projeto Bot_Pan está em fase de estruturação documental e operacional. A ba
 - Mocks visuais iniciais criados para web e mobile, com integração parcial real aos endpoints de auth e health
 - Plano de retomada do deploy definido para quando a Infra estabilizar DNS e proxy
 - Domínio público ainda diverge do backend esperado; há conflito de redirecionamento e a aplicação pública exposta é a simp_bot_pan, com `/api/health` indo para `/login`
+- Candidato de release interno consolidado com painel web operacional, app mobile de base e validação de browser concluída
 
 ## Progresso geral
 - **31 de 37 itens concluídos**
 - **83,8% de progresso global**
 
 ## Próximos focos
-1. Preparar Docker e deploy
-2. Fechar documentação final
-3. Revisar checklist de produção
-4. Consolidar trilha de auditoria
+1. Consolidar Docker e deploy
+2. Registrar lições aprendidas
+3. Fechar documentação final
+4. Revisar checklist de produção
 5. Refinar a navegação e o contrato de consumo das interfaces
 
 ## Observação

@@ -46,7 +46,7 @@ Executa documentacao padronizada para o projeto Bot_Pan com foco em pouca fricca
 4. Atualizar o `README.md` da pasta de destino se existir.
 5. Se for tentativa/build/deploy, usar `registrar-tentativa`.
 6. Se houver alteracao funcional relevante, atualizar o checklist de acompanhamento.
-7. Versionar as mudancas em `docs/` e perguntar se deseja registrar commit.
+7. Versionar as mudancas em `docs/` e perguntar se deseja registrar commit no padrao conventional + emoji + PT-BR + data/hora.
 
 ## Saida padrao esperada
 - O que foi feito

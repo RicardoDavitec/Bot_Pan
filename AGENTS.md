@@ -62,24 +62,28 @@ Bot_Pan é um projeto monorepo unificado com backend, web, mobile e documentaç�
 
 ## Padrão de commit rígido
 ### Formato obrigatório
-`<mensagem>_DD-MM-YY_hh:mm`
+`<emoji> <tipo>(<escopo>): <mensagem-em-pt-br>_DD-MM-YY_hh:mm`
 
 ### Regras
+- Usar conventional commits com tipo semântico internacional, como `feat`, `fix`, `docs`, `chore`, `refactor`.
+- Incluir git emoji no início, alinhado ao tipo do commit.
 - Mensagem curta em português-BR.
-- Sem acentos, para evitar atrito entre ferramentas.
-- Sem espaços; usar hífen ou sublinhado se necessário.
+- Preferir sem acentos, para evitar atrito entre ferramentas.
+- Manter uma intenção principal por commit.
 - Incluir data e hora no final.
-- A mensagem deve refletir apenas uma intenção principal.
+
+### Exemplo
+- `✨ feat(backend): adicionar health check_09-04-26_14:30`
 
 ### Exemplos
-- `feat-backend_02-04-26_14:30`
-- `docs-plano_02-04-26_15:05`
-- `fix-mobile_02-04-26_18:10`
-- `chore-estrutura_02-04-26_19:42`
+- `✨ feat(backend): adicionar health check_09-04-26_14:30`
+- `📝 docs(infra): atualizar visao grafica_09-04-26_15:05`
+- `🐛 fix(mobile): corrigir fluxo de pânico_09-04-26_18:10`
+- `♻️ refactor(estrutura): reorganizar docs_09-04-26_19:42`
 
 ## Ordem recomendada de trabalho
 1. Entender o impacto.
 2. Executar a menor mudança possível.
 3. Validar localmente.
 4. Registrar docs ou tentativa, se houver.
-5. Comitar com o padrão rígido.
+5. Comitar com o padrão rígido convencional + emoji + PT-BR + data/hora.
