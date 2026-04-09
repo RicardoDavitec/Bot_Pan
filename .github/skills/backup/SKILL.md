@@ -23,7 +23,7 @@ Cria backup organizado do projeto Bot_Pan antes de mudancas grandes ou em moment
 2. Gerar copia para area de backup do projeto ou local definido.
 3. Registrar o conteudo protegido: raiz, apps, docs e configuracoes.
 4. Validar que a copia existe e esta consistente.
-5. Sugerir commit se o backup incluir alteracao versionada.
+5. Sugerir commit no padrao conventional + emoji + PT-BR + data/hora se o backup incluir alteracao versionada.
 
 ## Regras essenciais
 - Nao sobrescrever backups anteriores sem confirmacao.

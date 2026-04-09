@@ -374,6 +374,10 @@
         text-align: center;
         padding: 18px 10px;
       }
+      .stack {
+        display: grid;
+        gap: 12px;
+      }
       @media (max-width: 960px) {
         .grid { grid-template-columns: 1fr; }
         .status-grid { grid-template-columns: 1fr; }
@@ -483,6 +487,26 @@
 
           <section class="panel">
             <div class="panel-header">
+              <h3>Contatos de emergência</h3>
+              <span class="status-chip">GET /contacts</span>
+            </div>
+            <form id="create-contact-form" class="stack">
+              <div class="split-grid">
+                <input class="input" id="create-contact-name" placeholder="Nome do contato" />
+                <input class="input" id="create-contact-cpf" placeholder="CPF com 11 dígitos" />
+                <input class="input" id="create-contact-phone" placeholder="Telefone" />
+                <input class="input" id="create-contact-email" type="email" placeholder="Email" />
+              </div>
+              <input class="input" id="create-contact-user-id" placeholder="ID do paciente vinculado (opcional)" />
+              <div class="actions">
+                <button class="btn" type="submit">Salvar contato</button>
+              </div>
+              <p id="create-contact-message" class="footer-note">Contatos ligados ao usuário autenticado.</p>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
               <h3>Usuários</h3>
               <span class="status-chip">lista ativa</span>
             </div>
@@ -498,6 +522,25 @@
               </tbody>
             </table>
             <p id="users-message" class="footer-note">A lista depende de um token válido.</p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h3>Contatos ativos</h3>
+              <span class="status-chip">lista vinculada</span>
+            </div>
+            <div class="actions">
+              <button class="btn secondary" type="button" id="reload-contacts">Atualizar contatos</button>
+            </div>
+            <table class="table">
+              <thead>
+                <tr><th>Nome</th><th>Telefone</th><th>Vinculado</th></tr>
+              </thead>
+              <tbody id="contacts-body">
+                <tr class="empty-row"><td colspan="3">Faça login para carregar contatos do backend.</td></tr>
+              </tbody>
+            </table>
+            <p id="contacts-message" class="footer-note">A lista depende de um token válido.</p>
           </section>
 
           <section class="panel">
@@ -535,13 +578,22 @@
       const loginMessage = document.getElementById('login-message');
       const createUserForm = document.getElementById('create-user-form');
       const createUserMessage = document.getElementById('create-user-message');
+      const createContactForm = document.getElementById('create-contact-form');
+      const createContactMessage = document.getElementById('create-contact-message');
       const reloadUsersBtn = document.getElementById('reload-users');
+      const reloadContactsBtn = document.getElementById('reload-contacts');
       const usersBody = document.getElementById('users-body');
       const usersMessage = document.getElementById('users-message');
+      const contactsBody = document.getElementById('contacts-body');
+      const contactsMessage = document.getElementById('contacts-message');
       const tokenKey = 'botpan_access_token';
 
       function setUsersEmpty(message) {
         usersBody.innerHTML = `<tr class="empty-row"><td colspan="3">${message}</td></tr>`;
+      }
+
+      function setContactsEmpty(message) {
+        contactsBody.innerHTML = `<tr class="empty-row"><td colspan="3">${message}</td></tr>`;
       }
 
       async function checkHealth() {
@@ -595,6 +647,43 @@
         }
       }
 
+      async function loadContacts() {
+        const token = localStorage.getItem(tokenKey);
+        if (!token) {
+          contactsMessage.textContent = 'Sem token. Faça login para carregar contatos.';
+          setContactsEmpty('Faça login para carregar contatos do backend.');
+          return;
+        }
+
+        contactsMessage.textContent = 'Carregando contatos do backend...';
+        try {
+          const response = await fetch(`${API_BASE}/contacts`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          const data = await readResponse(response);
+          if (!response.ok) {
+            throw new Error(data.message || `Falha ao carregar contatos (${response.status})`);
+          }
+
+          const contacts = Array.isArray(data) ? data : [];
+          contactsBody.innerHTML = contacts.length
+            ? contacts.map((contact) => `
+            <tr>
+              <td>${contact.name}</td>
+              <td>${contact.phone}</td>
+              <td>${contact.contactUser?.name ?? contact.contactUserId ?? '-'}</td>
+            </tr>
+          `).join('')
+            : '<tr class="empty-row"><td colspan="3">Nenhum contato retornado pela API.</td></tr>';
+          contactsMessage.textContent = `Mostrando ${contacts.length} contatos vinculados.`;
+        } catch (error) {
+          contactsMessage.textContent = error.message;
+        }
+      }
+
       loginForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         loginMessage.textContent = 'Autenticando...';
@@ -616,12 +705,14 @@
           localStorage.setItem(tokenKey, data.accessToken);
           loginMessage.textContent = 'Login ok. Token salvo localmente.';
           await loadUsers();
+          await loadContacts();
         } catch (error) {
           loginMessage.textContent = error.message;
         }
       });
 
       reloadUsersBtn.addEventListener('click', loadUsers);
+      reloadContactsBtn.addEventListener('click', loadContacts);
 
       createUserForm.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -662,8 +753,47 @@
         }
       });
 
+      createContactForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        createContactMessage.textContent = 'Criando contato...';
+
+        const token = localStorage.getItem(tokenKey);
+        if (!token) {
+          createContactMessage.textContent = 'Sem token. Faça login antes de criar contatos.';
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE}/contacts`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              name: document.getElementById('create-contact-name').value,
+              cpf: document.getElementById('create-contact-cpf').value,
+              phone: document.getElementById('create-contact-phone').value,
+              email: document.getElementById('create-contact-email').value,
+              contactUserId: document.getElementById('create-contact-user-id').value || undefined,
+            }),
+          });
+
+          const data = await readResponse(response);
+          if (!response.ok) {
+            throw new Error(data.message || 'Falha ao criar contato');
+          }
+
+          createContactMessage.textContent = `Contato criado para ${data.name}.`;
+          await loadContacts();
+        } catch (error) {
+          createContactMessage.textContent = error.message;
+        }
+      });
+
       checkHealth();
       loadUsers();
+      loadContacts();
 
       async function readResponse(response) {
         const contentType = response.headers.get('content-type') || '';

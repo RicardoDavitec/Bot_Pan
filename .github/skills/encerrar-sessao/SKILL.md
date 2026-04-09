@@ -23,7 +23,7 @@ Fecha a sessao do dia com registro objetivo em `docs/05-gestao-projeto/geral/`.
 2. Nomear arquivo: `SESSAO_AAAA-MM-DD_<DESCRICAO_CURTA>.md` em `docs/05-gestao-projeto/geral/`.
 3. Criar documento com: sumario executivo, commits, problemas, decisoes e proximas acoes.
 4. Atualizar `docs/05-gestao-projeto/geral/LEIA-ME.md` se necessario.
-5. Sugerir commit apropriado para o resumo da sessao.
+5. Sugerir commit apropriado para o resumo da sessao no padrao conventional + emoji + PT-BR + data/hora.
 6. Perguntar sobre push.
 7. Se houver necessidade de backup, orientar o uso do skill apropriado.
 

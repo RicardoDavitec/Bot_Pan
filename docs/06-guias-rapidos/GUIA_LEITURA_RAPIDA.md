@@ -9,10 +9,12 @@ Ajudar a navegar pela documentação sem depender de memória informal.
 3. [Arquitetura](../01-arquitetura/README.md)
 4. [Cronograma](../CRONOGRAMA.md)
 5. [Checklist](../CHECKLIST.md)
-6. [Plano paralelo sem dependência da Infra](../05-gestao-projeto/geral/PLANO_PARALELO_SEM_INFRA.md)
-7. [Mock de atendimento de emergência em saúde](../05-gestao-projeto/geral/PLANO_MOCK_ATENDIMENTO_EMERGENCIA_SAUDE.md)
-8. [Infraestrutura e migração](../05-gestao-projeto/infra/README.md)
-9. [Problemas e soluções](../03-compilacao/problemas-e-solucoes/README.md)
+6. [Quick start](QUICK_START.md)
+7. [Troubleshooting](TROUBLESHOOTING.md)
+8. [Plano paralelo sem dependência da Infra](../05-gestao-projeto/geral/PLANO_PARALELO_SEM_INFRA.md)
+9. [Mock de atendimento de emergência em saúde](../05-gestao-projeto/geral/PLANO_MOCK_ATENDIMENTO_EMERGENCIA_SAUDE.md)
+10. [Infraestrutura e migração](../05-gestao-projeto/infra/README.md)
+11. [Problemas e soluções](../03-compilacao/problemas-e-solucoes/README.md)
 
 ## Uso recomendado
 - Quando iniciar o dia: ler resumo, checklist e plano paralelo.

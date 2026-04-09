@@ -7,4 +7,4 @@
 - Sempre que a solicitação envolver auditoria de documentação ou revisão de links/estrutura, use primeiro o skill `revisar-docs`.
 - Em pedidos combinados, execute os skills na ordem solicitada pelo usuário.
 - Não usar `--force` em tarefas de documentação ou backup sem autorização explícita.
-- Seguir o padrão de commit rígido definido em `AGENTS.md`.
+- Seguir o padrão de commit rígido definido em `AGENTS.md`, com conventional commits, git emoji, PT-BR e data/hora.

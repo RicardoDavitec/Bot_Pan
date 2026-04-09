@@ -66,3 +66,8 @@ A Semana 5 concentra a entrada do web e do mobile na camada de interface. O marc
 - Evoluir a navegação a partir dos mocks já criados
 - Exibir a origem do cadastro de forma explícita na interface web e mobile
 - Diferenciar visualmente cadastro assistido, convite e autocadastro no fluxo de entrada
+
+## Estado atual da implementação
+- O painel web já possui login, dashboard inicial, cadastro assistido, consulta de usuários e contatos com integração ao backend.
+- O app mobile já possui home, login, cadastro e navegação básica com rastreio da origem do cadastro.
+- A execução segue adequada para ambiente de intranet/local enquanto a Infra finaliza o acesso público.

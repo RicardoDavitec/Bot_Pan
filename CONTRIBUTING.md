@@ -5,7 +5,7 @@ Obrigado por contribuir com o projeto.
 ## Regras gerais
 - Manter mudanças pequenas e rastreáveis.
 - Atualizar documentação quando houver impacto funcional.
-- Seguir o padrão rígido de commit definido em `AGENTS.md`.
+- Seguir o padrão rígido de commit definido em `AGENTS.md`, com conventional commits, git emoji, PT-BR e data/hora.
 - Usar os skills do workspace quando aplicável.
 
 ## Fluxo recomendado
@@ -14,10 +14,13 @@ Obrigado por contribuir com o projeto.
 3. Validar localmente.
 4. Atualizar docs se necessário.
 5. Registrar tentativa técnica quando houver erro.
-6. Comitar no padrão do projeto.
+6. Comitar no padrão convencional + emoji + PT-BR + data/hora.
 
 ## Padrão de commit
-`<mensagem>_DD-MM-YY_hh:mm`
+`<emoji> <tipo>(<escopo>): <mensagem-em-pt-br>_DD-MM-YY_hh:mm`
+
+### Exemplo
+- `📝 docs(infra): atualizar diagrama do compose_09-04-26_15:05`
 
 ## Áreas principais
 - Backend: `apps/backend`
@@ -28,5 +31,5 @@ Obrigado por contribuir com o projeto.
 ## Antes de abrir PR
 - [ ] Mudança validada
 - [ ] Docs atualizadas quando necessário
-- [ ] Commit no padrão do projeto
+- [ ] Commit no padrão convencional + emoji + PT-BR + data/hora
 - [ ] Checklist revisado

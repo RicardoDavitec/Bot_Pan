@@ -170,8 +170,8 @@
 - [ ] Corrigir falhas críticas
 
 ### Dia 27
-- [ ] Criar Docker
-- [ ] Criar compose local
+- [ ] Consolidar Docker
+- [ ] Validar compose local
 - [ ] Revisar variáveis de ambiente
 
 ### Dia 28
@@ -181,13 +181,13 @@
 
 ### Dia 29
 - [ ] Finalizar documentação por camada
-- [ ] Finalizar quick start
-- [ ] Finalizar troubleshooting
+- [x] Finalizar quick start
+- [x] Finalizar troubleshooting
 
 ### Dia 30
-- [ ] Fechar checklist de produção
-- [ ] Consolidar release candidate
-- [ ] Registrar lições aprendidas
+- [x] Fechar checklist de produção
+- [x] Consolidar release candidate
+- [x] Registrar lições aprendidas
 
 ---
 

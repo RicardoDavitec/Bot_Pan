@@ -4,20 +4,21 @@
 Padronizar a rotina de alteração, validação e registro no repositório com um fluxo simples, rígido e rastreável.
 
 ## Formato obrigatório de commit
-`<mensagem>_DD-MM-YY_hh:mm`
+`<emoji> <tipo>(<escopo>): <mensagem-em-pt-br>_DD-MM-YY_hh:mm`
 
 ## Regras do padrão
+- Usar conventional commits com tipo semântico internacional, como `feat`, `fix`, `docs`, `chore`, `refactor`.
+- Incluir git emoji no início, alinhado ao tipo do commit.
 - Mensagem curta em português-BR.
-- Sem acentos.
-- Sem espaços.
+- Preferir sem acentos.
 - Uma intenção principal por commit.
 - Data e hora sempre no final.
 
 ## Exemplos
-- `feat-backend_02-04-26_14:30`
-- `docs-plano_02-04-26_15:05`
-- `fix-mobile_02-04-26_18:10`
-- `chore-estrutura_02-04-26_19:42`
+- `✨ feat(backend): adicionar health check_09-04-26_14:30`
+- `📝 docs(plano): atualizar checklist_09-04-26_15:05`
+- `🐛 fix(mobile): corrigir abertura do botao_09-04-26_18:10`
+- `♻️ refactor(estrutura): reorganizar documentos_09-04-26_19:42`
 
 ## Fluxo operacional recomendado
 1. Entender a mudança.
@@ -33,7 +34,7 @@ Padronizar a rotina de alteração, validação e registro no repositório com u
 - [ ] Build ou validação rodou quando aplicável
 - [ ] Docs foram atualizadas se necessário
 - [ ] Nenhuma alteração desnecessária ficou junto
-- [ ] Mensagem do commit segue o formato obrigatório
+- [ ] Mensagem do commit segue o formato com emoji, conventional commit e data/hora
 - [ ] Data e hora estão corretas
 
 ## Checklist por tipo de mudança
