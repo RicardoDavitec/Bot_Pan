@@ -126,6 +126,13 @@ O app deve operar em modo modal, com suporte a:
    - discreto
 5. O modo Emergência mantém foco assistencial e acompanhamento do caso.
 6. Em ambiente de teste, deve existir configuração de IP/URL do servidor.
+7. Na primeira execução, o app deve levar o usuário ao fluxo de signup antes de liberar o uso operacional.
+8. O signup deve diferenciar:
+  - cadastro livre, com preenchimento completo dos dados cadastrais;
+  - cadastro por convite ou apoio da equipe, com dados pré-cadastrados e validação por token ou credenciais fornecidas pela equipe.
+9. Após o primeiro cadastro validado, o app deve registrar o vínculo do aparelho por fingerprint para permitir login automático nas próximas execuções.
+10. Depois de autenticado automaticamente, o app deve abrir diretamente o modo operacional definido como padrão: camuflado, discreto ou emergência médica.
+11. A localização deve ser obtida automaticamente via GPS sempre que possível e, quando houver falha, o app deve oferecer preenchimento manual como contingência.
 
 ## Estrutura de páginas proposta
 
@@ -146,6 +153,12 @@ O app deve operar em modo modal, com suporte a:
 - nome
 - documento / identificador
 - contato principal
+- origem de entrada:
+  - cadastro livre
+  - convite / apoio da equipe
+- validação de acesso:
+  - token fornecido pela equipe
+  - usuário e senha pré-cadastrados
 - seleção de funções:
   - [ ] Pânico
   - [ ] Emergência
@@ -157,8 +170,14 @@ O app deve operar em modo modal, com suporte a:
   - camuflado
   - discreto
 - IP/servidor de teste
+- vínculo do aparelho por fingerprint
+- localização automática por GPS com alternativa manual
 
 **Saída esperada:** cadastro já nasce com a regra de comportamento modal definida.
+
+**Observação de fluxo:**
+- no primeiro acesso, o signup deve ser obrigatório antes do login automático;
+- no segundo acesso em diante, o app deve reconhecer o aparelho e evitar novo login manual quando o vínculo já estiver validado.
 
 ### 3. Tela de configuração comum
 **Objetivo:** centralizar as preferências dos dois modos.
