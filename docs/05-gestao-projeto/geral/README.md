@@ -14,4 +14,5 @@ Centralizar decisões, planos de execução e materiais de acompanhamento do pro
 - [Sessão 2026-04-02 — auth, users, contacts e backup](SESSAO_2026-04-02_SEMANA3_AUTH_USERS_CONTACTS_BACKUP.md)
 - [Plano paralelo sem dependência da Infra](PLANO_PARALELO_SEM_INFRA.md)
 - [Mock de atendimento de emergência em saúde](PLANO_MOCK_ATENDIMENTO_EMERGENCIA_SAUDE.md)
+- [Proposta de interface — modos Pânico e Emergência no mobile](PROPOSTA_MODOS_PANICO_EMERGENCIA_MOBILE.md)
 - [Escopo consolidado da plataforma](ESCOPO_CONSOLIDADO_PLATAFORMA_EMERGENCIA_SAUDE.md)
