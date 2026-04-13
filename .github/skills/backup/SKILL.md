@@ -1,43 +1,52 @@
 ---
 name: backup
-description: "Use para criar copia de seguranca, snapshot ou backup do Bot_Pan antes de mudancas relevantes."
-argument-hint: "Informe o escopo do backup e o motivo."
+description: "Use para backup/copia de seguranca do repositorio (backup completo, gerar backup, salvar backup). Nao use para documentar, auditar docs ou encerrar sessao."
 ---
 
-# Skill: backup
+# Backup Skill
 
-Cria backup organizado do projeto Bot_Pan antes de mudancas grandes ou em momentos de risco.
+Objetivo: gerar backup completo com versionamento opcional, usando formato de compactacao mais eficiente por sistema operacional.
 
-## Contexto do Bot_Pan
-- A base do projeto inclui apps, docs e configuracoes de workspace
-- Backups devem preservar a estrutura criada e os documentos principais
-- Sempre priorizar rastreabilidade e facilidade de restauracao
+Fluxo padrao (baixo custo de tokens)
+- 1) Confirmar repositorio git e detectar `origin` com `github.com`.
+- 2) Se houver alteracoes, perguntar uma unica vez sobre `git add/commit/push`.
+- 3) Executar script nativo do ambiente:
+	- Linux/WSL/macOS: `./scripts/backup.sh`
+	- Windows: `./scripts/backup.ps1`
+- 4) Reportar apenas resultado final: arquivo gerado + checksum + destino.
 
-## Modo eficiente
-- Fazer no maximo 2 perguntas: escopo e destino do backup
-- Nao usar comandos destrutivos
-- Reportar resultado curto com local do backup e status
+Politica de compactacao
+- Linux/WSL/macOS: usar `tar.gz` por padrao (mais rapido). Opcional `tar.xz` para maior compressao (`BACKUP_FORMAT=tar.xz`).
+- Windows: usar `zip` por padrao.
 
-## Fluxo minimo obrigatorio
-1. Definir o escopo do backup.
-2. Gerar copia para area de backup do projeto ou local definido.
-3. Registrar o conteudo protegido: raiz, apps, docs e configuracoes.
-4. Validar que a copia existe e esta consistente.
-5. Sugerir commit no padrao conventional + emoji + PT-BR + data/hora se o backup incluir alteracao versionada.
+Fallback e instalacao de compactadores
+- Linux/WSL/macOS: se faltar `tar`, `xz` ou `zip`, sugerir comando de instalacao do gerenciador detectado (`apt`, `dnf`, `yum`, `pacman`, `zypper`, `brew`).
+- Windows: se faltar `Compress-Archive`, tentar `7z`; se ambos ausentes, sugerir `winget install 7zip.7zip`.
 
-## Regras essenciais
-- Nao sobrescrever backups anteriores sem confirmacao.
-- Nao usar backup como substituto de commit.
-- Preferir nomes com data e contexto.
+Paths de destino
+- Windows: `E:/VS-Win-Backup`
+- WSL: `/mnt/e/VS-WSL-Backup`
+- Outros hosts: `E:/VS-<host>-Backup`
+- Override suportado: `BACKUP_ROOT`
 
-## Saida padrao esperada
-- Resultado objetivo da acao
-- Estado atual do plano/checklist
-- Proximo item do plano
-- Ideias extras apenas se nao desviarem do fluxo principal
+Variaveis suportadas
+- `BACKUP_ROOT`: altera raiz do backup.
+- `BACKUP_EXCLUDE`: lista separada por virgula de paths para excluir.
+- `BACKUP_FORMAT`: `auto|tar.gz|tar.xz|zip` (principalmente para Linux/WSL).
 
-## Ordem fixa de saida
-1. Resultado objetivo
-2. Estado do plano/checklist
-3. Proximo passo
-4. Extras opcionais alinhados ao plano
+Comandos de uso
+```bash
+./scripts/backup.sh
+BACKUP_FORMAT=tar.xz ./scripts/backup.sh
+BACKUP_ROOT=/mnt/e/CustomBackup BACKUP_EXCLUDE=node_modules,.next ./scripts/backup.sh
+```
+
+```powershell
+.\scripts\backup.ps1
+$env:BACKUP_ROOT='E:\CustomBackup'; .\scripts\backup.ps1
+```
+
+Boas praticas para eficiencia
+- Evitar varreduras desnecessarias: nao ler docs extensos durante o backup.
+- Responder com resumo curto (sem logs longos) apos execucao.
+- Excluir artefatos volumosos (`node_modules`, `build`, `coverage`) quando nao forem necessarios para restauracao.
