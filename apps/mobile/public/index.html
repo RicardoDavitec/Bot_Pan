@@ -449,6 +449,22 @@
         display: grid;
         gap: 8px;
       }
+      .first-run-banner {
+        margin-top: 16px;
+        padding: 14px;
+        border-radius: 18px;
+        background: linear-gradient(180deg, rgba(0, 61, 122, 0.08), rgba(255, 255, 255, 0.98));
+        border: 1px solid var(--line);
+      }
+      .first-run-banner strong {
+        display: block;
+        color: var(--accent-strong);
+        margin-bottom: 6px;
+      }
+      .first-run-banner p {
+        color: var(--muted);
+        line-height: 1.5;
+      }
       .signup-form {
         display: grid;
         gap: 10px;
@@ -468,6 +484,25 @@
       .signup-options {
         display: grid;
         gap: 8px;
+      }
+      .conditional-block {
+        display: grid;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 16px;
+        border: 1px dashed rgba(0, 61, 122, 0.16);
+        background: rgba(0, 119, 182, 0.04);
+      }
+      .conditional-block h4 {
+        margin: 0;
+        color: var(--accent-strong);
+        font-size: 0.95rem;
+      }
+      .conditional-block p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.45;
+        font-size: 0.92rem;
       }
       .signup-option {
         display: flex;
@@ -494,6 +529,27 @@
       }
       .source-pill strong { font-size: 0.92rem; }
       .source-pill span { color: var(--muted); font-size: 0.84rem; }
+      .location-panel {
+        margin-top: 12px;
+        padding: 14px;
+        border-radius: 18px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+      }
+      .location-panel h4 {
+        margin: 0 0 6px;
+        color: var(--accent-strong);
+      }
+      .location-panel p {
+        color: var(--muted);
+        line-height: 1.45;
+        margin: 0;
+      }
+      .location-grid {
+        display: grid;
+        gap: 8px;
+        margin-top: 10px;
+      }
       .chip {
         padding: 10px 12px;
         border-radius: 999px;
@@ -851,6 +907,14 @@
           O app diferencia quem chegou por cadastro livre e quem veio por
           convite ou apoio da equipe.
         </p>
+        <div class="first-run-banner hidden" id="first-run-banner">
+          <strong>Primeiro acesso</strong>
+          <p>
+            O Vita Guard direciona o usuário para o signup antes do uso operacional.
+            Depois do cadastro validado, este aparelho fica vinculado e a próxima
+            abertura segue direto para o modo definido.
+          </p>
+        </div>
         <div class="mode-grid">
           <div class="mode-card panico">
             <h3>Pânico</h3>
@@ -876,6 +940,19 @@
           <strong>Status do atendimento</strong>
           <p class="muted" style="margin-top:6px">Em processamento, contatos notificados e evento em rastreio.</p>
         </div>
+        <div class="location-panel">
+          <h4>Localização automática</h4>
+          <p>O GPS será usado como fonte primária; se falhar, o app permite ajuste manual.</p>
+          <div class="location-grid">
+            <div class="source-pill"><strong>GPS</strong><span id="mobile-location-state">aguardando leitura</span></div>
+            <div class="source-pill"><strong>Coordenadas</strong><span id="mobile-location-coords">sem leitura</span></div>
+            <div class="source-pill"><strong>Manual</strong><span id="mobile-location-manual-state">desativado</span></div>
+          </div>
+          <div class="auth-form" style="margin-top:10px">
+            <input class="signup-input" id="mobile-manual-location" placeholder="Endereço ou ponto de referência manual" value="Rua Exemplo, 123" />
+            <button class="button" type="button" id="mobile-location-button" style="margin-top:0">USAR GPS DO APARELHO</button>
+          </div>
+        </div>
         <div class="mini">
           <strong>Histórico básico</strong>
           <div class="timeline">
@@ -888,14 +965,40 @@
 
       <section class="screen" id="screen-login">
         <div class="onboarding">
-          <h3>Login do paciente ou cuidador</h3>
-          <p>Entrada controlada para manter o vínculo com a origem do cadastro.</p>
+          <h3>Cadastro inicial do aparelho</h3>
+          <p>O primeiro acesso pode ser livre ou assistido pela equipe; depois do vínculo, o login fica automático neste aparelho.</p>
           <form class="auth-form" id="mobile-login-form">
             <input class="signup-input" id="mobile-login-email" type="email" placeholder="Email" value="usuario@exemplo.com" />
             <input class="signup-input" id="mobile-login-password" type="password" placeholder="Senha" value="SenhaTeste123" />
             <button class="button" type="submit" style="margin-top:4px">ENTRAR</button>
           </form>
           <div class="source-grid" style="margin-top:12px">
+            <div class="conditional-block">
+              <h4>Origem de entrada</h4>
+              <p>Selecione como o usuário chegou ao app. No fluxo por convite, os dados já podem vir pré-cadastrados pela equipe.</p>
+              <div class="signup-options">
+                <label class="signup-option">
+                  <input type="radio" name="mobile-signup-source" value="OPEN_APP" checked />
+                  <div>
+                    <strong>Cadastro livre</strong>
+                    <small>Usuário preenche todos os dados cadastrais.</small>
+                  </div>
+                </label>
+                <label class="signup-option">
+                  <input type="radio" name="mobile-signup-source" value="INVITED" />
+                  <div>
+                    <strong>Convite / apoio da equipe</strong>
+                    <small>Acesso com token ou credenciais fornecidas.</small>
+                  </div>
+                </label>
+              </div>
+              <div id="invite-fields" class="auth-form hidden">
+                <input class="signup-input" id="mobile-invite-token" placeholder="Token do convite" value="INVITE-2026-0001" />
+                <input class="signup-input" id="mobile-invite-user" placeholder="Usuário pré-cadastrado" value="paciente.assistido" />
+                <input class="signup-input" id="mobile-invite-secret" type="password" placeholder="Senha/credencial pré-cadastrada" value="SenhaTeste123" />
+              </div>
+            </div>
+
             <div class="source-pill"><strong>Sessão</strong><span id="mobile-login-status">aguardando login</span></div>
             <div class="source-pill"><strong>Token</strong><span id="mobile-token-state">não salvo</span></div>
           </div>
@@ -958,9 +1061,18 @@
               </label>
             </div>
 
+            <div class="conditional-block">
+              <h4>Registro do aparelho e localização</h4>
+              <p>Após o cadastro, o app cria um vínculo por fingerprint e tenta capturar a localização automaticamente.</p>
+              <div class="source-grid">
+                <div class="source-pill"><strong>Fingerprint</strong><span id="mobile-fingerprint-state">não vinculada</span></div>
+                <div class="source-pill"><strong>GPS</strong><span id="mobile-signup-location-state">pendente</span></div>
+              </div>
+            </div>
+
             <button class="button" type="submit">CRIAR CONTA VITA GUARD</button>
           </form>
-          <p class="muted" id="mobile-signup-message" style="margin-top:10px">O cadastro vai para /auth/register.</p>
+          <p class="muted" id="mobile-signup-message" style="margin-top:10px">O cadastro inicia o vínculo do aparelho e prepara o login automático.</p>
         </div>
       </section>
 
@@ -986,10 +1098,19 @@
       const mobileHealthText = document.getElementById('mobile-health-text');
       const mobileSignupForm = document.getElementById('mobile-signup-form');
       const mobileSignupMessage = document.getElementById('mobile-signup-message');
+      const inviteFields = document.getElementById('invite-fields');
+      const mobileFingerprintState = document.getElementById('mobile-fingerprint-state');
+      const mobileSignupLocationState = document.getElementById('mobile-signup-location-state');
       const mobileLoginForm = document.getElementById('mobile-login-form');
       const mobileLoginMessage = document.getElementById('mobile-login-message');
       const mobileLoginStatus = document.getElementById('mobile-login-status');
       const mobileTokenState = document.getElementById('mobile-token-state');
+      const firstRunBanner = document.getElementById('first-run-banner');
+      const mobileLocationState = document.getElementById('mobile-location-state');
+      const mobileLocationCoords = document.getElementById('mobile-location-coords');
+      const mobileLocationManualState = document.getElementById('mobile-location-manual-state');
+      const mobileLocationButton = document.getElementById('mobile-location-button');
+      const mobileManualLocation = document.getElementById('mobile-manual-location');
       const variantLabel = document.getElementById('variant-label');
       const variantAction = document.getElementById('variant-action');
       const hero = document.querySelector('.hero');
@@ -1005,6 +1126,12 @@
       const variantCards = document.querySelectorAll('.variant-card');
       const mockCards = document.querySelectorAll('.mock-card');
       const mobileTokenKey = 'botpan_access_token';
+      const mobileFingerprintKey = 'botpan_device_fingerprint';
+      const mobileOnboardedKey = 'botpan_onboarded';
+      const mobileDefaultModeKey = 'botpan_default_mode';
+      const mobileRegistrationSourceKey = 'botpan_registration_source';
+      const mobileLocationKey = 'botpan_last_location';
+      const mobileLocationManualKey = 'botpan_manual_location';
       const variantState = {
         'panico-camuflado': {
           title: 'Pânico camuflado',
@@ -1035,6 +1162,74 @@
         },
       };
 
+      function getDeviceFingerprint() {
+        const payload = [navigator.userAgent, screen.width, screen.height, Intl.DateTimeFormat().resolvedOptions().timeZone].join('|');
+        let hash = 0;
+        for (let index = 0; index < payload.length; index += 1) {
+          hash = ((hash << 5) - hash) + payload.charCodeAt(index);
+          hash |= 0;
+        }
+        return `VG-${Math.abs(hash).toString(16).toUpperCase()}`;
+      }
+
+      function updateSignupModeFields() {
+        const source = document.querySelector('input[name="mobile-signup-source"]:checked')?.value ?? 'OPEN_APP';
+        inviteFields.classList.toggle('hidden', source !== 'INVITED');
+      }
+
+      function renderFingerprintState() {
+        const fingerprint = localStorage.getItem(mobileFingerprintKey);
+        mobileFingerprintState.textContent = fingerprint ?? 'não vinculada';
+        mobileSignupLocationState.textContent = localStorage.getItem(mobileLocationKey) ? 'capturada' : 'pendente';
+      }
+
+      function setInitialScreen() {
+        const onboarded = localStorage.getItem(mobileOnboardedKey) === 'true';
+        const activeScreen = onboarded ? 'home' : 'signup';
+        navButtons.forEach((button) => button.classList.toggle('active', button.dataset.screen === activeScreen));
+        screens.forEach((screen) => screen.classList.toggle('active', screen.id === `screen-${activeScreen}`));
+        firstRunBanner.classList.toggle('hidden', onboarded);
+      }
+
+      function loadModePreference() {
+        const mode = localStorage.getItem(mobileDefaultModeKey) || 'panico-discreto';
+        setVariant(mode);
+      }
+
+      function updateLocationUI(position, source = 'gps') {
+        if (position) {
+          const coords = `${position.coords.latitude.toFixed(5)}, ${position.coords.longitude.toFixed(5)}`;
+          mobileLocationState.textContent = source === 'manual' ? 'manual' : 'capturado';
+          mobileLocationCoords.textContent = coords;
+          if (source === 'manual') {
+            mobileLocationManualState.textContent = mobileManualLocation.value || 'informado manualmente';
+          } else {
+            mobileLocationManualState.textContent = 'desativado';
+          }
+          localStorage.setItem(mobileLocationKey, coords);
+          if (source === 'manual') {
+            localStorage.setItem(mobileLocationManualKey, mobileManualLocation.value || 'informado manualmente');
+          }
+          return;
+        }
+        mobileLocationState.textContent = 'não disponível';
+        mobileLocationCoords.textContent = 'usar preenchimento manual';
+        mobileLocationManualState.textContent = 'ativo';
+      }
+
+      async function captureLocation() {
+        if (!navigator.geolocation) {
+          updateLocationUI(null);
+          return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+          (position) => updateLocationUI(position),
+          () => updateLocationUI(null),
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
+        );
+      }
+
       function setVariant(variant) {
         const config = variantState[variant] ?? variantState['panico-discreto'];
         hero.classList.remove('variant-panico-camuflado', 'variant-panico-discreto', 'variant-emergencia');
@@ -1060,6 +1255,9 @@
       const screens = document.querySelectorAll('.screen');
       document.querySelectorAll('.variant-card').forEach((card) => {
         card.addEventListener('click', () => setVariant(card.dataset.variant));
+      });
+      document.querySelectorAll('input[name="mobile-signup-source"]').forEach((radio) => {
+        radio.addEventListener('change', updateSignupModeFields);
       });
       navButtons.forEach((button) => {
         button.addEventListener('click', () => {
@@ -1097,6 +1295,30 @@
         mobileLoginStatus.textContent = token ? 'sessão ativa' : 'aguardando login';
       }
 
+      function syncAutoLoginState() {
+        const fingerprint = localStorage.getItem(mobileFingerprintKey);
+        const token = localStorage.getItem(mobileTokenKey);
+        const onboarded = localStorage.getItem(mobileOnboardedKey) === 'true';
+
+        if (fingerprint && token) {
+          mobileLoginMessage.textContent = 'Acesso automático liberado pelo vínculo do aparelho.';
+          mobileLoginStatus.textContent = 'login automático';
+        }
+
+        if (onboarded && fingerprint && token) {
+          mobileSignupMessage.textContent = 'Este aparelho já está vinculado e pronto para login automático.';
+        }
+      }
+
+      document.querySelectorAll('input[name="mobile-signup-mode"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          localStorage.setItem(mobileDefaultModeKey, document.querySelector('input[name="mobile-signup-mode"]:checked')?.value === 'EMERGENCIA' ? 'emergencia' : 'panico-discreto');
+          loadModePreference();
+        });
+      });
+
+      mobileLocationButton.addEventListener('click', captureLocation);
+
       mobileLoginForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         mobileLoginMessage.textContent = 'Autenticando...';
@@ -1119,6 +1341,7 @@
           localStorage.setItem(mobileTokenKey, data.accessToken);
           mobileLoginMessage.textContent = 'Login concluído. Token salvo localmente.';
           refreshTokenState();
+          syncAutoLoginState();
         } catch (error) {
           mobileLoginMessage.textContent = error.message;
           refreshTokenState();
@@ -1147,16 +1370,34 @@
             throw new Error(data.message || 'Falha no cadastro');
           }
 
+          const selectedSource = source;
+          const fingerprint = getDeviceFingerprint();
+          const selectedMode = document.querySelector('input[name="mobile-signup-mode"]:checked')?.value ?? 'PANICO';
+          const modePreference = selectedMode === 'EMERGENCIA' ? 'emergencia' : 'panico-discreto';
+
+          localStorage.setItem(mobileFingerprintKey, fingerprint);
+          localStorage.setItem(mobileOnboardedKey, 'true');
+          localStorage.setItem(mobileDefaultModeKey, modePreference);
+          localStorage.setItem(mobileRegistrationSourceKey, selectedSource);
           localStorage.setItem(mobileTokenKey, data.accessToken);
-          mobileSignupMessage.textContent = `Conta criada com origem ${source}.`;
+          mobileSignupMessage.textContent = `Conta criada com origem ${selectedSource} e aparelho vinculado.`;
+          renderFingerprintState();
+          syncAutoLoginState();
+          loadModePreference();
+          setInitialScreen();
+          captureLocation();
         } catch (error) {
           mobileSignupMessage.textContent = error.message;
         }
       });
 
       checkHealth();
+      updateSignupModeFields();
+      renderFingerprintState();
+      syncAutoLoginState();
       refreshTokenState();
-      setVariant('panico-discreto');
+      loadModePreference();
+      setInitialScreen();
     </script>
   </body>
 </html>
