@@ -21,6 +21,7 @@ Centralizar a documentação do projeto em camadas claras, com acesso rápido pa
 - [Troubleshooting](06-guias-rapidos/TROUBLESHOOTING.md)
 - [Contrato da API do backend](05-gestao-projeto/geral/CONTRATO_API_BACKEND.md)
 - [Mock de atendimento de emergência em saúde](05-gestao-projeto/geral/PLANO_MOCK_ATENDIMENTO_EMERGENCIA_SAUDE.md)
+- [Proposta de interface — modos Pânico e Emergência no mobile](05-gestao-projeto/geral/PROPOSTA_MODOS_PANICO_EMERGENCIA_MOBILE.md)
 - [Escopo consolidado da plataforma](05-gestao-projeto/geral/ESCOPO_CONSOLIDADO_PLATAFORMA_EMERGENCIA_SAUDE.md)
 - [Guia de leitura rápida](06-guias-rapidos/GUIA_LEITURA_RAPIDA.md)
 - [Quick start](06-guias-rapidos/QUICK_START.md)
