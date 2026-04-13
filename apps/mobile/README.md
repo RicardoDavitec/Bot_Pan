@@ -25,6 +25,30 @@ flutter pub get
 flutter run
 ```
 
+## Build local / WSL
+
+Se o build do APK ficar instável neste servidor, use a máquina local/WSL com o mesmo branch remoto sincronizado:
+
+```bash
+git pull
+cd apps/mobile
+flutter doctor -v
+flutter pub get
+flutter build apk --release
+```
+
+Arquivos locais esperados no ambiente de build, mas não versionados:
+- `apps/mobile/android/local.properties`
+- `apps/mobile/android/.gradle/`
+- `apps/mobile/android/.kotlin/`
+- `apps/mobile/android/app/.cxx/`
+
+Arquivos de fonte que precisam seguir no git:
+- `apps/mobile/lib/main.dart`
+- `apps/mobile/android/`
+- `apps/mobile/pubspec.yaml`
+- `apps/mobile/pubspec.lock`
+
 ## Visualizar o mock legado no navegador
 
 Na pasta `apps/mobile`:
