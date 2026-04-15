@@ -7,7 +7,7 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 WIN_BACKUP_DIR="/mnt/e/VS-WSL-Backup/Bot_Pan"
 
 if [ ! -d "$WIN_BACKUP_DIR" ]; then
-  echo "Warning: Windows backup path $WIN_BACKUP_DIR not found. Creating local backups/ instead."
+  echo "Warning: Windows backup path $WIN_BACKUP_DIR not found. Falling back to repo backups/"
   BACKUP_DIR="$ROOT_DIR/backups"
 else
   BACKUP_DIR="$WIN_BACKUP_DIR"
