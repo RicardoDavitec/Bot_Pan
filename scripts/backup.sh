@@ -53,20 +53,23 @@ if [ "$github_linked" = true ]; then
     read -p "Stage all changes and commit before backup? [Y/n]: " yn
     yn=${yn:-Y}
     if [[ "$yn" =~ ^[Yy] ]]; then
-      git add .
-      # Suggest a commit message
-      recent_msg=$(git log -1 --pretty=%B 2>/dev/null || true)
-      suggested_msg="backup: snapshot before backup"
-      if [ -n "$recent_msg" ]; then
-        suggested_msg="backup: ${recent_msg%%$'\n'*}"
+      # Use interactive commit helper script which prompts for message and push
+      if [ -x "$REPO_ROOT/scripts/git_commit_push.sh" ]; then
+        echo "Launching interactive commit helper ($REPO_ROOT/scripts/git_commit_push.sh)"
+        "$REPO_ROOT/scripts/git_commit_push.sh" . || echo "Commit/push skipped or failed"
+      else
+        echo "Interactive helper not found; falling back to non-interactive commit"
+        git add .
+        recent_msg=$(git log -1 --pretty=%B 2>/dev/null || true)
+        suggested_msg="backup: snapshot before backup"
+        if [ -n "$recent_msg" ]; then
+          suggested_msg="backup: ${recent_msg%%$'\n'*}"
+        fi
+        commit_msg="$suggested_msg"
+        git commit -m "$commit_msg" || echo "Nothing to commit or commit failed"
+        current_branch=$(git rev-parse --abbrev-ref HEAD)
+        git push origin "$current_branch" || echo "Push failed or network unavailable"
       fi
-      echo "Suggested commit message: $suggested_msg"
-      read -e -p "Edit commit message (or press Enter to accept): " user_msg
-      if [ -n "$user_msg" ]; then commit_msg="$user_msg"; else commit_msg="$suggested_msg"; fi
-      git commit -m "$commit_msg" || echo "Nothing to commit or commit failed"
-      current_branch=$(git rev-parse --abbrev-ref HEAD)
-      echo "Pushing to origin/$current_branch..."
-      git push origin "$current_branch" || echo "Push failed or network unavailable"
     else
       echo "Skipping commit. Proceeding to backup working tree as-is."
     fi
