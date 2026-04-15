@@ -1,0 +1,22 @@
+name: Oncoto Oncovo Report
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: '0 8 * * MON' # weekly on Monday 08:00 UTC
+
+jobs:
+  report:
+    name: Run Oncoto_Oncovo Report
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ensure script is executable
+        run: chmod +x scripts/oncoto_oncovo.sh
+
+      - name: Run oncoto_oncovo report
+        run: |
+          echo "== ONCOTO_ONCOVO CI RUN =="
+          bash scripts/oncoto_oncovo.sh
