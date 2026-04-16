@@ -52,7 +52,7 @@ Registra tentativas tecnicas do Bot_Pan com foco em rastreabilidade, comparacao 
 3. Atualizar correlacao de tentativas se existir no projeto.
 4. Se houve efeito funcional, sinalizar a necessidade de atualizar o checklist.
 5. Versionar as mudancas em `docs/`.
-6. Sugerir commit apropriado no padrao conventional + emoji + PT-BR + data/hora e perguntar sobre push.
+6. Sugerir commit no formato obrigatorio: `<emoji> <tipo>(<escopo>): <mensagem-curta-pt-br-sem-acentos>_DD_MM_YY-hh_mm` e perguntar sobre push.
 
 ## Exemplos de leitura do pedido
 - 'registrar tentativa' -> usar o contexto recente para localizar a falha e gravar em `docs/03-compilacao/problemas-e-solucoes/`

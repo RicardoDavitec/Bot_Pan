@@ -19,6 +19,7 @@ module.exports = {
     // Troca de ícone só é viável via build (não muda em runtime no Expo Go).
     // Para usar: coloque um arquivo ./assets/icon-disguised.png e rode com EXPO_PUBLIC_DISGUISE_ICON=1
     icon: disguiseIcon ? './assets/icon-disguised.png' : './assets/icon.png',
+    newArchEnabled: false,
     // Segue a recomendação de estilo automático (claro/escuro conforme o sistema)
     userInterfaceStyle: 'automatic',
     // Mantemos a imagem existente e ajustamos o fundo para branco conforme especificação

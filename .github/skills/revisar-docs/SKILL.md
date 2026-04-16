@@ -25,7 +25,7 @@ Executa auditoria da documentacao do Bot_Pan com relatorio objetivo e priorizaca
 4. Classificar severidade em critico, importante e leve.
 5. Gerar relatorio de auditoria em `docs/05-gestao-projeto/geral/`.
 6. Oferecer correcoes para itens leves/importantes.
-7. Se corrigir, sugerir commit de documentacao no padrao conventional + emoji + PT-BR + data/hora.
+7. Se corrigir, sugerir commit no formato obrigatorio: `<emoji> <tipo>(<escopo>): <mensagem-curta-pt-br-sem-acentos>_DD_MM_YY-hh_mm`.
 
 ## Regras essenciais
 - Nao usar este skill para criar docs novas de progresso ou log de tentativa.

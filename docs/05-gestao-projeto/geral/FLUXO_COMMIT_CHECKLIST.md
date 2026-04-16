@@ -3,22 +3,21 @@
 ## Objetivo
 Padronizar a rotina de alteração, validação e registro no repositório com um fluxo simples, rígido e rastreável.
 
-## Formato obrigatório de commit
-`<emoji> <tipo>(<escopo>): <mensagem-em-pt-br>_DD-MM-YY_hh:mm`
+## Formato obrigatorio de commit
+`<emoji> <tipo>(<escopo>): <mensagem-curta-pt-br-sem-acentos>_DD_MM_YY-hh_mm`
 
-## Regras do padrão
-- Usar conventional commits com tipo semântico internacional, como `feat`, `fix`, `docs`, `chore`, `refactor`.
-- Incluir git emoji no início, alinhado ao tipo do commit.
-- Mensagem curta em português-BR.
-- Preferir sem acentos.
-- Uma intenção principal por commit.
-- Data e hora sempre no final.
+## Regras do padrao
+- Usar conventional commits com tipo semantico internacional, como `feat`, `fix`, `docs`, `chore`, `refactor`.
+- Incluir git emoji no inicio, alinhado ao tipo do commit.
+- Mensagem curta em portugues-BR, sem acentos e sem caracteres especiais extras.
+- Uma intencao principal por commit.
+- Data e hora sempre no final no formato `DD_MM_YY-hh_mm`.
 
 ## Exemplos
-- `✨ feat(backend): adicionar health check_09-04-26_14:30`
-- `📝 docs(plano): atualizar checklist_09-04-26_15:05`
-- `🐛 fix(mobile): corrigir abertura do botao_09-04-26_18:10`
-- `♻️ refactor(estrutura): reorganizar documentos_09-04-26_19:42`
+- `✨ feat(backend): adicionar health check_09_04_26-14_30`
+- `📝 docs(plano): atualizar checklist_09_04_26-15_05`
+- `🐛 fix(mobile): corrigir abertura do botao_09_04_26-18_10`
+- `♻️ refactor(estrutura): reorganizar documentos_09_04_26-19_42`
 
 ## Fluxo operacional recomendado
 1. Entender a mudança.

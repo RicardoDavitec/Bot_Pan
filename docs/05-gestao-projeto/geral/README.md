@@ -10,6 +10,7 @@ Centralizar decisões, planos de execução e materiais de acompanhamento do pro
 - [Plano da Semana 5 — Interfaces](PLANO_SEMANA_5_INTERFACES.md)
 - [Candidato de release 2026-04-09](CANDIDATO_RELEASE_2026-04-09.md)
 - [Lições aprendidas 2026-04-09](LICOES_APRENDIDAS_2026-04-09.md)
+- [Sessão 2026-04-16 — mobile React version fix](SESSAO_2026-04-16_MOBILE_REACT_VERSION_FIX.md)
 - [Sessão 2026-04-09 — release candidate](SESSAO_2026-04-09_RELEASE_CANDIDATE.md)
 - [Sessão 2026-04-02 — auth, users, contacts e backup](SESSAO_2026-04-02_SEMANA3_AUTH_USERS_CONTACTS_BACKUP.md)
 - [Plano paralelo sem dependência da Infra](PLANO_PARALELO_SEM_INFRA.md)
