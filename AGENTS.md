@@ -63,7 +63,7 @@ Definicoes em `.cursor/skills/<nome>/SKILL.md` (indice: `.cursor/skills/README.m
 
 ## Padrão de commit rígido
 ### Formato obrigatório
-`<emoji> <tipo>(<escopo>): <mensagem-em-pt-br>_DD-MM-YY_hh:mm`
+`<emoji> <tipo>(<escopo>): <mensagem-em-pt-br>_DD_MM_YY-hh_mm`
 
 ### Regras
 - Usar conventional commits com tipo semântico internacional, como `feat`, `fix`, `docs`, `chore`, `refactor`.
@@ -74,13 +74,13 @@ Definicoes em `.cursor/skills/<nome>/SKILL.md` (indice: `.cursor/skills/README.m
 - Incluir data e hora no final.
 
 ### Exemplo
-- `✨ feat(backend): adicionar health check_09-04-26_14:30`
+- `✨ feat(backend): adicionar health check_09_04_26-14_30`
 
 ### Exemplos
-- `✨ feat(backend): adicionar health check_09-04-26_14:30`
-- `📝 docs(infra): atualizar visao grafica_09-04-26_15:05`
-- `🐛 fix(mobile): corrigir fluxo de pânico_09-04-26_18:10`
-- `♻️ refactor(estrutura): reorganizar docs_09-04-26_19:42`
+- `✨ feat(backend): adicionar health check_09_04_26-14_30`
+- `📝 docs(infra): atualizar visao grafica_09_04_26-15_05`
+- `🐛 fix(mobile): corrigir fluxo de panico_09_04_26-18_10`
+- `♻️ refactor(estrutura): reorganizar docs_09_04_26-19_42`
 
 ## Ordem recomendada de trabalho
 1. Entender o impacto.

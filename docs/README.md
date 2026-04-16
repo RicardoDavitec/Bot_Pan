@@ -22,6 +22,7 @@ Centralizar a documentação do projeto em camadas claras, com acesso rápido pa
 - [Contrato da API do backend](05-gestao-projeto/geral/CONTRATO_API_BACKEND.md)
 - [Mock de atendimento de emergência em saúde](05-gestao-projeto/geral/PLANO_MOCK_ATENDIMENTO_EMERGENCIA_SAUDE.md)
 - [Proposta de interface — modos Pânico e Emergência no mobile](05-gestao-projeto/geral/PROPOSTA_MODOS_PANICO_EMERGENCIA_MOBILE.md)
+- [Mapeamento proposta modos vs app mobile (rotas e lacunas)](05-gestao-projeto/mobile/MAPEAMENTO_PROPOSTA_MODOS_VS_APP.md)
 - [Escopo consolidado da plataforma](05-gestao-projeto/geral/ESCOPO_CONSOLIDADO_PLATAFORMA_EMERGENCIA_SAUDE.md)
 - [Guia de leitura rápida](06-guias-rapidos/GUIA_LEITURA_RAPIDA.md)
 - [Mobile — compilar e instalar APK sem Expo Go (guia completo)](03-compilacao/mobile/LEIA-ME.md)

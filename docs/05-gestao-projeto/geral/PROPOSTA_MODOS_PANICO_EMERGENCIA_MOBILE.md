@@ -8,6 +8,7 @@ Definir a proposta de navegação, páginas e layouts do app mobile antes da imp
 - Logo base em [docs/10-imagens/VitaGuard.jpeg](../../10-imagens/VitaGuard.jpeg)
 - Direção já registrada em [Mock de atendimento de emergência em saúde](PLANO_MOCK_ATENDIMENTO_EMERGENCIA_SAUDE.md)
 - Estrutura atual com foco em emergência em saúde e entrada rápida pelo botão do pânico
+- **Implementação vs proposta:** ver [Mapeamento proposta modos vs app (rotas e lacunas)](../mobile/MAPEAMENTO_PROPOSTA_MODOS_VS_APP.md)
 
 ## Identidade visual proposta
 

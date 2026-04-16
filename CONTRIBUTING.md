@@ -17,10 +17,10 @@ Obrigado por contribuir com o projeto.
 6. Comitar no padrão convencional + emoji + PT-BR + data/hora.
 
 ## Padrão de commit
-`<emoji> <tipo>(<escopo>): <mensagem-em-pt-br>_DD-MM-YY_hh:mm`
+`<emoji> <tipo>(<escopo>): <mensagem-em-pt-br>_DD_MM_YY-hh_mm`
 
 ### Exemplo
-- `📝 docs(infra): atualizar diagrama do compose_09-04-26_15:05`
+- `📝 docs(infra): atualizar diagrama do compose_09_04_26-15_05`
 
 ## Áreas principais
 - Backend: `apps/backend`

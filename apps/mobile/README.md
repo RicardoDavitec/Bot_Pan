@@ -2,6 +2,15 @@
 
 Stack alinhada à política interna: **TypeScript**, **React (React Native)**, **Node.js** (tooling npm), integração com **Nest**; a camada **Next.js** permanece no app `apps/web` (painel/admin).
 
+## App (Expo Router)
+
+O fluxo completo do repositório **Bot_Pan** foi integrado aqui: **login/cadastro**, separador **Pânico** (botão visível ou **modo camuflado** “Pedidos rápidos” / pizzaria), **Alertas recebidos**, **Contatos**, **Histórico**, **Meus dados** com **Modo discreto** (persistido em `AsyncStorage`, ver `lib/settings.ts`). Entrada: **`index.js`** → `expo-router/entry`; rotas em `app/`. A base da API e o cabeçalho **`X-App-Channel`** vêm de `app.config.ts` / `.env` (`EXPO_PUBLIC_API_BASE_URL`, `EXPO_PUBLIC_APP_CHANNEL`).
+
+### Não confundir com o mock HTML
+
+- **`npm run dev:mock`** abre só o arquivo estático **`public/index.html`** (porta **3002**). Tem aviso em faixa amarela no topo: **não é o app Expo**.
+- Se aparecerem telas antigas com texto tipo “Servidor comum (Nest)” / “Mock estático legado”, isso era o **`App.tsx` antigo** (já removido). **Solução:** na pasta `apps/mobile` rode **`npx expo start --clear`**, feche o Expo Go e volte a abrir o projeto; se você usa **APK**, gere e instale de novo após `git pull`.
+
 ## Requisitos
 
 - Node.js ≥ 20  
@@ -24,7 +33,7 @@ No **mobile**, defina **`EXPO_PUBLIC_API_BASE_URL=https://panico.franca.sp.gov.b
 
 O `docker-compose` publica o proxy em **`443`** e **`3790`**. Se no servidor **443** estiver ocupado por outro serviço, ajuste o mapeamento ou use um balanceador à frente. Teste no servidor: `curl -fsS https://127.0.0.1/health -k` (ou com o certificado confiável) após `docker compose up`.
 
-**Nota:** o telemóvel tem de **resolver DNS** e **atingir** o IP onde o `443` do proxy escuta (rede/VPN/DNS internos). Hotspot **sem internet** não resolve nomes públicos sozinho.
+**Nota:** o celular precisa **resolver DNS** e **atingir** o IP onde o `443` do proxy escuta (rede/VPN/DNS internos). Hotspot **sem internet** não resolve nomes públicos sozinho.
 
 ### Dispositivo USB, ADB no Windows e VS Code no WSL
 
@@ -52,7 +61,7 @@ O cabo USB fica no **Windows**; o **VS Code** e o **Metro (Expo)** costumam roda
 
    Esperado: uma linha `device` com serial e `usb:` (transporte USB no lado Windows). Se aparecer `unauthorized`, aceite a depuração no aparelho.
 
-4. **`adb reverse` para Metro (Expo Go):** no **mesmo** shell WSL onde `ADB_SERVER_SOCKET` está definido:
+4. **`adb reverse` para o Metro (Expo Go ou APK de debug com `expo run:android`):** no **mesmo** shell WSL onde `ADB_SERVER_SOCKET` está definido:
 
    ```bash
    adb reverse tcp:8081 tcp:8081
@@ -74,7 +83,7 @@ Use quando for **obrigatório** que o Linux (WSL) seja dono da interface USB (fe
 
 Documentação oficial Microsoft sobre USB no WSL: [Conectar dispositivos USB](https://learn.microsoft.com/pt-br/windows/wsl/connect-usb).
 
-**Resumo:** no dia a dia com Expo/VS Code, o **Modo A** costuma bastar: USB no Windows, ADB servidor no Windows, `ADB_SERVER_SOCKET` no WSL + `adb reverse` para o bundler. O **Modo B** (`usbipd`) é o que vocês já usaram quando era preciso **promover a interface USB** para dentro do WSL.
+**Resumo:** no dia a dia com Expo/VS Code, o **Modo A** costuma bastar: USB no Windows, ADB servidor no Windows, `ADB_SERVER_SOCKET` no WSL + `adb reverse` para o bundler. O **Modo B** (`usbipd`) é o que costuma ser usado quando é preciso **promover a interface USB** para dentro do WSL.
 
 ## Desenvolvimento
 
@@ -87,7 +96,9 @@ npm run start
 # em outro terminal: npm run android   (emulador ou device)
 ```
 
-O ficheiro **`.env`** (não versionado) alimenta `app.config.ts`: `EXPO_PUBLIC_API_BASE_URL` e `EXPO_PUBLIC_APP_CHANNEL` aparecem no ecrã e em `expo.extra`. **Reinicie o Metro** após alterar `.env`.
+**Sem Expo Go (recomendado no aparelho físico):** `npm run android` corresponde a `expo run:android`, que compila/instala um **APK de debug** no celular via **ADB** e liga ao **Metro** — não abre o Expo Go; o ícone é o da app Vita Guard. No WSL, configure `ADB_SERVER_SOCKET` e `adb reverse` como na seção [Dispositivo USB, ADB no Windows e VS Code no WSL](#dispositivo-usb-adb-no-windows-e-vs-code-no-wsl). Guia completo (dois fluxos: dev com Metro vs release): [GUIA_COMPILACAO_INSTALACAO_APK_SEM_EXPO_GO.md](../../docs/03-compilacao/mobile/GUIA_COMPILACAO_INSTALACAO_APK_SEM_EXPO_GO.md#desenvolvimento-no-aparelho-sem-expo-go-via-usb-e-metro).
+
+O arquivo **`.env`** (não versionado) alimenta `app.config.ts`: `EXPO_PUBLIC_API_BASE_URL` e `EXPO_PUBLIC_APP_CHANNEL` aparecem na tela e em `expo.extra`. **Reinicie o Metro** após alterar `.env`.
 
 ### Windows: não rode `npm` em `\\wsl$\...`
 
@@ -103,7 +114,7 @@ Com o PowerShell em `\\wsl$\Ubuntu\home\...`, o **npm do Windows** acessa o disc
    npx expo start --lan
    ```
 
-   Para o hotspot `192.168.137.1`, exporte antes: `export REACT_NATIVE_PACKAGER_HOSTNAME=192.168.137.1`. Se o celular não conectar, use **Metro no Windows** com cópia em disco `C:\` (abaixo) ou **portproxy** (secção hotspot acima).
+   Para o hotspot `192.168.137.1`, exporte antes: `export REACT_NATIVE_PACKAGER_HOSTNAME=192.168.137.1`. Se o celular não conectar, use **Metro no Windows** com cópia em disco `C:\` (abaixo) ou **portproxy** (seção de hotspot acima).
 
 2. **Só Windows** — copie ou clone o repositório para uma pasta **NTFS** (ex.: `C:\projetos\Bot_Pan_Cursor`), abra o PowerShell **nessa** pasta e rode `npm install` / `npx expo start --lan` aí.
 
@@ -228,7 +239,7 @@ O **Expo Go** só serve para desenvolvimento rápido com Metro. Para testar como
 **Observações**
 
 - O nome do APK pode ser `app-release.apk` (confira a pasta `.../apk/release/`).
-- **Debug com Metro sem Expo Go** exige **development build** (`expo-dev-client`) — outro fluxo. Para o que vocês validaram no `simp_bot_pan`, o melhor custo/benefício continua sendo **release + USB**.
+- **Debug com Metro sem Expo Go** exige **development build** (`expo-dev-client`) — outro fluxo. Para o que foi validado no `simp_bot_pan`, o melhor custo/benefício continua sendo **release + USB**.
 - Se mudar `.env`, **rode o script de build de novo** para reempacotar o JS.
 
 ## Release APK (raiz do monorepo) — atalho

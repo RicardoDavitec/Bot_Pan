@@ -14,36 +14,76 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const iosBundle =
     variant === 'paralelo' ? 'com.vitaguard.mobile.paralelo' : 'com.vitaguard.mobile';
 
+  const apiBaseUrl =
+    process.env.EXPO_PUBLIC_API_BASE_URL?.trim() ||
+    process.env.EXPO_PUBLIC_API_URL?.trim() ||
+    process.env.API_BASE_URL?.trim() ||
+    'http://127.0.0.1:3001';
+
+  const appChannel =
+    process.env.EXPO_PUBLIC_APP_CHANNEL?.trim() ||
+    process.env.APP_CHANNEL?.trim() ||
+    variant;
+
+  const disguiseIcon = process.env.EXPO_PUBLIC_DISGUISE_ICON === '1';
+
   return {
     ...config,
     name: variant === 'paralelo' ? 'Vita Guard (paralelo)' : 'Vita Guard',
     slug: 'vitaguard-mobile',
-    // Evita o Expo tentar buscar OTA/EAS Update quando não há projeto configurado na nuvem
-    // (reduz erros tipo "fail to download remote update" em rede sem internet).
+    version: '1.0.0',
+    orientation: 'portrait',
+    icon: disguiseIcon ? './assets/icon-disguised.png' : './assets/icon.png',
+    userInterfaceStyle: 'automatic',
+    splash: {
+      image: './assets/splash-icon.png',
+      resizeMode: 'contain',
+      backgroundColor: '#ffffff',
+    },
+    scheme: 'vitaguard',
     updates: {
       ...config.updates,
       enabled: false,
     },
-    extra: {
-      // Expo carrega `.env` ao avaliar o config: use EXPO_PUBLIC_API_BASE_URL no dia a dia com `expo start`.
-      // Prebuild/release: exporte API_BASE_URL (e APP_CHANNEL / APP_VARIANT) antes do comando, como no README.
-      apiBaseUrl:
-        process.env.EXPO_PUBLIC_API_BASE_URL?.trim() ||
-        process.env.API_BASE_URL?.trim() ||
-        'http://127.0.0.1:3001',
-      appChannel:
-        process.env.EXPO_PUBLIC_APP_CHANNEL?.trim() ||
-        process.env.APP_CHANNEL?.trim() ||
-        variant,
-      appVariant: variant,
+    plugins: [
+      'expo-router',
+      [
+        'expo-location',
+        {
+          locationWhenInUsePermission:
+            'O app precisa da sua localizacao para enviar em caso de emergencia.',
+        },
+      ],
+      [
+        'expo-av',
+        {
+          microphonePermission: 'O app grava audio por 30 segundos ao acionar o panico.',
+        },
+      ],
+      ['expo-notifications', { color: '#0B5EA8' }],
+    ],
+    ios: {
+      ...config.ios,
+      bundleIdentifier: iosBundle,
+      supportsTablet: true,
+      infoPlist: {
+        NSLocationWhenInUseUsageDescription:
+          'O app precisa da sua localizacao para enviar em caso de emergencia ao acionar o botao de panico.',
+        NSMicrophoneUsageDescription:
+          'O app grava audio por 30 segundos ao acionar o panico para enviar como evidencia.',
+        UIBackgroundModes: ['audio'],
+      },
     },
     android: {
       ...config.android,
       package: androidPackage,
+      permissions: ['ACCESS_FINE_LOCATION', 'RECORD_AUDIO', 'POST_NOTIFICATIONS'],
     },
-    ios: {
-      ...config.ios,
-      bundleIdentifier: iosBundle,
+    extra: {
+      apiUrl: apiBaseUrl,
+      apiBaseUrl,
+      appChannel,
+      appVariant: variant,
     },
   };
 };

@@ -117,7 +117,25 @@ describe('Backend e2e', () => {
     prismaMock.user.findUnique
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce(null);
-    prismaMock.user.create.mockResolvedValueOnce({ id: 'user-1' });
+    prismaMock.user.create.mockResolvedValueOnce({
+      id: 'user-1',
+      name: 'Maria Souza',
+      email: 'maria@example.com',
+      cpf: '12345678901',
+      passwordHash: 'hash:irrelevant',
+      role: 'USER',
+      active: true,
+      supportOnly: false,
+      registrationSource: 'SELF_REGISTERED',
+      cep: null,
+      street: null,
+      number: null,
+      complement: null,
+      neighborhood: null,
+      city: null,
+      state: null,
+      createdAt: new Date(),
+    });
     prismaMock.refreshToken.create.mockResolvedValueOnce({ id: 'token-1' });
 
     const payload = {
@@ -140,10 +158,11 @@ describe('Backend e2e', () => {
 
     const body = await response.json();
     expect(body).toMatchObject({
-      expiresIn: 900,
+      expires_in: 900,
+      user: { id: 'user-1' },
     });
-    expect(body.accessToken).toEqual(expect.any(String));
-    expect(body.refreshToken).toEqual(expect.any(String));
+    expect(body.access_token).toEqual(expect.any(String));
+    expect(body.refresh_token).toEqual(expect.any(String));
 
     expect(prismaMock.user.findUnique).toHaveBeenNthCalledWith(1, {
       where: { email: payload.email },
@@ -169,8 +188,22 @@ describe('Backend e2e', () => {
   it('POST /auth/login authenticates a user and returns tokens', async () => {
     prismaMock.user.findUnique.mockResolvedValueOnce({
       id: 'user-1',
+      name: 'Maria Souza',
+      email: 'maria@example.com',
+      cpf: '12345678901',
       passwordHash: 'hash:senhaSegura123',
+      role: 'USER',
       active: true,
+      supportOnly: false,
+      registrationSource: 'SELF_REGISTERED',
+      cep: null,
+      street: null,
+      number: null,
+      complement: null,
+      neighborhood: null,
+      city: null,
+      state: null,
+      createdAt: new Date(),
     });
     prismaMock.refreshToken.create.mockResolvedValueOnce({ id: 'token-1' });
 
@@ -189,9 +222,10 @@ describe('Backend e2e', () => {
 
     const body = await response.json();
     expect(body).toMatchObject({
-      accessToken: 'token-1',
-      refreshToken: 'token-2',
-      expiresIn: 900,
+      access_token: 'token-1',
+      refresh_token: 'token-2',
+      expires_in: 900,
+      user: { id: 'user-1', email: 'maria@example.com' },
     });
     expect(prismaMock.user.findUnique).toHaveBeenCalledWith({
       where: { email: 'maria@example.com' },
@@ -202,8 +236,22 @@ describe('Backend e2e', () => {
   it('POST /auth/refresh renews tokens', async () => {
     prismaMock.user.findUnique.mockResolvedValueOnce({
       id: 'user-1',
+      name: 'Maria Souza',
+      email: 'maria@example.com',
+      cpf: '12345678901',
       passwordHash: 'hash:senhaSegura123',
+      role: 'USER',
       active: true,
+      supportOnly: false,
+      registrationSource: 'SELF_REGISTERED',
+      cep: null,
+      street: null,
+      number: null,
+      complement: null,
+      neighborhood: null,
+      city: null,
+      state: null,
+      createdAt: new Date(),
     });
     prismaMock.refreshToken.create.mockResolvedValueOnce({ id: 'token-1' });
 
@@ -221,7 +269,7 @@ describe('Backend e2e', () => {
 
     prismaMock.refreshToken.findFirst.mockResolvedValueOnce({
       userId: 'user-1',
-      tokenHash: `hash:${loginBody.refreshToken}`,
+      tokenHash: `hash:${loginBody.refresh_token}`,
       expiresAt: new Date(Date.now() + 60_000),
     });
     prismaMock.user.findUnique.mockResolvedValueOnce({
@@ -235,16 +283,16 @@ describe('Backend e2e', () => {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ refreshToken: loginBody.refreshToken }),
+      body: JSON.stringify({ refresh_token: loginBody.refresh_token }),
     });
 
     expect(response.status).toBe(201);
 
     const body = await response.json();
     expect(body).toMatchObject({
-      accessToken: 'token-3',
-      refreshToken: 'token-4',
-      expiresIn: 900,
+      access_token: 'token-3',
+      refresh_token: 'token-4',
+      expires_in: 900,
     });
     expect(prismaMock.refreshToken.findFirst).toHaveBeenCalledWith({
       where: { userId: 'user-1' },

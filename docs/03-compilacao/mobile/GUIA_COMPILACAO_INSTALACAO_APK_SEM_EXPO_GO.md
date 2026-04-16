@@ -1,9 +1,21 @@
 # Guia completo: compilar e instalar o APK no celular (sem Expo Go, sem Metro)
 
 **Projeto:** Bot_Pan_Cursor — app mobile em `apps/mobile` (Expo SDK 54, React Native).  
-**Objetivo:** gerar um **arquivo APK** no computador e **instalar no Android via USB**, como referência de boa prática no projeto **simp_bot_pan**. Depois de instalado, o app **não precisa** do aplicativo **Expo Go** da loja e **não precisa** do servidor **Metro** ligado no PC.
+**Objetivo principal deste guia:** gerar um **APK de release** no computador e **instalar no Android via USB** (sem Expo Go, **sem** Metro após instalar).  
+**Também documentado abaixo:** fluxo de **desenvolvimento** no mesmo telefone via **USB + ADB**, **com** Metro e **sem** Expo Go (`expo run:android`).
 
 **Última revisão:** abril/2026.
+
+---
+
+## Escolha o fluxo (duas formas com USB)
+
+| Fluxo | Quando usar | Metro ligado? | Comando típico |
+|-------|-------------|---------------|----------------|
+| **A — Desenvolvimento no aparelho** | Alterar código React Native várias vezes ao dia; depurar com USB. | **Sim** (bundler). | `npx expo start` + `npx expo run:android` (ver [Desenvolvimento no aparelho sem Expo Go](#desenvolvimento-no-aparelho-sem-expo-go-via-usb-e-metro)). Na raiz do monorepo: `npm run dev:mobile:android:usb` com o Metro rodando. |
+| **B — APK de release (este guia, Partes 6–8)** | Distribuir build “fechado”; testar sem PC ao lado; JS já dentro do APK. | **Não** após instalar. | `./scripts/build-mobile-apk.sh mainline` + `adb install -r …app-release.apk`. |
+
+**Resumo:** se o **Expo Go não serve** para o vosso caso, o dia a dia de desenvolvimento costuma ser o **Fluxo A**; o **Fluxo B** continua o descrito nas Partes 6 a 8.
 
 ---
 
@@ -139,7 +151,53 @@ Você deve ver o **mesmo** aparelho que o Windows vê. Aí pode rodar `adb insta
 
 ---
 
-## Parte 6 — Preparar o projeto para “embutir” a URL da API no APK
+## Desenvolvimento no aparelho sem Expo Go via USB e Metro
+
+Use este fluxo quando precisar de **hot reload** (ou recarregar o JS) no **telefone físico** sem abrir o **Expo Go**. O Expo instala um **APK de debug** gerado pelo projeto e liga-o ao **Metro** na máquina de desenvolvimento.
+
+### Pré-requisitos
+
+- Mesma preparação do telefone e do **ADB** das **Partes 2 a 5** (depuração USB, `adb devices` = `device` no Windows quando aplicável).
+- No **WSL** (onde corre o Gradle): Node.js 20+, **JDK 17+**, **Android SDK** com `ANDROID_HOME` e licenças aceites (`sdkmanager --licenses`).
+- Na **primeira vez**, o comando pode demorar (download de dependências Gradle). Se a pasta `apps/mobile/android/` ainda não existir, o `expo run:android` costuma fazer **prebuild** automático; se o CLI pedir, rode antes `npx expo prebuild --platform android` em `apps/mobile`.
+
+### Metro acessível pelo USB (recomendado com cabo)
+
+Com o **servidor ADB no Windows** (USB ligado ao PC) e o **Metro no WSL**, o telefone precisa de alcançar a porta do bundler:
+
+1. No **WSL**, aponte o `adb` do Linux para o daemon do Windows (igual à **Forma B** da Parte 5):
+
+```bash
+export ADB_SERVER_SOCKET=tcp:$(grep -m1 nameserver /etc/resolv.conf | awk '{print $2}'):5037
+adb reverse tcp:8081 tcp:8081
+```
+
+2. Se o Metro usar **outra porta** (ex.: 8082), repita com essa porta: `adb reverse tcp:8082 tcp:8082`.
+
+3. Suba o **Metro** (num terminal), a partir da **raiz do monorepo** ou de `apps/mobile`:
+
+```bash
+cd ~/projetos/Bot_Pan_Cursor
+npm install
+cd apps/mobile
+npx expo start
+```
+
+(use `npx expo start --lan` e `REACT_NATIVE_PACKAGER_HOSTNAME` se estiver usando Wi‑Fi em vez de reverse; detalhes em [apps/mobile/README.md](../../../apps/mobile/README.md)).
+
+4. Noutro terminal WSL (com o mesmo `ADB_SERVER_SOCKET` se usar `adb` a partir do WSL), instale e abra o **debug** no aparelho:
+
+```bash
+export ADB_SERVER_SOCKET=tcp:$(grep -m1 nameserver /etc/resolv.conf | awk '{print $2}'):5037
+cd ~/projetos/Bot_Pan_Cursor/apps/mobile
+npx expo run:android
+```
+
+Ou, na **raiz** do repositório (com o Metro já rodando em outro terminal): `npm run dev:mobile:android:usb`.
+
+O ícone no celular é o da **app Vita Guard** (ou variante **paralelo**), **não** o Expo Go. Para alterações em `.env` usadas pelo `app.config.ts`, **reinicie o Metro**; em muitos casos **não** é preciso reinstalar o APK de debug.
+
+## Parte 6 — Preparar o projeto para “embutir” a URL no APK (**somente Fluxo B — release**)
 
 O APK de **release** leva o JavaScript **já empacotado**. A URL do backend (ex.: `https://panico.franca.sp.gov.br/api`) deve estar certa **antes** de compilar.
 
@@ -154,6 +212,8 @@ O APK de **release** leva o JavaScript **já empacotado**. A URL do backend (ex.
 ---
 
 ## Parte 7 — Compilar o APK (WSL, passo a passo)
+
+**Somente Fluxo B (APK release):** estes passos geram `app-release.apk` com JavaScript embutido; não substituem o desenvolvimento com Metro da seção [Desenvolvimento no aparelho sem Expo Go via USB e Metro](#desenvolvimento-no-aparelho-sem-expo-go-via-usb-e-metro).
 
 **Pré-requisitos no WSL:** Node.js 20+, JDK 17+, Android SDK (`ANDROID_HOME`), aceite de licenças (`sdkmanager --licenses`).
 

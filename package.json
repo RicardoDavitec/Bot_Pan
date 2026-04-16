@@ -16,6 +16,7 @@
     "dev:mobile": "npm run start --workspace=@bot-pan/mobile",
     "dev:mobile:tunnel": "npm run start:tunnel --workspace=@bot-pan/mobile",
     "dev:mobile:lan": "bash scripts/expo-start-wsl-lan.sh",
+    "dev:mobile:android:usb": "npm run android --workspace=@bot-pan/mobile",
     "build:mobile:apk:mainline": "bash scripts/build-mobile-apk.sh mainline",
     "build:mobile:apk:paralelo": "bash scripts/build-mobile-apk.sh paralelo"
   },

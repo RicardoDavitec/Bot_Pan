@@ -680,9 +680,31 @@
         color: var(--muted);
         font-size: 0.84rem;
       }
+      .dev-mock-banner {
+        max-width: min(390px, 100%);
+        margin: 0 auto 16px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: #fff3cd;
+        border: 2px solid #e6a700;
+        color: #664d03;
+        font-size: 0.95rem;
+        line-height: 1.45;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      }
+      .dev-mock-banner strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 1rem;
+      }
     </style>
   </head>
   <body>
+    <div class="dev-mock-banner" role="alert">
+      <strong>Isto não é o aplicativo Expo (React Native).</strong>
+      É apenas um <strong>mock HTML estático</strong> servido por <code>npm run dev:mock</code> (porta 3002).
+      O app real: na pasta <code>apps/mobile</code> execute <code>npx expo start</code> e use o Expo Go ou um APK gerado com <code>expo prebuild</code> / Gradle.
+    </div>
     <main class="phone">
       <div class="top">
         <div class="brand-row">

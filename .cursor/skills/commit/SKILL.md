@@ -18,7 +18,7 @@ description: >-
 ## Formato obrigatorio (uma linha)
 
 ```text
-<emoji> <tipo>(<escopo>): <descricao-curta-em-pt-br>_DD-MM-YY_hh:mm
+<emoji> <tipo>(<escopo>): <descricao-curta-em-pt-br>_DD_MM_YY-hh_mm
 ```
 
 ### Partes
@@ -29,7 +29,7 @@ description: >-
 | Tipo | Conventional commits em ingles minusculo: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. |
 | Escopo | Curto, minusculo, sem espacos: `mobile`, `backend`, `web`, `docker`, `docs`, `monorepo`, `cursor`, `infra`. |
 | Descricao | Portugues **brasileiro**; **sem acentos** (a, e, i, o, u sem til ou cedilha); sem caracteres especiais desnecessarios; imperativo ou infinitivo curto. |
-| Sufixo | `_DD-MM-YY_hh:mm` com data e hora **reais** no fuso do projeto (ex.: `America/Sao_Paulo`). |
+| Sufixo | `_DD_MM_YY-hh_mm` com data e hora **reais** no fuso do projeto (ex.: `America/Sao_Paulo`): dia, mes, ano com dois digitos, hifen, hora e minuto separados por underscore. |
 
 ### Gitmoji sugerido por tipo
 
@@ -51,16 +51,16 @@ description: >-
 
 1. Resumir em uma frase a **intencao principal** do diff (uma intencao por commit).
 2. Escolher `tipo` e `escopo`.
-3. Montar a linha completa com sufixo `_DD-MM-YY_HH:MM`.
+3. Montar a linha completa com sufixo `_DD_MM_YY-hh_mm` (comando: `date '+%d_%m_%y-%H_%M'`).
 4. **Exibir a mensagem proposta** ao usuario.
 5. Aguardar aprovacao (ou mensagem substituta).
 6. So entao `git commit` (e `git push` se solicitado).
 
 ## Exemplos validos
 
-- `✨ feat(backend): adicionar health check na raiz da api_15-04-26_14:30`
-- `📝 docs(mobile): guia de apk release com adb usb_15-04-26_15:05`
-- `🐛 fix(mobile): corrigir leitura da url base em release_15-04-26_18:10`
+- `✨ feat(backend): adicionar health check na raiz da api_15_04_26-14_30`
+- `📝 docs(mobile): guia de apk release com adb usb_15_04_26-15_05`
+- `🐛 fix(mobile): corrigir leitura da url base em release_15_04_26-18_10`
 
 ## Referencia interna
 

@@ -15,4 +15,5 @@ Centralizar decisões, planos de execução e materiais de acompanhamento do pro
 - [Plano paralelo sem dependência da Infra](PLANO_PARALELO_SEM_INFRA.md)
 - [Mock de atendimento de emergência em saúde](PLANO_MOCK_ATENDIMENTO_EMERGENCIA_SAUDE.md)
 - [Proposta de interface — modos Pânico e Emergência no mobile](PROPOSTA_MODOS_PANICO_EMERGENCIA_MOBILE.md)
+- [Mapeamento proposta vs app (rotas e lacunas)](../mobile/MAPEAMENTO_PROPOSTA_MODOS_VS_APP.md)
 - [Escopo consolidado da plataforma](ESCOPO_CONSOLIDADO_PLATAFORMA_EMERGENCIA_SAUDE.md)

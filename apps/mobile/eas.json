@@ -1,0 +1,35 @@
+{
+  "cli": {
+    "version": ">= 3.0.0"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "http://127.0.0.1:3001",
+        "EXPO_PUBLIC_APP_CHANNEL": "mainline"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://panico.franca.sp.gov.br/api",
+        "EXPO_PUBLIC_APP_CHANNEL": "mainline"
+      }
+    },
+    "production": {
+      "distribution": "store",
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://panico.franca.sp.gov.br/api",
+        "EXPO_PUBLIC_APP_CHANNEL": "mainline"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

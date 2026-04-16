@@ -1,9 +1,15 @@
 import { Injectable, UnauthorizedException, BadRequestException, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
+import { plainToInstance } from 'class-transformer';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto, RegisterDto, RefreshDto } from './dto';
+import {
+  AuthSessionResponseDto,
+  AuthTokensResponseDto,
+  LogoutResponseDto,
+} from './dto/responses';
 
 /**
  * AuthService gerencia autenticação, JWT, refresh tokens e registros
@@ -38,7 +44,12 @@ export class AuthService {
       throw new UnauthorizedException('Usuário inativo');
     }
 
-    return this.generateTokens(user.id);
+    const tokens = await this.generateTokens(user.id);
+    return plainToInstance(
+      AuthSessionResponseDto,
+      { ...tokens, user: this.toPublicUserPlain(user) },
+      { excludeExtraneousValues: false },
+    );
   }
 
   /**
@@ -77,7 +88,12 @@ export class AuthService {
         },
       });
 
-      return this.generateTokens(user.id);
+      const tokens = await this.generateTokens(user.id);
+      return plainToInstance(
+        AuthSessionResponseDto,
+        { ...tokens, user: this.toPublicUserPlain(user) },
+        { excludeExtraneousValues: false },
+      );
     } catch (error) {
       throw new BadRequestException('Erro ao registrar usuário');
     }
@@ -89,7 +105,7 @@ export class AuthService {
   async refresh(dto: RefreshDto) {
     let payload;
     try {
-      payload = this.jwtService.verify(dto.refreshToken, {
+      payload = this.jwtService.verify(dto.refresh_token, {
         secret: this.configService.get('JWT_SECRET'),
       });
     } catch {
@@ -105,7 +121,7 @@ export class AuthService {
     }
 
     // Verifica se o token matches com o hash armazenado
-    const isTokenValid = await bcrypt.compare(dto.refreshToken, storedToken.tokenHash);
+    const isTokenValid = await bcrypt.compare(dto.refresh_token, storedToken.tokenHash);
     if (!isTokenValid) {
       throw new UnauthorizedException('Refresh token não encontrado ou expirado');
     }
@@ -118,7 +134,8 @@ export class AuthService {
       throw new UnauthorizedException('Usuário não encontrado ou inativo');
     }
 
-    return this.generateTokens(user.id);
+    const tokens = await this.generateTokens(user.id);
+    return plainToInstance(AuthTokensResponseDto, tokens, { excludeExtraneousValues: false });
   }
 
   /**
@@ -128,7 +145,13 @@ export class AuthService {
     await this.prisma.refreshToken.deleteMany({
       where: { userId },
     });
-    return { message: 'Logout realizado com sucesso' };
+    return plainToInstance(LogoutResponseDto, { message: 'Logout realizado com sucesso' });
+  }
+
+  /** Remove campos sensíveis para o payload enviado ao app. */
+  private toPublicUserPlain(user: { passwordHash: string } & Record<string, unknown>) {
+    const { passwordHash: _passwordHash, ...rest } = user;
+    return rest;
   }
 
   /**

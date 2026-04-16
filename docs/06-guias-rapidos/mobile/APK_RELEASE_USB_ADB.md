@@ -3,6 +3,8 @@
 **Escopo:** `Bot_Pan_Cursor/apps/mobile` (Expo 54 / RN 0.81).  
 **Objetivo:** artefato `app-release.apk` + instalação via `adb install`. O JS fica **embutido** no APK — não usar Metro nem Expo Go após instalar.
 
+**Desenvolvimento no aparelho com USB (sem Expo Go, com Metro):** não é este guia rápido. Siga a seção [Desenvolvimento no aparelho sem Expo Go via USB e Metro](../../03-compilacao/mobile/GUIA_COMPILACAO_INSTALACAO_APK_SEM_EXPO_GO.md#desenvolvimento-no-aparelho-sem-expo-go-via-usb-e-metro) no guia longo. Em resumo: suba o Metro (`npx expo start` na pasta `apps/mobile`, ou `npm run dev:mobile` / `npm run dev:mobile:lan` na raiz); no WSL com `ADB_SERVER_SOCKET` apontando ao ADB no Windows, rode `adb reverse tcp:8081 tcp:8081` (ajuste a porta se o Metro não for 8081); com o Metro rodando, `npx expo run:android` em `apps/mobile` ou `npm run dev:mobile:android:usb` na raiz.
+
 **Referência detalhada (leigos / apoio):** [GUIA_COMPILACAO_INSTALACAO_APK_SEM_EXPO_GO.md](../../03-compilacao/mobile/GUIA_COMPILACAO_INSTALACAO_APK_SEM_EXPO_GO.md).
 
 **LOG retroativo de dificuldades:** [LOG_TENTATIVAS_2026-04-15_MOBILE_EXPO_APK_USB.md](../../03-compilacao/problemas-e-solucoes/mobile/LOG_TENTATIVAS_2026-04-15_MOBILE_EXPO_APK_USB.md).

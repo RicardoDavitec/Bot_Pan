@@ -1,4 +1,13 @@
-import { Body, Controller, Post, UseGuards, Request } from '@nestjs/common';
+import {
+  Body,
+  ClassSerializerInterceptor,
+  Controller,
+  Post,
+  Request,
+  SerializeOptions,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
@@ -9,9 +18,14 @@ import { LoginDto, RegisterDto, RefreshDto } from './dto';
  * POST /auth/login — login com email e senha
  * POST /auth/register — registra novo usuário- POST /auth/refresh — renova access token
  * POST /auth/logout — faz logout
+ *
+ * Respostas serializadas com class-transformer: tokens em snake_case (`access_token`, etc.)
+ * para alinhar ao app Android.
  */
 @ApiTags('auth')
 @Controller('auth')
+@UseInterceptors(ClassSerializerInterceptor)
+@SerializeOptions({ excludeExtraneousValues: true })
 export class AuthController {
   constructor(private authService: AuthService) {}
 
@@ -25,9 +39,10 @@ export class AuthController {
     description: 'Login bem-sucedido',
     schema: {
       example: {
-        accessToken: 'eyJhbGc...',
-        refreshToken: 'eyJhbGc...',
-        expiresIn: 900,
+        access_token: 'eyJhbGc...',
+        refresh_token: 'eyJhbGc...',
+        expires_in: 900,
+        user: { id: 'uuid', name: 'Nome', email: 'a@b.com', role: 'USER', cpf: '00000000000' },
       },
     },
   })
@@ -46,9 +61,10 @@ export class AuthController {
     description: 'Usuário registrado com sucesso',
     schema: {
       example: {
-        accessToken: 'eyJhbGc...',
-        refreshToken: 'eyJhbGc...',
-        expiresIn: 900,
+        access_token: 'eyJhbGc...',
+        refresh_token: 'eyJhbGc...',
+        expires_in: 900,
+        user: { id: 'uuid', name: 'Nome', email: 'a@b.com', role: 'USER', cpf: '00000000000' },
       },
     },
   })
@@ -67,9 +83,9 @@ export class AuthController {
     description: 'Token renovado com sucesso',
     schema: {
       example: {
-        accessToken: 'eyJhbGc...',
-        refreshToken: 'eyJhbGc...',
-        expiresIn: 900,
+        access_token: 'eyJhbGc...',
+        refresh_token: 'eyJhbGc...',
+        expires_in: 900,
       },
     },
   })
