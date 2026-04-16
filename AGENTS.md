@@ -21,7 +21,7 @@ Bot_Pan é um projeto monorepo unificado com backend, web, mobile e documentaç�
 - `apps/web`
 - `apps/mobile`
 - `docs/`
-- `.github/skills/`
+- `.cursor/skills/` (skills canonicos do Cursor; `.github/skills/` mantem stubs que apontam para ca)
 
 ## Regras por módulo
 ### Backend
@@ -50,15 +50,16 @@ Bot_Pan é um projeto monorepo unificado com backend, web, mobile e documentaç�
 - Manter o plano, os checklists e os todo lists como fonte principal de direção para a execução.
 
 ## Skills recomendados
+Definicoes em `.cursor/skills/<nome>/SKILL.md` (indice: `.cursor/skills/README.md`).
+- `commit` para mensagem de commit semantica + emoji + data/hora.
 - `documentar` para planos, guias, progresso e decisões.
 - `registrar-tentativa` para falhas, builds, deploys e configurações.
 - `revisar-docs` para auditoria de estrutura e links.
 - `encerrar-sessao` para resumo formal do dia.
 - `backup` para cópias de segurança.
-- Skills por app:
-  - `build-backend`
-  - `build-web`
-  - `build-mobile`
+- Por app:
+  - `build-backend`, `build-web`, `build-mobile`
+  - `deploy-backend`, `deploy-web`, `deploy-mobile`
 
 ## Padrão de commit rígido
 ### Formato obrigatório

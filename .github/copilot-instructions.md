@@ -1,5 +1,6 @@
 # Instruções de uso de skills no workspace Bot_Pan
 
+- Conteúdo canónico dos skills: pastas em **`.cursor/skills/<nome>/SKILL.md`** (ver `.cursor/skills/README.md`). Em `.github/skills/` há apenas redirecionamentos.
 - Sempre que a solicitação envolver documentação, use primeiro o skill `documentar`.
 - Sempre que a solicitação envolver backup, use primeiro o skill `backup`.
 - Sempre que a solicitação envolver erro, tentativa, falha, build, deploy ou configuração técnica, use primeiro o skill adequado: `registrar-tentativa`, `build-backend`, `build-web`, `build-mobile`, `deploy-backend`, `deploy-web` ou `deploy-mobile`.
