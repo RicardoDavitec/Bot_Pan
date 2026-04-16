@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Release APK build for Expo mobile app in Bot_Pan/apps/mobile.
+# Usage:
+#   ./scripts/build-mobile-apk.sh mainline
+#   APP_VARIANT=paralelo ./scripts/build-mobile-apk.sh paralelo
+set -euo pipefail
+
+VARIANT="${1:-mainline}"
+case "$VARIANT" in
+  mainline | paralelo) ;;
+  *)
+    echo "Invalid variant: $VARIANT (use mainline or paralelo)" >&2
+    exit 1
+    ;;
+esac
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+MOBILE="$ROOT/apps/mobile"
+
+if [ ! -d "$MOBILE" ]; then
+  echo "Mobile app not found at $MOBILE" >&2
+  exit 1
+fi
+
+cd "$MOBILE"
+
+if [ -f .env ]; then
+  set -a
+  # shellcheck disable=SC1091
+  . ./.env
+  set +a
+fi
+
+export APP_VARIANT="$VARIANT"
+
+command -v npx >/dev/null 2>&1 || {
+  echo "npx not found" >&2
+  exit 1
+}
+
+npx expo prebuild --platform android --clean
+cd android
+./gradlew assembleRelease
+
+echo "APK generated at: $MOBILE/android/app/build/outputs/apk/release/app-release.apk"

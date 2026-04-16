@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+APK_PATH="$ROOT_DIR/apps/mobile/android/app/build/outputs/apk/release/app-release.apk"
 
 # Usage: ./scripts/build_and_install.sh [apk-output-path]
-# Default apk path
-APK_PATH="mobile-test/android/app/build/outputs/apk/release/app-release.apk"
 
-echo "Building Release APK..."
-cd mobile-test/android
-./gradlew :app:assembleRelease
-cd -
+echo "Building release APK from apps/mobile"
+"$ROOT_DIR/scripts/build-mobile-apk.sh" mainline
 
-if [ -n "$1" ]; then
+if [ $# -gt 0 ]; then
   APK_PATH="$1"
 fi
 
@@ -23,4 +22,4 @@ echo "Installing APK to connected device(s)..."
 adb devices
 adb install -r "$APK_PATH"
 
-echo "Done. Monitor logs with: adb logcat | grep -E 'SimpleBotPan|ApiClient|Network'"
+echo "Done."

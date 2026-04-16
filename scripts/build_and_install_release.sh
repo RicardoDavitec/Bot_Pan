@@ -2,12 +2,11 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$ROOT_DIR/mobile-test/android"
+APK_PATH="$ROOT_DIR/apps/mobile/android/app/build/outputs/apk/release/app-release.apk"
 
-echo "Building Release APK (cwd=$(pwd))"
-./gradlew :app:assembleRelease
+echo "Building release APK from apps/mobile"
+"$ROOT_DIR/scripts/build-mobile-apk.sh" mainline
 
-APK_PATH="$PWD/app/build/outputs/apk/release/app-release.apk"
 if [ ! -f "$APK_PATH" ]; then
   echo "ERROR: APK not found at $APK_PATH"
   exit 1
