@@ -12,7 +12,12 @@
     "build:backend": "npm run build --workspace=@bot-pan/backend",
     "test:backend": "npm run test --workspace=@bot-pan/backend",
     "db:push": "npm run db:push --workspace=@bot-pan/backend",
-    "db:seed": "npm run db:seed --workspace=@bot-pan/backend"
+    "db:seed": "npm run db:seed --workspace=@bot-pan/backend",
+    "dev:mobile": "npm run start --workspace=@bot-pan/mobile",
+    "dev:mobile:tunnel": "npm run start:tunnel --workspace=@bot-pan/mobile",
+    "dev:mobile:lan": "bash scripts/expo-start-wsl-lan.sh",
+    "build:mobile:apk:mainline": "bash scripts/build-mobile-apk.sh mainline",
+    "build:mobile:apk:paralelo": "bash scripts/build-mobile-apk.sh paralelo"
   },
   "engines": {
     "node": ">=20"

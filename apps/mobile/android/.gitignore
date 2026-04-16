@@ -1,6 +1,16 @@
+# OSX
+#
+.DS_Store
+
+# Android/IntelliJ
+#
 build/
-.gradle/
-.kotlin/
-.cxx/
+.idea
+.gradle
 local.properties
-app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+*.iml
+*.hprof
+.cxx/
+
+# Bundle artifacts
+*.jsbundle

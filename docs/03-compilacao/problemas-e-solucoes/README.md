@@ -4,6 +4,7 @@
 Registrar tentativas, falhas, diagnósticos e correções do projeto.
 
 ## Documentos
+- [Mobile — problemas e soluções (LOG retroativo Expo/APK/ADB)](mobile/README.md)
 - [Falha de backend sem conexão](TENTATIVA_2026-04-06_BACKEND_3790_REFUSED_CONEXAO.md)
 - [DNS apontando para outra aplicação](TENTATIVA_2026-04-06_DNS_PANICO_FRNACA_PONTANDO_APP_OUVIDORIA.md)
 - [Erro SSL no 3790](TENTATIVA_2026-04-06_HTTPS_3790_SSL_PROTOCOL_ERROR.md)

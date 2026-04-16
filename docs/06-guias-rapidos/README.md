@@ -4,6 +4,7 @@
 Centralizar instruções curtas de execução, consulta e apoio operacional.
 
 ## Documentos base
+- [Mobile — APK + USB + ADB (rápido)](mobile/LEIA-ME.md)
 - [Guia de leitura rápida](GUIA_LEITURA_RAPIDA.md)
 - [Quick start](QUICK_START.md)
 - [Troubleshooting](TROUBLESHOOTING.md)

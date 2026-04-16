@@ -15,7 +15,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
-    const request = ctx.getRequest<Request & { requestId?: string }>();
+    const request = ctx.getRequest<Request & { requestId?: string; appChannel?: string }>();
 
     const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
 
@@ -23,7 +23,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
       ? exception.message
       : 'Erro interno do servidor';
 
-    this.logger.error(`[${request.requestId ?? '-'}] ${request.method} ${request.url} -> ${status} ${message}`);
+    const ch = request.appChannel ? ` ch=${request.appChannel}` : '';
+    this.logger.error(`[${request.requestId ?? '-'}]${ch} ${request.method} ${request.url} -> ${status} ${message}`);
 
     response.status(status).json({
       statusCode: status,
