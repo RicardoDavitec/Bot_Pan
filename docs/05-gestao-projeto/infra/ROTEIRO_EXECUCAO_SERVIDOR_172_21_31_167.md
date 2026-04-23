@@ -25,8 +25,8 @@ Roteiro curto e executável para o corte do Bot_Pan no servidor 172.21.31.167, c
 - Copiar o repositório Bot_Pan para o destino de produção
 - Garantir que o compose aponta para:
   - PostgreSQL interno no compose
-  - Backend em 3790
-  - Frontend em 3791
+  - Backend em 3690
+  - Frontend em 3691
 - Validar variáveis de ambiente do servidor
 
 ### 4. Subir banco
@@ -43,7 +43,7 @@ Roteiro curto e executável para o corte do Bot_Pan no servidor 172.21.31.167, c
 
 ### 6. Subir frontend
 - Subir o frontend
-- Confirmar resposta na porta 3791
+- Confirmar resposta na porta 3691
 - Validar se a navegação básica abre sem erro
 
 ### 7. Ajustar DNS
@@ -53,8 +53,8 @@ Roteiro curto e executável para o corte do Bot_Pan no servidor 172.21.31.167, c
 
 ## Critérios de sucesso
 - Banco responde
-- Backend responde em 3790
-- Frontend responde em 3791
+- Backend responde em 3690
+- Frontend responde em 3691
 - DNS alcança o serviço correto
 - Logs limpos
 

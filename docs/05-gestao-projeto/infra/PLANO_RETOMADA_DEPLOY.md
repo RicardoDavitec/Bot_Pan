@@ -14,7 +14,7 @@ Preparar a retomada do deploy do Bot_Pan quando a Infra estabilizar DNS, proxy e
 ## Evidência pública observada
 - `http://panico.franca.sp.gov.br` redireciona para HTTPS
 - `https://panico.franca.sp.gov.br` responde com redirecionamento em conflito
-- `https://panico.franca.sp.gov.br/api/health` redireciona para `https://panico.franca.sp.gov.br/login`
+- `https://api-panico.franca.sp.gov.br/health` deve responder diretamente no backend
 - A aplicação exposta publicamente é a `simp_bot_pan`
 
 ## Leitura técnica
@@ -27,7 +27,7 @@ Preparar a retomada do deploy do Bot_Pan quando a Infra estabilizar DNS, proxy e
 1. DNS autoritativo apontando para o destino correto
 2. Proxy público sem alternância de origem
 3. Backend local e no servidor respondendo em `/health`
-4. Frontend respondendo em 3791
+4. Frontend respondendo em 3691
 5. Caminho de rollback conhecido e preservado
 6. Rotas públicas do domínio alinhadas com o serviço correto
 

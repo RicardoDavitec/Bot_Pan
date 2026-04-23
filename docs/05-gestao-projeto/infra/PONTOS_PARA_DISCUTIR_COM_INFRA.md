@@ -13,7 +13,7 @@ Registrar, em ordem viva, as observações técnicas e dúvidas abertas que prec
 ### 1. Domínio público com conflito de redirecionamento
 - `https://panico.franca.sp.gov.br` não está refletindo o Bot_Pan esperado.
 - Há redirecionamento/conflito entre aplicações públicas.
-- A rota `https://panico.franca.sp.gov.br/api/health` redireciona para `https://panico.franca.sp.gov.br/login`.
+- A rota `https://api-panico.franca.sp.gov.br/health` deve responder diretamente no backend, sem redirecionar para login.
 
 ### 2. Aplicação pública exposta
 - A aplicação exposta publicamente foi observada como `simp_bot_pan`.
@@ -37,7 +37,7 @@ Registrar, em ordem viva, as observações técnicas e dúvidas abertas que prec
 - Confirmar se há alguma montagem de proxy que redirecione para login em vez de health.
 
 ### 7. Portas internas
-- Validar se o Bot_Pan deve continuar em `3790/3791` no servidor.
+- Validar se o Bot_Pan deve continuar em `3690/3691` no servidor.
 - Confirmar se as portas `3690/3691` pertencem a outro stack que ainda esteja publicado.
 
 ## Histórico rápido

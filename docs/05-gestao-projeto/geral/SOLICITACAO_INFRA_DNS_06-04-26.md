@@ -18,7 +18,7 @@ Essa configuração permitirá que o backend do sistema seja acessado externamen
 Para garantir o funcionamento correto do sistema, é necessário configurar o proxy reverso no Nginx (ou outro serviço de proxy utilizado) para redirecionar as requisições HTTPS do subdomínio acima para o serviço backend do Bot_Pan. Seguem os detalhes técnicos:
 - **IP Interno do Servidor:** 192.168.1.10 (rede interna do servidor ativo)
 - **Porta de Origem:** 443 (HTTPS)
-- **Porta de Destino no Container:** 3790
+- **Porta de Destino no Container:** 3690
 - **Caminho do Backend:** `/apps/backend`
 
 **Exemplo de configuração Nginx:**
@@ -31,7 +31,7 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/api.panico.franca.sp.gov.br/privkey.pem;
 
     location / {
-        proxy_pass http://192.168.1.10:3790;
+        proxy_pass http://192.168.1.10:3690;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -50,7 +50,7 @@ Caso ainda não estejam configurados, solicitamos a instalação de certificados
 O backend já está configurado para aceitar requisições dos seguintes domínios:
 - `https://panico.franca.sp.gov.br`
 - `http://panico.franca.sp.gov.br`
-- `http://localhost:3791` (para desenvolvimento local)
+- `http://localhost:3691` (para desenvolvimento local)
 
 Certifique-se de que o proxy esteja alinhado com essas configurações.
 
@@ -73,7 +73,7 @@ Após as configurações, solicitamos que seja validado:
 
 - **Backend:**  
   - Rodando no container `bot_pan_backend`  
-  - Porta exposta internamente: 3790  
+  - Porta exposta internamente: 3690  
   - Variáveis de ambiente configuradas para conexão com o banco de dados PostgreSQL.  
 
 - **Banco de Dados:**  
@@ -85,7 +85,7 @@ Após as configurações, solicitamos que seja validado:
   - Banco de Dados: `botpan`  
 
 - **Arquivo de Configuração:**  
-  O arquivo `docker-compose.yml` já está configurado para expor a porta 3790 internamente e conectar o backend ao banco de dados.
+  O arquivo `docker-compose.yml` já está configurado para expor a porta 3690 internamente e conectar o backend ao banco de dados.
 
 ---
 

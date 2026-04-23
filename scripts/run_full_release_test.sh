@@ -21,10 +21,10 @@ echo "Building mobile app is project-specific; ensure mobile sources exist in wo
 
 echo "Run smoke tests: ensure API_BASE env if needed"
 if [ -x "$SCRIPTS_DIR/smoke_test.sh" ]; then
-  API_BASE=${API_BASE:-"https://panico.franca.sp.gov.br"}
+  API_BASE=${API_BASE:-"https://api-panico.franca.sp.gov.br"}
   API_BASE="$API_BASE" "$SCRIPTS_DIR/smoke_test.sh"
 else
-  echo "No smoke_test.sh present in Bot_Pan/scripts — create or run tests manually against https://panico.franca.sp.gov.br"
+  echo "No smoke_test.sh present in Bot_Pan/scripts — create or run tests manually against https://api-panico.franca.sp.gov.br"
 fi
 
 echo "Run full release test finished."

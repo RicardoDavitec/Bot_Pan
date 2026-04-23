@@ -1,5 +1,5 @@
-// API em produção por padrão (Railway). Para dev local use EXPO_PUBLIC_API_URL no .env (ex: http://192.168.x.x:3001)
-const apiUrl = process.env.EXPO_PUBLIC_API_URL || 'https://botao-do-panico-production.up.railway.app';
+// API em produção por padrão via subdomínio dedicado. Para dev local use EXPO_PUBLIC_API_URL no .env.
+const apiUrl = process.env.EXPO_PUBLIC_API_URL || 'https://api-panico.franca.sp.gov.br';
 const disguiseIcon = process.env.EXPO_PUBLIC_DISGUISE_ICON === '1';
 const appVariant = process.env.APP_VARIANT === 'paralelo' ? 'paralelo' : 'mainline';
 const isParallel = appVariant === 'paralelo';

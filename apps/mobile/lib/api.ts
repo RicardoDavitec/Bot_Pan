@@ -5,10 +5,10 @@ import { runUnauthorizedHandler } from '@/lib/unauthorized';
 
 const TOKEN_KEY = '@panico_token';
 
-// Valor vem do app.config.js (extra.apiUrl). Padrão: produção. Para dev local use EXPO_PUBLIC_API_URL no .env
+// Valor vem do app.config.js (extra.apiUrl). Padrão: domínio API de produção.
 const API_URL =
   (Constants.expoConfig?.extra?.apiUrl as string | undefined) ??
-  'https://botao-do-panico-production.up.railway.app';
+  'https://api-panico.franca.sp.gov.br';
 const DEFAULT_TIMEOUT_MS = 15000;
 
 function getToken(): string | null {

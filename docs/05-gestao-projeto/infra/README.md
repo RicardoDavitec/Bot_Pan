@@ -10,6 +10,8 @@ Centralizar orientações de infraestrutura, migração, deploy e rollback do pr
 - [Guia de deploy no servidor](GUIA_DEPLOY_SERVIDOR_172_21_31_167.md)
 - [Plano de execução 2026-04-09](PLANO_EXECUCAO_2026-04-09.md)
 - [Configuração de proxy 80/443](CONFIG_PROXY_80_443_172_21_31_167.md)
+- [Topologia atual de domínios e portas](TOPOLOGIA_ATUAL_DOMINIOS_E_PORTAS.md)
+- [Checklist de execução do realinhamento 3690/3691](CHECKLIST_EXECUCAO_REALINHAMENTO_3690_3691_2026-04-23.md)
 - [Checklist de corte](CHECKLIST_CUTOVER_172_21_31_167.md)
 - [Plano de retomada do deploy](PLANO_RETOMADA_DEPLOY.md)
 - [Pontos para discutir com a Infra](PONTOS_PARA_DISCUTIR_COM_INFRA.md)
@@ -161,8 +163,8 @@ Esse diagrama resume o caminho real de uso: o usuário acessa web ou mobile, pas
 
 | Serviço | Domínio operacional | Âmbito de ação | Âmbito de controle | Exposição |
 | --- | --- | --- | --- | --- |
-| `proxy` | Borda / entrada pública | Recebe tráfego, encaminha rotas e concentra a entrada do sistema | Controle de acesso, roteamento e camada TLS/encaminhamento | Porta 3790 no host atual |
-| `frontend` | Aplicação web administrativa | Entrega a interface do painel e consome o backend | Controle da experiência administrativa e do fluxo web | Portas 3791 e 3792 no host |
+| `proxy` | Borda / entrada pública | Recebe tráfego, encaminha rotas e concentra a entrada do sistema | Controle de acesso, roteamento e camada TLS/encaminhamento | Porta 3690 no host atual |
+| `frontend` | Aplicação web administrativa | Entrega a interface do painel e consome o backend | Controle da experiência administrativa e do fluxo web | Portas 3691 e 3692 no host |
 | `backend` | Núcleo de negócio | Aplica autenticação, usuários, contatos, tokens, eventos, notificações, auditoria e health check | Controle das regras do sistema e das integrações internas | Serviço interno do compose, exposto ao proxy |
 | `db` | Persistência de dados | Armazena estado, consultas e histórico operacional | Controle de dados transacionais e integridade da base | Porta 5532 no host, com acesso interno principal pela rede do compose |
 

@@ -1,7 +1,7 @@
 # Checklist de corte — servidor 172.21.31.167
 
 ## Sumário executivo
-Checklist operacional para executar o corte do Bot_Pan no servidor 172.21.31.167 com portas internas 3790/3791 e proxy externo em 80/443.
+Checklist operacional para executar o corte do Bot_Pan no servidor 172.21.31.167 com portas internas 3690/3691 e proxy externo em 80/443.
 
 ## Antes de começar
 - [ ] SSH aberto no servidor
@@ -27,18 +27,18 @@ Checklist operacional para executar o corte do Bot_Pan no servidor 172.21.31.167
 - [ ] Validar `SELECT 1`
 
 ## Passo 4 — Backend
-- [ ] Subir backend na porta 3790
+- [ ] Subir backend na porta 3690
 - [ ] Validar `GET /`
 - [ ] Validar `GET /health`
 - [ ] Conferir logs de boot e Prisma
 
 ## Passo 5 — Frontend
-- [ ] Subir frontend na porta 3791
+- [ ] Subir frontend na porta 3691
 - [ ] Validar resposta da página inicial
 - [ ] Testar consumo do backend
 
 ## Passo 6 — Proxy
-- [ ] Confirmar proxy 80/443 para 3790/3791
+- [ ] Confirmar proxy 80/443 para 3690/3691
 - [ ] Validar HTTP
 - [ ] Validar HTTPS
 - [ ] Checar ausência de erro interno

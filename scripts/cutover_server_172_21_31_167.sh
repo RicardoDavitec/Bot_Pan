@@ -32,7 +32,7 @@ done
 echo "[4/7] Subindo backend..."
 $COMPOSE_CMD up -d backend
 for i in {1..30}; do
-  if curl -fsS http://localhost:3790/health >/dev/null 2>&1; then
+  if curl -fsS http://localhost:3690/health >/dev/null 2>&1; then
     echo "Backend pronto"
     break
   fi
@@ -42,7 +42,7 @@ done
 echo "[5/7] Subindo frontend..."
 $COMPOSE_CMD up -d frontend
 for i in {1..30}; do
-  if curl -fsS http://localhost:3791 >/dev/null 2>&1; then
+  if curl -fsS http://localhost:3691 >/dev/null 2>&1; then
     echo "Frontend pronto"
     break
   fi

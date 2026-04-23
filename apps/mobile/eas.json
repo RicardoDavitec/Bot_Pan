@@ -7,13 +7,13 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://localhost:3001"
+        "EXPO_PUBLIC_API_URL": "http://localhost:3690"
       }
     },
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://botao-do-panico-production.up.railway.app"
+        "EXPO_PUBLIC_API_URL": "https://api-panico.franca.sp.gov.br"
       }
     },
     "production": {
@@ -22,7 +22,7 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://botao-do-panico-production.up.railway.app"
+        "EXPO_PUBLIC_API_URL": "https://api-panico.franca.sp.gov.br"
       }
     }
   },

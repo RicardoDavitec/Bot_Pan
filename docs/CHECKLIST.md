@@ -67,6 +67,20 @@
 - [ ] Fechar documentação final
 - [x] Revisar checklist de produção
 
+## Semana 6
+- [x] Rodar testes unitários
+- [x] Rodar testes e2e
+- [x] Consolidar Docker e deploy
+- [ ] Fechar documentação final
+- [x] Revisar checklist de produção
+
+## Observações recentes
+- [x] Pipeline CI inicial adicionado (`.github/workflows/ci-deploy.yml`) — build/push/deploy
+- [x] Script de deploy remoto adicionado (`scripts/deploy.sh`)
+- [x] `Dockerfile.backend` otimizado (prune de dev-deps + healthcheck)
+- [x] Topologia oficial atualizada: backend `3690`, frontend `3691`, domínio API em `api-panico.franca.sp.gov.br`
+- [x] Checklist operacional de execução criado em `docs/05-gestao-projeto/infra/CHECKLIST_EXECUCAO_REALINHAMENTO_3690_3691_2026-04-23.md`
+
 ## Encerramento
 - [ ] Confirmar que o primeiro release está rastreável
 - [ ] Confirmar que a documentação responde às dúvidas principais

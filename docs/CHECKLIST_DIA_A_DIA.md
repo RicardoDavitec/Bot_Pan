@@ -21,6 +21,11 @@
 - [x] Criar `apps/backend`
 - [x] Criar `apps/web`
 - [x] Criar `apps/mobile`
+
+### Dia 27
+- [x] Consolidar Docker
+- [ ] Validar compose local
+- [ ] Revisar variáveis de ambiente
 - [x] Criar pastas de suporte em `docs/`
 
 ### Dia 3
@@ -119,8 +124,8 @@
 - [x] Integrar banco e serviços
 - [x] Revisar relações
 - [x] Validar configuração do Docker Compose
-- [x] Subir backend no servidor remoto (porta 3790)
-- [x] Subir frontend no servidor remoto (porta 3791)
+- [x] Subir backend no servidor remoto (porta 3690)
+- [x] Subir frontend no servidor remoto (porta 3691)
 - [x] Validar integração com banco de dados
 - [x] Testar endpoints principais
 
@@ -165,17 +170,15 @@
 ## Semana 6 — Fechamento
 
 ### Dia 26
-- [x] Rodar testes unitários
-- [x] Rodar testes e2e
-- [ ] Corrigir falhas críticas
 
-### Dia 27
-- [ ] Consolidar Docker
-- [ ] Validar compose local
+
+### Operações / Deploy (atualizações)
+- [x] Adicionar workflow CI para build/push/deploy (`.github/workflows/ci-deploy.yml`)
+- [x] Criar `scripts/deploy.sh` para deploy remoto e snapshots de backup
+- [x] Otimizar `Dockerfile.backend` (prune de dev-deps e `HEALTHCHECK`)
+- [x] Realinhar portas oficiais para `3690` (backend) e `3691` (frontend)
+- [x] Atualizar endpoint móvel para `https://api-panico.franca.sp.gov.br`
 - [ ] Revisar variáveis de ambiente
-
-### Dia 28
-- [ ] Revisar observabilidade
 - [ ] Revisar health e logs
 - [ ] Revisar segurança final
 

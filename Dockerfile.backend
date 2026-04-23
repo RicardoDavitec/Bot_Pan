@@ -10,6 +10,9 @@ RUN npm ci --include=dev --no-audit --no-fund
 COPY . .
 RUN npm run build --workspace=@bot-pan/backend
 
+# Remove dev dependencies to keep final image small (prune affects node_modules)
+RUN npm prune --production
+
 FROM node:20-bullseye-slim
 WORKDIR /app
 ENV NODE_ENV=production
@@ -25,5 +28,6 @@ COPY --from=builder /app/apps/backend/dist ./apps/backend/dist
 COPY --from=builder /app/apps/backend/package.json ./apps/backend/package.json
 COPY --from=builder /app/apps/backend/prisma ./apps/backend/prisma
 
-EXPOSE 3790
+EXPOSE 3690
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD curl -f http://localhost:3690/health || exit 1
 CMD ["node", "apps/backend/dist/src/main"]

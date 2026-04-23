@@ -2,7 +2,7 @@
 set -e
 
 # Simple smoke tests for remote endpoints (expects curl + jq)
-API_BASE=${API_BASE:-"https://panico.franca.sp.gov.br"}
+API_BASE=${API_BASE:-"https://api-panico.franca.sp.gov.br"}
 
 echo "Using API base: $API_BASE"
 
