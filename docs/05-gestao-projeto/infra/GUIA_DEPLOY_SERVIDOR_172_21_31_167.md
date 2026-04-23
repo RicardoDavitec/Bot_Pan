@@ -8,8 +8,14 @@ Guia curto para executar o corte do Bot_Pan no servidor 172.21.31.167 usando o s
 - O commit/push já foi feito
 - O compose local já foi validado
 - O banco não publica mais 5432 no host
+- O banco do Bot_Pan está publicado no host em `5532->5432`
 - O frontend responde em 3691 e o backend em 3690
 - O acesso externo segue por proxy 80/443
+
+## Registro operacional validado
+- Backend ativo no host: `3690->3690`
+- Postgres do Bot_Pan ativo no host: `5532->5432`
+- Porta `5535` pertence a outro stack e deve ser ignorada neste projeto
 
 ## Ordem de execução no servidor
 ### 1. Entrar no servidor
