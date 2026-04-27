@@ -40,3 +40,12 @@ Removed items (2026-04-27):
 
 Notas:
 - Arquivos importantes foram arquivados previamente em `/home/ricardodavid/backups/20260427_102248`.
+
+Final cleanup (2026-04-27):
+- Removido `/home/ricardodavid/backups/20260427_102248` após confirmação de transferência local.
+- Removida a pasta `/home/ricardodavid/flutter` (SDK/checkout) e gerado archive prévio em backups.
+- Removidos diretórios antigos `/home/ricardodavid/simp_bot_pan` e `/home/ricardodavid/old_home_items`.
+
+Estado atual do servidor (resumo):
+- Espaço livre: verificado e aumento após remoção (consulte `df -h ~`).
+- Projeto ativo `deploys/Bot_Pan` preservado e `bot_pan_frontend` em execução.
