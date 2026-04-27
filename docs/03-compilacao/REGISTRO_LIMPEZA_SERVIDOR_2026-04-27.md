@@ -32,3 +32,11 @@ Próximos passos sugeridos
 3. Registrar este evento em ticket de operação e atualizar checklist do projeto.
 
 Arquivo criado por automação em 2026-04-27.
+
+Removed items (2026-04-27):
+- `/home/ricardodavid/backups/` (cleaned: preserved only latest `/home/ricardodavid/backups/20260427_102248`)
+- `/home/ricardodavid/simp_bot_pan` (moved to backup earlier and now removed)
+- `/home/ricardodavid/old_home_items` (removed)
+
+Notas:
+- Arquivos importantes foram arquivados previamente em `/home/ricardodavid/backups/20260427_102248`.
