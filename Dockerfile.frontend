@@ -1,7 +1,15 @@
 FROM nginx:1.27-alpine
 
+# add curl and a small wait-for-backend entrypoint that checks backend health
+RUN apk add --no-cache curl
+
 COPY docker/frontend/nginx.conf /etc/nginx/conf.d/default.conf
 COPY apps/web/public /usr/share/nginx/html
 COPY docs/10-imagens/safevida.jpeg /usr/share/nginx/html/safevida.jpeg
 
+COPY docker/frontend/wait-for-backend.sh /usr/local/bin/wait-for-backend.sh
+RUN chmod +x /usr/local/bin/wait-for-backend.sh
+
 EXPOSE 3691
+
+ENTRYPOINT ["/usr/local/bin/wait-for-backend.sh"]
