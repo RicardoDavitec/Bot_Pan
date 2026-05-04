@@ -1,8 +1,9 @@
-import { Body, Controller, Post, UseGuards, Request } from '@nestjs/common';
+import { Body, Controller, Post, Get, Patch, UseGuards, Request } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { LoginDto, RegisterDto, RefreshDto } from './dto';
+import { UsersService } from '../users/users.service';
 
 /**
  * AuthController gerencia endpoints de autenticação
@@ -13,7 +14,10 @@ import { LoginDto, RegisterDto, RefreshDto } from './dto';
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private usersService: UsersService,
+  ) {}
 
   /**
    * Login com email e senha
@@ -88,5 +92,29 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Logout realizado' })
   async logout(@Request() req: any) {
     return this.authService.logout(req.user.id);
+  }
+
+  /**
+   * Retorna dados do usuário autenticado
+   */
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Retorna dados do usuário autenticado' })
+  @ApiResponse({ status: 200, description: 'Dados do usuário' })
+  async me(@Request() req: any) {
+    return this.usersService.findOne(req.user.id);
+  }
+
+  /**
+   * Atualiza dados do usuário autenticado
+   */
+  @Patch('me')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Atualiza dados do usuário autenticado' })
+  @ApiResponse({ status: 200, description: 'Dados atualizados' })
+  async updateMe(@Request() req: any, @Body() body: any) {
+    return this.usersService.update(req.user.id, body);
   }
 }

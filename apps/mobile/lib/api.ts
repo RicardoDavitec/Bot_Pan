@@ -111,21 +111,27 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
     clearTimeout(timeout);
   }
 
-  if (res.status === 401 && path !== '/auth/refresh') {
+  // Para endpoints de autenticação (login/register), 401 significa credenciais inválidas.
+  // Não tratar como sessão expirada — deixar cair no bloco !res.ok que mostra a mensagem real.
+  const isPublicAuthEndpoint = path === '/auth/login' || path === '/auth/register';
+
+  if (res.status === 401 && !isPublicAuthEndpoint && path !== '/auth/refresh') {
     const refreshToken = await getStoredRefreshToken();
     if (refreshToken) {
       try {
         const refreshRes = await fetch(`${API_URL}/auth/refresh`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refresh_token: refreshToken }),
+          body: JSON.stringify({ refreshToken: refreshToken, refresh_token: refreshToken }),
         });
-        const data = (await refreshRes.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string };
-        if (refreshRes.ok && data.access_token) {
-          setToken(data.access_token);
-          await setStoredToken(data.access_token);
-          if (data.refresh_token) await setStoredRefreshToken(data.refresh_token);
-          const newHeaders = { ...headers, Authorization: `Bearer ${data.access_token}` };
+        const data = (await refreshRes.json().catch(() => ({}))) as any;
+        const newAccess = data.access_token ?? data.accessToken;
+        const newRefresh = data.refresh_token ?? data.refreshToken;
+        if (refreshRes.ok && newAccess) {
+          setToken(newAccess);
+          await setStoredToken(newAccess);
+          if (newRefresh) await setStoredRefreshToken(newRefresh);
+          const newHeaders = { ...headers, Authorization: `Bearer ${newAccess}` };
           const retryRes = await fetch(`${API_URL}${path}`, { ...options, headers: newHeaders });
           if (retryRes.ok) {
             const text = await retryRes.text();
@@ -141,7 +147,7 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
       } catch (_) {}
     }
   }
-  if (res.status === 401) {
+  if (res.status === 401 && !isPublicAuthEndpoint) {
     setToken(null);
     await clearStorage().catch(() => {});
     runUnauthorizedHandler();
@@ -158,11 +164,21 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 }
 
 export const auth = {
-  login: (email: string, password: string) =>
-    api<{ access_token: string; refresh_token?: string; user: User }>('/auth/login', {
+  login: async (email: string, password: string) => {
+    const res = await api<any>('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
-    }),
+    });
+    const access: string = res?.access_token ?? res?.accessToken;
+    const refresh: string | undefined = res?.refresh_token ?? res?.refreshToken;
+    // backend não retorna user no login — busca via /auth/me com o token recém emitido
+    setToken(access);
+    let user: User | null = null;
+    try {
+      user = await api<User>('/auth/me');
+    } catch (_) {}
+    return { access_token: access, refresh_token: refresh, user } as { access_token: string; refresh_token?: string; user: User | null };
+  },
   register: (data: {
     name: string;
     email: string;

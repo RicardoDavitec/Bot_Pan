@@ -98,6 +98,7 @@ export class AuthService {
 
     const storedToken = await this.prisma.refreshToken.findFirst({
       where: { userId: payload.sub },
+      orderBy: { createdAt: 'desc' },
     });
 
     if (!storedToken || storedToken.expiresAt < new Date()) {
