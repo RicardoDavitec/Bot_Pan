@@ -1,4 +1,4 @@
-package com.botaodopanico.app.qa
+package com.botaodopanico.app
 
 import android.os.Build
 import android.os.Bundle
