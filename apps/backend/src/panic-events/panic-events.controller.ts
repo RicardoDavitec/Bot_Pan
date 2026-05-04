@@ -139,6 +139,13 @@ export class PanicEventsController {
     return this.panicEventsService.getNotificationStatus(req.user.id, id);
   }
 
+  @Post(':id/read')
+  @ApiOperation({ summary: 'Marca evento de pânico como lido pelo contato autenticado' })
+  @ApiResponse({ status: 201, description: 'Leitura registrada com sucesso' })
+  markAsRead(@Request() req: { user: { id: string } }, @Param('id') id: string) {
+    return this.panicEventsService.markAsRead(req.user.id, id);
+  }
+
   @Patch(':id/close')
   @ApiOperation({ summary: 'Fecha um evento de pânico do usuário autenticado' })
   @ApiResponse({ status: 200, description: 'Evento de pânico fechado com sucesso' })

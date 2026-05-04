@@ -317,4 +317,5 @@ export const panicEvents = {
   received: () => api<PanicEventReceived[]>('/panic-events/received'),
   get: (id: string) => api<PanicEventReceived & { notificationLogs?: unknown[] }>(`/panic-events/${id}`),
   getNotificationStatus: (id: string) => api<NotificationStatusItem[]>(`/panic-events/${id}/notification-status`),
+  markRead: (id: string) => api<unknown>(`/panic-events/${id}/read`, { method: 'POST' }),
 };

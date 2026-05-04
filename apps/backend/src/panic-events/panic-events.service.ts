@@ -119,10 +119,32 @@ export class PanicEventsService {
     const userIdByCpf = new Map(linkedUsers.map((u) => [u.cpf, u.id]));
     const userIdByEmail = new Map(linkedUsers.map((u) => [u.email, u.id]));
 
+    const contactResolutions = contacts.map((c) => ({
+      contactId: c.id,
+      contactName: c.name,
+      resolvedUserId: c.contactUserId ?? userIdByCpf.get(c.cpf) ?? userIdByEmail.get(c.email) ?? null,
+    }));
+
+    const unresolvedContacts = contactResolutions.filter((c) => !c.resolvedUserId || c.resolvedUserId === ownerUserId);
+    if (unresolvedContacts.length > 0) {
+      await Promise.all(
+        unresolvedContacts.map((c) =>
+          this.prisma.panicNotificationLog.create({
+            data: {
+              panicEventId,
+              targetToken: `contact:${c.contactId}`,
+              success: false,
+              error: 'contact_not_linked_to_user',
+            },
+          }),
+        ),
+      );
+    }
+
     const contactUserIds = Array.from(
       new Set(
-        contacts
-          .map((c) => c.contactUserId ?? userIdByCpf.get(c.cpf) ?? userIdByEmail.get(c.email) ?? null)
+        contactResolutions
+          .map((c) => c.resolvedUserId)
           .filter((id): id is string => !!id && id !== ownerUserId),
       ),
     );
@@ -152,9 +174,39 @@ export class PanicEventsService {
         ownerId: { in: contactUserIds },
       },
       select: {
+        ownerId: true,
         token: true,
       },
     });
+
+    const tokensByUserId = tokens.reduce((acc, tokenRow) => {
+      const current = acc.get(tokenRow.ownerId) ?? [];
+      current.push(tokenRow.token);
+      acc.set(tokenRow.ownerId, current);
+      return acc;
+    }, new Map<string, string[]>());
+
+    const linkedContactsWithoutToken = contactResolutions
+      .filter((c) => !!c.resolvedUserId && c.resolvedUserId !== ownerUserId)
+      .filter((c) => {
+        const values = tokensByUserId.get(c.resolvedUserId as string) ?? [];
+        return values.length === 0;
+      });
+
+    if (linkedContactsWithoutToken.length > 0) {
+      await Promise.all(
+        linkedContactsWithoutToken.map((c) =>
+          this.prisma.panicNotificationLog.create({
+            data: {
+              panicEventId,
+              targetToken: `user:${c.resolvedUserId}`,
+              success: false,
+              error: 'contact_user_without_device_token',
+            },
+          }),
+        ),
+      );
+    }
 
     const expoTokens = tokens
       .map((t) => t.token)
@@ -221,6 +273,46 @@ export class PanicEventsService {
         });
       }),
     );
+  }
+
+  async markAsRead(contactUserId: string, panicEventId: string) {
+    const panicEvent = await this.prisma.panicEvent.findUnique({
+      where: { id: panicEventId },
+      select: { id: true, userId: true },
+    });
+
+    if (!panicEvent) {
+      throw new NotFoundException('Evento de pânico não encontrado');
+    }
+
+    const contact = await this.prisma.emergencyContact.findFirst({
+      where: {
+        userId: panicEvent.userId,
+        contactUserId,
+      },
+      select: { id: true },
+    });
+
+    if (!contact) {
+      throw new NotFoundException('Contato não autorizado para este evento');
+    }
+
+    return this.prisma.panicEventReadReceipt.upsert({
+      where: {
+        panicEventId_contactUserId: {
+          panicEventId,
+          contactUserId,
+        },
+      },
+      create: {
+        panicEventId,
+        contactUserId,
+        readAt: new Date(),
+      },
+      update: {
+        readAt: new Date(),
+      },
+    });
   }
 
   async findAll(userId: string) {

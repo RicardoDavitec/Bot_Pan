@@ -21,6 +21,7 @@ export default function ReceivedDetailScreen() {
       setError('ID do evento não informado.');
       return;
     }
+    panicEvents.markRead(id).catch(() => {});
     panicEvents
       .get(id)
       .then(setEvent)

@@ -71,3 +71,46 @@
 ### Proximo item do plano/checklist
 - Gerar APK atualizado e validar novamente no aparelho.
 - Garantir que os contatos de emergencia usem contas do app e que cada contato aceite notificacoes para registrar `DeviceToken`.
+
+## Tentativa complementar - rastreabilidade de notificacao e leitura
+
+### Tentativa executada
+- Implementado registro de status de notificacao mesmo quando nao existe token push.
+- Implementado endpoint para marcar leitura por contato autenticado.
+
+### Falha ou resultado observado
+- Mesmo com `EmergencyContact` cadastrado, notificacao nao chegava porque:
+  - contato sem vinculacao de usuario (`contact_user_id` nulo), ou
+  - contato vinculado sem `DeviceToken` registrado.
+
+### Mudanca aplicada
+- Backend:
+  - `apps/backend/src/panic-events/panic-events.service.ts`
+    - passa a gravar `PanicNotificationLog` com falha explicita para:
+      - `contact_not_linked_to_user`
+      - `contact_user_without_device_token`
+    - adicionado `markAsRead` para gravar/upsert em `PanicEventReadReceipt`.
+  - `apps/backend/src/panic-events/panic-events.controller.ts`
+    - adicionado `POST /panic-events/:id/read`.
+- Mobile:
+  - `apps/mobile/app/(tabs)/received/[id].tsx`
+    - chama `markRead` ao abrir detalhe do alerta recebido.
+  - `apps/mobile/lib/api.ts`
+    - adicionado método `panicEvents.markRead`.
+
+### Evidencia validada no ambiente
+- Novo evento gerou entradas em `PanicNotificationLog`:
+  - `contact_not_linked_to_user`
+  - `contact_user_without_device_token`
+- Rotas ativas no backend:
+  - `GET /panic-events/received`
+  - `GET /panic-events/:id/notification-status`
+  - `POST /panic-events/:id/read`
+
+### Proximo item do plano/checklist
+- Publicar novo APK e testar com dois aparelhos/usuarios:
+  - aparelho A aciona panico
+  - aparelho B (contato vinculado + notificacao permitida) abre alerta e marca leitura
+- Confirmar no banco:
+  - `PanicNotificationLog` com sucesso/erro por token
+  - `PanicEventReadReceipt` com `read_at` preenchido
