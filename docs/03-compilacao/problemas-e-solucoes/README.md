@@ -12,3 +12,4 @@ Registrar tentativas, falhas, diagnósticos e correções do projeto.
 - [DNS/proxy alternando acesso](TENTATIVA_2026-04-07_ALTERNANCIA_DNS_PROXY_ROUBO_ACESSO.md)
 - [Comprovação do DNS público](TENTATIVA_2026-04-07_COMPROVACAO_DNS_PUBLICO_172_21_28_255.md)
 - [Verificação de DNS e visibilidade externa](TENTATIVA_2026-04-07_VERIFICACAO_DNS_PROXY_VISIBILIDADE_EXTERNA.md)
+- [Mobile panic com Bad Request Exception](TENTATIVA_2026-05-04_MOBILE_PANIC_BAD_REQUEST_EXCEPTION.md)

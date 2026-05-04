@@ -19,9 +19,19 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
 
-    const message = exception instanceof HttpException
-      ? exception.message
-      : 'Erro interno do servidor';
+    let message: string | string[] = 'Erro interno do servidor';
+    if (exception instanceof HttpException) {
+      const exceptionResponse = exception.getResponse();
+      if (
+        typeof exceptionResponse === 'object' &&
+        exceptionResponse !== null &&
+        'message' in exceptionResponse
+      ) {
+        message = (exceptionResponse as { message?: string | string[] }).message ?? exception.message;
+      } else {
+        message = exception.message;
+      }
+    }
 
     this.logger.error(`[${request.requestId ?? '-'}] ${request.method} ${request.url} -> ${status} ${message}`);
 

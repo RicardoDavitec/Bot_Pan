@@ -6,17 +6,47 @@ import {
   Patch,
   Post,
   Request,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
   ApiOperation,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import type { Request as ExpressRequest } from 'express';
+import { extname, join } from 'path';
+import { mkdirSync } from 'fs';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreatePanicEventDto } from './dto';
 import { PanicEventsService } from './panic-events.service';
+
+const panicAudioUploadDir = join(process.cwd(), 'uploads', 'panic-audio');
+
+function ensurePanicAudioDir() {
+  mkdirSync(panicAudioUploadDir, { recursive: true });
+}
+
+function buildAudioUrl(req: any, filename: string) {
+  const forwardedProtoHeader = req.headers['x-forwarded-proto'];
+  const forwardedProto = Array.isArray(forwardedProtoHeader)
+    ? forwardedProtoHeader[0]
+    : forwardedProtoHeader;
+  const forwardedHostHeader = req.headers['x-forwarded-host'];
+  const forwardedHost = Array.isArray(forwardedHostHeader)
+    ? forwardedHostHeader[0]
+    : forwardedHostHeader;
+  const protocol = forwardedProto || req.protocol || 'http';
+  const host = forwardedHost || req.headers.host;
+  const baseUrl = process.env.BASE_URL || `${protocol}://${host}`;
+  return `${baseUrl}/uploads/panic-audio/${filename}`;
+}
 
 @ApiTags('panic-events')
 @ApiBearerAuth()
@@ -26,10 +56,58 @@ export class PanicEventsController {
   constructor(private readonly panicEventsService: PanicEventsService) {}
 
   @Post()
+  @UseInterceptors(
+    FileInterceptor('audio', {
+      storage: diskStorage({
+        destination: (
+          _req: ExpressRequest,
+          _file: any,
+          cb: (error: Error | null, destination: string) => void,
+        ) => {
+          ensurePanicAudioDir();
+          cb(null, panicAudioUploadDir);
+        },
+        filename: (
+          _req: ExpressRequest,
+          file: any,
+          cb: (error: Error | null, filename: string) => void,
+        ) => {
+          const suffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+          const extension = extname(file.originalname || '') || '.m4a';
+          cb(null, `panic-${suffix}${extension}`);
+        },
+      }),
+      limits: { fileSize: 15 * 1024 * 1024 },
+    }),
+  )
+  @ApiConsumes('application/json', 'multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        latitude: { type: 'number' },
+        longitude: { type: 'number' },
+        accuracyM: { type: 'number' },
+        capturedAt: { type: 'string', format: 'date-time' },
+        audioDurationS: { type: 'number' },
+        audio: { type: 'string', format: 'binary' },
+        addressStreet: { type: 'string' },
+        addressNeighborhood: { type: 'string' },
+        addressCity: { type: 'string' },
+        addressState: { type: 'string' },
+      },
+      required: ['latitude', 'longitude', 'accuracyM', 'capturedAt'],
+    },
+  })
   @ApiOperation({ summary: 'Cria um evento de pânico do usuário autenticado' })
   @ApiResponse({ status: 201, description: 'Evento de pânico criado com sucesso' })
-  create(@Request() req: { user: { id: string } }, @Body() dto: CreatePanicEventDto) {
-    return this.panicEventsService.create(req.user.id, dto);
+  create(
+    @Request() req: any,
+    @Body() dto: CreatePanicEventDto,
+    @UploadedFile() file?: any,
+  ) {
+    const audioUrl = file?.filename ? buildAudioUrl(req, file.filename) : undefined;
+    return this.panicEventsService.create(req.user.id, dto, audioUrl);
   }
 
   @Get()

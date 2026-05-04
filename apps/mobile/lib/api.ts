@@ -230,7 +230,38 @@ export const deviceTokens = {
     api<unknown>('/device-tokens/register', { method: 'POST', body: JSON.stringify(data) }),
 };
 
-export async function sendPanicEvent(formData: FormData): Promise<PanicEventReceived> {
+export async function sendPanicEvent(payload: {
+  latitude: number;
+  longitude: number;
+  accuracyM: number;
+  capturedAt: string;
+  audioDurationS?: number;
+  audio?: {
+    uri: string;
+    name: string;
+    type: string;
+  };
+  addressStreet?: string;
+  addressNeighborhood?: string;
+  addressCity?: string;
+  addressState?: string;
+}): Promise<PanicEventReceived> {
+  const formData = new FormData();
+  formData.append('latitude', String(payload.latitude));
+  formData.append('longitude', String(payload.longitude));
+  formData.append('accuracyM', String(payload.accuracyM));
+  formData.append('capturedAt', payload.capturedAt);
+  if (typeof payload.audioDurationS === 'number') {
+    formData.append('audioDurationS', String(payload.audioDurationS));
+  }
+  if (payload.addressStreet) formData.append('addressStreet', payload.addressStreet);
+  if (payload.addressNeighborhood) formData.append('addressNeighborhood', payload.addressNeighborhood);
+  if (payload.addressCity) formData.append('addressCity', payload.addressCity);
+  if (payload.addressState) formData.append('addressState', payload.addressState);
+  if (payload.audio) {
+    formData.append('audio', payload.audio as unknown as Blob);
+  }
+
   const token = await getTokenAsync();
   const headers: Record<string, string> = {};
   if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -239,7 +270,12 @@ export async function sendPanicEvent(formData: FormData): Promise<PanicEventRece
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
   try {
-    res = await fetch(`${API_URL}/panic-events`, { method: 'POST', headers, body: formData, signal: controller.signal });
+    res = await fetch(`${API_URL}/panic-events`, {
+      method: 'POST',
+      headers,
+      body: formData,
+      signal: controller.signal,
+    });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     if (/aborted|aborterror/i.test(msg)) {
@@ -264,6 +300,7 @@ export async function sendPanicEvent(formData: FormData): Promise<PanicEventRece
     const err = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(err.message || 'Erro ao enviar');
   }
+
   return res.json() as Promise<PanicEventReceived>;
 }
 

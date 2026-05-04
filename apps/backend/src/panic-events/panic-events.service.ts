@@ -27,7 +27,7 @@ export class PanicEventsService {
     private readonly auditService: AuditService,
   ) {}
 
-  async create(userId: string, dto: CreatePanicEventDto) {
+  async create(userId: string, dto: CreatePanicEventDto, audioUrl?: string) {
     const panicEvent = await this.prisma.panicEvent.create({
       data: {
         userId,
@@ -36,7 +36,7 @@ export class PanicEventsService {
         longitude: dto.longitude,
         accuracyM: dto.accuracyM,
         capturedAt: new Date(dto.capturedAt),
-        audioUrl: dto.audioUrl,
+        audioUrl: audioUrl ?? dto.audioUrl,
         audioDurationS: dto.audioDurationS ?? 30,
         addressStreet: dto.addressStreet,
         addressNeighborhood: dto.addressNeighborhood,

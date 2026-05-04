@@ -1,12 +1,16 @@
+import { Type } from 'class-transformer';
 import { IsDateString, IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
 export class CreatePanicEventDto {
+  @Type(() => Number)
   @IsNumber({}, { message: 'latitude deve ser um número' })
   latitude!: number;
 
+  @Type(() => Number)
   @IsNumber({}, { message: 'longitude deve ser um número' })
   longitude!: number;
 
+  @Type(() => Number)
   @IsNumber({}, { message: 'accuracyM deve ser um número' })
   @Min(0, { message: 'accuracyM deve ser maior ou igual a zero' })
   accuracyM!: number;
@@ -19,6 +23,7 @@ export class CreatePanicEventDto {
   audioUrl?: string;
 
   @IsOptional()
+  @Type(() => Number)
   @IsNumber({}, { message: 'audioDurationS deve ser um número' })
   @Min(1, { message: 'audioDurationS deve ser maior que zero' })
   audioDurationS?: number;

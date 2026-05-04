@@ -185,21 +185,20 @@ export default function PanicScreen() {
 
       setPhase('sending');
 
-      const formData = new FormData();
-      formData.append('latitude', String(latitude));
-      formData.append('longitude', String(longitude));
-      formData.append('accuracy_m', String(accuracy));
-      formData.append('captured_at', capturedAt);
-      if (uri) {
-        const name = uri.split('/').pop() || 'audio.m4a';
-        formData.append('audio', {
-          uri,
-          name,
-          type: 'audio/m4a',
-        } as unknown as Blob);
-      }
-
-      const event = await sendPanicEvent(formData);
+      const event = await sendPanicEvent({
+        latitude,
+        longitude,
+        accuracyM: accuracy,
+        capturedAt,
+        audioDurationS: RECORD_SECONDS,
+        audio: uri
+          ? {
+              uri,
+              name: uri.split('/').pop() || 'audio.m4a',
+              type: 'audio/m4a',
+            }
+          : undefined,
+      });
       setLastEventId(event.id);
       AsyncStorage.setItem('@panico_last_event_id', event.id).catch(() => {});
       setEventStatus('OPEN');
