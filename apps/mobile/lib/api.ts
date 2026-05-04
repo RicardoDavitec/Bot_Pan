@@ -227,7 +227,7 @@ export const contacts = {
 export const deviceTokens = {
   /** Registra o token do dispositivo; o backend usa o userId do JWT (ownerType USER). */
   register: (data: { token: string; platform: 'android' | 'ios' | 'web' }) =>
-    api<unknown>('/device-tokens/register', { method: 'POST', body: JSON.stringify(data) }),
+    api<unknown>('/device-tokens', { method: 'POST', body: JSON.stringify(data) }),
 };
 
 export async function sendPanicEvent(payload: {

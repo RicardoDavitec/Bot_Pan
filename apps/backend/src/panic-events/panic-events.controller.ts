@@ -117,12 +117,26 @@ export class PanicEventsController {
     return this.panicEventsService.findAll(req.user.id);
   }
 
+  @Get('received')
+  @ApiOperation({ summary: 'Lista eventos de pânico recebidos por contatos de confiança' })
+  @ApiResponse({ status: 200, description: 'Lista de eventos recebidos' })
+  findReceived(@Request() req: { user: { id: string } }) {
+    return this.panicEventsService.findReceived(req.user.id);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Busca um evento de pânico do usuário autenticado' })
   @ApiResponse({ status: 200, description: 'Evento encontrado' })
   @ApiResponse({ status: 404, description: 'Evento não encontrado' })
   findOne(@Request() req: { user: { id: string } }, @Param('id') id: string) {
     return this.panicEventsService.findOne(req.user.id, id);
+  }
+
+  @Get(':id/notification-status')
+  @ApiOperation({ summary: 'Retorna status de notificacao por contato do evento de pânico' })
+  @ApiResponse({ status: 200, description: 'Status por contato' })
+  getNotificationStatus(@Request() req: { user: { id: string } }, @Param('id') id: string) {
+    return this.panicEventsService.getNotificationStatus(req.user.id, id);
   }
 
   @Patch(':id/close')

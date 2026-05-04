@@ -37,3 +37,37 @@
 ## Observacao operacional
 - O backend agora aceita JSON e multipart no endpoint de panico.
 - Em producao, a `audioUrl` e montada a partir de `X-Forwarded-Proto`/`Host`, resultando em URL HTTPS publica quando o trafego passa pelo proxy Nginx.
+
+## Tentativa complementar - contatos sem notificacao
+
+### Tentativa executada
+- Correlacao dos horarios informados com logs do backend.
+- Consulta direta nas tabelas `EmergencyContact`, `User` e `DeviceToken`.
+- Smoke test dos endpoints que o app mobile chama apos o disparo.
+
+### Falha ou resultado observado
+- O evento de panico estava sendo criado corretamente (com `audioUrl`), mas a experiencia no app seguia "aparentemente igual" por causa de erros em endpoints secundarios.
+- Erros confirmados em log:
+  - `GET /panic-events/received -> 404 Evento de pânico não encontrado`
+  - `GET /panic-events/:id/notification-status -> 404 Cannot GET ...`
+- No banco, os contatos do usuario estavam sem vinculacao de conta (`contact_user_id` nulo) e sem `DeviceToken` registrado.
+
+### Mudanca aplicada
+- Backend:
+  - `apps/backend/src/panic-events/panic-events.controller.ts`
+    - adicionado `GET /panic-events/received`
+    - adicionado `GET /panic-events/:id/notification-status`
+  - `apps/backend/src/panic-events/panic-events.service.ts`
+    - implementada busca de eventos recebidos por contatos vinculados
+    - implementado status de notificacao por contato (incluindo `received/readAt`)
+  - `apps/backend/src/device-tokens/device-tokens.controller.ts`
+    - adicionado alias legado `POST /device-tokens/register` para compatibilidade com APKs antigos
+- Validacao executada:
+  - `npm run build:backend` (OK)
+  - `GET /panic-events/received` retornando lista/array sem 404 (OK)
+  - `GET /panic-events/:id/notification-status` retornando status por contato (OK)
+  - `POST /device-tokens/register` retornando 201 (OK)
+
+### Proximo item do plano/checklist
+- Gerar APK atualizado e validar novamente no aparelho.
+- Garantir que os contatos de emergencia usem contas do app e que cada contato aceite notificacoes para registrar `DeviceToken`.

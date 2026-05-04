@@ -35,6 +35,16 @@ export class DeviceTokensController {
     return this.deviceTokensService.create(req.user.id, dto);
   }
 
+  @Post('register')
+  @ApiOperation({ summary: 'Alias legado para registrar device token' })
+  @ApiResponse({ status: 201, description: 'Device token registrado com sucesso' })
+  createLegacy(
+    @Request() req: { user: { id: string } },
+    @Body() dto: CreateDeviceTokenDto,
+  ) {
+    return this.deviceTokensService.create(req.user.id, dto);
+  }
+
   @Get()
   @ApiOperation({ summary: 'Lista device tokens do usuário autenticado e de seus contatos' })
   @ApiResponse({ status: 200, description: 'Lista de device tokens' })
