@@ -89,6 +89,9 @@ export class PanicEventsController {
         longitude: { type: 'number' },
         accuracyM: { type: 'number' },
         capturedAt: { type: 'string', format: 'date-time' },
+        eventType: { type: 'string', enum: ['PANIC', 'HEALTH'] },
+        deviceIdentifier: { type: 'string' },
+        triggerMode: { type: 'string', enum: ['DEFAULT', 'CAMOUFLAGE', 'HEALTH'] },
         audioDurationS: { type: 'number' },
         audio: { type: 'string', format: 'binary' },
         addressStreet: { type: 'string' },
@@ -99,8 +102,8 @@ export class PanicEventsController {
       required: ['latitude', 'longitude', 'accuracyM', 'capturedAt'],
     },
   })
-  @ApiOperation({ summary: 'Cria um evento de pânico do usuário autenticado' })
-  @ApiResponse({ status: 201, description: 'Evento de pânico criado com sucesso' })
+  @ApiOperation({ summary: 'Cria um evento PANIC ou HEALTH do usuário autenticado' })
+  @ApiResponse({ status: 201, description: 'Evento criado com sucesso' })
   create(
     @Request() req: any,
     @Body() dto: CreatePanicEventDto,

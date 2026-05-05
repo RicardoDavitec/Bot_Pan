@@ -10,9 +10,11 @@ const deviceTokenSelect = {
   id: true,
   ownerType: true,
   ownerId: true,
+  deviceId: true,
   platform: true,
   token: true,
   createdAt: true,
+  updatedAt: true,
 } as const;
 
 @Injectable()
@@ -21,6 +23,7 @@ export class DeviceTokensService {
 
   async create(userId: string, dto: CreateDeviceTokenDto) {
     const ownership = await this.resolveOwnership(userId, dto.ownerType, dto.ownerId);
+    const deviceId = await this.resolveDeviceId(userId, ownership.ownerType, dto);
 
     const existing = await this.prisma.deviceToken.findFirst({
       where: {
@@ -36,6 +39,7 @@ export class DeviceTokensService {
         where: { id: existing.id },
         data: {
           platform: dto.platform,
+          deviceId,
         },
         select: deviceTokenSelect,
       });
@@ -45,6 +49,7 @@ export class DeviceTokensService {
       data: {
         ownerType: ownership.ownerType,
         ownerId: ownership.ownerId,
+        deviceId,
         platform: dto.platform,
         token: dto.token,
       },
@@ -62,7 +67,7 @@ export class DeviceTokensService {
           { ownerType: 'CONTACT', ownerId: { in: contactIds } },
         ],
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ updatedAt: 'desc' }, { createdAt: 'desc' }],
       select: deviceTokenSelect,
     });
   }
@@ -120,6 +125,45 @@ export class DeviceTokensService {
       ownerType: 'CONTACT',
       ownerId,
     };
+  }
+
+  private async resolveDeviceId(
+    userId: string,
+    ownerType: string,
+    dto: CreateDeviceTokenDto,
+  ) {
+    if (ownerType !== 'USER' || !dto.deviceIdentifier) {
+      return null;
+    }
+
+    const now = new Date();
+    const device = await this.prisma.device.upsert({
+      where: {
+        userId_deviceIdentifier: {
+          userId,
+          deviceIdentifier: dto.deviceIdentifier,
+        },
+      },
+      update: {
+        platform: dto.platform,
+        appVersion: dto.appVersion,
+        deviceName: dto.deviceName,
+        active: true,
+        lastSeenAt: now,
+      },
+      create: {
+        userId,
+        deviceIdentifier: dto.deviceIdentifier,
+        platform: dto.platform,
+        appVersion: dto.appVersion,
+        deviceName: dto.deviceName,
+        active: true,
+        lastSeenAt: now,
+      },
+      select: { id: true },
+    });
+
+    return device.id;
   }
 
   private async listOwnedContactIds(userId: string) {

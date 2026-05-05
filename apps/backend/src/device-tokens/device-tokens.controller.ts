@@ -26,7 +26,7 @@ export class DeviceTokensController {
   constructor(private readonly deviceTokensService: DeviceTokensService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Registra device token do usuário autenticado ou de um contato dele' })
+  @ApiOperation({ summary: 'Registra device token do usuário autenticado ou de um contato dele, com vínculo opcional ao dispositivo' })
   @ApiResponse({ status: 201, description: 'Device token registrado com sucesso' })
   create(
     @Request() req: { user: { id: string } },
@@ -36,7 +36,7 @@ export class DeviceTokensController {
   }
 
   @Post('register')
-  @ApiOperation({ summary: 'Alias legado para registrar device token' })
+  @ApiOperation({ summary: 'Alias legado para registrar device token com compatibilidade ao contrato anterior' })
   @ApiResponse({ status: 201, description: 'Device token registrado com sucesso' })
   createLegacy(
     @Request() req: { user: { id: string } },

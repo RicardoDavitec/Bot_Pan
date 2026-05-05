@@ -26,4 +26,16 @@ export class CreateDeviceTokenDto {
   @IsString({ message: 'token deve ser uma string' })
   @IsNotEmpty({ message: 'token é obrigatório' })
   token!: string;
+
+  @IsOptional()
+  @IsString({ message: 'deviceIdentifier deve ser uma string' })
+  deviceIdentifier?: string;
+
+  @IsOptional()
+  @IsString({ message: 'appVersion deve ser uma string' })
+  appVersion?: string;
+
+  @IsOptional()
+  @IsString({ message: 'deviceName deve ser uma string' })
+  deviceName?: string;
 }

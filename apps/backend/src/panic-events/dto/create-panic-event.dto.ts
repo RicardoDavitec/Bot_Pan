@@ -1,5 +1,12 @@
 import { Type } from 'class-transformer';
-import { IsDateString, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import {
+  IsDateString,
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+} from 'class-validator';
 
 export class CreatePanicEventDto {
   @Type(() => Number)
@@ -17,6 +24,24 @@ export class CreatePanicEventDto {
 
   @IsDateString({}, { message: 'capturedAt deve ser uma data ISO válida' })
   capturedAt!: string;
+
+  @IsOptional()
+  @IsString({ message: 'eventType deve ser uma string' })
+  @IsIn(['PANIC', 'HEALTH'], {
+    message: 'eventType deve ser PANIC ou HEALTH',
+  })
+  eventType?: string;
+
+  @IsOptional()
+  @IsString({ message: 'deviceIdentifier deve ser uma string' })
+  deviceIdentifier?: string;
+
+  @IsOptional()
+  @IsString({ message: 'triggerMode deve ser uma string' })
+  @IsIn(['DEFAULT', 'CAMOUFLAGE', 'HEALTH'], {
+    message: 'triggerMode deve ser DEFAULT, CAMOUFLAGE ou HEALTH',
+  })
+  triggerMode?: string;
 
   @IsOptional()
   @IsString({ message: 'audioUrl deve ser uma string' })

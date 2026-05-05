@@ -6,8 +6,11 @@ import { CreatePanicEventDto } from './dto';
 const panicEventSelect = {
   id: true,
   userId: true,
+  deviceId: true,
   createdAt: true,
   status: true,
+  eventType: true,
+  triggerMode: true,
   latitude: true,
   longitude: true,
   accuracyM: true,
@@ -42,10 +45,17 @@ export class PanicEventsService {
   ) {}
 
   async create(userId: string, dto: CreatePanicEventDto, audioUrl?: string) {
+    const eventType = dto.eventType ?? 'PANIC';
+    const triggerMode = dto.triggerMode ?? (eventType === 'HEALTH' ? 'HEALTH' : 'DEFAULT');
+    const deviceId = await this.resolveDeviceId(userId, dto.deviceIdentifier);
+
     const panicEvent = await this.prisma.panicEvent.create({
       data: {
         userId,
+        deviceId,
         status: 'OPEN',
+        eventType,
+        triggerMode,
         latitude: dto.latitude,
         longitude: dto.longitude,
         accuracyM: dto.accuracyM,
@@ -66,13 +76,16 @@ export class PanicEventsService {
       entityId: panicEvent.id,
       metadata: {
         status: panicEvent.status,
+        eventType: panicEvent.eventType,
+        triggerMode: panicEvent.triggerMode,
+        deviceId: panicEvent.deviceId,
         latitude: panicEvent.latitude,
         longitude: panicEvent.longitude,
       },
     });
 
     // Disparo de notificação é best-effort: falha de push não invalida a criação do evento.
-    this.notifyEmergencyContacts(userId, panicEvent.id).catch((error: unknown) => {
+    this.notifyEmergencyContacts(userId, panicEvent.id, panicEvent.eventType).catch((error: unknown) => {
       const msg = error instanceof Error ? error.message : String(error);
       this.logger.error(`Falha ao notificar contatos do evento ${panicEvent.id}: ${msg}`);
     });
@@ -80,7 +93,11 @@ export class PanicEventsService {
     return panicEvent;
   }
 
-  private async notifyEmergencyContacts(ownerUserId: string, panicEventId: string) {
+  private async notifyEmergencyContacts(
+    ownerUserId: string,
+    panicEventId: string,
+    eventType: string,
+  ) {
     const owner = await this.prisma.user.findUnique({
       where: { id: ownerUserId },
       select: { name: true },
@@ -133,6 +150,8 @@ export class PanicEventsService {
             data: {
               panicEventId,
               targetToken: `contact:${c.contactId}`,
+              targetContactId: c.contactId,
+              attemptType: 'CONTACT_RESOLUTION',
               success: false,
               error: 'contact_not_linked_to_user',
             },
@@ -176,6 +195,7 @@ export class PanicEventsService {
       select: {
         ownerId: true,
         token: true,
+        platform: true,
       },
     });
 
@@ -200,6 +220,9 @@ export class PanicEventsService {
             data: {
               panicEventId,
               targetToken: `user:${c.resolvedUserId}`,
+              targetUserId: c.resolvedUserId,
+              targetContactId: c.contactId,
+              attemptType: 'TOKEN_LOOKUP',
               success: false,
               error: 'contact_user_without_device_token',
             },
@@ -208,22 +231,22 @@ export class PanicEventsService {
       );
     }
 
-    const expoTokens = tokens
-      .map((t) => t.token)
-      .filter((t) => /^ExponentPushToken\[.+\]$|^ExpoPushToken\[.+\]$/i.test(t));
+    const expoTokens = tokens.filter((t) => /^ExponentPushToken\[.+\]$|^ExpoPushToken\[.+\]$/i.test(t.token));
 
     if (expoTokens.length === 0) {
       this.logger.log(`Evento ${panicEventId} sem device tokens Expo nos contatos vinculados`);
       return;
     }
 
-    const body = expoTokens.map((to) => ({
-      to,
+    const notificationContent = this.buildNotificationContent(eventType, owner?.name);
+    const body = expoTokens.map((tokenRow) => ({
+      to: tokenRow.token,
       sound: 'default',
-      title: 'Alerta de panico',
-      body: `${owner?.name ?? 'Uma pessoa'} acionou o botao de panico.`,
+      title: notificationContent.title,
+      body: notificationContent.body,
       data: {
         panicEventId,
+        eventType,
       },
     }));
 
@@ -240,11 +263,14 @@ export class PanicEventsService {
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : String(error);
       await Promise.all(
-        expoTokens.map((targetToken) =>
+        expoTokens.map((tokenRow) =>
           this.prisma.panicNotificationLog.create({
             data: {
               panicEventId,
-              targetToken,
+              targetToken: tokenRow.token,
+              targetUserId: tokenRow.ownerId,
+              platform: tokenRow.platform,
+              attemptType: 'EXPO_REQUEST',
               success: false,
               error: `expo_request_failed: ${msg}`,
             },
@@ -258,7 +284,7 @@ export class PanicEventsService {
     const results = Array.isArray(payload.data) ? payload.data : [];
 
     await Promise.all(
-      expoTokens.map((targetToken, index) => {
+      expoTokens.map((tokenRow, index) => {
         const result = results[index];
         const success = response.ok && result?.status === 'ok';
         const error = success ? null : result?.message || `expo_http_${response.status}`;
@@ -266,13 +292,48 @@ export class PanicEventsService {
         return this.prisma.panicNotificationLog.create({
           data: {
             panicEventId,
-            targetToken,
+            targetToken: tokenRow.token,
+            targetUserId: tokenRow.ownerId,
+            platform: tokenRow.platform,
+            attemptType: 'EXPO_RESPONSE',
             success,
             error,
           },
         });
       }),
     );
+  }
+
+  private async resolveDeviceId(userId: string, deviceIdentifier?: string) {
+    if (!deviceIdentifier) {
+      return null;
+    }
+
+    const device = await this.prisma.device.findUnique({
+      where: {
+        userId_deviceIdentifier: {
+          userId,
+          deviceIdentifier,
+        },
+      },
+      select: { id: true },
+    });
+
+    return device?.id ?? null;
+  }
+
+  private buildNotificationContent(eventType: string, ownerName?: string | null) {
+    if (eventType === 'HEALTH') {
+      return {
+        title: 'Alerta de saude',
+        body: `${ownerName ?? 'Uma pessoa'} acionou um alerta de saude.`,
+      };
+    }
+
+    return {
+      title: 'Alerta de panico',
+      body: `${ownerName ?? 'Uma pessoa'} acionou o botao de panico.`,
+    };
   }
 
   async markAsRead(contactUserId: string, panicEventId: string) {
