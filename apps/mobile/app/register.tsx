@@ -17,8 +17,15 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { auth, setToken } from '@/lib/api';
-import { setStoredToken, setStoredUser } from '@/lib/storage';
+import { setStoredToken, setStoredRefreshToken, setStoredUser } from '@/lib/storage';
 import { registerPushTokenIfPossible } from '@/lib/push-notifications';
+import {
+  buildDeviceIdentifier,
+  getAppVersion,
+  getDeviceName,
+  getDevicePlatform,
+  setDeviceSigninToken,
+} from '@/lib/device-signin';
 import { fetchAddressByCep } from '@/lib/viacep';
 import { ENABLE_REGISTRATION } from '@/lib/feature-flags';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
@@ -174,11 +181,26 @@ export default function RegisterScreen() {
   }
 
   async function finishLogin() {
-    const { access_token, user } = await auth.login(email.trim(), password);
+    const { access_token, refresh_token, user } = await auth.login(email.trim(), password);
     setToken(access_token);
     await setStoredToken(access_token);
+    if (refresh_token) {
+      await setStoredRefreshToken(refresh_token);
+    }
     await setStoredUser(JSON.stringify(user));
-    registerPushTokenIfPossible().catch(() => {});
+
+    if (user?.id) {
+      const deviceIdentifier = await buildDeviceIdentifier(user.id);
+      const provision = await auth.registerDeviceSigninToken({
+        deviceIdentifier,
+        platform: getDevicePlatform(),
+        appVersion: getAppVersion(),
+        deviceName: getDeviceName(),
+      });
+      await setDeviceSigninToken(provision.signinToken);
+    }
+
+    registerPushTokenIfPossible(user?.id).catch(() => {});
     router.replace('/(tabs)');
   }
 

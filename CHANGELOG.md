@@ -3,6 +3,16 @@
 Todas as mudanças relevantes deste repositório serão registradas aqui.
 
 ## [Unreleased]
+### Added (Backend)
+- Criação automática de `User` com `registrationSource: INVITED` ao cadastrar/atualizar `EmergencyContact` sem vínculo explícito.
+
+### Added (Mobile)
+- Auto-login silencioso no bootstrap via `POST /auth/device-signin` usando token seguro em `expo-secure-store`.
+- Provisionamento de token de auto-login por dispositivo após login/cadastro via `POST /auth/device-signin-token`.
+- Novo utilitário `lib/device-signin.ts` para `deviceIdentifier`, metadados de app/dispositivo e gestão de token seguro.
+
+### Changed (Mobile)
+- Registro de push token agora envia metadados de dispositivo (`deviceIdentifier`, `appVersion`, `deviceName`) quando disponível.
 
 ## [0.2.0] - 2026-05-05
 ### Added (Backend)

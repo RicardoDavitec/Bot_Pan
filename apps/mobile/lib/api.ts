@@ -113,7 +113,8 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 
   // Para endpoints de autenticação (login/register), 401 significa credenciais inválidas.
   // Não tratar como sessão expirada — deixar cair no bloco !res.ok que mostra a mensagem real.
-  const isPublicAuthEndpoint = path === '/auth/login' || path === '/auth/register';
+  const isPublicAuthEndpoint =
+    path === '/auth/login' || path === '/auth/register' || path === '/auth/device-signin';
 
   if (res.status === 401 && !isPublicAuthEndpoint && path !== '/auth/refresh') {
     const refreshToken = await getStoredRefreshToken();
@@ -198,6 +199,21 @@ export const auth = {
       method: 'POST',
       body: JSON.stringify(data),
     }),
+  deviceSignin: (signinToken: string) =>
+    api<any>('/auth/device-signin', {
+      method: 'POST',
+      body: JSON.stringify({ signinToken }),
+    }),
+  registerDeviceSigninToken: (data: {
+    deviceIdentifier: string;
+    platform: 'android' | 'ios' | 'web';
+    appVersion?: string;
+    deviceName?: string;
+  }) =>
+    api<{ signinToken: string; expiresAt: string; message: string }>('/auth/device-signin-token', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
   me: () => api<User>('/auth/me'),
   updateMe: (data: Partial<User>) => api<User>('/auth/me', { method: 'PATCH', body: JSON.stringify(data) }),
 };
@@ -226,7 +242,13 @@ export const contacts = {
 
 export const deviceTokens = {
   /** Registra o token do dispositivo; o backend usa o userId do JWT (ownerType USER). */
-  register: (data: { token: string; platform: 'android' | 'ios' | 'web' }) =>
+  register: (data: {
+    token: string;
+    platform: 'android' | 'ios' | 'web';
+    deviceIdentifier?: string;
+    appVersion?: string;
+    deviceName?: string;
+  }) =>
     api<unknown>('/device-tokens', { method: 'POST', body: JSON.stringify(data) }),
 };
 

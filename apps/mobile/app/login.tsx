@@ -16,6 +16,13 @@ import { useRouter } from 'expo-router';
 import { auth, setToken, panicEvents } from '@/lib/api';
 import { setStoredToken, setStoredRefreshToken, setStoredUser } from '@/lib/storage';
 import { registerPushTokenIfPossible } from '@/lib/push-notifications';
+import {
+  buildDeviceIdentifier,
+  getAppVersion,
+  getDeviceName,
+  getDevicePlatform,
+  setDeviceSigninToken,
+} from '@/lib/device-signin';
 import { ENABLE_REGISTRATION } from '@/lib/feature-flags';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
 
@@ -51,7 +58,19 @@ export default function LoginScreen() {
       await setStoredToken(access_token);
       if (refresh_token) await setStoredRefreshToken(refresh_token);
       await setStoredUser(JSON.stringify(user));
-      registerPushTokenIfPossible().catch(() => {});
+
+      if (user?.id) {
+        const deviceIdentifier = await buildDeviceIdentifier(user.id);
+        const provision = await auth.registerDeviceSigninToken({
+          deviceIdentifier,
+          platform: getDevicePlatform(),
+          appVersion: getAppVersion(),
+          deviceName: getDeviceName(),
+        });
+        await setDeviceSigninToken(provision.signinToken);
+      }
+
+      registerPushTokenIfPossible(user?.id).catch(() => {});
       // Após login, se houver alertas abertos que você recebeu como contato, abra diretamente a tela de alertas.
       try {
         const received = await panicEvents.received();
