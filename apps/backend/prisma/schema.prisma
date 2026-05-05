@@ -16,29 +16,61 @@ enum RegistrationSource {
 }
 
 model User {
-  id           String   @id @default(uuid())
-  name         String
-  email        String   @unique
-  cpf          String   @unique
-  passwordHash String   @map("password_hash")
-  role         String   @default("USER")
-  active       Boolean  @default(true) @map("active")
-  supportOnly  Boolean  @default(false) @map("support_only")
+  id                 String             @id @default(uuid())
+  name               String
+  email              String             @unique
+  cpf                String             @unique
+  passwordHash       String             @map("password_hash")
+  role               String             @default("USER")
+  active             Boolean            @default(true) @map("active")
+  supportOnly        Boolean            @default(false) @map("support_only")
   registrationSource RegistrationSource @default(OPEN_APP) @map("registration_source")
-  cep          String?
-  street       String?
-  number       String?
-  complement   String?
-  neighborhood String?
-  city         String?
-  state        String?
-  createdAt    DateTime @default(now()) @map("created_at")
+  cep                String?
+  street             String?
+  number             String?
+  complement         String?
+  neighborhood       String?
+  city               String?
+  state              String?
+  createdAt          DateTime           @default(now()) @map("created_at")
 
   emergencyContacts   EmergencyContact[] @relation("OwnerContacts")
   panicEvents         PanicEvent[]
+  devices             Device[]
   receivedPanicAlerts EmergencyContact[] @relation("ContactUser")
   refreshTokens       RefreshToken[]
   auditLogs           AuditLog[]
+}
+
+model Device {
+  id                       String        @id @default(uuid())
+  userId                   String        @map("user_id")
+  deviceIdentifier         String        @map("device_identifier")
+  platform                 String
+  appVersion               String?       @map("app_version")
+  deviceName               String?       @map("device_name")
+  active                   Boolean       @default(true)
+  audioPermissionStatus    String?       @map("audio_permission_status")
+  locationPermissionStatus String?       @map("location_permission_status")
+  camouflageEnabled        Boolean       @default(false) @map("camouflage_enabled")
+  panicModeEnabled         Boolean       @default(true) @map("panic_mode_enabled")
+  healthModeEnabled        Boolean       @default(false) @map("health_mode_enabled")
+  healthRiskProfile        String?       @map("health_risk_profile")
+  lastSeenAt               DateTime?     @map("last_seen_at")
+  lastConfigSyncAt         DateTime?     @map("last_config_sync_at")
+  // auto-login: hash do token de acesso por dispositivo (token bruto fica apenas no SecureStore do app)
+  signinTokenHash          String?       @unique @map("signin_token_hash")
+  signinTokenExpiresAt     DateTime?     @map("signin_token_expires_at")
+  createdAt                DateTime      @default(now()) @map("created_at")
+  updatedAt                DateTime      @default(now()) @updatedAt @map("updated_at")
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceTokens DeviceToken[]
+  panicEvents  PanicEvent[]
+
+  @@unique([userId, deviceIdentifier])
+  @@index([userId])
+  @@index([deviceIdentifier])
 }
 
 model RefreshToken {
@@ -69,16 +101,27 @@ model DeviceToken {
   id        String   @id @default(uuid())
   ownerType String   @map("owner_type")
   ownerId   String   @map("owner_id")
+  deviceId  String?  @map("device_id")
   platform  String
   token     String
   createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  device Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@unique([ownerType, ownerId, token])
+  @@index([ownerType, ownerId])
+  @@index([deviceId])
 }
 
 model PanicEvent {
   id                  String   @id @default(uuid())
   userId              String   @map("user_id")
+  deviceId            String?  @map("device_id")
   createdAt           DateTime @default(now()) @map("created_at")
   status              String   @default("OPEN")
+  eventType           String   @default("PANIC") @map("event_type")
+  triggerMode         String?  @map("trigger_mode")
   latitude            Float
   longitude           Float
   accuracyM           Float    @map("accuracy_m")
@@ -91,8 +134,12 @@ model PanicEvent {
   addressState        String?  @map("address_state")
 
   user             User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device           Device?                  @relation(fields: [deviceId], references: [id], onDelete: SetNull)
   notificationLogs PanicNotificationLog[]
   readReceipts     PanicEventReadReceipt[]
+
+  @@index([userId, eventType])
+  @@index([deviceId])
 }
 
 model PanicEventReadReceipt {
@@ -107,14 +154,21 @@ model PanicEventReadReceipt {
 }
 
 model PanicNotificationLog {
-  id           String   @id @default(uuid())
-  panicEventId String   @map("panic_event_id")
-  targetToken  String   @map("target_token")
-  success      Boolean
-  error        String?
-  createdAt    DateTime @default(now()) @map("created_at")
+  id              String   @id @default(uuid())
+  panicEventId    String   @map("panic_event_id")
+  targetToken     String   @map("target_token")
+  targetUserId    String?  @map("target_user_id")
+  targetContactId String?  @map("target_contact_id")
+  platform        String?
+  attemptType     String?  @map("attempt_type")
+  success         Boolean
+  error           String?
+  createdAt       DateTime @default(now()) @map("created_at")
 
   panicEvent PanicEvent @relation(fields: [panicEventId], references: [id], onDelete: Cascade)
+
+  @@index([panicEventId])
+  @@index([targetUserId])
 }
 
 model AuditLog {

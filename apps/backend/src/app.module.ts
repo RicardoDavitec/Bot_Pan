@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module';
 import { AuditModule } from './audit/audit.module';
 import { ContactsModule } from './contacts/contacts.module';
 import { DeviceTokensModule } from './device-tokens/device-tokens.module';
+import { DevicesModule } from './devices/devices.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PanicEventsModule } from './panic-events/panic-events.module';
 import { UsersModule } from './users/users.module';
@@ -19,6 +20,7 @@ import { UsersModule } from './users/users.module';
     AuditModule,
     ContactsModule,
     DeviceTokensModule,
+    DevicesModule,
     NotificationsModule,
     PanicEventsModule,
     UsersModule,

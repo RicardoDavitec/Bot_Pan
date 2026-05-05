@@ -1,0 +1,80 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { SyncDeviceDto } from './dto';
+
+const deviceSelect = {
+  id: true,
+  userId: true,
+  deviceIdentifier: true,
+  platform: true,
+  appVersion: true,
+  deviceName: true,
+  active: true,
+  audioPermissionStatus: true,
+  locationPermissionStatus: true,
+  camouflageEnabled: true,
+  panicModeEnabled: true,
+  healthModeEnabled: true,
+  healthRiskProfile: true,
+  lastSeenAt: true,
+  lastConfigSyncAt: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
+@Injectable()
+export class DevicesService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async sync(userId: string, dto: SyncDeviceDto) {
+    const now = new Date();
+
+    return this.prisma.device.upsert({
+      where: {
+        userId_deviceIdentifier: {
+          userId,
+          deviceIdentifier: dto.deviceIdentifier,
+        },
+      },
+      update: {
+        platform: dto.platform,
+        appVersion: dto.appVersion,
+        deviceName: dto.deviceName,
+        active: true,
+        audioPermissionStatus: dto.audioPermissionStatus,
+        locationPermissionStatus: dto.locationPermissionStatus,
+        camouflageEnabled: dto.camouflageEnabled,
+        panicModeEnabled: dto.panicModeEnabled,
+        healthModeEnabled: dto.healthModeEnabled,
+        healthRiskProfile: dto.healthRiskProfile,
+        lastSeenAt: now,
+        lastConfigSyncAt: now,
+      },
+      create: {
+        userId,
+        deviceIdentifier: dto.deviceIdentifier,
+        platform: dto.platform,
+        appVersion: dto.appVersion,
+        deviceName: dto.deviceName,
+        active: true,
+        audioPermissionStatus: dto.audioPermissionStatus,
+        locationPermissionStatus: dto.locationPermissionStatus,
+        camouflageEnabled: dto.camouflageEnabled ?? false,
+        panicModeEnabled: dto.panicModeEnabled ?? true,
+        healthModeEnabled: dto.healthModeEnabled ?? false,
+        healthRiskProfile: dto.healthRiskProfile,
+        lastSeenAt: now,
+        lastConfigSyncAt: now,
+      },
+      select: deviceSelect,
+    });
+  }
+
+  async findAll(userId: string) {
+    return this.prisma.device.findMany({
+      where: { userId },
+      orderBy: [{ active: 'desc' }, { lastSeenAt: 'desc' }],
+      select: deviceSelect,
+    });
+  }
+}
