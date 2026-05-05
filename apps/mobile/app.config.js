@@ -1,5 +1,6 @@
-// API em produção por padrão via subdomínio dedicado. Para dev local use EXPO_PUBLIC_API_URL no .env.
-const apiUrl = process.env.EXPO_PUBLIC_API_URL || 'https://api-panico.franca.sp.gov.br';
+const PROD_API_URL = 'https://api-panico.franca.sp.gov.br';
+const rawApiUrl = process.env.EXPO_PUBLIC_API_URL || PROD_API_URL;
+const apiUrl = /localhost|127\.0\.0\.1/i.test(rawApiUrl) ? PROD_API_URL : rawApiUrl;
 const disguiseIcon = process.env.EXPO_PUBLIC_DISGUISE_ICON === '1';
 const allowedVariants = ['mainline', 'paralelo', 'vitaguard'];
 const envVariant = process.env.APP_VARIANT || 'mainline';

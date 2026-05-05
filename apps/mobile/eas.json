@@ -7,7 +7,7 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://localhost:3690"
+        "EXPO_PUBLIC_API_URL": "https://api-panico.franca.sp.gov.br"
       }
     },
     "preview": {
