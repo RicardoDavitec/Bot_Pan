@@ -4,6 +4,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
+import * as crypto from 'crypto';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateContactDto, UpdateContactDto } from './dto';
 
@@ -41,6 +44,7 @@ export class ContactsService {
       dto.contactUserId,
       dto.cpf,
       dto.email,
+      dto.name,
     );
 
     return this.prisma.emergencyContact.create({
@@ -92,6 +96,7 @@ export class ContactsService {
       dto.contactUserId,
       nextCpf,
       nextEmail,
+      dto.name ?? contact.name,
     );
 
     return this.prisma.emergencyContact.update({
@@ -158,31 +163,80 @@ export class ContactsService {
     explicitContactUserId: string | undefined,
     cpf: string,
     email: string,
+    name: string,
   ) {
     if (explicitContactUserId === '') {
       return null;
     }
 
-    let linkedUser = null;
+    let linkedUser: { id: string } | null = null;
 
     if (explicitContactUserId) {
       linkedUser = await this.prisma.user.findUnique({
         where: { id: explicitContactUserId },
+        select: { id: true },
       });
 
       if (!linkedUser) {
         throw new BadRequestException('contactUserId informado não existe');
       }
     } else {
-      linkedUser = await this.prisma.user.findFirst({
+      const candidates = await this.prisma.user.findMany({
         where: {
           OR: [{ cpf }, { email }],
         },
+        select: { id: true, cpf: true, email: true },
       });
+
+      if (candidates.length > 0) {
+        const userIdByCpf = candidates.find((c) => c.cpf === cpf)?.id;
+        const userIdByEmail = candidates.find((c) => c.email === email)?.id;
+
+        if (userIdByCpf && userIdByEmail && userIdByCpf !== userIdByEmail) {
+          throw new ConflictException('CPF e email pertencem a usuários diferentes');
+        }
+
+        linkedUser = { id: userIdByCpf ?? userIdByEmail ?? candidates[0].id };
+      }
     }
 
     if (!linkedUser) {
-      return null;
+      // Contato ainda não tem usuário: cria conta convidada para habilitar vínculo e notificações.
+      const randomPasswordSeed = crypto.randomBytes(32).toString('hex');
+      const passwordHash = await bcrypt.hash(randomPasswordSeed, 10);
+
+      try {
+        const created = await this.prisma.user.create({
+          data: {
+            name,
+            email,
+            cpf,
+            passwordHash,
+            registrationSource: 'INVITED',
+          },
+          select: { id: true },
+        });
+
+        linkedUser = created;
+      } catch (error) {
+        // Tratamento idempotente para corrida de criação (P2002 em CPF/email).
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+          const existingAfterRace = await this.prisma.user.findFirst({
+            where: {
+              OR: [{ cpf }, { email }],
+            },
+            select: { id: true },
+          });
+
+          if (!existingAfterRace) {
+            throw error;
+          }
+
+          linkedUser = existingAfterRace;
+        } else {
+          throw error;
+        }
+      }
     }
 
     if (linkedUser.id === ownerUserId) {
