@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'expo-router';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { auth, setToken } from '@/lib/api';
@@ -7,23 +7,34 @@ import { clearDeviceSigninToken, getDeviceSigninToken } from '@/lib/device-signi
 
 export default function Index() {
   const router = useRouter();
+  const hasNavigatedRef = useRef(false);
 
   useEffect(() => {
+    function safeReplace(path: '/login' | '/(tabs)') {
+      if (hasNavigatedRef.current) return;
+      hasNavigatedRef.current = true;
+      router.replace(path);
+    }
+
+    const watchdog = setTimeout(() => {
+      safeReplace('/login');
+    }, 8000);
+
     async function bootstrap() {
-      const token = await getStoredToken();
-      if (token) {
-        setToken(token);
-        router.replace('/(tabs)');
-        return;
-      }
-
-      const deviceSigninToken = await getDeviceSigninToken();
-      if (!deviceSigninToken) {
-        router.replace('/login');
-        return;
-      }
-
       try {
+        const token = await getStoredToken();
+        if (token) {
+          setToken(token);
+          safeReplace('/(tabs)');
+          return;
+        }
+
+        const deviceSigninToken = await getDeviceSigninToken();
+        if (!deviceSigninToken) {
+          safeReplace('/login');
+          return;
+        }
+
         const res = await auth.deviceSignin(deviceSigninToken);
         const access = res?.access_token ?? res?.accessToken;
         const refresh = res?.refresh_token ?? res?.refreshToken;
@@ -41,14 +52,18 @@ export default function Index() {
           await setStoredUser(JSON.stringify(user));
         } catch {}
 
-        router.replace('/(tabs)');
+        safeReplace('/(tabs)');
       } catch {
         await clearDeviceSigninToken();
-        router.replace('/login');
+        safeReplace('/login');
       }
     }
 
     bootstrap();
+
+    return () => {
+      clearTimeout(watchdog);
+    };
   }, [router]);
 
   return (
