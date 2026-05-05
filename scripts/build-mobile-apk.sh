@@ -7,9 +7,9 @@ set -euo pipefail
 
 VARIANT="${1:-mainline}"
 case "$VARIANT" in
-  mainline | paralelo) ;;
+  mainline | paralelo | vitaguard) ;;
   *)
-    echo "Invalid variant: $VARIANT (use mainline or paralelo)" >&2
+    echo "Invalid variant: $VARIANT (use mainline, paralelo or vitaguard)" >&2
     exit 1
     ;;
 esac

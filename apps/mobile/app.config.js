@@ -1,14 +1,26 @@
 // API em produção por padrão via subdomínio dedicado. Para dev local use EXPO_PUBLIC_API_URL no .env.
 const apiUrl = process.env.EXPO_PUBLIC_API_URL || 'https://api-panico.franca.sp.gov.br';
 const disguiseIcon = process.env.EXPO_PUBLIC_DISGUISE_ICON === '1';
-const appVariant = process.env.APP_VARIANT === 'paralelo' ? 'paralelo' : 'mainline';
+const allowedVariants = ['mainline', 'paralelo', 'vitaguard'];
+const envVariant = process.env.APP_VARIANT || 'mainline';
+const appVariant = allowedVariants.includes(envVariant) ? envVariant : 'mainline';
 const isParallel = appVariant === 'paralelo';
+const isVitaGuard = appVariant === 'vitaguard';
 
-const appName = isParallel ? 'Botao do Panico QA' : 'Botão do Pânico';
-const androidPackage = isParallel ? 'com.botaodopanico.app.qa' : 'com.botaodopanico.app';
-const iosBundleId = isParallel
-  ? 'br.gov.sp.franca.botaodopanico.qa'
-  : 'br.gov.sp.franca.botaodopanico';
+const appName = isVitaGuard ? 'Vita Guard' : isParallel ? 'Botao do Panico QA' : 'Botão do Pânico';
+const androidPackage = isVitaGuard
+  ? 'br.gov.sp.franca.vitaguard'
+  : isParallel
+    ? 'com.botaodopanico.app.qa'
+    : 'com.botaodopanico.app';
+const iosBundleId = isVitaGuard
+  ? 'br.gov.sp.franca.vitaguard'
+  : isParallel
+    ? 'br.gov.sp.franca.botaodopanico.qa'
+    : 'br.gov.sp.franca.botaodopanico';
+
+const iconPath = isVitaGuard ? './assets/icon-vitaguard.png' : './assets/icon.png';
+const adaptiveIconPath = isVitaGuard ? './assets/adaptive-icon-vitaguard.png' : './assets/adaptive-icon.png';
 
 module.exports = {
   expo: {
@@ -18,7 +30,7 @@ module.exports = {
     orientation: 'portrait',
     // Troca de ícone só é viável via build (não muda em runtime no Expo Go).
     // Para usar: coloque um arquivo ./assets/icon-disguised.png e rode com EXPO_PUBLIC_DISGUISE_ICON=1
-    icon: disguiseIcon ? './assets/icon-disguised.png' : './assets/icon.png',
+    icon: disguiseIcon ? './assets/icon-disguised.png' : iconPath,
     newArchEnabled: false,
     // Segue a recomendação de estilo automático (claro/escuro conforme o sistema)
     userInterfaceStyle: 'automatic',
@@ -45,7 +57,7 @@ module.exports = {
     },
     android: {
       adaptiveIcon: {
-        foregroundImage: './assets/adaptive-icon.png',
+        foregroundImage: adaptiveIconPath,
         backgroundColor: '#ffffff',
       },
       package: androidPackage,

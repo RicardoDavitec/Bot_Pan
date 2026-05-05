@@ -87,9 +87,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.botaodopanico.app'
+    namespace 'br.gov.sp.franca.vitaguard'
     defaultConfig {
-        applicationId 'com.botaodopanico.app'
+        applicationId 'br.gov.sp.franca.vitaguard'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 3
