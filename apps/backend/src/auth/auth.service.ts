@@ -4,7 +4,14 @@ import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
-import { LoginDto, RegisterDto, RefreshDto, DeviceSigninDto, RegisterDeviceSigninTokenDto } from './dto';
+import {
+  LoginDto,
+  RegisterDto,
+  RefreshDto,
+  DeviceSigninDto,
+  RegisterDeviceSigninTokenDto,
+  ChangePasswordDto,
+} from './dto';
 
 /**
  * AuthService gerencia autenticação, JWT, refresh tokens e registros
@@ -39,26 +46,48 @@ export class AuthService {
       throw new UnauthorizedException('Usuário inativo');
     }
 
-    return this.generateTokens(user.id);
+    const tokens = await this.generateTokens(user.id);
+    return {
+      ...tokens,
+      mustChangePassword: user.mustChangePassword,
+    };
   }
 
   /**
    * Registra novo usuário com email, CPF, nome e senha
    */
   async register(dto: RegisterDto) {
-    // Verifica se email já existe
-    const existingEmail = await this.prisma.user.findUnique({
-      where: { email: dto.email },
-    });
-    if (existingEmail) {
-      throw new ConflictException('Email já registrado');
-    }
+    const existingEmail = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    const existingCpf = await this.prisma.user.findUnique({ where: { cpf: dto.cpf } });
 
-    // Verifica se CPF já existe
-    const existingCpf = await this.prisma.user.findUnique({
-      where: { cpf: dto.cpf },
-    });
-    if (existingCpf) {
+    // Permite resgate de conta convidada (INVITED) no cadastro inicial.
+    const existing = existingEmail ?? existingCpf;
+    if (existing) {
+      if (existingEmail && existingCpf && existingEmail.id !== existingCpf.id) {
+        throw new ConflictException('CPF e email pertencem a usuários diferentes');
+      }
+
+      if (existing.registrationSource === 'INVITED') {
+        const passwordHash = await bcrypt.hash(dto.password, 10);
+        const updated = await this.prisma.user.update({
+          where: { id: existing.id },
+          data: {
+            name: dto.name,
+            email: dto.email,
+            cpf: dto.cpf,
+            passwordHash,
+            active: true,
+            registrationSource: 'SELF_REGISTERED',
+            mustChangePassword: false,
+          },
+        });
+
+        return this.generateTokens(updated.id);
+      }
+
+      if (existingEmail) {
+        throw new ConflictException('Email já registrado');
+      }
       throw new ConflictException('CPF já registrado');
     }
 
@@ -75,6 +104,7 @@ export class AuthService {
           active: true,
           supportOnly: false,
           registrationSource: dto.registrationSource ?? 'SELF_REGISTERED',
+          mustChangePassword: false,
         },
       });
 
@@ -131,6 +161,29 @@ export class AuthService {
       where: { userId },
     });
     return { message: 'Logout realizado com sucesso' };
+  }
+
+  async changePassword(userId: string, dto: ChangePasswordDto) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || !user.active) {
+      throw new UnauthorizedException('Usuário não encontrado ou inativo');
+    }
+
+    const isPasswordValid = await bcrypt.compare(dto.currentPassword, user.passwordHash);
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Senha atual inválida');
+    }
+
+    const passwordHash = await bcrypt.hash(dto.newPassword, 10);
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        passwordHash,
+        mustChangePassword: false,
+      },
+    });
+
+    return { message: 'Senha alterada com sucesso' };
   }
 
   /**

@@ -13,6 +13,7 @@ const userSelect = {
   email: true,
   cpf: true,
   role: true,
+  mustChangePassword: true,
   active: true,
   supportOnly: true,
   registrationSource: true,

@@ -11,6 +11,7 @@ import {
   ScrollView,
   Keyboard,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { auth, setToken, panicEvents } from '@/lib/api';
@@ -33,6 +34,7 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     AsyncStorage.getItem('@panico_terms_accepted')
@@ -53,11 +55,19 @@ export default function LoginScreen() {
     setError('');
     setLoading(true);
     try {
-      const { access_token, refresh_token, user } = await auth.login(email.trim(), password);
+      const { access_token, refresh_token, mustChangePassword, user } = await auth.login(
+        email.trim(),
+        password,
+      );
       setToken(access_token);
       await setStoredToken(access_token);
       if (refresh_token) await setStoredRefreshToken(refresh_token);
       await setStoredUser(JSON.stringify(user));
+
+      if (mustChangePassword) {
+        router.replace('/change-password');
+        return;
+      }
 
       if (user?.id) {
         const deviceIdentifier = await buildDeviceIdentifier(user.id);
@@ -124,14 +134,28 @@ export default function LoginScreen() {
             autoCapitalize="none"
             autoCorrect={false}
           />
-          <TextInput
-            style={styles.input}
-            placeholder="Senha"
-            placeholderTextColor={colors.gray}
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-          />
+          <View style={styles.passwordRow}>
+            <TextInput
+              style={styles.passwordInput}
+              placeholder="Senha"
+              placeholderTextColor={colors.gray}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry={!showPassword}
+            />
+            <TouchableOpacity
+              style={styles.passwordToggle}
+              onPress={() => setShowPassword((prev) => !prev)}
+              accessibilityRole="button"
+              accessibilityLabel={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+            >
+              <Ionicons
+                name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                size={20}
+                color={colors.gray}
+              />
+            </TouchableOpacity>
+          </View>
           <TouchableOpacity
             style={[styles.button, loading && styles.buttonDisabled]}
             onPress={handleLogin}
@@ -220,6 +244,21 @@ const styles = StyleSheet.create({
   input: {
     ...inputStyle,
     marginBottom: spacing.md,
+  },
+  passwordRow: {
+    ...inputStyle,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: spacing.md,
+  },
+  passwordInput: {
+    flex: 1,
+    paddingVertical: 0,
+    color: colors.text,
+  },
+  passwordToggle: {
+    paddingLeft: spacing.sm,
+    paddingVertical: spacing.xs,
   },
   button: {
     ...primaryButtonStyle,

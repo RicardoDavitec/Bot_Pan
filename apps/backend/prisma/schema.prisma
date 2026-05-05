@@ -21,6 +21,7 @@ model User {
   email              String             @unique
   cpf                String             @unique
   passwordHash       String             @map("password_hash")
+  mustChangePassword Boolean            @default(false) @map("must_change_password")
   role               String             @default("USER")
   active             Boolean            @default(true) @map("active")
   supportOnly        Boolean            @default(false) @map("support_only")

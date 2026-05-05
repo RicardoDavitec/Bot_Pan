@@ -14,6 +14,7 @@ import {
   Switch,
   Keyboard,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { auth, setToken } from '@/lib/api';
@@ -62,6 +63,7 @@ export default function RegisterScreen() {
   const [error, setError] = useState('');
   const [cepError, setCepError] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     AsyncStorage.getItem('@panico_terms_accepted')
@@ -277,14 +279,28 @@ export default function RegisterScreen() {
           maxLength={14}
         />
         <Text style={styles.label}>Senha * (mín. 6 caracteres)</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Senha"
-          placeholderTextColor={colors.gray}
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-        />
+        <View style={styles.passwordRow}>
+          <TextInput
+            style={styles.passwordInput}
+            placeholder="Senha"
+            placeholderTextColor={colors.gray}
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry={!showPassword}
+          />
+          <TouchableOpacity
+            style={styles.passwordToggle}
+            onPress={() => setShowPassword((prev) => !prev)}
+            accessibilityRole="button"
+            accessibilityLabel={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+          >
+            <Ionicons
+              name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+              size={20}
+              color={colors.gray}
+            />
+          </TouchableOpacity>
+        </View>
 
         <Text style={styles.section}>Tipo de uso</Text>
         <View style={styles.switchRow}>
@@ -510,6 +526,21 @@ const styles = StyleSheet.create({
   },
   switchLabel: { ...typography.body, color: colors.text },
   input: { ...inputStyle, marginBottom: spacing.md },
+  passwordRow: {
+    ...inputStyle,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: spacing.md,
+  },
+  passwordInput: {
+    flex: 1,
+    paddingVertical: 0,
+    color: colors.text,
+  },
+  passwordToggle: {
+    paddingLeft: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
   inputCep: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   row2: { flexDirection: 'row', gap: spacing.md },

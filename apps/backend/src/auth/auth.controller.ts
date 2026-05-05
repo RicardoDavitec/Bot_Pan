@@ -2,7 +2,14 @@ import { Body, Controller, Post, Get, Patch, UseGuards, Request } from '@nestjs/
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
-import { LoginDto, RegisterDto, RefreshDto, DeviceSigninDto, RegisterDeviceSigninTokenDto } from './dto';
+import {
+  LoginDto,
+  RegisterDto,
+  RefreshDto,
+  DeviceSigninDto,
+  RegisterDeviceSigninTokenDto,
+  ChangePasswordDto,
+} from './dto';
 import { UsersService } from '../users/users.service';
 
 /**
@@ -116,6 +123,15 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Dados atualizados' })
   async updateMe(@Request() req: any, @Body() body: any) {
     return this.usersService.update(req.user.id, body);
+  }
+
+  @Post('change-password')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Altera a senha do usuário autenticado' })
+  @ApiResponse({ status: 200, description: 'Senha alterada com sucesso' })
+  async changePassword(@Request() req: any, @Body() dto: ChangePasswordDto) {
+    return this.authService.changePassword(req.user.id, dto);
   }
 
   /**

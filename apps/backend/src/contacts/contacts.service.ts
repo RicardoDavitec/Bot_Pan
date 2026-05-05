@@ -5,7 +5,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import * as crypto from 'crypto';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateContactDto, UpdateContactDto } from './dto';
@@ -30,6 +29,8 @@ const contactSelect = {
     },
   },
 } as const;
+
+const INVITED_INITIAL_PASSWORD = 'trocar1';
 
 @Injectable()
 export class ContactsService {
@@ -202,8 +203,7 @@ export class ContactsService {
 
     if (!linkedUser) {
       // Contato ainda não tem usuário: cria conta convidada para habilitar vínculo e notificações.
-      const randomPasswordSeed = crypto.randomBytes(32).toString('hex');
-      const passwordHash = await bcrypt.hash(randomPasswordSeed, 10);
+      const passwordHash = await bcrypt.hash(INVITED_INITIAL_PASSWORD, 10);
 
       try {
         const created = await this.prisma.user.create({
@@ -212,6 +212,8 @@ export class ContactsService {
             email,
             cpf,
             passwordHash,
+            supportOnly: true,
+            mustChangePassword: true,
             registrationSource: 'INVITED',
           },
           select: { id: true },

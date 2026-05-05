@@ -47,6 +47,7 @@ export interface User {
   name: string;
   email: string;
   role: string;
+  mustChangePassword?: boolean;
   cpf?: string;
   supportOnly?: boolean;
   cep?: string;
@@ -175,13 +176,24 @@ export const auth = {
     });
     const access: string = res?.access_token ?? res?.accessToken;
     const refresh: string | undefined = res?.refresh_token ?? res?.refreshToken;
+    const mustChangePassword: boolean = Boolean(res?.mustChangePassword);
     // backend não retorna user no login — busca via /auth/me com o token recém emitido
     setToken(access);
     let user: User | null = null;
     try {
       user = await api<User>('/auth/me');
     } catch (_) {}
-    return { access_token: access, refresh_token: refresh, user } as { access_token: string; refresh_token?: string; user: User | null };
+    return {
+      access_token: access,
+      refresh_token: refresh,
+      mustChangePassword,
+      user,
+    } as {
+      access_token: string;
+      refresh_token?: string;
+      mustChangePassword: boolean;
+      user: User | null;
+    };
   },
   register: (data: {
     name: string;
@@ -214,6 +226,11 @@ export const auth = {
     deviceName?: string;
   }) =>
     api<{ signinToken: string; expiresAt: string; message: string }>('/auth/device-signin-token', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  changePassword: (data: { currentPassword: string; newPassword: string }) =>
+    api<{ message: string }>('/auth/change-password', {
       method: 'POST',
       body: JSON.stringify(data),
     }),
