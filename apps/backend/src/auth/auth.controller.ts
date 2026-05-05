@@ -2,7 +2,7 @@ import { Body, Controller, Post, Get, Patch, UseGuards, Request } from '@nestjs/
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
-import { LoginDto, RegisterDto, RefreshDto } from './dto';
+import { LoginDto, RegisterDto, RefreshDto, DeviceSigninDto, RegisterDeviceSigninTokenDto } from './dto';
 import { UsersService } from '../users/users.service';
 
 /**
@@ -116,5 +116,53 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Dados atualizados' })
   async updateMe(@Request() req: any, @Body() body: any) {
     return this.usersService.update(req.user.id, body);
+  }
+
+  /**
+   * Registra (ou rotaciona) o token de auto-login de um dispositivo.
+   * Requer usuário autenticado. Retorna o token bruto UMA vez — armazenar em SecureStore.
+   */
+  @Post('device-signin-token')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Registra token de auto-login por dispositivo' })
+  @ApiResponse({
+    status: 201,
+    description: 'Token registrado',
+    schema: {
+      example: {
+        signinToken: 'abc123...',
+        expiresAt: '2026-07-01T00:00:00.000Z',
+        message: 'Token registrado. Armazene em SecureStore — não será exibido novamente.',
+      },
+    },
+  })
+  async registerDeviceSigninToken(
+    @Request() req: any,
+    @Body() dto: RegisterDeviceSigninTokenDto,
+  ) {
+    return this.authService.registerDeviceSigninToken(req.user.id, dto);
+  }
+
+  /**
+   * Auto-login por token de dispositivo (sem senha).
+   * Rota pública — o app envia o token bruto do SecureStore.
+   */
+  @Post('device-signin')
+  @ApiOperation({ summary: 'Auto-login via token de dispositivo armazenado em SecureStore' })
+  @ApiResponse({
+    status: 200,
+    description: 'JWT emitido com sucesso',
+    schema: {
+      example: {
+        accessToken: 'eyJhbGc...',
+        refreshToken: 'eyJhbGc...',
+        expiresIn: 900,
+      },
+    },
+  })
+  @ApiResponse({ status: 401, description: 'Token inválido ou expirado' })
+  async deviceSignin(@Body() dto: DeviceSigninDto) {
+    return this.authService.deviceSignin(dto);
   }
 }

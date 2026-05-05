@@ -2,8 +2,9 @@ import { Injectable, UnauthorizedException, BadRequestException, ConflictExcepti
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
+import * as crypto from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
-import { LoginDto, RegisterDto, RefreshDto } from './dto';
+import { LoginDto, RegisterDto, RefreshDto, DeviceSigninDto, RegisterDeviceSigninTokenDto } from './dto';
 
 /**
  * AuthService gerencia autenticação, JWT, refresh tokens e registros
@@ -187,5 +188,107 @@ export class AuthService {
     }
 
     return user;
+  }
+
+  /**
+   * Registra (ou rotaciona) o token de auto-login para um dispositivo específico.
+   * Requer usuário autenticado via JWT.
+   * O token bruto é devolvido uma única vez — o app deve armazená-lo no SecureStore.
+   * No banco é armazenado apenas o bcrypt hash.
+   */
+  async registerDeviceSigninToken(userId: string, dto: RegisterDeviceSigninTokenDto) {
+    // Gera token criptograficamente seguro de 48 bytes (96 hex chars)
+    const rawToken = crypto.randomBytes(48).toString('hex');
+    const tokenHash = await bcrypt.hash(rawToken, 10);
+
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 90); // válido por 90 dias
+
+    // Upsert do Device: cria ou atualiza, vincula o novo signin token
+    await this.prisma.device.upsert({
+      where: {
+        userId_deviceIdentifier: {
+          userId,
+          deviceIdentifier: dto.deviceIdentifier,
+        },
+      },
+      create: {
+        userId,
+        deviceIdentifier: dto.deviceIdentifier,
+        platform: dto.platform,
+        appVersion: dto.appVersion,
+        deviceName: dto.deviceName,
+        lastSeenAt: new Date(),
+        signinTokenHash: tokenHash,
+        signinTokenExpiresAt: expiresAt,
+      },
+      update: {
+        platform: dto.platform,
+        appVersion: dto.appVersion ?? undefined,
+        deviceName: dto.deviceName ?? undefined,
+        lastSeenAt: new Date(),
+        signinTokenHash: tokenHash,
+        signinTokenExpiresAt: expiresAt,
+      },
+    });
+
+    return {
+      signinToken: rawToken,
+      expiresAt,
+      message: 'Token registrado. Armazene em SecureStore — não será exibido novamente.',
+    };
+  }
+
+  /**
+   * Auto-login por token de dispositivo (sem senha).
+   * O app envia o token bruto do SecureStore.
+   * Backend localiza o Device pelo hash, valida validade e estado, devolve JWT.
+   */
+  async deviceSignin(dto: DeviceSigninDto) {
+    // Localizar o device pelo hash do token (busca por todos os devices com signinTokenHash não nulo)
+    // Para evitar full-table scan, usamos findFirst com filtro de expiração
+    const now = new Date();
+
+    // bcrypt não permite busca direta; precisamos localizar candidates por expiresAt
+    // e depois verificar o hash. Para escala, o ideal seria um índice determinístico,
+    // mas para o volume deste sistema, findMany com expiresAt é seguro e suficiente.
+    const candidates = await this.prisma.device.findMany({
+      where: {
+        active: true,
+        signinTokenHash: { not: null },
+        signinTokenExpiresAt: { gt: now },
+      },
+      include: {
+        user: {
+          select: { id: true, active: true },
+        },
+      },
+    });
+
+    let matchedDevice: typeof candidates[0] | null = null;
+    for (const device of candidates) {
+      if (!device.signinTokenHash) continue;
+      const isMatch = await bcrypt.compare(dto.signinToken, device.signinTokenHash);
+      if (isMatch) {
+        matchedDevice = device;
+        break;
+      }
+    }
+
+    if (!matchedDevice) {
+      throw new UnauthorizedException('Token de dispositivo inválido ou expirado');
+    }
+
+    if (!matchedDevice.user.active) {
+      throw new UnauthorizedException('Usuário inativo');
+    }
+
+    // Atualiza lastSeenAt sem rotacionar o token (rotação explícita via /device-signin-token)
+    await this.prisma.device.update({
+      where: { id: matchedDevice.id },
+      data: { lastSeenAt: now },
+    });
+
+    return this.generateTokens(matchedDevice.user.id);
   }
 }
