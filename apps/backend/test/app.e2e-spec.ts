@@ -4,6 +4,7 @@ jest.mock('bcrypt', () => ({
 }));
 
 import { INestApplication } from '@nestjs/common';
+import * as jwt from 'jsonwebtoken';
 import { Test } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
 import { AppModule } from '../src/app.module';
@@ -91,6 +92,25 @@ describe('Backend e2e', () => {
       service: 'bot-pan-backend',
     });
     expect(prismaMock.$queryRaw).toHaveBeenCalledTimes(1);
+  });
+
+  it('GET /contacts/lookup-by-cpf/:cpf returns existence info', async () => {
+    // Primeiro mock da autenticação via JwtStrategy -> AuthService.validateJwt
+    prismaMock.user.findUnique.mockResolvedValueOnce({ id: 'user-1', active: true });
+
+    // Segundo mock para a busca por CPF no serviço de lookup
+    prismaMock.user.findUnique.mockResolvedValueOnce({ id: 'user-2', name: 'João Silva', email: 'joao@example.com', active: true });
+
+    const token = jwt.sign({ sub: 'user-1' }, process.env.JWT_SECRET || 'test-secret');
+
+    const response = await fetch(`${baseUrl}/contacts/lookup-by-cpf/12345678901`, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body).toEqual({ exists: true, name: 'João Silva' });
   });
 
   it('POST /auth/register validates payload', async () => {

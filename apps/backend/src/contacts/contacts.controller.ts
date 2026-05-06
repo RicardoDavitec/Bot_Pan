@@ -41,6 +41,13 @@ export class ContactsController {
     return this.contactsService.findAll(req.user.id);
   }
 
+  @Get('lookup-by-cpf/:cpf')
+  @ApiOperation({ summary: 'Verifica existência de usuário por CPF (lookup) - uso para preenchimento de contato' })
+  @ApiResponse({ status: 200, description: 'Resultado do lookup' })
+  lookupByCpf(@Request() req: { user: { id: string } }, @Param('cpf') cpf: string) {
+    return this.contactsService.lookupByCpf(cpf);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Busca um contato do usuário autenticado' })
   @ApiResponse({ status: 200, description: 'Contato encontrado' })

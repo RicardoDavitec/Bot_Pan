@@ -36,6 +36,25 @@ const INVITED_INITIAL_PASSWORD = 'trocar1';
 export class ContactsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async lookupByCpf(cpf: string) {
+    const digits = cpf.replace(/\D/g, '');
+    if (digits.length !== 11) {
+      return { exists: false };
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { cpf: digits },
+      select: { id: true, name: true, email: true, active: true },
+    });
+
+    if (!user || !user.active) {
+      return { exists: false };
+    }
+
+    // Retornamos existência e nome apenas; não expor email/CPF diretamente.
+    return { exists: true, name: user.name };
+  }
+
   async create(ownerUserId: string, dto: CreateContactDto) {
     await this.ensureOwnerExists(ownerUserId);
     await this.ensureUniqueContact(ownerUserId, dto.cpf, dto.email);
