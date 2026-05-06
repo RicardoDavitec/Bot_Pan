@@ -1,0 +1,6 @@
+{
+  "deviceSigninTokenExpirationDays": 270,
+  "refreshTokenExpirationDays": 7,
+  "passwordExpirationMonths": 9,
+  "passwordMinLength": 8
+}

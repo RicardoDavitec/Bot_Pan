@@ -13,9 +13,26 @@ import {
   Linking,
 } from 'react-native';
 import { auth } from '@/lib/api';
+import { devices } from '@/lib/api';
 import { fetchAddressByCep } from '@/lib/viacep';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
-import { getDisguiseMode, setDisguiseMode, PRIVACY_POLICY_URL, UNSUBSCRIBE_URL, CSAE_STANDARDS_URL } from '@/lib/settings';
+import {
+  getDisguiseMode,
+  getHealthModeEnabled,
+  getHealthRiskProfile,
+  setDisguiseMode,
+  setHealthModeEnabled,
+  setHealthRiskProfile,
+  PRIVACY_POLICY_URL,
+  UNSUBSCRIBE_URL,
+  CSAE_STANDARDS_URL,
+} from '@/lib/settings';
+import {
+  buildDeviceIdentifier,
+  getAppVersion,
+  getDeviceName,
+  getDevicePlatform,
+} from '@/lib/device-signin';
 
 function stripDigits(s: string) {
   return s.replace(/\D/g, '');
@@ -23,6 +40,7 @@ function stripDigits(s: string) {
 
 export default function ProfileScreen() {
   const [user, setUser] = useState<{
+    id: string;
     name: string;
     email: string;
     cpf?: string;
@@ -48,6 +66,8 @@ export default function ProfileScreen() {
   const [state, setState] = useState('');
   const [loadingCep, setLoadingCep] = useState(false);
   const [disguiseMode, setDisguiseModeState] = useState(false);
+  const [healthModeEnabled, setHealthModeEnabledState] = useState(false);
+  const [healthRiskProfile, setHealthRiskProfileState] = useState<'LOW' | 'MEDIUM' | 'HIGH'>('HIGH');
 
   function load() {
     auth
@@ -69,6 +89,30 @@ export default function ProfileScreen() {
       .finally(() => setLoading(false));
 
     getDisguiseMode().then(setDisguiseModeState).catch(() => {});
+    getHealthModeEnabled().then(setHealthModeEnabledState).catch(() => {});
+    getHealthRiskProfile().then(setHealthRiskProfileState).catch(() => {});
+  }
+
+  async function syncDeviceSettings(next: {
+    camouflageEnabled: boolean;
+    healthModeEnabled: boolean;
+    healthRiskProfile: 'LOW' | 'MEDIUM' | 'HIGH';
+  }) {
+    if (!user?.id) return;
+    try {
+      const deviceIdentifier = await buildDeviceIdentifier(user.id);
+      await devices.sync({
+        deviceIdentifier,
+        platform: getDevicePlatform(),
+        appVersion: getAppVersion(),
+        deviceName: getDeviceName(),
+        camouflageEnabled: next.camouflageEnabled,
+        healthModeEnabled: next.healthModeEnabled,
+        healthRiskProfile: next.healthRiskProfile,
+      });
+    } catch {
+      // Não bloqueia a tela de perfil caso sync do dispositivo falhe.
+    }
   }
 
   useFocusEffect(
@@ -158,12 +202,64 @@ export default function ProfileScreen() {
           </View>
           <Switch
             value={disguiseMode}
-            onValueChange={(v) => {
+            onValueChange={async (v) => {
               setDisguiseModeState(v);
-              setDisguiseMode(v).catch(() => {});
+              await setDisguiseMode(v).catch(() => {});
+              await syncDeviceSettings({
+                camouflageEnabled: v,
+                healthModeEnabled,
+                healthRiskProfile,
+              });
             }}
           />
         </View>
+        <View style={[styles.row, { marginTop: spacing.md }]}> 
+          <View style={{ flex: 1 }}>
+            <Text style={styles.label}>Modo emergencia de saude</Text>
+            <Text style={styles.hint}>
+              Ativa o disparo em modo assistencial para pacientes de alto risco.
+            </Text>
+          </View>
+          <Switch
+            value={healthModeEnabled}
+            onValueChange={async (v) => {
+              setHealthModeEnabledState(v);
+              await setHealthModeEnabled(v).catch(() => {});
+              await syncDeviceSettings({
+                camouflageEnabled: disguiseMode,
+                healthModeEnabled: v,
+                healthRiskProfile,
+              });
+            }}
+          />
+        </View>
+        {healthModeEnabled ? (
+          <View style={styles.riskGroup}>
+            <Text style={styles.label}>Perfil de risco</Text>
+            <View style={styles.riskRow}>
+              {(['LOW', 'MEDIUM', 'HIGH'] as const).map((risk) => {
+                const active = healthRiskProfile === risk;
+                return (
+                  <TouchableOpacity
+                    key={risk}
+                    style={[styles.riskChip, active && styles.riskChipActive]}
+                    onPress={async () => {
+                      setHealthRiskProfileState(risk);
+                      await setHealthRiskProfile(risk).catch(() => {});
+                      await syncDeviceSettings({
+                        camouflageEnabled: disguiseMode,
+                        healthModeEnabled,
+                        healthRiskProfile: risk,
+                      });
+                    }}
+                  >
+                    <Text style={[styles.riskChipText, active && styles.riskChipTextActive]}>{risk}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
       </View>
       <View style={styles.card}>
         <Text style={styles.section}>Dados pessoais</Text>
@@ -290,6 +386,20 @@ const styles = StyleSheet.create({
   label: { ...typography.caption, color: colors.gray, marginBottom: spacing.xs },
   hint: { ...typography.bodySmall, color: colors.gray, marginTop: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  riskGroup: { marginTop: spacing.md },
+  riskRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
+  riskChip: {
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  riskChipActive: {
+    backgroundColor: colors.primary,
+  },
+  riskChipText: { ...typography.caption, color: colors.primary, fontWeight: '600' },
+  riskChipTextActive: { color: colors.onPrimary },
   value: { ...typography.body, color: colors.text, marginBottom: spacing.md },
   error: { ...typography.bodySmall, color: colors.error, marginBottom: spacing.md },
   input: { ...inputStyle, marginBottom: spacing.md },

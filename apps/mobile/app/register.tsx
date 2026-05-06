@@ -17,7 +17,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-import { auth, setToken } from '@/lib/api';
+import { auth, setToken, devices } from '@/lib/api';
 import { setStoredToken, setStoredRefreshToken, setStoredUser } from '@/lib/storage';
 import { registerPushTokenIfPossible } from '@/lib/push-notifications';
 import {
@@ -30,6 +30,7 @@ import {
 import { fetchAddressByCep } from '@/lib/viacep';
 import { ENABLE_REGISTRATION } from '@/lib/feature-flags';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
+import { getDisguiseMode, getHealthModeEnabled, getHealthRiskProfile } from '@/lib/settings';
 
 function stripDigits(value: string): string {
   return value.replace(/\D/g, '');
@@ -200,6 +201,22 @@ export default function RegisterScreen() {
         deviceName: getDeviceName(),
       });
       await setDeviceSigninToken(provision.signinToken);
+
+      const [camouflageEnabled, healthModeEnabled, healthRiskProfile] = await Promise.all([
+        getDisguiseMode(),
+        getHealthModeEnabled(),
+        getHealthRiskProfile(),
+      ]);
+
+      await devices.sync({
+        deviceIdentifier,
+        platform: getDevicePlatform(),
+        appVersion: getAppVersion(),
+        deviceName: getDeviceName(),
+        camouflageEnabled,
+        healthModeEnabled,
+        healthRiskProfile,
+      });
     }
 
     registerPushTokenIfPossible(user?.id).catch(() => {});

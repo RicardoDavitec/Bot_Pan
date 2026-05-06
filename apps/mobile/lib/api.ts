@@ -272,11 +272,25 @@ export const deviceTokens = {
     api<unknown>('/device-tokens', { method: 'POST', body: JSON.stringify(data) }),
 };
 
+export const devices = {
+  sync: (data: {
+    deviceIdentifier: string;
+    platform: 'android' | 'ios' | 'web';
+    appVersion?: string;
+    deviceName?: string;
+    camouflageEnabled?: boolean;
+    healthModeEnabled?: boolean;
+    healthRiskProfile?: 'LOW' | 'MEDIUM' | 'HIGH';
+  }) => api('/devices/sync', { method: 'POST', body: JSON.stringify(data) }),
+};
+
 export async function sendPanicEvent(payload: {
   latitude: number;
   longitude: number;
   accuracyM: number;
   capturedAt: string;
+  eventType?: 'PANIC' | 'HEALTH';
+  triggerMode?: 'DEFAULT' | 'CAMOUFLAGE' | 'HEALTH';
   audioDurationS?: number;
   audio?: {
     uri: string;
@@ -293,6 +307,8 @@ export async function sendPanicEvent(payload: {
   formData.append('longitude', String(payload.longitude));
   formData.append('accuracyM', String(payload.accuracyM));
   formData.append('capturedAt', payload.capturedAt);
+  if (payload.eventType) formData.append('eventType', payload.eventType);
+  if (payload.triggerMode) formData.append('triggerMode', payload.triggerMode);
   if (typeof payload.audioDurationS === 'number') {
     formData.append('audioDurationS', String(payload.audioDurationS));
   }

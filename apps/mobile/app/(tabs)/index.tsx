@@ -17,7 +17,14 @@ import { sendPanicEvent, panicEvents, type NotificationStatusItem, type PanicEve
 import { requestLocationPermission, requestMicrophonePermission } from '@/lib/permissions';
 import { colors, spacing, radius, typography, cardStyle, shadows } from '@/lib/theme';
 import { useFocusEffect } from 'expo-router';
-import { getDisguiseMode, subscribeDisguiseMode } from '@/lib/settings';
+import {
+  getDisguiseMode,
+  getHealthModeEnabled,
+  getHealthRiskProfile,
+  subscribeDisguiseMode,
+  subscribeHealthMode,
+  subscribeHealthRiskProfile,
+} from '@/lib/settings';
 
 const COUNTDOWN_SECONDS = 3;
 const RECORD_SECONDS = 30;
@@ -38,13 +45,21 @@ export default function PanicScreen() {
   const statusPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const submittingRef = useRef(false);
   const [disguiseMode, setDisguiseMode] = useState(false);
+  const [healthModeEnabled, setHealthModeEnabled] = useState(false);
+  const [healthRiskProfile, setHealthRiskProfile] = useState<'LOW' | 'MEDIUM' | 'HIGH'>('HIGH');
 
   useFocusEffect(
     useCallback(() => {
       getDisguiseMode().then(setDisguiseMode).catch(() => {});
+      getHealthModeEnabled().then(setHealthModeEnabled).catch(() => {});
+      getHealthRiskProfile().then(setHealthRiskProfile).catch(() => {});
       const unsub = subscribeDisguiseMode(setDisguiseMode);
+      const unsubHealth = subscribeHealthMode(setHealthModeEnabled);
+      const unsubRisk = subscribeHealthRiskProfile(setHealthRiskProfile);
       return () => {
         unsub();
+        unsubHealth();
+        unsubRisk();
         if (statusPollRef.current) {
           clearInterval(statusPollRef.current);
           statusPollRef.current = null;
@@ -190,6 +205,8 @@ export default function PanicScreen() {
         longitude,
         accuracyM: accuracy,
         capturedAt,
+        eventType: healthModeEnabled ? 'HEALTH' : 'PANIC',
+        triggerMode: healthModeEnabled ? 'HEALTH' : disguiseMode ? 'CAMOUFLAGE' : 'DEFAULT',
         audioDurationS: RECORD_SECONDS,
         audio: uri
           ? {
@@ -255,15 +272,43 @@ export default function PanicScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{disguiseMode ? 'Pedidos rápidos' : 'Botão do Pânico'}</Text>
+      <Text style={styles.title}>
+        {healthModeEnabled
+          ? 'Emergencia de Saude'
+          : disguiseMode
+            ? 'Pedidos rapidos'
+            : 'Botao do Panico'}
+      </Text>
       <Text style={styles.subtitle}>
-        {disguiseMode
+        {healthModeEnabled
+          ? `Alerta assistencial ativo para perfil ${healthRiskProfile}. Em caso de crise, acione imediatamente.`
+          : disguiseMode
           ? 'Faça um pedido rápido. Se precisar cancelar, você terá 3 segundos após confirmar.'
           : 'Em caso de emergência, pressione o botão. Você terá 3 segundos para cancelar.'}
       </Text>
 
       {phase === 'idle' && (
-        disguiseMode ? (
+        healthModeEnabled ? (
+          <View style={styles.fakeCard}>
+            <Text style={styles.fakeTitle}>Assistencia imediata</Text>
+            <Text style={styles.fakeHint}>Perfil de risco: {healthRiskProfile}</Text>
+            <View style={styles.fakeRow}>
+              <View style={styles.fakeChip}><Text style={styles.fakeChipText}>Respiracao</Text></View>
+              <View style={styles.fakeChip}><Text style={styles.fakeChipText}>Pressao</Text></View>
+              <View style={styles.fakeChip}><Text style={styles.fakeChipText}>Consciencia</Text></View>
+            </View>
+            <TouchableOpacity
+              style={styles.fakeButton}
+              onPress={startCountdown}
+              activeOpacity={0.85}
+              accessibilityLabel="Acionar emergencia de saude"
+              accessibilityRole="button"
+            >
+              <Ionicons name="medical" size={20} color={colors.onPrimary} style={{ marginRight: 8 }} />
+              <Text style={styles.fakeButtonText}>Acionar emergencia</Text>
+            </TouchableOpacity>
+          </View>
+        ) : disguiseMode ? (
           <View style={styles.fakeCard}>
             <Text style={styles.fakeTitle}>Pizzaria Express</Text>
             <Text style={styles.fakeHint}>Escolha uma opção e confirme seu pedido.</Text>
@@ -298,17 +343,23 @@ export default function PanicScreen() {
 
       {phase === 'confirm' && (
         <View style={styles.confirmBox}>
-          <Text style={styles.confirmTitle}>{disguiseMode ? 'Cancelar pedido?' : 'Cancelar?'}</Text>
+          <Text style={styles.confirmTitle}>
+            {healthModeEnabled ? 'Cancelar envio de emergencia?' : disguiseMode ? 'Cancelar pedido?' : 'Cancelar?'}
+          </Text>
           <Text style={styles.countdown}>{countdown}</Text>
           <TouchableOpacity style={styles.cancelButton} onPress={cancelConfirm}>
-            <Text style={styles.cancelButtonText}>{disguiseMode ? 'CANCELAR PEDIDO' : 'CANCELAR'}</Text>
+            <Text style={styles.cancelButtonText}>
+              {healthModeEnabled ? 'CANCELAR EMERGENCIA' : disguiseMode ? 'CANCELAR PEDIDO' : 'CANCELAR'}
+            </Text>
           </TouchableOpacity>
         </View>
       )}
 
       {phase === 'recording' && (
         <View style={styles.recordingBox}>
-          <Text style={styles.recordingTitle}>{disguiseMode ? 'Preparando seu pedido...' : 'Gravando áudio...'}</Text>
+          <Text style={styles.recordingTitle}>
+            {healthModeEnabled ? 'Gravando relato de saude...' : disguiseMode ? 'Preparando seu pedido...' : 'Gravando áudio...'}
+          </Text>
           <Text style={styles.recordCountdown}>
             {disguiseMode ? `Aguardando: ${recordSecondsLeft}s` : `${recordSecondsLeft}s`}
           </Text>
@@ -318,7 +369,9 @@ export default function PanicScreen() {
       {phase === 'sending' && (
         <View style={styles.sendingBox}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.sendingText}>{disguiseMode ? 'Enviando pedido...' : 'Enviando...'}</Text>
+          <Text style={styles.sendingText}>
+            {healthModeEnabled ? 'Enviando emergencia de saude...' : disguiseMode ? 'Enviando pedido...' : 'Enviando...'}
+          </Text>
         </View>
       )}
 

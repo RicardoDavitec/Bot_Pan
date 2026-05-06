@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { HealthController } from './health/health.controller';
+import { ConfigAdminService } from './admin/config.service';
+import { ConfigController } from './admin/config.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { AuditModule } from './audit/audit.module';
@@ -25,6 +27,7 @@ import { UsersModule } from './users/users.module';
     PanicEventsModule,
     UsersModule,
   ],
-  controllers: [AppController, HealthController],
+  controllers: [AppController, HealthController, ConfigController],
+  providers: [ConfigAdminService],
 })
 export class AppModule {}

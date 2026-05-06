@@ -122,7 +122,22 @@ export class AuthController {
   @ApiOperation({ summary: 'Atualiza dados do usuário autenticado' })
   @ApiResponse({ status: 200, description: 'Dados atualizados' })
   async updateMe(@Request() req: any, @Body() body: any) {
-    return this.usersService.update(req.user.id, body);
+    // Garantir que campos administrativos não sejam atualizáveis por usuário comum
+    const allowed = (({ name, email, cpf, password, cep, street, number, complement, neighborhood, city, state }) => ({
+      name,
+      email,
+      cpf,
+      password,
+      cep,
+      street,
+      number,
+      complement,
+      neighborhood,
+      city,
+      state,
+    }))(body);
+
+    return this.usersService.update(req.user.id, allowed);
   }
 
   @Post('change-password')

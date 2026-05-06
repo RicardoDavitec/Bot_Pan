@@ -1,4 +1,8 @@
 import {
+  ArrayMaxSize,
+  ArrayUnique,
+  IsArray,
+  IsBoolean,
   IsEmail,
   IsNotEmpty,
   IsOptional,
@@ -28,8 +32,22 @@ export class RegisterDto {
 
   @IsString({ message: 'Senha deve ser uma string' })
   @IsNotEmpty({ message: 'Senha é obrigatória' })
-  @MinLength(8, { message: 'Senha deve ter no mínimo 8 caracteres' })
+  @MinLength(6, { message: 'Senha deve ter no mínimo 6 caracteres' })
   password!: string;
+
+  @IsOptional()
+  @IsBoolean({ message: 'supportOnly deve ser boolean' })
+  supportOnly?: boolean;
+
+  @IsOptional()
+  @IsArray({ message: 'contactCpfs deve ser um array' })
+  @ArrayMaxSize(3, { message: 'contactCpfs aceita no máximo 3 CPFs' })
+  @ArrayUnique({ message: 'contactCpfs não pode conter CPFs repetidos' })
+  @Matches(/^\d{11}$/, {
+    each: true,
+    message: 'Cada CPF em contactCpfs deve conter 11 dígitos',
+  })
+  contactCpfs?: string[];
 
   @IsOptional()
   @IsString({ message: 'registrationSource deve ser uma string' })

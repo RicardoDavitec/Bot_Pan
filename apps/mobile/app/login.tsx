@@ -14,7 +14,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-import { auth, setToken, panicEvents } from '@/lib/api';
+import { auth, setToken, panicEvents, devices } from '@/lib/api';
 import { setStoredToken, setStoredRefreshToken, setStoredUser } from '@/lib/storage';
 import { registerPushTokenIfPossible } from '@/lib/push-notifications';
 import {
@@ -26,6 +26,7 @@ import {
 } from '@/lib/device-signin';
 import { ENABLE_REGISTRATION } from '@/lib/feature-flags';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
+import { getDisguiseMode, getHealthModeEnabled, getHealthRiskProfile } from '@/lib/settings';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -78,6 +79,22 @@ export default function LoginScreen() {
           deviceName: getDeviceName(),
         });
         await setDeviceSigninToken(provision.signinToken);
+
+        const [camouflageEnabled, healthModeEnabled, healthRiskProfile] = await Promise.all([
+          getDisguiseMode(),
+          getHealthModeEnabled(),
+          getHealthRiskProfile(),
+        ]);
+
+        await devices.sync({
+          deviceIdentifier,
+          platform: getDevicePlatform(),
+          appVersion: getAppVersion(),
+          deviceName: getDeviceName(),
+          camouflageEnabled,
+          healthModeEnabled,
+          healthRiskProfile,
+        });
       }
 
       registerPushTokenIfPossible(user?.id).catch(() => {});
