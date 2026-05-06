@@ -13,3 +13,4 @@ Registrar tentativas, falhas, diagnósticos e correções do projeto.
 - [Comprovação do DNS público](TENTATIVA_2026-04-07_COMPROVACAO_DNS_PUBLICO_172_21_28_255.md)
 - [Verificação de DNS e visibilidade externa](TENTATIVA_2026-04-07_VERIFICACAO_DNS_PROXY_VISIBILIDADE_EXTERNA.md)
 - [Mobile panic com Bad Request Exception](TENTATIVA_2026-05-04_MOBILE_PANIC_BAD_REQUEST_EXCEPTION.md)
+- [Deploy backend com baseline Prisma e PM2](TENTATIVA_2026-05-06_DEPLOY_BACKEND_BASELINE_PRISMA_PM2.md)
