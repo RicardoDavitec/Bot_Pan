@@ -161,6 +161,7 @@ describe('Backend e2e', () => {
         active: true,
         supportOnly: false,
         registrationSource: payload.registrationSource,
+        mustChangePassword: false,
       },
     });
     expect(prismaMock.refreshToken.create).toHaveBeenCalledTimes(1);
@@ -248,6 +249,7 @@ describe('Backend e2e', () => {
     });
     expect(prismaMock.refreshToken.findFirst).toHaveBeenCalledWith({
       where: { userId: 'user-1' },
+      orderBy: { createdAt: 'desc' },
     });
     expect(prismaMock.user.findUnique).toHaveBeenLastCalledWith({
       where: { id: 'user-1' },

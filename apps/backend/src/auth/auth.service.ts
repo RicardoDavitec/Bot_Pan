@@ -77,12 +77,21 @@ export class AuthService {
             cpf: dto.cpf,
             passwordHash,
             active: true,
+            supportOnly: dto.supportOnly ?? false,
             registrationSource: 'SELF_REGISTERED',
             mustChangePassword: false,
           },
         });
 
-        return this.generateTokens(updated.id);
+        const notFoundCpfs = await this.linkEmergencyContactsFromCpfs(
+          updated.id,
+          this.normalizeContactCpfs(dto.contactCpfs, updated.cpf, dto.supportOnly ?? false),
+        );
+
+        return {
+          ...(await this.generateTokens(updated.id)),
+          notFoundCpfs,
+        };
       }
 
       if (existingEmail) {
@@ -102,16 +111,112 @@ export class AuthService {
           passwordHash,
           role: 'USER',
           active: true,
-          supportOnly: false,
+          supportOnly: dto.supportOnly ?? false,
           registrationSource: dto.registrationSource ?? 'SELF_REGISTERED',
           mustChangePassword: false,
         },
       });
 
-      return this.generateTokens(user.id);
+      const notFoundCpfs = await this.linkEmergencyContactsFromCpfs(
+        user.id,
+        this.normalizeContactCpfs(dto.contactCpfs, user.cpf, dto.supportOnly ?? false),
+      );
+
+      return {
+        ...(await this.generateTokens(user.id)),
+        notFoundCpfs,
+      };
     } catch (error) {
       throw new BadRequestException('Erro ao registrar usuário');
     }
+  }
+
+  private normalizeContactCpfs(
+    contactCpfs: string[] | undefined,
+    selfCpf: string,
+    supportOnly: boolean,
+  ): string[] {
+    if (supportOnly || !contactCpfs || contactCpfs.length === 0) {
+      return [];
+    }
+
+    const selfDigits = selfCpf.replace(/\D/g, '');
+    const unique = new Set<string>();
+
+    for (const cpf of contactCpfs) {
+      const digits = cpf.replace(/\D/g, '');
+      if (digits.length !== 11) continue;
+      if (digits === selfDigits) continue;
+      unique.add(digits);
+    }
+
+    return Array.from(unique).slice(0, 3);
+  }
+
+  private async linkEmergencyContactsFromCpfs(
+    ownerUserId: string,
+    contactCpfs: string[],
+  ): Promise<string[]> {
+    if (contactCpfs.length === 0) {
+      return [];
+    }
+
+    const users = await this.prisma.user.findMany({
+      where: {
+        cpf: { in: contactCpfs },
+        active: true,
+      },
+      select: {
+        id: true,
+        cpf: true,
+        name: true,
+        email: true,
+      },
+    });
+
+    const usersByCpf = new Map(users.map((u) => [u.cpf, u]));
+    const notFoundCpfs = contactCpfs.filter((cpf) => !usersByCpf.has(cpf));
+
+    const candidates = users.filter((u) => u.id !== ownerUserId);
+    if (candidates.length === 0) {
+      return notFoundCpfs;
+    }
+
+    const existingContacts = await this.prisma.emergencyContact.findMany({
+      where: {
+        userId: ownerUserId,
+        OR: [
+          { cpf: { in: candidates.map((c) => c.cpf) } },
+          { email: { in: candidates.map((c) => c.email) } },
+        ],
+      },
+      select: {
+        cpf: true,
+        email: true,
+      },
+    });
+
+    const existingCpf = new Set(existingContacts.map((c) => c.cpf));
+    const existingEmail = new Set(existingContacts.map((c) => c.email));
+
+    const toCreate = candidates
+      .filter((c) => !existingCpf.has(c.cpf) && !existingEmail.has(c.email))
+      .map((c) => ({
+        userId: ownerUserId,
+        cpf: c.cpf,
+        name: c.name,
+        phone: 'NA',
+        email: c.email,
+        contactUserId: c.id,
+      }));
+
+    if (toCreate.length > 0) {
+      await this.prisma.emergencyContact.createMany({
+        data: toCreate,
+      });
+    }
+
+    return notFoundCpfs;
   }
 
   /**
@@ -255,7 +360,9 @@ export class AuthService {
     const tokenHash = await bcrypt.hash(rawToken, 10);
 
     const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 90); // válido por 90 dias
+    // válido por N dias, configurável via env: DEVICE_SIGNIN_TOKEN_EXPIRATION_DAYS
+    const deviceSigninDays = Number(this.configService.get('DEVICE_SIGNIN_TOKEN_EXPIRATION_DAYS') ?? 270);
+    expiresAt.setDate(expiresAt.getDate() + deviceSigninDays);
 
     // Upsert do Device: cria ou atualiza, vincula o novo signin token
     await this.prisma.device.upsert({
