@@ -28,6 +28,11 @@ import {
 
 const COUNTDOWN_SECONDS = 3;
 const RECORD_SECONDS = 30;
+const HEALTH_RISK_LABEL: Record<'LOW' | 'MEDIUM' | 'HIGH', string> = {
+  LOW: 'Baixo',
+  MEDIUM: 'Medio',
+  HIGH: 'Alto',
+};
 
 export default function PanicScreen() {
   const [phase, setPhase] = useState<'idle' | 'confirm' | 'recording' | 'sending' | 'status'>('idle');
@@ -278,11 +283,11 @@ export default function PanicScreen() {
           ? 'Emergencia de Saude'
           : disguiseMode
             ? 'Pedidos rapidos'
-            : 'Botao do Panico'}
+            : 'VitaGuard'}
       </Text>
       <Text style={styles.subtitle}>
         {healthModeEnabled
-          ? `Alerta assistencial ativo para perfil ${healthRiskProfile}. Em caso de crise, acione imediatamente.`
+          ? `Alerta assistencial ativo para perfil ${HEALTH_RISK_LABEL[healthRiskProfile]}. Em caso de crise, acione imediatamente.`
           : disguiseMode
           ? 'Faça um pedido rápido. Se precisar cancelar, você terá 3 segundos após confirmar.'
           : 'Em caso de emergência, pressione o botão. Você terá 3 segundos para cancelar.'}
@@ -292,7 +297,7 @@ export default function PanicScreen() {
         healthModeEnabled ? (
           <View style={styles.fakeCard}>
             <Text style={styles.fakeTitle}>Assistencia imediata</Text>
-            <Text style={styles.fakeHint}>Perfil de risco: {healthRiskProfile}</Text>
+            <Text style={styles.fakeHint}>Perfil de risco: {HEALTH_RISK_LABEL[healthRiskProfile]}</Text>
             <View style={styles.fakeRow}>
               <View style={styles.fakeChip}><Text style={styles.fakeChipText}>Respiracao</Text></View>
               <View style={styles.fakeChip}><Text style={styles.fakeChipText}>Pressao</Text></View>

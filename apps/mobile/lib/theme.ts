@@ -1,5 +1,5 @@
 /**
- * Design system – Botão do Pânico (mobile)
+ * Design system - Assistencia em Saude (mobile)
  * Cores, espaçamento, tipografia e sombras consistentes.
  */
 export const colors = {

@@ -235,11 +235,11 @@ export default function ContactsScreen() {
         {remainingContacts > 0 ? (
           <Text style={styles.subtitle}>
             Cadastre mais {remainingContacts} contato{remainingContacts > 1 ? 's' : ''} de confiança. Eles
-            receberão alerta imediato quando você acionar o pânico.
+            receberao alerta imediato quando voce acionar uma emergencia.
           </Text>
         ) : (
           <Text style={styles.subtitle}>
-            Você já cadastrou os 3 contatos. Eles serão avisados sempre que você acionar o pânico.
+            Voce ja cadastrou os 3 contatos. Eles serao avisados sempre que voce acionar uma emergencia.
           </Text>
         )}
       </View>

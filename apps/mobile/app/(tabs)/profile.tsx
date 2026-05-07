@@ -38,6 +38,12 @@ function stripDigits(s: string) {
   return s.replace(/\D/g, '');
 }
 
+const HEALTH_RISK_LABEL: Record<'LOW' | 'MEDIUM' | 'HIGH', string> = {
+  LOW: 'Baixo',
+  MEDIUM: 'Medio',
+  HIGH: 'Alto',
+};
+
 export default function ProfileScreen() {
   const [user, setUser] = useState<{
     id: string;
@@ -197,7 +203,7 @@ export default function ProfileScreen() {
           <View style={{ flex: 1 }}>
             <Text style={styles.label}>Modo discreto</Text>
             <Text style={styles.hint}>
-              Camufla a tela do botão de pânico como uma interface comum.
+              Camufla a tela de alerta de emergencia como uma interface comum.
             </Text>
           </View>
           <Switch
@@ -253,7 +259,7 @@ export default function ProfileScreen() {
                       });
                     }}
                   >
-                    <Text style={[styles.riskChipText, active && styles.riskChipTextActive]}>{risk}</Text>
+                    <Text style={[styles.riskChipText, active && styles.riskChipTextActive]}>{HEALTH_RISK_LABEL[risk]}</Text>
                   </TouchableOpacity>
                 );
               })}

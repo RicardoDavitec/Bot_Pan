@@ -8,7 +8,7 @@ const appVariant = allowedVariants.includes(envVariant) ? envVariant : 'mainline
 const isParallel = appVariant === 'paralelo';
 const isVitaGuard = appVariant === 'vitaguard';
 
-const appName = isVitaGuard ? 'Vita Guard' : isParallel ? 'Botao do Panico QA' : 'Botão do Pânico';
+const appName = isVitaGuard ? 'VitaGuard' : isParallel ? 'VitaGuard QA' : 'VitaGuard';
 const androidPackage = isVitaGuard
   ? 'br.gov.sp.franca.vitaguard'
   : isParallel
@@ -20,8 +20,8 @@ const iosBundleId = isVitaGuard
     ? 'br.gov.sp.franca.botaodopanico.qa'
     : 'br.gov.sp.franca.botaodopanico';
 
-const iconPath = isVitaGuard ? './assets/icon-vitaguard.png' : './assets/icon.png';
-const adaptiveIconPath = isVitaGuard ? './assets/adaptive-icon-vitaguard.png' : './assets/adaptive-icon.png';
+const iconPath = isVitaGuard || isParallel ? './assets/icon-vitaguard.png' : './assets/icon.png';
+const adaptiveIconPath = isVitaGuard || isParallel ? './assets/adaptive-icon-vitaguard.png' : './assets/adaptive-icon.png';
 
 module.exports = {
   expo: {
@@ -50,9 +50,9 @@ module.exports = {
       buildNumber: '3',
       infoPlist: {
         NSLocationWhenInUseUsageDescription:
-          'O app precisa da sua localização para enviar em caso de emergência ao acionar o botão de pânico.',
+          'O app precisa da sua localizacao para enviar em caso de emergencia ao acionar um alerta.',
         NSMicrophoneUsageDescription:
-          'O app grava áudio por 30 segundos ao acionar o pânico para enviar como evidência.',
+          'O app grava audio por 30 segundos ao acionar um alerta para enviar como evidencia.',
         UIBackgroundModes: ['audio'],
       },
     },
@@ -62,7 +62,7 @@ module.exports = {
         backgroundColor: '#ffffff',
       },
       package: androidPackage,
-      versionCode: 4,
+      versionCode: 5,
       permissions: ['ACCESS_FINE_LOCATION', 'RECORD_AUDIO', 'POST_NOTIFICATIONS'],
     },
     plugins: [
@@ -78,7 +78,7 @@ module.exports = {
         'expo-av',
         {
           microphonePermission:
-            'O app grava áudio por 30 segundos ao acionar o pânico.',
+            'O app grava audio por 30 segundos ao acionar um alerta.',
         },
       ],
       ['expo-notifications', { color: '#7c3aed' }],

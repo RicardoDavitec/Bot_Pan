@@ -31,7 +31,7 @@ export async function requestMicrophonePermission(): Promise<boolean> {
     Alert.alert(
       'Permissão negada',
       canAskAgain
-        ? 'O app precisa do microfone para gravar áudio em caso de pânico. Você pode tentar novamente ou abrir as configurações.'
+        ? 'O app precisa do microfone para gravar audio em caso de emergencia. Voce pode tentar novamente ou abrir as configuracoes.'
         : 'Abra as configurações do app para permitir o uso do microfone.',
       [
         { text: 'Abrir configurações', onPress: () => Linking.openSettings() },

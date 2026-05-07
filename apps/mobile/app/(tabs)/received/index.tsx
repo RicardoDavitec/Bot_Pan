@@ -66,7 +66,7 @@ export default function ReceivedListScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.subtitle}>
-        Alertas de pânico de pessoas que te cadastraram como contato de confiança. Toque em um alerta para ver o mapa e marcar como lido.
+        Alertas de emergencia de pessoas que te cadastraram como contato de confianca. Toque em um alerta para ver o mapa e marcar como lido.
       </Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <FlatList
@@ -85,7 +85,7 @@ export default function ReceivedListScreen() {
             activeOpacity={0.8}
           >
             <Text style={styles.cardTitle}>
-              {item.user?.name ?? 'Pessoa'} acionou o pânico
+              {item.user?.name ?? 'Pessoa'} acionou um alerta de emergencia
             </Text>
             <Text style={styles.cardDetail}>
               {new Date(item.capturedAt).toLocaleString('pt-BR')}
@@ -113,7 +113,7 @@ export default function ReceivedListScreen() {
           <View style={styles.empty}>
             <Ionicons name="notifications-off-outline" size={48} color={colors.gray} style={{ marginBottom: spacing.md }} />
             <Text style={styles.emptyText}>Nenhum alerta recebido ainda.</Text>
-            <Text style={styles.emptyHint}>Quem te adicionar como contato verá você aqui quando acionar o pânico.</Text>
+            <Text style={styles.emptyHint}>Quem te adicionar como contato vera voce aqui quando acionar um alerta.</Text>
           </View>
         }
       />

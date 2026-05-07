@@ -334,8 +334,8 @@ export class PanicEventsService {
     }
 
     return {
-      title: 'Alerta de panico',
-      body: `${ownerName ?? 'Uma pessoa'} acionou o botao de panico.`,
+      title: 'Alerta de emergencia',
+      body: `${ownerName ?? 'Uma pessoa'} acionou um alerta de emergencia.`,
     };
   }
 

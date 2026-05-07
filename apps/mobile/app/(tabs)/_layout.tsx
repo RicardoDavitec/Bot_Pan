@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { View, Image } from 'react-native';
+import { View, Image, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '@/lib/theme';
 import { useEffect, useState } from 'react';
@@ -21,13 +21,14 @@ export default function TabsLayout() {
         headerTitle: disguiseMode
           ? undefined
           : () => (
-              <View style={{ backgroundColor: colors.primary, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 8 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Image
-                  source={require('../../assets/logo-prefeitura-franca.png')}
-                  style={{ width: 140, height: 40 }}
-                  resizeMode="contain"
-                  accessibilityLabel="Prefeitura de Franca"
+                  source={require('../../assets/icon-vitaguard.png')}
+                  style={{ width: 26, height: 26, borderRadius: 6 }}
+                  resizeMode="cover"
+                  accessibilityLabel="VitaGuard"
                 />
+                <Text style={{ color: colors.onPrimary, fontSize: 18, fontWeight: '700' }}>VitaGuard</Text>
               </View>
             ),
         tabBarStyle: { backgroundColor: colors.primary, borderTopColor: 'rgba(255,255,255,0.25)' },
@@ -39,10 +40,10 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: disguiseMode ? 'Pedidos' : 'Pânico',
-          tabBarLabel: disguiseMode ? 'Pedidos' : 'Pânico',
+          title: disguiseMode ? 'Pedidos' : 'Saude',
+          tabBarLabel: disguiseMode ? 'Pedidos' : 'Saude',
           tabBarIcon: ({ color, size }) =>
-            disguiseMode ? <Ionicons name="pizza" size={size} color={color} /> : <Ionicons name="warning" size={size} color={color} />,
+            disguiseMode ? <Ionicons name="pizza" size={size} color={color} /> : <Ionicons name="medical" size={size} color={color} />,
         }}
       />
       <Tabs.Screen

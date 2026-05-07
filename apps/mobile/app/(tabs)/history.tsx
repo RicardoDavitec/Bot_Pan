@@ -52,7 +52,7 @@ export default function HistoryScreen() {
         }
         ListEmptyComponent={() => (
           <View style={styles.emptyBox}>
-            <Text style={styles.emptyText}>Você ainda não acionou o botão do pânico.</Text>
+            <Text style={styles.emptyText}>Voce ainda nao acionou nenhum alerta.</Text>
           </View>
         )}
         renderItem={({ item }) => {

@@ -120,11 +120,11 @@ export default function ReceivedDetailScreen() {
         <Marker
           coordinate={{ latitude: event.latitude, longitude: event.longitude }}
           title="Local do alerta"
-          description={`${event.user?.name ?? 'Pessoa'} acionou o pânico`}
+          description={`${event.user?.name ?? 'Pessoa'} acionou um alerta de emergencia`}
         />
       </MapView>
       <View style={styles.info}>
-        <Text style={styles.title}>{event.user?.name ?? 'Pessoa'} acionou o pânico</Text>
+        <Text style={styles.title}>{event.user?.name ?? 'Pessoa'} acionou um alerta de emergencia</Text>
         <Text style={styles.detail}>{new Date(event.capturedAt).toLocaleString('pt-BR')}</Text>
         {(event.addressStreet || event.addressNeighborhood || event.addressCity) ? (
           <Text style={styles.address}>

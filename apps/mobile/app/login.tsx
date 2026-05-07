@@ -136,8 +136,8 @@ export default function LoginScreen() {
             accessibilityLabel="Prefeitura de Franca"
           />
         </View>
-        <Text style={styles.title}>Botão do Pânico</Text>
-        <Text style={styles.subtitle}>Entre com sua conta para continuar</Text>
+        <Text style={styles.title}>Assistência em Saúde</Text>
+        <Text style={styles.subtitle}>Entre com sua conta para acessar o atendimento</Text>
 
         <View style={styles.card}>
           {error ? <Text style={styles.error}>{error}</Text> : null}

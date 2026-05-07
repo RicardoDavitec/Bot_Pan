@@ -255,7 +255,7 @@ export default function RegisterScreen() {
             accessibilityLabel="Prefeitura de Franca"
           />
         </View>
-        <Text style={styles.subtitle}>Cadastre-se para usar o Botão do Pânico. CPF é obrigatório.</Text>
+        <Text style={styles.subtitle}>Cadastre-se para usar a Assistencia em Saude. CPF e obrigatorio.</Text>
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
         <Text style={styles.section}>Dados pessoais</Text>
