@@ -73,8 +73,8 @@ export class PanicEventsService {
     });
 
     await this.auditService.create(userId, {
-      action: 'panic_event_created',
-      entityType: 'PanicEvent',
+      action: eventType === 'HEALTH' ? 'health_event_created' : 'panic_event_created',
+      entityType: eventType === 'HEALTH' ? 'HealthEvent' : 'PanicEvent',
       entityId: panicEvent.id,
       metadata: {
         status: panicEvent.status,
