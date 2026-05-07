@@ -46,7 +46,8 @@ export class PanicEventsService {
   ) {}
 
   async create(userId: string, dto: CreatePanicEventDto, audioUrl?: string) {
-    const eventType = dto.eventType ?? 'PANIC';
+    const eventType =
+      dto.eventType ?? (dto.triggerMode === 'HEALTH' || dto.healthRiskProfile ? 'HEALTH' : 'PANIC');
     const triggerMode = dto.triggerMode ?? (eventType === 'HEALTH' ? 'HEALTH' : 'DEFAULT');
     const deviceId = await this.resolveDeviceId(userId, dto.deviceIdentifier);
 
@@ -328,8 +329,8 @@ export class PanicEventsService {
   private buildNotificationContent(eventType: string, ownerName?: string | null) {
     if (eventType === 'HEALTH') {
       return {
-        title: 'Alerta de saude',
-        body: `${ownerName ?? 'Uma pessoa'} acionou um alerta de saude.`,
+        title: 'Emergencia de saude',
+        body: `${ownerName ?? 'Uma pessoa'} acionou uma emergencia de saude.`,
       };
     }
 
@@ -455,7 +456,7 @@ export class PanicEventsService {
     });
 
     if (!panicEvent) {
-      throw new NotFoundException('Evento de pânico não encontrado');
+      throw new NotFoundException('Evento de emergencia nao encontrado');
     }
 
     return panicEvent;
@@ -471,11 +472,12 @@ export class PanicEventsService {
     });
 
     await this.auditService.create(userId, {
-      action: 'panic_event_closed',
-      entityType: 'PanicEvent',
+      action: panicEvent.eventType === 'HEALTH' ? 'health_event_closed' : 'panic_event_closed',
+      entityType: panicEvent.eventType === 'HEALTH' ? 'HealthEvent' : 'PanicEvent',
       entityId: panicEvent.id,
       metadata: {
         status: panicEvent.status,
+        eventType: panicEvent.eventType,
       },
     });
 
@@ -488,7 +490,7 @@ export class PanicEventsService {
     });
 
     if (!panicEvent) {
-      throw new NotFoundException('Evento de pânico não encontrado');
+      throw new NotFoundException('Evento de emergencia nao encontrado');
     }
 
     return panicEvent;
