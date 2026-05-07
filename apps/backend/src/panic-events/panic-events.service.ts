@@ -46,10 +46,24 @@ export class PanicEventsService {
   ) {}
 
   async create(userId: string, dto: CreatePanicEventDto, audioUrl?: string) {
-    const eventType =
-      dto.eventType ?? (dto.triggerMode === 'HEALTH' || dto.healthRiskProfile ? 'HEALTH' : 'PANIC');
-    const triggerMode = dto.triggerMode ?? (eventType === 'HEALTH' ? 'HEALTH' : 'DEFAULT');
-    const deviceId = await this.resolveDeviceId(userId, dto.deviceIdentifier);
+    const deviceContext = await this.resolveDeviceContext(userId, dto.deviceIdentifier);
+    const normalizedEventType = this.normalizeEventType(dto.eventType);
+    const normalizedTriggerMode = this.normalizeTriggerMode(dto.triggerMode);
+    const normalizedRiskProfile = this.normalizeHealthRiskProfile(dto.healthRiskProfile);
+
+    const isHealthEvent =
+      normalizedEventType === 'HEALTH' ||
+      normalizedTriggerMode === 'HEALTH' ||
+      !!normalizedRiskProfile ||
+      !!deviceContext?.healthModeEnabled;
+
+    const eventType = isHealthEvent ? 'HEALTH' : 'PANIC';
+    const triggerMode = normalizedTriggerMode ?? (eventType === 'HEALTH' ? 'HEALTH' : 'DEFAULT');
+    const healthRiskProfile =
+      eventType === 'HEALTH'
+        ? normalizedRiskProfile ?? this.normalizeHealthRiskProfile(deviceContext?.healthRiskProfile) ?? null
+        : null;
+    const deviceId = deviceContext?.id ?? null;
 
     const panicEvent = await this.prisma.panicEvent.create({
       data: {
@@ -58,7 +72,7 @@ export class PanicEventsService {
         status: 'OPEN',
         eventType,
         triggerMode,
-        healthRiskProfile: eventType === 'HEALTH' ? dto.healthRiskProfile ?? null : null,
+        healthRiskProfile,
         latitude: dto.latitude,
         longitude: dto.longitude,
         accuracyM: dto.accuracyM,
@@ -308,22 +322,77 @@ export class PanicEventsService {
     );
   }
 
-  private async resolveDeviceId(userId: string, deviceIdentifier?: string) {
-    if (!deviceIdentifier) {
-      return null;
+  private async resolveDeviceContext(userId: string, deviceIdentifier?: string) {
+    if (deviceIdentifier) {
+      const exactDevice = await this.prisma.device.findUnique({
+        where: {
+          userId_deviceIdentifier: {
+            userId,
+            deviceIdentifier,
+          },
+        },
+        select: {
+          id: true,
+          healthModeEnabled: true,
+          healthRiskProfile: true,
+        },
+      });
+
+      if (exactDevice) return exactDevice;
     }
 
-    const device = await this.prisma.device.findUnique({
-      where: {
-        userId_deviceIdentifier: {
-          userId,
-          deviceIdentifier,
-        },
+    return this.prisma.device.findFirst({
+      where: { userId },
+      orderBy: [{ lastSeenAt: 'desc' }, { updatedAt: 'desc' }],
+      select: {
+        id: true,
+        healthModeEnabled: true,
+        healthRiskProfile: true,
       },
-      select: { id: true },
     });
+  }
 
-    return device?.id ?? null;
+  private normalizeEventType(value?: string | null): 'PANIC' | 'HEALTH' | null {
+    const normalized = this.normalizeText(value);
+    if (!normalized) return null;
+    if (normalized === 'HEALTH' || normalized === 'SAUDE' || normalized === 'EMERGENCIA_SAUDE') {
+      return 'HEALTH';
+    }
+    if (normalized === 'PANIC' || normalized === 'PANICO' || normalized === 'EMERGENCIA_PANICO') {
+      return 'PANIC';
+    }
+    return null;
+  }
+
+  private normalizeTriggerMode(value?: string | null): 'DEFAULT' | 'CAMOUFLAGE' | 'HEALTH' | null {
+    const normalized = this.normalizeText(value);
+    if (!normalized) return null;
+    if (normalized === 'DEFAULT') return 'DEFAULT';
+    if (normalized === 'CAMOUFLAGE' || normalized === 'CAMUFLAGEM' || normalized === 'DISFARCE') {
+      return 'CAMOUFLAGE';
+    }
+    if (normalized === 'HEALTH' || normalized === 'SAUDE') return 'HEALTH';
+    return null;
+  }
+
+  private normalizeHealthRiskProfile(value?: string | null): 'LOW' | 'MEDIUM' | 'HIGH' | null {
+    const normalized = this.normalizeText(value);
+    if (!normalized) return null;
+    if (normalized === 'LOW' || normalized === 'BAIXO') return 'LOW';
+    if (normalized === 'MEDIUM' || normalized === 'MEDIO') return 'MEDIUM';
+    if (normalized === 'HIGH' || normalized === 'ALTO') return 'HIGH';
+    return null;
+  }
+
+  private normalizeText(value?: string | null): string | null {
+    if (!value) return null;
+    const normalized = value
+      .trim()
+      .toUpperCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\s+/g, '_');
+    return normalized || null;
   }
 
   private buildNotificationContent(eventType: string, ownerName?: string | null) {
