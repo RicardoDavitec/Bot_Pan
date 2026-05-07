@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -156,5 +157,47 @@ export class PanicEventsController {
   @ApiResponse({ status: 404, description: 'Evento não encontrado' })
   close(@Request() req: { user: { id: string } }, @Param('id') id: string) {
     return this.panicEventsService.close(req.user.id, id);
+  }
+
+  @Patch(':id/audio')
+  @UseInterceptors(
+    FileInterceptor('audio', {
+      storage: diskStorage({
+        destination: (
+          _req: ExpressRequest,
+          _file: any,
+          cb: (error: Error | null, destination: string) => void,
+        ) => {
+          ensurePanicAudioDir();
+          cb(null, panicAudioUploadDir);
+        },
+        filename: (
+          _req: ExpressRequest,
+          file: any,
+          cb: (error: Error | null, filename: string) => void,
+        ) => {
+          const suffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+          const extension = extname(file.originalname || '') || '.m4a';
+          cb(null, `panic-${suffix}${extension}`);
+        },
+      }),
+      limits: { fileSize: 15 * 1024 * 1024 },
+    }),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Anexa ou substitui o áudio de um evento de pânico existente' })
+  @ApiResponse({ status: 200, description: 'Áudio atualizado com sucesso' })
+  @ApiResponse({ status: 400, description: 'Arquivo de áudio obrigatório' })
+  @ApiResponse({ status: 404, description: 'Evento não encontrado' })
+  updateAudio(
+    @Request() req: any,
+    @Param('id') id: string,
+    @UploadedFile() file?: any,
+  ) {
+    if (!file?.filename) {
+      throw new BadRequestException('Arquivo de áudio obrigatório');
+    }
+    const audioUrl = buildAudioUrl(req, file.filename);
+    return this.panicEventsService.updateAudio(req.user.id, id, audioUrl);
   }
 }

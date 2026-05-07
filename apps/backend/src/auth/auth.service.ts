@@ -299,7 +299,7 @@ export class AuthService {
       { sub: userId },
       {
         secret: this.configService.get('JWT_SECRET'),
-        expiresIn: '15m',
+        expiresIn: '2h',
       },
     );
 
@@ -329,7 +329,7 @@ export class AuthService {
     return {
       accessToken,
       refreshToken,
-      expiresIn: 900, // 15 minutos em segundos
+      expiresIn: 7200, // 2 horas em segundos
     };
   }
 

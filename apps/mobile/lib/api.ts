@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { clearStorage, getStoredRefreshToken, setStoredToken, setStoredRefreshToken } from '@/lib/storage';
 import { runUnauthorizedHandler } from '@/lib/unauthorized';
+import { getDeviceSigninToken } from '@/lib/device-signin';
 
 const TOKEN_KEY = '@panico_token';
 
@@ -84,6 +85,58 @@ export interface PanicEventReceived {
   user?: { id: string; name: string; email: string; cpf: string };
 }
 
+/**
+ * Tenta renovar silenciosamente o access token sem interromper o fluxo do usuário.
+ * Nível 1 — refresh token (7 dias, AsyncStorage)
+ * Nível 2 — device signin token (270 dias, SecureStore)
+ * Retorna o novo access token ou null se todos os níveis falharem.
+ */
+async function attemptSilentReAuth(): Promise<string | null> {
+  // Nível 1: refresh token
+  const storedRefresh = await getStoredRefreshToken();
+  if (storedRefresh) {
+    try {
+      const res = await fetch(`${API_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: storedRefresh, refresh_token: storedRefresh }),
+      });
+      const data = (await res.json().catch(() => ({}))) as any;
+      const newAccess = data.access_token ?? data.accessToken;
+      const newRefresh = data.refresh_token ?? data.refreshToken;
+      if (res.ok && newAccess) {
+        setToken(newAccess);
+        await setStoredToken(newAccess);
+        if (newRefresh) await setStoredRefreshToken(newRefresh);
+        return newAccess;
+      }
+    } catch {}
+  }
+
+  // Nível 2: device signin token (SecureStore — expira em 270 dias)
+  try {
+    const deviceToken = await getDeviceSigninToken();
+    if (deviceToken) {
+      const res = await fetch(`${API_URL}/auth/device-signin`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ signinToken: deviceToken }),
+      });
+      const data = (await res.json().catch(() => ({}))) as any;
+      const newAccess = data.access_token ?? data.accessToken;
+      const newRefresh = data.refresh_token ?? data.refreshToken;
+      if (res.ok && newAccess) {
+        setToken(newAccess);
+        await setStoredToken(newAccess);
+        if (newRefresh) await setStoredRefreshToken(newRefresh);
+        return newAccess;
+      }
+    }
+  } catch {}
+
+  return null;
+}
+
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = await getTokenAsync();
   const headers: Record<string, string> = {
@@ -124,36 +177,21 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
     path === '/auth/login' || path === '/auth/register' || path === '/auth/device-signin';
 
   if (res.status === 401 && !isPublicAuthEndpoint && path !== '/auth/refresh') {
-    const refreshToken = await getStoredRefreshToken();
-    if (refreshToken) {
+    const newAccess = await attemptSilentReAuth();
+    if (newAccess) {
       try {
-        const refreshRes = await fetch(`${API_URL}/auth/refresh`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refreshToken: refreshToken, refresh_token: refreshToken }),
-        });
-        const data = (await refreshRes.json().catch(() => ({}))) as any;
-        const newAccess = data.access_token ?? data.accessToken;
-        const newRefresh = data.refresh_token ?? data.refreshToken;
-        if (refreshRes.ok && newAccess) {
-          setToken(newAccess);
-          await setStoredToken(newAccess);
-          if (newRefresh) await setStoredRefreshToken(newRefresh);
-          const newHeaders = { ...headers, Authorization: `Bearer ${newAccess}` };
-          const retryRes = await fetch(`${API_URL}${path}`, { ...options, headers: newHeaders });
-          if (retryRes.ok) {
-            const text = await retryRes.text();
-            return (text ? JSON.parse(text) : {}) as T;
-          }
-          if (retryRes.status === 401) {
-            setToken(null);
-            await clearStorage().catch(() => {});
-            runUnauthorizedHandler();
-            throw new Error('Sessão expirada. Faça login novamente.');
-          }
+        const newHeaders = { ...headers, Authorization: `Bearer ${newAccess}` };
+        const retryRes = await fetch(`${API_URL}${path}`, { ...options, headers: newHeaders });
+        if (retryRes.ok) {
+          const text = await retryRes.text();
+          return (text ? JSON.parse(text) : {}) as T;
         }
-      } catch (_) {}
+      } catch {}
     }
+    setToken(null);
+    await clearStorage().catch(() => {});
+    runUnauthorizedHandler();
+    throw new Error('Sessão expirada. Faça login novamente.');
   }
   if (res.status === 401 && !isPublicAuthEndpoint) {
     setToken(null);
@@ -287,6 +325,11 @@ export const devices = {
   }) => api('/devices/sync', { method: 'POST', body: JSON.stringify(data) }),
 };
 
+/**
+ * Envia o evento de emergência imediatamente (sem áudio) via JSON.
+ * A lógica de refresh de token é herdada de api().
+ * O áudio é anexado posteriormente via updatePanicEventAudio().
+ */
 export async function sendPanicEvent(payload: {
   latitude: number;
   longitude: number;
@@ -296,72 +339,70 @@ export async function sendPanicEvent(payload: {
   triggerMode?: 'DEFAULT' | 'CAMOUFLAGE' | 'HEALTH';
   healthRiskProfile?: 'LOW' | 'MEDIUM' | 'HIGH';
   audioDurationS?: number;
-  audio?: {
-    uri: string;
-    name: string;
-    type: string;
-  };
   addressStreet?: string;
   addressNeighborhood?: string;
   addressCity?: string;
   addressState?: string;
 }): Promise<PanicEventReceived> {
+  return api<PanicEventReceived>('/panic-events', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+/**
+ * Faz upload do áudio gravado para um evento já criado (PATCH).
+ * Chamado após o disparo imediato, em background — falha não cancela o evento.
+ * Inclui retry automático via refresh token em caso de 401.
+ */
+export async function updatePanicEventAudio(
+  eventId: string,
+  audio: { uri: string; name: string; type: string },
+): Promise<PanicEventReceived> {
   const formData = new FormData();
-  formData.append('latitude', String(payload.latitude));
-  formData.append('longitude', String(payload.longitude));
-  formData.append('accuracyM', String(payload.accuracyM));
-  formData.append('capturedAt', payload.capturedAt);
-  if (payload.eventType) formData.append('eventType', payload.eventType);
-  if (payload.triggerMode) formData.append('triggerMode', payload.triggerMode);
-  if (payload.healthRiskProfile) formData.append('healthRiskProfile', payload.healthRiskProfile);
-  if (typeof payload.audioDurationS === 'number') {
-    formData.append('audioDurationS', String(payload.audioDurationS));
-  }
-  if (payload.addressStreet) formData.append('addressStreet', payload.addressStreet);
-  if (payload.addressNeighborhood) formData.append('addressNeighborhood', payload.addressNeighborhood);
-  if (payload.addressCity) formData.append('addressCity', payload.addressCity);
-  if (payload.addressState) formData.append('addressState', payload.addressState);
-  if (payload.audio) {
-    formData.append('audio', payload.audio as unknown as Blob);
-  }
+  formData.append('audio', audio as unknown as Blob);
 
   const token = await getTokenAsync();
   const headers: Record<string, string> = {};
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
-  let res: Response;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
-  try {
-    res = await fetch(`${API_URL}/panic-events`, {
-      method: 'POST',
-      headers,
-      body: formData,
-      signal: controller.signal,
-    });
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    if (/aborted|aborterror/i.test(msg)) {
-      throw new Error('A requisição demorou demais. Tente novamente.');
+  const doRequest = async (authHeaders: Record<string, string>): Promise<Response> => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
+    try {
+      return await fetch(`${API_URL}/panic-events/${eventId}/audio`, {
+        method: 'PATCH',
+        headers: authHeaders,
+        body: formData,
+        signal: controller.signal,
+      });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (/aborted|aborterror/i.test(msg)) throw new Error('A requisição demorou demais. Tente novamente.');
+      if (/network request failed|failed to fetch|network error/i.test(msg)) throw new Error('Sem conexão. Tente novamente.');
+      throw e;
+    } finally {
+      clearTimeout(timeout);
     }
-    if (/network request failed|failed to fetch|network error/i.test(msg)) {
-      throw new Error('Sem conexão. Tente novamente.');
-    }
-    throw e;
-  } finally {
-    clearTimeout(timeout);
-  }
+  };
+
+  let res = await doRequest(headers);
 
   if (res.status === 401) {
-    setToken(null);
-    await clearStorage().catch(() => {});
-    runUnauthorizedHandler();
-    throw new Error('Sessão expirada. Faça login novamente.');
+    const newAccess = await attemptSilentReAuth();
+    if (newAccess) {
+      try {
+        res = await doRequest({ Authorization: `Bearer ${newAccess}` });
+      } catch {}
+    }
+    if (res.status === 401) {
+      throw new Error('Sessão expirada ao enviar áudio.');
+    }
   }
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({ message: res.statusText }));
-    throw new Error(err.message || 'Erro ao enviar');
+    throw new Error(err.message || 'Erro ao enviar áudio');
   }
 
   return res.json() as Promise<PanicEventReceived>;

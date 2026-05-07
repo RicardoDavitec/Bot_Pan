@@ -13,7 +13,7 @@ import * as Location from 'expo-location';
 import { Audio } from 'expo-av';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { sendPanicEvent, panicEvents, type NotificationStatusItem, type PanicEventReceived } from '@/lib/api';
+import { sendPanicEvent, updatePanicEventAudio, panicEvents, type NotificationStatusItem, type PanicEventReceived } from '@/lib/api';
 import { requestLocationPermission, requestMicrophonePermission } from '@/lib/permissions';
 import { colors, spacing, radius, typography, cardStyle, shadows } from '@/lib/theme';
 import { useFocusEffect } from 'expo-router';
@@ -46,7 +46,6 @@ export default function PanicScreen() {
   const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const recordRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const recordingRef = useRef<Audio.Recording | null>(null);
-  const uriRef = useRef<string | null>(null);
   const statusPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const submittingRef = useRef(false);
   const [disguiseMode, setDisguiseMode] = useState(false);
@@ -113,6 +112,15 @@ export default function PanicScreen() {
 
   const startCountdown = useCallback(() => {
     if (submittingRef.current) return;
+    // Encerra qualquer gravação de background de um evento anterior
+    if (recordingRef.current) {
+      recordingRef.current.stopAndUnloadAsync().catch(() => {});
+      recordingRef.current = null;
+    }
+    if (recordRef.current) {
+      clearInterval(recordRef.current);
+      recordRef.current = null;
+    }
     submittingRef.current = true;
     setPhase('confirm');
     setCountdown(COUNTDOWN_SECONDS);
@@ -192,19 +200,8 @@ export default function PanicScreen() {
         }
       }, 1000);
 
-      await new Promise((r) => setTimeout(r, RECORD_SECONDS * 1000));
-
-      await recording.stopAndUnloadAsync();
-      const uri = recording.getURI();
-      recordingRef.current = null;
-      if (recordRef.current) {
-        clearInterval(recordRef.current);
-        recordRef.current = null;
-      }
-      uriRef.current = uri;
-
+      // Envia o evento IMEDIATAMENTE (sem áudio) — contatos são notificados agora.
       setPhase('sending');
-
       const event = await sendPanicEvent({
         latitude,
         longitude,
@@ -214,13 +211,6 @@ export default function PanicScreen() {
         triggerMode: healthModeEnabled ? 'HEALTH' : disguiseMode ? 'CAMOUFLAGE' : 'DEFAULT',
         healthRiskProfile: healthModeEnabled ? healthRiskProfile : undefined,
         audioDurationS: RECORD_SECONDS,
-        audio: uri
-          ? {
-              uri,
-              name: uri.split('/').pop() || 'audio.m4a',
-              type: 'audio/m4a',
-            }
-          : undefined,
       });
       setLastEventId(event.id);
       AsyncStorage.setItem('@panico_last_event_id', event.id).catch(() => {});
@@ -239,7 +229,40 @@ export default function PanicScreen() {
       } finally {
         setStatusLoading(false);
       }
+
+      // Continua gravando em background (UI já está em 'status').
+      // Aguarda o tempo restante e faz upload do áudio silenciosamente.
+      await new Promise<void>((r) => setTimeout(r, RECORD_SECONDS * 1000));
+      const activeRecording = recordingRef.current;
+      if (activeRecording) {
+        await activeRecording.stopAndUnloadAsync();
+        const uri = activeRecording.getURI();
+        recordingRef.current = null;
+        if (recordRef.current) {
+          clearInterval(recordRef.current);
+          recordRef.current = null;
+        }
+        if (uri) {
+          updatePanicEventAudio(event.id, {
+            uri,
+            name: uri.split('/').pop() || 'audio.m4a',
+            type: 'audio/m4a',
+          }).catch((err: unknown) => {
+            const msg = err instanceof Error ? err.message : String(err);
+            console.warn('Falha ao enviar áudio:', msg);
+          });
+        }
+      }
     } catch (err: unknown) {
+      // Encerra gravação ativa se o envio falhou
+      if (recordingRef.current) {
+        try { await recordingRef.current.stopAndUnloadAsync(); } catch {}
+        recordingRef.current = null;
+      }
+      if (recordRef.current) {
+        clearInterval(recordRef.current);
+        recordRef.current = null;
+      }
       submittingRef.current = false;
       setPhase('idle');
       const msg = err instanceof Error ? err.message : 'Falha ao enviar evento.';

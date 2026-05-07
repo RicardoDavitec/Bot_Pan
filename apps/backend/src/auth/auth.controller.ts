@@ -38,7 +38,7 @@ export class AuthController {
       example: {
         accessToken: 'eyJhbGc...',
         refreshToken: 'eyJhbGc...',
-        expiresIn: 900,
+        expiresIn: 7200,
       },
     },
   })
@@ -59,7 +59,7 @@ export class AuthController {
       example: {
         accessToken: 'eyJhbGc...',
         refreshToken: 'eyJhbGc...',
-        expiresIn: 900,
+        expiresIn: 7200,
       },
     },
   })
@@ -80,7 +80,7 @@ export class AuthController {
       example: {
         accessToken: 'eyJhbGc...',
         refreshToken: 'eyJhbGc...',
-        expiresIn: 900,
+        expiresIn: 7200,
       },
     },
   })
@@ -188,7 +188,7 @@ export class AuthController {
       example: {
         accessToken: 'eyJhbGc...',
         refreshToken: 'eyJhbGc...',
-        expiresIn: 900,
+        expiresIn: 7200,
       },
     },
   })

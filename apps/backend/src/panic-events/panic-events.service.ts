@@ -564,4 +564,11 @@ export class PanicEventsService {
 
     return panicEvent;
   }
-}
+  async updateAudio(userId: string, id: string, audioUrl: string) {
+    await this.ensureOwnedEvent(userId, id);
+    return this.prisma.panicEvent.update({
+      where: { id },
+      data: { audioUrl },
+      select: panicEventSelect,
+    });
+  }}

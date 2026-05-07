@@ -160,7 +160,7 @@ describe('Backend e2e', () => {
 
     const body = await response.json();
     expect(body).toMatchObject({
-      expiresIn: 900,
+      expiresIn: 7200,
     });
     expect(body.accessToken).toEqual(expect.any(String));
     expect(body.refreshToken).toEqual(expect.any(String));
@@ -212,7 +212,7 @@ describe('Backend e2e', () => {
     expect(body).toMatchObject({
       accessToken: 'token-1',
       refreshToken: 'token-2',
-      expiresIn: 900,
+      expiresIn: 7200,
     });
     expect(prismaMock.user.findUnique).toHaveBeenCalledWith({
       where: { email: 'maria@example.com' },
@@ -265,7 +265,7 @@ describe('Backend e2e', () => {
     expect(body).toMatchObject({
       accessToken: 'token-3',
       refreshToken: 'token-4',
-      expiresIn: 900,
+      expiresIn: 7200,
     });
     expect(prismaMock.refreshToken.findFirst).toHaveBeenCalledWith({
       where: { userId: 'user-1' },
