@@ -207,6 +207,7 @@ export default function PanicScreen() {
         capturedAt,
         eventType: healthModeEnabled ? 'HEALTH' : 'PANIC',
         triggerMode: healthModeEnabled ? 'HEALTH' : disguiseMode ? 'CAMOUFLAGE' : 'DEFAULT',
+        healthRiskProfile: healthModeEnabled ? healthRiskProfile : undefined,
         audioDurationS: RECORD_SECONDS,
         audio: uri
           ? {

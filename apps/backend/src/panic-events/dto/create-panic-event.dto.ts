@@ -44,6 +44,13 @@ export class CreatePanicEventDto {
   triggerMode?: string;
 
   @IsOptional()
+  @IsString({ message: 'healthRiskProfile deve ser uma string' })
+  @IsIn(['LOW', 'MEDIUM', 'HIGH'], {
+    message: 'healthRiskProfile deve ser LOW, MEDIUM ou HIGH',
+  })
+  healthRiskProfile?: string;
+
+  @IsOptional()
   @IsString({ message: 'audioUrl deve ser uma string' })
   audioUrl?: string;
 

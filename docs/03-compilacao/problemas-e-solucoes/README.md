@@ -14,3 +14,4 @@ Registrar tentativas, falhas, diagnósticos e correções do projeto.
 - [Verificação de DNS e visibilidade externa](TENTATIVA_2026-04-07_VERIFICACAO_DNS_PROXY_VISIBILIDADE_EXTERNA.md)
 - [Mobile panic com Bad Request Exception](TENTATIVA_2026-05-04_MOBILE_PANIC_BAD_REQUEST_EXCEPTION.md)
 - [Deploy backend com baseline Prisma e PM2](TENTATIVA_2026-05-06_DEPLOY_BACKEND_BASELINE_PRISMA_PM2.md)
+- [Build APK mobile com ajuste de Android SDK](TENTATIVA_2026-05-07_BUILD_APK_ANDROID_SDK_ENV.md)

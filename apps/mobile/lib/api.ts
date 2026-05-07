@@ -69,6 +69,9 @@ export interface PanicEventReceived {
   userId: string;
   createdAt: string;
   status: string;
+  eventType?: 'PANIC' | 'HEALTH';
+  triggerMode?: 'DEFAULT' | 'CAMOUFLAGE' | 'HEALTH';
+  healthRiskProfile?: 'LOW' | 'MEDIUM' | 'HIGH' | null;
   latitude: number;
   longitude: number;
   accuracyM: number;
@@ -291,6 +294,7 @@ export async function sendPanicEvent(payload: {
   capturedAt: string;
   eventType?: 'PANIC' | 'HEALTH';
   triggerMode?: 'DEFAULT' | 'CAMOUFLAGE' | 'HEALTH';
+  healthRiskProfile?: 'LOW' | 'MEDIUM' | 'HIGH';
   audioDurationS?: number;
   audio?: {
     uri: string;
@@ -309,6 +313,7 @@ export async function sendPanicEvent(payload: {
   formData.append('capturedAt', payload.capturedAt);
   if (payload.eventType) formData.append('eventType', payload.eventType);
   if (payload.triggerMode) formData.append('triggerMode', payload.triggerMode);
+  if (payload.healthRiskProfile) formData.append('healthRiskProfile', payload.healthRiskProfile);
   if (typeof payload.audioDurationS === 'number') {
     formData.append('audioDurationS', String(payload.audioDurationS));
   }

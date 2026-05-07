@@ -166,7 +166,7 @@ Remove token do escopo do usuário autenticado.
 ## Eventos de pânico
 
 ### `POST /panic-events`
-Cria evento de pânico do usuário autenticado.
+Cria evento PANIC ou HEALTH do usuário autenticado.
 
 ### `GET /panic-events`
 Lista eventos do usuário autenticado.
@@ -184,6 +184,9 @@ Fecha evento de pânico.
   "longitude": 0,
   "accuracyM": 0,
   "capturedAt": "2026-04-07T10:00:00.000Z",
+  "eventType": "PANIC|HEALTH",
+  "triggerMode": "DEFAULT|CAMOUFLAGE|HEALTH",
+  "healthRiskProfile": "LOW|MEDIUM|HIGH",
   "audioUrl": "string",
   "audioDurationS": 30,
   "addressStreet": "string",

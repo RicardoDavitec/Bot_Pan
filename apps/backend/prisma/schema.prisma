@@ -123,6 +123,7 @@ model PanicEvent {
   status              String   @default("OPEN")
   eventType           String   @default("PANIC") @map("event_type")
   triggerMode         String?  @map("trigger_mode")
+  healthRiskProfile   String?  @map("health_risk_profile")
   latitude            Float
   longitude           Float
   accuracyM           Float    @map("accuracy_m")

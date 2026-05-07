@@ -92,6 +92,7 @@ export class PanicEventsController {
         eventType: { type: 'string', enum: ['PANIC', 'HEALTH'] },
         deviceIdentifier: { type: 'string' },
         triggerMode: { type: 'string', enum: ['DEFAULT', 'CAMOUFLAGE', 'HEALTH'] },
+        healthRiskProfile: { type: 'string', enum: ['LOW', 'MEDIUM', 'HIGH'] },
         audioDurationS: { type: 'number' },
         audio: { type: 'string', format: 'binary' },
         addressStreet: { type: 'string' },
