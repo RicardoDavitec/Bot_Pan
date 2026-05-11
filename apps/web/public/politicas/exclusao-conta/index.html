@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="index, follow" />
+    <title>VitaGuard | Solicitação de Exclusão de Conta e Dados</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #07111f;
+        --panel: rgba(15, 23, 42, 0.9);
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --line: rgba(148, 163, 184, 0.16);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, Arial, Helvetica, sans-serif;
+        background: linear-gradient(135deg, #040814 0%, var(--bg) 100%);
+        color: var(--text);
+        min-height: 100vh;
+      }
+      .shell { max-width: 980px; margin: 0 auto; padding: 28px 20px 48px; }
+      .hero, .card {
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.26);
+      }
+      .hero { padding: 28px; margin-bottom: 18px; }
+      .card { padding: 22px; margin-bottom: 16px; }
+      h1, h2 { margin-top: 0; }
+      h1 { font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.1; }
+      p, li, label { color: #cbd5e1; line-height: 1.7; }
+      .meta { color: var(--muted); margin-top: 6px; }
+      ul { margin: 12px 0 0 20px; }
+      .badge {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 10px 14px;
+        border: 1px solid rgba(56, 189, 248, 0.2);
+        background: rgba(56, 189, 248, 0.12);
+        color: #bae6fd;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      input, textarea {
+        width: 100%;
+        margin-top: 6px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: rgba(2, 6, 23, 0.55);
+        color: var(--text);
+      }
+      textarea { min-height: 120px; resize: vertical; }
+      .btn {
+        margin-top: 12px;
+        border: 0;
+        border-radius: 14px;
+        padding: 12px 16px;
+        font-weight: 700;
+        cursor: pointer;
+        color: #00111d;
+        background: linear-gradient(145deg, #e0f2fe, #7dd3fc);
+      }
+      .footer {
+        margin-top: 18px;
+        padding: 18px 22px;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        background: rgba(148, 163, 184, 0.08);
+      }
+      .footer a { color: #7dd3fc; }
+      @media (max-width: 800px) {
+        .grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="hero">
+        <span class="badge">VitaGuard</span>
+        <h1>Solicitação de exclusão de conta e dados</h1>
+        <p class="meta">
+          Esta página permite que o usuário solicite a exclusão da conta VitaGuard e dos dados associados.
+        </p>
+        <p class="meta">
+          Aplicativo: <strong>VitaGuard</strong> | Desenvolvedor no Google Play: <strong>Prefeitura Municipal de Franca (PMF)</strong>
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Etapas para solicitar a exclusão</h2>
+        <ul>
+          <li>1. Preencha os campos desta página com os dados da conta que deseja excluir.</li>
+          <li>2. Clique em <strong>Enviar solicitação de exclusão</strong> para abrir o e-mail ao canal oficial.</li>
+          <li>3. Envie o e-mail com as informações preenchidas para confirmação da solicitação.</li>
+          <li>4. A equipe valida a titularidade e inicia o processo de exclusão.</li>
+          <li>5. Após conclusão, você recebe retorno no e-mail informado.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Dados excluídos e dados mantidos</h2>
+        <p><strong>Dados excluídos após validação da solicitação:</strong></p>
+        <ul>
+          <li>Dados cadastrais da conta (ex.: nome, e-mail e identificadores vinculados ao perfil).</li>
+          <li>Dados de uso associados ao perfil do usuário no aplicativo.</li>
+          <li>Dados de contatos vinculados diretamente à conta, quando aplicável ao fluxo de exclusão.</li>
+        </ul>
+        <p><strong>Dados que podem ser mantidos por prazo adicional:</strong></p>
+        <ul>
+          <li>Registros mínimos de auditoria e segurança para prevenção de fraude, integridade do serviço e cumprimento legal.</li>
+          <li>Logs técnicos estritamente necessários para investigação de incidentes e obrigação regulatória.</li>
+        </ul>
+        <p>
+          <strong>Prazo de retenção adicional:</strong> até 180 dias para registros técnicos e de auditoria,
+          salvo prazo legal diferente que exija retenção maior.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Enviar solicitação</h2>
+        <p>
+          Preencha os campos abaixo. Ao clicar em enviar, seu aplicativo de e-mail será aberto para concluir
+          o pedido pelo canal oficial.
+        </p>
+
+        <form action="mailto:privacidade@panico.franca.sp.gov.br" method="post" enctype="text/plain">
+          <div class="grid">
+            <label>
+              Nome completo
+              <input type="text" name="nome" required />
+            </label>
+            <label>
+              E-mail da conta
+              <input type="email" name="email" required />
+            </label>
+          </div>
+          <label>
+            CPF (opcional para conferência)
+            <input type="text" name="cpf" />
+          </label>
+          <label>
+            Detalhes adicionais
+            <textarea name="detalhes" placeholder="Informe aqui qualquer detalhe para localizar sua conta."></textarea>
+          </label>
+          <button class="btn" type="submit">Enviar solicitação de exclusão</button>
+        </form>
+      </section>
+
+      <section class="footer">
+        <strong>Última atualização</strong>
+        <p>11 de maio de 2026</p>
+        <p><a href="/politicas/">Voltar para o hub de políticas</a></p>
+      </section>
+    </div>
+  </body>
+</html>
