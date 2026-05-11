@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="index, follow" />
+    <title>VitaGuard | Políticas de Privacidade e Permissões</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #07111f;
+        --panel: rgba(15, 23, 42, 0.9);
+        --panel-strong: rgba(30, 41, 59, 0.96);
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --line: rgba(148, 163, 184, 0.16);
+        --accent: #38bdf8;
+        --accent-strong: #0ea5e9;
+        --success: #22c55e;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, Arial, Helvetica, sans-serif;
+        background:
+          radial-gradient(circle at top, rgba(56, 189, 248, 0.18), transparent 28%),
+          linear-gradient(135deg, #040814 0%, var(--bg) 100%);
+        color: var(--text);
+        min-height: 100vh;
+      }
+      .shell {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 28px 20px 48px;
+      }
+      .topbar,
+      .hero,
+      .card,
+      .footer {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: 24px;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.26);
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 18px 22px;
+        margin-bottom: 18px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .logo {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        background: linear-gradient(145deg, rgba(56, 189, 248, 0.18), rgba(14, 165, 233, 0.18));
+        border: 1px solid rgba(56, 189, 248, 0.22);
+      }
+      .title h1 {
+        margin: 0;
+        font-size: 1.2rem;
+      }
+      .title p,
+      .meta,
+      .card p,
+      .footer p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        padding: 10px 14px;
+        border: 1px solid rgba(56, 189, 248, 0.2);
+        background: rgba(56, 189, 248, 0.12);
+        color: #bae6fd;
+        font-size: 0.92rem;
+        font-weight: 700;
+      }
+      .hero {
+        padding: 28px;
+        background: linear-gradient(180deg, rgba(14, 165, 233, 0.12), rgba(15, 23, 42, 0.92));
+        margin-bottom: 18px;
+      }
+      .hero h2 {
+        margin: 0;
+        font-size: clamp(1.8rem, 4vw, 3rem);
+        line-height: 1.08;
+      }
+      .hero p {
+        max-width: 75ch;
+        font-size: 1.03rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 18px;
+      }
+      .card {
+        padding: 18px;
+        background: var(--panel-strong);
+      }
+      .card h3 {
+        margin: 0 0 8px;
+        font-size: 1.05rem;
+      }
+      .card ul {
+        margin: 12px 0 0 18px;
+        color: #cbd5e1;
+        line-height: 1.65;
+      }
+      .links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 18px;
+      }
+      .link-card {
+        display: block;
+        padding: 18px;
+        border-radius: 18px;
+        text-decoration: none;
+        color: var(--text);
+        background: rgba(148, 163, 184, 0.08);
+        border: 1px solid var(--line);
+        transition: transform .15s ease, border-color .15s ease;
+      }
+      .link-card:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.4); }
+      .link-card strong { display: block; margin-bottom: 6px; }
+      .footer {
+        margin-top: 18px;
+        padding: 18px 22px;
+      }
+      .footer-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .note {
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: rgba(34, 197, 94, 0.12);
+        border: 1px solid rgba(34, 197, 94, 0.18);
+        color: #bbf7d0;
+      }
+      .small {
+        font-size: 0.92rem;
+        color: var(--muted);
+      }
+      @media (max-width: 900px) {
+        .grid,
+        .links,
+        .footer-grid { grid-template-columns: 1fr; }
+        .topbar { flex-direction: column; align-items: flex-start; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div class="title">
+            <h1>VitaGuard — Políticas oficiais</h1>
+            <p>Privacidade, permissões e consentimento do aplicativo</p>
+          </div>
+        </div>
+        <div class="badge">panico.franca.sp.gov.br</div>
+      </header>
+
+      <section class="hero">
+        <span class="badge">Documentação pública</span>
+        <h2>Informações formais sobre privacidade e uso de permissões</h2>
+        <p>
+          Esta área reúne as políticas oficiais do VitaGuard para orientar o usuário
+          sobre os dados tratados, o uso de permissões do dispositivo e o consentimento
+          apresentado no primeiro acesso, cadastro ou signin inicial do app.
+        </p>
+
+        <div class="grid">
+          <article class="card">
+            <h3>Privacidade</h3>
+            <p>Explica quais dados podem ser tratados, por que são coletados e como são protegidos.</p>
+          </article>
+          <article class="card">
+            <h3>Permissões</h3>
+            <p>Detalha a finalidade de localização, microfone, notificações e demais permissões exigidas.</p>
+          </article>
+          <article class="card">
+            <h3>Consentimento inicial</h3>
+            <p>Resume o que o usuário aceita ao criar conta e iniciar sessão pela primeira vez.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="links">
+        <a class="link-card" href="/politicas/privacidade/">
+          <strong>Política de Privacidade</strong>
+          <span class="small">Texto formal sobre coleta, uso, retenção e segurança dos dados.</span>
+        </a>
+        <a class="link-card" href="/politicas/permissoes/">
+          <strong>Política de Permissões</strong>
+          <span class="small">Justificativa técnica e funcional de cada permissão solicitada no app.</span>
+        </a>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-grid">
+          <div class="note">
+            A política é válida para o aplicativo VitaGuard e para a experiência de primeiro acesso,
+            cadastro e signin inicial.
+          </div>
+          <div>
+            <p class="small">
+              Próximo passo: inserir estes links no app mobile e no fluxo de onboarding.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

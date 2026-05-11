@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="index, follow" />
+    <title>VitaGuard | Política de Permissões</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #07111f;
+        --panel: rgba(15, 23, 42, 0.9);
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --line: rgba(148, 163, 184, 0.16);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, Arial, Helvetica, sans-serif;
+        background: linear-gradient(135deg, #040814 0%, var(--bg) 100%);
+        color: var(--text);
+        min-height: 100vh;
+      }
+      .shell { max-width: 980px; margin: 0 auto; padding: 28px 20px 48px; }
+      .hero, .card {
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.26);
+      }
+      .hero { padding: 28px; margin-bottom: 18px; }
+      h1, h2, h3 { margin-top: 0; }
+      h1 { font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.1; }
+      p, li { color: #cbd5e1; line-height: 1.7; }
+      .meta { color: var(--muted); margin-top: 6px; }
+      .card { padding: 22px; margin-bottom: 16px; }
+      .badge {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 10px 14px;
+        border: 1px solid rgba(56, 189, 248, 0.2);
+        background: rgba(56, 189, 248, 0.12);
+        color: #bae6fd;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+      ul { margin: 12px 0 0 20px; }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .item {
+        padding: 16px;
+        border-radius: 18px;
+        background: rgba(148, 163, 184, 0.08);
+        border: 1px solid var(--line);
+      }
+      .item strong { display: block; margin-bottom: 6px; }
+      .footer {
+        margin-top: 18px;
+        padding: 18px 22px;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        background: rgba(148, 163, 184, 0.08);
+      }
+      .footer a { color: #7dd3fc; }
+      @media (max-width: 800px) {
+        .grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="hero">
+        <span class="badge">VitaGuard</span>
+        <h1>Política de Permissões</h1>
+        <p class="meta">Explicação formal das permissões solicitadas pelo app e sua finalidade operacional.</p>
+        <p>
+          O VitaGuard solicita permissões estritamente necessárias para o funcionamento das funções
+          de emergência, autenticação e comunicação com os serviços do sistema.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Permissões solicitadas</h2>
+        <div class="grid">
+          <article class="item">
+            <strong>Localização</strong>
+            <p>Usada para enviar a posição do usuário quando um alerta é acionado.</p>
+          </article>
+          <article class="item">
+            <strong>Microfone / áudio</strong>
+            <p>Usado para gravar áudio como evidência durante o evento de emergência.</p>
+          </article>
+          <article class="item">
+            <strong>Notificações</strong>
+            <p>Usadas para informar status, confirmação de alertas e avisos operacionais.</p>
+          </article>
+          <article class="item">
+            <strong>Rede / internet</strong>
+            <p>Necessária para autenticação, sincronização e envio dos dados para a API.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Permissões no primeiro acesso</h2>
+        <p>
+          Na tela inicial, no cadastro e no signin do aplicativo, o usuário é informado de que as
+          permissões acima são essenciais para o uso completo do serviço. O consentimento é solicitado
+          antes da ativação das funcionalidades que dependem desses recursos.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Uso responsável</h2>
+        <ul>
+          <li>As permissões não são usadas para finalidades diferentes das descritas aqui.</li>
+          <li>O acesso ao microfone e à localização ocorre apenas quando a funcionalidade exigir.</li>
+          <li>O usuário pode revisar as permissões nas configurações do dispositivo a qualquer momento.</li>
+        </ul>
+      </section>
+
+      <section class="footer">
+        <strong>Última atualização</strong>
+        <p>11 de maio de 2026</p>
+        <p><a href="/politicas/">Voltar para o hub de políticas</a></p>
+      </section>
+    </div>
+  </body>
+</html>

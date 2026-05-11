@@ -62,7 +62,7 @@ module.exports = {
         backgroundColor: '#ffffff',
       },
       package: androidPackage,
-      versionCode: 6,
+      versionCode: isVitaGuard ? 1 : 6,
       permissions: ['ACCESS_FINE_LOCATION', 'RECORD_AUDIO', 'POST_NOTIFICATIONS'],
     },
     plugins: [
@@ -84,7 +84,7 @@ module.exports = {
       ['expo-notifications', { color: '#7c3aed' }],
     ],
     // Esquema para deep link conforme especificação
-    scheme: 'botaodopanico',
+    scheme: isVitaGuard ? 'vitaguard' : 'botaodopanico',
     extra: {
       apiUrl,
       appVariant,

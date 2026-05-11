@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="index, follow" />
+    <title>VitaGuard | Política de Privacidade</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #07111f;
+        --panel: rgba(15, 23, 42, 0.9);
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --line: rgba(148, 163, 184, 0.16);
+        --accent: #38bdf8;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, Arial, Helvetica, sans-serif;
+        background: linear-gradient(135deg, #040814 0%, var(--bg) 100%);
+        color: var(--text);
+        min-height: 100vh;
+      }
+      .shell { max-width: 980px; margin: 0 auto; padding: 28px 20px 48px; }
+      .hero, .card {
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.26);
+      }
+      .hero { padding: 28px; margin-bottom: 18px; }
+      h1, h2, h3 { margin-top: 0; }
+      h1 { font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.1; }
+      p, li { color: #cbd5e1; line-height: 1.7; }
+      .meta { color: var(--muted); margin-top: 6px; }
+      .card { padding: 22px; margin-bottom: 16px; }
+      .badge {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 10px 14px;
+        border: 1px solid rgba(56, 189, 248, 0.2);
+        background: rgba(56, 189, 248, 0.12);
+        color: #bae6fd;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+      ul { margin: 12px 0 0 20px; }
+      .footer {
+        margin-top: 18px;
+        padding: 18px 22px;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        background: rgba(148, 163, 184, 0.08);
+      }
+      .footer a { color: #7dd3fc; }
+      .two-col {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      @media (max-width: 800px) {
+        .two-col { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="hero">
+        <span class="badge">VitaGuard</span>
+        <h1>Política de Privacidade</h1>
+        <p class="meta">Aplicável ao uso do app, ao primeiro acesso, ao cadastro inicial e ao signin do usuário.</p>
+        <p>
+          O VitaGuard respeita a privacidade do usuário e trata apenas as informações
+          necessárias para entregar funcionalidades de emergência, autenticação e envio de alertas.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>1. Dados coletados</h2>
+        <p>O aplicativo pode coletar, conforme o uso e a autorização do usuário:</p>
+        <ul>
+          <li>dados de identificação de conta</li>
+          <li>localização</li>
+          <li>áudio gravado durante o alerta</li>
+          <li>notificações e dados técnicos de funcionamento</li>
+        </ul>
+      </section>
+
+      <section class="card two-col">
+        <div>
+          <h2>2. Finalidade do tratamento</h2>
+          <ul>
+            <li>acionamento de alertas de emergência</li>
+            <li>envio de localização em situação de risco</li>
+            <li>gravação de áudio como evidência durante o alerta</li>
+            <li>autenticação e controle de acesso</li>
+          </ul>
+        </div>
+        <div>
+          <h2>3. No primeiro acesso</h2>
+          <p>
+            Ao criar conta, aceitar o signin inicial ou continuar no app, o usuário
+            confirma ciência sobre o uso das permissões e sobre o tratamento dos dados
+            necessários ao funcionamento do VitaGuard.
+          </p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>4. Compartilhamento e segurança</h2>
+        <p>
+          Os dados são compartilhados apenas quando necessário para o funcionamento do serviço,
+          atendimento da ocorrência ou cumprimento de obrigação legal. São adotadas medidas técnicas
+          e administrativas para proteger as informações contra acesso não autorizado, perda ou alteração.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>5. Contato</h2>
+        <p>
+          Em caso de dúvidas sobre privacidade, o canal de contato oficial deve ser informado pela equipe
+          responsável pelo aplicativo.
+        </p>
+      </section>
+
+      <section class="footer">
+        <strong>Última atualização</strong>
+        <p>11 de maio de 2026</p>
+        <p><a href="/politicas/">Voltar para o hub de políticas</a></p>
+      </section>
+    </div>
+  </body>
+</html>

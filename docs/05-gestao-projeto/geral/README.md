@@ -22,3 +22,4 @@ Centralizar decisões, planos de execução e materiais de acompanhamento do pro
 - [Mock de atendimento de emergência em saúde](PLANO_MOCK_ATENDIMENTO_EMERGENCIA_SAUDE.md)
 - [Proposta de interface — modos Pânico e Emergência no mobile](PROPOSTA_MODOS_PANICO_EMERGENCIA_MOBILE.md)
 - [Escopo consolidado da plataforma](ESCOPO_CONSOLIDADO_PLATAFORMA_EMERGENCIA_SAUDE.md)
+- [Políticas web VitaGuard](POLITICAS_WEB_VITAGUARD_2026-05-11.md)
