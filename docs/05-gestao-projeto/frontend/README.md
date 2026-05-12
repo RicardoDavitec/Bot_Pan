@@ -15,6 +15,6 @@ Concentrar o planejamento e a execucao da evolucao do frontend web (admin + publ
 4. Commitar ao final de cada fase completa.
 
 ## Status atual
-- Fase em andamento: `Fase 2`
-- Ultimo item concluido: `Fase 1.3`
-- Proximo item: `Fase 2.1`
+- Fase em andamento: `Fase 3`
+- Ultimo item concluido: `Fase 2.3`
+- Proximo item: `Fase 3.1`

@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { ApiClient } from '../lib/api-client';
 import type { AuthTokens, AuthUser } from './types';
+import { readHttpErrorMessage } from '../lib/http-error';
 
 type AuthContextValue = {
   user: AuthUser | null;
@@ -20,6 +21,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [bootstrapped, setBootstrapped] = useState(false);
 
   const onUnauthorized = () => {
     setAccessToken(null);
@@ -27,9 +29,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem(REFRESH_STORAGE_KEY);
   };
 
-  const refreshAccessToken = async () => {
+  const fetchMe = async (token: string) => {
+    const me = await fetch('/api/auth/me', {
+      headers: { Authorization: `Bearer ${token}` },
+      credentials: 'include',
+    });
+
+    if (!me.ok) {
+      throw new Error('Falha ao carregar usuario');
+    }
+
+    setUser((await me.json()) as AuthUser);
+  };
+
+  const refreshAccessTokenInternal = async (): Promise<string | null> => {
     const refreshToken = localStorage.getItem(REFRESH_STORAGE_KEY);
-    if (!refreshToken) return false;
+    if (!refreshToken) return null;
 
     try {
       const tokens = await fetch('/api/auth/refresh', {
@@ -39,15 +54,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({ refreshToken }),
       });
 
-      if (!tokens.ok) return false;
+      if (!tokens.ok) return null;
 
       const body = (await tokens.json()) as AuthTokens;
       setAccessToken(body.accessToken);
       localStorage.setItem(REFRESH_STORAGE_KEY, body.refreshToken);
-      return true;
+      return body.accessToken;
     } catch {
-      return false;
+      return null;
     }
+  };
+
+  const refreshAccessToken = async () => {
+    const token = await refreshAccessTokenInternal();
+    return Boolean(token);
   };
 
   const apiClient = useMemo(
@@ -70,7 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({ email, password }),
       });
       if (!tokens.ok) {
-        const message = await tokens.text();
+        const message = await readHttpErrorMessage(tokens, 'Falha no login');
         throw new Error(message || 'Falha no login');
       }
 
@@ -78,11 +98,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setAccessToken(tokenData.accessToken);
       localStorage.setItem(REFRESH_STORAGE_KEY, tokenData.refreshToken);
 
-      const me = await fetch('/api/auth/me', {
-        headers: { Authorization: `Bearer ${tokenData.accessToken}` },
-      });
-      if (!me.ok) throw new Error('Falha ao carregar usuario');
-      setUser((await me.json()) as AuthUser);
+      await fetchMe(tokenData.accessToken);
     } finally {
       setLoading(false);
     }
@@ -99,7 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
 
       if (!response.ok) {
-        const message = await response.text();
+        const message = await readHttpErrorMessage(response, 'Falha no cadastro');
         throw new Error(message || 'Falha no cadastro');
       }
     } finally {
@@ -121,12 +137,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  useEffect(() => {
+    let mounted = true;
+
+    async function bootstrapSession() {
+      const token = await refreshAccessTokenInternal();
+      if (!token || !mounted) {
+        if (mounted) setBootstrapped(true);
+        return;
+      }
+
+      try {
+        await fetchMe(token);
+      } catch {
+        onUnauthorized();
+      } finally {
+        if (mounted) setBootstrapped(true);
+      }
+    }
+
+    void bootstrapSession();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
         user,
         accessToken,
-        loading,
+        loading: loading || !bootstrapped,
         apiClient,
         signIn,
         signUp,

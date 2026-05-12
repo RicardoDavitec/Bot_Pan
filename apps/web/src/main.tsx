@@ -9,6 +9,7 @@ import { AdminConfigPage } from './pages/admin/admin-config-page';
 import { ForbiddenPage } from './pages/forbidden-page';
 import { LoginPage } from './pages/login-page';
 import { NotFoundPage } from './pages/not-found-page';
+import { AccountStatusPage } from './pages/account-status-page';
 import { PoliciesPage } from './pages/public/policies-page';
 import { SignupPage } from './pages/signup-page';
 import { TermsPage } from './pages/public/terms-page';
@@ -24,6 +25,7 @@ const router = createBrowserRouter([
       { path: 'signup', element: <SignupPage /> },
       { path: 'politicas', element: <PoliciesPage /> },
       { path: 'termos', element: <TermsPage /> },
+      { path: 'conta-status/:status', element: <AccountStatusPage /> },
       { path: '403', element: <ForbiddenPage /> },
     ],
   },

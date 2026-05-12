@@ -18,7 +18,20 @@ export function LoginPage() {
       const redirectTo = (location.state as { from?: string } | null)?.from ?? '/admin';
       navigate(redirectTo, { replace: true });
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Falha no login');
+      const message = e instanceof Error ? e.message : 'Falha no login';
+      const normalized = message.toLowerCase();
+
+      if (normalized.includes('pendente')) {
+        navigate('/conta-status/pendente', { replace: true });
+        return;
+      }
+
+      if (normalized.includes('rejeitada')) {
+        navigate('/conta-status/rejeitada', { replace: true });
+        return;
+      }
+
+      setError(message);
     }
   }
 

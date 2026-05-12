@@ -110,6 +110,7 @@ export class AuthService {
     }
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
+    const isPublicSignup = (dto.registrationSource ?? 'SELF_REGISTERED') === 'SELF_REGISTERED';
 
     try {
       const user = await this.prisma.user.create({
@@ -119,7 +120,7 @@ export class AuthService {
           cpf: dto.cpf,
           passwordHash,
           role: 'USER',
-          accountStatus: 'ACTIVE',
+          accountStatus: isPublicSignup ? 'PENDING' : 'ACTIVE',
           active: true,
           supportOnly: dto.supportOnly ?? false,
           registrationSource: dto.registrationSource ?? 'SELF_REGISTERED',
@@ -131,6 +132,14 @@ export class AuthService {
         user.id,
         this.normalizeContactCpfs(dto.contactCpfs, user.cpf, dto.supportOnly ?? false),
       );
+
+      if (isPublicSignup) {
+        return {
+          message: 'Cadastro recebido. Conta pendente de aprovação.',
+          accountStatus: 'PENDING',
+          notFoundCpfs,
+        };
+      }
 
       return {
         ...(await this.generateTokens(user.id)),
