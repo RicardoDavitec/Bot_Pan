@@ -24,25 +24,45 @@ export function SignupPage() {
   }
 
   return (
-    <section>
-      <h2>Cadastro</h2>
-      <p>Solicite seu acesso administrativo. A conta pode ficar pendente de aprovacao.</p>
+    <div className="public-card">
+      <h2>Solicitar Acesso</h2>
+      <p>Preencha os dados abaixo. Sua conta ficará pendente de aprovação.</p>
       <form className="form" onSubmit={handleSubmit}>
         <label>
-          Nome
-          <input value={name} onChange={(e) => setName(e.target.value)} required />
+          Nome completo
+          <input
+            autoComplete="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
         </label>
         <label>
           Email
-          <input value={email} onChange={(e) => setEmail(e.target.value)} required type="email" />
+          <input
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            type="email"
+          />
         </label>
         <label>
-          CPF (11 digitos)
-          <input value={cpf} onChange={(e) => setCpf(e.target.value)} required pattern="\d{11}" />
+          CPF (somente números)
+          <input
+            inputMode="numeric"
+            maxLength={11}
+            pattern="\d{11}"
+            placeholder="00000000000"
+            value={cpf}
+            onChange={(e) => setCpf(e.target.value)}
+            required
+          />
         </label>
         <label>
           Senha
           <input
+            autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -50,20 +70,15 @@ export function SignupPage() {
             type="password"
           />
         </label>
-        {message ? <p className="ok">{message}</p> : null}
-        {error ? <p className="error">{error}</p> : null}
-        <button disabled={loading} type="submit">
+        {message ? <div className="alert alert-ok">{message}</div> : null}
+        {error ? <div className="alert alert-error">{error}</div> : null}
+        <button className="btn btn-primary btn-full" disabled={loading} type="submit">
           {loading ? 'Enviando...' : 'Solicitar cadastro'}
         </button>
       </form>
-      <p>
-        Ja possui conta? <Link to="/login">Voltar para login</Link>
+      <p className="public-nav">
+        Já possui conta? <Link to="/login">Voltar para login</Link>
       </p>
-      <footer>
-        <Link to="/politicas">Politicas de privacidade</Link>
-        {' · '}
-        <Link to="/termos">Termos de uso</Link>
-      </footer>
-    </section>
+    </div>
   );
 }

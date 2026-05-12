@@ -36,36 +36,38 @@ export function LoginPage() {
   }
 
   return (
-    <section>
+    <div className="public-card">
       <h2>Entrar</h2>
-      <p>Area administrativa protegida por autenticacao.</p>
+      <p>Área administrativa — acesso restrito.</p>
       <form className="form" onSubmit={handleSubmit}>
         <label>
           Email
-          <input value={email} onChange={(e) => setEmail(e.target.value)} required type="email" />
+          <input
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            type="email"
+          />
         </label>
         <label>
           Senha
           <input
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
             type="password"
           />
         </label>
-        {error ? <p className="error">{error}</p> : null}
-        <button disabled={loading} type="submit">
+        {error ? <div className="alert alert-error">{error}</div> : null}
+        <button className="btn btn-primary btn-full" disabled={loading} type="submit">
           {loading ? 'Entrando...' : 'Entrar'}
         </button>
       </form>
-      <p>
-        Nao possui conta? <Link to="/signup">Solicitar cadastro</Link>
+      <p className="public-nav">
+        Ainda não tem acesso? <Link to="/signup">Solicitar cadastro</Link>
       </p>
-      <footer>
-        <Link to="/politicas">Politicas de privacidade</Link>
-        {' · '}
-        <Link to="/termos">Termos de uso</Link>
-      </footer>
-    </section>
+    </div>
   );
 }

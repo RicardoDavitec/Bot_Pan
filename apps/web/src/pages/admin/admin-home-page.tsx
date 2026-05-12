@@ -2,19 +2,30 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/auth-context';
 
 export function AdminHomePage() {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
 
   return (
-    <section>
-      <h2>Painel Administrativo</h2>
-      <p>Usuario autenticado: {user?.name} ({user?.role})</p>
-      <div className="row">
-        <Link to="/admin/config">Abrir configuracoes</Link>
-        <Link to="/admin/usuarios-pendentes">Usuarios pendentes</Link>
-        <button onClick={() => void signOut()} type="button">
-          Sair
-        </button>
+    <>
+      <div className="page-header">
+        <h2>Painel Administrativo</h2>
+        <p>Bem-vindo, <strong>{user?.name}</strong>. Selecione uma funcionalidade abaixo.</p>
       </div>
-    </section>
+      <div className="grid-cards">
+        <Link to="/admin/config" className="nav-card">
+          <span className="nav-card-icon">⚙️</span>
+          <span className="nav-card-title">Configurações do Sistema</span>
+          <span className="nav-card-desc">
+            Gerencie parâmetros de tokens, expiração de senha e segurança.
+          </span>
+        </Link>
+        <Link to="/admin/usuarios-pendentes" className="nav-card">
+          <span className="nav-card-icon">👥</span>
+          <span className="nav-card-title">Usuários Pendentes</span>
+          <span className="nav-card-desc">
+            Aprove ou rejeite solicitações de acesso administrativo.
+          </span>
+        </Link>
+      </div>
+    </>
   );
 }

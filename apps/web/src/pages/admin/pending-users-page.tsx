@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/auth-context';
 
 interface PendingUser {
@@ -55,59 +54,78 @@ export function PendingUsersPage() {
   }
 
   return (
-    <section>
-      <h2>Usuarios Pendentes de Aprovacao</h2>
-      <p>
-        <Link to="/admin">← Voltar ao painel</Link>
-      </p>
+    <>
+      <div className="page-header">
+        <h2>Usuários Pendentes de Aprovação</h2>
+        <p>Gerencie as solicitações de acesso administrativo aguardando aprovação.</p>
+      </div>
 
-      {loading && <p>Carregando...</p>}
-      {error && <p className="error">{error}</p>}
-      {!loading && users.length === 0 && <p>Nenhum usuario pendente no momento.</p>}
+      {error && <div className="alert alert-error">{error}</div>}
+
+      {loading && <p className="loading-text">⏳ Carregando...</p>}
+
+      {!loading && users.length === 0 && (
+        <div className="empty-state">
+          <div style={{ fontSize: '2.5rem', marginBottom: 12 }}>✅</div>
+          <p>Nenhum usuário pendente no momento.</p>
+        </div>
+      )}
 
       {!loading && users.length > 0 && (
-        <table>
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Origem</th>
-              <th>Cadastrado em</th>
-              {isAdminMaster && <th>Acoes</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {users.map((u) => (
-              <tr key={u.id}>
-                <td>{u.name}</td>
-                <td>{u.email}</td>
-                <td>{u.role}</td>
-                <td>{u.registrationSource}</td>
-                <td>{new Date(u.createdAt).toLocaleDateString('pt-BR')}</td>
-                {isAdminMaster && (
-                  <td>
-                    <button
-                      disabled={processing === u.id}
-                      onClick={() => void handleDecision(u.id, 'ACTIVE')}
-                      type="button"
-                    >
-                      Aprovar
-                    </button>{' '}
-                    <button
-                      disabled={processing === u.id}
-                      onClick={() => void handleDecision(u.id, 'REJECTED')}
-                      type="button"
-                    >
-                      Rejeitar
-                    </button>
-                  </td>
-                )}
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Email</th>
+                <th>Perfil</th>
+                <th>Origem</th>
+                <th>Cadastrado em</th>
+                {isAdminMaster && <th>Ações</th>}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {users.map((u) => (
+                <tr key={u.id}>
+                  <td><strong>{u.name}</strong></td>
+                  <td style={{ color: 'var(--muted)' }}>{u.email}</td>
+                  <td>
+                    <span className="badge badge-pending">{u.role}</span>
+                  </td>
+                  <td style={{ color: 'var(--muted)', fontSize: '0.82rem' }}>
+                    {u.registrationSource}
+                  </td>
+                  <td style={{ color: 'var(--muted)', fontSize: '0.82rem' }}>
+                    {new Date(u.createdAt).toLocaleDateString('pt-BR')}
+                  </td>
+                  {isAdminMaster && (
+                    <td>
+                      <div className="row">
+                        <button
+                          className="btn btn-success btn-sm"
+                          disabled={processing === u.id}
+                          onClick={() => void handleDecision(u.id, 'ACTIVE')}
+                          type="button"
+                        >
+                          ✓ Aprovar
+                        </button>
+                        <button
+                          className="btn btn-danger btn-sm"
+                          disabled={processing === u.id}
+                          onClick={() => void handleDecision(u.id, 'REJECTED')}
+                          type="button"
+                        >
+                          ✕ Rejeitar
+                        </button>
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
-    </section>
+    </>
   );
 }

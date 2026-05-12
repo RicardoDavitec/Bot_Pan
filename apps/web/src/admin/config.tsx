@@ -28,7 +28,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch('/admin/config', {
+      const res = await fetch('/api/admin/config', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -48,10 +48,15 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
   }
 
   return (
-    <div style={{ padding: 16, fontFamily: 'sans-serif' }}>
-      <h2>Configurações do Sistema (Admin)</h2>
-      {error && <div style={{ color: 'red' }}>{error}</div>}
-      <div style={{ display: 'grid', gap: 8, maxWidth: 420 }}>
+    <div>
+      <div className="page-header">
+        <h2>Configurações do Sistema</h2>
+        <p>Parâmetros de tokens, expiração de senha e políticas de segurança.</p>
+      </div>
+      {error && <div className="alert alert-error">{error}</div>}
+      <div className="card" style={{ maxWidth: 520 }}>
+        <p className="card-title">Parâmetros Operacionais</p>
+        <div className="form">
         <label>
           Dias de expiração do token de dispositivo:
           <input
@@ -89,11 +94,12 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
         </label>
 
         <div>
-          <button onClick={save} disabled={saving}>
-            {saving ? 'Salvando...' : 'Salvar'}
+          <button className="btn btn-primary" onClick={save} disabled={saving}>
+            {saving ? 'Salvando...' : '💾 Salvar configurações'}
           </button>
         </div>
       </div>
     </div>
+  </div>
   );
 }

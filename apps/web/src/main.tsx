@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import { AuthProvider } from './auth/auth-context';
 import { RequireAuth, RequireRole } from './components/route-guards';
+import { AdminLayout } from './layouts/admin-layout';
 import { PublicLayout } from './layouts/public-layout';
 import { AdminHomePage } from './pages/admin/admin-home-page';
 import { AdminConfigPage } from './pages/admin/admin-config-page';
@@ -37,9 +38,14 @@ const router = createBrowserRouter([
       {
         element: <RequireRole allowedRoles={['ADMIN', 'ADMIN_MASTER']} />,
         children: [
-          { index: true, element: <AdminHomePage /> },
-          { path: 'config', element: <AdminConfigPage /> },
-          { path: 'usuarios-pendentes', element: <PendingUsersPage /> },
+          {
+            element: <AdminLayout />,
+            children: [
+              { index: true, element: <AdminHomePage /> },
+              { path: 'config', element: <AdminConfigPage /> },
+              { path: 'usuarios-pendentes', element: <PendingUsersPage /> },
+            ],
+          },
         ],
       },
     ],
