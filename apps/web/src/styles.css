@@ -36,7 +36,9 @@ body {
   align-items: center;
   justify-content: flex-start;
   padding: 48px 16px 32px;
-  background: radial-gradient(ellipse at 60% 0%, #0f2033 0%, #07111f 60%);
+  background:
+    linear-gradient(120deg, rgba(7, 17, 31, 0.92), rgba(15, 23, 42, 0.9)),
+    url('/safevida.jpeg') center/cover no-repeat fixed;
 }
 
 .public-brand {
@@ -108,7 +110,9 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  background:
+    linear-gradient(120deg, rgba(7, 17, 31, 0.94), rgba(15, 23, 42, 0.9)),
+    url('/safevida.jpeg') center/cover no-repeat fixed;
 }
 
 .admin-topbar {
@@ -246,6 +250,14 @@ body {
   transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
 }
 
+.nav-card-button {
+  border: 1px solid var(--border);
+  text-align: left;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+}
+
 .nav-card:hover {
   border-color: var(--accent);
   transform: translateY(-2px);
@@ -324,6 +336,22 @@ input {
 }
 
 input:focus { border-color: var(--accent); }
+
+select {
+  height: 40px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 12px;
+  color: var(--text);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.15s;
+  width: 100%;
+  font-family: inherit;
+}
+
+select:focus { border-color: var(--accent); }
 
 /* ── Table ───────────────────────────────────────────── */
 .table-wrap {
@@ -419,6 +447,59 @@ tbody tr:last-child td { border-bottom: none; }
   gap: 8px;
   align-items: center;
   flex-wrap: wrap;
+}
+
+.row.end {
+  justify-content: flex-end;
+}
+
+.stack {
+  display: grid;
+  gap: 14px;
+}
+
+.split {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.toolbar.wrap {
+  flex-wrap: wrap;
+}
+
+.toolbar input {
+  max-width: 320px;
+}
+
+.mt-8 {
+  margin-top: 8px;
+}
+
+.mt-16 {
+  margin-top: 16px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.82rem;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  font-size: 0.78rem;
+}
+
+.acoes-col {
+  min-width: 220px;
 }
 
 /* ── Responsive ──────────────────────────────────────── */

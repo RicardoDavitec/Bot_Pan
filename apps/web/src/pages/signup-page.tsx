@@ -17,7 +17,7 @@ export function SignupPage() {
     setMessage(null);
     try {
       await signUp({ name, email, cpf, password, registrationSource: 'SELF_REGISTERED' });
-      setMessage('Cadastro enviado. Aguarde aprovacao do administrador master.');
+      setMessage('Solicitação enviada com sucesso. Aguarde a aprovação de um Administrador Master.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha no cadastro');
     }
@@ -26,7 +26,7 @@ export function SignupPage() {
   return (
     <div className="public-card">
       <h2>Solicitar Acesso</h2>
-      <p>Preencha os dados abaixo. Sua conta ficará pendente de aprovação.</p>
+      <p>Preencha os dados abaixo para solicitar acesso ao painel Safe Vida.</p>
       <form className="form" onSubmit={handleSubmit}>
         <label>
           Nome completo

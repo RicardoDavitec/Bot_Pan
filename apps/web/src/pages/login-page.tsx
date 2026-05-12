@@ -38,7 +38,7 @@ export function LoginPage() {
   return (
     <div className="public-card">
       <h2>Entrar</h2>
-      <p>Área administrativa — acesso restrito.</p>
+      <p>Painel administrativo Safe Vida. Acesso restrito a perfis autorizados.</p>
       <form className="form" onSubmit={handleSubmit}>
         <label>
           Email
@@ -66,7 +66,7 @@ export function LoginPage() {
         </button>
       </form>
       <p className="public-nav">
-        Ainda não tem acesso? <Link to="/signup">Solicitar cadastro</Link>
+        Não possui acesso? <Link to="/signup">Solicitar cadastro</Link>
       </p>
     </div>
   );

@@ -7,6 +7,10 @@ import { AdminLayout } from './layouts/admin-layout';
 import { PublicLayout } from './layouts/public-layout';
 import { AdminHomePage } from './pages/admin/admin-home-page';
 import { AdminConfigPage } from './pages/admin/admin-config-page';
+import { AdminAccessPage } from './pages/admin/admin-access-page';
+import { AdminUsersPage } from './pages/admin/admin-users-page';
+import { AdminContactsPage } from './pages/admin/admin-contacts-page';
+import { AdminReportsPage } from './pages/admin/admin-reports-page';
 import { PendingUsersPage } from './pages/admin/pending-users-page';
 import { ForbiddenPage } from './pages/forbidden-page';
 import { LoginPage } from './pages/login-page';
@@ -44,6 +48,11 @@ const router = createBrowserRouter([
               { index: true, element: <AdminHomePage /> },
               { path: 'config', element: <AdminConfigPage /> },
               { path: 'usuarios-pendentes', element: <PendingUsersPage /> },
+              { path: 'acessos', element: <AdminAccessPage /> },
+              { path: 'usuarios', element: <AdminUsersPage /> },
+              { path: 'contatos', element: <AdminContactsPage /> },
+              { path: 'dados', element: <Navigate to="/admin/usuarios" replace /> },
+              { path: 'relatorios', element: <AdminReportsPage /> },
             ],
           },
         ],

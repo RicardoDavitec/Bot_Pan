@@ -10,6 +10,10 @@ export type AuthUser = {
   role: UserRole;
   accountStatus?: AccountStatus;
   active: boolean;
+  supportOnly?: boolean;
+  mustChangePassword?: boolean;
+  registrationSource?: 'ASSISTED_PANEL' | 'INVITED' | 'OPEN_APP' | 'SELF_REGISTERED';
+  createdAt?: string;
 };
 
 export type AuthTokens = {

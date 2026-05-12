@@ -3,7 +3,7 @@ import { Link, Outlet } from 'react-router-dom';
 export function PublicLayout() {
   return (
     <div className="public-shell">
-      <Link to="/login" className="public-brand">⚡ Bot Pan</Link>
+      <Link to="/login" className="public-brand">Safe Vida</Link>
       <Outlet />
       <footer className="public-footer">
         <Link to="/politicas">Políticas de privacidade</Link>

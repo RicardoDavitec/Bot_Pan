@@ -7,24 +7,24 @@ type StatusView = {
 
 const statusMap: Record<string, StatusView> = {
   pendente: {
-    title: 'Conta pendente',
-    message: 'Seu cadastro foi recebido e aguarda aprovacao de um ADMIN_MASTER.',
+    title: 'Conta em análise',
+    message: 'Sua solicitação foi recebida e aguarda aprovação de um Administrador Master.',
   },
   rejeitada: {
     title: 'Conta rejeitada',
-    message: 'Seu cadastro foi rejeitado. Entre em contato com a administracao para revisao.',
+    message: 'Sua solicitação foi rejeitada. Entre em contato com a administração para revisão.',
   },
   ativa: {
     title: 'Conta ativa',
-    message: 'Sua conta esta ativa. Voce pode acessar com email e senha na tela de login.',
+    message: 'Sua conta está ativa. Utilize e-mail e senha para acessar o painel.',
   },
 };
 
 export function AccountStatusPage() {
   const { status = '' } = useParams();
   const view = statusMap[status] ?? {
-    title: 'Status de conta',
-    message: 'Nao foi possivel identificar o status da conta.',
+    title: 'Status da conta',
+    message: 'Não foi possível identificar o status informado.',
   };
 
   return (

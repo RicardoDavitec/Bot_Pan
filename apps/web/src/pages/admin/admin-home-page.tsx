@@ -7,8 +7,8 @@ export function AdminHomePage() {
   return (
     <>
       <div className="page-header">
-        <h2>Painel Administrativo</h2>
-        <p>Bem-vindo, <strong>{user?.name}</strong>. Selecione uma funcionalidade abaixo.</p>
+        <h2>Painel Administrativo Safe Vida</h2>
+        <p>Bem-vindo, <strong>{user?.name}</strong>. Selecione uma área para continuar.</p>
       </div>
       <div className="grid-cards">
         <Link to="/admin/config" className="nav-card">
@@ -23,6 +23,34 @@ export function AdminHomePage() {
           <span className="nav-card-title">Usuários Pendentes</span>
           <span className="nav-card-desc">
             Aprove ou rejeite solicitações de acesso administrativo.
+          </span>
+        </Link>
+        <Link to="/admin/acessos" className="nav-card">
+          <span className="nav-card-icon">🛡️</span>
+          <span className="nav-card-title">Acessos e Permissões</span>
+          <span className="nav-card-desc">
+            Defina perfis Master, Admin Pânico e Admin Saúde para administradores.
+          </span>
+        </Link>
+        <Link to="/admin/usuarios" className="nav-card">
+          <span className="nav-card-icon">🗂️</span>
+          <span className="nav-card-title">Usuários</span>
+          <span className="nav-card-desc">
+            Gerencie perfis, função, status e dispositivos vinculados.
+          </span>
+        </Link>
+        <Link to="/admin/contatos" className="nav-card">
+          <span className="nav-card-icon">📇</span>
+          <span className="nav-card-title">Contatos</span>
+          <span className="nav-card-desc">
+            Associe contatos de emergência a usuários selecionáveis.
+          </span>
+        </Link>
+        <Link to="/admin/relatorios" className="nav-card">
+          <span className="nav-card-icon">📊</span>
+          <span className="nav-card-title">Relatórios Operacionais</span>
+          <span className="nav-card-desc">
+            Exiba e exporte logs de auditoria, eventos e notificações.
           </span>
         </Link>
       </div>
