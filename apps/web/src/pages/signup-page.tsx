@@ -59,6 +59,11 @@ export function SignupPage() {
       <p>
         Ja possui conta? <Link to="/login">Voltar para login</Link>
       </p>
+      <footer>
+        <Link to="/politicas">Politicas de privacidade</Link>
+        {' · '}
+        <Link to="/termos">Termos de uso</Link>
+      </footer>
     </section>
   );
 }

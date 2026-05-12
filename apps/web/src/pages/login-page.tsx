@@ -61,6 +61,11 @@ export function LoginPage() {
       <p>
         Nao possui conta? <Link to="/signup">Solicitar cadastro</Link>
       </p>
+      <footer>
+        <Link to="/politicas">Politicas de privacidade</Link>
+        {' · '}
+        <Link to="/termos">Termos de uso</Link>
+      </footer>
     </section>
   );
 }

@@ -88,8 +88,9 @@ Refatorar `apps/web` para uma SPA profissional com autenticacao robusta, separan
 - [x] Fase 3.3: Restringir aprovacao/reprovacao para `ADMIN_MASTER`.
 - [x] Fase 3.4: Registrar auditoria de aprovacao (usuario alvo, aprovador, data/hora, acao).
 - [ ] Fase 4.1: Manter `public/politicas/*` e adicionar `public/termos/*` como rotas publicas estaticas.
-- [ ] Fase 4.2: Ajustar `docker/frontend/nginx.conf` para nao exigir login em politicas/termos.
-- [ ] Fase 4.3: Inserir links de politicas/termos na pagina de login e telas publicas.
+- [x] Fase 4.1: Manter `public/politicas/*` e adicionar `public/termos/*` como rotas publicas estaticas.
+- [x] Fase 4.2: Ajustar `docker/frontend/nginx.conf` para nao exigir login em politicas/termos.
+- [x] Fase 4.3: Inserir links de politicas/termos na pagina de login e telas publicas.
 - [ ] Fase 5.1: Aplicar rate-limit em login/signup e revisar validacoes de DTO.
 - [ ] Fase 5.2: Endurecer CORS/cookies de sessao e headers de seguranca no Nginx.
 - [ ] Fase 6.1: Validar fluxos E2E (signup pendente -> aprovacao master -> login -> acesso por role).
@@ -104,6 +105,7 @@ Refatorar `apps/web` para uma SPA profissional com autenticacao robusta, separan
 - 2026-05-12: Fase 1 concluida com base SPA em `apps/web` (Vite + React/TS), rotas principais (`/login`, `/signup`, `/admin/*`, `/politicas/*`, `/termos/*`) e guardas de autenticacao/role com tratamento inicial de 401/403.
 - 2026-05-12: Fase 2 concluida com `SignIn` tratando estados pendente/rejeitada, `SignUp` publico criando conta `PENDING` e ciclo de sessao integrado com `/auth/me`, `/auth/refresh` e `/auth/logout`.
 - 2026-05-12: Fase 3 concluida com endpoint `GET /users/pending`, endpoint `PATCH /users/:id/status` restrito a `ADMIN_MASTER`, auditoria via `AuditService` e pagina de aprovacao `PendingUsersPage` com botoes Aprovar/Rejeitar visiveis apenas para `ADMIN_MASTER`.
+- 2026-05-12: Fase 4 concluida. Arquivos `public/politicas/*` e `public/termos/*` ja existiam; nginx sem restricao de auth (try_files + SPA rotas publicas); links de politicas e termos adicionados ao rodape de `LoginPage` e `SignupPage`.
 
 **Checklist Diario de Progresso**
 - [ ] Definir objetivo do dia (1 frase)
