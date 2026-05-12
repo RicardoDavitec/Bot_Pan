@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Request,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -15,7 +16,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { CreateUserDto, UpdateUserDto } from './dto';
+import { CreateUserDto, UpdateUserDto, UpdateAccountStatusDto } from './dto';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { UsersService } from './users.service';
@@ -43,6 +44,13 @@ export class UsersController {
     return this.usersService.findAll();
   }
 
+  @Get('pending')
+  @ApiOperation({ summary: 'Lista usuários com cadastro pendente de aprovação' })
+  @ApiResponse({ status: 200, description: 'Lista de usuários pendentes' })
+  findPending() {
+    return this.usersService.findPending();
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Busca usuário por id' })
   @ApiResponse({ status: 200, description: 'Usuário encontrado' })
@@ -57,6 +65,19 @@ export class UsersController {
   @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
   update(@Param('id') id: string, @Body() dto: UpdateUserDto) {
     return this.usersService.update(id, dto);
+  }
+
+  @Patch(':id/status')
+  @Roles('ADMIN_MASTER')
+  @ApiOperation({ summary: 'Aprova ou rejeita usuario pendente (somente ADMIN_MASTER)' })
+  @ApiResponse({ status: 200, description: 'Status atualizado' })
+  @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
+  updateStatus(
+    @Param('id') id: string,
+    @Body() dto: UpdateAccountStatusDto,
+    @Request() req: { user: { id: string } },
+  ) {
+    return this.usersService.updateAccountStatus(id, dto.accountStatus, req.user.id);
   }
 
   @Delete(':id')

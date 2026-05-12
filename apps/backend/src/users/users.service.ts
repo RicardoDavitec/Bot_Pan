@@ -5,6 +5,8 @@ import {
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
+import { AuditService } from '../audit/audit.service';
+import type { AccountStatus } from '../auth/auth.constants';
 import { CreateUserDto, UpdateUserDto } from './dto';
 
 const userSelect = {
@@ -30,7 +32,10 @@ const userSelect = {
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditService: AuditService,
+  ) {}
 
   async create(dto: CreateUserDto) {
     await this.ensureUniqueFields(dto.email, dto.cpf);
@@ -65,6 +70,33 @@ export class UsersService {
       orderBy: { createdAt: 'desc' },
       select: userSelect,
     });
+  }
+
+  async findPending() {
+    return this.prisma.user.findMany({
+      where: { accountStatus: 'PENDING' },
+      orderBy: { createdAt: 'asc' },
+      select: userSelect,
+    });
+  }
+
+  async updateAccountStatus(id: string, status: AccountStatus, approverId: string) {
+    await this.ensureExists(id);
+
+    const user = await this.prisma.user.update({
+      where: { id },
+      data: { accountStatus: status },
+      select: userSelect,
+    });
+
+    await this.auditService.create(approverId, {
+      action: status === 'ACTIVE' ? 'APPROVE_USER' : 'REJECT_USER',
+      entityType: 'USER',
+      entityId: id,
+      metadata: { targetStatus: status, targetUserId: id },
+    });
+
+    return user;
   }
 
   async findOne(id: string) {

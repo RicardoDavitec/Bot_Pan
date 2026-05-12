@@ -10,6 +10,7 @@ export function AdminHomePage() {
       <p>Usuario autenticado: {user?.name} ({user?.role})</p>
       <div className="row">
         <Link to="/admin/config">Abrir configuracoes</Link>
+        <Link to="/admin/usuarios-pendentes">Usuarios pendentes</Link>
         <button onClick={() => void signOut()} type="button">
           Sair
         </button>

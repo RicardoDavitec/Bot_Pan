@@ -83,10 +83,10 @@ Refatorar `apps/web` para uma SPA profissional com autenticacao robusta, separan
 - [x] Fase 2.1: Implementar `SignIn` com tratamento de conta pendente/rejeitada.
 - [x] Fase 2.2: Implementar `SignUp` publico com criacao de conta pendente.
 - [x] Fase 2.3: Integrar `/auth/me`, `/auth/refresh`, `/auth/logout` no ciclo de sessao.
-- [ ] Fase 3.1: Refatorar painel atual para `AdminConfigPage` protegido por role.
-- [ ] Fase 3.2: Criar tela de aprovacao de usuarios pendentes.
-- [ ] Fase 3.3: Restringir aprovacao/reprovacao para `ADMIN_MASTER`.
-- [ ] Fase 3.4: Registrar auditoria de aprovacao (usuario alvo, aprovador, data/hora, acao).
+- [x] Fase 3.1: Refatorar painel atual para `AdminConfigPage` protegido por role.
+- [x] Fase 3.2: Criar tela de aprovacao de usuarios pendentes.
+- [x] Fase 3.3: Restringir aprovacao/reprovacao para `ADMIN_MASTER`.
+- [x] Fase 3.4: Registrar auditoria de aprovacao (usuario alvo, aprovador, data/hora, acao).
 - [ ] Fase 4.1: Manter `public/politicas/*` e adicionar `public/termos/*` como rotas publicas estaticas.
 - [ ] Fase 4.2: Ajustar `docker/frontend/nginx.conf` para nao exigir login em politicas/termos.
 - [ ] Fase 4.3: Inserir links de politicas/termos na pagina de login e telas publicas.
@@ -95,6 +95,7 @@ Refatorar `apps/web` para uma SPA profissional com autenticacao robusta, separan
 - [ ] Fase 6.1: Validar fluxos E2E (signup pendente -> aprovacao master -> login -> acesso por role).
 - [ ] Fase 6.2: Validar regressao de rotas publicas sem autenticacao.
 - [ ] Fase 6.3: Atualizar documentacao frontend e registro tecnico final de execucao.
+- [ ] Fase 6.4: Bump de versao semantica (semver) nos `package.json` de `apps/backend`, `apps/web` e `apps/mobile`. O versionamento dos modulos e feito apenas aqui, ao final de todas as 6 fases.
 - [ ] Go-live: Build de producao + checklist de rollback.
 
 **Registro de Execucao**
@@ -102,6 +103,7 @@ Refatorar `apps/web` para uma SPA profissional com autenticacao robusta, separan
 - 2026-05-12: Fase 0.2 e 0.3 concluidas com formalizacao de estados de conta (`PENDING`, `ACTIVE`, `REJECTED`), transicoes permitidas e politica de sessao web no documento `DECISAO_2026-05-12_FASE_0_2_0_3_ESTADOS_CONTA_E_SESSAO_WEB.md`.
 - 2026-05-12: Fase 1 concluida com base SPA em `apps/web` (Vite + React/TS), rotas principais (`/login`, `/signup`, `/admin/*`, `/politicas/*`, `/termos/*`) e guardas de autenticacao/role com tratamento inicial de 401/403.
 - 2026-05-12: Fase 2 concluida com `SignIn` tratando estados pendente/rejeitada, `SignUp` publico criando conta `PENDING` e ciclo de sessao integrado com `/auth/me`, `/auth/refresh` e `/auth/logout`.
+- 2026-05-12: Fase 3 concluida com endpoint `GET /users/pending`, endpoint `PATCH /users/:id/status` restrito a `ADMIN_MASTER`, auditoria via `AuditService` e pagina de aprovacao `PendingUsersPage` com botoes Aprovar/Rejeitar visiveis apenas para `ADMIN_MASTER`.
 
 **Checklist Diario de Progresso**
 - [ ] Definir objetivo do dia (1 frase)

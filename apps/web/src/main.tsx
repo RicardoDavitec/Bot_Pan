@@ -6,6 +6,7 @@ import { RequireAuth, RequireRole } from './components/route-guards';
 import { PublicLayout } from './layouts/public-layout';
 import { AdminHomePage } from './pages/admin/admin-home-page';
 import { AdminConfigPage } from './pages/admin/admin-config-page';
+import { PendingUsersPage } from './pages/admin/pending-users-page';
 import { ForbiddenPage } from './pages/forbidden-page';
 import { LoginPage } from './pages/login-page';
 import { NotFoundPage } from './pages/not-found-page';
@@ -38,6 +39,7 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <AdminHomePage /> },
           { path: 'config', element: <AdminConfigPage /> },
+          { path: 'usuarios-pendentes', element: <PendingUsersPage /> },
         ],
       },
     ],
