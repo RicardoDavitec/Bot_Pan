@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { SyncDeviceDto } from './dto';
 
@@ -76,5 +76,36 @@ export class DevicesService {
       orderBy: [{ active: 'desc' }, { lastSeenAt: 'desc' }],
       select: deviceSelect,
     });
+  }
+
+  async remove(userId: string, deviceId: string) {
+    const device = await this.prisma.device.findFirst({
+      where: { id: deviceId, userId },
+      select: { id: true },
+    });
+
+    if (!device) {
+      throw new NotFoundException('Dispositivo não encontrado');
+    }
+
+    const updated = await this.prisma.device.update({
+      where: { id: deviceId },
+      data: {
+        active: false,
+        signinTokenHash: null,
+        signinTokenExpiresAt: null,
+      },
+      select: deviceSelect,
+    });
+
+    await this.prisma.deviceToken.updateMany({
+      where: { deviceId },
+      data: { deviceId: null },
+    });
+
+    return {
+      message: 'Dispositivo removido com sucesso',
+      device: updated,
+    };
   }
 }

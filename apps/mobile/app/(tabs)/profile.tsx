@@ -11,10 +11,12 @@ import {
   Keyboard,
   Switch,
   Linking,
+  Alert,
 } from 'react-native';
-import { auth } from '@/lib/api';
-import { devices } from '@/lib/api';
+import { useRouter } from 'expo-router';
+import { auth, devices, setToken, type UserDevice } from '@/lib/api';
 import { fetchAddressByCep } from '@/lib/viacep';
+import { clearStorage } from '@/lib/storage';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
 import {
   getDisguiseMode,
@@ -29,6 +31,7 @@ import {
 } from '@/lib/settings';
 import {
   buildDeviceIdentifier,
+  clearDeviceSigninToken,
   getAppVersion,
   getDeviceName,
   getDevicePlatform,
@@ -45,6 +48,7 @@ const HEALTH_RISK_LABEL: Record<'LOW' | 'MEDIUM' | 'HIGH', string> = {
 };
 
 export default function ProfileScreen() {
+  const router = useRouter();
   const [user, setUser] = useState<{
     id: string;
     name: string;
@@ -74,12 +78,16 @@ export default function ProfileScreen() {
   const [disguiseMode, setDisguiseModeState] = useState(false);
   const [healthModeEnabled, setHealthModeEnabledState] = useState(false);
   const [healthRiskProfile, setHealthRiskProfileState] = useState<'LOW' | 'MEDIUM' | 'HIGH'>('HIGH');
+  const [deviceList, setDeviceList] = useState<UserDevice[]>([]);
+  const [deviceIdentifierLocal, setDeviceIdentifierLocal] = useState('');
+  const [deviceActionLoadingId, setDeviceActionLoadingId] = useState<string | null>(null);
+  const [deactivatingAccount, setDeactivatingAccount] = useState(false);
 
   function load() {
-    auth
-      .me()
-      .then((u) => {
+    Promise.all([auth.me(), devices.list()])
+      .then(async ([u, loadedDevices]) => {
         setUser(u);
+        setDeviceList(loadedDevices);
         const parts = (u.name || '').trim().split(/\s+/);
         setFirstName(parts[0] ?? '');
         setLastName(parts.slice(1).join(' ') ?? '');
@@ -90,6 +98,8 @@ export default function ProfileScreen() {
         setNeighborhood(u.neighborhood ?? '');
         setCity(u.city ?? '');
         setState(u.state ?? '');
+        const localIdentifier = await buildDeviceIdentifier(u.id);
+        setDeviceIdentifierLocal(localIdentifier);
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
@@ -171,6 +181,74 @@ export default function ProfileScreen() {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleRemoveDevice(device: UserDevice) {
+    const isLocal = device.deviceIdentifier === deviceIdentifierLocal;
+    Alert.alert(
+      'Remover dispositivo',
+      isLocal
+        ? 'Ao remover este dispositivo local, você perderá acesso e precisará fazer novo cadastro neste aparelho. Deseja continuar?'
+        : 'Deseja remover este dispositivo da sua conta?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Remover',
+          style: 'destructive',
+          onPress: async () => {
+            setError('');
+            setDeviceActionLoadingId(device.id);
+            try {
+              await devices.remove(device.id);
+
+              if (isLocal) {
+                await auth.logout().catch(() => {});
+                setToken(null);
+                await clearStorage().catch(() => {});
+                await clearDeviceSigninToken().catch(() => {});
+                router.replace({ pathname: '/login', params: { notice: 'resignup-required' } });
+                return;
+              }
+
+              setDeviceList((prev) => prev.filter((d) => d.id !== device.id));
+            } catch (e: unknown) {
+              setError(e instanceof Error ? e.message : 'Erro ao remover dispositivo');
+            } finally {
+              setDeviceActionLoadingId(null);
+            }
+          },
+        },
+      ],
+    );
+  }
+
+  async function handleDeactivateAccount() {
+    Alert.alert(
+      'Cancelar minha conta',
+      'Sua conta ficará inativa, sem acesso no app. Seus dados permanecerão na base e você precisará realizar novo cadastro para voltar a usar.',
+      [
+        { text: 'Voltar', style: 'cancel' },
+        {
+          text: 'Confirmar cancelamento',
+          style: 'destructive',
+          onPress: async () => {
+            setDeactivatingAccount(true);
+            setError('');
+            try {
+              await auth.deactivate('Cancelamento solicitado pelo usuario no app mobile');
+              setToken(null);
+              await clearStorage().catch(() => {});
+              await clearDeviceSigninToken().catch(() => {});
+              router.replace('/register');
+            } catch (e: unknown) {
+              setError(e instanceof Error ? e.message : 'Erro ao cancelar conta');
+            } finally {
+              setDeactivatingAccount(false);
+            }
+          },
+        },
+      ],
+    );
   }
 
   if (loading) {
@@ -308,6 +386,43 @@ export default function ProfileScreen() {
       </View>
 
       <View style={styles.card}>
+        <Text style={styles.section}>Dispositivos vinculados</Text>
+        <Text style={styles.hint}>
+          Você pode remover este dispositivo local ou qualquer outro vinculado à sua conta.
+        </Text>
+        {deviceList.length === 0 ? (
+          <Text style={styles.value}>Nenhum dispositivo ativo encontrado.</Text>
+        ) : (
+          deviceList.map((device) => {
+            const isLocal = device.deviceIdentifier === deviceIdentifierLocal;
+            const loadingAction = deviceActionLoadingId === device.id;
+            return (
+              <View key={device.id} style={styles.deviceItem}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.deviceTitle}>
+                    {device.deviceName || `Dispositivo ${device.platform.toUpperCase()}`}
+                    {isLocal ? ' (local)' : ''}
+                  </Text>
+                  <Text style={styles.deviceDetail}>Plataforma: {device.platform}</Text>
+                  <Text style={styles.deviceDetail}>Versão app: {device.appVersion || '-'}</Text>
+                  <Text style={styles.deviceDetail}>
+                    Último acesso: {device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString('pt-BR') : 'sem registro'}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  style={[styles.removeDeviceButton, loadingAction && styles.buttonDisabled]}
+                  onPress={() => handleRemoveDevice(device)}
+                  disabled={loadingAction}
+                >
+                  <Text style={styles.removeDeviceButtonText}>{loadingAction ? 'Removendo...' : 'Remover'}</Text>
+                </TouchableOpacity>
+              </View>
+            );
+          })
+        )}
+      </View>
+
+      <View style={styles.card}>
         <Text style={styles.section}>Endereço</Text>
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <Text style={styles.label}>CEP</Text>
@@ -378,6 +493,15 @@ export default function ProfileScreen() {
         >
           <Text style={styles.buttonText}>{saving ? 'Salvando...' : 'Salvar'}</Text>
         </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.cancelAccountButton, deactivatingAccount && styles.buttonDisabled]}
+          onPress={handleDeactivateAccount}
+          disabled={deactivatingAccount}
+        >
+          <Text style={styles.cancelAccountButtonText}>
+            {deactivatingAccount ? 'Cancelando conta...' : 'Cancelar minha conta'}
+          </Text>
+        </TouchableOpacity>
       </View>
     </ScrollView>
   );
@@ -414,4 +538,33 @@ const styles = StyleSheet.create({
   buttonText: { ...typography.button, color: colors.onPrimary },
   linkButton: { marginTop: spacing.md },
   linkText: { ...typography.body, color: colors.primary, fontWeight: '600' },
+  deviceItem: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
+    padding: spacing.md,
+    marginTop: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  deviceTitle: { ...typography.body, color: colors.text, fontWeight: '600' },
+  deviceDetail: { ...typography.caption, color: colors.gray, marginTop: 2 },
+  removeDeviceButton: {
+    borderWidth: 1,
+    borderColor: colors.error,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  removeDeviceButtonText: { ...typography.caption, color: colors.error, fontWeight: '600' },
+  cancelAccountButton: {
+    marginTop: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.error,
+    borderRadius: radius.sm,
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+  },
+  cancelAccountButtonText: { ...typography.body, color: colors.error, fontWeight: '700' },
 });

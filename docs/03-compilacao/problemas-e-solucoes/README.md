@@ -17,3 +17,4 @@ Registrar tentativas, falhas, diagnósticos e correções do projeto.
 - [Build APK mobile com ajuste de Android SDK](TENTATIVA_2026-05-07_BUILD_APK_ANDROID_SDK_ENV.md)
 - [Upload AAB rejeitado por assinatura SHA1 incorreta](TENTATIVA_2026-05-11_PLAYSTORE_SHA1_ASSINATURA_INVALIDA.md)
 - [Prisma db push com erro de DATABASE_URL e porta](TENTATIVA_2026-05-12_PRISMA_DB_PUSH_DATABASE_URL_E_PORTA.md)
+- [Rebuild mobile com signup/signin e gestao de dispositivos](TENTATIVA_2026-05-12_REBUILD_MOBILE_FLUXO_SIGNUP_SIGNIN_DISPOSITIVOS.md)

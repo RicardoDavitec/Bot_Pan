@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { auth, setToken, panicEvents, devices } from '@/lib/api';
 import { setStoredToken, setStoredRefreshToken, setStoredUser } from '@/lib/storage';
 import { registerPushTokenIfPossible } from '@/lib/push-notifications';
@@ -30,18 +30,34 @@ import { getDisguiseMode, getHealthModeEnabled, getHealthRiskProfile } from '@/l
 
 export default function LoginScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ email?: string; notice?: string }>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [notice, setNotice] = useState('');
 
   useEffect(() => {
     AsyncStorage.getItem('@panico_terms_accepted')
       .then((v) => setTermsAccepted(v === '1'))
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (typeof params.email === 'string' && params.email.trim()) {
+      setEmail(params.email.trim());
+    }
+
+    if (params.notice === 'pending') {
+      setNotice('Cadastro recebido. Aguarde aprovação administrativa para entrar.');
+    } else if (params.notice === 'resignup-required') {
+      setNotice('Este dispositivo foi desvinculado. Faça um novo cadastro para voltar a usar neste aparelho.');
+    } else {
+      setNotice('');
+    }
+  }, [params.email, params.notice]);
 
   async function handleLogin() {
     Keyboard.dismiss();
@@ -140,6 +156,7 @@ export default function LoginScreen() {
         <Text style={styles.subtitle}>Entre com sua conta para acessar o atendimento</Text>
 
         <View style={styles.card}>
+          {notice ? <Text style={styles.notice}>{notice}</Text> : null}
           {error ? <Text style={styles.error}>{error}</Text> : null}
           <TextInput
             style={styles.input}
@@ -257,6 +274,16 @@ const styles = StyleSheet.create({
     ...typography.bodySmall,
     color: colors.error,
     marginBottom: spacing.md,
+  },
+  notice: {
+    ...typography.bodySmall,
+    color: colors.primary,
+    marginBottom: spacing.md,
+    backgroundColor: 'rgba(0, 91, 187, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 91, 187, 0.2)',
+    borderRadius: radius.sm,
+    padding: spacing.sm,
   },
   input: {
     ...inputStyle,

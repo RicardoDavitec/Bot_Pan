@@ -75,6 +75,48 @@ export class AuthService {
         throw new ConflictException('CPF e email pertencem a usuários diferentes');
       }
 
+      // Reativação de conta previamente inativada: exige novo signUp.
+      if (!existing.active) {
+        const passwordHash = await bcrypt.hash(dto.password, 10);
+        const isPublicSignup = (dto.registrationSource ?? 'SELF_REGISTERED') === 'SELF_REGISTERED';
+
+        const reactivated = await this.prisma.user.update({
+          where: { id: existing.id },
+          data: {
+            name: dto.name,
+            email: dto.email,
+            cpf: dto.cpf,
+            passwordHash,
+            active: true,
+            supportOnly: dto.supportOnly ?? false,
+            registrationSource: dto.registrationSource ?? 'SELF_REGISTERED',
+            accountStatus: isPublicSignup ? 'PENDING' : 'ACTIVE',
+            mustChangePassword: false,
+          },
+        });
+
+        // Novo cadastro substitui vínculos antigos de contatos para evitar dados obsoletos.
+        await this.prisma.emergencyContact.deleteMany({ where: { userId: reactivated.id } });
+
+        const notFoundCpfs = await this.linkEmergencyContactsFromCpfs(
+          reactivated.id,
+          this.normalizeContactCpfs(dto.contactCpfs, reactivated.cpf, dto.supportOnly ?? false),
+        );
+
+        if (isPublicSignup) {
+          return {
+            message: 'Cadastro recebido. Conta pendente de aprovação.',
+            accountStatus: 'PENDING',
+            notFoundCpfs,
+          };
+        }
+
+        return {
+          ...(await this.generateTokens(reactivated.id)),
+          notFoundCpfs,
+        };
+      }
+
       if (existing.registrationSource === 'INVITED') {
         const passwordHash = await bcrypt.hash(dto.password, 10);
         const updated = await this.prisma.user.update({
@@ -324,6 +366,49 @@ export class AuthService {
     });
 
     return { message: 'Senha alterada com sucesso' };
+  }
+
+  async deactivateAccount(userId: string, reason?: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || !user.active) {
+      throw new UnauthorizedException('Usuário não encontrado ou inativo');
+    }
+
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: userId },
+        data: { active: false },
+      }),
+      this.prisma.refreshToken.deleteMany({ where: { userId } }),
+      this.prisma.device.updateMany({
+        where: { userId },
+        data: {
+          active: false,
+          signinTokenHash: null,
+          signinTokenExpiresAt: null,
+        },
+      }),
+      this.prisma.deviceToken.updateMany({
+        where: {
+          ownerType: 'USER',
+          ownerId: userId,
+        },
+        data: {
+          deviceId: null,
+        },
+      }),
+      this.prisma.auditLog.create({
+        data: {
+          userId,
+          action: 'DEACTIVATE_ACCOUNT',
+          entityType: 'USER',
+          entityId: userId,
+          metadata: reason ? { reason } : undefined,
+        },
+      }),
+    ]);
+
+    return { message: 'Conta inativada com sucesso' };
   }
 
   /**

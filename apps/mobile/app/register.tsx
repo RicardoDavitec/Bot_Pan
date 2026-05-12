@@ -164,6 +164,24 @@ export default function RegisterScreen() {
         state: state || undefined,
       });
 
+      if (result.accountStatus === 'PENDING' || /pendente/i.test(result.message ?? '')) {
+        Alert.alert(
+          'Cadastro enviado',
+          'Seu cadastro foi recebido e esta pendente de aprovacao. Voce sera liberado apos analise do administrador.',
+          [
+            {
+              text: 'Ir para login',
+              onPress: () =>
+                router.replace({
+                  pathname: '/login',
+                  params: { email: email.trim(), notice: 'pending' },
+                }),
+            },
+          ],
+        );
+        return;
+      }
+
       const notFound = result.notFoundCpfs ?? [];
       if (notFound.length > 0) {
         const msg = `Os seguintes CPFs ainda não estão cadastrados no app:\n${notFound.map((c) => formatCpfDisplay(c)).join('\n')}\n\nAvise essas pessoas para baixar o aplicativo e se cadastrar. Você já foi cadastrado e os contatos que já estavam no app foram vinculados.`;

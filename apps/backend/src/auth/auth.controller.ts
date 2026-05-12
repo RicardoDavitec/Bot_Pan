@@ -10,6 +10,7 @@ import {
   DeviceSigninDto,
   RegisterDeviceSigninTokenDto,
   ChangePasswordDto,
+  DeactivateAccountDto,
 } from './dto';
 import { UsersService } from '../users/users.service';
 
@@ -150,6 +151,15 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Senha alterada com sucesso' })
   async changePassword(@Request() req: any, @Body() dto: ChangePasswordDto) {
     return this.authService.changePassword(req.user.id, dto);
+  }
+
+  @Post('deactivate')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Inativa a conta do usuário autenticado sem apagar histórico' })
+  @ApiResponse({ status: 200, description: 'Conta inativada com sucesso' })
+  async deactivateAccount(@Request() req: any, @Body() dto: DeactivateAccountDto) {
+    return this.authService.deactivateAccount(req.user.id, dto.reason);
   }
 
   /**

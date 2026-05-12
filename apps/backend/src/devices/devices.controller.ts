@@ -1,8 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Post,
+  Param,
   Request,
   UseGuards,
 } from '@nestjs/common';
@@ -38,5 +40,16 @@ export class DevicesController {
   @ApiResponse({ status: 200, description: 'Lista de dispositivos' })
   findAll(@Request() req: { user: { id: string } }) {
     return this.devicesService.findAll(req.user.id);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Inativa um dispositivo do usuário autenticado' })
+  @ApiResponse({ status: 200, description: 'Dispositivo removido com sucesso' })
+  @ApiResponse({ status: 404, description: 'Dispositivo não encontrado' })
+  remove(
+    @Request() req: { user: { id: string } },
+    @Param('id') id: string,
+  ) {
+    return this.devicesService.remove(req.user.id, id);
   }
 }

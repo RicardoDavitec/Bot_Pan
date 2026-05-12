@@ -48,6 +48,8 @@ export interface User {
   name: string;
   email: string;
   role: string;
+  accountStatus?: 'PENDING' | 'ACTIVE' | 'REJECTED' | string;
+  active?: boolean;
   mustChangePassword?: boolean;
   cpf?: string;
   supportOnly?: boolean;
@@ -61,8 +63,23 @@ export interface User {
 }
 
 export interface RegisterResult {
-  user: User;
+  user?: User;
+  message?: string;
+  accountStatus?: 'PENDING' | 'ACTIVE' | 'REJECTED' | string;
   notFoundCpfs?: string[];
+}
+
+export interface UserDevice {
+  id: string;
+  userId: string;
+  deviceIdentifier: string;
+  platform: 'android' | 'ios' | 'web' | string;
+  appVersion?: string | null;
+  deviceName?: string | null;
+  active: boolean;
+  lastSeenAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface PanicEventReceived {
@@ -275,6 +292,12 @@ export const auth = {
       method: 'POST',
       body: JSON.stringify(data),
     }),
+  logout: () => api<{ message: string }>('/auth/logout', { method: 'POST' }),
+  deactivate: (reason?: string) =>
+    api<{ message: string }>('/auth/deactivate', {
+      method: 'POST',
+      body: JSON.stringify(reason ? { reason } : {}),
+    }),
   me: () => api<User>('/auth/me'),
   updateMe: (data: Partial<User>) => api<User>('/auth/me', { method: 'PATCH', body: JSON.stringify(data) }),
 };
@@ -323,6 +346,8 @@ export const devices = {
     healthModeEnabled?: boolean;
     healthRiskProfile?: 'LOW' | 'MEDIUM' | 'HIGH';
   }) => api('/devices/sync', { method: 'POST', body: JSON.stringify(data) }),
+  list: () => api<UserDevice[]>('/devices'),
+  remove: (id: string) => api<{ message: string; device: UserDevice }>(`/devices/${id}`, { method: 'DELETE' }),
 };
 
 /**
