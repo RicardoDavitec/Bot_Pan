@@ -24,7 +24,7 @@ import { UsersService } from './users.service';
 @ApiTags('users')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN')
+@Roles('ADMIN', 'ADMIN_MASTER')
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}

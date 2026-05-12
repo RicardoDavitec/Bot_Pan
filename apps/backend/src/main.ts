@@ -56,7 +56,7 @@ async function bootstrap() {
         return;
       }
 
-      callback(new Error('Origem nao permitida por CORS'), false);
+      callback(null, false);
     },
     credentials: true,
   });
