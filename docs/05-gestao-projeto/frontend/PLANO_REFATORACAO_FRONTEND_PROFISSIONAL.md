@@ -77,9 +77,9 @@ Refatorar `apps/web` para uma SPA profissional com autenticacao robusta, separan
 - [x] Fase 0.1: Confirmar modelagem de autorizacao (`ADMIN_MASTER` como role separada) e regras de aprovacao.
 - [x] Fase 0.2: Definir estados de conta no banco (`PENDING`, `ACTIVE`, `REJECTED`) e transicoes permitidas.
 - [x] Fase 0.3: Definir politica de sessao web (refresh token via cookie HttpOnly + access token curto).
-- [ ] Fase 1.1: Estruturar `apps/web` com scripts reais (`dev`, `build`, `preview`) e base SPA.
-- [ ] Fase 1.2: Implementar roteamento (`/login`, `/signup`, `/admin/*`, `/politicas/*`, `/termos/*`).
-- [ ] Fase 1.3: Implementar guardas de autenticacao/role e redirecionamento padrao 401/403.
+- [x] Fase 1.1: Estruturar `apps/web` com scripts reais (`dev`, `build`, `preview`) e base SPA.
+- [x] Fase 1.2: Implementar roteamento (`/login`, `/signup`, `/admin/*`, `/politicas/*`, `/termos/*`).
+- [x] Fase 1.3: Implementar guardas de autenticacao/role e redirecionamento padrao 401/403.
 - [ ] Fase 2.1: Implementar `SignIn` com tratamento de conta pendente/rejeitada.
 - [ ] Fase 2.2: Implementar `SignUp` publico com criacao de conta pendente.
 - [ ] Fase 2.3: Integrar `/auth/me`, `/auth/refresh`, `/auth/logout` no ciclo de sessao.
@@ -100,6 +100,7 @@ Refatorar `apps/web` para uma SPA profissional com autenticacao robusta, separan
 **Registro de Execucao**
 - 2026-05-12: Fase 0.1 concluida com definicao formal de modelagem de autorizacao e regras de aprovacao no documento `DECISAO_2026-05-12_FASE_0_1_MODELAGEM_AUTORIZACAO_ADMIN_MASTER.md`.
 - 2026-05-12: Fase 0.2 e 0.3 concluidas com formalizacao de estados de conta (`PENDING`, `ACTIVE`, `REJECTED`), transicoes permitidas e politica de sessao web no documento `DECISAO_2026-05-12_FASE_0_2_0_3_ESTADOS_CONTA_E_SESSAO_WEB.md`.
+- 2026-05-12: Fase 1 concluida com base SPA em `apps/web` (Vite + React/TS), rotas principais (`/login`, `/signup`, `/admin/*`, `/politicas/*`, `/termos/*`) e guardas de autenticacao/role com tratamento inicial de 401/403.
 
 **Checklist Diario de Progresso**
 - [ ] Definir objetivo do dia (1 frase)

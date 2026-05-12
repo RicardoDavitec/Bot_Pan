@@ -7,17 +7,18 @@ type AppSettings = {
   passwordMinLength?: number;
 };
 
-export default function AdminConfig() {
+export default function AdminConfig({ accessToken }: { accessToken: string | null }) {
   const [settings, setSettings] = useState<AppSettings>({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch('/admin/config', { credentials: 'include' })
+    const headers: HeadersInit = accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+    fetch('/api/admin/config', { credentials: 'include', headers })
       .then((r) => r.json())
       .then(setSettings)
       .catch((e) => setError(String(e)));
-  }, []);
+  }, [accessToken]);
 
   function updateField<K extends keyof AppSettings>(key: K, value: AppSettings[K]) {
     setSettings((s) => ({ ...s, [key]: value }));
@@ -29,7 +30,10 @@ export default function AdminConfig() {
     try {
       const res = await fetch('/admin/config', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
         body: JSON.stringify(settings),
         credentials: 'include',
       });
@@ -44,7 +48,7 @@ export default function AdminConfig() {
   }
 
   return (
-    <div style={{ padding: 16, fontFamily: 'Arial, sans-serif' }}>
+    <div style={{ padding: 16, fontFamily: 'sans-serif' }}>
       <h2>Configurações do Sistema (Admin)</h2>
       {error && <div style={{ color: 'red' }}>{error}</div>}
       <div style={{ display: 'grid', gap: 8, maxWidth: 420 }}>

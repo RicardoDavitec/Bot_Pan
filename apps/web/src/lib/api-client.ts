@@ -1,0 +1,61 @@
+type RetryConfig = {
+  skipAuth?: boolean;
+  retried?: boolean;
+};
+
+type ApiClientOptions = {
+  getAccessToken: () => string | null;
+  refreshAccessToken: () => Promise<boolean>;
+  onUnauthorized: () => void;
+};
+
+export class ApiClient {
+  private readonly getAccessToken: ApiClientOptions['getAccessToken'];
+  private readonly refreshAccessToken: ApiClientOptions['refreshAccessToken'];
+  private readonly onUnauthorized: ApiClientOptions['onUnauthorized'];
+
+  constructor(options: ApiClientOptions) {
+    this.getAccessToken = options.getAccessToken;
+    this.refreshAccessToken = options.refreshAccessToken;
+    this.onUnauthorized = options.onUnauthorized;
+  }
+
+  async request<T>(path: string, init: RequestInit = {}, config: RetryConfig = {}): Promise<T> {
+    const headers = new Headers(init.headers ?? {});
+
+    if (!config.skipAuth) {
+      const token = this.getAccessToken();
+      if (token) headers.set('Authorization', `Bearer ${token}`);
+    }
+
+    if (!headers.has('Content-Type') && init.body) {
+      headers.set('Content-Type', 'application/json');
+    }
+
+    const response = await fetch(`/api${path}`, {
+      ...init,
+      headers,
+      credentials: 'include',
+    });
+
+    if (response.status === 401 && !config.skipAuth && !config.retried) {
+      const refreshed = await this.refreshAccessToken();
+      if (refreshed) {
+        return this.request<T>(path, init, { ...config, retried: true });
+      }
+      this.onUnauthorized();
+      throw new Error('Sessao expirada');
+    }
+
+    if (!response.ok) {
+      const message = await response.text();
+      throw new Error(message || `Erro HTTP ${response.status}`);
+    }
+
+    if (response.status === 204) {
+      return undefined as T;
+    }
+
+    return (await response.json()) as T;
+  }
+}

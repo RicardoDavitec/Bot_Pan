@@ -1,0 +1,52 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
+import { AuthProvider } from './auth/auth-context';
+import { RequireAuth, RequireRole } from './components/route-guards';
+import { PublicLayout } from './layouts/public-layout';
+import { AdminHomePage } from './pages/admin/admin-home-page';
+import { AdminConfigPage } from './pages/admin/admin-config-page';
+import { ForbiddenPage } from './pages/forbidden-page';
+import { LoginPage } from './pages/login-page';
+import { NotFoundPage } from './pages/not-found-page';
+import { PoliciesPage } from './pages/public/policies-page';
+import { SignupPage } from './pages/signup-page';
+import { TermsPage } from './pages/public/terms-page';
+import './styles.css';
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <PublicLayout />,
+    children: [
+      { index: true, element: <Navigate to="/login" replace /> },
+      { path: 'login', element: <LoginPage /> },
+      { path: 'signup', element: <SignupPage /> },
+      { path: 'politicas', element: <PoliciesPage /> },
+      { path: 'termos', element: <TermsPage /> },
+      { path: '403', element: <ForbiddenPage /> },
+    ],
+  },
+  {
+    path: '/admin',
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <RequireRole allowedRoles={['ADMIN', 'ADMIN_MASTER']} />,
+        children: [
+          { index: true, element: <AdminHomePage /> },
+          { path: 'config', element: <AdminConfigPage /> },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <NotFoundPage /> },
+]);
+
+createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
+  </React.StrictMode>,
+);
