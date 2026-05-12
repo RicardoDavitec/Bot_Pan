@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { HealthController } from './health/health.controller';
 import { ConfigAdminService } from './admin/config.service';
@@ -17,6 +19,12 @@ import { UsersModule } from './users/users.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60_000,
+        limit: 60,
+      },
+    ]),
     PrismaModule,
     AuthModule,
     AuditModule,
@@ -28,6 +36,12 @@ import { UsersModule } from './users/users.module';
     UsersModule,
   ],
   controllers: [AppController, HealthController, ConfigController],
-  providers: [ConfigAdminService],
+  providers: [
+    ConfigAdminService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}

@@ -35,15 +35,29 @@ async function bootstrap() {
     }),
   );
 
-  const isProduction = process.env.NODE_ENV === 'production';
-  let corsOrigin: true | string[] = true;
-  if (isProduction) {
-    const parsed = process.env.CORS_ORIGINS?.split(',').map((s) => s.trim()).filter(Boolean);
-    corsOrigin = parsed && parsed.length > 0 ? parsed : [];
-  }
+  const defaultCorsOrigins = ['http://localhost:3691', 'http://localhost:5173'];
+  const parsedCorsOrigins = process.env.CORS_ORIGINS?.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const allowlist = parsedCorsOrigins && parsedCorsOrigins.length > 0
+    ? parsedCorsOrigins
+    : defaultCorsOrigins;
 
   app.enableCors({
-    origin: corsOrigin,
+    origin: (origin, callback) => {
+      // Permite chamadas server-to-server e ferramentas sem Origin
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+
+      if (allowlist.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+
+      callback(new Error('Origem nao permitida por CORS'), false);
+    },
     credentials: true,
   });
 

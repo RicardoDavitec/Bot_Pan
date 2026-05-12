@@ -1,5 +1,6 @@
 import { Body, Controller, Post, Get, Patch, UseGuards, Request } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import {
@@ -30,6 +31,7 @@ export class AuthController {
    * Login com email e senha
    */
   @Post('login')
+  @Throttle({ default: { limit: 6, ttl: 60_000 } })
   @ApiOperation({ summary: 'Faz login com email e senha' })
   @ApiResponse({
     status: 200,
@@ -51,6 +53,7 @@ export class AuthController {
    * Registra novo usuário
    */
   @Post('register')
+  @Throttle({ default: { limit: 3, ttl: 60_000 } })
   @ApiOperation({ summary: 'Registra novo usuário' })
   @ApiResponse({
     status: 201,
