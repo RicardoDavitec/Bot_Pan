@@ -42,6 +42,14 @@ export class AuthService {
       throw new UnauthorizedException('Email ou senha inválidos');
     }
 
+    if (user.accountStatus === 'PENDING') {
+      throw new UnauthorizedException('Conta pendente de aprovação');
+    }
+
+    if (user.accountStatus === 'REJECTED') {
+      throw new UnauthorizedException('Conta rejeitada');
+    }
+
     if (!user.active) {
       throw new UnauthorizedException('Usuário inativo');
     }
@@ -79,6 +87,7 @@ export class AuthService {
             active: true,
             supportOnly: dto.supportOnly ?? false,
             registrationSource: 'SELF_REGISTERED',
+            accountStatus: 'ACTIVE',
             mustChangePassword: false,
           },
         });
@@ -110,6 +119,7 @@ export class AuthService {
           cpf: dto.cpf,
           passwordHash,
           role: 'USER',
+          accountStatus: 'ACTIVE',
           active: true,
           supportOnly: dto.supportOnly ?? false,
           registrationSource: dto.registrationSource ?? 'SELF_REGISTERED',
@@ -255,6 +265,14 @@ export class AuthService {
       throw new UnauthorizedException('Usuário não encontrado ou inativo');
     }
 
+    if (user.accountStatus === 'PENDING') {
+      throw new UnauthorizedException('Conta pendente de aprovação');
+    }
+
+    if (user.accountStatus === 'REJECTED') {
+      throw new UnauthorizedException('Conta rejeitada');
+    }
+
     return this.generateTokens(user.id);
   }
 
@@ -272,6 +290,14 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user || !user.active) {
       throw new UnauthorizedException('Usuário não encontrado ou inativo');
+    }
+
+    if (user.accountStatus === 'PENDING') {
+      throw new UnauthorizedException('Conta pendente de aprovação');
+    }
+
+    if (user.accountStatus === 'REJECTED') {
+      throw new UnauthorizedException('Conta rejeitada');
     }
 
     const isPasswordValid = await bcrypt.compare(dto.currentPassword, user.passwordHash);

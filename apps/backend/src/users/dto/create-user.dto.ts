@@ -8,6 +8,7 @@ import {
   Matches,
   MinLength,
 } from 'class-validator';
+import { ACCOUNT_STATUSES, USER_ROLES } from '../../auth/auth.constants';
 
 export class CreateUserDto {
   @IsString({ message: 'Nome deve ser uma string' })
@@ -30,7 +31,13 @@ export class CreateUserDto {
 
   @IsOptional()
   @IsString({ message: 'Role deve ser uma string' })
-  role?: string;
+  @IsIn(USER_ROLES, { message: 'Role deve ser USER, ADMIN ou ADMIN_MASTER' })
+  role?: 'USER' | 'ADMIN' | 'ADMIN_MASTER';
+
+  @IsOptional()
+  @IsString({ message: 'accountStatus deve ser uma string' })
+  @IsIn(ACCOUNT_STATUSES, { message: 'accountStatus deve ser PENDING, ACTIVE ou REJECTED' })
+  accountStatus?: 'PENDING' | 'ACTIVE' | 'REJECTED';
 
   @IsOptional()
   @IsBoolean({ message: 'Active deve ser boolean' })

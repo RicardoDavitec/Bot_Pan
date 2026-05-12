@@ -23,6 +23,7 @@ model User {
   passwordHash       String             @map("password_hash")
   mustChangePassword Boolean            @default(false) @map("must_change_password")
   role               String             @default("USER")
+  accountStatus      String             @default("ACTIVE") @map("account_status")
   active             Boolean            @default(true) @map("active")
   supportOnly        Boolean            @default(false) @map("support_only")
   registrationSource RegistrationSource @default(OPEN_APP) @map("registration_source")
