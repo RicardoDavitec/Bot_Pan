@@ -55,4 +55,32 @@ export class RegisterDto {
     message: 'registrationSource deve ser OPEN_APP ou SELF_REGISTERED',
   })
   registrationSource?: 'OPEN_APP' | 'SELF_REGISTERED';
+
+  @IsOptional()
+  @IsString({ message: 'cep deve ser string' })
+  cep?: string;
+
+  @IsOptional()
+  @IsString({ message: 'street deve ser string' })
+  street?: string;
+
+  @IsOptional()
+  @IsString({ message: 'number deve ser string' })
+  number?: string;
+
+  @IsOptional()
+  @IsString({ message: 'complement deve ser string' })
+  complement?: string;
+
+  @IsOptional()
+  @IsString({ message: 'neighborhood deve ser string' })
+  neighborhood?: string;
+
+  @IsOptional()
+  @IsString({ message: 'city deve ser string' })
+  city?: string;
+
+  @IsOptional()
+  @IsString({ message: 'state deve ser string' })
+  state?: string;
 }

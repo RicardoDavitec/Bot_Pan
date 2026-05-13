@@ -251,6 +251,15 @@ export default function ProfileScreen() {
     );
   }
 
+  async function handleLogout() {
+    setError('');
+    await auth.logout().catch(() => {});
+    setToken(null);
+    await clearStorage().catch(() => {});
+    await clearDeviceSigninToken().catch(() => {});
+    router.replace('/login');
+  }
+
   if (loading) {
     return (
       <View style={styles.centered}>
@@ -344,6 +353,10 @@ export default function ProfileScreen() {
             </View>
           </View>
         ) : null}
+
+        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+          <Text style={styles.logoutButtonText}>Sair da conta</Text>
+        </TouchableOpacity>
       </View>
       <View style={styles.card}>
         <Text style={styles.section}>Dados pessoais</Text>
@@ -536,6 +549,15 @@ const styles = StyleSheet.create({
   button: { ...primaryButtonStyle, marginTop: spacing.sm },
   buttonDisabled: { opacity: 0.6 },
   buttonText: { ...typography.button, color: colors.onPrimary },
+  logoutButton: {
+    marginTop: spacing.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+  },
+  logoutButtonText: { ...typography.body, color: colors.link, fontWeight: '700' },
   linkButton: { marginTop: spacing.md },
   linkText: { ...typography.body, color: colors.primary, fontWeight: '600' },
   deviceItem: {

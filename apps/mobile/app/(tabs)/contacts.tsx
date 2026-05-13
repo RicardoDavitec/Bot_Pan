@@ -12,11 +12,9 @@ import {
   RefreshControl,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { auth, contacts as contactsApi, setToken, panicEvents, type NotificationStatusItem } from '@/lib/api';
-import { clearStorage } from '@/lib/storage';
-import { clearDeviceSigninToken } from '@/lib/device-signin';
+import { auth, contacts as contactsApi, panicEvents, type NotificationStatusItem } from '@/lib/api';
 import { colors, spacing, radius, typography, cardStyle, primaryButtonStyle } from '@/lib/theme';
 
 function stripDigits(s: string) {
@@ -33,7 +31,6 @@ type Contact = {
 };
 
 export default function ContactsScreen() {
-  const router = useRouter();
   const [supportOnly, setSupportOnly] = useState<boolean | null>(null);
   const [list, setList] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
@@ -166,13 +163,6 @@ export default function ContactsScreen() {
     ]);
   }
 
-  async function logout() {
-    setToken(null);
-    await clearStorage();
-    await clearDeviceSigninToken().catch(() => {});
-    router.replace('/login');
-  }
-
   if (loading) {
     return (
       <View style={styles.centered}>
@@ -202,10 +192,6 @@ export default function ContactsScreen() {
             Você não cadastra contatos de emergência. Você receberá alertas de quem te adicionar como contato.
           </Text>
         </View>
-        <TouchableOpacity style={styles.logoutButton} onPress={logout}>
-          <Ionicons name="log-out-outline" size={20} color={colors.link} style={{ marginRight: 8 }} />
-          <Text style={styles.logoutButtonText}>Sair</Text>
-        </TouchableOpacity>
       </View>
     );
   }
@@ -286,12 +272,7 @@ export default function ContactsScreen() {
             </View>
           </View>
         )}
-        ListFooterComponent={() => (
-          <TouchableOpacity style={styles.logoutButton} onPress={logout}>
-            <Ionicons name="log-out-outline" size={20} color={colors.link} style={{ marginRight: 8 }} />
-            <Text style={styles.logoutButtonText}>Sair</Text>
-          </TouchableOpacity>
-        )}
+        ListFooterComponent={() => null}
       />
       <Modal visible={modalVisible} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
@@ -414,17 +395,6 @@ const styles = StyleSheet.create({
   cardDetail: { ...typography.bodySmall, color: colors.gray, marginBottom: 2 },
   cardActions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.md },
   linkDanger: { color: colors.error },
-  logoutButton: {
-    flexDirection: 'row',
-    marginTop: spacing.lg,
-    padding: 14,
-    borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  logoutButtonText: { ...typography.body, color: colors.link, fontWeight: '600' },
   retryButton: { ...primaryButtonStyle, marginTop: spacing.md, paddingVertical: 12, paddingHorizontal: 24 },
   retryButtonText: { ...typography.button, color: colors.onPrimary },
   modalOverlay: {

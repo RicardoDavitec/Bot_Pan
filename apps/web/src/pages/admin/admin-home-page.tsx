@@ -53,6 +53,13 @@ export function AdminHomePage() {
             Exiba e exporte logs de auditoria, eventos e notificações.
           </span>
         </Link>
+        <a href="/politicas/" className="nav-card" target="_blank" rel="noreferrer">
+          <span className="nav-card-icon">📘</span>
+          <span className="nav-card-title">Documentos de Privacidade</span>
+          <span className="nav-card-desc">
+            Acesse política de privacidade, exclusão de dados e padrões CSAE.
+          </span>
+        </a>
       </div>
     </>
   );

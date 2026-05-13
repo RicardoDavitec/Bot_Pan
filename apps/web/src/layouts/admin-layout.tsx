@@ -19,6 +19,7 @@ export function AdminLayout() {
           <NavLink to="/admin/relatorios">Relatórios</NavLink>
           <NavLink to="/admin/config">Configurações</NavLink>
           <NavLink to="/admin/usuarios-pendentes">Usuários Pendentes</NavLink>
+          <a href="/politicas/" target="_blank" rel="noreferrer">Documentos Públicos</a>
         </nav>
         <div className="admin-user">
           {user && (

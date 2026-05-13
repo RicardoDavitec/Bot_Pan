@@ -92,6 +92,13 @@ export class AuthService {
             registrationSource: dto.registrationSource ?? 'SELF_REGISTERED',
             accountStatus: isPublicSignup ? 'PENDING' : 'ACTIVE',
             mustChangePassword: false,
+            cep: dto.cep,
+            street: dto.street,
+            number: dto.number,
+            complement: dto.complement,
+            neighborhood: dto.neighborhood,
+            city: dto.city,
+            state: dto.state,
           },
         });
 
@@ -131,6 +138,13 @@ export class AuthService {
             registrationSource: 'SELF_REGISTERED',
             accountStatus: 'ACTIVE',
             mustChangePassword: false,
+            cep: dto.cep,
+            street: dto.street,
+            number: dto.number,
+            complement: dto.complement,
+            neighborhood: dto.neighborhood,
+            city: dto.city,
+            state: dto.state,
           },
         });
 
@@ -167,6 +181,13 @@ export class AuthService {
           supportOnly: dto.supportOnly ?? false,
           registrationSource: dto.registrationSource ?? 'SELF_REGISTERED',
           mustChangePassword: false,
+          cep: dto.cep,
+          street: dto.street,
+          number: dto.number,
+          complement: dto.complement,
+          neighborhood: dto.neighborhood,
+          city: dto.city,
+          state: dto.state,
         },
       });
 
