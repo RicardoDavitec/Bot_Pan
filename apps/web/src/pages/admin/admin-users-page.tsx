@@ -34,6 +34,13 @@ type NewUserForm = {
   password: string;
   profile: UserProfileOption;
   accountStatus: 'ACTIVE' | 'PENDING' | 'REJECTED';
+  cep: string;
+  street: string;
+  number: string;
+  complement: string;
+  neighborhood: string;
+  city: string;
+  state: string;
 };
 
 type DraftEdit = {
@@ -50,6 +57,13 @@ const INITIAL_USER_FORM: NewUserForm = {
   password: '',
   profile: 'USER',
   accountStatus: 'ACTIVE',
+  cep: '',
+  street: '',
+  number: '',
+  complement: '',
+  neighborhood: '',
+  city: '',
+  state: '',
 };
 
 function userToProfileOption(user: UserItem): UserProfileOption {
@@ -170,6 +184,13 @@ export function AdminUsersPage() {
           role: profilePayload.role,
           supportOnly: profilePayload.supportOnly,
           accountStatus: newUser.accountStatus,
+          cep: newUser.cep || undefined,
+          street: newUser.street || undefined,
+          number: newUser.number || undefined,
+          complement: newUser.complement || undefined,
+          neighborhood: newUser.neighborhood || undefined,
+          city: newUser.city || undefined,
+          state: newUser.state || undefined,
         }),
       });
       setMessage('Usuário criado com sucesso.');
@@ -281,6 +302,34 @@ export function AdminUsersPage() {
               <option value="ADMIN_HEALTH">Admin Saúde</option>
               <option value="ADMIN_MASTER">Admin MASTER</option>
             </select>
+          </label>
+          <label>
+            CEP
+            <input value={newUser.cep} onChange={(e) => setNewUser((s) => ({ ...s, cep: e.target.value }))} placeholder="(opcional)" maxLength={8} />
+          </label>
+          <label>
+            Logradouro
+            <input value={newUser.street} onChange={(e) => setNewUser((s) => ({ ...s, street: e.target.value }))} placeholder="(opcional)" />
+          </label>
+          <label>
+            Número
+            <input value={newUser.number} onChange={(e) => setNewUser((s) => ({ ...s, number: e.target.value }))} placeholder="(opcional)" />
+          </label>
+          <label>
+            Complemento
+            <input value={newUser.complement} onChange={(e) => setNewUser((s) => ({ ...s, complement: e.target.value }))} placeholder="(opcional)" />
+          </label>
+          <label>
+            Bairro
+            <input value={newUser.neighborhood} onChange={(e) => setNewUser((s) => ({ ...s, neighborhood: e.target.value }))} placeholder="(opcional)" />
+          </label>
+          <label>
+            Cidade
+            <input value={newUser.city} onChange={(e) => setNewUser((s) => ({ ...s, city: e.target.value }))} placeholder="(opcional)" />
+          </label>
+          <label>
+            Estado (UF)
+            <input value={newUser.state} onChange={(e) => setNewUser((s) => ({ ...s, state: e.target.value }))} placeholder="(opcional)" maxLength={2} />
           </label>
           <label>
             Status da conta
