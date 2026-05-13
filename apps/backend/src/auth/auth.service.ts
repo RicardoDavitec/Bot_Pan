@@ -188,6 +188,7 @@ export class AuthService {
           neighborhood: dto.neighborhood,
           city: dto.city,
           state: dto.state,
+          phone: dto.phone,
         },
       });
 
@@ -287,7 +288,6 @@ export class AuthService {
         userId: ownerUserId,
         cpf: c.cpf,
         name: c.name,
-        phone: 'NA',
         email: c.email,
         contactUserId: c.id,
       }));

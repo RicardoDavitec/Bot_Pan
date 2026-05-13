@@ -27,6 +27,7 @@ const userSelect = {
   neighborhood: true,
   city: true,
   state: true,
+  phone: true,
   createdAt: true,
 } as const;
 
@@ -60,6 +61,7 @@ export class UsersService {
         neighborhood: dto.neighborhood,
         city: dto.city,
         state: dto.state,
+        phone: dto.phone,
       },
       select: userSelect,
     });
@@ -139,6 +141,7 @@ export class UsersService {
       neighborhood: dto.neighborhood,
       city: dto.city,
       state: dto.state,
+      phone: dto.phone,
     };
 
     if (dto.password) {

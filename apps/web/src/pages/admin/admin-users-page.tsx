@@ -7,6 +7,7 @@ type UserItem = {
   name: string;
   email: string;
   cpf: string;
+  phone?: string;
   role: 'USER' | 'ADMIN' | 'ADMIN_MASTER';
   accountStatus: 'PENDING' | 'ACTIVE' | 'REJECTED';
   supportOnly?: boolean;
@@ -29,6 +30,7 @@ type NewUserForm = {
   name: string;
   email: string;
   cpf: string;
+  phone: string;
   password: string;
   profile: UserProfileOption;
   accountStatus: 'ACTIVE' | 'PENDING' | 'REJECTED';
@@ -44,6 +46,7 @@ const INITIAL_USER_FORM: NewUserForm = {
   name: '',
   email: '',
   cpf: '',
+  phone: '',
   password: '',
   profile: 'USER',
   accountStatus: 'ACTIVE',
@@ -162,6 +165,7 @@ export function AdminUsersPage() {
           name: newUser.name,
           email: newUser.email,
           cpf: newUser.cpf,
+          phone: newUser.phone || undefined,
           password: newUser.password,
           role: profilePayload.role,
           supportOnly: profilePayload.supportOnly,
@@ -262,6 +266,10 @@ export function AdminUsersPage() {
             <input value={newUser.cpf} onChange={(e) => setNewUser((s) => ({ ...s, cpf: e.target.value }))} pattern="\d{11}" maxLength={11} required />
           </label>
           <label>
+            Telefone
+            <input value={newUser.phone} onChange={(e) => setNewUser((s) => ({ ...s, phone: e.target.value }))} placeholder="(opcional)" />
+          </label>
+          <label>
             Senha inicial
             <input type="password" value={newUser.password} onChange={(e) => setNewUser((s) => ({ ...s, password: e.target.value }))} minLength={8} required />
           </label>
@@ -307,6 +315,7 @@ export function AdminUsersPage() {
                 <tr>
                   <th>Nome</th>
                   <th>Email</th>
+                  <th>Telefone</th>
                   <th>Perfil</th>
                   <th>Função</th>
                   <th>Status</th>
@@ -324,6 +333,7 @@ export function AdminUsersPage() {
                     <tr key={item.id}>
                       <td><strong>{item.name}</strong></td>
                       <td className="muted">{item.email}</td>
+                      <td className="muted">{item.phone ?? '—'}</td>
                       <td>
                         <select
                           value={draft?.profile ?? userToProfileOption(item)}

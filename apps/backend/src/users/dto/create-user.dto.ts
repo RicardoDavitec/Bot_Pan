@@ -82,4 +82,8 @@ export class CreateUserDto {
   @IsOptional()
   @IsString({ message: 'Estado deve ser uma string' })
   state?: string;
+
+  @IsOptional()
+  @IsString({ message: 'Telefone deve ser uma string' })
+  phone?: string;
 }

@@ -6,6 +6,7 @@ import {
   Matches,
 } from 'class-validator';
 
+
 export class CreateContactDto {
   @IsString({ message: 'Nome deve ser uma string' })
   @IsNotEmpty({ message: 'Nome é obrigatório' })
@@ -17,8 +18,8 @@ export class CreateContactDto {
   cpf!: string;
 
   @IsString({ message: 'Telefone deve ser uma string' })
-  @IsNotEmpty({ message: 'Telefone é obrigatório' })
-  phone!: string;
+  @IsOptional()
+  phone?: string;
 
   @IsEmail({}, { message: 'Email deve ser um endereço de email válido' })
   @IsNotEmpty({ message: 'Email é obrigatório' })

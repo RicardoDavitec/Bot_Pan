@@ -83,4 +83,8 @@ export class RegisterDto {
   @IsOptional()
   @IsString({ message: 'state deve ser string' })
   state?: string;
+
+  @IsOptional()
+  @IsString({ message: 'phone deve ser string' })
+  phone?: string;
 }
