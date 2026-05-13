@@ -33,7 +33,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
       }
     }
 
-    this.logger.error(`[${request.requestId ?? '-'}] ${request.method} ${request.url} -> ${status} ${message}`);
+    if (exception instanceof HttpException) {
+      this.logger.error(`[${request.requestId ?? '-'}] ${request.method} ${request.url} -> ${status} ${message}`);
+    } else {
+      const err = exception instanceof Error ? exception : new Error(String(exception));
+      this.logger.error(`[${request.requestId ?? '-'}] ${request.method} ${request.url} -> ${status} ${err.message}`, err.stack);
+    }
 
     response.status(status).json({
       statusCode: status,
