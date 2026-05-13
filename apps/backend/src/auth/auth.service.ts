@@ -37,7 +37,11 @@ export class AuthService {
       throw new UnauthorizedException('Email ou senha inválidos');
     }
 
-    const isPasswordValid = await bcrypt.compare(dto.password, user.passwordHash);
+    const isPasswordValid = await this.comparePasswordSafely(
+      dto.password,
+      user.passwordHash,
+      'Email ou senha inválidos',
+    );
     if (!isPasswordValid) {
       throw new UnauthorizedException('Email ou senha inválidos');
     }
@@ -372,7 +376,11 @@ export class AuthService {
       throw new UnauthorizedException('Conta rejeitada');
     }
 
-    const isPasswordValid = await bcrypt.compare(dto.currentPassword, user.passwordHash);
+    const isPasswordValid = await this.comparePasswordSafely(
+      dto.currentPassword,
+      user.passwordHash,
+      'Senha atual inválida',
+    );
     if (!isPasswordValid) {
       throw new UnauthorizedException('Senha atual inválida');
     }
@@ -487,6 +495,19 @@ export class AuthService {
     }
 
     return user;
+  }
+
+  private async comparePasswordSafely(
+    plainText: string,
+    hash: string,
+    invalidMessage: string,
+  ): Promise<boolean> {
+    try {
+      return await bcrypt.compare(plainText, hash);
+    } catch {
+      // Hash inválido/corrompido no banco deve ser tratado como credencial inválida.
+      throw new UnauthorizedException(invalidMessage);
+    }
   }
 
   /**
