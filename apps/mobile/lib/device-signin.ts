@@ -1,3 +1,4 @@
+import * as Application from 'expo-application';
 import * as SecureStore from 'expo-secure-store';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
@@ -53,9 +54,28 @@ async function getOrCreateInstallationId(): Promise<string> {
   return created;
 }
 
-export async function buildDeviceIdentifier(userId: string): Promise<string> {
+async function getStableDeviceBaseId(): Promise<string> {
+  try {
+    if (Platform.OS === 'android') {
+      const androidId = Application.getAndroidId();
+      if (androidId) return `android-id:${androidId}`;
+    }
+
+    if (Platform.OS === 'ios') {
+      const iosVendorId = await Application.getIosIdForVendorAsync();
+      if (iosVendorId) return `ios-idfv:${iosVendorId}`;
+    }
+  } catch {
+    // fallback abaixo
+  }
+
   const installationId = await getOrCreateInstallationId();
-  return `${Platform.OS}:${installationId}:${userId}`;
+  return `install:${installationId}`;
+}
+
+export async function buildDeviceIdentifier(userId: string): Promise<string> {
+  const baseId = await getStableDeviceBaseId();
+  return `${Platform.OS}:${baseId}:${userId}`;
 }
 
 export function getDevicePlatform(): 'android' | 'ios' | 'web' {

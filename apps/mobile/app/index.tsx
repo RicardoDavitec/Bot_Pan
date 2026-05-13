@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useRouter } from 'expo-router';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { auth, setToken } from '@/lib/api';
-import { getStoredToken, setStoredRefreshToken, setStoredToken, setStoredUser } from '@/lib/storage';
+import { clearStorage, getStoredToken, setStoredRefreshToken, setStoredToken, setStoredUser } from '@/lib/storage';
 import { clearDeviceSigninToken, getDeviceSigninToken } from '@/lib/device-signin';
 
 export default function Index() {
@@ -25,8 +25,15 @@ export default function Index() {
         const token = await getStoredToken();
         if (token) {
           setToken(token);
-          safeReplace('/(tabs)');
-          return;
+          try {
+            const user = await auth.me();
+            await setStoredUser(JSON.stringify(user));
+            safeReplace('/(tabs)');
+            return;
+          } catch {
+            setToken(null);
+            await clearStorage().catch(() => {});
+          }
         }
 
         const deviceSigninToken = await getDeviceSigninToken();
@@ -54,6 +61,8 @@ export default function Index() {
 
         safeReplace('/(tabs)');
       } catch {
+        setToken(null);
+        await clearStorage().catch(() => {});
         await clearDeviceSigninToken();
         safeReplace('/login');
       }

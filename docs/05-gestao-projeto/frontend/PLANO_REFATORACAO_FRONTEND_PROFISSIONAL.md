@@ -108,6 +108,7 @@ Refatorar `apps/web` para uma SPA profissional com autenticacao robusta, separan
 - 2026-05-12: Fase 5 concluida com `@nestjs/throttler` global no backend, limites especificos em `/auth/login` e `/auth/register`, CORS por allowlist (env `CORS_ORIGINS`, fallback local), e headers/cookie hardening no `docker/frontend/nginx.conf`.
 - 2026-05-12: Fase 6 concluida com E2E API/SPA em ambiente docker (`signup pendente -> bloqueio login 401 -> aprovacao ADMIN_MASTER -> login 201 -> bloqueio 403 em rota admin para USER -> promocao para ADMIN -> acesso 200`), regressao de rotas publicas (`/politicas`, `/termos`, `/politicas/privacidade/`) e bump final de versao nos modulos (`@bot-pan/backend` `0.2.0`, `@bot-pan/web` `0.2.0`, `mobile` `1.1.0`).
 - 2026-05-12: Go-live checklist executado com sucesso: `git push origin main` concluido; build de producao validado em backend e web; smoke operacional validado via proxy (`/api/health` 200, `/politicas/` 200, `/termos/` 200, `/api/auth/login` 201). Rollback checklist definido: (1) `git revert <commit>` do ultimo release, (2) `docker compose up -d --build backend frontend`, (3) validacao rapida de `/api/health` e rotas publicas.
+- 2026-05-13: Nova rodada de integracao mobile aplicada: `SignUp` reabilitado no app, bootstrap passou a validar `/auth/me` antes de entrar, identificador do device agora usa Android ID/IDFV com fallback, listagem de devices passou a exibir apenas ativos e logout explicitamente limpa o token de auto-login do dispositivo.
 
 **Checklist Diario de Progresso**
 - [ ] Definir objetivo do dia (1 frase)

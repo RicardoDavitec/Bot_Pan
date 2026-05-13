@@ -72,7 +72,7 @@ export class DevicesService {
 
   async findAll(userId: string) {
     return this.prisma.device.findMany({
-      where: { userId },
+      where: { userId, active: true },
       orderBy: [{ active: 'desc' }, { lastSeenAt: 'desc' }],
       select: deviceSelect,
     });

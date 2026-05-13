@@ -16,6 +16,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { auth, contacts as contactsApi, setToken, panicEvents, type NotificationStatusItem } from '@/lib/api';
 import { clearStorage } from '@/lib/storage';
+import { clearDeviceSigninToken } from '@/lib/device-signin';
 import { colors, spacing, radius, typography, cardStyle, primaryButtonStyle } from '@/lib/theme';
 
 function stripDigits(s: string) {
@@ -168,6 +169,7 @@ export default function ContactsScreen() {
   async function logout() {
     setToken(null);
     await clearStorage();
+    await clearDeviceSigninToken().catch(() => {});
     router.replace('/login');
   }
 
