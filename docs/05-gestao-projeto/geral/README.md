@@ -24,3 +24,5 @@ Centralizar decisões, planos de execução e materiais de acompanhamento do pro
 - [Proposta de interface — modos Pânico e Emergência no mobile](PROPOSTA_MODOS_PANICO_EMERGENCIA_MOBILE.md)
 - [Escopo consolidado da plataforma](ESCOPO_CONSOLIDADO_PLATAFORMA_EMERGENCIA_SAUDE.md)
 - [Políticas web VitaGuard](POLITICAS_WEB_VITAGUARD_2026-05-11.md)
+- [Sessao 2026-05-13 — encerramento](SESSAO_2026-05-13_ENCERRAMENTO.md)
+- [Sessao 2026-05-14 — correcao divergencias painel/app/backend](SESSAO_2026-05-14_ENCERRAMENTO.md)

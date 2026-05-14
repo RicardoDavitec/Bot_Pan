@@ -22,8 +22,8 @@ export class CreateContactDto {
   phone?: string;
 
   @IsEmail({}, { message: 'Email deve ser um endereço de email válido' })
-  @IsNotEmpty({ message: 'Email é obrigatório' })
-  email!: string;
+  @IsOptional()
+  email?: string;
 
   @IsOptional()
   @IsString({ message: 'contactUserId deve ser uma string' })

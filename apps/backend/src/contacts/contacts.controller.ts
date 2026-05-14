@@ -16,6 +16,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../auth/roles.guard';
+import { Roles } from '../auth/roles.decorator';
 import { ContactsService } from './contacts.service';
 import { CreateContactDto, UpdateContactDto } from './dto';
 
@@ -34,11 +36,29 @@ export class ContactsController {
     return this.contactsService.create(req.user.id, dto);
   }
 
+  @Post('for-user/:userId')
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'ADMIN_MASTER')
+  @ApiOperation({ summary: '[Admin] Cria um contato de emergência em nome de outro usuário' })
+  @ApiResponse({ status: 201, description: 'Contato criado com sucesso' })
+  createForUser(@Param('userId') userId: string, @Body() dto: CreateContactDto) {
+    return this.contactsService.create(userId, dto);
+  }
+
   @Get()
   @ApiOperation({ summary: 'Lista contatos do usuário autenticado' })
   @ApiResponse({ status: 200, description: 'Lista de contatos' })
   findAll(@Request() req: { user: { id: string } }) {
     return this.contactsService.findAll(req.user.id);
+  }
+
+  @Get('for-user/:userId')
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'ADMIN_MASTER')
+  @ApiOperation({ summary: '[Admin] Lista contatos de emergência de outro usuário' })
+  @ApiResponse({ status: 200, description: 'Lista de contatos' })
+  findAllForUser(@Param('userId') userId: string) {
+    return this.contactsService.findAll(userId);
   }
 
   @Get('lookup-by-cpf/:cpf')

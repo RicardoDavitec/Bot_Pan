@@ -141,6 +141,7 @@ export class PanicEventsService {
 
     const unresolvedCpfs = Array.from(new Set(contacts.filter((c) => !c.contactUserId).map((c) => c.cpf)));
     const unresolvedEmails = Array.from(new Set(contacts.filter((c) => !c.contactUserId).map((c) => c.email)));
+    this.logger.debug(`notifyEmergencyContacts: owner=${ownerUserId} contactsCount=${contacts.length} unresolvedCpfs=${JSON.stringify(unresolvedCpfs)} unresolvedEmails=${JSON.stringify(unresolvedEmails)}`);
     const linkedUsers = await this.prisma.user.findMany({
       where: {
         OR: [
@@ -267,6 +268,7 @@ export class PanicEventsService {
         eventType,
       },
     }));
+    this.logger.debug(`notifyEmergencyContacts: sending ${body.length} expo messages, sample=${JSON.stringify(body[0])}`);
 
     let response: Response;
     try {
@@ -280,6 +282,7 @@ export class PanicEventsService {
       });
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : String(error);
+      this.logger.error(`notifyEmergencyContacts: expo request failed: ${msg}`);
       await Promise.all(
         expoTokens.map((tokenRow) =>
           this.prisma.panicNotificationLog.create({
@@ -298,8 +301,22 @@ export class PanicEventsService {
       return;
     }
 
-    const payload = (await response.json().catch(() => ({}))) as { data?: Array<{ status?: string; message?: string }> };
+    let payload: any = {};
+    try {
+      payload = await response.json();
+    } catch (err) {
+      this.logger.error(`notifyEmergencyContacts: failed to parse expo response JSON: ${(err as Error).message}`);
+      payload = {};
+    }
     const results = Array.isArray(payload.data) ? payload.data : [];
+
+    if (!response.ok) {
+      this.logger.warn(`notifyEmergencyContacts: expo responded with http ${response.status}`);
+      try {
+        const text = await response.text().catch(() => 'unreadable');
+        this.logger.debug(`notifyEmergencyContacts: expo response body: ${text}`);
+      } catch {}
+    }
 
     await Promise.all(
       expoTokens.map((tokenRow, index) => {

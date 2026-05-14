@@ -30,7 +30,7 @@ const contactSelect = {
   },
 } as const;
 
-const INVITED_INITIAL_PASSWORD = 'trocar1';
+const INVITED_INITIAL_PASSWORD = 'Trocar123!';
 
 @Injectable()
 export class ContactsService {
@@ -73,7 +73,7 @@ export class ContactsService {
         cpf: dto.cpf,
         name: dto.name,
         phone: dto.phone,
-        email: dto.email,
+        email: dto.email ?? '',
         contactUserId: linkedUserId,
       },
       select: contactSelect,
@@ -105,7 +105,7 @@ export class ContactsService {
     const contact = await this.ensureOwnedContact(ownerUserId, id);
 
     const nextCpf = dto.cpf ?? contact.cpf;
-    const nextEmail = dto.email ?? contact.email;
+    const nextEmail = dto.email ?? contact.email ?? undefined;
 
     if (dto.cpf || dto.email) {
       await this.ensureUniqueContact(ownerUserId, nextCpf, nextEmail, id);
@@ -163,13 +163,16 @@ export class ContactsService {
   private async ensureUniqueContact(
     ownerUserId: string,
     cpf: string,
-    email: string,
+    email: string | undefined,
     currentContactId?: string,
   ) {
+    const orConditions: { cpf?: string; email?: string }[] = [{ cpf }];
+    if (email) orConditions.push({ email });
+
     const existing = await this.prisma.emergencyContact.findFirst({
       where: {
         userId: ownerUserId,
-        OR: [{ cpf }, { email }],
+        OR: orConditions,
       },
     });
 
@@ -182,7 +185,7 @@ export class ContactsService {
     ownerUserId: string,
     explicitContactUserId: string | undefined,
     cpf: string,
-    email: string,
+    email: string | undefined,
     name: string,
   ) {
     if (explicitContactUserId === '') {
@@ -201,16 +204,18 @@ export class ContactsService {
         throw new BadRequestException('contactUserId informado não existe');
       }
     } else {
+      // Busca por CPF primeiro; email é opcional (app não exige)
+      const orConditions: { cpf?: string; email?: string }[] = [{ cpf }];
+      if (email) orConditions.push({ email });
+
       const candidates = await this.prisma.user.findMany({
-        where: {
-          OR: [{ cpf }, { email }],
-        },
+        where: { OR: orConditions },
         select: { id: true, cpf: true, email: true },
       });
 
       if (candidates.length > 0) {
         const userIdByCpf = candidates.find((c) => c.cpf === cpf)?.id;
-        const userIdByEmail = candidates.find((c) => c.email === email)?.id;
+        const userIdByEmail = email ? candidates.find((c) => c.email === email)?.id : undefined;
 
         if (userIdByCpf && userIdByEmail && userIdByCpf !== userIdByEmail) {
           throw new ConflictException('CPF e email pertencem a usuários diferentes');
@@ -222,13 +227,15 @@ export class ContactsService {
 
     if (!linkedUser) {
       // Contato ainda não tem usuário: cria conta convidada para habilitar vínculo e notificações.
+      // Email é obrigatório na tabela User (unique); se não informado, gera placeholder único.
+      const resolvedEmail = email ?? `invited+${cpf}@bot-pan.local`;
       const passwordHash = await bcrypt.hash(INVITED_INITIAL_PASSWORD, 10);
 
       try {
         const created = await this.prisma.user.create({
           data: {
             name,
-            email,
+            email: resolvedEmail,
             cpf,
             passwordHash,
             supportOnly: true,
@@ -242,10 +249,11 @@ export class ContactsService {
       } catch (error) {
         // Tratamento idempotente para corrida de criação (P2002 em CPF/email).
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+          const orFallback: { cpf?: string; email?: string }[] = [{ cpf }];
+          if (email) orFallback.push({ email });
+
           const existingAfterRace = await this.prisma.user.findFirst({
-            where: {
-              OR: [{ cpf }, { email }],
-            },
+            where: { OR: orFallback },
             select: { id: true },
           });
 
