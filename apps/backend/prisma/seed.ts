@@ -3,12 +3,11 @@ import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
-function requireEnv(name: string): string {
+function getEnv(name: string, defaultValue?: string): string {
   const value = process.env[name]?.trim();
-  if (!value) {
-    throw new Error(`Variavel obrigatoria ausente: ${name}`);
-  }
-  return value;
+  if (value && value.length > 0) return value;
+  if (typeof defaultValue === 'string') return defaultValue;
+  throw new Error(`Variavel obrigatoria ausente: ${name}`);
 }
 
 function parseBoolean(value: string | undefined, defaultValue: boolean): boolean {
@@ -17,7 +16,7 @@ function parseBoolean(value: string | undefined, defaultValue: boolean): boolean
 }
 
 async function main() {
-  const adminEmail = requireEnv('SEED_DEFAULT_ADMIN_EMAIL');
+  const adminEmail = getEnv('SEED_DEFAULT_ADMIN_EMAIL', 'admin@admin.admin');
   const adminRole = (process.env.SEED_DEFAULT_ADMIN_ROLE ?? 'ADMIN_MASTER').trim();
   const adminName = (process.env.SEED_DEFAULT_ADMIN_NAME ?? 'Administrador Master Bot_Pan').trim();
   const adminCpf = (process.env.SEED_DEFAULT_ADMIN_CPF ?? '00000000000').trim();
@@ -29,37 +28,55 @@ async function main() {
   }
 
   const providedHash = process.env.SEED_DEFAULT_ADMIN_PASSWORD_HASH?.trim();
-  const providedPassword = process.env.SEED_DEFAULT_ADMIN_PASSWORD?.trim();
+  const providedPassword = process.env.SEED_DEFAULT_ADMIN_PASSWORD?.trim() ?? 'admin';
 
-  if (!providedHash && !providedPassword) {
-    throw new Error(
-      'Informe SEED_DEFAULT_ADMIN_PASSWORD ou SEED_DEFAULT_ADMIN_PASSWORD_HASH no .env para criar o usuario padrao.',
-    );
-  }
-
+  // Se não houver hash fornecido, usamos a senha (ou o default 'admin') e geramos o hash
   const passwordHash = providedHash ?? (await bcrypt.hash(providedPassword as string, 10));
 
-  await prisma.user.upsert({
-    where: { email: adminEmail },
-    update: {
-      name: adminName,
-      role: adminRole,
-      active: adminActive,
-      supportOnly: adminSupportOnly,
-      passwordHash,
-    },
-    create: {
-      email: adminEmail,
-      cpf: adminCpf,
-      name: adminName,
-      passwordHash,
-      role: adminRole,
-      active: adminActive,
-      supportOnly: adminSupportOnly,
-      mustChangePassword: true,
-      registrationSource: 'ASSISTED_PANEL',
-    },
-  });
+  // Evitar conflito de unique constraint por CPF: procurar por email ou cpf primeiro
+  const existingByEmail = await prisma.user.findUnique({ where: { email: adminEmail } });
+  if (existingByEmail) {
+    await prisma.user.update({
+      where: { id: existingByEmail.id },
+      data: {
+        name: adminName,
+        role: adminRole,
+        active: adminActive,
+        supportOnly: adminSupportOnly,
+        passwordHash,
+      },
+    });
+  } else {
+    const existingByCpf = await prisma.user.findUnique({ where: { cpf: adminCpf } });
+    if (existingByCpf) {
+      // Atualiza o usuario existente identificado pelo CPF e ajusta o email para o padrao
+      await prisma.user.update({
+        where: { id: existingByCpf.id },
+        data: {
+          email: adminEmail,
+          name: adminName,
+          role: adminRole,
+          active: adminActive,
+          supportOnly: adminSupportOnly,
+          passwordHash,
+        },
+      });
+    } else {
+      await prisma.user.create({
+        data: {
+          email: adminEmail,
+          cpf: adminCpf,
+          name: adminName,
+          passwordHash,
+          role: adminRole,
+          active: adminActive,
+          supportOnly: adminSupportOnly,
+          mustChangePassword: true,
+          registrationSource: 'ASSISTED_PANEL',
+        },
+      });
+    }
+  }
 
   console.log(`Seed concluido: usuario padrao ${adminEmail} criado/atualizado com role ${adminRole}.`);
 }

@@ -32,7 +32,7 @@ export class RegisterDto {
 
   @IsString({ message: 'Senha deve ser uma string' })
   @IsNotEmpty({ message: 'Senha é obrigatória' })
-  @MinLength(6, { message: 'Senha deve ter no mínimo 6 caracteres' })
+  @MinLength(7, { message: 'Senha deve ter no mínimo 7 caracteres' })
   password!: string;
 
   @IsOptional()
