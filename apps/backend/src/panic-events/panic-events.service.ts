@@ -1,4 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Subject } from 'rxjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { CreatePanicEventDto } from './dto';
@@ -39,6 +40,7 @@ const panicEventSelectWithUser = {
 @Injectable()
 export class PanicEventsService {
   private readonly logger = new Logger(PanicEventsService.name);
+  readonly events$ = new Subject<Record<string, unknown>>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -107,6 +109,9 @@ export class PanicEventsService {
       const msg = error instanceof Error ? error.message : String(error);
       this.logger.error(`Falha ao notificar contatos do evento ${panicEvent.id}: ${msg}`);
     });
+
+    // Emite evento para subscribers SSE
+    this.events$.next({ ...panicEvent });
 
     return panicEvent;
   }

@@ -7,7 +7,7 @@ import {
   Matches,
   MinLength,
 } from 'class-validator';
-import { ACCOUNT_STATUSES, USER_ROLES } from '../../auth/auth.constants';
+import { ACCOUNT_STATUSES, USER_ROLES, USER_SERVICES } from '../../auth/auth.constants';
 
 export class UpdateUserDto {
   @IsOptional()
@@ -45,6 +45,11 @@ export class UpdateUserDto {
   @IsOptional()
   @IsBoolean({ message: 'supportOnly deve ser boolean' })
   supportOnly?: boolean;
+
+  @IsOptional()
+  @IsString({ message: 'service deve ser uma string' })
+  @IsIn(USER_SERVICES, { message: 'service deve ser PANIC ou HEALTH' })
+  service?: 'PANIC' | 'HEALTH';
 
   @IsOptional()
   @IsString({ message: 'registrationSource deve ser uma string' })

@@ -11,6 +11,7 @@ import {
   Matches,
   IsIn,
 } from 'class-validator';
+import { USER_SERVICES } from '../../auth/auth.constants';
 
 /**
  * DTO para validação de registro de novo usuário
@@ -38,6 +39,11 @@ export class RegisterDto {
   @IsOptional()
   @IsBoolean({ message: 'supportOnly deve ser boolean' })
   supportOnly?: boolean;
+
+  @IsOptional()
+  @IsString({ message: 'service deve ser uma string' })
+  @IsIn(USER_SERVICES, { message: 'service deve ser PANIC ou HEALTH' })
+  service?: 'PANIC' | 'HEALTH';
 
   @IsOptional()
   @IsArray({ message: 'contactCpfs deve ser um array' })

@@ -11,6 +11,7 @@ import { AdminAccessPage } from './pages/admin/admin-access-page';
 import { AdminUsersPage } from './pages/admin/admin-users-page';
 import { AdminContactsPage } from './pages/admin/admin-contacts-page';
 import { AdminReportsPage } from './pages/admin/admin-reports-page';
+import { AdminEventsPage } from './pages/admin/admin-events-page';
 import { PendingUsersPage } from './pages/admin/pending-users-page';
 import { ForbiddenPage } from './pages/forbidden-page';
 import { LoginPage } from './pages/login-page';
@@ -53,6 +54,7 @@ const router = createBrowserRouter([
               { path: 'contatos', element: <AdminContactsPage /> },
               { path: 'dados', element: <Navigate to="/admin/usuarios" replace /> },
               { path: 'relatorios', element: <AdminReportsPage /> },
+              { path: 'eventos', element: <AdminEventsPage /> },
             ],
           },
         ],

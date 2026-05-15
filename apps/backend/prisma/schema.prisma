@@ -26,6 +26,7 @@ model User {
   accountStatus      String             @default("ACTIVE") @map("account_status")
   active             Boolean            @default(true) @map("active")
   supportOnly        Boolean            @default(false) @map("support_only")
+  service            String             @default("PANIC") @map("service")
   registrationSource RegistrationSource @default(OPEN_APP) @map("registration_source")
   phone              String?
   cep                String?

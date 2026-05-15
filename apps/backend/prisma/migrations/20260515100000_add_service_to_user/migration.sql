@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "user" ADD COLUMN "service" TEXT NOT NULL DEFAULT 'PANIC';

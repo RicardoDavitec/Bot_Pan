@@ -286,12 +286,6 @@ export default function ContactsScreen() {
         )}
       </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
-      {list.length < 3 && (
-        <TouchableOpacity style={styles.addButton} onPress={openAdd}>
-          <Ionicons name="person-add" size={22} color={colors.onPrimary} style={{ marginRight: 8 }} />
-          <Text style={styles.addButtonText}>Adicionar por CPF</Text>
-        </TouchableOpacity>
-      )}
       <FlatList
         data={list}
         keyExtractor={(item) => item.id}
@@ -332,6 +326,19 @@ export default function ContactsScreen() {
         )}
         ListFooterComponent={() => null}
       />
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() => {
+          if (list.length >= 3) {
+            Alert.alert('Limite atingido', 'Você já cadastrou 3 contatos de emergência. Remova um para adicionar outro.');
+          } else {
+            openAdd();
+          }
+        }}
+        activeOpacity={0.85}
+      >
+        <Ionicons name="person-add" size={26} color={colors.onPrimary} />
+      </TouchableOpacity>
       <Modal visible={modalVisible} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
@@ -513,6 +520,22 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   addButtonText: { ...typography.button, color: colors.onPrimary },
+  fab: {
+    position: 'absolute',
+    bottom: 24,
+    right: 24,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    backgroundColor: colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 5,
+  },
   buttonWithIcon: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
   removeButton: { flexDirection: 'row', alignItems: 'center' },
   card: { ...cardStyle, padding: spacing.md, marginBottom: spacing.md },

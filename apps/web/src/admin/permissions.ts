@@ -6,16 +6,24 @@ export type ManagedUser = {
   id: string;
   role: 'USER' | 'ADMIN' | 'ADMIN_MASTER';
   supportOnly?: boolean;
+  service?: 'PANIC' | 'HEALTH';
 };
 
-export function getAdminBranch(user: { role: string; supportOnly?: boolean } | null | undefined): AdminBranch | null {
+export function getAdminBranch(user: { role: string; supportOnly?: boolean; service?: string } | null | undefined): AdminBranch | null {
   if (!user) return null;
   if (user.role === 'ADMIN_MASTER') return 'MASTER';
-  if (user.role === 'ADMIN') return user.supportOnly ? 'HEALTH' : 'PANIC';
+  if (user.role === 'ADMIN') {
+    if (user.service === 'HEALTH') return 'HEALTH';
+    if (user.service === 'PANIC') return 'PANIC';
+    // fallback legado via supportOnly
+    return user.supportOnly ? 'HEALTH' : 'PANIC';
+  }
   return null;
 }
 
-export function getUserFunctionLabel(user: { supportOnly?: boolean }): 'PANIC' | 'HEALTH' {
+export function getUserFunctionLabel(user: { supportOnly?: boolean; service?: string }): 'PANIC' | 'HEALTH' {
+  if (user.service === 'HEALTH') return 'HEALTH';
+  if (user.service === 'PANIC') return 'PANIC';
   return user.supportOnly ? 'HEALTH' : 'PANIC';
 }
 
@@ -39,7 +47,7 @@ export function canEditManagedUser(actor: AuthUser | null | undefined, target: M
   }
 
   const actorBranch = getAdminBranch(actor);
-  const targetBranch = target.supportOnly ? 'HEALTH' : 'PANIC';
+  const targetBranch = target.service === 'HEALTH' ? 'HEALTH' : (target.service === 'PANIC' ? 'PANIC' : (target.supportOnly ? 'HEALTH' : 'PANIC'));
 
   return actorBranch === targetBranch;
 }

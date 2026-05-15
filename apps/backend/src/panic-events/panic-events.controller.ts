@@ -3,14 +3,18 @@ import {
   Body,
   Controller,
   Get,
+  MessageEvent,
   Param,
   Patch,
   Post,
   Request,
+  Sse,
   UploadedFile,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -199,5 +203,13 @@ export class PanicEventsController {
     }
     const audioUrl = buildAudioUrl(req, file.filename);
     return this.panicEventsService.updateAudio(req.user.id, id, audioUrl);
+  }
+
+  @Sse('stream')
+  @ApiOperation({ summary: 'Stream SSE de novos eventos de pânico/saúde em tempo real' })
+  stream(): Observable<MessageEvent> {
+    return this.panicEventsService.events$.pipe(
+      map((event) => ({ data: event }) as MessageEvent),
+    );
   }
 }
