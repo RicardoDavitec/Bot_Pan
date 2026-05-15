@@ -1,4 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import {
+  loadAlarmLocalSettings,
+  saveAlarmLocalSettings,
+  type AlarmLocalSettings,
+} from './local-settings';
 
 type AppSettings = {
   deviceSigninTokenExpirationDays?: number;
@@ -9,6 +14,7 @@ type AppSettings = {
 
 export default function AdminConfig({ accessToken }: { accessToken: string | null }) {
   const [settings, setSettings] = useState<AppSettings>({});
+  const [alarmSettings, setAlarmSettings] = useState<AlarmLocalSettings>(() => loadAlarmLocalSettings());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -22,6 +28,14 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
 
   function updateField<K extends keyof AppSettings>(key: K, value: AppSettings[K]) {
     setSettings((s) => ({ ...s, [key]: value }));
+  }
+
+  function updateAlarmField<K extends keyof AlarmLocalSettings>(key: K, value: AlarmLocalSettings[K]) {
+    setAlarmSettings((prev) => {
+      const next = { ...prev, [key]: value };
+      saveAlarmLocalSettings(next);
+      return next;
+    });
   }
 
   async function save() {
@@ -51,9 +65,42 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
     <div>
       <div className="page-header">
         <h2>Configurações do Sistema</h2>
-        <p>Parâmetros de tokens, expiração de senha e políticas de segurança.</p>
+        <p>Configurações locais prioritárias de alarme e parâmetros técnicos do sistema.</p>
       </div>
       {error && <div className="alert alert-error">{error}</div>}
+      <div className="card" style={{ maxWidth: 640, marginBottom: 16 }}>
+        <p className="card-title">Prioridade: Alarmes de Eventos ao Vivo</p>
+        <div className="stack">
+          <label>
+            <span>Alarme sonoro de novo evento de pânico/saúde</span>
+            <div className="row">
+              <button
+                className={`btn btn-sm ${alarmSettings.soundEnabled ? 'btn-primary' : 'btn-ghost'}`}
+                type="button"
+                onClick={() => updateAlarmField('soundEnabled', !alarmSettings.soundEnabled)}
+              >
+                {alarmSettings.soundEnabled ? '🔊 Ligado' : '🔇 Desligado'}
+              </button>
+            </div>
+          </label>
+
+          <label>
+            <span>Alarme visual forte (banner de urgência)</span>
+            <div className="row">
+              <button
+                className={`btn btn-sm ${alarmSettings.visualEnabled ? 'btn-danger' : 'btn-ghost'}`}
+                type="button"
+                onClick={() => updateAlarmField('visualEnabled', !alarmSettings.visualEnabled)}
+              >
+                {alarmSettings.visualEnabled ? '🚨 Ligado' : '🚫 Desligado'}
+              </button>
+            </div>
+          </label>
+          <p className="muted small">
+            Essas preferências são locais do navegador do operador e têm prioridade no painel de Eventos ao Vivo.
+          </p>
+        </div>
+      </div>
       <div className="card" style={{ maxWidth: 520 }}>
         <p className="card-title">Parâmetros Operacionais</p>
         <div className="form">

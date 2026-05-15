@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
 
 type UserItem = {
@@ -35,6 +35,18 @@ type NewContactForm = {
   contactUserId: string;
 };
 
+type ContactDraft = {
+  name: string;
+  email: string;
+  cpf: string;
+  phone: string;
+  contactUserId: string;
+};
+
+type ContactSortBy = 'name' | 'email' | 'cpf' | 'createdAt';
+type SortDir = 'asc' | 'desc';
+type AssociationFilter = 'ALL' | 'ASSOCIATED' | 'UNASSOCIATED';
+
 const INITIAL_CONTACT_FORM: NewContactForm = {
   ownerUserId: '',
   name: '',
@@ -44,35 +56,55 @@ const INITIAL_CONTACT_FORM: NewContactForm = {
   contactUserId: '',
 };
 
+function compareText(a: string, b: string, dir: SortDir) {
+  return dir === 'asc' ? a.localeCompare(b, 'pt-BR') : b.localeCompare(a, 'pt-BR');
+}
+
 export function AdminContactsPage() {
   const { apiClient } = useAuth();
   const [users, setUsers] = useState<UserItem[]>([]);
   const [selectedOwnerId, setSelectedOwnerId] = useState<string>('');
   const [contacts, setContacts] = useState<ContactItem[]>([]);
+  const [query, setQuery] = useState('');
+  const [sortBy, setSortBy] = useState<ContactSortBy>('name');
+  const [sortDir, setSortDir] = useState<SortDir>('asc');
+  const [associationFilter, setAssociationFilter] = useState<AssociationFilter>('ALL');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const [newContact, setNewContact] = useState<NewContactForm>(INITIAL_CONTACT_FORM);
-  const [associateUserByContactId, setAssociateUserByContactId] = useState<Record<string, string>>({});
+  const [draftByContactId, setDraftByContactId] = useState<Record<string, ContactDraft>>({});
 
   async function loadAll(ownerId?: string) {
     setLoading(true);
     setError(null);
     try {
       const usersData = await apiClient.request<UserItem[]>('/users');
-      setUsers(usersData);
+      const sortedUsers = usersData.slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+      setUsers(sortedUsers);
 
       const owner = ownerId ?? selectedOwnerId;
       if (owner) {
         const contactsData = await apiClient.request<ContactItem[]>(`/contacts/for-user/${owner}`);
         setContacts(contactsData);
-        setAssociateUserByContactId(
-          Object.fromEntries(contactsData.map((contact) => [contact.id, contact.contactUserId ?? ''])),
+        setDraftByContactId(
+          Object.fromEntries(
+            contactsData.map((contact) => [
+              contact.id,
+              {
+                name: contact.name,
+                email: contact.email ?? '',
+                cpf: contact.cpf,
+                phone: contact.phone ?? '',
+                contactUserId: contact.contactUserId ?? '',
+              },
+            ]),
+          ),
         );
       } else {
         setContacts([]);
-        setAssociateUserByContactId({});
+        setDraftByContactId({});
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao carregar contatos');
@@ -85,6 +117,64 @@ export function AdminContactsPage() {
     void loadAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const filteredContacts = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    const filtered = contacts.filter((contact) => {
+      const draft = draftByContactId[contact.id];
+      const name = (draft?.name ?? contact.name).toLowerCase();
+      const email = (draft?.email ?? contact.email ?? '').toLowerCase();
+      const cpf = draft?.cpf ?? contact.cpf;
+      const phone = (draft?.phone ?? contact.phone ?? '').toLowerCase();
+      const isAssociated = Boolean(draft?.contactUserId ?? contact.contactUserId);
+
+      const matchesQuery = !normalized ||
+        name.includes(normalized) ||
+        email.includes(normalized) ||
+        cpf.includes(normalized) ||
+        phone.includes(normalized);
+
+      const matchesAssociation = associationFilter === 'ALL' ||
+        (associationFilter === 'ASSOCIATED' && isAssociated) ||
+        (associationFilter === 'UNASSOCIATED' && !isAssociated);
+
+      return matchesQuery && matchesAssociation;
+    });
+
+    return filtered.sort((a, b) => {
+      const aDraft = draftByContactId[a.id];
+      const bDraft = draftByContactId[b.id];
+      if (sortBy === 'name') {
+        return compareText(aDraft?.name ?? a.name, bDraft?.name ?? b.name, sortDir);
+      }
+      if (sortBy === 'email') {
+        return compareText(aDraft?.email ?? a.email ?? '', bDraft?.email ?? b.email ?? '', sortDir);
+      }
+      if (sortBy === 'cpf') {
+        return compareText(aDraft?.cpf ?? a.cpf, bDraft?.cpf ?? b.cpf, sortDir);
+      }
+
+      return sortDir === 'asc'
+        ? new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+  }, [associationFilter, contacts, draftByContactId, query, sortBy, sortDir]);
+
+  function updateContactDraft(contactId: string, patch: Partial<ContactDraft>) {
+    setDraftByContactId((prev) => ({
+      ...prev,
+      [contactId]: {
+        ...(prev[contactId] ?? {
+          name: '',
+          email: '',
+          cpf: '',
+          phone: '',
+          contactUserId: '',
+        }),
+        ...patch,
+      },
+    }));
+  }
 
   async function handleOwnerChange(userId: string) {
     setSelectedOwnerId(userId);
@@ -122,7 +212,10 @@ export function AdminContactsPage() {
     }
   }
 
-  async function associateContact(contact: ContactItem) {
+  async function saveContact(contact: ContactItem) {
+    const draft = draftByContactId[contact.id];
+    if (!draft) return;
+
     setSaving(contact.id);
     setError(null);
     setMessage(null);
@@ -130,13 +223,17 @@ export function AdminContactsPage() {
       await apiClient.request(`/contacts/${contact.id}`, {
         method: 'PATCH',
         body: JSON.stringify({
-          contactUserId: associateUserByContactId[contact.id] || null,
+          name: draft.name,
+          email: draft.email || undefined,
+          cpf: draft.cpf,
+          phone: draft.phone || undefined,
+          contactUserId: draft.contactUserId || null,
         }),
       });
-      setMessage('Contato associado com sucesso.');
+      setMessage('Contato atualizado com sucesso.');
       await loadAll(selectedOwnerId);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Falha ao associar contato');
+      setError(e instanceof Error ? e.message : 'Falha ao atualizar contato');
     } finally {
       setSaving(null);
     }
@@ -162,18 +259,18 @@ export function AdminContactsPage() {
     <>
       <div className="page-header">
         <h2>Contatos</h2>
-        <p>Crie e associe contatos de emergência a usuários do sistema.</p>
+        <p>Cadastro convencional com inclusão, edição, exclusão, filtros e ordenação alfabética.</p>
       </div>
 
       <div className="card stack">
-        <p className="card-title">Selecionar usuário (dono dos contatos)</p>
+        <p className="card-title">Selecionar usuário proprietário dos contatos</p>
         <label>
           Usuário
           <select
             value={selectedOwnerId}
             onChange={(e) => void handleOwnerChange(e.target.value)}
           >
-            <option value="">— selecione um usuário —</option>
+            <option value="">Selecione um usuário</option>
             {users.map((u) => (
               <option key={u.id} value={u.id}>{u.name} ({u.email})</option>
             ))}
@@ -204,7 +301,7 @@ export function AdminContactsPage() {
             <label>
               Usuário vinculado (opcional)
               <select value={newContact.contactUserId} onChange={(e) => setNewContact((s) => ({ ...s, contactUserId: e.target.value }))}>
-                <option value="">Sem vínculo inicial (cria conta convidada automaticamente)</option>
+                <option value="">Sem vínculo inicial</option>
                 {users.map((u) => (
                   <option key={u.id} value={u.id}>{u.name} ({u.email})</option>
                 ))}
@@ -229,58 +326,114 @@ export function AdminContactsPage() {
         )}
 
         {!loading && selectedOwnerId && (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Nome</th>
-                  <th>Email</th>
-                  <th>Telefone</th>
-                  <th>Usuário associado</th>
-                  <th className="acoes-col">Ações</th>
-                </tr>
-              </thead>
-              <tbody>
-                {contacts.length === 0 && (
-                  <tr><td colSpan={5} className="muted">Nenhum contato cadastrado para este usuário.</td></tr>
-                )}
-                {contacts.map((contact) => (
-                  <tr key={contact.id}>
-                    <td><strong>{contact.name}</strong></td>
-                    <td className="muted">{contact.email}</td>
-                    <td>{contact.phone}</td>
-                    <td>
-                      <select
-                        value={associateUserByContactId[contact.id] ?? ''}
-                        onChange={(e) =>
-                          setAssociateUserByContactId((prev) => ({
-                            ...prev,
-                            [contact.id]: e.target.value,
-                          }))
-                        }
-                        disabled={saving === contact.id}
-                      >
-                        <option value="">Sem associação</option>
-                        {users.map((u) => (
-                          <option key={u.id} value={u.id}>{u.name} ({u.email})</option>
-                        ))}
-                      </select>
-                    </td>
-                    <td className="acoes-col">
-                      <div className="row">
-                        <button className="btn btn-sm btn-success" disabled={saving === contact.id} type="button" onClick={() => void associateContact(contact)}>
-                          Associar
-                        </button>
-                        <button className="btn btn-sm btn-danger" disabled={saving === contact.id} type="button" onClick={() => void removeContact(contact.id)}>
-                          Remover
-                        </button>
-                      </div>
-                    </td>
+          <>
+            <div className="toolbar wrap">
+              <p className="card-title">Gerenciar contatos</p>
+              <span className="muted small">Total filtrado: {filteredContacts.length}</span>
+            </div>
+
+            <div className="toolbar wrap">
+              <input
+                placeholder="Buscar por nome, email, CPF ou telefone"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <select value={associationFilter} onChange={(e) => setAssociationFilter(e.target.value as AssociationFilter)}>
+                <option value="ALL">Todos</option>
+                <option value="ASSOCIATED">Apenas associados</option>
+                <option value="UNASSOCIATED">Apenas sem associação</option>
+              </select>
+              <select value={sortBy} onChange={(e) => setSortBy(e.target.value as ContactSortBy)}>
+                <option value="name">Ordenar por nome</option>
+                <option value="email">Ordenar por email</option>
+                <option value="cpf">Ordenar por CPF</option>
+                <option value="createdAt">Ordenar por data</option>
+              </select>
+              <select value={sortDir} onChange={(e) => setSortDir(e.target.value as SortDir)}>
+                <option value="asc">A-Z / mais antigo</option>
+                <option value="desc">Z-A / mais novo</option>
+              </select>
+            </div>
+
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nome</th>
+                    <th>Email</th>
+                    <th>CPF</th>
+                    <th>Telefone</th>
+                    <th>Usuário associado</th>
+                    <th className="acoes-col">Ações</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {filteredContacts.length === 0 && (
+                    <tr><td colSpan={6} className="muted">Nenhum contato encontrado para os filtros aplicados.</td></tr>
+                  )}
+                  {filteredContacts.map((contact) => {
+                    const draft = draftByContactId[contact.id];
+                    return (
+                      <tr key={contact.id}>
+                        <td>
+                          <input
+                            value={draft?.name ?? contact.name}
+                            onChange={(e) => updateContactDraft(contact.id, { name: e.target.value })}
+                            disabled={saving === contact.id}
+                          />
+                        </td>
+                        <td>
+                          <input
+                            type="email"
+                            value={draft?.email ?? contact.email ?? ''}
+                            onChange={(e) => updateContactDraft(contact.id, { email: e.target.value })}
+                            disabled={saving === contact.id}
+                          />
+                        </td>
+                        <td>
+                          <input
+                            value={draft?.cpf ?? contact.cpf}
+                            onChange={(e) => updateContactDraft(contact.id, { cpf: e.target.value })}
+                            maxLength={11}
+                            disabled={saving === contact.id}
+                          />
+                        </td>
+                        <td>
+                          <input
+                            value={draft?.phone ?? contact.phone ?? ''}
+                            onChange={(e) => updateContactDraft(contact.id, { phone: e.target.value })}
+                            disabled={saving === contact.id}
+                          />
+                        </td>
+                        <td>
+                          <select
+                            value={draft?.contactUserId ?? contact.contactUserId ?? ''}
+                            onChange={(e) => updateContactDraft(contact.id, { contactUserId: e.target.value })}
+                            disabled={saving === contact.id}
+                          >
+                            <option value="">Sem associação</option>
+                            {users.map((u) => (
+                              <option key={u.id} value={u.id}>{u.name} ({u.email})</option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="acoes-col">
+                          <div className="row">
+                            <button className="btn btn-sm btn-primary" disabled={saving === contact.id} type="button" onClick={() => void saveContact(contact)}>
+                              Salvar
+                            </button>
+                            <button className="btn btn-sm btn-danger" disabled={saving === contact.id} type="button" onClick={() => void removeContact(contact.id)}>
+                              Remover
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </>

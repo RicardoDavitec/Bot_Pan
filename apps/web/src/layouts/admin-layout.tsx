@@ -33,6 +33,8 @@ export function AdminLayout() {
   const { user, signOut } = useAuth();
   const isMaster = user?.role === 'ADMIN_MASTER';
   const branch = getAdminBranch(user);
+  const navClass = ({ isActive }: { isActive: boolean }) =>
+    (isActive ? 'sidebar-link active' : 'sidebar-link');
 
   return (
     <div className="admin-shell">
@@ -40,37 +42,37 @@ export function AdminLayout() {
         <Link to="/admin" className="admin-brand">Safe Vida</Link>
 
         <nav className="sidebar-nav">
-          <NavLink to="/admin" end className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
+          <NavLink to="/admin" end className={navClass}>
             Painel
           </NavLink>
 
           <NavGroup label="Cadastro" defaultOpen>
-            <NavLink to="/admin/usuarios" className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
+            <NavLink to="/admin/usuarios" className={navClass}>
               Usuários
             </NavLink>
-            <NavLink to="/admin/usuarios-pendentes" className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
-              Pendentes
+            <NavLink to="/admin/usuarios-pendentes" className={navClass}>
+              Usuários Pendentes de Aprovação
             </NavLink>
-            <NavLink to="/admin/contatos" className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
+            <NavLink to="/admin/contatos" className={navClass}>
               Contatos
             </NavLink>
-            <NavLink to="/admin/acessos" className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
+            <NavLink to="/admin/acessos" className={navClass}>
               Acessos
             </NavLink>
           </NavGroup>
 
-          <NavLink to="/admin/eventos" className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
+          <NavLink to="/admin/eventos" className={navClass}>
             Eventos ao Vivo
           </NavLink>
 
           <NavGroup label="Relatórios">
-            <NavLink to="/admin/relatorios" className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
+            <NavLink to="/admin/relatorios" className={navClass}>
               Relatórios
             </NavLink>
           </NavGroup>
 
           <NavGroup label="Configurações">
-            <NavLink to="/admin/config" className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
+            <NavLink to="/admin/config" className={navClass}>
               Configurações
             </NavLink>
           </NavGroup>

@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
+import {
+  loadAlarmLocalSettings,
+  saveAlarmLocalSettings,
+  type AlarmLocalSettings,
+} from '../../admin/local-settings';
 
 type LiveEvent = {
   id: string;
@@ -18,6 +23,33 @@ type LiveEvent = {
 const MAX_EVENTS = 50;
 const RECONNECT_DELAY_MS = 5000;
 const MAX_RECONNECTS = 3;
+const ALARM_VISIBLE_MS = 14000;
+
+function playAlertTone(eventType: string) {
+  if (typeof window === 'undefined' || !window.AudioContext) return;
+  const ctx = new window.AudioContext();
+  const base = eventType === 'HEALTH' ? 740 : 920;
+
+  // Sequencia curta para alarmar sem manter audio continuo.
+  [0, 0.22, 0.46].forEach((offset, idx) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = idx % 2 === 0 ? 'sawtooth' : 'square';
+    osc.frequency.value = base + idx * 70;
+    gain.gain.value = 0.0001;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    const start = ctx.currentTime + offset;
+    gain.gain.exponentialRampToValueAtTime(0.2, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.18);
+    osc.start(start);
+    osc.stop(start + 0.2);
+  });
+
+  setTimeout(() => {
+    void ctx.close();
+  }, 1200);
+}
 
 function eventTypeLabel(type: string) {
   if (type === 'HEALTH') return { label: 'Saúde', cls: 'badge-pending' };
@@ -36,15 +68,74 @@ export function AdminEventsPage() {
   const [events, setEvents] = useState<LiveEvent[]>([]);
   const [connected, setConnected] = useState(false);
   const [fallbackPolling, setFallbackPolling] = useState(false);
+  const [alarmSettings, setAlarmSettings] = useState<AlarmLocalSettings>(() => loadAlarmLocalSettings());
+  const [activeAlarmEvent, setActiveAlarmEvent] = useState<LiveEvent | null>(null);
+  const [alarmVisible, setAlarmVisible] = useState(false);
+  const alarmSettingsRef = useRef<AlarmLocalSettings>(alarmSettings);
   const reconnectCount = useRef(0);
   const esRef = useRef<EventSource | null>(null);
+  const knownEventIdsRef = useRef<Set<string>>(new Set());
+  const alarmHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    alarmSettingsRef.current = alarmSettings;
+  }, [alarmSettings]);
+
+  function updateAlarmSettings(patch: Partial<AlarmLocalSettings>) {
+    setAlarmSettings((prev) => {
+      const next = { ...prev, ...patch };
+      saveAlarmLocalSettings(next);
+      return next;
+    });
+  }
+
+  function triggerAlarm(event: LiveEvent) {
+    if (event.eventType !== 'PANIC' && event.eventType !== 'HEALTH') return;
+
+    if (alarmSettingsRef.current.soundEnabled) {
+      playAlertTone(event.eventType);
+    }
+
+    if (alarmSettingsRef.current.visualEnabled) {
+      setActiveAlarmEvent(event);
+      setAlarmVisible(true);
+      if (alarmHideTimerRef.current) {
+        clearTimeout(alarmHideTimerRef.current);
+      }
+      alarmHideTimerRef.current = setTimeout(() => {
+        setAlarmVisible(false);
+      }, ALARM_VISIBLE_MS);
+    }
+  }
+
+  function ingestEvent(event: LiveEvent) {
+    const alreadyKnown = knownEventIdsRef.current.has(event.id);
+    knownEventIdsRef.current.add(event.id);
+    setEvents((prev) => {
+      if (prev.some((item) => item.id === event.id)) {
+        return prev;
+      }
+      return [event, ...prev].slice(0, MAX_EVENTS);
+    });
+
+    if (!alreadyKnown) {
+      triggerAlarm(event);
+    }
+  }
+
+  useEffect(() => {
+    if (!accessToken) return;
+
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+
     function connect() {
       if (esRef.current) {
         esRef.current.close();
       }
-      const token = accessToken ?? '';
+      const token = accessToken;
+      if (!token) {
+        return;
+      }
       // EventSource does not support headers natively; use query param for token
       const url = `/api/panic-events/stream?token=${encodeURIComponent(token)}`;
       const es = new EventSource(url);
@@ -52,17 +143,14 @@ export function AdminEventsPage() {
 
       es.onopen = () => {
         setConnected(true);
+        setFallbackPolling(false);
         reconnectCount.current = 0;
       };
 
       es.onmessage = (e) => {
         try {
           const data = JSON.parse(e.data as string) as LiveEvent;
-          setEvents((prev) => [data, ...prev].slice(0, MAX_EVENTS));
-          // alert sonoro opcional
-          if (data.eventType === 'PANIC') {
-            try { new Audio('/alert.mp3').play().catch(() => {}); } catch (_) {}
-          }
+          ingestEvent(data);
         } catch (_) {}
       };
 
@@ -72,15 +160,19 @@ export function AdminEventsPage() {
         reconnectCount.current += 1;
         if (reconnectCount.current >= MAX_RECONNECTS) {
           setFallbackPolling(true);
-        } else {
-          setTimeout(connect, RECONNECT_DELAY_MS);
         }
+
+        // Continua tentando SSE mesmo em fallback para retornar ao modo em tempo real.
+        reconnectTimer = setTimeout(connect, RECONNECT_DELAY_MS);
       };
     }
 
     connect();
 
     return () => {
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+      }
       esRef.current?.close();
     };
   }, [accessToken]);
@@ -95,31 +187,67 @@ export function AdminEventsPage() {
         });
         if (res.ok) {
           const data = (await res.json()) as LiveEvent[];
-          setEvents((prev) => {
-            const existingIds = new Set(prev.map((e) => e.id));
-            const newItems = data.filter((e) => !existingIds.has(e.id));
-            return [...newItems, ...prev].slice(0, MAX_EVENTS);
-          });
+          data.forEach((item) => ingestEvent(item));
         }
       } catch (_) {}
     }, 5000);
     return () => clearInterval(id);
   }, [fallbackPolling, accessToken]);
 
+  useEffect(() => {
+    return () => {
+      if (alarmHideTimerRef.current) {
+        clearTimeout(alarmHideTimerRef.current);
+      }
+    };
+  }, []);
+
   return (
     <>
       <div className="page-header">
         <h2>Eventos ao Vivo</h2>
-        <p>
-          {fallbackPolling ? (
-            <span className="badge badge-pending">Polling (SSE indisponível)</span>
-          ) : connected ? (
-            <span className="badge badge-active">● Conectado</span>
-          ) : (
-            <span className="badge badge-error">Reconectando…</span>
-          )}
-        </p>
+        <div className="row wrap">
+          <p>
+            {fallbackPolling ? (
+              <span className="badge badge-pending">Polling (SSE indisponível)</span>
+            ) : connected ? (
+              <span className="badge badge-active">● Conectado</span>
+            ) : (
+              <span className="badge badge-error">Reconectando...</span>
+            )}
+          </p>
+          <div className="row">
+            <button
+              className={`btn btn-sm ${alarmSettings.soundEnabled ? 'btn-primary' : 'btn-ghost'}`}
+              type="button"
+              onClick={() => updateAlarmSettings({ soundEnabled: !alarmSettings.soundEnabled })}
+              title="Alarme sonoro"
+            >
+              {alarmSettings.soundEnabled ? '🔊 Som ligado' : '🔇 Som desligado'}
+            </button>
+            <button
+              className={`btn btn-sm ${alarmSettings.visualEnabled ? 'btn-danger' : 'btn-ghost'}`}
+              type="button"
+              onClick={() => updateAlarmSettings({ visualEnabled: !alarmSettings.visualEnabled })}
+              title="Alarme visual"
+            >
+              {alarmSettings.visualEnabled ? '🚨 Alerta visual ligado' : '🚫 Alerta visual desligado'}
+            </button>
+          </div>
+        </div>
       </div>
+
+      {alarmVisible && activeAlarmEvent && (
+        <div className={`alarm-banner ${activeAlarmEvent.eventType === 'PANIC' ? 'alarm-banner-panic' : 'alarm-banner-health'}`}>
+          <div>
+            <strong>ALERTA IMEDIATO: {activeAlarmEvent.eventType === 'PANIC' ? 'PANICO' : 'SAUDE'}</strong>
+            <div className="small">Novo evento em {new Date(activeAlarmEvent.createdAt).toLocaleTimeString('pt-BR')}</div>
+          </div>
+          <button className="btn btn-sm btn-ghost" type="button" onClick={() => setAlarmVisible(false)}>
+            Dispensar
+          </button>
+        </div>
+      )}
 
       {events.length === 0 ? (
         <div className="empty-state">Nenhum evento recebido ainda.</div>

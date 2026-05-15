@@ -11,6 +11,7 @@ type UserItem = {
   role: 'USER' | 'ADMIN' | 'ADMIN_MASTER';
   accountStatus: 'PENDING' | 'ACTIVE' | 'REJECTED';
   supportOnly?: boolean;
+  service?: 'PANIC' | 'HEALTH';
   active: boolean;
   registrationSource?: string;
   createdAt: string;
@@ -21,10 +22,13 @@ type DeviceTokenItem = {
   userId: string;
   token: string;
   platform?: string;
-  createdAt?: string;
 };
 
 type UserProfileOption = 'USER' | 'ADMIN_PANICO' | 'ADMIN_HEALTH' | 'ADMIN_MASTER';
+type UserStatusFilter = 'ALL' | 'ACTIVE' | 'PENDING' | 'REJECTED';
+type UserProfileFilter = 'ALL' | UserProfileOption;
+type UserSortBy = 'name' | 'email' | 'cpf' | 'createdAt';
+type SortDir = 'asc' | 'desc';
 
 type NewUserForm = {
   name: string;
@@ -44,8 +48,13 @@ type NewUserForm = {
 };
 
 type DraftEdit = {
+  name: string;
+  email: string;
+  cpf: string;
+  phone: string;
   profile: UserProfileOption;
   supportOnly: boolean;
+  service: 'PANIC' | 'HEALTH';
   accountStatus: 'PENDING' | 'ACTIVE' | 'REJECTED';
 };
 
@@ -68,32 +77,44 @@ const INITIAL_USER_FORM: NewUserForm = {
 
 function userToProfileOption(user: UserItem): UserProfileOption {
   if (user.role === 'ADMIN_MASTER') return 'ADMIN_MASTER';
-  if (user.role === 'ADMIN') return user.supportOnly ? 'ADMIN_HEALTH' : 'ADMIN_PANICO';
+  if (user.role === 'ADMIN') {
+    if (user.service === 'HEALTH' || user.supportOnly) return 'ADMIN_HEALTH';
+    return 'ADMIN_PANICO';
+  }
   return 'USER';
 }
 
 function profileToPayload(profile: UserProfileOption) {
   if (profile === 'ADMIN_MASTER') {
-    return { role: 'ADMIN_MASTER' as const, supportOnly: false };
+    return { role: 'ADMIN_MASTER' as const, supportOnly: false, service: 'PANIC' as const };
   }
 
   if (profile === 'ADMIN_HEALTH') {
-    return { role: 'ADMIN' as const, supportOnly: true };
+    return { role: 'ADMIN' as const, supportOnly: true, service: 'HEALTH' as const };
   }
 
   if (profile === 'ADMIN_PANICO') {
-    return { role: 'ADMIN' as const, supportOnly: false };
+    return { role: 'ADMIN' as const, supportOnly: false, service: 'PANIC' as const };
   }
 
-  return { role: 'USER' as const, supportOnly: false };
+  return { role: 'USER' as const, supportOnly: false, service: 'PANIC' as const };
+}
+
+function compareText(a: string, b: string, dir: SortDir) {
+  return dir === 'asc' ? a.localeCompare(b, 'pt-BR') : b.localeCompare(a, 'pt-BR');
 }
 
 export function AdminUsersPage() {
   const { apiClient, user } = useAuth();
   const [users, setUsers] = useState<UserItem[]>([]);
+  const [pendingUsers, setPendingUsers] = useState<UserItem[]>([]);
   const [tokens, setTokens] = useState<DeviceTokenItem[]>([]);
   const [selectedUserId, setSelectedUserId] = useState('');
   const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<UserStatusFilter>('ALL');
+  const [profileFilter, setProfileFilter] = useState<UserProfileFilter>('ALL');
+  const [sortBy, setSortBy] = useState<UserSortBy>('name');
+  const [sortDir, setSortDir] = useState<SortDir>('asc');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -101,15 +122,20 @@ export function AdminUsersPage() {
   const [newUser, setNewUser] = useState<NewUserForm>(INITIAL_USER_FORM);
   const [draftByUserId, setDraftByUserId] = useState<Record<string, DraftEdit>>({});
 
+  const isAdminMaster = user?.role === 'ADMIN_MASTER';
+
   async function loadAll() {
     setLoading(true);
     setError(null);
     try {
-      const [usersData, tokenData] = await Promise.all([
+      const [usersData, pendingData, tokenData] = await Promise.all([
         apiClient.request<UserItem[]>('/users'),
+        apiClient.request<UserItem[]>('/users/pending'),
         apiClient.request<DeviceTokenItem[]>('/device-tokens'),
       ]);
+
       setUsers(usersData);
+      setPendingUsers(pendingData);
       setTokens(tokenData);
 
       setDraftByUserId(
@@ -117,8 +143,13 @@ export function AdminUsersPage() {
           usersData.map((item) => [
             item.id,
             {
+              name: item.name,
+              email: item.email,
+              cpf: item.cpf,
+              phone: item.phone ?? '',
               profile: userToProfileOption(item),
               supportOnly: item.supportOnly ?? false,
+              service: item.service ?? (item.supportOnly ? 'HEALTH' : 'PANIC'),
               accountStatus: item.accountStatus,
             },
           ]),
@@ -141,15 +172,32 @@ export function AdminUsersPage() {
   }, []);
 
   const filteredUsers = useMemo(() => {
-    if (!query.trim()) return users;
-    const normalized = query.toLowerCase();
-    return users.filter(
-      (u) =>
+    const normalized = query.trim().toLowerCase();
+    const filtered = users.filter((u) => {
+      const draft = draftByUserId[u.id];
+      const profile = draft?.profile ?? userToProfileOption(u);
+
+      const matchesQuery = !normalized ||
         u.name.toLowerCase().includes(normalized) ||
         u.email.toLowerCase().includes(normalized) ||
-        u.cpf.includes(normalized),
-    );
-  }, [query, users]);
+        u.cpf.includes(normalized) ||
+        (u.phone ?? '').toLowerCase().includes(normalized);
+
+      const matchesStatus = statusFilter === 'ALL' || u.accountStatus === statusFilter;
+      const matchesProfile = profileFilter === 'ALL' || profile === profileFilter;
+
+      return matchesQuery && matchesStatus && matchesProfile;
+    });
+
+    return filtered.sort((a, b) => {
+      if (sortBy === 'name') return compareText(a.name, b.name, sortDir);
+      if (sortBy === 'email') return compareText(a.email, b.email, sortDir);
+      if (sortBy === 'cpf') return compareText(a.cpf, b.cpf, sortDir);
+      return sortDir === 'asc'
+        ? new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+  }, [draftByUserId, profileFilter, query, sortBy, sortDir, statusFilter, users]);
 
   const selectedUser = users.find((u) => u.id === selectedUserId) ?? null;
   const filteredTokens = selectedUser
@@ -160,7 +208,16 @@ export function AdminUsersPage() {
     setDraftByUserId((prev) => ({
       ...prev,
       [userId]: {
-        ...prev[userId],
+        ...(prev[userId] ?? {
+          name: '',
+          email: '',
+          cpf: '',
+          phone: '',
+          profile: 'USER' as const,
+          supportOnly: false,
+          service: 'PANIC' as const,
+          accountStatus: 'ACTIVE' as const,
+        }),
         ...patch,
       },
     }));
@@ -183,6 +240,7 @@ export function AdminUsersPage() {
           password: newUser.password,
           role: profilePayload.role,
           supportOnly: profilePayload.supportOnly,
+          service: profilePayload.service,
           accountStatus: newUser.accountStatus,
           cep: newUser.cep || undefined,
           street: newUser.street || undefined,
@@ -215,12 +273,17 @@ export function AdminUsersPage() {
       await apiClient.request(`/users/${item.id}`, {
         method: 'PATCH',
         body: JSON.stringify({
+          name: draft.name,
+          email: draft.email,
+          cpf: draft.cpf,
+          phone: draft.phone || undefined,
           role: profilePayload.role,
-          supportOnly: draft.supportOnly,
+          supportOnly: profilePayload.supportOnly,
+          service: profilePayload.service,
           accountStatus: draft.accountStatus,
         }),
       });
-      setMessage('Perfil, função e status atualizados com sucesso.');
+      setMessage('Cadastro do usuário atualizado com sucesso.');
       await loadAll();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao salvar alterações do usuário');
@@ -240,6 +303,24 @@ export function AdminUsersPage() {
       await loadAll();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao remover usuário');
+    } finally {
+      setSaving(null);
+    }
+  }
+
+  async function updatePendingDecision(userId: string, status: 'ACTIVE' | 'REJECTED') {
+    setSaving(userId);
+    setError(null);
+    setMessage(null);
+    try {
+      await apiClient.request(`/users/${userId}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ accountStatus: status }),
+      });
+      setMessage(status === 'ACTIVE' ? 'Usuário aprovado com sucesso.' : 'Usuário rejeitado com sucesso.');
+      await loadAll();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao atualizar usuário pendente');
     } finally {
       setSaving(null);
     }
@@ -267,12 +348,12 @@ export function AdminUsersPage() {
       <div className="page-header">
         <h2>Usuários</h2>
         <p>
-          Leitura global para administradores. Edição respeita o ramo operacional do perfil admin.
+          Cadastro completo com inclusão, edição, exclusão, filtros e ordenação para grande volume.
         </p>
       </div>
 
       <div className="card stack">
-        <p className="card-title">Criar Usuário</p>
+        <p className="card-title">Cadastro de novo usuário</p>
         <form className="form split" onSubmit={createUser}>
           <label>
             Nome
@@ -298,9 +379,9 @@ export function AdminUsersPage() {
             Perfil
             <select value={newUser.profile} onChange={(e) => setNewUser((s) => ({ ...s, profile: e.target.value as UserProfileOption }))}>
               <option value="USER">Usuário padrão</option>
-              <option value="ADMIN_PANICO">Admin Pânico</option>
-              <option value="ADMIN_HEALTH">Admin Saúde</option>
-              <option value="ADMIN_MASTER">Admin MASTER</option>
+              <option value="ADMIN_PANICO" disabled={!isAdminMaster}>Admin Pânico</option>
+              <option value="ADMIN_HEALTH" disabled={!isAdminMaster}>Admin Saúde</option>
+              <option value="ADMIN_MASTER" disabled={!isAdminMaster}>Admin MASTER</option>
             </select>
           </label>
           <label>
@@ -348,9 +429,100 @@ export function AdminUsersPage() {
       </div>
 
       <div className="card stack mt-16">
-        <div className="toolbar">
+        <div className="toolbar wrap">
+          <p className="card-title">Usuários pendentes de aprovação (submenu Cadastro)</p>
+          <span className="muted small">Pendentes atuais: {pendingUsers.length}</span>
+        </div>
+
+        {!isAdminMaster && (
+          <p className="muted small">Somente ADMIN_MASTER pode aprovar ou rejeitar usuários pendentes.</p>
+        )}
+
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Email</th>
+                <th>Origem</th>
+                <th>Criado em</th>
+                <th className="acoes-col">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pendingUsers.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="muted">Nenhum usuário pendente no momento.</td>
+                </tr>
+              )}
+              {pendingUsers.map((item) => (
+                <tr key={`pending-${item.id}`}>
+                  <td><strong>{item.name}</strong></td>
+                  <td className="muted">{item.email}</td>
+                  <td className="muted">{item.registrationSource ?? '-'}</td>
+                  <td className="muted">{new Date(item.createdAt).toLocaleDateString('pt-BR')}</td>
+                  <td className="acoes-col">
+                    <div className="row">
+                      <button
+                        className="btn btn-sm btn-success"
+                        disabled={!isAdminMaster || saving === item.id}
+                        type="button"
+                        onClick={() => void updatePendingDecision(item.id, 'ACTIVE')}
+                      >
+                        Aprovar
+                      </button>
+                      <button
+                        className="btn btn-sm btn-danger"
+                        disabled={!isAdminMaster || saving === item.id}
+                        type="button"
+                        onClick={() => void updatePendingDecision(item.id, 'REJECTED')}
+                      >
+                        Rejeitar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="card stack mt-16">
+        <div className="toolbar wrap">
           <p className="card-title">Gerenciar usuários</p>
-          <input placeholder="Buscar por nome, email ou CPF" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <span className="muted small">Total filtrado: {filteredUsers.length}</span>
+        </div>
+
+        <div className="toolbar wrap">
+          <input
+            placeholder="Buscar por nome, email, CPF ou telefone"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as UserStatusFilter)}>
+            <option value="ALL">Status: todos</option>
+            <option value="ACTIVE">Status: ativo</option>
+            <option value="PENDING">Status: pendente</option>
+            <option value="REJECTED">Status: rejeitado</option>
+          </select>
+          <select value={profileFilter} onChange={(e) => setProfileFilter(e.target.value as UserProfileFilter)}>
+            <option value="ALL">Perfil: todos</option>
+            <option value="USER">Usuário padrão</option>
+            <option value="ADMIN_PANICO">Admin Pânico</option>
+            <option value="ADMIN_HEALTH">Admin Saúde</option>
+            <option value="ADMIN_MASTER">Admin MASTER</option>
+          </select>
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as UserSortBy)}>
+            <option value="name">Ordenar por nome</option>
+            <option value="email">Ordenar por email</option>
+            <option value="cpf">Ordenar por CPF</option>
+            <option value="createdAt">Ordenar por data</option>
+          </select>
+          <select value={sortDir} onChange={(e) => setSortDir(e.target.value as SortDir)}>
+            <option value="asc">A-Z / mais antigo</option>
+            <option value="desc">Z-A / mais novo</option>
+          </select>
         </div>
 
         {error && <div className="alert alert-error">{error}</div>}
@@ -364,9 +536,9 @@ export function AdminUsersPage() {
                 <tr>
                   <th>Nome</th>
                   <th>Email</th>
+                  <th>CPF</th>
                   <th>Telefone</th>
                   <th>Perfil</th>
-                  <th>Função</th>
                   <th>Status</th>
                   <th>Origem</th>
                   <th className="acoes-col">Ações</th>
@@ -377,32 +549,50 @@ export function AdminUsersPage() {
                   const canEdit = canEditManagedUser(user, item);
                   const disabled = !canEdit || saving === item.id;
                   const draft = draftByUserId[item.id];
+                  const selectedProfile = draft?.profile ?? userToProfileOption(item);
 
                   return (
                     <tr key={item.id}>
-                      <td><strong>{item.name}</strong></td>
-                      <td className="muted">{item.email}</td>
-                      <td className="muted">{item.phone ?? '—'}</td>
+                      <td>
+                        <input
+                          value={draft?.name ?? item.name}
+                          onChange={(e) => updateDraft(item.id, { name: e.target.value })}
+                          disabled={disabled}
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="email"
+                          value={draft?.email ?? item.email}
+                          onChange={(e) => updateDraft(item.id, { email: e.target.value })}
+                          disabled={disabled}
+                        />
+                      </td>
+                      <td>
+                        <input
+                          value={draft?.cpf ?? item.cpf}
+                          onChange={(e) => updateDraft(item.id, { cpf: e.target.value })}
+                          maxLength={11}
+                          disabled={disabled}
+                        />
+                      </td>
+                      <td>
+                        <input
+                          value={draft?.phone ?? item.phone ?? ''}
+                          onChange={(e) => updateDraft(item.id, { phone: e.target.value })}
+                          disabled={disabled}
+                        />
+                      </td>
                       <td>
                         <select
-                          value={draft?.profile ?? userToProfileOption(item)}
+                          value={selectedProfile}
                           onChange={(e) => updateDraft(item.id, { profile: e.target.value as UserProfileOption })}
                           disabled={disabled}
                         >
                           <option value="USER">Usuário padrão</option>
-                          <option value="ADMIN_PANICO">Admin Pânico</option>
-                          <option value="ADMIN_HEALTH">Admin Saúde</option>
-                          <option value="ADMIN_MASTER">Admin MASTER</option>
-                        </select>
-                      </td>
-                      <td>
-                        <select
-                          value={(draft?.supportOnly ?? item.supportOnly) ? 'HEALTH' : 'PANICO'}
-                          onChange={(e) => updateDraft(item.id, { supportOnly: e.target.value === 'HEALTH' })}
-                          disabled={disabled || (draft?.profile ?? userToProfileOption(item)) === 'ADMIN_MASTER'}
-                        >
-                          <option value="PANICO">Pânico</option>
-                          <option value="HEALTH">Saúde</option>
+                          <option value="ADMIN_PANICO" disabled={!isAdminMaster}>Admin Pânico</option>
+                          <option value="ADMIN_HEALTH" disabled={!isAdminMaster}>Admin Saúde</option>
+                          <option value="ADMIN_MASTER" disabled={!isAdminMaster}>Admin MASTER</option>
                         </select>
                       </td>
                       <td>
@@ -445,9 +635,12 @@ export function AdminUsersPage() {
           <p className="card-title">Dispositivos vinculados por usuário</p>
           <select value={selectedUserId} onChange={(e) => setSelectedUserId(e.target.value)}>
             <option value="">Selecione um usuário</option>
-            {users.map((u) => (
-              <option key={u.id} value={u.id}>{u.name} ({u.email})</option>
-            ))}
+            {users
+              .slice()
+              .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+              .map((u) => (
+                <option key={u.id} value={u.id}>{u.name} ({u.email})</option>
+              ))}
           </select>
         </div>
 
