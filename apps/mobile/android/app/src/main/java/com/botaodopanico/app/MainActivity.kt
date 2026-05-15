@@ -1,4 +1,4 @@
-package br.gov.sp.franca.vitaguard
+package com.botaodopanico.app
 
 import android.os.Build
 import android.os.Bundle

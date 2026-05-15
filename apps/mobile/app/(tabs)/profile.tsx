@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import {
@@ -284,8 +285,23 @@ export default function ProfileScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      {/* Conta */}
       <View style={styles.card}>
-        <Text style={styles.section}>Configurações</Text>
+        <Text style={styles.section}>Minha conta</Text>
+        <Text style={styles.label}>Nome</Text>
+        <Text style={styles.value}>{user.name || '-'}</Text>
+        <Text style={styles.label}>E-mail</Text>
+        <Text style={styles.value}>{user.email}</Text>
+        <Text style={styles.label}>CPF</Text>
+        <Text style={styles.value}>{user.cpf ? `***.***.***-${user.cpf.slice(-2)}` : '-'}</Text>
+        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+          <Ionicons name="log-out-outline" size={20} color={colors.onPrimary} style={{ marginRight: 8 }} />
+          <Text style={styles.logoutButtonText}>Sair da conta</Text>
+        </TouchableOpacity>
+      </View>
+      {/* Preferências */}
+      <View style={styles.card}>
+        <Text style={styles.section}>Preferências</Text>
         <View style={styles.row}>
           <View style={{ flex: 1 }}>
             <Text style={styles.label}>Modo discreto</Text>
@@ -353,13 +369,11 @@ export default function ProfileScreen() {
             </View>
           </View>
         ) : null}
-
-        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-          <Text style={styles.logoutButtonText}>Sair da conta</Text>
-        </TouchableOpacity>
       </View>
+      {/* Dados pessoais */}
       <View style={styles.card}>
         <Text style={styles.section}>Dados pessoais</Text>
+        {error ? <Text style={styles.error}>{error}</Text> : null}
         <Text style={styles.label}>Nome</Text>
         <TextInput
           style={styles.input}
@@ -376,68 +390,17 @@ export default function ProfileScreen() {
           value={lastName}
           onChangeText={setLastName}
         />
-        <Text style={styles.label}>E-mail</Text>
-        <Text style={styles.value}>{user.email}</Text>
-        <Text style={styles.label}>CPF</Text>
-        <Text style={styles.value}>{user.cpf ? `***.***.***-${user.cpf.slice(-2)}` : '-'}</Text>
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.section}>Sobre e privacidade</Text>
-        <Text style={styles.hint}>
-          Veja mais detalhes sobre como seus dados são tratados, como solicitar exclusão e os padrões de segurança adotados.
-        </Text>
-        <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}>
-          <Text style={styles.linkText}>Política de uso e privacidade</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL(UNSUBSCRIBE_URL)}>
-          <Text style={styles.linkText}>Descadastramento / exclusão de dados</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL(CSAE_STANDARDS_URL)}>
-          <Text style={styles.linkText}>Padrões contra abuso e exploração infantil (CSAE)</Text>
+        <TouchableOpacity
+          style={[styles.button, saving && styles.buttonDisabled]}
+          onPress={handleSave}
+          disabled={saving}
+        >
+          <Text style={styles.buttonText}>{saving ? 'Salvando...' : 'Salvar nome'}</Text>
         </TouchableOpacity>
       </View>
-
-      <View style={styles.card}>
-        <Text style={styles.section}>Dispositivos vinculados</Text>
-        <Text style={styles.hint}>
-          Você pode remover este dispositivo local ou qualquer outro vinculado à sua conta.
-        </Text>
-        {deviceList.length === 0 ? (
-          <Text style={styles.value}>Nenhum dispositivo ativo encontrado.</Text>
-        ) : (
-          deviceList.map((device) => {
-            const isLocal = device.deviceIdentifier === deviceIdentifierLocal;
-            const loadingAction = deviceActionLoadingId === device.id;
-            return (
-              <View key={device.id} style={styles.deviceItem}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.deviceTitle}>
-                    {device.deviceName || `Dispositivo ${device.platform.toUpperCase()}`}
-                    {isLocal ? ' (local)' : ''}
-                  </Text>
-                  <Text style={styles.deviceDetail}>Plataforma: {device.platform}</Text>
-                  <Text style={styles.deviceDetail}>Versão app: {device.appVersion || '-'}</Text>
-                  <Text style={styles.deviceDetail}>
-                    Último acesso: {device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString('pt-BR') : 'sem registro'}
-                  </Text>
-                </View>
-                <TouchableOpacity
-                  style={[styles.removeDeviceButton, loadingAction && styles.buttonDisabled]}
-                  onPress={() => handleRemoveDevice(device)}
-                  disabled={loadingAction}
-                >
-                  <Text style={styles.removeDeviceButtonText}>{loadingAction ? 'Removendo...' : 'Remover'}</Text>
-                </TouchableOpacity>
-              </View>
-            );
-          })
-        )}
-      </View>
-
+      {/* Endereço */}
       <View style={styles.card}>
         <Text style={styles.section}>Endereço</Text>
-        {error ? <Text style={styles.error}>{error}</Text> : null}
         <Text style={styles.label}>CEP</Text>
       <TextInput
         style={styles.input}
@@ -504,8 +467,66 @@ export default function ProfileScreen() {
           onPress={handleSave}
           disabled={saving}
         >
-          <Text style={styles.buttonText}>{saving ? 'Salvando...' : 'Salvar'}</Text>
+          <Text style={styles.buttonText}>{saving ? 'Salvando...' : 'Salvar endereço'}</Text>
         </TouchableOpacity>
+      </View>
+      {/* Sobre e privacidade */}
+      <View style={styles.card}>
+        <Text style={styles.section}>Sobre e privacidade</Text>
+        <Text style={styles.hint}>
+          Veja mais detalhes sobre como seus dados são tratados, como solicitar exclusão e os padrões de segurança adotados.
+        </Text>
+        <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}>
+          <Text style={styles.linkText}>Política de uso e privacidade</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL(UNSUBSCRIBE_URL)}>
+          <Text style={styles.linkText}>Descadastramento / exclusão de dados</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL(CSAE_STANDARDS_URL)}>
+          <Text style={styles.linkText}>Padrões contra abuso e exploração infantil (CSAE)</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.section}>Dispositivos vinculados</Text>
+        <Text style={styles.hint}>
+          Você pode remover este dispositivo local ou qualquer outro vinculado à sua conta.
+        </Text>
+        {deviceList.length === 0 ? (
+          <Text style={styles.value}>Nenhum dispositivo ativo encontrado.</Text>
+        ) : (
+          deviceList.map((device) => {
+            const isLocal = device.deviceIdentifier === deviceIdentifierLocal;
+            const loadingAction = deviceActionLoadingId === device.id;
+            return (
+              <View key={device.id} style={styles.deviceItem}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.deviceTitle}>
+                    {device.deviceName || `Dispositivo ${device.platform.toUpperCase()}`}
+                    {isLocal ? ' (local)' : ''}
+                  </Text>
+                  <Text style={styles.deviceDetail}>Plataforma: {device.platform}</Text>
+                  <Text style={styles.deviceDetail}>Versão app: {device.appVersion || '-'}</Text>
+                  <Text style={styles.deviceDetail}>
+                    Último acesso: {device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString('pt-BR') : 'sem registro'}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  style={[styles.removeDeviceButton, loadingAction && styles.buttonDisabled]}
+                  onPress={() => handleRemoveDevice(device)}
+                  disabled={loadingAction}
+                >
+                  <Text style={styles.removeDeviceButtonText}>{loadingAction ? 'Removendo...' : 'Remover'}</Text>
+                </TouchableOpacity>
+              </View>
+            );
+          })
+        )}
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.section}>Gerenciar conta</Text>
+        {error ? <Text style={styles.error}>{error}</Text> : null}
         <TouchableOpacity
           style={[styles.cancelAccountButton, deactivatingAccount && styles.buttonDisabled]}
           onPress={handleDeactivateAccount}
@@ -550,14 +571,15 @@ const styles = StyleSheet.create({
   buttonDisabled: { opacity: 0.6 },
   buttonText: { ...typography.button, color: colors.onPrimary },
   logoutButton: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
     marginTop: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.primary,
     borderRadius: radius.sm,
     paddingVertical: spacing.md,
-    alignItems: 'center',
   },
-  logoutButtonText: { ...typography.body, color: colors.link, fontWeight: '700' },
+  logoutButtonText: { ...typography.button, color: colors.onPrimary },
   linkButton: { marginTop: spacing.md },
   linkText: { ...typography.body, color: colors.primary, fontWeight: '600' },
   deviceItem: {

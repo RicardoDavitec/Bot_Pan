@@ -41,6 +41,13 @@ export default function ContactsScreen() {
   const [lookupLoading, setLookupLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [editContact, setEditContact] = useState<Contact | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editSaving, setEditSaving] = useState(false);
+  const [inviteName, setInviteName] = useState('');
+  const [inviteSaving, setInviteSaving] = useState(false);
   const hasLoadedOnce = useRef(false);
   const [statusByContact, setStatusByContact] = useState<Record<string, NotificationStatusItem | undefined>>({});
   const [hasStatus, setHasStatus] = useState(false);
@@ -92,8 +99,28 @@ export default function ContactsScreen() {
   function openAdd() {
     setCpfInput('');
     setLookupResult(null);
+    setInviteName('');
     setError('');
     setModalVisible(true);
+  }
+
+  async function handleInviteContact() {
+    if (!inviteName.trim()) {
+      setError('Informe o nome do contato para convidá-lo.');
+      return;
+    }
+    const digits = stripDigits(cpfInput);
+    setInviteSaving(true);
+    setError('');
+    try {
+      await contactsApi.create({ cpf: digits, name: inviteName.trim() });
+      setModalVisible(false);
+      load();
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Erro ao convidar');
+    } finally {
+      setInviteSaving(false);
+    }
   }
 
   function handleCpfChange(text: string) {
@@ -116,8 +143,9 @@ export default function ContactsScreen() {
     try {
       const data = await contactsApi.lookupByCpf(digits);
       setLookupResult(data);
+      setInviteName(data.name ?? '');
       if (!data.exists) {
-        setError('Nenhum usuário encontrado com este CPF. A pessoa precisa estar cadastrada no app.');
+        setError('');
       }
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Erro ao buscar');
@@ -142,6 +170,32 @@ export default function ContactsScreen() {
       setError(e instanceof Error ? e.message : 'Erro ao adicionar');
     } finally {
       setSaving(false);
+    }
+  }
+
+  function openEdit(c: Contact) {
+    setEditContact(c);
+    setEditName(c.name);
+    setEditPhone(c.phone ?? '');
+    setError('');
+    setEditModalVisible(true);
+  }
+
+  async function handleEditSave() {
+    if (!editContact) return;
+    setEditSaving(true);
+    setError('');
+    try {
+      await contactsApi.update(editContact.id, {
+        name: editName.trim() || undefined,
+        phone: editPhone.trim() || undefined,
+      });
+      setEditModalVisible(false);
+      load();
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Erro ao salvar');
+    } finally {
+      setEditSaving(false);
     }
   }
 
@@ -265,6 +319,10 @@ export default function ContactsScreen() {
               </>
             )}
             <View style={styles.cardActions}>
+              <TouchableOpacity onPress={() => openEdit(item)} style={styles.editButton}>
+                <Ionicons name="pencil-outline" size={18} color={colors.primary} style={{ marginRight: 4 }} />
+                <Text style={styles.linkEdit}>Editar</Text>
+              </TouchableOpacity>
               <TouchableOpacity onPress={() => handleDelete(item)} style={styles.removeButton}>
                 <Ionicons name="trash-outline" size={18} color={colors.error} style={{ marginRight: 4 }} />
                 <Text style={styles.linkDanger}>Remover</Text>
@@ -289,7 +347,7 @@ export default function ContactsScreen() {
               maxLength={14}
             />
             {error ? <Text style={styles.error}>{error}</Text> : null}
-            {!lookupResult?.exists ? (
+            {!lookupResult ? (
               <TouchableOpacity
                 style={[styles.buttonSecondary, styles.buttonWithIcon]}
                 onPress={handleLookup}
@@ -300,7 +358,7 @@ export default function ContactsScreen() {
                   {lookupLoading ? 'Buscando...' : 'Buscar'}
                 </Text>
               </TouchableOpacity>
-            ) : (
+            ) : lookupResult.exists ? (
               <>
                 <View style={styles.foundBox}>
                   <Text style={styles.foundName}>{lookupResult.name ?? 'Usuário encontrado'}</Text>
@@ -316,10 +374,77 @@ export default function ContactsScreen() {
                   </Text>
                 </TouchableOpacity>
               </>
+            ) : (
+              <>
+                <View style={styles.notFoundBox}>
+                  <Ionicons name="information-circle-outline" size={20} color={colors.gray} style={{ marginRight: 6 }} />
+                  <Text style={styles.notFoundText}>CPF não encontrado. Você pode convidar essa pessoa pelo nome.</Text>
+                </View>
+                <Text style={styles.modalHint}>Nome do contato</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Nome completo"
+                  placeholderTextColor={colors.gray}
+                  value={inviteName}
+                  onChangeText={setInviteName}
+                  maxLength={80}
+                />
+                <TouchableOpacity
+                  style={[styles.button, styles.buttonPrimary, styles.buttonWithIcon]}
+                  onPress={handleInviteContact}
+                  disabled={inviteSaving || inviteName.trim().length === 0}
+                >
+                  <Ionicons name="mail-outline" size={20} color={colors.onPrimary} style={{ marginRight: 8 }} />
+                  <Text style={styles.buttonText}>
+                    {inviteSaving ? 'Convidando...' : 'Convidar e adicionar'}
+                  </Text>
+                </TouchableOpacity>
+              </>
             )}
             <TouchableOpacity
               style={[styles.buttonSecondary, styles.buttonWithIcon]}
               onPress={() => setModalVisible(false)}
+            >
+              <Ionicons name="close" size={20} color={colors.link} style={{ marginRight: 8 }} />
+              <Text style={styles.buttonSecondaryText}>Cancelar</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+      <Modal visible={editModalVisible} animationType="slide" transparent>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Editar contato</Text>
+            <Text style={styles.modalHint}>Altere o nome ou telefone do contato.</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Nome"
+              placeholderTextColor={colors.gray}
+              value={editName}
+              onChangeText={setEditName}
+              maxLength={80}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Telefone (opcional)"
+              placeholderTextColor={colors.gray}
+              value={editPhone}
+              onChangeText={setEditPhone}
+              keyboardType="phone-pad"
+              maxLength={20}
+            />
+            {error ? <Text style={styles.error}>{error}</Text> : null}
+            <TouchableOpacity
+              style={[styles.button, styles.buttonPrimary, styles.buttonWithIcon]}
+              onPress={handleEditSave}
+              disabled={editSaving || editName.trim().length === 0}
+            >
+              <Ionicons name="checkmark" size={20} color={colors.onPrimary} style={{ marginRight: 8 }} />
+              <Text style={styles.buttonText}>{editSaving ? 'Salvando...' : 'Salvar'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.buttonSecondary, styles.buttonWithIcon]}
+              onPress={() => setEditModalVisible(false)}
             >
               <Ionicons name="close" size={20} color={colors.link} style={{ marginRight: 8 }} />
               <Text style={styles.buttonSecondaryText}>Cancelar</Text>
@@ -394,6 +519,8 @@ const styles = StyleSheet.create({
   cardName: { ...typography.section, color: colors.text, marginBottom: spacing.xs },
   cardDetail: { ...typography.bodySmall, color: colors.gray, marginBottom: 2 },
   cardActions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.md },
+  editButton: { flexDirection: 'row', alignItems: 'center' },
+  linkEdit: { color: colors.primary },
   linkDanger: { color: colors.error },
   retryButton: { ...primaryButtonStyle, marginTop: spacing.md, paddingVertical: 12, paddingHorizontal: 24 },
   retryButtonText: { ...typography.button, color: colors.onPrimary },
@@ -442,4 +569,13 @@ const styles = StyleSheet.create({
   },
   foundName: { ...typography.body, fontWeight: '600', color: colors.text },
   foundEmail: { ...typography.bodySmall, color: colors.gray },
+  notFoundBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: 'rgba(0,0,0,0.04)',
+    padding: spacing.md,
+    borderRadius: radius.sm,
+    marginBottom: spacing.md,
+  },
+  notFoundText: { ...typography.bodySmall, color: colors.gray, flex: 1 },
 });

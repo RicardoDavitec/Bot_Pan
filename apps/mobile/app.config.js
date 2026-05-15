@@ -20,8 +20,8 @@ const iosBundleId = isVitaGuard
     ? 'br.gov.sp.franca.botaodopanico.qa'
     : 'br.gov.sp.franca.botaodopanico';
 
-const iconPath = isVitaGuard || isParallel ? './assets/icon-vitaguard.png' : './assets/icon.png';
-const adaptiveIconPath = isVitaGuard || isParallel ? './assets/adaptive-icon-vitaguard.png' : './assets/adaptive-icon.png';
+const iconPath = './assets/icon-vitaguard.png';
+const adaptiveIconPath = './assets/adaptive-icon-vitaguard.png';
 
 module.exports = {
   expo: {
