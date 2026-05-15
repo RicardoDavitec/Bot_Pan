@@ -27,3 +27,4 @@ Centralizar decisões, planos de execução e materiais de acompanhamento do pro
 - [Sessao 2026-05-13 — encerramento](SESSAO_2026-05-13_ENCERRAMENTO.md)
 - [Sessao 2026-05-14 — correcao divergencias painel/app/backend](SESSAO_2026-05-14_ENCERRAMENTO.md)
 - [Resumo de mudancas 2026-05-15 — service PANIC/HEALTH, SSE, sidebar, FAB contatos](RESUMO_MUDANCAS_2026-05-15.md)
+- [Roadmap melhorias painel eventos ao vivo](ROADMAP_MELHORIAS_PAINEL_EVENTOS_AO_VIVO.md)
