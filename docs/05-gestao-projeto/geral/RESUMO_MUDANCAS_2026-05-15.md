@@ -95,7 +95,8 @@ Sessão de implementação de grande refactor na plataforma, adicionando:
 | `tsc --noEmit` web | ✅ Zero erros (exceto `vite/client` pré-existente) |
 | `tsc --noEmit` mobile | ✅ Zero erros |
 | Prisma client regenerado | ✅ v6.19.3 |
-| Build APK | ⏳ Em andamento |
+| Build APK | ✅ BUILD SUCCESSFUL 2m35s — 64MB |
+| APK copiado para releases | ✅ `releases/mobile/apk/app-release-2026-05-15.apk` |
 
 ---
 
