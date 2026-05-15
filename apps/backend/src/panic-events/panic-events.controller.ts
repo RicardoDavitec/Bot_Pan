@@ -133,6 +133,14 @@ export class PanicEventsController {
     return this.panicEventsService.findReceived(req.user.id);
   }
 
+  @Sse('stream')
+  @ApiOperation({ summary: 'Stream SSE de novos eventos de pânico/saúde em tempo real' })
+  stream(): Observable<MessageEvent> {
+    return this.panicEventsService.events$.pipe(
+      map((event) => ({ data: event }) as MessageEvent),
+    );
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Busca um evento de pânico do usuário autenticado' })
   @ApiResponse({ status: 200, description: 'Evento encontrado' })
@@ -205,11 +213,4 @@ export class PanicEventsController {
     return this.panicEventsService.updateAudio(req.user.id, id, audioUrl);
   }
 
-  @Sse('stream')
-  @ApiOperation({ summary: 'Stream SSE de novos eventos de pânico/saúde em tempo real' })
-  stream(): Observable<MessageEvent> {
-    return this.panicEventsService.events$.pipe(
-      map((event) => ({ data: event }) as MessageEvent),
-    );
-  }
 }
