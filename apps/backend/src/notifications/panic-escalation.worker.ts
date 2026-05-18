@@ -1,0 +1,217 @@
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import * as fs from 'fs';
+import { SETTINGS_PATH } from '../admin/config-path';
+import { PrismaService } from '../prisma/prisma.service';
+import { SmsNotificationService } from './sms-notification.service';
+
+type AppSettings = {
+  panicEscalationSlaSeconds?: number;
+  healthEscalationSlaSeconds?: number;
+};
+
+@Injectable()
+export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(PanicEscalationWorkerService.name);
+  private timer: ReturnType<typeof setInterval> | null = null;
+  private running = false;
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly smsNotificationService: SmsNotificationService,
+  ) {}
+
+  onModuleInit() {
+    const intervalMs = Number(process.env.PANIC_ESCALATION_POLL_MS ?? 60_000);
+    const safeIntervalMs = Number.isFinite(intervalMs) && intervalMs >= 15_000 ? intervalMs : 60_000;
+
+    void this.processPendingEscalations();
+
+    this.timer = setInterval(() => {
+      void this.processPendingEscalations();
+    }, safeIntervalMs);
+
+    this.logger.log(`Worker de escalonamento iniciado (intervalo=${safeIntervalMs}ms)`);
+  }
+
+  onModuleDestroy() {
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  }
+
+  async processPendingEscalations() {
+    if (this.running) return;
+    this.running = true;
+
+    try {
+      const settings = this.readSettings();
+      const panicSla = this.normalizeSla(settings.panicEscalationSlaSeconds, 90);
+      const healthSla = this.normalizeSla(settings.healthEscalationSlaSeconds, 180);
+      const escalationLogs = (this.prisma as any).panicEscalationLog;
+
+      const openEvents = await this.prisma.panicEvent.findMany({
+        where: { status: 'OPEN' },
+        select: {
+          id: true,
+          eventType: true,
+          createdAt: true,
+          userId: true,
+          user: { select: { name: true } },
+        },
+        orderBy: { createdAt: 'asc' },
+        take: 100,
+      });
+
+      for (const event of openEvents) {
+        const slaSeconds = event.eventType === 'HEALTH' ? healthSla : panicSla;
+        const dueAt = new Date(event.createdAt.getTime() + slaSeconds * 1000);
+        if (Date.now() < dueAt.getTime()) continue;
+
+        const readReceiptCount = await this.prisma.panicEventReadReceipt.count({
+          where: { panicEventId: event.id },
+        });
+        if (readReceiptCount > 0) continue;
+
+        const alreadyQueued = await escalationLogs.findFirst({
+          where: {
+            panicEventId: event.id,
+            channel: 'INTERNAL',
+            stage: 'SLA_DUE',
+          },
+          select: { id: true },
+        });
+
+        if (alreadyQueued) continue;
+
+        await escalationLogs.create({
+          data: {
+            panicEventId: event.id,
+            eventType: event.eventType,
+            channel: 'INTERNAL',
+            stage: 'SLA_DUE',
+            slaSeconds,
+            scheduledFor: dueAt,
+            executedAt: new Date(),
+            status: 'READY_FOR_FALLBACK',
+            details: {
+              nextChannel: 'SMS',
+              reason: 'no_read_receipt_before_sla',
+              readReceiptCount,
+              escalationWindowSeconds: slaSeconds,
+            },
+          },
+        });
+
+        await this.processSmsFallback(event.id, event.eventType, slaSeconds, event.user.name, event.userId);
+
+        this.logger.warn(
+          `Evento ${event.id} sem leitura no SLA (${event.eventType}); fallback SMS executado`,
+        );
+      }
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Falha ao processar escalonamentos: ${message}`);
+    } finally {
+      this.running = false;
+    }
+  }
+
+  private readSettings(): AppSettings {
+    try {
+      const raw = fs.readFileSync(SETTINGS_PATH, 'utf-8');
+      return JSON.parse(raw) as AppSettings;
+    } catch {
+      return {};
+    }
+  }
+
+  private normalizeSla(value: number | undefined, fallback: number) {
+    const candidate = Number(value);
+    if (!Number.isFinite(candidate)) return fallback;
+    return Math.max(10, Math.floor(candidate));
+  }
+
+  private async processSmsFallback(
+    panicEventId: string,
+    eventType: string,
+    slaSeconds: number,
+    ownerName: string | null,
+    ownerUserId: string,
+  ) {
+    const escalationLogs = (this.prisma as any).panicEscalationLog;
+
+    const contacts = await this.prisma.emergencyContact.findMany({
+      where: {
+        userId: ownerUserId,
+        phone: { not: null },
+      },
+      select: {
+        id: true,
+        name: true,
+        phone: true,
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    if (contacts.length === 0) {
+      await escalationLogs.create({
+        data: {
+          panicEventId,
+          eventType,
+          channel: 'SMS',
+          stage: 'NO_SMS_RECIPIENT',
+          slaSeconds,
+          scheduledFor: new Date(),
+          executedAt: new Date(),
+          status: 'SKIPPED',
+          details: {
+            reason: 'no_contacts_with_phone',
+          },
+        },
+      });
+      return;
+    }
+
+    const message = this.buildSmsMessage(ownerName, eventType, slaSeconds);
+
+    for (const contact of contacts) {
+      const normalizedPhone = contact.phone?.trim();
+      if (!normalizedPhone) continue;
+
+      const result = await this.smsNotificationService.sendSms({
+        to: normalizedPhone,
+        message,
+        panicEventId,
+        eventType,
+        contactId: contact.id,
+      });
+
+      await escalationLogs.create({
+        data: {
+          panicEventId,
+          eventType,
+          channel: 'SMS',
+          stage: 'SMS_ATTEMPT',
+          targetContactId: contact.id,
+          targetPhone: normalizedPhone,
+          slaSeconds,
+          scheduledFor: new Date(),
+          executedAt: new Date(),
+          status: result.ok ? 'SENT' : 'FAILED',
+          details: {
+            contactName: contact.name,
+            providerMessageId: result.providerMessageId ?? '',
+            messagePreview: message.slice(0, 120),
+          },
+          error: result.ok ? null : result.error ?? 'sms_send_failed',
+        },
+      });
+    }
+  }
+
+  private buildSmsMessage(ownerName: string | null, eventType: string, slaSeconds: number) {
+    const title = eventType === 'HEALTH' ? 'Emergencia medica' : 'Alerta de panico';
+    return `${title}: ${ownerName ?? 'um contato'} acionou o sistema. SLA ${slaSeconds}s. Abra o app ou acesse o link seguro quando disponivel.`;
+  }
+}

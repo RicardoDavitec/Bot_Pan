@@ -20,4 +20,14 @@ export class UpdateConfigDto {
   @IsInt()
   @Min(6)
   passwordMinLength?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(10)
+  panicEscalationSlaSeconds?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(10)
+  healthEscalationSlaSeconds?: number;
 }

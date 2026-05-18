@@ -38,6 +38,10 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-botpan}:${POSTGRES_PASSWORD:-botpan}@db:5432/${POSTGRES_DB:-botpan}
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-production}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3691,https://panico.franca.sp.gov.br,https://api-panico.franca.sp.gov.br}
+      SMS_ENABLED: ${SMS_ENABLED:-false}
+      SMS_GATEWAY_URL: ${SMS_GATEWAY_URL:-}
+      SMS_GATEWAY_TOKEN: ${SMS_GATEWAY_TOKEN:-}
+      SMS_SENDER_ID: ${SMS_SENDER_ID:-}
     command: ["node", "apps/backend/dist/src/main"]
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:3690/health >/dev/null"]

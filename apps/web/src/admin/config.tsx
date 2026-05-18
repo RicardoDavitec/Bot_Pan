@@ -10,6 +10,8 @@ type AppSettings = {
   refreshTokenExpirationDays?: number;
   passwordExpirationMonths?: number;
   passwordMinLength?: number;
+  panicEscalationSlaSeconds?: number;
+  healthEscalationSlaSeconds?: number;
 };
 
 export default function AdminConfig({ accessToken }: { accessToken: string | null }) {
@@ -101,44 +103,67 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           </p>
         </div>
       </div>
-      <div className="card" style={{ maxWidth: 520 }}>
-        <p className="card-title">Parâmetros Operacionais</p>
+      <div className="card" style={{ maxWidth: 640 }}>
+        <p className="card-title">Parâmetros de Operação e Escalonamento</p>
+        <p className="muted small" style={{ marginTop: -8, marginBottom: 12 }}>
+          Agrupa as variáveis técnicas que controlam expiração, senha e janelas de escalonamento dos alertas.
+        </p>
         <div className="form">
-        <label>
-          Dias de expiração do token de dispositivo:
-          <input
-            type="number"
-            value={settings.deviceSigninTokenExpirationDays ?? ''}
-            onChange={(e) => updateField('deviceSigninTokenExpirationDays', Number(e.target.value))}
-          />
-        </label>
+          <label>
+            Dias de expiração do token de dispositivo:
+            <input
+              type="number"
+              value={settings.deviceSigninTokenExpirationDays ?? ''}
+              onChange={(e) => updateField('deviceSigninTokenExpirationDays', Number(e.target.value))}
+            />
+          </label>
 
-        <label>
-          Dias de expiração do refresh token:
-          <input
-            type="number"
-            value={settings.refreshTokenExpirationDays ?? ''}
-            onChange={(e) => updateField('refreshTokenExpirationDays', Number(e.target.value))}
-          />
-        </label>
+          <label>
+            Dias de expiração do refresh token:
+            <input
+              type="number"
+              value={settings.refreshTokenExpirationDays ?? ''}
+              onChange={(e) => updateField('refreshTokenExpirationDays', Number(e.target.value))}
+            />
+          </label>
 
-        <label>
-          Meses para expiração de senha:
-          <input
-            type="number"
-            value={settings.passwordExpirationMonths ?? ''}
-            onChange={(e) => updateField('passwordExpirationMonths', Number(e.target.value))}
-          />
-        </label>
+          <label>
+            Meses para expiração de senha:
+            <input
+              type="number"
+              value={settings.passwordExpirationMonths ?? ''}
+              onChange={(e) => updateField('passwordExpirationMonths', Number(e.target.value))}
+            />
+          </label>
 
-        <label>
-          Tamanho mínimo da senha:
-          <input
-            type="number"
-            value={settings.passwordMinLength ?? ''}
-            onChange={(e) => updateField('passwordMinLength', Number(e.target.value))}
-          />
-        </label>
+          <label>
+            Tamanho mínimo da senha:
+            <input
+              type="number"
+              value={settings.passwordMinLength ?? ''}
+              onChange={(e) => updateField('passwordMinLength', Number(e.target.value))}
+            />
+          </label>
+
+          <label>
+            SLA de escalonamento do evento de pânico (segundos):
+            <input
+              type="number"
+              min={10}
+              value={settings.panicEscalationSlaSeconds ?? ''}
+              onChange={(e) => updateField('panicEscalationSlaSeconds', Number(e.target.value))}
+            />
+          </label>
+
+          <label>
+            SLA de escalonamento da emergência médica (segundos):
+            <input
+              type="number"
+              min={10}
+              value={settings.healthEscalationSlaSeconds ?? ''}
+              onChange={(e) => updateField('healthEscalationSlaSeconds', Number(e.target.value))}
+            />
+          </label>
 
         <div>
           <button className="btn btn-primary" onClick={save} disabled={saving}>

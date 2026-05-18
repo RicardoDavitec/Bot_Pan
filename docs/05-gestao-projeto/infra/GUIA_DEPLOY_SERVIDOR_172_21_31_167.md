@@ -3,6 +3,13 @@
 ## Sumário executivo
 Guia curto para executar o corte do Bot_Pan no servidor 172.21.31.167 usando o stack local já validado, com portas internas 3690/3691 e acesso externo por proxy 80/443.
 
+## Estado atual consolidado
+- Backend com worker de receipts Expo e limpeza automática de token inválido.
+- Backend com escalonamento por SLA configurável no menu `Configurações do Sistema`.
+- Fallback SMS configurável por variáveis de ambiente do backend.
+- Alterações de backend, web administrativa e `docker-compose.yml` precisam chegar ao servidor sempre via `git push` seguido de `git pull` no host remoto.
+- A subida e o restart dos containers devem ser executados diretamente no servidor.
+
 ## Premissas
 - O backup completo já foi realizado
 - O commit/push já foi feito
@@ -23,20 +30,73 @@ Guia curto para executar o corte do Bot_Pan no servidor 172.21.31.167 usando o s
 - Ir para a pasta do projeto no servidor
 - Confirmar que a stack antiga está identificada antes de mexer
 
+Comando de referência:
+
+```bash
+ssh -p 22022 ricardodavid@172.21.31.167
+cd ~/Bot_Pan
+```
+
+### 1.1 Confirmar estado atual antes do pull
+
+```bash
+git status --short
+git rev-parse --short HEAD
+docker-compose ps
+```
+
 ### 2. Proteger o estado atual
 - Salvar `.env`, `docker-compose.yml` e arquivos de proxy
 - Registrar imagem/commit em uso
 - Tirar snapshot do diretório atual
 
+Comandos mínimos:
+
+```bash
+mkdir -p backups/manual
+cp -f .env backups/manual/.env.$(date +%Y%m%d_%H%M%S) 2>/dev/null || true
+cp -f docker-compose.yml backups/manual/docker-compose.$(date +%Y%m%d_%H%M%S).yml 2>/dev/null || true
+docker-compose ps > backups/manual/compose-ps.$(date +%Y%m%d_%H%M%S).txt
+git rev-parse HEAD > backups/manual/git-head.$(date +%Y%m%d_%H%M%S).txt
+```
+
 ### 3. Subir a nova base
-- Copiar o conteúdo do Bot_Pan para o destino de produção
+- Executar `git pull` no servidor a partir do branch publicado
 - Validar variáveis de ambiente
 - Rodar `docker-compose config`
+
+Comandos:
+
+```bash
+git pull origin main
+docker-compose config >/dev/null
+```
+
+### 3.1 Variáveis obrigatórias para a integração SMS
+- `SMS_ENABLED`
+- `SMS_GATEWAY_URL`
+- `SMS_GATEWAY_TOKEN`
+- `SMS_SENDER_ID`
+
+Se a homologação do provedor ainda não estiver concluída, manter `SMS_ENABLED=false` no servidor para subir sem disparo externo.
 
 ### 4. Subir o banco
 - Subir apenas o serviço de banco
 - Confirmar que o container ficou saudável
 - Validar `SELECT 1`
+
+Comandos:
+
+```bash
+docker-compose up -d db
+docker-compose exec -T db pg_isready -U "${POSTGRES_USER:-botpan}" -d "${POSTGRES_DB:-botpan}"
+```
+
+### 4.1 Rodar migrations do Prisma no servidor
+
+```bash
+docker-compose run --rm backend npx prisma migrate deploy --schema apps/backend/prisma/schema.prisma
+```
 
 ### 5. Subir o backend
 - Subir o backend na porta 3690
@@ -44,10 +104,47 @@ Guia curto para executar o corte do Bot_Pan no servidor 172.21.31.167 usando o s
 - Validar `GET /health`
 - Conferir logs de Prisma e bootstrap
 
+Comandos:
+
+```bash
+docker-compose up -d backend
+curl -fsS http://localhost:3690/health
+docker-compose logs --no-color --tail=80 backend
+```
+
+### 5.1 Restart do backend quando necessário
+- Usar restart apenas depois do `up -d` ter aplicado a versão nova.
+- Comando:
+
+```bash
+docker-compose restart backend
+```
+
 ### 6. Subir o frontend
 - Subir o frontend na porta 3691
 - Validar a página inicial
 - Testar chamada ao backend
+
+Comandos:
+
+```bash
+docker-compose up -d frontend
+curl -I http://localhost:3691
+docker-compose logs --no-color --tail=80 frontend
+```
+
+### 6.1 Restart do frontend quando necessário
+
+```bash
+docker-compose restart frontend
+```
+
+### 6.2 Restart conjunto da stack principal
+Usar somente se a atualização exigir reciclagem completa dos serviços:
+
+```bash
+docker-compose restart db backend frontend
+```
 
 ### 7. Ajustar o proxy
 - Confirmar o apontamento do proxy 80/443 para 3690/3691
@@ -59,6 +156,34 @@ Guia curto para executar o corte do Bot_Pan no servidor 172.21.31.167 usando o s
 - Backend respondendo em 3690
 - Frontend respondendo em 3691
 - Proxy 80/443 encaminhando corretamente
+
+Comandos de validação rápida:
+
+```bash
+docker-compose ps
+curl -fsS http://localhost:3690/health
+curl -I http://localhost:3691
+```
+
+Validação externa, quando o proxy estiver alinhado:
+
+```bash
+curl -fsS https://api-panico.franca.sp.gov.br/health
+curl -I https://panico.franca.sp.gov.br/
+```
+
+## Ordem operacional obrigatória desta atualização
+1. Documentar estado atual e procedimento.
+2. Build local dos módulos alterados.
+3. Commitar e fazer `git push origin main`.
+4. Entrar no servidor via SSH.
+5. Executar `git pull origin main`.
+6. Subir `db`.
+7. Rodar `prisma migrate deploy`.
+8. Subir `backend`.
+9. Subir `frontend`.
+10. Executar `restart` apenas se necessário.
+11. Validar health, página inicial e logs.
 
 ## Rollback rápido
 ### Banco

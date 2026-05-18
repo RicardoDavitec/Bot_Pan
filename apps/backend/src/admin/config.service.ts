@@ -1,14 +1,15 @@
 import { Injectable, Logger } from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
-
-const SETTINGS_PATH = path.join(__dirname, '..', '..', 'config', 'app-settings.json');
+import { SETTINGS_PATH } from './config-path';
 
 export type AppSettings = {
   deviceSigninTokenExpirationDays?: number;
   refreshTokenExpirationDays?: number;
   passwordExpirationMonths?: number;
   passwordMinLength?: number;
+  panicEscalationSlaSeconds?: number;
+  healthEscalationSlaSeconds?: number;
 };
 
 @Injectable()
@@ -30,6 +31,8 @@ export class ConfigAdminService {
         refreshTokenExpirationDays: 7,
         passwordExpirationMonths: 9,
         passwordMinLength: 8,
+        panicEscalationSlaSeconds: 90,
+        healthEscalationSlaSeconds: 180,
       };
       fs.writeFileSync(SETTINGS_PATH, JSON.stringify(defaults, null, 2), 'utf-8');
     }
@@ -46,6 +49,8 @@ export class ConfigAdminService {
         refreshTokenExpirationDays: 7,
         passwordExpirationMonths: 9,
         passwordMinLength: 8,
+        panicEscalationSlaSeconds: 90,
+        healthEscalationSlaSeconds: 180,
       };
     }
   }

@@ -2,5 +2,7 @@
   "deviceSigninTokenExpirationDays": 270,
   "refreshTokenExpirationDays": 7,
   "passwordExpirationMonths": 9,
-  "passwordMinLength": 8
+  "passwordMinLength": 8,
+  "panicEscalationSlaSeconds": 90,
+  "healthEscalationSlaSeconds": 180
 }

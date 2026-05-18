@@ -15,4 +15,12 @@ export class CreateNotificationLogDto {
   @IsOptional()
   @IsString({ message: 'error deve ser uma string' })
   error?: string;
+
+  @IsOptional()
+  @IsString({ message: 'expoTicketId deve ser uma string' })
+  expoTicketId?: string;
+
+  @IsOptional()
+  @IsString({ message: 'receiptStatus deve ser uma string' })
+  receiptStatus?: string;
 }

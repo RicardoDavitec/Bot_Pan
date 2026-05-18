@@ -7,7 +7,7 @@ Centralizar orientações de infraestrutura, migração, deploy e rollback do pr
 - [Plano de migração para o servidor 172.21.31.167](PLANO_MIGRACAO_SERVIDOR_172_21_31_167.md)
 - [Roteiro curto de migração](ROTEIRO_CURTO_MIGRACAO_SERVIDOR_172_21_31_167.md)
 - [Roteiro de execução no servidor](ROTEIRO_EXECUCAO_SERVIDOR_172_21_31_167.md)
-- [Guia de deploy no servidor](GUIA_DEPLOY_SERVIDOR_172_21_31_167.md)
+- [Guia de deploy no servidor](GUIA_DEPLOY_SERVIDOR_172_21_31_167.md) — estado atual, `git pull`, migrations e `docker-compose up/restart`
 - [Plano de execução 2026-04-09](PLANO_EXECUCAO_2026-04-09.md)
 - [Configuração de proxy 80/443](CONFIG_PROXY_80_443_172_21_31_167.md)
 - [Topologia atual de domínios e portas](TOPOLOGIA_ATUAL_DOMINIOS_E_PORTAS.md)

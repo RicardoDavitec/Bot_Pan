@@ -297,6 +297,7 @@ export class PanicEventsService {
               targetUserId: tokenRow.ownerId,
               platform: tokenRow.platform,
               attemptType: 'EXPO_REQUEST',
+              receiptStatus: 'ERROR',
               success: false,
               error: `expo_request_failed: ${msg}`,
             },
@@ -327,7 +328,9 @@ export class PanicEventsService {
       expoTokens.map((tokenRow, index) => {
         const result = results[index];
         const success = response.ok && result?.status === 'ok';
+        const expoTicketId = success && typeof result?.id === 'string' ? result.id : null;
         const error = success ? null : result?.message || `expo_http_${response.status}`;
+        const receiptStatus = success ? 'PENDING' : 'ERROR';
 
         return this.prisma.panicNotificationLog.create({
           data: {
@@ -336,6 +339,16 @@ export class PanicEventsService {
             targetUserId: tokenRow.ownerId,
             platform: tokenRow.platform,
             attemptType: 'EXPO_RESPONSE',
+            expoTicketId,
+            receiptStatus,
+            receiptDetails: success
+              ? undefined
+              : {
+                  message: result?.message ?? '',
+                  status: result?.status ?? '',
+                  responseStatus: response.status,
+                  details: result?.details ?? {},
+                },
             success,
             error,
           },

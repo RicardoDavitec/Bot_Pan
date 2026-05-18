@@ -142,6 +142,7 @@ model PanicEvent {
   device           Device?                  @relation(fields: [deviceId], references: [id], onDelete: SetNull)
   notificationLogs PanicNotificationLog[]
   readReceipts     PanicEventReadReceipt[]
+  escalationLogs   PanicEscalationLog[]
 
   @@index([userId, eventType])
   @@index([deviceId])
@@ -166,6 +167,10 @@ model PanicNotificationLog {
   targetContactId String?  @map("target_contact_id")
   platform        String?
   attemptType     String?  @map("attempt_type")
+  expoTicketId    String?  @map("expo_ticket_id")
+  receiptStatus   String?  @map("receipt_status")
+  receiptDetails  Json?    @map("receipt_details")
+  receiptCheckedAt DateTime? @map("receipt_checked_at")
   success         Boolean
   error           String?
   createdAt       DateTime @default(now()) @map("created_at")
@@ -174,6 +179,29 @@ model PanicNotificationLog {
 
   @@index([panicEventId])
   @@index([targetUserId])
+}
+
+model PanicEscalationLog {
+  id            String   @id @default(uuid())
+  panicEventId  String   @map("panic_event_id")
+  eventType     String   @map("event_type")
+  channel       String
+  stage         String
+  targetContactId String? @map("target_contact_id")
+  targetPhone   String?   @map("target_phone")
+  slaSeconds    Int      @map("sla_seconds")
+  scheduledFor  DateTime @map("scheduled_for")
+  executedAt    DateTime? @map("executed_at")
+  status        String   @default("PENDING")
+  details       Json?
+  error         String?
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  panicEvent PanicEvent @relation(fields: [panicEventId], references: [id], onDelete: Cascade)
+
+  @@unique([panicEventId, channel, stage, targetContactId])
+  @@index([panicEventId])
+  @@index([status, scheduledFor])
 }
 
 model AuditLog {

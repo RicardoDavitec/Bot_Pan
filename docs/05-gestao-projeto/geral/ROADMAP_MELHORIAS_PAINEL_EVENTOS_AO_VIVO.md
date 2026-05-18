@@ -11,6 +11,74 @@ Este documento detalha o roadmap completo de melhorias para o painel "Eventos ao
 ## Contexto
 O painel atual exibe eventos em tempo real via SSE, mas carece de funcionalidades interativas para resposta rápida a emergências. Este roadmap propõe 7 categorias de melhorias, priorizadas por impacto crítico na resposta a emergências.
 
+## Alerta de Contatos Com App Fechado
+
+### Diagnóstico Objetivo (Estado Atual)
+- Backend já envia push para contatos vinculados quando cria evento em `panic-events.service.ts`.
+- Fluxo atual usa Expo Push Token salvo em `DeviceToken` e registra tentativas em `PanicNotificationLog`.
+- O app mobile já registra token via `registerPushTokenIfPossible()` após login/cadastro.
+- Resultado: já existe aviso mesmo com app fechado, desde que o token esteja válido e o SO permita notificação.
+
+### Limite Técnico Importante
+- SSH/SSE resolve painel web e operação interna, mas não é canal confiável para entrega ao contato final.
+- Push isolado não garante 100% de entrega (permissão negada, app desinstalado, token expirado, bloqueio de bateria/operadora).
+- Para requisito de garantia real, é necessário fluxo multicanal com confirmação e escalonamento.
+
+### Estratégia Recomendada (Garantia Operacional)
+1. Nível 1: Push imediato (0-5s)
+   - Disparo automático para todos os tokens ativos dos contatos vinculados.
+   - Persistir `delivery_ticket_id` e `provider_response` no log para auditoria.
+2. Nível 2: Confirmação de recebimento (30-60s)
+   - Contacto confirma no app (read receipt) ou por link seguro de confirmação.
+   - Se não houver confirmação, iniciar escalonamento.
+3. Nível 3: Escalonamento multicanal (60-180s)
+   - SMS com resumo do evento e link seguro.
+   - Ligação automatizada (voz/TTS) para contatos prioritários.
+   - WhatsApp template (quando houver consentimento e provedor homologado).
+4. Nível 4: Escalonamento institucional (3-5min)
+   - Sem confirmação dos contatos, acionar fila administrativa e protocolo municipal (quando habilitado).
+
+### Parâmetros Configuráveis no Backend
+- Os tempos de SLA devem ser administráveis em **Configurações do Sistema**.
+- O box de parâmetros foi ampliado para **Parâmetros de Operação e Escalonamento**.
+- Variáveis inicialmente previstas:
+  - `panicEscalationSlaSeconds`
+  - `healthEscalationSlaSeconds`
+- Esses valores servem como fonte única para a futura camada de orquestração e fallback.
+
+### Novos Itens Críticos (Adicionar ao Backlog)
+- [x] **Webhook de Recibo de Push (Expo Receipts)**
+  - Descrição: Consumir receipts assíncronos para distinguir `enviado`, `entregue`, `token_invalido`, `erro_permanente`.
+  - Tempo: 4h
+  - Dependências: Scheduler/worker, tabela de recibos, rotina de limpeza de token inválido.
+  - Arquivos: `apps/backend/src/notifications/`, `apps/backend/prisma/schema.prisma`
+  - Status: worker de receipts implementado com limpeza automática de token inválido.
+
+- [ ] **Orquestrador de Escalonamento por SLA**
+  - Descrição: Motor de regras por tempo para reenvio push + fallback SMS/voz/WhatsApp.
+  - Tempo: 8h
+  - Dependências: fila assíncrona (BullMQ/Redis), provedores externos, idempotência por evento.
+  - Arquivos: `apps/backend/src/notifications/`, `apps/backend/src/scheduler/`, `docs/05-gestao-projeto/infra/`
+  - Status: escalonamento básico implementado via worker, parâmetros configuráveis e fallback SMS configurável; falta homologar provedor e evoluir para voz/WhatsApp.
+
+- [ ] **Política de Prioridade de Contatos**
+  - Descrição: Definir ordem (Contato 1, 2, 3), janela de espera e regra de escalonamento paralela/sequencial.
+  - Tempo: 3h
+  - Dependências: ajuste de modelo `EmergencyContact`, tela de configuração no app/admin.
+  - Arquivos: `apps/backend/prisma/schema.prisma`, `apps/mobile/app/(tabs)/contacts.tsx`, `apps/web/src/pages/admin/`
+
+- [ ] **Canal Fora do App (Link Seguro de Confirmação)**
+  - Descrição: URL temporária assinada para confirmar ciência sem abrir o app.
+  - Tempo: 5h
+  - Dependências: assinatura JWT curta, endpoint público controlado, rate limit.
+  - Arquivos: `apps/backend/src/panic-events/`, `apps/web/src/pages/public/`, `docs/SECURITY.md`
+
+- [ ] **Métricas de Confiabilidade de Aviso**
+  - Descrição: SLO de notificação (tempo até primeira confirmação, taxa de entrega por canal, taxa de fallback).
+  - Tempo: 4h
+  - Dependências: analytics + dashboard operacional.
+  - Arquivos: `apps/backend/src/analytics/`, `apps/web/src/pages/admin/dashboard.tsx`
+
 ## Checklist de Implementação
 
 ### 🔴 PRIORIDADE CRÍTICA (Impacto Alto - Resposta Imediata)
@@ -101,12 +169,14 @@ O painel atual exibe eventos em tempo real via SSE, mas carece de funcionalidade
 - [ ] Performance SSE mantida (<100ms latência)
 - [ ] UI responsiva em mobile/desktop
 - [ ] Segurança: dados sensíveis protegidos
+- [ ] Notificação de contato com evidência de entrega/erro por canal
+- [ ] Escalonamento automático ativo quando não houver confirmação no SLA
+- [ ] Taxa de confirmação dentro do SLO definido para PANIC e HEALTH
 
 ## Próximos Passos
-1. Revisar prioridades com stakeholders
-2. Estimar recursos necessários
-3. Planejar sprints de implementação
-4. Atualizar este documento com progresso
+1. Homologar provedor SMS e validar envio em ambiente real
+2. Expandir para voz/WhatsApp após homologação operacional
+3. Atualizar este documento com progresso e métricas reais de entrega
 
 ## Notas Adicionais
 - Estimativas de tempo são aproximadas para desenvolvedor experiente
