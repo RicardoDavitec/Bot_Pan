@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, Linking, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, Linking, TouchableOpacity, Alert, Image, ScrollView } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import MapView, { Marker } from 'react-native-maps';
+import { Ionicons } from '@expo/vector-icons';
 import { Audio } from 'expo-av';
 import { panicEvents, type PanicEventReceived } from '@/lib/api';
 import { colors, spacing, radius, typography, cardStyle, statusBadge } from '@/lib/theme';
@@ -24,7 +24,6 @@ export default function ReceivedDetailScreen() {
       if (!missingRoute) {
         throw err;
       }
-
       // Compatibilidade com backend antigo: sem rota /received/:id.
       const received = await panicEvents.received();
       const found = received.find((item) => item.id === eventId);
@@ -127,31 +126,28 @@ export default function ReceivedDetailScreen() {
   const lng = Number(event.longitude);
   const hasValidCoords = isFinite(lat) && isFinite(lng) && (lat !== 0 || lng !== 0);
   const mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
-  const region = {
-    latitude: lat,
-    longitude: lng,
-    latitudeDelta: 0.006,
-    longitudeDelta: 0.006,
-  };
+  // Imagem estática OpenStreetMap — sem necessidade de API key
+  const mapThumbUrl = hasValidCoords
+    ? `https://staticmap.openstreetmap.de/staticmap.php?center=${lat},${lng}&zoom=16&size=600x300&markers=${lat},${lng},red-pushpin`
+    : null;
 
   return (
-    <View style={styles.container}>
-      {hasValidCoords ? (
-        <MapView
-          style={styles.map}
-          initialRegion={region}
-        >
-          <Marker
-            coordinate={{ latitude: lat, longitude: lng }}
-            title="Local do alerta"
-            description={`${event.user?.name ?? 'Pessoa'} acionou um alerta de emergencia`}
-          />
-        </MapView>
+    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+      {mapThumbUrl ? (
+        <TouchableOpacity onPress={() => Linking.openURL(mapUrl)} activeOpacity={0.85} style={styles.mapWrap}>
+          <Image source={{ uri: mapThumbUrl }} style={styles.mapImage} resizeMode="cover" />
+          <View style={styles.mapOverlay}>
+            <Ionicons name="map-outline" size={16} color="#fff" style={{ marginRight: 6 }} />
+            <Text style={styles.mapOverlayText}>Toque para abrir no Google Maps</Text>
+          </View>
+        </TouchableOpacity>
       ) : (
-        <View style={[styles.map, styles.mapPlaceholder]}>
+        <View style={[styles.mapWrap, styles.mapPlaceholder]}>
+          <Ionicons name="location-outline" size={40} color={colors.gray} />
           <Text style={styles.mapPlaceholderText}>Localização indisponível</Text>
         </View>
       )}
+
       <View style={styles.info}>
         <Text style={styles.title}>{event.user?.name ?? 'Pessoa'} acionou um alerta de emergencia</Text>
         <Text style={styles.detail}>{new Date(event.capturedAt).toLocaleString('pt-BR')}</Text>
@@ -165,12 +161,15 @@ export default function ReceivedDetailScreen() {
             {event.status === 'OPEN' ? 'Aberto' : 'Fechado'}
           </Text>
         </View>
-        <TouchableOpacity
-          style={styles.linkButton}
-          onPress={() => Linking.openURL(mapUrl)}
-        >
-          <Text style={styles.linkText}>Abrir no Google Maps</Text>
-        </TouchableOpacity>
+        {hasValidCoords && (
+          <TouchableOpacity
+            style={styles.linkButton}
+            onPress={() => Linking.openURL(mapUrl)}
+          >
+            <Ionicons name="navigate-outline" size={16} color={colors.link} style={{ marginRight: 4 }} />
+            <Text style={styles.linkText}>Abrir no Google Maps</Text>
+          </TouchableOpacity>
+        )}
         {event.audioUrl ? (
           <TouchableOpacity
             style={styles.audioButton}
@@ -187,15 +186,29 @@ export default function ReceivedDetailScreen() {
           </TouchableOpacity>
         ) : null}
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  scrollContent: { flexGrow: 1 },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background },
-  map: { width: '100%', height: '55%', minHeight: 280 },
-  mapPlaceholder: { justifyContent: 'center', alignItems: 'center', backgroundColor: '#f0f0f0' },
+  mapWrap: { width: '100%', height: 220, position: 'relative' },
+  mapImage: { width: '100%', height: 220 },
+  mapOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 8,
+  },
+  mapOverlayText: { color: '#fff', fontWeight: '600', fontSize: 14 },
+  mapPlaceholder: { justifyContent: 'center', alignItems: 'center', gap: 8, backgroundColor: '#f0f0f0' },
   mapPlaceholderText: { ...typography.bodySmall, color: colors.gray },
   info: {
     ...cardStyle,
@@ -208,7 +221,7 @@ const styles = StyleSheet.create({
   address: { ...typography.bodySmall, color: colors.text, marginTop: spacing.xs, marginBottom: spacing.sm },
   badgeWrap: { marginTop: spacing.sm, marginBottom: spacing.sm },
   badgeText: { ...typography.caption, fontWeight: '600' },
-  linkButton: { marginTop: spacing.md },
+  linkButton: { marginTop: spacing.md, flexDirection: 'row', alignItems: 'center' },
   linkText: { ...typography.body, color: colors.link, fontWeight: '600' },
   audioButton: {
     marginTop: spacing.md,

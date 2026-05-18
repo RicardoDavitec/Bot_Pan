@@ -3,9 +3,24 @@ import { Platform, Vibration } from 'react-native';
 import { Stack } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 
+// Criação do canal de alerta o mais cedo possível — antes de qualquer useEffect
+if (Platform.OS === 'android') {
+  Notifications.setNotificationChannelAsync('emergency-alerts', {
+    name: 'Alertas de emergencia',
+    importance: Notifications.AndroidImportance.MAX,
+    vibrationPattern: [0, 400, 250, 400, 250, 650],
+    lightColor: '#FF3B30',
+    sound: 'default',
+    lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+    bypassDnd: true,
+  }).catch(() => {});
+}
+
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
     shouldPlaySound: true,
     shouldSetBadge: true,
   }),
@@ -13,17 +28,6 @@ Notifications.setNotificationHandler({
 
 export default function RootLayout() {
   useEffect(() => {
-    if (Platform.OS === 'android') {
-      Notifications.setNotificationChannelAsync('emergency-alerts', {
-        name: 'Alertas de emergencia',
-        importance: Notifications.AndroidImportance.MAX,
-        vibrationPattern: [0, 400, 250, 400, 250, 650],
-        lightColor: '#FF3B30',
-        sound: 'default',
-        lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
-      }).catch(() => {});
-    }
-
     const receivedSub = Notifications.addNotificationReceivedListener((notification) => {
       const panicEventId = notification.request.content.data?.panicEventId;
       if (typeof panicEventId !== 'string' || panicEventId.length === 0) {
