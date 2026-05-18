@@ -15,6 +15,26 @@ export default function ReceivedDetailScreen() {
   const [isPlaying, setIsPlaying] = useState(false);
   const soundRef = useRef<Audio.Sound | null>(null);
 
+  async function loadReceivedEvent(eventId: string) {
+    try {
+      return await panicEvents.getReceived(eventId);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      const missingRoute = /Cannot\s+GET\s+\/panic-events\/received\//i.test(message);
+      if (!missingRoute) {
+        throw err;
+      }
+
+      // Compatibilidade com backend antigo: sem rota /received/:id.
+      const received = await panicEvents.received();
+      const found = received.find((item) => item.id === eventId);
+      if (!found) {
+        throw err;
+      }
+      return found;
+    }
+  }
+
   useEffect(() => {
     if (!id) {
       setLoading(false);
@@ -22,8 +42,7 @@ export default function ReceivedDetailScreen() {
       return;
     }
     panicEvents.markRead(id).catch(() => {});
-    panicEvents
-      .getReceived(id)
+    loadReceivedEvent(id)
       .then(setEvent)
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
@@ -91,8 +110,7 @@ export default function ReceivedDetailScreen() {
             onPress={() => {
               setError('');
               setLoading(true);
-              panicEvents
-                .getReceived(id)
+              loadReceivedEvent(id)
                 .then(setEvent)
                 .catch((e) => setError(e.message))
                 .finally(() => setLoading(false));
@@ -105,28 +123,35 @@ export default function ReceivedDetailScreen() {
     );
   }
 
-  const mapUrl = `https://www.google.com/maps?q=${event.latitude},${event.longitude}`;
+  const lat = Number(event.latitude);
+  const lng = Number(event.longitude);
+  const hasValidCoords = isFinite(lat) && isFinite(lng) && (lat !== 0 || lng !== 0);
+  const mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
   const region = {
-    latitude: event.latitude,
-    longitude: event.longitude,
+    latitude: lat,
+    longitude: lng,
     latitudeDelta: 0.006,
     longitudeDelta: 0.006,
   };
 
   return (
     <View style={styles.container}>
-      <MapView
-        style={styles.map}
-        initialRegion={region}
-        showsUserLocation
-        showsMyLocationButton
-      >
-        <Marker
-          coordinate={{ latitude: event.latitude, longitude: event.longitude }}
-          title="Local do alerta"
-          description={`${event.user?.name ?? 'Pessoa'} acionou um alerta de emergencia`}
-        />
-      </MapView>
+      {hasValidCoords ? (
+        <MapView
+          style={styles.map}
+          initialRegion={region}
+        >
+          <Marker
+            coordinate={{ latitude: lat, longitude: lng }}
+            title="Local do alerta"
+            description={`${event.user?.name ?? 'Pessoa'} acionou um alerta de emergencia`}
+          />
+        </MapView>
+      ) : (
+        <View style={[styles.map, styles.mapPlaceholder]}>
+          <Text style={styles.mapPlaceholderText}>Localização indisponível</Text>
+        </View>
+      )}
       <View style={styles.info}>
         <Text style={styles.title}>{event.user?.name ?? 'Pessoa'} acionou um alerta de emergencia</Text>
         <Text style={styles.detail}>{new Date(event.capturedAt).toLocaleString('pt-BR')}</Text>
@@ -170,6 +195,8 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background },
   map: { width: '100%', height: '55%', minHeight: 280 },
+  mapPlaceholder: { justifyContent: 'center', alignItems: 'center', backgroundColor: '#f0f0f0' },
+  mapPlaceholderText: { ...typography.bodySmall, color: colors.gray },
   info: {
     ...cardStyle,
     margin: spacing.lg,
