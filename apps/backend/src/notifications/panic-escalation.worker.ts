@@ -140,6 +140,32 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
     ownerUserId: string,
   ) {
     const escalationLogs = (this.prisma as any).panicEscalationLog;
+    const smsEnabled = (process.env.SMS_ENABLED ?? 'false').toLowerCase() === 'true';
+    const smsAccountSid = process.env.SMS_ACCOUNT_SID?.trim();
+    const smsAuthToken = process.env.SMS_AUTH_TOKEN?.trim();
+    const smsMessagingServiceSid = process.env.SMS_MESSAGING_SERVICE_SID?.trim();
+
+    if (!smsEnabled || !smsAccountSid || !smsAuthToken || !smsMessagingServiceSid) {
+      await escalationLogs.create({
+        data: {
+          panicEventId,
+          eventType,
+          channel: 'SMS',
+          stage: 'SMS_NOT_CONFIGURED',
+          slaSeconds,
+          scheduledFor: new Date(),
+          executedAt: new Date(),
+          status: 'SKIPPED',
+          details: {
+            reason: 'sms_gateway_not_configured',
+            smsEnabled,
+            hasTwilioCredentials: !!(smsAccountSid && smsAuthToken && smsMessagingServiceSid),
+          },
+          error: 'sms_gateway_not_configured',
+        },
+      });
+      return;
+    }
 
     const contacts = await this.prisma.emergencyContact.findMany({
       where: {

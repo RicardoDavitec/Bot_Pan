@@ -112,8 +112,11 @@ export function AdminEventsPage() {
     const alreadyKnown = knownEventIdsRef.current.has(event.id);
     knownEventIdsRef.current.add(event.id);
     setEvents((prev) => {
-      if (prev.some((item) => item.id === event.id)) {
-        return prev;
+      const index = prev.findIndex((item) => item.id === event.id);
+      if (index >= 0) {
+        const next = [...prev];
+        next[index] = { ...next[index], ...event };
+        return next;
       }
       return [event, ...prev].slice(0, MAX_EVENTS);
     });

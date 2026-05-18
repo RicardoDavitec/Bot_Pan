@@ -18,59 +18,53 @@ export class SmsNotificationService {
     contactId?: string | null;
   }): Promise<SmsSendResult> {
     const enabled = (process.env.SMS_ENABLED ?? 'false').toLowerCase() === 'true';
-    const gatewayUrl = process.env.SMS_GATEWAY_URL?.trim();
-    const senderId = process.env.SMS_SENDER_ID?.trim();
-    const gatewayToken = process.env.SMS_GATEWAY_TOKEN?.trim();
+    const accountSid = process.env.SMS_ACCOUNT_SID?.trim();
+    const authToken = process.env.SMS_AUTH_TOKEN?.trim();
+    const messagingServiceSid = process.env.SMS_MESSAGING_SERVICE_SID?.trim();
 
-    if (!enabled || !gatewayUrl) {
+    if (!enabled || !accountSid || !authToken || !messagingServiceSid) {
       this.logger.warn(
-        `SMS não enviado para ${params.to}: gateway ausente ou integração desabilitada`,
+        `SMS não enviado para ${params.to}: credenciais Twilio ausentes ou integração desabilitada`,
       );
       return { ok: false, error: 'sms_gateway_not_configured' };
     }
 
+    const url = `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`;
+    const basicAuth = Buffer.from(`${accountSid}:${authToken}`).toString('base64');
+
+    const body = new URLSearchParams({
+      To: params.to,
+      MessagingServiceSid: messagingServiceSid,
+      Body: params.message,
+    });
+
     try {
-      const response = await fetch(gatewayUrl, {
+      const response = await fetch(url, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          ...(gatewayToken ? { Authorization: `Bearer ${gatewayToken}` } : {}),
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Authorization: `Basic ${basicAuth}`,
         },
-        body: JSON.stringify({
-          to: params.to,
-          from: senderId,
-          text: params.message,
-          metadata: {
-            panicEventId: params.panicEventId,
-            eventType: params.eventType,
-            contactId: params.contactId ?? null,
-            channel: 'SMS',
-          },
-        }),
+        body: body.toString(),
       });
 
       if (!response.ok) {
         const errorBody = await response.text().catch(() => 'unreadable');
-        this.logger.warn(`SMS gateway HTTP ${response.status} para ${params.to}: ${errorBody}`);
+        this.logger.warn(`Twilio HTTP ${response.status} para ${params.to}: ${errorBody}`);
         return {
           ok: false,
           error: `sms_gateway_http_${response.status}`,
         };
       }
 
-      const payload = await response.json().catch(() => ({}));
+      const payload = (await response.json().catch(() => ({}))) as Record<string, unknown>;
       return {
         ok: true,
-        providerMessageId:
-          typeof payload?.messageId === 'string'
-            ? payload.messageId
-            : typeof payload?.id === 'string'
-              ? payload.id
-              : null,
+        providerMessageId: typeof payload?.sid === 'string' ? payload.sid : null,
       };
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
-      this.logger.error(`Falha ao enviar SMS para ${params.to}: ${message}`);
+      this.logger.error(`Falha ao enviar SMS via Twilio para ${params.to}: ${message}`);
       return { ok: false, error: message };
     }
   }

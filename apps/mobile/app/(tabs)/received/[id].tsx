@@ -8,9 +8,11 @@ import { colors, spacing, radius, typography, cardStyle, statusBadge } from '@/l
 
 export default function ReceivedDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const normalizedId = Array.isArray(id) ? id[0] : id;
   const [event, setEvent] = useState<PanicEventReceived | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [readError, setReadError] = useState('');
   const [audioLoading, setAudioLoading] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const soundRef = useRef<Audio.Sound | null>(null);
@@ -34,18 +36,30 @@ export default function ReceivedDetailScreen() {
     }
   }
 
+  async function markEventAsRead(eventId: string) {
+    try {
+      await panicEvents.markRead(eventId);
+      setReadError('');
+    } catch (e) {
+      const message = e instanceof Error ? e.message : String(e);
+      setReadError(message || 'Falha ao confirmar leitura do alerta.');
+    }
+  }
+
   useEffect(() => {
-    if (!id) {
+    if (!normalizedId) {
       setLoading(false);
       setError('ID do evento não informado.');
       return;
     }
-    panicEvents.markRead(id).catch(() => {});
-    loadReceivedEvent(id)
-      .then(setEvent)
+    loadReceivedEvent(normalizedId)
+      .then(async (loadedEvent) => {
+        setEvent(loadedEvent);
+        await markEventAsRead(normalizedId);
+      })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [normalizedId]);
 
   useEffect(() => {
     return () => {
@@ -103,14 +117,18 @@ export default function ReceivedDetailScreen() {
     return (
       <View style={styles.centered}>
         <Text style={styles.error}>{error || 'Evento não encontrado.'}</Text>
-        {typeof id === 'string' && (
+        {typeof normalizedId === 'string' && (
           <TouchableOpacity
             style={{ marginTop: 16, paddingVertical: 12, paddingHorizontal: 24, backgroundColor: colors.primary, borderRadius: radius.md }}
             onPress={() => {
               setError('');
+              setReadError('');
               setLoading(true);
-              loadReceivedEvent(id)
-                .then(setEvent)
+              loadReceivedEvent(normalizedId)
+                .then(async (loadedEvent) => {
+                  setEvent(loadedEvent);
+                  await markEventAsRead(normalizedId);
+                })
                 .catch((e) => setError(e.message))
                 .finally(() => setLoading(false));
             }}
@@ -161,6 +179,7 @@ export default function ReceivedDetailScreen() {
             {event.status === 'OPEN' ? 'Aberto' : 'Fechado'}
           </Text>
         </View>
+        {readError ? <Text style={styles.readError}>Falha ao confirmar leitura: {readError}</Text> : null}
         {hasValidCoords && (
           <TouchableOpacity
             style={styles.linkButton}
@@ -236,4 +255,5 @@ const styles = StyleSheet.create({
     color: colors.onPrimary,
   },
   error: { ...typography.body, color: colors.error, textAlign: 'center' },
+  readError: { ...typography.bodySmall, color: colors.error, marginTop: spacing.sm },
 });

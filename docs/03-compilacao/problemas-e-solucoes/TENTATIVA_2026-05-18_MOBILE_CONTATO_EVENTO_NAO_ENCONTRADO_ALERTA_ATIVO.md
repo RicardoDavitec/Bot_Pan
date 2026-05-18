@@ -71,3 +71,32 @@
 
 - O fallback SMS depende de configuracao valida do gateway (`SMS_*` no backend).
 - Sem credenciais/endpoint ativos, nao havera disparo real de SMS mesmo com regra de escalonamento pronta.
+
+## 7. Complemento — falha SMS por configuracao ausente
+
+### 7.1 Tentativa executada
+
+- Analise do log `PanicEscalationLog` com status `FAILED` e erro `sms_gateway_not_configured`.
+- Revisao do worker de escalonamento:
+  - `apps/backend/src/notifications/panic-escalation.worker.ts`
+  - `apps/backend/src/notifications/sms-notification.service.ts`
+
+### 7.2 Falha ou resultado observado
+
+- Quando `SMS_ENABLED=false` ou `SMS_GATEWAY_URL` ausente, o worker ainda tentava envio por contato e gravava `SMS_ATTEMPT` com `FAILED`.
+- Isso gerava ruido operacional, pois o erro era de infraestrutura/configuracao, nao de entrega real.
+
+### 7.3 Mudanca aplicada
+
+- Antes de processar contatos, o worker passou a validar configuracao SMS.
+- Sem configuracao valida:
+  - registra um unico log `stage=SMS_NOT_CONFIGURED`
+  - `status=SKIPPED`
+  - `error=sms_gateway_not_configured`
+  - encerra o fallback sem tentativas por contato.
+
+### 7.4 Proximo item do plano/checklist
+
+- Definir no servidor uma das duas estrategias:
+  1. Manter SMS desativado conscientemente: `SMS_ENABLED=false`.
+  2. Habilitar envio real: `SMS_ENABLED=true` + `SMS_GATEWAY_URL` + `SMS_GATEWAY_TOKEN` + `SMS_SENDER_ID`.

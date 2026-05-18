@@ -449,7 +449,7 @@ export class PanicEventsService {
   async markAsRead(contactUserId: string, panicEventId: string) {
     const panicEvent = await this.prisma.panicEvent.findUnique({
       where: { id: panicEventId },
-      select: { id: true, userId: true },
+      select: { id: true, userId: true, status: true, eventType: true },
     });
 
     if (!panicEvent) {
@@ -468,7 +468,9 @@ export class PanicEventsService {
       throw new NotFoundException('Contato não autorizado para este evento');
     }
 
-    return this.prisma.panicEventReadReceipt.upsert({
+    const now = new Date();
+
+    const receipt = await this.prisma.panicEventReadReceipt.upsert({
       where: {
         panicEventId_contactUserId: {
           panicEventId,
@@ -478,12 +480,50 @@ export class PanicEventsService {
       create: {
         panicEventId,
         contactUserId,
-        readAt: new Date(),
+        readAt: now,
       },
       update: {
-        readAt: new Date(),
+        readAt: now,
       },
     });
+
+    const updatedEvent = await this.prisma.panicEvent.update({
+      where: { id: panicEventId },
+      data: {
+        // Contato visualizou o evento: sai de OPEN para ACKNOWLEDGED (sem fechar o evento).
+        status: panicEvent.status === 'OPEN' ? 'ACKNOWLEDGED' : panicEvent.status,
+      },
+      select: panicEventSelect,
+    });
+
+    await this.prisma.panicNotificationLog.create({
+      data: {
+        panicEventId,
+        targetToken: `read-receipt:${contactUserId}`,
+        targetUserId: contactUserId,
+        targetContactId: contact.id,
+        attemptType: 'READ_RECEIPT',
+        receiptStatus: 'OK',
+        receiptCheckedAt: now,
+        success: true,
+      },
+    });
+
+    await this.auditService.create(contactUserId, {
+      action: panicEvent.eventType === 'HEALTH' ? 'health_event_read_by_contact' : 'panic_event_read_by_contact',
+      entityType: panicEvent.eventType === 'HEALTH' ? 'HealthEvent' : 'PanicEvent',
+      entityId: panicEventId,
+      metadata: {
+        ownerUserId: panicEvent.userId,
+        readAt: now.toISOString(),
+        statusAfterRead: updatedEvent.status,
+      },
+    });
+
+    // Atualiza painel ao vivo (SSE) para refletir ACKNOWLEDGED/leituras em tempo real.
+    this.events$.next({ ...updatedEvent });
+
+    return receipt;
   }
 
   async findAll(userId: string) {
