@@ -444,6 +444,7 @@ export interface NotificationStatusItem {
 export const panicEvents = {
   list: () => api<unknown[]>('/panic-events'),
   received: () => api<PanicEventReceived[]>('/panic-events/received'),
+  getReceived: (id: string) => api<PanicEventReceived>(`/panic-events/received/${id}`),
   get: (id: string) => api<PanicEventReceived & { notificationLogs?: unknown[] }>(`/panic-events/${id}`),
   getNotificationStatus: (id: string) => api<NotificationStatusItem[]>(`/panic-events/${id}/notification-status`),
   markRead: (id: string) => api<unknown>(`/panic-events/${id}/read`, { method: 'POST' }),

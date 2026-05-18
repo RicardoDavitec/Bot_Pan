@@ -133,6 +133,14 @@ export class PanicEventsController {
     return this.panicEventsService.findReceived(req.user.id);
   }
 
+  @Get('received/:id')
+  @ApiOperation({ summary: 'Busca um evento recebido por um contato autenticado' })
+  @ApiResponse({ status: 200, description: 'Evento recebido encontrado' })
+  @ApiResponse({ status: 404, description: 'Evento não encontrado para este contato' })
+  findReceivedOne(@Request() req: { user: { id: string } }, @Param('id') id: string) {
+    return this.panicEventsService.findReceivedOne(req.user.id, id);
+  }
+
   @Sse('stream')
   @ApiOperation({ summary: 'Stream SSE de novos eventos de pânico/saúde em tempo real' })
   stream(): Observable<MessageEvent> {

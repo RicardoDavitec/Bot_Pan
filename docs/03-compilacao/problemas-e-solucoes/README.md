@@ -21,3 +21,5 @@ Registrar tentativas, falhas, diagnósticos e correções do projeto.
 - [Release Play sem mudancas de signup/signin apos reinstalacao](TENTATIVA_2026-05-12_PLAY_RELEASE_SEM_MUDANCAS_SIGNUP.md)
 - [Cadastro com erro de DTO de endereco, logout e links de privacidade](TENTATIVA_2026-05-13_CADASTRO_DTO_ENDERECO_LOGOUT_LINKS_PRIVACIDADE.md)
 - [Build local do web com erro `vite/client` e Docker do frontend OK](TENTATIVA_2026-05-18_BUILD_WEB_LOCAL_VITE_CLIENT_E_DOCKER_OK.md)
+- [Deploy remoto bloqueado por SSH `No route to host`](TENTATIVA_2026-05-18_DEPLOY_REMOTO_SSH_NO_ROUTE.md)
+- [Mobile contato com evento nao encontrado e alerta ativo fraco](TENTATIVA_2026-05-18_MOBILE_CONTATO_EVENTO_NAO_ENCONTRADO_ALERTA_ATIVO.md)

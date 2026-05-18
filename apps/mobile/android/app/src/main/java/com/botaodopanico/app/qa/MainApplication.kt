@@ -1,4 +1,4 @@
-package com.botaodopanico.app
+package com.botaodopanico.app.qa
 
 import android.app.Application
 import android.content.res.Configuration

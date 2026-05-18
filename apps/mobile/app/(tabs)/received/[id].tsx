@@ -23,7 +23,7 @@ export default function ReceivedDetailScreen() {
     }
     panicEvents.markRead(id).catch(() => {});
     panicEvents
-      .get(id)
+      .getReceived(id)
       .then(setEvent)
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
@@ -91,7 +91,11 @@ export default function ReceivedDetailScreen() {
             onPress={() => {
               setError('');
               setLoading(true);
-              panicEvents.get(id).then(setEvent).catch((e) => setError(e.message)).finally(() => setLoading(false));
+              panicEvents
+                .getReceived(id)
+                .then(setEvent)
+                .catch((e) => setError(e.message))
+                .finally(() => setLoading(false));
             }}
           >
             <Text style={{ color: '#fff', fontWeight: '600' }}>Tentar novamente</Text>

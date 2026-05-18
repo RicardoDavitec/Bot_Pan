@@ -13,6 +13,9 @@ import {
   ChangePasswordDto,
 } from './dto';
 
+const INVITED_INITIAL_PASSWORD = 'Trocar123!';
+const INVITED_LEGACY_PASSWORDS = ['trocar1'];
+
 /**
  * AuthService gerencia autenticação, JWT, refresh tokens e registros
  */
@@ -29,19 +32,27 @@ export class AuthService {
    * Valida credenciais e retorna access token + refresh token
    */
   async login(dto: LoginDto) {
+    const normalizedEmail = dto.email.trim();
     const user = await this.prisma.user.findUnique({
-      where: { email: dto.email },
+      where: { email: normalizedEmail },
     });
 
     if (!user) {
       throw new UnauthorizedException('Email ou senha inválidos');
     }
 
-    const isPasswordValid = await this.comparePasswordSafely(
+    let isPasswordValid = await this.comparePasswordSafely(
       dto.password,
       user.passwordHash,
       'Email ou senha inválidos',
     );
+
+    // Compatibilidade: contas INVITED legadas podem ter hash da senha antiga.
+    // Se o contato tentar com a senha atual padrão, migramos o hash automaticamente.
+    if (!isPasswordValid) {
+      isPasswordValid = await this.tryMigrateLegacyInvitedPassword(user, dto.password);
+    }
+
     if (!isPasswordValid) {
       throw new UnauthorizedException('Email ou senha inválidos');
     }
@@ -511,6 +522,50 @@ export class AuthService {
       // Hash inválido/corrompido no banco deve ser tratado como credencial inválida.
       throw new UnauthorizedException(invalidMessage);
     }
+  }
+
+  private async tryMigrateLegacyInvitedPassword(
+    user: {
+      id: string;
+      registrationSource: string;
+      mustChangePassword: boolean;
+      passwordHash: string;
+    },
+    providedPassword: string,
+  ): Promise<boolean> {
+    if (user.registrationSource !== 'INVITED') {
+      return false;
+    }
+
+    if (!user.mustChangePassword) {
+      return false;
+    }
+
+    if (providedPassword !== INVITED_INITIAL_PASSWORD) {
+      return false;
+    }
+
+    for (const legacyPassword of INVITED_LEGACY_PASSWORDS) {
+      const matchesLegacy = await this.comparePasswordSafely(
+        legacyPassword,
+        user.passwordHash,
+        'Email ou senha inválidos',
+      );
+
+      if (!matchesLegacy) {
+        continue;
+      }
+
+      const updatedHash = await bcrypt.hash(INVITED_INITIAL_PASSWORD, 10);
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: { passwordHash: updatedHash },
+      });
+
+      return true;
+    }
+
+    return false;
   }
 
   /**

@@ -266,6 +266,8 @@ export class PanicEventsService {
     const body = expoTokens.map((tokenRow) => ({
       to: tokenRow.token,
       sound: 'default',
+      priority: 'high',
+      channelId: 'emergency-alerts',
       title: notificationContent.title,
       body: notificationContent.body,
       data: {
@@ -510,6 +512,32 @@ export class PanicEventsService {
       orderBy: { createdAt: 'desc' },
       select: panicEventSelectWithUser,
     });
+  }
+
+  async findReceivedOne(contactUserId: string, panicEventId: string) {
+    const panicEvent = await this.prisma.panicEvent.findUnique({
+      where: { id: panicEventId },
+      select: panicEventSelectWithUser,
+    });
+
+    if (!panicEvent) {
+      throw new NotFoundException('Evento de emergencia nao encontrado');
+    }
+
+    const isLinkedContact = await this.prisma.emergencyContact.findFirst({
+      where: {
+        userId: panicEvent.userId,
+        contactUserId,
+      },
+      select: { id: true },
+    });
+
+    if (!isLinkedContact) {
+      // Nao expor que o evento existe para quem nao e contato vinculado.
+      throw new NotFoundException('Evento de emergencia nao encontrado');
+    }
+
+    return panicEvent;
   }
 
   async getNotificationStatus(ownerUserId: string, panicEventId: string) {
