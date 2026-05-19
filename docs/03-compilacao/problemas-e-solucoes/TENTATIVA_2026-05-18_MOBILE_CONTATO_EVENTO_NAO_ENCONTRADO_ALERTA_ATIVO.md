@@ -99,4 +99,33 @@
 
 - Definir no servidor uma das duas estrategias:
   1. Manter SMS desativado conscientemente: `SMS_ENABLED=false`.
-  2. Habilitar envio real: `SMS_ENABLED=true` + `SMS_GATEWAY_URL` + `SMS_GATEWAY_TOKEN` + `SMS_SENDER_ID`.
+  2. Habilitar envio real: `SMS_ENABLED=true` + `SMS_ACCOUNT_SID` + `SMS_AUTH_TOKEN` + `SMS_MESSAGING_SERVICE_SID`.
+
+## 8. Novo teste de 2026-05-19 — evento chegou ao backend, mas lista e SMS nao fecharam o ciclo
+
+### 8.1 Tentativa executada
+
+- Reexecucao do fluxo apos rebuild e reinicializacao dos containers.
+- Validacao do evento no backend e no painel web de `Eventos ao Vivo`.
+- Teste do app de contato para conferir atualizacao da lista de eventos recebidos.
+- Teste de envio de SMS ao numero configurado na cadeia de escalonamento.
+
+### 8.2 Falha ou resultado observado
+
+- O evento foi registrado no banco e empurrado para o frontend administrativo com sucesso.
+- A lista do app de contato nao refletiu imediatamente o novo evento recebido.
+- O numero de telefone esperado nao recebeu o SMS.
+
+### 8.3 Mudanca aplicada
+
+- `apps/mobile/app/(tabs)/received/index.tsx` passou a recarregar a lista enquanto a tela estiver em foco, para reduzir atraso na aparicao de novos eventos recebidos.
+
+### 8.4 Leitura tecnica
+
+- A falha do app de contato apontava para falta de refresco em tempo real da lista, nao para erro de persistencia do evento.
+- A ausencia do SMS continua dependente da configuracao efetiva do provedor no servidor ativo; sem `SMS_ENABLED=true` e credenciais corretas, o worker segue sem disparo real.
+
+### 8.5 Proximo item do plano/checklist
+
+- Rebuild do APK com a lista de recebidos autoatualizada.
+- Conferir os logs do worker de escalonamento no servidor para validar se o caminho foi `SMS_NOT_CONFIGURED`, `sms_gateway_http_*` ou outro erro do provedor.

@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,7 +11,6 @@ export default function ReceivedListScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
-  const hasLoadedOnce = useRef(false);
 
   function load(background = false) {
     if (!background) setLoading(true);
@@ -35,12 +34,13 @@ export default function ReceivedListScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      if (!hasLoadedOnce.current) {
-        hasLoadedOnce.current = true;
-        load(false);
-      } else {
+      load(false);
+
+      const interval = setInterval(() => {
         load(true);
-      }
+      }, 15000);
+
+      return () => clearInterval(interval);
     }, [])
   );
 
