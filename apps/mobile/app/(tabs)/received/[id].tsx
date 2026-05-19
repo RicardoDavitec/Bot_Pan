@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, Linking, TouchableOpacity, Alert, Image, ScrollView } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Audio } from 'expo-av';
 import { panicEvents, type PanicEventReceived } from '@/lib/api';
@@ -8,6 +8,7 @@ import { colors, spacing, radius, typography, cardStyle, statusBadge } from '@/l
 
 export default function ReceivedDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
   const normalizedId = Array.isArray(id) ? id[0] : id;
   const [event, setEvent] = useState<PanicEventReceived | null>(null);
   const [loading, setLoading] = useState(true);
@@ -167,6 +168,10 @@ export default function ReceivedDetailScreen() {
       )}
 
       <View style={styles.info}>
+        <TouchableOpacity style={styles.backToAlertsButton} onPress={() => router.replace('/(tabs)/received')}>
+          <Ionicons name="arrow-back" size={16} color={colors.link} style={{ marginRight: 6 }} />
+          <Text style={styles.backToAlertsText}>Voltar para Alertas</Text>
+        </TouchableOpacity>
         <Text style={styles.title}>{event.user?.name ?? 'Pessoa'} acionou um alerta de emergencia</Text>
         <Text style={styles.detail}>{new Date(event.capturedAt).toLocaleString('pt-BR')}</Text>
         {(event.addressStreet || event.addressNeighborhood || event.addressCity) ? (
@@ -235,6 +240,13 @@ const styles = StyleSheet.create({
     marginTop: 0,
     padding: spacing.lg,
   },
+  backToAlertsButton: {
+    marginBottom: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+  },
+  backToAlertsText: { ...typography.bodySmall, color: colors.link, fontWeight: '600' },
   title: { ...typography.section, color: colors.text, marginBottom: spacing.sm },
   detail: { ...typography.bodySmall, color: colors.gray, marginBottom: spacing.xs },
   address: { ...typography.bodySmall, color: colors.text, marginTop: spacing.xs, marginBottom: spacing.sm },

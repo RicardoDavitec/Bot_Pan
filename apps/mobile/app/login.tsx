@@ -114,13 +114,13 @@ export default function LoginScreen() {
       }
 
       registerPushTokenIfPossible(user?.id).catch(() => {});
-      // Após login, se houver alertas abertos que você recebeu como contato, abra diretamente a tela de alertas.
+      // Após login, se houver alertas abertos, abrir a lista de alertas (não o detalhe)
+      // para preservar navegação e evitar ficar preso em evento antigo sem botão de retorno.
       try {
         const received = await panicEvents.received();
         const openAlerts = received.filter((ev) => ev.status === 'OPEN');
         if (openAlerts.length > 0) {
-          // Vai direto para o detalhe do primeiro alerta aberto.
-          router.replace(`/(tabs)/received/${openAlerts[0].id}` as const);
+          router.replace('/(tabs)/received');
         } else {
           router.replace('/(tabs)');
         }

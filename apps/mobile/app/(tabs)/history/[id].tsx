@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { Audio } from 'expo-av';
 import { panicEvents, type PanicEventReceived, type NotificationStatusItem } from '@/lib/api';
 import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
 
@@ -13,6 +14,9 @@ export default function HistoryDetailScreen() {
   const [statusList, setStatusList] = useState<NotificationStatusItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [audioLoading, setAudioLoading] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [sound, setSound] = useState<Audio.Sound | null>(null);
 
   useEffect(() => {
     if (!id) {
@@ -32,6 +36,49 @@ export default function HistoryDetailScreen() {
       })
       .finally(() => setLoading(false));
   }, [id]);
+
+  useEffect(() => {
+    return () => {
+      if (sound) {
+        sound.unloadAsync().catch(() => {});
+      }
+    };
+  }, [sound]);
+
+  async function handleToggleAudio() {
+    if (!event?.audioUrl) return;
+    try {
+      if (isPlaying && sound) {
+        await sound.stopAsync();
+        await sound.unloadAsync();
+        setSound(null);
+        setIsPlaying(false);
+        return;
+      }
+
+      setAudioLoading(true);
+      if (sound) {
+        await sound.unloadAsync().catch(() => {});
+      }
+      const { sound: createdSound } = await Audio.Sound.createAsync({ uri: event.audioUrl });
+      setSound(createdSound);
+      setIsPlaying(true);
+      createdSound.setOnPlaybackStatusUpdate((status) => {
+        if (!status.isLoaded) return;
+        if (status.didJustFinish) {
+          setIsPlaying(false);
+          createdSound.unloadAsync().catch(() => {});
+          setSound(null);
+        }
+      });
+      await createdSound.playAsync();
+    } catch (e) {
+      setIsPlaying(false);
+      Alert.alert('Erro', e instanceof Error ? e.message : 'Nao foi possivel reproduzir o audio.');
+    } finally {
+      setAudioLoading(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -68,15 +115,13 @@ export default function HistoryDetailScreen() {
         {event.audioUrl ? (
           <TouchableOpacity
             style={styles.audioButton}
-            onPress={() => {
-              Alert.alert(
-                'Áudio do chamado',
-                'A reprodução do áudio deste chamado está disponível na versão atual do app na tela principal de recebimento. Podemos estender este player para cá em uma próxima iteração.',
-              );
-            }}
+            onPress={handleToggleAudio}
+            disabled={audioLoading}
           >
             <Ionicons name="volume-high-outline" size={20} color={colors.onPrimary} style={{ marginRight: 8 }} />
-            <Text style={styles.audioButtonText}>Ouvir gravação (em breve)</Text>
+            <Text style={styles.audioButtonText}>
+              {audioLoading ? 'Carregando audio...' : isPlaying ? 'Parar audio' : 'Ouvir gravacao'}
+            </Text>
           </TouchableOpacity>
         ) : null}
       </View>
