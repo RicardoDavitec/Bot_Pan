@@ -16,6 +16,6 @@ import { NotificationsService } from './notifications.service';
     PanicEscalationWorkerService,
     SmsNotificationService,
   ],
-  exports: [NotificationsService],
+  exports: [NotificationsService, SmsNotificationService],
 })
 export class NotificationsModule {}

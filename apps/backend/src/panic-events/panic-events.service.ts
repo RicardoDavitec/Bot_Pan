@@ -2,6 +2,7 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Subject } from 'rxjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { SmsNotificationService } from '../notifications/sms-notification.service';
 import { CreatePanicEventDto } from './dto';
 
 const panicEventSelect = {
@@ -45,6 +46,7 @@ export class PanicEventsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    private readonly smsNotificationService: SmsNotificationService,
   ) {}
 
   async create(userId: string, dto: CreatePanicEventDto, audioUrl?: string) {
@@ -134,6 +136,7 @@ export class PanicEventsService {
         id: true,
         name: true,
         cpf: true,
+        phone: true,
         email: true,
         contactUserId: true,
       },
@@ -154,7 +157,7 @@ export class PanicEventsService {
           ...(unresolvedEmails.length > 0 ? [{ email: { in: unresolvedEmails } }] : []),
         ],
       },
-      select: { id: true, cpf: true, email: true },
+      select: { id: true, cpf: true, email: true, phone: true },
     });
 
     const userIdByCpf = new Map(linkedUsers.map((u) => [u.cpf, u.id]));
@@ -163,6 +166,7 @@ export class PanicEventsService {
     const contactResolutions = contacts.map((c) => ({
       contactId: c.id,
       contactName: c.name,
+      contactPhone: c.phone,
       resolvedUserId: c.contactUserId ?? userIdByCpf.get(c.cpf) ?? userIdByEmail.get(c.email) ?? null,
     }));
 
@@ -191,6 +195,74 @@ export class PanicEventsService {
           .filter((id): id is string => !!id && id !== ownerUserId),
       ),
     );
+
+    const linkedUserPhones = new Map(
+      linkedUsers.map((u) => [u.id, u.phone]).filter((entry): entry is [string, string] => !!entry[1]),
+    );
+
+    const immediateSmsMessage = this.buildImmediateSmsMessage(eventType, owner?.name);
+    const smsAttemptedPhones = new Set<string>();
+    const escalationLogs = (this.prisma as any).panicEscalationLog;
+
+    // Envio imediato de SMS em paralelo ao push para cobrir contatos com app offline.
+    for (const contact of contactResolutions) {
+      if (!contact.resolvedUserId || contact.resolvedUserId === ownerUserId) continue;
+
+      const candidatePhone =
+        contact.contactPhone?.trim() || linkedUserPhones.get(contact.resolvedUserId)?.trim() || '';
+      if (!candidatePhone) continue;
+
+      const dedupeKey = `${contact.resolvedUserId}:${candidatePhone}`;
+      if (smsAttemptedPhones.has(dedupeKey)) continue;
+      smsAttemptedPhones.add(dedupeKey);
+
+      const smsResult = await this.smsNotificationService.sendSms({
+        to: candidatePhone,
+        message: immediateSmsMessage,
+        panicEventId,
+        eventType,
+        contactId: contact.contactId,
+      });
+
+      await this.prisma.panicNotificationLog.create({
+        data: {
+          panicEventId,
+          targetToken: `sms:${candidatePhone}`,
+          targetUserId: contact.resolvedUserId,
+          targetContactId: contact.contactId,
+          attemptType: 'SMS_IMMEDIATE',
+          success: smsResult.ok,
+          error: smsResult.ok ? null : smsResult.error ?? 'sms_send_failed',
+          receiptDetails: {
+            providerMessageId: smsResult.providerMessageId ?? '',
+            contactName: contact.contactName,
+            sourcePhone: contact.contactPhone ?? null,
+            sourceLinkedUserPhone: linkedUserPhones.get(contact.resolvedUserId) ?? null,
+          },
+        },
+      });
+
+      await escalationLogs.create({
+        data: {
+          panicEventId,
+          eventType,
+          channel: 'SMS',
+          stage: 'IMMEDIATE_SMS_ATTEMPT',
+          targetContactId: contact.contactId,
+          targetPhone: candidatePhone,
+          slaSeconds: 0,
+          scheduledFor: new Date(),
+          executedAt: new Date(),
+          status: smsResult.ok ? 'SENT' : 'FAILED',
+          details: {
+            contactName: contact.contactName,
+            providerMessageId: smsResult.providerMessageId ?? '',
+            source: 'panic_event_create',
+          },
+          error: smsResult.ok ? null : smsResult.error ?? 'sms_send_failed',
+        },
+      });
+    }
 
     // Mantem os contatos sincronizados quando usuario do contato foi encontrado por CPF/email.
     await Promise.all(
@@ -444,6 +516,14 @@ export class PanicEventsService {
       title: 'Alerta de emergencia',
       body: `${ownerName ?? 'Uma pessoa'} acionou um alerta de emergencia.`,
     };
+  }
+
+  private buildImmediateSmsMessage(eventType: string, ownerName?: string | null) {
+    if (eventType === 'HEALTH') {
+      return `Emergencia medica: ${ownerName ?? 'Uma pessoa'} acionou o sistema. Abra o app ou acesse o link seguro quando disponivel.`;
+    }
+
+    return `Alerta de panico: ${ownerName ?? 'Uma pessoa'} acionou o sistema. Abra o app ou acesse o link seguro quando disponivel.`;
   }
 
   async markAsRead(contactUserId: string, panicEventId: string) {
