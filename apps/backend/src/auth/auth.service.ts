@@ -150,7 +150,8 @@ export class AuthService {
             cpf: dto.cpf,
             passwordHash,
             active: true,
-            supportOnly: dto.supportOnly ?? false,
+            // Contato convidado permanece perfil de apoio.
+            supportOnly: true,
             service: dto.service ?? 'PANIC',
             registrationSource: 'SELF_REGISTERED',
             accountStatus: 'ACTIVE',

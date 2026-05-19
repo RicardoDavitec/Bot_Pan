@@ -265,7 +265,8 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
   }
 
   private buildSmsMessage(ownerName: string | null, eventType: string, slaSeconds: number) {
-    const title = eventType === 'HEALTH' ? 'Emergencia medica' : 'Alerta de panico';
-    return `${title}: ${ownerName ?? 'um contato'} acionou o sistema. SLA ${slaSeconds}s. Abra o app ou acesse o link seguro quando disponivel.`;
+    const subject = eventType === 'HEALTH' ? 'Alerta de saude' : 'Alerta de panico';
+    const kind = eventType === 'HEALTH' ? 'saude' : 'panico';
+    return `${subject}: ${ownerName ?? 'Uma pessoa'} acionou um evento de ${kind}. Sem confirmacao em ${slaSeconds}s. Abra o app para acompanhar.`;
   }
 }

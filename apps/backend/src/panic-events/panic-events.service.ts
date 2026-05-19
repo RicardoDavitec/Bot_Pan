@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Subject } from 'rxjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -50,6 +50,26 @@ export class PanicEventsService {
   ) {}
 
   async create(userId: string, dto: CreatePanicEventDto, audioUrl?: string) {
+    const currentUser = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { supportOnly: true },
+    });
+    if (currentUser?.supportOnly) {
+      throw new ForbiddenException(
+        'Perfil de contato de apoio nao pode acionar eventos de panico ou saude.',
+      );
+    }
+
+    const linkedAsContact = await this.prisma.emergencyContact.findFirst({
+      where: { contactUserId: userId },
+      select: { id: true },
+    });
+    if (linkedAsContact) {
+      throw new ForbiddenException(
+        'Usuario cadastrado como contato de apoio nao pode acionar eventos proprios.',
+      );
+    }
+
     const deviceContext = await this.resolveDeviceContext(userId, dto.deviceIdentifier);
     const normalizedEventType = this.normalizeEventType(dto.eventType);
     const normalizedTriggerMode = this.normalizeTriggerMode(dto.triggerMode);
@@ -507,23 +527,23 @@ export class PanicEventsService {
   private buildNotificationContent(eventType: string, ownerName?: string | null) {
     if (eventType === 'HEALTH') {
       return {
-        title: 'Emergencia de saude',
-        body: `${ownerName ?? 'Uma pessoa'} acionou uma emergencia de saude.`,
+        title: 'Alerta de saude',
+        body: `${ownerName ?? 'Uma pessoa'} acionou um evento de saude.`,
       };
     }
 
     return {
-      title: 'Alerta de emergencia',
-      body: `${ownerName ?? 'Uma pessoa'} acionou um alerta de emergencia.`,
+      title: 'Alerta de panico',
+      body: `${ownerName ?? 'Uma pessoa'} acionou um evento de panico.`,
     };
   }
 
   private buildImmediateSmsMessage(eventType: string, ownerName?: string | null) {
     if (eventType === 'HEALTH') {
-      return `Emergencia medica: ${ownerName ?? 'Uma pessoa'} acionou o sistema. Abra o app ou acesse o link seguro quando disponivel.`;
+      return `Alerta de saude: ${ownerName ?? 'Uma pessoa'} acionou um evento de saude. Abra o app para acompanhar.`;
     }
 
-    return `Alerta de panico: ${ownerName ?? 'Uma pessoa'} acionou o sistema. Abra o app ou acesse o link seguro quando disponivel.`;
+    return `Alerta de panico: ${ownerName ?? 'Uma pessoa'} acionou um evento de panico. Abra o app para acompanhar.`;
   }
 
   async markAsRead(contactUserId: string, panicEventId: string) {

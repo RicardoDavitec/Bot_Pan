@@ -13,7 +13,7 @@ import * as Location from 'expo-location';
 import { Audio } from 'expo-av';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { sendPanicEvent, updatePanicEventAudio, panicEvents, type NotificationStatusItem, type PanicEventReceived } from '@/lib/api';
+import { auth, sendPanicEvent, updatePanicEventAudio, panicEvents, type NotificationStatusItem, type PanicEventReceived } from '@/lib/api';
 import { requestLocationPermission, requestMicrophonePermission } from '@/lib/permissions';
 import { colors, spacing, radius, typography, cardStyle, shadows } from '@/lib/theme';
 import { useFocusEffect } from 'expo-router';
@@ -35,6 +35,7 @@ const HEALTH_RISK_LABEL: Record<'LOW' | 'MEDIUM' | 'HIGH', string> = {
 };
 
 export default function PanicScreen() {
+  const [supportOnly, setSupportOnly] = useState<boolean | null>(null);
   const [phase, setPhase] = useState<'idle' | 'confirm' | 'recording' | 'sending' | 'status'>('idle');
   const [countdown, setCountdown] = useState(COUNTDOWN_SECONDS);
   const [recordSecondsLeft, setRecordSecondsLeft] = useState(RECORD_SECONDS);
@@ -54,6 +55,7 @@ export default function PanicScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      auth.me().then((u) => setSupportOnly(u.supportOnly ?? false)).catch(() => setSupportOnly(false));
       getDisguiseMode().then(setDisguiseMode).catch(() => {});
       getHealthModeEnabled().then(setHealthModeEnabled).catch(() => {});
       getHealthRiskProfile().then(setHealthRiskProfile).catch(() => {});
@@ -297,6 +299,28 @@ export default function PanicScreen() {
     setLastEvent(null);
     setEventStatus(null);
     setStatusList([]);
+  }
+
+  if (supportOnly === null) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  if (supportOnly === true) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.supportOnlyCard}>
+          <Ionicons name="shield-checkmark-outline" size={56} color={colors.primary} style={{ marginBottom: spacing.md, opacity: 0.9 }} />
+          <Text style={styles.supportOnlyTitle}>Você é apenas contato de apoio</Text>
+          <Text style={styles.supportOnlyText}>
+            A emissão de eventos de pânico ou saúde não está disponível para este perfil. Você receberá alertas das pessoas que te cadastraram como contato.
+          </Text>
+        </View>
+      </View>
+    );
   }
 
   return (
@@ -543,6 +567,26 @@ const styles = StyleSheet.create({
     ...shadows.button,
   },
   fakeButtonText: { ...typography.button, color: colors.onPrimary },
+  supportOnlyCard: {
+    width: '100%',
+    maxWidth: 360,
+    ...cardStyle,
+    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    alignItems: 'center',
+  },
+  supportOnlyTitle: {
+    ...typography.section,
+    color: colors.text,
+    marginBottom: spacing.sm,
+    textAlign: 'center',
+  },
+  supportOnlyText: {
+    ...typography.bodySmall,
+    color: colors.gray,
+    textAlign: 'center',
+    lineHeight: 22,
+  },
   confirmBox: { alignItems: 'center' },
   confirmTitle: { ...typography.section, color: colors.text, marginBottom: spacing.md },
   countdown: {
