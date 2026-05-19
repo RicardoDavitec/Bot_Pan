@@ -10,6 +10,28 @@ type SmsSendResult = {
 export class SmsNotificationService {
   private readonly logger = new Logger(SmsNotificationService.name);
 
+  /**
+   * Normaliza número de telefone para formato internacional Twilio.
+   * Converte "16991738657" → "+5516991738657"
+   */
+  private normalizePhoneNumber(phone: string): string {
+    // Remove espaços, hífens, parênteses
+    const cleanPhone = phone.replace(/[\s\-()]/g, '');
+
+    // Se já começa com +, retorna como está
+    if (cleanPhone.startsWith('+')) {
+      return cleanPhone;
+    }
+
+    // Se começa com 55 (código Brasil), adiciona +
+    if (cleanPhone.startsWith('55') && cleanPhone.length > 2) {
+      return '+' + cleanPhone;
+    }
+
+    // Caso padrão: adiciona +55 (Brasil)
+    return '+55' + cleanPhone;
+  }
+
   async sendSms(params: {
     to: string;
     message: string;
@@ -29,11 +51,12 @@ export class SmsNotificationService {
       return { ok: false, error: 'sms_gateway_not_configured' };
     }
 
+    const normalizedPhone = this.normalizePhoneNumber(params.to);
     const url = `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`;
     const basicAuth = Buffer.from(`${accountSid}:${authToken}`).toString('base64');
 
     const body = new URLSearchParams({
-      To: params.to,
+      To: normalizedPhone,
       MessagingServiceSid: messagingServiceSid,
       Body: params.message,
     });
