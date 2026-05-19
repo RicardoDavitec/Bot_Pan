@@ -170,12 +170,16 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
     const contacts = await this.prisma.emergencyContact.findMany({
       where: {
         userId: ownerUserId,
-        phone: { not: null },
       },
       select: {
         id: true,
         name: true,
         phone: true,
+        contactUser: {
+          select: {
+            phone: true,
+          },
+        },
       },
       orderBy: { createdAt: 'asc' },
     });
@@ -200,10 +204,13 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
     }
 
     const message = this.buildSmsMessage(ownerName, eventType, slaSeconds);
+    let attemptedCount = 0;
 
     for (const contact of contacts) {
-      const normalizedPhone = contact.phone?.trim();
+      const candidatePhone = contact.phone?.trim() || contact.contactUser?.phone?.trim() || '';
+      const normalizedPhone = candidatePhone;
       if (!normalizedPhone) continue;
+      attemptedCount += 1;
 
       const result = await this.smsNotificationService.sendSms({
         to: normalizedPhone,
@@ -227,10 +234,31 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
           status: result.ok ? 'SENT' : 'FAILED',
           details: {
             contactName: contact.name,
+            sourcePhone: contact.phone ?? null,
+            sourceLinkedUserPhone: contact.contactUser?.phone ?? null,
             providerMessageId: result.providerMessageId ?? '',
             messagePreview: message.slice(0, 120),
           },
           error: result.ok ? null : result.error ?? 'sms_send_failed',
+        },
+      });
+    }
+
+    if (attemptedCount === 0) {
+      await escalationLogs.create({
+        data: {
+          panicEventId,
+          eventType,
+          channel: 'SMS',
+          stage: 'NO_SMS_RECIPIENT',
+          slaSeconds,
+          scheduledFor: new Date(),
+          executedAt: new Date(),
+          status: 'SKIPPED',
+          details: {
+            reason: 'no_contacts_with_phone',
+            totalContacts: contacts.length,
+          },
         },
       });
     }

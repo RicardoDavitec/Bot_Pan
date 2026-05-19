@@ -15,8 +15,11 @@ export class SmsNotificationService {
    * Converte "16991738657" → "+5516991738657"
    */
   private normalizePhoneNumber(phone: string): string {
-    // Remove espaços, hífens, parênteses
-    const cleanPhone = phone.replace(/[\s\-()]/g, '');
+    // Mantem apenas digitos e um possivel '+' inicial.
+    const trimmed = phone.trim();
+    const cleanPhone = trimmed.startsWith('+')
+      ? `+${trimmed.slice(1).replace(/\D/g, '')}`
+      : trimmed.replace(/\D/g, '');
 
     // Se já começa com +, retorna como está
     if (cleanPhone.startsWith('+')) {
