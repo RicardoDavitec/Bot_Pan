@@ -28,6 +28,8 @@ function withSuspense(element: React.ReactElement) {
 }
 import './styles.css';
 
+const routeFallback = <div className="route-loading">Carregando...</div>;
+
 const router = createBrowserRouter([
   {
     path: '/',
@@ -75,7 +77,9 @@ const router = createBrowserRouter([
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <AuthProvider>
-      <RouterProvider router={router} />
+      <React.Suspense fallback={routeFallback}>
+        <RouterProvider router={router} />
+      </React.Suspense>
     </AuthProvider>
   </React.StrictMode>,
 );
