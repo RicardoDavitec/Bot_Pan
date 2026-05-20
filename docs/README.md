@@ -4,6 +4,7 @@
 Centralizar a documentação do projeto em camadas claras, com acesso rápido para desenvolvimento, operação e acompanhamento.
 
 ## Seções principais
+- [Descrição funcional do sistema — módulos e interações (2026-05-20)](DESCRICAO_FUNCIONAL_SISTEMA_2026-05-20.md)
 - [Mapa do projeto](MAPA_DO_PROJETO.md)
 - [Resumo executivo](RESUMO_EXECUTIVO.md)
 - [Arquitetura](ARQUITETURA.md)
