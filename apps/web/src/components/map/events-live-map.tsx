@@ -1,4 +1,5 @@
 import { GoogleMap, InfoWindow, MarkerF, useJsApiLoader } from '@react-google-maps/api';
+import { useEffect, useMemo, useRef } from 'react';
 import panicIcon from '../../assets/icons/panic-marker.svg';
 import healthIcon from '../../assets/icons/health-marker.svg';
 import { LiveEvent, urgencyClass } from '../../pages/admin/live-events-types';
@@ -9,9 +10,12 @@ type EventsLiveMapProps = {
   selectedEventId: string | null;
   hoveredEventId: string | null;
   onSelectEvent: (eventId: string) => void;
+  onHoverEvent: (eventId: string | null) => void;
 };
 
 const DEFAULT_CENTER = { lat: -14.235, lng: -51.9253 };
+const SINGLE_EVENT_ZOOM = 14;
+const MULTI_EVENT_PADDING = 76;
 
 function hasCoordinates(event: LiveEvent) {
   return Number.isFinite(event.latitude) && Number.isFinite(event.longitude);
@@ -27,14 +31,57 @@ export function EventsLiveMap({
   selectedEventId,
   hoveredEventId,
   onSelectEvent,
+  onHoverEvent,
 }: EventsLiveMapProps) {
   const { isLoaded, loadError } = useJsApiLoader({
     id: 'events-live-map-loader',
     googleMapsApiKey: apiKey ?? '',
   });
 
+  const mapRef = useRef<google.maps.Map | null>(null);
+  const lastBoundsSignature = useRef<string>('');
+
   const mappableEvents = events.filter(hasCoordinates);
   const selectedEvent = mappableEvents.find((ev) => ev.id === selectedEventId) ?? null;
+  const hoveredEvent = mappableEvents.find((ev) => ev.id === hoveredEventId) ?? null;
+  const infoEvent = selectedEvent ?? hoveredEvent;
+
+  const boundsSignature = useMemo(() => {
+    return mappableEvents
+      .map((ev) => `${ev.id}:${ev.latitude}:${ev.longitude}:${ev.status}`)
+      .join('|');
+  }, [mappableEvents]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || mappableEvents.length === 0) return;
+
+    if (selectedEvent && hasCoordinates(selectedEvent)) {
+      map.panTo({ lat: selectedEvent.latitude as number, lng: selectedEvent.longitude as number });
+      if ((map.getZoom() ?? 0) < SINGLE_EVENT_ZOOM) {
+        map.setZoom(SINGLE_EVENT_ZOOM);
+      }
+      return;
+    }
+
+    if (mappableEvents.length === 1) {
+      const onlyEvent = mappableEvents[0];
+      map.panTo({ lat: onlyEvent.latitude as number, lng: onlyEvent.longitude as number });
+      map.setZoom(SINGLE_EVENT_ZOOM);
+      return;
+    }
+
+    if (lastBoundsSignature.current === boundsSignature) {
+      return;
+    }
+
+    const bounds = new google.maps.LatLngBounds();
+    mappableEvents.forEach((ev) => {
+      bounds.extend({ lat: ev.latitude as number, lng: ev.longitude as number });
+    });
+    map.fitBounds(bounds, MULTI_EVENT_PADDING);
+    lastBoundsSignature.current = boundsSignature;
+  }, [boundsSignature, mappableEvents, selectedEvent]);
 
   if (!apiKey) {
     return (
@@ -61,10 +108,14 @@ export function EventsLiveMap({
   return (
     <GoogleMap
       mapContainerClassName="events-map-canvas"
-      center={selectedEvent && hasCoordinates(selectedEvent)
-        ? { lat: selectedEvent.latitude as number, lng: selectedEvent.longitude as number }
-        : DEFAULT_CENTER}
-      zoom={selectedEvent ? 14 : 4}
+      center={DEFAULT_CENTER}
+      zoom={4}
+      onLoad={(map) => {
+        mapRef.current = map;
+      }}
+      onUnmount={() => {
+        mapRef.current = null;
+      }}
       options={{
         disableDefaultUI: true,
         zoomControl: true,
@@ -87,6 +138,8 @@ export function EventsLiveMap({
             opacity={event.status === 'RESOLVED' ? 0.55 : 1}
             zIndex={isSelected ? 1000 : isHovered ? 900 : 1}
             onClick={() => onSelectEvent(event.id)}
+            onMouseOver={() => onHoverEvent(event.id)}
+            onMouseOut={() => onHoverEvent(null)}
             animation={isSelected ? ((window as any).google?.maps?.Animation?.BOUNCE as any) : undefined}
             title={`${event.eventType} - ${new Date(event.createdAt).toLocaleTimeString('pt-BR')}`}
             label={{
@@ -99,17 +152,22 @@ export function EventsLiveMap({
         );
       })}
 
-      {selectedEvent && hasCoordinates(selectedEvent) && (
+      {infoEvent && hasCoordinates(infoEvent) && (
         <InfoWindow
-          position={{ lat: selectedEvent.latitude as number, lng: selectedEvent.longitude as number }}
+          position={{
+            lat: infoEvent.latitude as number,
+            lng: infoEvent.longitude as number,
+          }}
           onCloseClick={() => onSelectEvent('')}
         >
           <div className="map-info-window">
-            <strong>{selectedEvent.eventType === 'PANIC' ? 'Alerta de Panico' : 'Alerta de Saude'}</strong>
-            <div>Status: {selectedEvent.status}</div>
-            <div>Hora: {new Date(selectedEvent.createdAt).toLocaleTimeString('pt-BR')}</div>
+            <strong>{infoEvent.eventType === 'PANIC' ? 'Alerta de Panico' : 'Alerta de Saude'}</strong>
+            <div>Status: {infoEvent.status}</div>
+            <div>Hora: {new Date(infoEvent.createdAt).toLocaleTimeString('pt-BR')}</div>
             <div>
-              Local: {selectedEvent.addressCity ? `${selectedEvent.addressCity}/${selectedEvent.addressState ?? ''}` : 'Coordenadas'}
+              Local: {infoEvent.addressCity
+                ? `${infoEvent.addressCity}/${infoEvent.addressState ?? ''}`
+                : 'Coordenadas'}
             </div>
           </div>
         </InfoWindow>

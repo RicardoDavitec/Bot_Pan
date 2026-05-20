@@ -200,6 +200,12 @@ export function EventsMapPage() {
   const selectedEventExists = selectedEventId && filteredEvents.some((event) => event.id === selectedEventId);
   const effectiveSelectedEventId = selectedEventExists ? selectedEventId : filteredEvents[0]?.id ?? null;
 
+  useEffect(() => {
+    if (hoveredEventId && !filteredEvents.some((event) => event.id === hoveredEventId)) {
+      setHoveredEventId(null);
+    }
+  }, [filteredEvents, hoveredEventId]);
+
   async function recognizeSelected() {
     if (!effectiveSelectedEventId) return;
     setError(null);
@@ -217,6 +223,7 @@ export function EventsMapPage() {
           : event,
       ),
     );
+    setError(null);
   }
 
   return (
@@ -293,6 +300,7 @@ export function EventsMapPage() {
             selectedEventId={effectiveSelectedEventId}
             hoveredEventId={hoveredEventId}
             onSelectEvent={(id) => setSelectedEventId(id || null)}
+            onHoverEvent={setHoveredEventId}
           />
         </section>
       </div>

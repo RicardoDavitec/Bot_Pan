@@ -32,6 +32,8 @@ export function EventsLiveSidebar({
   onResolveSelected,
 }: EventsLiveSidebarProps) {
   const openEventsCount = events.filter((event) => event.status === 'OPEN').length;
+  const panicCount = events.filter((event) => event.eventType === 'PANIC').length;
+  const healthCount = events.filter((event) => event.eventType === 'HEALTH').length;
 
   return (
     <aside className={`events-live-sidebar ${collapsed ? 'collapsed' : ''}`}>
@@ -40,9 +42,27 @@ export function EventsLiveSidebar({
         className="events-live-sidebar-toggle"
         onClick={onToggleCollapsed}
         title={collapsed ? 'Expandir painel' : 'Recolher painel'}
+        aria-label={collapsed ? 'Expandir painel de eventos' : 'Recolher painel de eventos'}
       >
         <span aria-hidden>{collapsed ? '▶' : '◀'}</span>
       </button>
+
+      {collapsed && (
+        <div className="events-live-sidebar-collapsed">
+          <div className="events-live-sidebar-collapsed-item" title="Eventos em aberto">
+            <span className="events-live-mini-dot urgency-high" />
+            <strong>{openEventsCount}</strong>
+          </div>
+          <div className="events-live-sidebar-collapsed-item" title="Eventos de panico">
+            <span className="badge badge-error">P</span>
+            <strong>{panicCount}</strong>
+          </div>
+          <div className="events-live-sidebar-collapsed-item" title="Eventos de saude">
+            <span className="badge badge-pending">S</span>
+            <strong>{healthCount}</strong>
+          </div>
+        </div>
+      )}
 
       {!collapsed && (
         <>
@@ -123,7 +143,7 @@ export function EventsLiveSidebar({
 
           <div className="events-live-sidebar-footer">
             <button type="button" className="btn btn-success btn-sm" onClick={onResolveSelected}>
-              Marcar resolvido
+              Reconhecer selecionado
             </button>
           </div>
         </>
