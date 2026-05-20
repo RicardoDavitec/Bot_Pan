@@ -597,6 +597,195 @@ tbody tr:last-child td { border-bottom: none; }
   color: #fde68a;
 }
 
+/* ── Live Events Map ─────────────────────────────────── */
+.events-live-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: calc(100vh - 56px);
+}
+
+.events-live-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.events-live-topbar h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.events-live-topbar p {
+  margin: 4px 0 0;
+}
+
+.events-live-layout {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  gap: 12px;
+}
+
+.events-live-sidebar {
+  width: 360px;
+  min-width: 360px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: width 0.15s ease, min-width 0.15s ease;
+  overflow: hidden;
+}
+
+.events-live-sidebar.collapsed {
+  width: 54px;
+  min-width: 54px;
+}
+
+.events-live-sidebar-toggle {
+  position: absolute;
+  top: 10px;
+  right: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 999px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  z-index: 2;
+}
+
+.events-live-sidebar-header {
+  padding: 14px 16px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.events-live-sidebar-header h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.events-live-sidebar-filters {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.events-live-sidebar-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 12px 8px;
+  font-size: 0.82rem;
+}
+
+.events-live-sidebar-check input {
+  width: auto;
+  height: auto;
+}
+
+.events-live-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.events-live-item {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: rgba(30, 41, 59, 0.9);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: auto;
+}
+
+.events-live-item:hover,
+.events-live-item.hovered {
+  border-color: var(--accent);
+}
+
+.events-live-item.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+}
+
+.events-live-item-time {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.events-live-item-main {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.events-live-item-user {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.events-live-item-location {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.events-live-sidebar-footer {
+  border-top: 1px solid var(--border);
+  padding: 10px 12px;
+}
+
+.urgency-low { border-left: 4px solid #22c55e; }
+.urgency-medium { border-left: 4px solid #eab308; }
+.urgency-high { border-left: 4px solid #ef4444; }
+.urgency-muted { border-left: 4px solid #64748b; }
+
+.events-live-map-wrapper {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #0b1220;
+}
+
+.events-map-canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+}
+
+.events-map-fallback,
+.events-map-loading {
+  height: 100%;
+  min-height: 500px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: var(--muted);
+  padding: 24px;
+}
+
+.map-info-window {
+  color: #0f172a;
+  font-size: 0.82rem;
+  min-width: 210px;
+}
+
 @keyframes alarmPulse {
   0% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.45); }
   70% { box-shadow: 0 0 0 18px rgba(248, 113, 113, 0); }
@@ -615,5 +804,40 @@ tbody tr:last-child td { border-bottom: none; }
   .toolbar select {
     max-width: none;
     width: 100%;
+  }
+
+  .events-live-page {
+    height: auto;
+    min-height: calc(100vh - 64px);
+  }
+
+  .events-live-layout {
+    flex-direction: column;
+  }
+
+  .events-live-sidebar,
+  .events-live-sidebar.collapsed {
+    width: 100%;
+    min-width: 100%;
+    max-height: 54vh;
+  }
+
+  .events-live-sidebar.collapsed {
+    max-height: 52px;
+  }
+
+  .events-live-sidebar-toggle {
+    right: 10px;
+    top: 10px;
+  }
+
+  .events-live-map-wrapper {
+    min-height: 46vh;
+  }
+
+  .events-map-canvas,
+  .events-map-loading,
+  .events-map-fallback {
+    min-height: 46vh;
   }
 }

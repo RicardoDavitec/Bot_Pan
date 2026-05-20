@@ -1,0 +1,133 @@
+import { LiveEvent, eventTypeLabel, statusLabel, urgencyClass } from '../../pages/admin/live-events-types';
+
+type EventFilter = 'ALL' | 'PANIC' | 'HEALTH';
+
+type EventsLiveSidebarProps = {
+  collapsed: boolean;
+  selectedEventId: string | null;
+  hoveredEventId: string | null;
+  events: LiveEvent[];
+  filter: EventFilter;
+  onlyUnanswered: boolean;
+  onToggleCollapsed: () => void;
+  onSelectEvent: (eventId: string) => void;
+  onHoverEvent: (eventId: string | null) => void;
+  onFilterChange: (filter: EventFilter) => void;
+  onToggleOnlyUnanswered: () => void;
+  onResolveSelected: () => void;
+};
+
+export function EventsLiveSidebar({
+  collapsed,
+  selectedEventId,
+  hoveredEventId,
+  events,
+  filter,
+  onlyUnanswered,
+  onToggleCollapsed,
+  onSelectEvent,
+  onHoverEvent,
+  onFilterChange,
+  onToggleOnlyUnanswered,
+  onResolveSelected,
+}: EventsLiveSidebarProps) {
+  const openEventsCount = events.filter((event) => event.status === 'OPEN').length;
+
+  return (
+    <aside className={`events-live-sidebar ${collapsed ? 'collapsed' : ''}`}>
+      <button
+        type="button"
+        className="events-live-sidebar-toggle"
+        onClick={onToggleCollapsed}
+        title={collapsed ? 'Expandir painel' : 'Recolher painel'}
+      >
+        <span aria-hidden>{collapsed ? '▶' : '◀'}</span>
+      </button>
+
+      {!collapsed && (
+        <>
+          <div className="events-live-sidebar-header">
+            <h3>Eventos ao Vivo</h3>
+            <span className="badge badge-error">{openEventsCount} sem resposta</span>
+          </div>
+
+          <div className="events-live-sidebar-filters">
+            <button
+              type="button"
+              className={`btn btn-sm ${filter === 'ALL' ? 'btn-primary' : 'btn-ghost'}`}
+              onClick={() => onFilterChange('ALL')}
+            >
+              Todos
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm ${filter === 'PANIC' ? 'btn-primary' : 'btn-ghost'}`}
+              onClick={() => onFilterChange('PANIC')}
+            >
+              Panico
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm ${filter === 'HEALTH' ? 'btn-primary' : 'btn-ghost'}`}
+              onClick={() => onFilterChange('HEALTH')}
+            >
+              Saude
+            </button>
+          </div>
+
+          <label className="events-live-sidebar-check">
+            <input
+              type="checkbox"
+              checked={onlyUnanswered}
+              onChange={onToggleOnlyUnanswered}
+            />
+            <span>So sem resposta</span>
+          </label>
+
+          <div className="events-live-list">
+            {events.length === 0 && <div className="empty-state">Sem eventos no filtro.</div>}
+
+            {events.map((event) => {
+              const eventType = eventTypeLabel(event.eventType);
+              const status = statusLabel(event.status);
+              const urgency = urgencyClass(event.createdAt, event.status);
+              const selected = event.id === selectedEventId;
+              const hovered = event.id === hoveredEventId;
+
+              return (
+                <button
+                  key={event.id}
+                  type="button"
+                  className={`events-live-item ${selected ? 'selected' : ''} ${hovered ? 'hovered' : ''} ${urgency}`}
+                  onClick={() => onSelectEvent(event.id)}
+                  onMouseEnter={() => onHoverEvent(event.id)}
+                  onMouseLeave={() => onHoverEvent(null)}
+                >
+                  <div className="events-live-item-time">{new Date(event.createdAt).toLocaleTimeString('pt-BR')}</div>
+                  <div className="events-live-item-main">
+                    <span className={`badge ${eventType.cls}`}>{eventType.label}</span>
+                    <span className={`badge ${status.cls}`}>{status.label}</span>
+                  </div>
+                  <div className="events-live-item-user">{event.userId}</div>
+                  <div className="events-live-item-location">
+                    {event.addressCity
+                      ? `${event.addressCity}/${event.addressState ?? ''}`
+                      : event.latitude && event.longitude
+                        ? `${event.latitude.toFixed(4)}, ${event.longitude.toFixed(4)}`
+                        : 'Localizacao indisponivel'}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="events-live-sidebar-footer">
+            <button type="button" className="btn btn-success btn-sm" onClick={onResolveSelected}>
+              Marcar resolvido
+            </button>
+          </div>
+        </>
+      )}
+    </aside>
+  );
+}

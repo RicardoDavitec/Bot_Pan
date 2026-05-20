@@ -16,3 +16,15 @@ Campos:
 - `refreshTokenExpirationDays` — dias para expiração do refresh token (padrão 7)
 - `passwordExpirationMonths` — meses para expiração de senha (padrão 9)
 - `passwordMinLength` — tamanho mínimo da senha (padrão 8)
+
+## Painel de Eventos com Mapa (novo)
+
+O painel operacional agora abre em `/admin` com mapa ao vivo.
+
+Configuracao necessaria:
+
+1. Copie `.env.example` para `.env.local` em `apps/web/`.
+2. Preencha `VITE_GOOGLE_MAPS_API_KEY` com uma chave valida da Google Maps JavaScript API.
+3. Reinicie o frontend (`npm run dev --workspace=@bot-pan/web`).
+
+Sem a variavel definida, a pagina continua funcional com fallback visual, mas sem renderizar mapa.

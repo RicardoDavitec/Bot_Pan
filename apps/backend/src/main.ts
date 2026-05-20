@@ -1,7 +1,6 @@
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
@@ -65,15 +64,20 @@ async function bootstrap() {
     prefix: '/uploads/',
   });
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('Bot_Pan API')
-    .setDescription('API backend do projeto Bot_Pan')
-    .setVersion('0.1.0')
-    .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'jwt')
-    .build();
+  // Permite desabilitar docs em runtime para ambientes mais restritos.
+  const enableSwagger = (process.env.ENABLE_SWAGGER ?? 'true').toLowerCase() === 'true';
+  if (enableSwagger) {
+    const { DocumentBuilder, SwaggerModule } = await import('@nestjs/swagger');
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('Bot_Pan API')
+      .setDescription('API backend do projeto Bot_Pan')
+      .setVersion('0.1.0')
+      .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'jwt')
+      .build();
 
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('docs', app, document);
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('docs', app, document);
+  }
 
   const port = parseInt(process.env.PORT ?? '3001', 10);
   const host = process.env.HOST ?? '0.0.0.0';

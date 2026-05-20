@@ -38,4 +38,14 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   return context.resolveRequest(context, moduleName, platform);
 };
 
+// Defere a inicializacao de modulos para quando forem realmente usados,
+// reduzindo custo de bootstrap conforme o app cresce.
+config.transformer = config.transformer || {};
+config.transformer.getTransformOptions = async () => ({
+  transform: {
+    experimentalImportSupport: false,
+    inlineRequires: true,
+  },
+});
+
 module.exports = config;

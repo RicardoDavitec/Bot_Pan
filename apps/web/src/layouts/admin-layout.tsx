@@ -43,7 +43,11 @@ export function AdminLayout() {
 
         <nav className="sidebar-nav">
           <NavLink to="/admin" end className={navClass}>
-            Painel
+            Eventos ao Vivo
+          </NavLink>
+
+          <NavLink to="/admin/dashboard" className={navClass}>
+            Dashboard
           </NavLink>
 
           <NavGroup label="Cadastro" defaultOpen>
@@ -60,10 +64,6 @@ export function AdminLayout() {
               Acessos
             </NavLink>
           </NavGroup>
-
-          <NavLink to="/admin/eventos" className={navClass}>
-            Eventos ao Vivo
-          </NavLink>
 
           <NavGroup label="Relatórios">
             <NavLink to="/admin/relatorios" className={navClass}>

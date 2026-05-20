@@ -1,39 +1,45 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import { AuthProvider } from './auth/auth-context';
 import { RequireAuth, RequireRole } from './components/route-guards';
-import { AdminLayout } from './layouts/admin-layout';
-import { PublicLayout } from './layouts/public-layout';
-import { AdminHomePage } from './pages/admin/admin-home-page';
-import { AdminConfigPage } from './pages/admin/admin-config-page';
-import { AdminAccessPage } from './pages/admin/admin-access-page';
-import { AdminUsersPage } from './pages/admin/admin-users-page';
-import { AdminContactsPage } from './pages/admin/admin-contacts-page';
-import { AdminReportsPage } from './pages/admin/admin-reports-page';
-import { AdminEventsPage } from './pages/admin/admin-events-page';
-import { PendingUsersPage } from './pages/admin/pending-users-page';
-import { ForbiddenPage } from './pages/forbidden-page';
-import { LoginPage } from './pages/login-page';
-import { NotFoundPage } from './pages/not-found-page';
-import { AccountStatusPage } from './pages/account-status-page';
-import { PoliciesPage } from './pages/public/policies-page';
-import { SignupPage } from './pages/signup-page';
-import { TermsPage } from './pages/public/terms-page';
+
+const AdminLayout = lazy(() => import('./layouts/admin-layout').then((m) => ({ default: m.AdminLayout })));
+const PublicLayout = lazy(() => import('./layouts/public-layout').then((m) => ({ default: m.PublicLayout })));
+const AdminHomePage = lazy(() => import('./pages/admin/admin-home-page').then((m) => ({ default: m.AdminHomePage })));
+const AdminConfigPage = lazy(() => import('./pages/admin/admin-config-page').then((m) => ({ default: m.AdminConfigPage })));
+const AdminAccessPage = lazy(() => import('./pages/admin/admin-access-page').then((m) => ({ default: m.AdminAccessPage })));
+const AdminUsersPage = lazy(() => import('./pages/admin/admin-users-page').then((m) => ({ default: m.AdminUsersPage })));
+const AdminContactsPage = lazy(() => import('./pages/admin/admin-contacts-page').then((m) => ({ default: m.AdminContactsPage })));
+const AdminReportsPage = lazy(() => import('./pages/admin/admin-reports-page').then((m) => ({ default: m.AdminReportsPage })));
+const AdminEventsPage = lazy(() => import('./pages/admin/admin-events-page').then((m) => ({ default: m.AdminEventsPage })));
+const EventsMapPage = lazy(() => import('./pages/admin/events-map-page').then((m) => ({ default: m.EventsMapPage })));
+const PendingUsersPage = lazy(() => import('./pages/admin/pending-users-page').then((m) => ({ default: m.PendingUsersPage })));
+const ForbiddenPage = lazy(() => import('./pages/forbidden-page').then((m) => ({ default: m.ForbiddenPage })));
+const LoginPage = lazy(() => import('./pages/login-page').then((m) => ({ default: m.LoginPage })));
+const NotFoundPage = lazy(() => import('./pages/not-found-page').then((m) => ({ default: m.NotFoundPage })));
+const AccountStatusPage = lazy(() => import('./pages/account-status-page').then((m) => ({ default: m.AccountStatusPage })));
+const PoliciesPage = lazy(() => import('./pages/public/policies-page').then((m) => ({ default: m.PoliciesPage })));
+const SignupPage = lazy(() => import('./pages/signup-page').then((m) => ({ default: m.SignupPage })));
+const TermsPage = lazy(() => import('./pages/public/terms-page').then((m) => ({ default: m.TermsPage })));
+
+function withSuspense(element: React.ReactElement) {
+  return <Suspense fallback={<div className="loading-text">Carregando pagina...</div>}>{element}</Suspense>;
+}
 import './styles.css';
 
 const router = createBrowserRouter([
   {
     path: '/',
-    element: <PublicLayout />,
+    element: withSuspense(<PublicLayout />),
     children: [
       { index: true, element: <Navigate to="/login" replace /> },
-      { path: 'login', element: <LoginPage /> },
-      { path: 'signup', element: <SignupPage /> },
-      { path: 'politicas', element: <PoliciesPage /> },
-      { path: 'termos', element: <TermsPage /> },
-      { path: 'conta-status/:status', element: <AccountStatusPage /> },
-      { path: '403', element: <ForbiddenPage /> },
+      { path: 'login', element: withSuspense(<LoginPage />) },
+      { path: 'signup', element: withSuspense(<SignupPage />) },
+      { path: 'politicas', element: withSuspense(<PoliciesPage />) },
+      { path: 'termos', element: withSuspense(<TermsPage />) },
+      { path: 'conta-status/:status', element: withSuspense(<AccountStatusPage />) },
+      { path: '403', element: withSuspense(<ForbiddenPage />) },
     ],
   },
   {
@@ -44,24 +50,26 @@ const router = createBrowserRouter([
         element: <RequireRole allowedRoles={['ADMIN', 'ADMIN_MASTER']} />,
         children: [
           {
-            element: <AdminLayout />,
+            element: withSuspense(<AdminLayout />),
             children: [
-              { index: true, element: <AdminHomePage /> },
-              { path: 'config', element: <AdminConfigPage /> },
-              { path: 'usuarios-pendentes', element: <PendingUsersPage /> },
-              { path: 'acessos', element: <AdminAccessPage /> },
-              { path: 'usuarios', element: <AdminUsersPage /> },
-              { path: 'contatos', element: <AdminContactsPage /> },
+              { index: true, element: withSuspense(<EventsMapPage />) },
+              { path: 'dashboard', element: withSuspense(<AdminHomePage />) },
+              { path: 'config', element: withSuspense(<AdminConfigPage />) },
+              { path: 'usuarios-pendentes', element: withSuspense(<PendingUsersPage />) },
+              { path: 'acessos', element: withSuspense(<AdminAccessPage />) },
+              { path: 'usuarios', element: withSuspense(<AdminUsersPage />) },
+              { path: 'contatos', element: withSuspense(<AdminContactsPage />) },
               { path: 'dados', element: <Navigate to="/admin/usuarios" replace /> },
-              { path: 'relatorios', element: <AdminReportsPage /> },
-              { path: 'eventos', element: <AdminEventsPage /> },
+              { path: 'relatorios', element: withSuspense(<AdminReportsPage />) },
+              { path: 'eventos', element: <Navigate to="/admin" replace /> },
+              { path: 'eventos-legado', element: withSuspense(<AdminEventsPage />) },
             ],
           },
         ],
       },
     ],
   },
-  { path: '*', element: <NotFoundPage /> },
+  { path: '*', element: withSuspense(<NotFoundPage />) },
 ]);
 
 createRoot(document.getElementById('root')!).render(

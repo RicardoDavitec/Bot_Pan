@@ -1,184 +1,182 @@
 # ROADMAP MELHORIAS PAINEL EVENTOS AO VIVO
 
-## Sumário Executivo
-Este documento detalha o roadmap completo de melhorias para o painel "Eventos ao Vivo" no admin web, visando aumentar a interatividade e eficiência na gestão de emergências. As ideias foram categorizadas por prioridade e impacto, com estimativas de tempo e dependências técnicas.
+## Sumario Executivo
+Este documento consolida o plano aprovado para migrar o painel "Eventos ao Vivo" para a tela principal do frontend admin, com layout inspirado no Google Maps e foco em operacao de emergencia.
 
-**Data de Criação:** 2026-05-15  
-**Responsável:** GitHub Copilot  
-**Status:** Planejamento - Pronto para Implementação  
-**Prazo Estimado:** 20-25 horas totais  
+Data de criacao: 2026-05-15  
+Ultima revisao: 2026-05-19  
+Responsavel: GitHub Copilot  
+Status: Planejamento revisado e pronto para implementacao  
+Prazo estimado deste ciclo: 30-35 horas  
 
-## Contexto
-O painel atual exibe eventos em tempo real via SSE, mas carece de funcionalidades interativas para resposta rápida a emergências. Este roadmap propõe 7 categorias de melhorias, priorizadas por impacto crítico na resposta a emergências.
+## Escopo Validado com Stakeholder
+Decisoes aprovadas para este ciclo:
 
-## Alerta de Contatos Com App Fechado
+1. Layout mobile: drawer horizontal lateral (esquerda), com mapa em destaque.
+2. Icones de evento: SVG customizado (PANIC e HEALTH).
+3. Acao "Reconhecer": envio imediato ao backend.
+4. Estrutura: EventSidebar integrada ao layout/menu existente.
+5. Popup de evento: versao basica (nome, tipo, status, tempo, localizacao).
 
-### Diagnóstico Objetivo (Estado Atual)
-- Backend já envia push para contatos vinculados quando cria evento em `panic-events.service.ts`.
-- Fluxo atual usa Expo Push Token salvo em `DeviceToken` e registra tentativas em `PanicNotificationLog`.
-- O app mobile já registra token via `registerPushTokenIfPossible()` após login/cadastro.
-- Resultado: já existe aviso mesmo com app fechado, desde que o token esteja válido e o SO permita notificação.
+## Contexto e Estado Atual do Projeto
 
-### Limite Técnico Importante
-- SSH/SSE resolve painel web e operação interna, mas não é canal confiável para entrega ao contato final.
-- Push isolado não garante 100% de entrega (permissão negada, app desinstalado, token expirado, bloqueio de bateria/operadora).
-- Para requisito de garantia real, é necessário fluxo multicanal com confirmação e escalonamento.
+### Frontend admin (hoje)
+- Existe pagina dedicada `apps/web/src/pages/admin/admin-events-page.tsx` em `/admin/eventos`.
+- A pagina consome SSE (`/api/panic-events/stream`) e possui fallback por polling.
+- A visualizacao atual e tabular, com dados de latitude/longitude e status.
+- Ja existe acao de reconhecimento no fluxo atual.
+- Nao existe componente de mapa integrado.
+- Nao existe sidebar do painel de eventos com recolher/expandir no formato desejado.
 
-### Estratégia Recomendada (Garantia Operacional)
-1. Nível 1: Push imediato (0-5s)
-   - Disparo automático para todos os tokens ativos dos contatos vinculados.
-   - Persistir `delivery_ticket_id` e `provider_response` no log para auditoria.
-2. Nível 2: Confirmação de recebimento (30-60s)
-   - Contacto confirma no app (read receipt) ou por link seguro de confirmação.
-   - Se não houver confirmação, iniciar escalonamento.
-3. Nível 3: Escalonamento multicanal (60-180s)
-   - SMS com resumo do evento e link seguro.
-   - Ligação automatizada (voz/TTS) para contatos prioritários.
-   - WhatsApp template (quando houver consentimento e provedor homologado).
-4. Nível 4: Escalonamento institucional (3-5min)
-   - Sem confirmação dos contatos, acionar fila administrativa e protocolo municipal (quando habilitado).
+### Itens ja feitos ou parciais no roadmap anterior
+- Feito: infraestrutura de SSE para eventos ao vivo no web admin.
+- Feito: alarme visual/sonoro para novos eventos no painel atual.
+- Parcial: filtro de tipo de evento (PANIC/HEALTH); falta filtro operacional "sem resposta".
+- Parcial: acao rapida de reconhecimento; faltam acoes operacionais complementares.
+- Pendente: migracao do painel para a tela principal `/admin`.
 
-### Parâmetros Configuráveis no Backend
-- Os tempos de SLA devem ser administráveis em **Configurações do Sistema**.
-- O box de parâmetros foi ampliado para **Parâmetros de Operação e Escalonamento**.
-- Variáveis inicialmente previstas:
-  - `panicEscalationSlaSeconds`
-  - `healthEscalationSlaSeconds`
-- Esses valores servem como fonte única para a futura camada de orquestração e fallback.
+## Objetivo da Migracao
+Substituir o foco da tela principal do menu "Painel Administrativo Safe Vida" para um painel operacional centrado em mapa, com os eventos ao vivo como experiencia principal de uso.
 
-### Novos Itens Críticos (Adicionar ao Backlog)
-- [x] **Webhook de Recibo de Push (Expo Receipts)**
-  - Descrição: Consumir receipts assíncronos para distinguir `enviado`, `entregue`, `token_invalido`, `erro_permanente`.
-  - Tempo: 4h
-  - Dependências: Scheduler/worker, tabela de recibos, rotina de limpeza de token inválido.
-  - Arquivos: `apps/backend/src/notifications/`, `apps/backend/prisma/schema.prisma`
-  - Status: worker de receipts implementado com limpeza automática de token inválido.
+Resultado esperado:
 
-- [ ] **Orquestrador de Escalonamento por SLA**
-  - Descrição: Motor de regras por tempo para reenvio push + fallback SMS/voz/WhatsApp.
-  - Tempo: 8h
-  - Dependências: fila assíncrona (BullMQ/Redis), provedores externos, idempotência por evento.
-  - Arquivos: `apps/backend/src/notifications/`, `apps/backend/src/scheduler/`, `docs/05-gestao-projeto/infra/`
-  - Status: escalonamento básico implementado via worker, parâmetros configuráveis e fallback SMS configurável; falta homologar provedor e evoluir para voz/WhatsApp.
+1. `/admin` passa a ser o painel de eventos com mapa.
+2. O dashboard de cards atual migra para `/admin/dashboard`.
+3. Lista/tabular deixa de dominar a tela e vira painel lateral otimizado.
+4. Interacao principal ocorre por clique/hover em pontos do mapa.
 
-- [ ] **Política de Prioridade de Contatos**
-  - Descrição: Definir ordem (Contato 1, 2, 3), janela de espera e regra de escalonamento paralela/sequencial.
-  - Tempo: 3h
-  - Dependências: ajuste de modelo `EmergencyContact`, tela de configuração no app/admin.
-  - Arquivos: `apps/backend/prisma/schema.prisma`, `apps/mobile/app/(tabs)/contacts.tsx`, `apps/web/src/pages/admin/`
+## Arquitetura Alvo (Ciclo Atual)
 
-- [ ] **Canal Fora do App (Link Seguro de Confirmação)**
-  - Descrição: URL temporária assinada para confirmar ciência sem abrir o app.
-  - Tempo: 5h
-  - Dependências: assinatura JWT curta, endpoint público controlado, rate limit.
-  - Arquivos: `apps/backend/src/panic-events/`, `apps/web/src/pages/public/`, `docs/SECURITY.md`
+### Frontend
+Novos componentes previstos:
 
-- [ ] **Métricas de Confiabilidade de Aviso**
-  - Descrição: SLO de notificação (tempo até primeira confirmação, taxa de entrega por canal, taxa de fallback).
-  - Tempo: 4h
-  - Dependências: analytics + dashboard operacional.
-  - Arquivos: `apps/backend/src/analytics/`, `apps/web/src/pages/admin/dashboard.tsx`
+- `apps/web/src/pages/admin/events-map-page.tsx`
+- `apps/web/src/components/map/map-container.tsx`
+- `apps/web/src/components/sidebar/event-sidebar.tsx`
+- `apps/web/src/hooks/use-event-map.ts`
+- `apps/web/src/assets/icons/panic-marker.svg`
+- `apps/web/src/assets/icons/health-marker.svg`
 
-## Checklist de Implementação
+Arquivos principais a ajustar:
 
-### 🔴 PRIORIDADE CRÍTICA (Impacto Alto - Resposta Imediata)
-- [ ] **Indicador de Urgência por Tempo**
-  - Descrição: Cor da linha muda baseada no tempo decorrido (verde <5min, amarelo 5-15min, vermelho >15min)
-  - Tempo: 1h
-  - Dependências: CSS dinâmico, timer SSE
-  - Arquivos: `apps/web/src/pages/admin/admin-events-page.tsx`
+- `apps/web/src/main.tsx` (rotas)
+- `apps/web/src/layouts/admin-layout.tsx` (integracao sidebar)
+- `apps/web/package.json` (dependencias Google Maps)
+- `apps/web/README_ADMIN_CONFIG.md` (configuracao API key)
 
-- [ ] **Filtro por Status "SEM_RESPOSTA"**
-  - Descrição: Eventos sem reconhecimento em X minutos destacados automaticamente
-  - Tempo: 1h
-  - Dependências: Lógica de filtro, SSE updates
-  - Arquivos: `apps/web/src/pages/admin/admin-events-page.tsx`
+### Backend
+Sem mudanca de contrato SSE neste ciclo inicial. Reutilizar endpoint e payload atual para reduzir risco de regressao.
 
-- [ ] **Read Receipt Table + SSE**
-  - Descrição: Nova tabela PanicEventReadReceipt com eventos de leitura via SSE
-  - Tempo: 4h
-  - Dependências: Schema Prisma, backend SSE, frontend table
-  - Arquivos: `schema.prisma`, `apps/backend/src/panic-events/`, `apps/web/src/pages/admin/`
+## Roadmap por Fase
 
-- [ ] **Alarme se Nenhum Contato Reconhecer**
-  - Descrição: Scheduler + notificação admin se evento ficar sem resposta >10min
-  - Tempo: 5h
-  - Dependências: Scheduler backend, notificações web
-  - Arquivos: `apps/backend/src/scheduler/`, `apps/web/src/components/notifications/`
+### Fase 1 - Setup e estrutura base (5h)
+1. Instalar e configurar biblioteca de mapa (Google Maps).
+2. Criar pagina base `events-map-page.tsx`.
+3. Migrar rotas: `/admin` vira mapa, `/admin/dashboard` recebe home antiga.
+4. Configurar variavel `VITE_GOOGLE_MAPS_API_KEY` e documentacao.
 
-### 🟡 PRIORIDADE ALTA (Impacto Médio-Alto - Usabilidade)
-- [ ] **Implementar Nome + Telefone do Usuário**
-  - Descrição: Adicionar ao SSE select e coluna na tabela web
-  - Tempo: 2h
-  - Dependências: Join User no SSE, coluna table
-  - Arquivos: `apps/backend/src/panic-events/panic-events.service.ts`, `apps/web/src/pages/admin/admin-events-page.tsx`
+### Fase 2 - Mapa e marcadores operacionais (8h)
+1. Renderizar marcadores por evento ativo.
+2. Aplicar icones SVG distintos para PANIC e HEALTH.
+3. Implementar `InfoWindow` basica no clique/hover.
+4. Auto-fit de bounds para eventos ativos.
+5. Reutilizar SSE atual e atualizar mapa em tempo real.
 
-- [ ] **Ações Rápidas**
-  - Descrição: Botões para escalar, marcar resolvido, chamar contatos
-  - Tempo: 2h
-  - Dependências: Actions backend, UI buttons
-  - Arquivos: `apps/backend/src/panic-events/`, `apps/web/src/pages/admin/admin-events-page.tsx`
+### Fase 3 - Sidebar lateral recolhivel (7h)
+1. Criar EventSidebar integrada ao layout existente.
+2. Estado expandido/recolhido com botao visual equivalente ao comportamento solicitado.
+3. Lista compacta de eventos com filtros operacionais.
+4. Acao de reconhecimento imediata no item selecionado.
 
-### 🟢 PRIORIDADE MÉDIA (Impacto Médio - Funcionalidades Extras)
-- [ ] **Mapa Integrado**
-  - Descrição: Web Maps API para últimas localizações conhecidas
-  - Tempo: 4h
-  - Dependências: Maps API (Google/Leaflet), geolocalização user
-  - Arquivos: `apps/web/src/components/map/`, `apps/backend/src/user/user.service.ts`
+### Fase 4 - Interacao e urgencia visual (6h)
+1. Sincronizar clique/hover entre mapa e lista.
+2. Indicador de urgencia por tempo sem resposta:
+   - verde: < 5 min
+   - amarelo: 5-15 min
+   - vermelho: > 15 min
+3. Tratar transicoes de status (OPEN, ACKNOWLEDGED, RESOLVED) no mapa e na lista.
 
-- [ ] **Histórico do Usuário**
-  - Descrição: Popup com últimos eventos + contatos do usuário
-  - Tempo: 2h
-  - Dependências: Modal component, API histórico
-  - Arquivos: `apps/web/src/components/modal/`, `apps/backend/src/user/`
+### Fase 5 - QA, responsividade e ajustes (4h)
+1. Validar desktop/tablet/mobile.
+2. Medir comportamento com carga de eventos simultaneos.
+3. Ajustar UX para reduzir poluicao visual da area de mapa.
+4. Atualizar documentacao de configuracao.
 
-### 🔵 PRIORIDADE BAIXA (Impacto Baixo - Melhorias Futuras)
-- [ ] **Notificações Push para Admins**
-  - Descrição: Push notifications no browser para novos eventos
-  - Tempo: 3h
-  - Dependências: Service Worker, Notification API
-  - Arquivos: `apps/web/public/sw.js`, `apps/web/src/hooks/useNotifications.ts`
+### Fase 6 - Consolidacao e limpeza (3h)
+1. Finalizar reposicionamento do dashboard legado em `/admin/dashboard`.
+2. Atualizar menu para refletir nova ordem de uso.
+3. Revisar checklist de aceite e registrar pendencias para fase seguinte.
 
-- [ ] **Dashboard com Métricas**
-  - Descrição: Gráficos de tempo resposta, eventos por dia, etc.
-  - Tempo: 6h
-  - Dependências: Charts library (Chart.js), API métricas
-  - Arquivos: `apps/web/src/pages/admin/dashboard.tsx`, `apps/backend/src/analytics/`
+## Timeline Refinada (Plano de Execucao)
 
-- [ ] **Modo Offline**
-  - Descrição: Cache local de eventos para continuidade offline
-  - Tempo: 4h
-  - Dependências: IndexedDB, Service Worker
-  - Arquivos: `apps/web/src/hooks/useOfflineStorage.ts`
+Blocos sugeridos para o dia de inicio:
 
-- [ ] **Integração com Serviços Externos**
-  - Descrição: Chamada automática para emergência (polícia, ambulância)
-  - Tempo: 8h
-  - Dependências: APIs externas, configuração segura
-  - Arquivos: `apps/backend/src/external-services/`, `docs/SECURITY.md`
+- Bloco 1 (08:00-10:00 | 2h): setup mapa, rotas base e variavel de ambiente.
+- Bloco 2 (10:00-12:30 | 2.5h): map container, marcadores SVG e popup basico.
+- Bloco 3 (13:30-16:00 | 2.5h): sidebar lateral recolhivel integrada ao layout atual.
+- Bloco 4 (16:00-18:00 | 2h): sincronizacao mapa/lista e urgencia por tempo.
+- Bloco 5 (18:00-19:00 | 1h): responsividade mobile com drawer horizontal.
+- Bloco 6 (19:00-20:00 | 1h): QA funcional (SSE, filtro, reconhecer).
+- Bloco 7 (20:00-21:00 | 1h): ajustes finais e documentacao de status.
 
-## Dependências Técnicas
-- **Backend:** NestJS, Prisma, RxJS (SSE)
-- **Frontend:** React, TypeScript, Tailwind CSS
-- **Database:** PostgreSQL via Prisma
-- **APIs Externas:** Maps API, Notification services (opcional)
+Total alvo dia 1: 12h (MVP operacional).  
+Buffer recomendado: +2h para refinamento visual/performance.
 
-## Critérios de Aceitação
-- [ ] Todas funcionalidades testadas em ambiente dev
-- [ ] Documentação atualizada em docs/
-- [ ] Performance SSE mantida (<100ms latência)
-- [ ] UI responsiva em mobile/desktop
-- [ ] Segurança: dados sensíveis protegidos
-- [ ] Notificação de contato com evidência de entrega/erro por canal
-- [ ] Escalonamento automático ativo quando não houver confirmação no SLA
-- [ ] Taxa de confirmação dentro do SLO definido para PANIC e HEALTH
+## Checklist de Implementacao Atualizado
 
-## Próximos Passos
-1. Homologar provedor SMS e validar envio em ambiente real
-2. Expandir para voz/WhatsApp após homologação operacional
-3. Atualizar este documento com progresso e métricas reais de entrega
+### Prioridade critica
+- [ ] Migrar painel de `/admin/eventos` para `/admin`.
+- [ ] Implementar mapa como area principal da tela.
+- [ ] Implementar EventSidebar recolhivel integrada ao layout atual.
+- [ ] Reduzir tabela/lista para modo compacto sem competir com mapa.
+- [ ] Habilitar interacao hover/clique do ponto do mapa para evidenciar evento.
+- [ ] Aplicar urgencia por tempo sem resposta.
 
-## Notas Adicionais
-- Estimativas de tempo são aproximadas para desenvolvedor experiente
-- Prioridades podem ser ajustadas baseado em feedback de usuários
-- Manter compatibilidade com versão mobile existente
+### Prioridade alta
+- [ ] Garantir acao de reconhecimento imediata no novo layout.
+- [ ] Exibir nome e dados essenciais do usuario no popup/lista.
+- [ ] Manter latencia e estabilidade da atualizacao SSE.
+
+### Prioridade media
+- [ ] Clustering para agrupamento visual de eventos proximos.
+- [ ] Melhorias de acessibilidade e contraste operacional.
+- [ ] Ajustes finos de navegacao em tablet/mobile.
+
+## Dependencias Tecnicas
+- Backend: NestJS, Prisma, RxJS (SSE)
+- Frontend: React, TypeScript, CSS customizada
+- Banco: PostgreSQL via Prisma
+- API externa: Google Maps API
+
+## Criterios de Aceitacao deste Ciclo
+- [ ] `/admin` abre diretamente no painel de mapa ao vivo.
+- [ ] `/admin/dashboard` preserva o dashboard anterior.
+- [ ] Pontos PANIC/HEALTH aparecem com icones intuitivos e distintos.
+- [ ] Hover/clique no mapa evidencia evento no painel lateral e vice-versa.
+- [ ] Botao de recolher/expandir sidebar funciona de forma clara no desktop.
+- [ ] Em mobile, drawer lateral horizontal e usavel sem poluir o mapa.
+- [ ] Acao "Reconhecer" atualiza backend e interface em tempo real.
+- [ ] Documentacao operacional atualizada em `docs/`.
+
+## Proximos Passos Escolhiveis (Extras apos MVP)
+1. Trilha de localizacao por usuario (timeline visual no mapa).
+2. Notificacao desktop para eventos criticos.
+3. Exportacao CSV de eventos filtrados.
+4. Popup avancado com historico dos 3 ultimos eventos do usuario.
+5. Modo noturno operacional para monitoramento continuo.
+6. Heatmap para concentracao de eventos por faixa de horario.
+
+## Trilha Paralela de Confiabilidade de Notificacao (Backend)
+Esta trilha continua valida e paralela ao trabalho de UX do painel:
+
+- [x] Webhook de recibos push (Expo receipts) implementado.
+- [ ] Orquestrador de escalonamento por SLA (evolucao para voz/WhatsApp).
+- [ ] Politica de prioridade de contatos.
+- [ ] Link seguro fora do app para confirmacao.
+- [ ] Metricas de confiabilidade por canal e SLO.
+
+## Riscos e Duvidas para Revisao Continua
+1. Definir limite operacional de marcadores simultaneos sem degradar UX.
+2. Confirmar politica de exibicao para eventos resolvidos no mapa (ocultar ou manter acinzentado).
+3. Definir regra de auto-centralizacao quando houver multiplos eventos concorrentes.
+4. Alinhar evolucao do popup basico para popup avancado sem ampliar escopo do MVP.
