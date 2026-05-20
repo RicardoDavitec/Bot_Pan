@@ -23,13 +23,11 @@ O painel operacional agora abre em `/admin` com mapa ao vivo.
 
 ### Configuracao local (desenvolvimento)
 
-1. Copie `.env.local.example` para `.env.local` em `apps/web/`:
+1. Copie `apps/web/.env.local.example` para `apps/web/.env.local`:
    ```bash
    cp apps/web/.env.local.example apps/web/.env.local
    ```
-2. Edite `.env.local` e preencha `VITE_GOOGLE_MAPS_API_KEY` com sua chave da Google Maps JavaScript API:
-   - Gere a chave em https://console.cloud.google.com -> APIs -> Google Maps JavaScript API
-   - Configure restricoes de dominio para localhost (desenvolvimento)
+2. Edite `apps/web/.env.local` e preencha `VITE_GOOGLE_MAPS_API_KEY` com sua chave da Google Maps JavaScript API.
 3. Reinicie o frontend:
    ```bash
    npm run dev --workspace=@bot-pan/web
@@ -37,15 +35,12 @@ O painel operacional agora abre em `/admin` com mapa ao vivo.
 
 ### Configuracao Docker (producao)
 
-1. No servidor/host, crie arquivo `.env` na raiz ou exporte variavel:
-   ```bash
-   export VITE_GOOGLE_MAPS_API_KEY="sua-chave-de-producao"
-   ```
+1. No servidor/host, preencha `VITE_GOOGLE_MAPS_API_KEY` no arquivo `.env` da raiz do repositório.
 2. Rebuild e reinicie o frontend:
    ```bash
    docker compose build --no-cache frontend
    docker compose up -d frontend
    ```
-3. O Dockerfile injetara a chave no build do Vite automaticamente.
+3. O Dockerfile injeta a chave no build do Vite automaticamente.
 
 **Nota:** `.env` e `.env.local` nao sao versionados (ver `.gitignore`). Sem a variavel definida, o painel funciona com fallback visual, mas o mapa nao renderiza.

@@ -41,9 +41,6 @@ export function AdminLayout() {
       <aside className="admin-sidebar">
         <Link to="/admin" className="admin-brand">Safe Vida</Link>
 
-            <NavLink to="/admin/eventos-legado" className={navClass}>
-              Eventos (Tabela Legada)
-            </NavLink>
         <nav className="sidebar-nav">
           <NavLink to="/admin" end className={navClass}>
             Eventos ao Vivo
@@ -68,13 +65,10 @@ export function AdminLayout() {
             </NavLink>
           </NavGroup>
 
-<<<<<<< HEAD
-=======
           <NavLink to="/admin/eventos-legado" className={navClass}>
             Eventos (Tabela Legada)
           </NavLink>
 
->>>>>>> 3c10e48 (🔀 refactor(web): reconfigurar rotas admin layout_20-05-26_09:45)
           <NavGroup label="Relatórios">
             <NavLink to="/admin/relatorios" className={navClass}>
               Relatórios

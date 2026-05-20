@@ -1,31 +1,8 @@
-import React, { Suspense, lazy } from 'react';
+import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import { AuthProvider } from './auth/auth-context';
 import { RequireAuth, RequireRole } from './components/route-guards';
-
-const AdminLayout = lazy(() => import('./layouts/admin-layout').then((m) => ({ default: m.AdminLayout })));
-const PublicLayout = lazy(() => import('./layouts/public-layout').then((m) => ({ default: m.PublicLayout })));
-const AdminHomePage = lazy(() => import('./pages/admin/admin-home-page').then((m) => ({ default: m.AdminHomePage })));
-const AdminConfigPage = lazy(() => import('./pages/admin/admin-config-page').then((m) => ({ default: m.AdminConfigPage })));
-const AdminAccessPage = lazy(() => import('./pages/admin/admin-access-page').then((m) => ({ default: m.AdminAccessPage })));
-const AdminUsersPage = lazy(() => import('./pages/admin/admin-users-page').then((m) => ({ default: m.AdminUsersPage })));
-const AdminContactsPage = lazy(() => import('./pages/admin/admin-contacts-page').then((m) => ({ default: m.AdminContactsPage })));
-const AdminReportsPage = lazy(() => import('./pages/admin/admin-reports-page').then((m) => ({ default: m.AdminReportsPage })));
-const AdminEventsPage = lazy(() => import('./pages/admin/admin-events-page').then((m) => ({ default: m.AdminEventsPage })));
-const EventsMapPage = lazy(() => import('./pages/admin/events-map-page').then((m) => ({ default: m.EventsMapPage })));
-const PendingUsersPage = lazy(() => import('./pages/admin/pending-users-page').then((m) => ({ default: m.PendingUsersPage })));
-const ForbiddenPage = lazy(() => import('./pages/forbidden-page').then((m) => ({ default: m.ForbiddenPage })));
-const LoginPage = lazy(() => import('./pages/login-page').then((m) => ({ default: m.LoginPage })));
-const NotFoundPage = lazy(() => import('./pages/not-found-page').then((m) => ({ default: m.NotFoundPage })));
-const AccountStatusPage = lazy(() => import('./pages/account-status-page').then((m) => ({ default: m.AccountStatusPage })));
-const PoliciesPage = lazy(() => import('./pages/public/policies-page').then((m) => ({ default: m.PoliciesPage })));
-const SignupPage = lazy(() => import('./pages/signup-page').then((m) => ({ default: m.SignupPage })));
-const TermsPage = lazy(() => import('./pages/public/terms-page').then((m) => ({ default: m.TermsPage })));
-
-function withSuspense(element: React.ReactElement) {
-  return <Suspense fallback={<div className="loading-text">Carregando pagina...</div>}>{element}</Suspense>;
-}
 import './styles.css';
 
 const routeFallback = <div className="route-loading">Carregando...</div>;
@@ -33,15 +10,54 @@ const routeFallback = <div className="route-loading">Carregando...</div>;
 const router = createBrowserRouter([
   {
     path: '/',
-    element: withSuspense(<PublicLayout />),
+    lazy: async () => {
+      const { PublicLayout } = await import('./layouts/public-layout');
+      return { Component: PublicLayout };
+    },
     children: [
       { index: true, element: <Navigate to="/login" replace /> },
-      { path: 'login', element: withSuspense(<LoginPage />) },
-      { path: 'signup', element: withSuspense(<SignupPage />) },
-      { path: 'politicas', element: withSuspense(<PoliciesPage />) },
-      { path: 'termos', element: withSuspense(<TermsPage />) },
-      { path: 'conta-status/:status', element: withSuspense(<AccountStatusPage />) },
-      { path: '403', element: withSuspense(<ForbiddenPage />) },
+      {
+        path: 'login',
+        lazy: async () => {
+          const { LoginPage } = await import('./pages/login-page');
+          return { Component: LoginPage };
+        },
+      },
+      {
+        path: 'signup',
+        lazy: async () => {
+          const { SignupPage } = await import('./pages/signup-page');
+          return { Component: SignupPage };
+        },
+      },
+      {
+        path: 'politicas',
+        lazy: async () => {
+          const { PoliciesPage } = await import('./pages/public/policies-page');
+          return { Component: PoliciesPage };
+        },
+      },
+      {
+        path: 'termos',
+        lazy: async () => {
+          const { TermsPage } = await import('./pages/public/terms-page');
+          return { Component: TermsPage };
+        },
+      },
+      {
+        path: 'conta-status/:status',
+        lazy: async () => {
+          const { AccountStatusPage } = await import('./pages/account-status-page');
+          return { Component: AccountStatusPage };
+        },
+      },
+      {
+        path: '403',
+        lazy: async () => {
+          const { ForbiddenPage } = await import('./pages/forbidden-page');
+          return { Component: ForbiddenPage };
+        },
+      },
     ],
   },
   {
@@ -52,26 +68,92 @@ const router = createBrowserRouter([
         element: <RequireRole allowedRoles={['ADMIN', 'ADMIN_MASTER']} />,
         children: [
           {
-            element: withSuspense(<AdminLayout />),
+            lazy: async () => {
+              const { AdminLayout } = await import('./layouts/admin-layout');
+              return { Component: AdminLayout };
+            },
             children: [
-              { index: true, element: withSuspense(<EventsMapPage />) },
-              { path: 'dashboard', element: withSuspense(<AdminHomePage />) },
-              { path: 'config', element: withSuspense(<AdminConfigPage />) },
-              { path: 'usuarios-pendentes', element: withSuspense(<PendingUsersPage />) },
-              { path: 'acessos', element: withSuspense(<AdminAccessPage />) },
-              { path: 'usuarios', element: withSuspense(<AdminUsersPage />) },
-              { path: 'contatos', element: withSuspense(<AdminContactsPage />) },
+              {
+                index: true,
+                lazy: async () => {
+                  const { EventsMapPage } = await import('./pages/admin/events-map-page');
+                  return { Component: EventsMapPage };
+                },
+              },
+              {
+                path: 'dashboard',
+                lazy: async () => {
+                  const { AdminHomePage } = await import('./pages/admin/admin-home-page');
+                  return { Component: AdminHomePage };
+                },
+              },
+              {
+                path: 'config',
+                lazy: async () => {
+                  const { AdminConfigPage } = await import('./pages/admin/admin-config-page');
+                  return { Component: AdminConfigPage };
+                },
+              },
+              {
+                path: 'usuarios-pendentes',
+                lazy: async () => {
+                  const { PendingUsersPage } = await import('./pages/admin/pending-users-page');
+                  return { Component: PendingUsersPage };
+                },
+              },
+              {
+                path: 'acessos',
+                lazy: async () => {
+                  const { AdminAccessPage } = await import('./pages/admin/admin-access-page');
+                  return { Component: AdminAccessPage };
+                },
+              },
+              {
+                path: 'usuarios',
+                lazy: async () => {
+                  const { AdminUsersPage } = await import('./pages/admin/admin-users-page');
+                  return { Component: AdminUsersPage };
+                },
+              },
+              {
+                path: 'contatos',
+                lazy: async () => {
+                  const { AdminContactsPage } = await import('./pages/admin/admin-contacts-page');
+                  return { Component: AdminContactsPage };
+                },
+              },
               { path: 'dados', element: <Navigate to="/admin/usuarios" replace /> },
-              { path: 'relatorios', element: withSuspense(<AdminReportsPage />) },
-              { path: 'eventos', element: <Navigate to="/admin" replace /> },
-              { path: 'eventos-legado', element: withSuspense(<AdminEventsPage />) },
+              {
+                path: 'relatorios',
+                lazy: async () => {
+                  const { AdminReportsPage } = await import('./pages/admin/admin-reports-page');
+                  return { Component: AdminReportsPage };
+                },
+              },
+              {
+                path: 'eventos',
+                element: <Navigate to="/admin" replace />,
+              },
+              {
+                path: 'eventos-legado',
+                lazy: async () => {
+                  const { AdminEventsPage } = await import('./pages/admin/admin-events-page');
+                  return { Component: AdminEventsPage };
+                },
+              },
             ],
           },
         ],
       },
     ],
   },
-  { path: '*', element: withSuspense(<NotFoundPage />) },
+  {
+    path: '*',
+    lazy: async () => {
+      const { NotFoundPage } = await import('./pages/not-found-page');
+      return { Component: NotFoundPage };
+    },
+  },
 ]);
 
 createRoot(document.getElementById('root')!).render(

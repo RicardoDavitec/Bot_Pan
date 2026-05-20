@@ -41,9 +41,8 @@
 1. **Fornecer API key do Google Maps:**
    - Gerar em https://console.cloud.google.com -> APIs -> Google Maps API
    - Copiar a chave gerada
-   - **No servidor ou host local**, setar variavel:
-     - `export VITE_GOOGLE_MAPS_API_KEY="sua-chave-aqui"`
-     - ou adicionar em arquivo `.env`: `VITE_GOOGLE_MAPS_API_KEY=sua-chave-aqui`
+   - **No servidor ou host local**, adicionar a variavel no arquivo `.env` da raiz do repositório:
+     - `VITE_GOOGLE_MAPS_API_KEY="sua-chave-aqui"`
 2. Fazer rebuild/restart do frontend:
    - `docker compose build --no-cache frontend && docker compose up -d frontend`
 3. Aguardar nginx iniciar e testar `http://localhost:3691/admin` (ou seu dominio).
@@ -52,3 +51,7 @@
    - [ ] Botao toggle (◀/▶) para recolher/expandir sidebar a esquerda
    - [ ] Filtros `Todos`, `Panico`, `Saude` disponiveis
    - [ ] Checkbox `So sem resposta` presente
+
+## Ajuste operacional aplicado depois da tentativa
+- O build do frontend ja le a chave do Google Maps diretamente do `.env` da raiz via `docker compose`.
+- Nao e mais necessario usar `export VITE_GOOGLE_MAPS_API_KEY=...` antes do build.

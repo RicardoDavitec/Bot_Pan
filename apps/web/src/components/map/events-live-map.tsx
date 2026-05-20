@@ -16,6 +16,9 @@ type EventsLiveMapProps = {
 const DEFAULT_CENTER = { lat: -14.235, lng: -51.9253 };
 const SINGLE_EVENT_ZOOM = 14;
 const MULTI_EVENT_PADDING = 76;
+const GoogleMapCompat = GoogleMap as unknown as React.ComponentType<any>;
+const InfoWindowCompat = InfoWindow as unknown as React.ComponentType<any>;
+const MarkerCompat = MarkerF as unknown as React.ComponentType<any>;
 
 function hasCoordinates(event: LiveEvent) {
   return Number.isFinite(event.latitude) && Number.isFinite(event.longitude);
@@ -106,11 +109,11 @@ export function EventsLiveMap({
   }
 
   return (
-    <GoogleMap
+    <GoogleMapCompat
       mapContainerClassName="events-map-canvas"
       center={DEFAULT_CENTER}
       zoom={4}
-      onLoad={(map) => {
+      onLoad={(map: google.maps.Map) => {
         mapRef.current = map;
       }}
       onUnmount={() => {
@@ -137,7 +140,7 @@ export function EventsLiveMap({
         const urgency = urgencyClass(event.createdAt, event.status);
 
         return (
-          <MarkerF
+          <MarkerCompat
             key={event.id}
             position={{ lat: event.latitude as number, lng: event.longitude as number }}
             icon={iconByType(event.eventType)}
@@ -159,7 +162,7 @@ export function EventsLiveMap({
       })}
 
       {infoEvent && hasCoordinates(infoEvent) && (
-        <InfoWindow
+        <InfoWindowCompat
           position={{
             lat: infoEvent.latitude as number,
             lng: infoEvent.longitude as number,
@@ -176,8 +179,8 @@ export function EventsLiveMap({
                 : 'Coordenadas'}
             </div>
           </div>
-        </InfoWindow>
+        </InfoWindowCompat>
       )}
-    </GoogleMap>
+    </GoogleMapCompat>
   );
 }
