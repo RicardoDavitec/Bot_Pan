@@ -220,7 +220,7 @@ export class PanicEventsService {
       linkedUsers.map((u) => [u.id, u.phone]).filter((entry): entry is [string, string] => !!entry[1]),
     );
 
-    const immediateSmsMessage = this.buildImmediateSmsMessage(eventType, owner?.name);
+    const immediateSmsMessage = this.buildImmediateSmsMessage(eventType, owner?.name, panicEventId);
     const smsAttemptedPhones = new Set<string>();
     const escalationLogs = (this.prisma as any).panicEscalationLog;
 
@@ -538,18 +538,18 @@ export class PanicEventsService {
     };
   }
 
-  private buildImmediateSmsMessage(eventType: string, ownerName?: string | null) {
+  private buildImmediateSmsMessage(eventType: string, ownerName?: string | null, panicEventId?: string) {
+    const linkPart = panicEventId ? ` Acesse: botaodopanico://received/${panicEventId}` : '';
     if (eventType === 'HEALTH') {
-      return `Alerta de saude: ${ownerName ?? 'Uma pessoa'} acionou um evento de saude. Abra o app para acompanhar.`;
+      return `Alerta de saude: ${ownerName ?? 'Uma pessoa'} acionou um evento de saude.${linkPart} Abra o app.`;
     }
-
-    return `Alerta de panico: ${ownerName ?? 'Uma pessoa'} acionou um evento de panico. Abra o app para acompanhar.`;
+    return `Alerta de panico: ${ownerName ?? 'Uma pessoa'} acionou um evento de panico.${linkPart} Abra o app.`;
   }
 
   async markAsRead(contactUserId: string, panicEventId: string) {
     const panicEvent = await this.prisma.panicEvent.findUnique({
       where: { id: panicEventId },
-      select: { id: true, userId: true, status: true, eventType: true },
+      select: { id: true, userId: true, status: true, eventType: true, triggerMode: true },
     });
 
     if (!panicEvent) {
@@ -561,7 +561,7 @@ export class PanicEventsService {
         userId: panicEvent.userId,
         contactUserId,
       },
-      select: { id: true },
+      select: { id: true, name: true },
     });
 
     if (!contact) {
@@ -623,8 +623,55 @@ export class PanicEventsService {
     // Atualiza painel ao vivo (SSE) para refletir ACKNOWLEDGED/leituras em tempo real.
     this.events$.next({ ...updatedEvent });
 
+    // Push reverso ao dono do evento: notifica que o contato reconheceu o alerta.
+    this.notifyOwnerOfReadReceipt(panicEvent.userId, contact.name, panicEvent.triggerMode, panicEventId).catch(() => {});
+
     return receipt;
   }
+
+    private async notifyOwnerOfReadReceipt(
+      ownerUserId: string,
+      contactName: string,
+      triggerMode: string | null | undefined,
+      panicEventId: string,
+    ) {
+      const ownerTokens = await this.prisma.deviceToken.findMany({
+        where: { ownerType: 'USER', ownerId: ownerUserId },
+        select: { token: true },
+      });
+
+      const expoTokens = ownerTokens
+        .filter((t) => /^ExponentPushToken\[.+\]$|^ExpoPushToken\[.+\]$/i.test(t.token))
+        .map((t) => t.token);
+
+      if (expoTokens.length === 0) return;
+
+      const isCamouflage = triggerMode === 'CAMOUFLAGE';
+      const title = isCamouflage ? 'Atualizacao do pedido' : 'Alerta reconhecido';
+      const body = isCamouflage
+        ? 'A sua pizza esta a caminho!'
+        : `${contactName} reconheceu o seu alerta.`;
+
+      const messages = expoTokens.map((token) => ({
+        to: token,
+        sound: 'default',
+        title,
+        body,
+        data: { panicEventId, type: 'read_receipt' },
+      }));
+
+      try {
+        await fetch('https://exp.host/--/api/v2/push/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(messages),
+        });
+      } catch (err) {
+        this.logger.warn(
+          `notifyOwnerOfReadReceipt: falha ao enviar push: ${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
+    }
 
   async acknowledgeByAdmin(adminUserId: string, panicEventId: string) {
     const panicEvent = await this.prisma.panicEvent.findUnique({
@@ -814,4 +861,22 @@ export class PanicEventsService {
       data: { audioUrl },
       select: panicEventSelect,
     });
-  }}
+  }
+
+  async findAllForAdmin(opts: { limit?: number; since?: Date; until?: Date }) {
+    const safeLimit = Math.min(opts.limit ?? 50, 500);
+    const where: Record<string, unknown> = {};
+    if (opts.since || opts.until) {
+      const createdAt: Record<string, Date> = {};
+      if (opts.since) createdAt.gte = opts.since;
+      if (opts.until) createdAt.lte = opts.until;
+      where.createdAt = createdAt;
+    }
+    return this.prisma.panicEvent.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      take: safeLimit,
+      select: panicEventSelectWithUser,
+    });
+  }
+}

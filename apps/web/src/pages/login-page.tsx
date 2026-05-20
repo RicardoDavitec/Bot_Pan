@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
 
@@ -6,15 +6,27 @@ export function LoginPage() {
   const { signIn, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => localStorage.getItem('admin_remember_email') ?? '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberEmail, setRememberEmail] = useState(() => !!localStorage.getItem('admin_remember_email'));
+
+  useEffect(() => {
+    const saved = localStorage.getItem('admin_remember_email');
+    if (saved) setEmail(saved);
+  }, []);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
     try {
       await signIn(email, password);
+      if (rememberEmail) {
+        localStorage.setItem('admin_remember_email', email);
+      } else {
+        localStorage.removeItem('admin_remember_email');
+      }
       const redirectTo = (location.state as { from?: string } | null)?.from ?? '/admin';
       navigate(redirectTo, { replace: true });
     } catch (e) {
@@ -52,13 +64,32 @@ export function LoginPage() {
         </label>
         <label>
           Senha
+          <div className="input-with-icon">
+            <input
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              type={showPassword ? 'text' : 'password'}
+            />
+            <button
+              type="button"
+              className="input-icon-btn"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+              tabIndex={-1}
+            >
+              {showPassword ? '🙈' : '👁️'}
+            </button>
+          </div>
+        </label>
+        <label className="remember-me-label">
           <input
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            type="password"
+            type="checkbox"
+            checked={rememberEmail}
+            onChange={(e) => setRememberEmail(e.target.checked)}
           />
+          <span>Lembrar meu email</span>
         </label>
         {error ? <div className="alert alert-error">{error}</div> : null}
         <button className="btn btn-primary btn-full" disabled={loading} type="submit">

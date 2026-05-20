@@ -7,6 +7,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Request,
   Sse,
   UploadedFile,
@@ -149,6 +150,23 @@ export class PanicEventsController {
     return this.panicEventsService.events$.pipe(
       map((event) => ({ data: event }) as MessageEvent),
     );
+  }
+
+  @Get('admin')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'ADMIN_MASTER')
+  @ApiOperation({ summary: '[Admin] Lista todos os eventos com filtros de periodo e quantidade' })
+  @ApiResponse({ status: 200, description: 'Lista de eventos' })
+  findAllForAdmin(
+    @Query('limit') limit?: string,
+    @Query('since') since?: string,
+    @Query('until') until?: string,
+  ) {
+    return this.panicEventsService.findAllForAdmin({
+      limit: limit ? parseInt(limit, 10) : undefined,
+      since: since ? new Date(since) : undefined,
+      until: until ? new Date(until) : undefined,
+    });
   }
 
   @Get(':id')

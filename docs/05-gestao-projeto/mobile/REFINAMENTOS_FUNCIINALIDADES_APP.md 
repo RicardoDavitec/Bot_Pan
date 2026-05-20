@@ -1,0 +1,8 @@
+# Implementações adicionais de usabilidade e reparos observados no uso do APP 
+## REPAROS:
+- O alarme de aviso de evento para o contato está muito tímido. Precisa acordar, tremer, gritar, etc até ação de reconehcemimento do operadpr de contato.(mesmo que (se) o app estive Offline, se possível)
+- O Usuário ja tem link de acesso ao audio que ele gravou, mas ao clicar em ouvir o sistea retorna erro: (Erro com.google.android.exoplayer2.upstrearn.HttpDataSourse$InvalidResponseCodeException: Resposne code: 404)
+
+## REFINAMENTOS:
+- Inserir recurso para o contato retornar confirmação de reconhecimento também para o usuário (Não despresar a necessidade de aviso camuflado para o modo camuflado.( <usuário> a sua pizza está a caminho!))
+- Nas mensagens SMS, incluir link para acesso direto ao aplicativo na tela de reconhecimento.

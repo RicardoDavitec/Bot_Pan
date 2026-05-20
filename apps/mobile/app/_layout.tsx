@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Platform, Vibration } from 'react-native';
 import { Stack } from 'expo-router';
 import * as Notifications from 'expo-notifications';
@@ -27,7 +27,29 @@ Notifications.setNotificationHandler({
 });
 
 export default function RootLayout() {
+  const vibrationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
+    const stopAlarmVibration = () => {
+      if (vibrationTimerRef.current) {
+        clearTimeout(vibrationTimerRef.current);
+        vibrationTimerRef.current = null;
+      }
+      Vibration.cancel();
+    };
+
+    const startAlarmVibration = () => {
+      Vibration.vibrate([0, 700, 300, 700, 300, 700], true);
+
+      if (vibrationTimerRef.current) {
+        clearTimeout(vibrationTimerRef.current);
+      }
+
+      vibrationTimerRef.current = setTimeout(() => {
+        stopAlarmVibration();
+      }, 60000);
+    };
+
     const receivedSub = Notifications.addNotificationReceivedListener((notification) => {
       const panicEventId = notification.request.content.data?.panicEventId;
       if (typeof panicEventId !== 'string' || panicEventId.length === 0) {
@@ -35,11 +57,17 @@ export default function RootLayout() {
       }
 
       // Reforca alerta em foreground para o contato perceber o evento imediatamente.
-      Vibration.vibrate([0, 500, 250, 500]);
+      startAlarmVibration();
+    });
+
+    const responseSub = Notifications.addNotificationResponseReceivedListener(() => {
+      stopAlarmVibration();
     });
 
     return () => {
       receivedSub.remove();
+      responseSub.remove();
+      stopAlarmVibration();
     };
   }, []);
 

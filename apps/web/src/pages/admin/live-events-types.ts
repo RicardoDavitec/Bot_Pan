@@ -10,6 +10,7 @@ export type LiveEvent = {
   latitude?: number;
   longitude?: number;
   createdAt: string;
+  user?: { id: string; name: string; email: string; cpf: string } | null;
 };
 
 export function eventTypeLabel(type: string) {

@@ -203,7 +203,7 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
       return;
     }
 
-    const message = this.buildSmsMessage(ownerName, eventType, slaSeconds);
+    const message = this.buildSmsMessage(ownerName, eventType, slaSeconds, panicEventId);
     let attemptedCount = 0;
 
     for (const contact of contacts) {
@@ -264,9 +264,10 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
     }
   }
 
-  private buildSmsMessage(ownerName: string | null, eventType: string, slaSeconds: number) {
+  private buildSmsMessage(ownerName: string | null, eventType: string, slaSeconds: number, panicEventId?: string) {
     const subject = eventType === 'HEALTH' ? 'Alerta de saude' : 'Alerta de panico';
     const kind = eventType === 'HEALTH' ? 'saude' : 'panico';
-    return `${subject}: ${ownerName ?? 'Uma pessoa'} acionou um evento de ${kind}. Sem confirmacao em ${slaSeconds}s. Abra o app para acompanhar.`;
+    const linkPart = panicEventId ? ` Acesse: botaodopanico://received/${panicEventId}` : '';
+    return `${subject}: ${ownerName ?? 'Uma pessoa'} acionou um evento de ${kind}. Sem resp. em ${slaSeconds}s.${linkPart} Abra o app.`;
   }
 }

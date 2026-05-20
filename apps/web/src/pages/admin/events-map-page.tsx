@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useAuth } from '../../auth/auth-context';
 import {
   loadAlarmLocalSettings,
@@ -8,6 +8,109 @@ import {
 import { EventsLiveMap } from '../../components/map/events-live-map';
 import { EventsLiveSidebar } from '../../components/sidebar/events-live-sidebar';
 import { LiveEvent } from './live-events-types';
+
+// ── UserDetailModal ──────────────────────────────────────────────────────────
+type UserInfo = { id: string; name: string; email: string; cpf: string; phone: string | null };
+type ContactInfo = { id: string; name: string; phone: string | null; email: string | null; contactUserId: string | null };
+type ApiClient = { request: <T>(path: string, init?: RequestInit) => Promise<T> };
+
+function UserDetailModal({ userId, apiClient, onClose }: { userId: string; apiClient: ApiClient; onClose: () => void }) {
+  const [user, setUser] = useState<UserInfo | null>(null);
+  const [contacts, setContacts] = useState<ContactInfo[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLoading(true);
+    Promise.all([
+      apiClient.request<UserInfo>(`/users/${userId}`),
+      apiClient.request<ContactInfo[]>(`/contacts/for-user/${userId}`),
+    ])
+      .then(([u, c]) => {
+        setUser(u);
+        setContacts(c);
+        setEditName(u.name ?? '');
+        setEditPhone(u.phone ?? '');
+      })
+      .catch((e) => setFetchError(e instanceof Error ? e.message : 'Falha ao carregar dados'))
+      .finally(() => setLoading(false));
+  }, [userId, apiClient]);
+
+  async function handleSave() {
+    if (!user) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await apiClient.request(`/users/${userId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ name: editName, phone: editPhone || null }),
+      });
+      setUser((prev) => prev ? { ...prev, name: editName, phone: editPhone || null } : null);
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : 'Falha ao salvar');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const hasChanges = user && (editName !== user.name || editPhone !== (user.phone ?? ''));
+
+  return (
+    <div className="user-detail-overlay" onClick={onClose}>
+      <div className="user-detail-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="user-detail-header">
+          <h3>Detalhes do Usuário</h3>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>✕</button>
+        </div>
+        {loading && <div className="user-detail-loading">Carregando...</div>}
+        {fetchError && <div className="alert alert-error">{fetchError}</div>}
+        {user && !loading && (
+          <>
+            <div className="user-detail-section">
+              <label className="user-detail-field">
+                Nome
+                <input className="user-detail-input" value={editName} onChange={(e) => setEditName(e.target.value)} />
+              </label>
+              <label className="user-detail-field">
+                Telefone
+                <input
+                  className="user-detail-input"
+                  value={editPhone}
+                  onChange={(e) => setEditPhone(e.target.value)}
+                  placeholder="(00) 00000-0000"
+                />
+              </label>
+              <div className="user-detail-readonly"><span className="user-detail-label">Email: </span>{user.email}</div>
+              <div className="user-detail-readonly"><span className="user-detail-label">CPF: </span>{user.cpf}</div>
+            </div>
+            {saveError && <div className="alert alert-error">{saveError}</div>}
+            {hasChanges && (
+              <button className="btn btn-primary btn-sm" type="button" disabled={saving} onClick={() => void handleSave()}>
+                {saving ? 'Salvando...' : 'Salvar alterações'}
+              </button>
+            )}
+            <div className="user-detail-contacts">
+              <h4>Contatos de Emergência ({contacts.length})</h4>
+              {contacts.length === 0 && <p className="small" style={{ color: 'var(--muted)' }}>Sem contatos cadastrados.</p>}
+              {contacts.map((c) => (
+                <div key={c.id} className="user-detail-contact-item">
+                  <strong>{c.name}</strong>
+                  {c.phone && <span> · {c.phone}</span>}
+                  {c.email && <span style={{ color: 'var(--muted)', fontSize: '0.8rem' }}> · {c.email}</span>}
+                  {c.contactUserId && <span className="badge badge-active" style={{ fontSize: '0.72rem' }}>App</span>}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
 
 type EventFilter = 'ALL' | 'PANIC' | 'HEALTH';
 
@@ -55,6 +158,8 @@ export function EventsMapPage() {
   const [alarmSettings, setAlarmSettings] = useState<AlarmLocalSettings>(() => loadAlarmLocalSettings());
   const [activeAlarmEvent, setActiveAlarmEvent] = useState<LiveEvent | null>(null);
   const [alarmVisible, setAlarmVisible] = useState(false);
+  const [historyFilter, setHistoryFilter] = useState<'live' | '20' | '50' | '2h' | '24h' | '7d'>('live');
+  const [viewUserId, setViewUserId] = useState<string | null>(null);
 
   const alarmSettingsRef = useRef<AlarmLocalSettings>(alarmSettings);
   const reconnectCount = useRef(0);
@@ -189,6 +294,28 @@ export function EventsMapPage() {
     }
   }, [events, selectedEventId]);
 
+  const loadHistory = useCallback(() => {
+    if (historyFilter === 'live') return;
+    const now = new Date();
+    const params = new URLSearchParams();
+    if (historyFilter === '20') { params.set('limit', '20'); }
+    else if (historyFilter === '50') { params.set('limit', '50'); }
+    else if (historyFilter === '2h') { params.set('since', new Date(now.getTime() - 2 * 3600 * 1000).toISOString()); params.set('limit', '200'); }
+    else if (historyFilter === '24h') { params.set('since', new Date(now.getTime() - 24 * 3600 * 1000).toISOString()); params.set('limit', '500'); }
+    else if (historyFilter === '7d') { params.set('since', new Date(now.getTime() - 7 * 24 * 3600 * 1000).toISOString()); params.set('limit', '500'); }
+
+    apiClient.request<LiveEvent[]>(`/panic-events/admin?${params.toString()}`)
+      .then((data) => {
+        setEvents(data);
+        knownEventIdsRef.current = new Set(data.map((e) => e.id));
+      })
+      .catch(() => {});
+  }, [historyFilter, apiClient]);
+
+  useEffect(() => {
+    loadHistory();
+  }, [loadHistory]);
+
   const filteredEvents = useMemo(() => {
     return events.filter((event) => {
       const filterMatch = filter === 'ALL' || event.eventType === filter;
@@ -260,6 +387,27 @@ export function EventsMapPage() {
           <button className="btn btn-sm btn-success" type="button" onClick={() => void recognizeSelected()}>
             Reconhecer selecionado
           </button>
+          <select
+            className="select-sm"
+            value={historyFilter}
+            title="Exibir eventos"
+            onChange={(e) => {
+              const v = e.target.value as typeof historyFilter;
+              setHistoryFilter(v);
+              if (v === 'live') {
+                // Volta para modo ao vivo — SSE recarregará eventos novos
+                setEvents([]);
+                knownEventIdsRef.current = new Set();
+              }
+            }}
+          >
+            <option value="live">Ao vivo</option>
+            <option value="20">Últimos 20</option>
+            <option value="50">Últimos 50</option>
+            <option value="2h">Últimas 2h</option>
+            <option value="24h">Últimas 24h</option>
+            <option value="7d">Últimos 7 dias</option>
+          </select>
         </div>
       </div>
 
@@ -291,6 +439,7 @@ export function EventsMapPage() {
           onFilterChange={setFilter}
           onToggleOnlyUnanswered={() => setOnlyUnanswered((prev) => !prev)}
           onResolveSelected={() => void recognizeSelected()}
+          onViewUser={(userId) => setViewUserId(userId)}
         />
 
         <section className="events-live-map-wrapper">
@@ -304,6 +453,13 @@ export function EventsMapPage() {
           />
         </section>
       </div>
+      {viewUserId && (
+        <UserDetailModal
+          userId={viewUserId}
+          apiClient={apiClient}
+          onClose={() => setViewUserId(null)}
+        />
+      )}
     </div>
   );
 }

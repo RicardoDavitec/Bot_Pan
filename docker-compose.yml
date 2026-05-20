@@ -43,6 +43,8 @@ services:
       SMS_AUTH_TOKEN: ${SMS_AUTH_TOKEN:-}
       SMS_MESSAGING_SERVICE_SID: ${SMS_MESSAGING_SERVICE_SID:-}
     command: ["node", "apps/backend/dist/src/main"]
+    volumes:
+      - backend_uploads:/app/uploads
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:3690/health >/dev/null"]
       interval: 10s
@@ -78,3 +80,4 @@ services:
 
 volumes:
   postgres_data:
+  backend_uploads:

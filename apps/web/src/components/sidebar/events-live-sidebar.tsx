@@ -15,6 +15,7 @@ type EventsLiveSidebarProps = {
   onFilterChange: (filter: EventFilter) => void;
   onToggleOnlyUnanswered: () => void;
   onResolveSelected: () => void;
+  onViewUser?: (userId: string) => void;
 };
 
 export function EventsLiveSidebar({
@@ -30,6 +31,7 @@ export function EventsLiveSidebar({
   onFilterChange,
   onToggleOnlyUnanswered,
   onResolveSelected,
+  onViewUser,
 }: EventsLiveSidebarProps) {
   const openEventsCount = events.filter((event) => event.status === 'OPEN').length;
   const panicCount = events.filter((event) => event.eventType === 'PANIC').length;
@@ -128,7 +130,23 @@ export function EventsLiveSidebar({
                     <span className={`badge ${eventType.cls}`}>{eventType.label}</span>
                     <span className={`badge ${status.cls}`}>{status.label}</span>
                   </div>
-                  <div className="events-live-item-user">{event.userId}</div>
+                  <div className="events-live-item-user">
+                    <span>{event.user?.name ?? event.userId}</span>
+                    {onViewUser && (
+                      <button
+                        type="button"
+                        className="btn-icon-tiny"
+                        title="Ver detalhes do usuário"
+                        aria-label="Ver detalhes do usuário"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onViewUser(event.userId);
+                        }}
+                      >
+                        ℹ
+                      </button>
+                    )}
+                  </div>
                   <div className="events-live-item-location">
                     {event.addressCity
                       ? `${event.addressCity}/${event.addressState ?? ''}`
