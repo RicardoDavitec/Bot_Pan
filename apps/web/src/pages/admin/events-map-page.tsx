@@ -210,7 +210,7 @@ export function EventsMapPage() {
     if (!effectiveSelectedEventId) return;
     setError(null);
     try {
-      await apiClient.request(`/panic-events/${effectiveSelectedEventId}/read`, { method: 'POST' });
+      await apiClient.request(`/panic-events/${effectiveSelectedEventId}/acknowledge`, { method: 'POST' });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao reconhecer evento no backend');
       return;

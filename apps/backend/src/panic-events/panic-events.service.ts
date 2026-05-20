@@ -626,6 +626,46 @@ export class PanicEventsService {
     return receipt;
   }
 
+  async acknowledgeByAdmin(adminUserId: string, panicEventId: string) {
+    const panicEvent = await this.prisma.panicEvent.findUnique({
+      where: { id: panicEventId },
+      select: { id: true, userId: true, status: true, eventType: true },
+    });
+
+    if (!panicEvent) {
+      throw new NotFoundException('Evento de emergencia nao encontrado');
+    }
+
+    const updatedEvent = await this.prisma.panicEvent.update({
+      where: { id: panicEventId },
+      data: {
+        status: panicEvent.status === 'OPEN' ? 'ACKNOWLEDGED' : panicEvent.status,
+      },
+      select: panicEventSelect,
+    });
+
+    await this.auditService.create(adminUserId, {
+      action: panicEvent.eventType === 'HEALTH'
+        ? 'health_event_acknowledged_by_admin'
+        : 'panic_event_acknowledged_by_admin',
+      entityType: panicEvent.eventType === 'HEALTH' ? 'HealthEvent' : 'PanicEvent',
+      entityId: panicEvent.id,
+      metadata: {
+        ownerUserId: panicEvent.userId,
+        statusBefore: panicEvent.status,
+        statusAfter: updatedEvent.status,
+      },
+    });
+
+    // Atualiza o painel ao vivo para refletir o status imediatamente.
+    this.events$.next({ ...updatedEvent });
+
+    return {
+      id: updatedEvent.id,
+      status: updatedEvent.status,
+    };
+  }
+
   async findAll(userId: string) {
     return this.prisma.panicEvent.findMany({
       where: { userId },

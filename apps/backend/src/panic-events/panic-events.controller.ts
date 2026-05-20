@@ -29,6 +29,8 @@ import type { Request as ExpressRequest } from 'express';
 import { extname, join } from 'path';
 import { mkdirSync } from 'fs';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../auth/roles.guard';
+import { Roles } from '../auth/roles.decorator';
 import { CreatePanicEventDto } from './dto';
 import { PanicEventsService } from './panic-events.service';
 
@@ -169,6 +171,16 @@ export class PanicEventsController {
   @ApiResponse({ status: 201, description: 'Leitura registrada com sucesso' })
   markAsRead(@Request() req: { user: { id: string } }, @Param('id') id: string) {
     return this.panicEventsService.markAsRead(req.user.id, id);
+  }
+
+  @Post(':id/acknowledge')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'ADMIN_MASTER')
+  @ApiOperation({ summary: 'Reconhece evento no painel administrativo' })
+  @ApiResponse({ status: 201, description: 'Evento reconhecido com sucesso' })
+  @ApiResponse({ status: 404, description: 'Evento não encontrado' })
+  acknowledgeByAdmin(@Request() req: { user: { id: string } }, @Param('id') id: string) {
+    return this.panicEventsService.acknowledgeByAdmin(req.user.id, id);
   }
 
   @Patch(':id/close')

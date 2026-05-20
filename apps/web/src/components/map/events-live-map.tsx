@@ -123,6 +123,12 @@ export function EventsLiveMap({
         fullscreenControl: true,
         streetViewControl: false,
         mapTypeControl: false,
+        styles: [
+          { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+          { featureType: 'poi.business', stylers: [{ visibility: 'off' }] },
+          { featureType: 'poi.medical', stylers: [{ visibility: 'off' }] },
+          { featureType: 'transit', stylers: [{ visibility: 'off' }] },
+        ],
       }}
     >
       {mappableEvents.map((event) => {
