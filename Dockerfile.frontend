@@ -1,5 +1,7 @@
 FROM node:20-bullseye AS builder
 
+ARG VITE_GOOGLE_MAPS_API_KEY=""
+
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -9,7 +11,7 @@ RUN npm ci --include=dev --no-audit --no-fund
 
 COPY . .
 
-RUN npm run build --workspace=@bot-pan/web
+RUN VITE_GOOGLE_MAPS_API_KEY="${VITE_GOOGLE_MAPS_API_KEY}" npm run build --workspace=@bot-pan/web
 
 FROM nginx:1.27-alpine
 
