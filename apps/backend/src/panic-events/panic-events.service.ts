@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Subject } from 'rxjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -67,6 +67,18 @@ export class PanicEventsService {
     if (linkedAsContact) {
       throw new ForbiddenException(
         'Usuario cadastrado como contato de apoio nao pode acionar eventos proprios.',
+      );
+    }
+
+    // Rejeitar capturedAt no futuro (tolerância de 60 s para desvio de relógio entre dispositivos)
+    const capturedAtMs = new Date(dto.capturedAt).getTime();
+    if (capturedAtMs > Date.now() + 60_000) {
+      const diffS = Math.round((capturedAtMs - Date.now()) / 1000);
+      this.logger.warn(
+        `create: userId=${userId} capturedAt no futuro (+${diffS}s) — evento rejeitado`,
+      );
+      throw new BadRequestException(
+        `capturedAt nao pode ser no futuro (recebido ${diffS}s a frente do servidor).`,
       );
     }
 
