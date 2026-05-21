@@ -28,6 +28,11 @@ import {
 
 const COUNTDOWN_SECONDS = 3;
 const RECORD_SECONDS = 30;
+const SUB_EVENT_INTERVAL_MS = 5 * 60 * 1000;
+const SUB_EVENT_DISTANCE_M = 100;
+const PANIC_ACTIVE_KEY = '@panico_switch_active';
+const PANIC_ACTIVE_EVENT_ID_KEY = '@panico_switch_active_event_id';
+const SUB_EVENT_QUEUE_KEY = '@panico_sub_event_queue';
 const HEALTH_RISK_LABEL: Record<'LOW' | 'MEDIUM' | 'HIGH', string> = {
   LOW: 'Baixo',
   MEDIUM: 'Medio',
@@ -35,6 +40,22 @@ const HEALTH_RISK_LABEL: Record<'LOW' | 'MEDIUM' | 'HIGH', string> = {
 };
 
 export default function PanicScreen() {
+  type SubEventPayload = {
+    latitude: number;
+    longitude: number;
+    accuracyM: number;
+    capturedAt: string;
+    addressStreet?: string;
+    addressNeighborhood?: string;
+    addressCity?: string;
+    addressState?: string;
+  };
+
+  type QueuedSubEvent = {
+    eventId: string;
+    payload: SubEventPayload;
+  };
+
   const [supportOnly, setSupportOnly] = useState<boolean | null>(null);
   const [phase, setPhase] = useState<'idle' | 'confirm' | 'recording' | 'sending' | 'status'>('idle');
   const [countdown, setCountdown] = useState(COUNTDOWN_SECONDS);
@@ -48,7 +69,13 @@ export default function PanicScreen() {
   const recordRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const recordingRef = useRef<Audio.Recording | null>(null);
   const statusPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const subEventTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const lastSubEventSentAtRef = useRef<number>(0);
+  const lastSubEventCoordsRef = useRef<{ latitude: number; longitude: number } | null>(null);
   const submittingRef = useRef(false);
+  const panicSwitchOnRef = useRef(false);
+  const [panicSwitchOn, setPanicSwitchOn] = useState(false);
+  const [subCycleStatus, setSubCycleStatus] = useState('Interruptor desativado.');
   const [disguiseMode, setDisguiseMode] = useState(false);
   const [healthModeEnabled, setHealthModeEnabled] = useState(false);
   const [healthRiskProfile, setHealthRiskProfile] = useState<'LOW' | 'MEDIUM' | 'HIGH'>('HIGH');
@@ -70,9 +97,179 @@ export default function PanicScreen() {
           clearInterval(statusPollRef.current);
           statusPollRef.current = null;
         }
+        if (subEventTimerRef.current) {
+          clearInterval(subEventTimerRef.current);
+          subEventTimerRef.current = null;
+        }
       };
     }, []),
   );
+
+  useEffect(() => {
+    panicSwitchOnRef.current = panicSwitchOn;
+  }, [panicSwitchOn]);
+
+  const isLikelyNetworkError = useCallback((msg: string) => {
+    return /rede|conexao|conexão|fetch|network|failed|timeout|internet|offline/i.test(msg);
+  }, []);
+
+  const queueSubEvent = useCallback(async (eventId: string, payload: SubEventPayload) => {
+    try {
+      const raw = await AsyncStorage.getItem(SUB_EVENT_QUEUE_KEY);
+      const current = raw ? (JSON.parse(raw) as QueuedSubEvent[]) : [];
+      current.push({ eventId, payload });
+      await AsyncStorage.setItem(SUB_EVENT_QUEUE_KEY, JSON.stringify(current));
+      setSubCycleStatus(`Sem conexão. ${current.length} sub-evento(s) em fila.`);
+    } catch {
+      setSubCycleStatus('Sem conexão e falha ao salvar fila local de sub-eventos.');
+    }
+  }, []);
+
+  const flushQueuedSubEvents = useCallback(async (eventId?: string) => {
+    const raw = await AsyncStorage.getItem(SUB_EVENT_QUEUE_KEY);
+    if (!raw) return;
+
+    const queue = JSON.parse(raw) as QueuedSubEvent[];
+    if (!Array.isArray(queue) || queue.length === 0) return;
+
+    const pending: QueuedSubEvent[] = [];
+
+    for (const item of queue) {
+      if (eventId && item.eventId !== eventId) {
+        pending.push(item);
+        continue;
+      }
+      try {
+        await panicEvents.createSubEvent(item.eventId, item.payload);
+      } catch (err) {
+        pending.push(item);
+        const msg = err instanceof Error ? err.message : String(err);
+        if (isLikelyNetworkError(msg)) {
+          const tail = queue.slice(queue.indexOf(item) + 1);
+          pending.push(...tail);
+          break;
+        }
+      }
+    }
+
+    if (pending.length === 0) {
+      await AsyncStorage.removeItem(SUB_EVENT_QUEUE_KEY);
+      setSubCycleStatus('Fila de sub-eventos sincronizada. Ciclo ativo.');
+      return;
+    }
+
+    await AsyncStorage.setItem(SUB_EVENT_QUEUE_KEY, JSON.stringify(pending));
+    setSubCycleStatus(`Fila pendente: ${pending.length} sub-evento(s).`);
+  }, [isLikelyNetworkError]);
+
+  function distanceMeters(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) {
+    const toRad = (deg: number) => (deg * Math.PI) / 180;
+    const r = 6371000;
+    const dLat = toRad(b.latitude - a.latitude);
+    const dLon = toRad(b.longitude - a.longitude);
+    const lat1 = toRad(a.latitude);
+    const lat2 = toRad(b.latitude);
+    const h =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * r * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+  }
+
+  const stopSubEventCycle = useCallback(() => {
+    if (subEventTimerRef.current) {
+      clearInterval(subEventTimerRef.current);
+      subEventTimerRef.current = null;
+    }
+  }, []);
+
+  const startSubEventCycle = useCallback((eventId: string, initialCoords: { latitude: number; longitude: number }) => {
+    lastSubEventCoordsRef.current = initialCoords;
+    lastSubEventSentAtRef.current = Date.now();
+
+    setSubCycleStatus('Ciclo ativo: enviando sub-eventos por tempo/distancia.');
+    stopSubEventCycle();
+
+    subEventTimerRef.current = setInterval(async () => {
+      if (!panicSwitchOnRef.current) return;
+      try {
+        await flushQueuedSubEvents(eventId);
+
+        const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+        const nowMs = Date.now();
+        const current = { latitude: location.coords.latitude, longitude: location.coords.longitude };
+        const last = lastSubEventCoordsRef.current;
+        const movedEnough = last ? distanceMeters(last, current) > SUB_EVENT_DISTANCE_M : true;
+        const elapsedEnough = nowMs - lastSubEventSentAtRef.current >= SUB_EVENT_INTERVAL_MS;
+
+        if (!movedEnough && !elapsedEnough) return;
+
+        const payload: SubEventPayload = {
+          latitude: current.latitude,
+          longitude: current.longitude,
+          accuracyM: location.coords.accuracy ?? 0,
+          capturedAt: new Date().toISOString(),
+        };
+
+        try {
+          await panicEvents.createSubEvent(eventId, payload);
+          setSubCycleStatus('Sub-evento enviado com sucesso. Ciclo ativo.');
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          if (isLikelyNetworkError(msg)) {
+            await queueSubEvent(eventId, payload);
+          } else {
+            setSubCycleStatus(`Falha ao enviar sub-evento: ${msg}`);
+          }
+        }
+
+        lastSubEventCoordsRef.current = current;
+        lastSubEventSentAtRef.current = nowMs;
+      } catch {
+        setSubCycleStatus('Falha ao obter localizacao. Nova tentativa automatica em andamento.');
+      }
+    }, 30_000);
+  }, [flushQueuedSubEvents, isLikelyNetworkError, queueSubEvent, stopSubEventCycle]);
+
+  useEffect(() => {
+    const restoreActiveSwitch = async () => {
+      try {
+        const [active, eventId] = await Promise.all([
+          AsyncStorage.getItem(PANIC_ACTIVE_KEY),
+          AsyncStorage.getItem(PANIC_ACTIVE_EVENT_ID_KEY),
+        ]);
+
+        if (active !== '1' || !eventId) return;
+
+        setPanicSwitchOn(true);
+        setLastEventId(eventId);
+        setSubCycleStatus('Alerta ativo restaurado. Retomando ciclo.');
+
+        const event = await panicEvents.get(eventId).catch(() => null);
+        if (event?.status === 'CLOSED') {
+          setPanicSwitchOn(false);
+          setEventStatus('CLOSED');
+          await Promise.all([
+            AsyncStorage.removeItem(PANIC_ACTIVE_KEY),
+            AsyncStorage.removeItem(PANIC_ACTIVE_EVENT_ID_KEY),
+          ]);
+          setSubCycleStatus('Evento ja encerrado no servidor. Interruptor desativado.');
+          return;
+        }
+
+        const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }).catch(() => null);
+        const coords = location
+          ? { latitude: location.coords.latitude, longitude: location.coords.longitude }
+          : { latitude: event?.latitude ?? 0, longitude: event?.longitude ?? 0 };
+
+        startSubEventCycle(eventId, coords);
+        await flushQueuedSubEvents(eventId);
+      } catch {
+        setSubCycleStatus('Falha ao restaurar estado ativo do interruptor.');
+      }
+    };
+
+    restoreActiveSwitch();
+  }, [flushQueuedSubEvents, startSubEventCycle]);
 
   // Atualiza status dos contatos e do evento a cada 5s (reflete leitura/encerramento feitos na web)
   useEffect(() => {
@@ -110,6 +307,8 @@ export default function PanicScreen() {
     countdownRef.current = null;
     setPhase('idle');
     setCountdown(COUNTDOWN_SECONDS);
+    setPanicSwitchOn(false);
+    setSubCycleStatus('Ativacao cancelada. Interruptor desativado.');
   }, []);
 
   const startCountdown = useCallback(() => {
@@ -137,6 +336,36 @@ export default function PanicScreen() {
       }
     }, 1000);
   }, []);
+
+  const togglePanicSwitch = useCallback(async () => {
+    if (panicSwitchOn) {
+      if (lastEventId) {
+        try {
+          await flushQueuedSubEvents(lastEventId);
+          await panicEvents.close(lastEventId);
+          setEventStatus('CLOSED');
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          if (isLikelyNetworkError(msg)) {
+            setSubCycleStatus('Sem conexão. Interruptor permanece ativo ate conseguir encerrar.');
+          }
+          Alert.alert('Erro', msg || 'Nao foi possivel encerrar o evento ativo.');
+          return;
+        }
+      }
+      stopSubEventCycle();
+      setPanicSwitchOn(false);
+      setSubCycleStatus('Interruptor desativado e evento encerrado.');
+      await Promise.all([
+        AsyncStorage.removeItem(PANIC_ACTIVE_KEY),
+        AsyncStorage.removeItem(PANIC_ACTIVE_EVENT_ID_KEY),
+      ]);
+      return;
+    }
+
+    setSubCycleStatus('Preparando ativacao do alerta...');
+    startCountdown();
+  }, [flushQueuedSubEvents, isLikelyNetworkError, panicSwitchOn, lastEventId, startCountdown, stopSubEventCycle]);
 
   async function triggerPanic() {
     setPhase('recording');
@@ -215,7 +444,14 @@ export default function PanicScreen() {
         audioDurationS: RECORD_SECONDS,
       });
       setLastEventId(event.id);
+      setPanicSwitchOn(true);
+      startSubEventCycle(event.id, { latitude, longitude });
+      setSubCycleStatus('Evento principal enviado. Ciclo de sub-eventos ativo.');
       AsyncStorage.setItem('@panico_last_event_id', event.id).catch(() => {});
+      await Promise.all([
+        AsyncStorage.setItem(PANIC_ACTIVE_KEY, '1'),
+        AsyncStorage.setItem(PANIC_ACTIVE_EVENT_ID_KEY, event.id),
+      ]).catch(() => {});
       setEventStatus('OPEN');
       setStatusLoading(true);
       setPhase('status');
@@ -267,6 +503,7 @@ export default function PanicScreen() {
       }
       submittingRef.current = false;
       setPhase('idle');
+      setSubCycleStatus('Falha ao ativar alerta. Interruptor desativado.');
       const msg = err instanceof Error ? err.message : 'Falha ao enviar evento.';
       const isNetwork = /rede|conexão|fetch|network|failed|timeout|internet/i.test(msg);
       Alert.alert(
@@ -295,10 +532,12 @@ export default function PanicScreen() {
   function closeStatus() {
     submittingRef.current = false;
     setPhase('idle');
-    setLastEventId(null);
-    setLastEvent(null);
-    setEventStatus(null);
-    setStatusList([]);
+    if (!panicSwitchOn) {
+      setLastEventId(null);
+      setLastEvent(null);
+      setEventStatus(null);
+      setStatusList([]);
+    }
   }
 
   if (supportOnly === null) {
@@ -339,6 +578,21 @@ export default function PanicScreen() {
           ? 'Faça um pedido rápido. Se precisar cancelar, você terá 3 segundos após confirmar.'
           : 'Em caso de emergência, pressione o botão. Você terá 3 segundos para cancelar.'}
       </Text>
+
+      {phase === 'idle' && (
+        <View style={styles.switchWrap}>
+          <TouchableOpacity
+            style={[styles.switchPanicButton, panicSwitchOn ? styles.switchPanicOn : styles.switchPanicOff]}
+            onPress={togglePanicSwitch}
+            activeOpacity={0.85}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: panicSwitchOn }}
+          >
+            <Text style={styles.switchPanicText}>{panicSwitchOn ? 'PANICO ATIVO (ON)' : 'PANICO DESATIVADO (OFF)'}</Text>
+          </TouchableOpacity>
+          <Text style={styles.switchStatusText}>{subCycleStatus}</Text>
+        </View>
+      )}
 
       {phase === 'idle' && (
         healthModeEnabled ? (
@@ -537,6 +791,30 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: '800',
     letterSpacing: 2,
+  },
+  switchPanicButton: {
+    width: '100%',
+    maxWidth: 340,
+    borderRadius: radius.md,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    marginBottom: spacing.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  switchPanicOn: { backgroundColor: colors.panic },
+  switchPanicOff: { backgroundColor: colors.primary },
+  switchPanicText: { ...typography.button, color: colors.onPrimary },
+  switchWrap: {
+    width: '100%',
+    maxWidth: 340,
+    marginBottom: spacing.lg,
+  },
+  switchStatusText: {
+    ...typography.caption,
+    color: colors.gray,
+    marginTop: spacing.xs,
+    textAlign: 'center',
   },
   fakeCard: {
     width: '100%',

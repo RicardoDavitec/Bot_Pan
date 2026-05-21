@@ -3,17 +3,24 @@ import { Subject } from 'rxjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { SmsNotificationService } from '../notifications/sms-notification.service';
-import { CreatePanicEventDto } from './dto';
+import { CreatePanicEventDto, CreateSubEventDto } from './dto';
 
 const panicEventSelect = {
   id: true,
   userId: true,
   deviceId: true,
   createdAt: true,
+  subEvent: true,
   status: true,
+  recognizedAt: true,
+  closedAt: true,
   eventType: true,
   triggerMode: true,
   healthRiskProfile: true,
+  incidentSeverity: true,
+  assistanceType: true,
+  incidentOutcome: true,
+  assistanceNotes: true,
   latitude: true,
   longitude: true,
   accuracyM: true,
@@ -24,6 +31,7 @@ const panicEventSelect = {
   addressNeighborhood: true,
   addressCity: true,
   addressState: true,
+  locationTrail: true,
 } as const;
 
 const panicEventSelectWithUser = {
@@ -105,6 +113,7 @@ export class PanicEventsService {
       data: {
         userId,
         deviceId,
+        subEvent: 0,
         status: 'OPEN',
         eventType,
         triggerMode,
@@ -119,6 +128,7 @@ export class PanicEventsService {
         addressNeighborhood: dto.addressNeighborhood,
         addressCity: dto.addressCity,
         addressState: dto.addressState,
+        locationTrail: [{ latitude: dto.latitude, longitude: dto.longitude, capturedAt: dto.capturedAt }],
       },
       select: panicEventSelect,
     });
@@ -599,11 +609,14 @@ export class PanicEventsService {
       },
     });
 
+    const shouldAcknowledge = panicEvent.status === 'OPEN';
+
     const updatedEvent = await this.prisma.panicEvent.update({
       where: { id: panicEventId },
       data: {
         // Contato visualizou o evento: sai de OPEN para ACKNOWLEDGED (sem fechar o evento).
-        status: panicEvent.status === 'OPEN' ? 'ACKNOWLEDGED' : panicEvent.status,
+        status: shouldAcknowledge ? 'ACKNOWLEDGED' : panicEvent.status,
+        recognizedAt: shouldAcknowledge ? now : undefined,
       },
       select: panicEventSelect,
     });
@@ -695,10 +708,14 @@ export class PanicEventsService {
       throw new NotFoundException('Evento de emergencia nao encontrado');
     }
 
+    const now = new Date();
+    const shouldAcknowledge = panicEvent.status === 'OPEN';
+
     const updatedEvent = await this.prisma.panicEvent.update({
       where: { id: panicEventId },
       data: {
-        status: panicEvent.status === 'OPEN' ? 'ACKNOWLEDGED' : panicEvent.status,
+        status: shouldAcknowledge ? 'ACKNOWLEDGED' : panicEvent.status,
+        recognizedAt: shouldAcknowledge ? now : undefined,
       },
       select: panicEventSelect,
     });
@@ -834,11 +851,15 @@ export class PanicEventsService {
   }
 
   async close(userId: string, id: string) {
-    await this.ensureOwnedEvent(userId, id);
+    const ownedEvent = await this.ensureOwnedEvent(userId, id);
+    const now = new Date();
 
     const panicEvent = await this.prisma.panicEvent.update({
       where: { id },
-      data: { status: 'CLOSED' },
+      data: {
+        status: 'CLOSED',
+        closedAt: ownedEvent.closedAt ?? now,
+      },
       select: panicEventSelect,
     });
 
@@ -853,6 +874,45 @@ export class PanicEventsService {
     });
 
     return panicEvent;
+  }
+
+  async createSubEvent(userId: string, id: string, dto: CreateSubEventDto) {
+    const ownedEvent = await this.ensureOwnedEvent(userId, id);
+
+    if (ownedEvent.status === 'CLOSED') {
+      throw new BadRequestException('Evento encerrado nao permite novo sub-evento.');
+    }
+
+    const capturedAtMs = new Date(dto.capturedAt).getTime();
+    if (capturedAtMs > Date.now() + 60_000) {
+      const diffS = Math.round((capturedAtMs - Date.now()) / 1000);
+      throw new BadRequestException(
+        `capturedAt nao pode ser no futuro (recebido ${diffS}s a frente do servidor).`,
+      );
+    }
+
+    const updated = await this.prisma.panicEvent.update({
+      where: { id },
+      data: {
+        subEvent: { increment: 1 },
+        latitude: dto.latitude,
+        longitude: dto.longitude,
+        accuracyM: dto.accuracyM,
+        capturedAt: new Date(dto.capturedAt),
+        addressStreet: dto.addressStreet,
+        addressNeighborhood: dto.addressNeighborhood,
+        addressCity: dto.addressCity,
+        addressState: dto.addressState,
+        locationTrail: {
+          push: [{ latitude: dto.latitude, longitude: dto.longitude, capturedAt: dto.capturedAt }],
+        },
+      },
+      select: panicEventSelect,
+    });
+
+    this.events$.next({ ...updated });
+
+    return updated;
   }
 
   private async ensureOwnedEvent(userId: string, id: string) {

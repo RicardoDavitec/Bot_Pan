@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { LiveEvent, eventTypeLabel, statusLabel, urgencyClass } from '../../pages/admin/live-events-types';
 
 type EventFilter = 'ALL' | 'PANIC' | 'HEALTH';
@@ -15,7 +16,10 @@ type EventsLiveSidebarProps = {
   onFilterChange: (filter: EventFilter) => void;
   onToggleOnlyUnanswered: () => void;
   onResolveSelected: () => void;
+  canResolveSelected: boolean;
   onViewUser?: (userId: string) => void;
+  listScrollTop: number;
+  onListScroll: (top: number) => void;
 };
 
 export function EventsLiveSidebar({
@@ -31,8 +35,27 @@ export function EventsLiveSidebar({
   onFilterChange,
   onToggleOnlyUnanswered,
   onResolveSelected,
+  canResolveSelected,
   onViewUser,
+  listScrollTop,
+  onListScroll,
 }: EventsLiveSidebarProps) {
+  const listRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!listRef.current) return;
+    if (Math.abs(listRef.current.scrollTop - listScrollTop) > 1) {
+      listRef.current.scrollTop = listScrollTop;
+    }
+  }, [listScrollTop, events.length]);
+
+  const openAudio = (url: string) => {
+    const w = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!w) {
+      window.location.href = url;
+    }
+  };
+
   const openEventsCount = events.filter((event) => event.status === 'OPEN').length;
   const panicCount = events.filter((event) => event.eventType === 'PANIC').length;
   const healthCount = events.filter((event) => event.eventType === 'HEALTH').length;
@@ -106,7 +129,11 @@ export function EventsLiveSidebar({
             <span>So sem resposta</span>
           </label>
 
-          <div className="events-live-list">
+          <div
+            ref={listRef}
+            className="events-live-list"
+            onScroll={(e) => onListScroll(e.currentTarget.scrollTop)}
+          >
             {events.length === 0 && <div className="empty-state">Sem eventos no filtro.</div>}
 
             {events.map((event) => {
@@ -132,6 +159,20 @@ export function EventsLiveSidebar({
                   </div>
                   <div className="events-live-item-user">
                     <span>{event.user?.name ?? event.userId}</span>
+                    {event.audioUrl && (
+                      <button
+                        type="button"
+                        className="btn-icon-tiny btn-icon-audio"
+                        title="Ouvir áudio do evento"
+                        aria-label="Ouvir áudio do evento"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openAudio(event.audioUrl as string);
+                        }}
+                      >
+                        🔊
+                      </button>
+                    )}
                     {onViewUser && (
                       <button
                         type="button"
@@ -160,7 +201,13 @@ export function EventsLiveSidebar({
           </div>
 
           <div className="events-live-sidebar-footer">
-            <button type="button" className="btn btn-success btn-sm" onClick={onResolveSelected}>
+            <button
+              type="button"
+              className="btn btn-success btn-sm"
+              onClick={onResolveSelected}
+              disabled={!canResolveSelected}
+              title={!canResolveSelected ? 'Selecione um evento em aberto para reconhecer' : 'Reconhecer selecionado'}
+            >
               Reconhecer selecionado
             </button>
           </div>

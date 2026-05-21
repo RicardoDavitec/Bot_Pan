@@ -32,7 +32,7 @@ import { mkdirSync } from 'fs';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
-import { CreatePanicEventDto } from './dto';
+import { CreatePanicEventDto, CreateSubEventDto } from './dto';
 import { PanicEventsService } from './panic-events.service';
 
 const panicAudioUploadDir = join(process.cwd(), 'uploads', 'panic-audio');
@@ -199,6 +199,19 @@ export class PanicEventsController {
   @ApiResponse({ status: 404, description: 'Evento não encontrado' })
   acknowledgeByAdmin(@Request() req: { user: { id: string } }, @Param('id') id: string) {
     return this.panicEventsService.acknowledgeByAdmin(req.user.id, id);
+  }
+
+  @Post(':id/sub-event')
+  @ApiOperation({ summary: 'Registra sub-evento no evento principal ativo (interruptor ON)' })
+  @ApiResponse({ status: 201, description: 'Sub-evento registrado com sucesso' })
+  @ApiResponse({ status: 400, description: 'Evento fechado ou payload invalido' })
+  @ApiResponse({ status: 404, description: 'Evento nao encontrado' })
+  createSubEvent(
+    @Request() req: { user: { id: string } },
+    @Param('id') id: string,
+    @Body() dto: CreateSubEventDto,
+  ) {
+    return this.panicEventsService.createSubEvent(req.user.id, id, dto);
   }
 
   @Patch(':id/close')

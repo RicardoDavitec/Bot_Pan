@@ -1,6 +1,8 @@
 export type LiveEvent = {
   id: string;
   userId: string;
+  audioUrl?: string | null;
+  locationTrail?: Array<{ latitude: number; longitude: number; capturedAt?: string }> | null;
   eventType: 'PANIC' | 'HEALTH' | string;
   status: 'OPEN' | 'ACKNOWLEDGED' | 'RESOLVED' | string;
   triggerMode?: string;

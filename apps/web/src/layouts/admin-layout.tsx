@@ -31,6 +31,7 @@ function NavGroup({
 
 export function AdminLayout() {
   const { user, signOut } = useAuth();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const isMaster = user?.role === 'ADMIN_MASTER';
   const branch = getAdminBranch(user);
   const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -38,83 +39,97 @@ export function AdminLayout() {
 
   return (
     <div className="admin-shell">
-      <aside className="admin-sidebar">
-        <Link to="/admin" className="admin-brand">Safe Vida</Link>
+      <aside className={`admin-sidebar ${sidebarCollapsed ? 'collapsed' : ''}`}>
+        <button
+          type="button"
+          className="admin-sidebar-toggle"
+          onClick={() => setSidebarCollapsed((prev) => !prev)}
+          title={sidebarCollapsed ? 'Expandir menu' : 'Recolher menu'}
+          aria-label={sidebarCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
+        >
+          <span aria-hidden>{sidebarCollapsed ? '▶' : '◀'}</span>
+        </button>
 
-        <nav className="sidebar-nav">
-          <NavLink to="/admin" end className={navClass}>
-            Eventos ao Vivo
-          </NavLink>
+        <Link to="/admin" className="admin-brand">{sidebarCollapsed ? 'SV' : 'Safe Vida'}</Link>
 
-          <NavLink to="/admin/dashboard" className={navClass}>
-            Dashboard
-          </NavLink>
+        {!sidebarCollapsed && (
+          <>
+            <nav className="sidebar-nav">
+              <NavLink to="/admin" end className={navClass}>
+                Eventos ao Vivo
+              </NavLink>
 
-          <NavGroup label="Cadastro" defaultOpen>
-            <NavLink to="/admin/usuarios" className={navClass}>
-              Usuários
-            </NavLink>
-            <NavLink to="/admin/usuarios-pendentes" className={navClass}>
-              Usuários Pendentes de Aprovação
-            </NavLink>
-            <NavLink to="/admin/contatos" className={navClass}>
-              Contatos
-            </NavLink>
-            <NavLink to="/admin/acessos" className={navClass}>
-              Acessos
-            </NavLink>
-          </NavGroup>
+              <NavLink to="/admin/dashboard" className={navClass}>
+                Dashboard
+              </NavLink>
 
-          <NavLink to="/admin/eventos-legado" className={navClass}>
-            Eventos (Tabela Legada)
-          </NavLink>
+              <NavGroup label="Cadastro" defaultOpen>
+                <NavLink to="/admin/usuarios" className={navClass}>
+                  Usuários
+                </NavLink>
+                <NavLink to="/admin/usuarios-pendentes" className={navClass}>
+                  Usuários Pendentes de Aprovação
+                </NavLink>
+                <NavLink to="/admin/contatos" className={navClass}>
+                  Contatos
+                </NavLink>
+                <NavLink to="/admin/acessos" className={navClass}>
+                  Acessos
+                </NavLink>
+              </NavGroup>
 
-          <NavGroup label="Relatórios">
-            <NavLink to="/admin/relatorios" className={navClass}>
-              Relatórios
-            </NavLink>
-          </NavGroup>
+              <NavLink to="/admin/eventos-legado" className={navClass}>
+                Eventos (Tabela Legada)
+              </NavLink>
 
-          <NavGroup label="Configurações">
-            <NavLink to="/admin/config" className={navClass}>
-              Configurações
-            </NavLink>
-          </NavGroup>
+              <NavGroup label="Relatórios">
+                <NavLink to="/admin/relatorios" className={navClass}>
+                  Relatórios
+                </NavLink>
+              </NavGroup>
 
-          <a
-            href="/politicas/"
-            target="_blank"
-            rel="noreferrer"
-            className="sidebar-link sidebar-link-external"
-          >
-            Documentos Públicos ↗
-          </a>
-        </nav>
+              <NavGroup label="Configurações">
+                <NavLink to="/admin/config" className={navClass}>
+                  Configurações
+                </NavLink>
+              </NavGroup>
 
-        <div className="sidebar-footer">
-          {user && (
-            <div className="sidebar-user-info">
-              <strong className="sidebar-user-name">{user.name}</strong>
-              <div className="sidebar-badges">
-                <span className={`badge ${isMaster ? 'badge-admin' : 'badge-active'}`}>
-                  {isMaster ? 'Master' : 'Admin'}
-                </span>
-                {branch && (
-                  <span className={`badge ${branch === 'HEALTH' ? 'badge-pending' : 'badge-active'}`}>
-                    {branch}
-                  </span>
-                )}
-              </div>
+              <a
+                href="/politicas/"
+                target="_blank"
+                rel="noreferrer"
+                className="sidebar-link sidebar-link-external"
+              >
+                Documentos Públicos ↗
+              </a>
+            </nav>
+
+            <div className="sidebar-footer">
+              {user && (
+                <div className="sidebar-user-info">
+                  <strong className="sidebar-user-name">{user.name}</strong>
+                  <div className="sidebar-badges">
+                    <span className={`badge ${isMaster ? 'badge-admin' : 'badge-active'}`}>
+                      {isMaster ? 'Master' : 'Admin'}
+                    </span>
+                    {branch && (
+                      <span className={`badge ${branch === 'HEALTH' ? 'badge-pending' : 'badge-active'}`}>
+                        {branch}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+              <button
+                className="btn btn-ghost btn-sm sidebar-logout"
+                onClick={() => void signOut()}
+                type="button"
+              >
+                Sair
+              </button>
             </div>
-          )}
-          <button
-            className="btn btn-ghost btn-sm sidebar-logout"
-            onClick={() => void signOut()}
-            type="button"
-          >
-            Sair
-          </button>
-        </div>
+          </>
+        )}
       </aside>
 
       <main className="admin-main">

@@ -113,11 +113,90 @@ function UserDetailModal({ userId, apiClient, onClose }: { userId: string; apiCl
 }
 
 type EventFilter = 'ALL' | 'PANIC' | 'HEALTH';
+type HistoryFilter = 'live' | '20' | '50' | '2h' | '24h' | '7d';
+type RadiusFilter = 'ANY' | '10' | '25' | '50' | '100';
+
+type PersistedLiveEventsUiState = {
+  filter: EventFilter;
+  onlyUnanswered: boolean;
+  selectedEventId: string | null;
+  collapsed: boolean;
+  historyFilter: HistoryFilter;
+  radiusFilter: RadiusFilter;
+  listScrollTop: number;
+};
 
 const MAX_EVENTS = 50;
 const RECONNECT_DELAY_MS = 5000;
 const MAX_RECONNECTS = 3;
 const ALARM_VISIBLE_MS = 14000;
+const REF_CENTER = { lat: -20.5386, lng: -47.4008 };
+const UI_STATE_SESSION_KEY = 'events_live_ui_state_v1';
+
+function loadPersistedUiState(): PersistedLiveEventsUiState {
+  if (typeof window === 'undefined') {
+    return {
+      filter: 'ALL',
+      onlyUnanswered: false,
+      selectedEventId: null,
+      collapsed: false,
+      historyFilter: 'live',
+      radiusFilter: 'ANY',
+      listScrollTop: 0,
+    };
+  }
+
+  try {
+    const raw = window.sessionStorage.getItem(UI_STATE_SESSION_KEY);
+    if (!raw) throw new Error('no state');
+    const parsed = JSON.parse(raw) as Partial<PersistedLiveEventsUiState>;
+    return {
+      filter: parsed.filter === 'PANIC' || parsed.filter === 'HEALTH' ? parsed.filter : 'ALL',
+      onlyUnanswered: Boolean(parsed.onlyUnanswered),
+      selectedEventId: typeof parsed.selectedEventId === 'string' ? parsed.selectedEventId : null,
+      collapsed: Boolean(parsed.collapsed),
+      radiusFilter:
+        parsed.radiusFilter === '10' ||
+        parsed.radiusFilter === '25' ||
+        parsed.radiusFilter === '50' ||
+        parsed.radiusFilter === '100'
+          ? parsed.radiusFilter
+          : 'ANY',
+      historyFilter:
+        parsed.historyFilter === '20' ||
+        parsed.historyFilter === '50' ||
+        parsed.historyFilter === '2h' ||
+        parsed.historyFilter === '24h' ||
+        parsed.historyFilter === '7d'
+          ? parsed.historyFilter
+          : 'live',
+      listScrollTop: typeof parsed.listScrollTop === 'number' ? parsed.listScrollTop : 0,
+    };
+  } catch {
+    return {
+      filter: 'ALL',
+      onlyUnanswered: false,
+      selectedEventId: null,
+      collapsed: false,
+      historyFilter: 'live',
+      radiusFilter: 'ANY',
+      listScrollTop: 0,
+    };
+  }
+}
+
+function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const r = 6371;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const lat1 = toRad(a.lat);
+  const lat2 = toRad(b.lat);
+  const h =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * r * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
 
 function playAlertTone(eventType: string) {
   if (typeof window === 'undefined' || !window.AudioContext) return;
@@ -146,20 +225,24 @@ function playAlertTone(eventType: string) {
 
 export function EventsMapPage() {
   const { accessToken, apiClient } = useAuth();
+  const persistedUiState = useMemo(() => loadPersistedUiState(), []);
   const [events, setEvents] = useState<LiveEvent[]>([]);
   const [connected, setConnected] = useState(false);
   const [fallbackPolling, setFallbackPolling] = useState(false);
-  const [filter, setFilter] = useState<EventFilter>('ALL');
-  const [onlyUnanswered, setOnlyUnanswered] = useState(false);
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<EventFilter>(persistedUiState.filter);
+  const [onlyUnanswered, setOnlyUnanswered] = useState(persistedUiState.onlyUnanswered);
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(persistedUiState.selectedEventId);
   const [hoveredEventId, setHoveredEventId] = useState<string | null>(null);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(persistedUiState.collapsed);
   const [error, setError] = useState<string | null>(null);
   const [alarmSettings, setAlarmSettings] = useState<AlarmLocalSettings>(() => loadAlarmLocalSettings());
   const [activeAlarmEvent, setActiveAlarmEvent] = useState<LiveEvent | null>(null);
   const [alarmVisible, setAlarmVisible] = useState(false);
-  const [historyFilter, setHistoryFilter] = useState<'live' | '20' | '50' | '2h' | '24h' | '7d'>('live');
+  const [historyFilter, setHistoryFilter] = useState<HistoryFilter>(persistedUiState.historyFilter);
+  const [radiusFilter, setRadiusFilter] = useState<RadiusFilter>(persistedUiState.radiusFilter);
+  const [listScrollTop, setListScrollTop] = useState<number>(persistedUiState.listScrollTop);
   const [viewUserId, setViewUserId] = useState<string | null>(null);
+  const [pendingRecognition, setPendingRecognition] = useState<LiveEvent | null>(null);
 
   const alarmSettingsRef = useRef<AlarmLocalSettings>(alarmSettings);
   const reconnectCount = useRef(0);
@@ -294,6 +377,20 @@ export function EventsMapPage() {
     }
   }, [events, selectedEventId]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const payload: PersistedLiveEventsUiState = {
+      filter,
+      onlyUnanswered,
+      selectedEventId,
+      collapsed,
+      historyFilter,
+      radiusFilter,
+      listScrollTop,
+    };
+    window.sessionStorage.setItem(UI_STATE_SESSION_KEY, JSON.stringify(payload));
+  }, [filter, onlyUnanswered, selectedEventId, collapsed, historyFilter, radiusFilter, listScrollTop]);
+
   const loadHistory = useCallback(() => {
     if (historyFilter === 'live') return;
     const now = new Date();
@@ -320,12 +417,25 @@ export function EventsMapPage() {
     return events.filter((event) => {
       const filterMatch = filter === 'ALL' || event.eventType === filter;
       const unansweredMatch = !onlyUnanswered || event.status === 'OPEN';
-      return filterMatch && unansweredMatch;
+      const radiusMatch =
+        radiusFilter === 'ANY' ||
+        (Number.isFinite(event.latitude) && Number.isFinite(event.longitude)
+          ? haversineKm(
+              { lat: REF_CENTER.lat, lng: REF_CENTER.lng },
+              { lat: event.latitude as number, lng: event.longitude as number },
+            ) <= Number(radiusFilter)
+          : false);
+
+      return filterMatch && unansweredMatch && radiusMatch;
     });
-  }, [events, filter, onlyUnanswered]);
+  }, [events, filter, onlyUnanswered, radiusFilter]);
 
   const selectedEventExists = selectedEventId && filteredEvents.some((event) => event.id === selectedEventId);
   const effectiveSelectedEventId = selectedEventExists ? selectedEventId : filteredEvents[0]?.id ?? null;
+  const selectedEvent = effectiveSelectedEventId
+    ? events.find((event) => event.id === effectiveSelectedEventId) ?? null
+    : null;
+  const canResolveSelected = !!selectedEvent && selectedEvent.status === 'OPEN';
 
   useEffect(() => {
     if (hoveredEventId && !filteredEvents.some((event) => event.id === hoveredEventId)) {
@@ -333,24 +443,38 @@ export function EventsMapPage() {
     }
   }, [filteredEvents, hoveredEventId]);
 
+  useEffect(() => {
+    if (pendingRecognition && !events.some((event) => event.id === pendingRecognition.id)) {
+      setPendingRecognition(null);
+    }
+  }, [events, pendingRecognition]);
+
   async function recognizeSelected() {
-    if (!effectiveSelectedEventId) return;
-    setError(null);
-    try {
-      await apiClient.request(`/panic-events/${effectiveSelectedEventId}/acknowledge`, { method: 'POST' });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Falha ao reconhecer evento no backend');
+    if (!selectedEvent) return;
+    if (selectedEvent.status !== 'OPEN') {
+      setError('Apenas eventos em aberto podem ser reconhecidos.');
       return;
     }
 
-    setEvents((prev) =>
-      prev.map((event) =>
-        event.id === effectiveSelectedEventId && event.status === 'OPEN'
-          ? { ...event, status: 'ACKNOWLEDGED' }
-          : event,
-      ),
-    );
+    setPendingRecognition(selectedEvent);
+  }
+
+  async function confirmRecognizeSelected() {
+    if (!pendingRecognition) return;
     setError(null);
+    try {
+      await apiClient.request(`/panic-events/${pendingRecognition.id}/acknowledge`, { method: 'POST' });
+      setEvents((prev) =>
+        prev.map((event) =>
+          event.id === pendingRecognition.id && event.status === 'OPEN'
+            ? { ...event, status: 'ACKNOWLEDGED' }
+            : event,
+        ),
+      );
+      setPendingRecognition(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao reconhecer evento no backend');
+    }
   }
 
   return (
@@ -384,7 +508,13 @@ export function EventsMapPage() {
           >
             {alarmSettings.visualEnabled ? 'Alerta visual ligado' : 'Alerta visual desligado'}
           </button>
-          <button className="btn btn-sm btn-success" type="button" onClick={() => void recognizeSelected()}>
+          <button
+            className="btn btn-sm btn-success"
+            type="button"
+            onClick={() => void recognizeSelected()}
+            disabled={!canResolveSelected}
+            title={!canResolveSelected ? 'Selecione um evento em aberto para reconhecer' : 'Reconhecer selecionado'}
+          >
             Reconhecer selecionado
           </button>
           <select
@@ -407,6 +537,18 @@ export function EventsMapPage() {
             <option value="2h">Últimas 2h</option>
             <option value="24h">Últimas 24h</option>
             <option value="7d">Últimos 7 dias</option>
+          </select>
+          <select
+            className="select-sm"
+            value={radiusFilter}
+            title="Abrangência geográfica em km a partir do centro de Franca"
+            onChange={(e) => setRadiusFilter(e.target.value as RadiusFilter)}
+          >
+            <option value="ANY">Sem raio</option>
+            <option value="10">Até 10 km</option>
+            <option value="25">Até 25 km</option>
+            <option value="50">Até 50 km</option>
+            <option value="100">Até 100 km</option>
           </select>
         </div>
       </div>
@@ -439,7 +581,10 @@ export function EventsMapPage() {
           onFilterChange={setFilter}
           onToggleOnlyUnanswered={() => setOnlyUnanswered((prev) => !prev)}
           onResolveSelected={() => void recognizeSelected()}
+          canResolveSelected={canResolveSelected}
           onViewUser={(userId) => setViewUserId(userId)}
+          listScrollTop={listScrollTop}
+          onListScroll={setListScrollTop}
         />
 
         <section className="events-live-map-wrapper">
@@ -459,6 +604,38 @@ export function EventsMapPage() {
           apiClient={apiClient}
           onClose={() => setViewUserId(null)}
         />
+      )}
+
+      {pendingRecognition && (
+        <div className="recognize-overlay" onClick={() => setPendingRecognition(null)}>
+          <div className="recognize-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="recognize-modal-header">
+              <h3>Confirmar reconhecimento</h3>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPendingRecognition(null)}>
+                ✕
+              </button>
+            </div>
+            <p>
+              Confirme apenas se deseja reconhecer o evento abaixo.
+            </p>
+            <div className="recognize-summary">
+              <strong>{pendingRecognition.eventType === 'PANIC' ? 'Panico' : 'Saude'}</strong>
+              <span className={`badge ${pendingRecognition.status === 'OPEN' ? 'badge-error' : 'badge-pending'}`}>
+                {pendingRecognition.status}
+              </span>
+              <div>{pendingRecognition.user?.name ?? pendingRecognition.userId}</div>
+              <div>{new Date(pendingRecognition.createdAt).toLocaleString('pt-BR')}</div>
+            </div>
+            <div className="recognize-actions">
+              <button type="button" className="btn btn-ghost" onClick={() => setPendingRecognition(null)}>
+                Cancelar
+              </button>
+              <button type="button" className="btn btn-success" onClick={() => void confirmRecognizeSelected()}>
+                Confirmar reconhecimento
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

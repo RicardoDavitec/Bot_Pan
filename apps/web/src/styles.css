@@ -128,6 +128,27 @@ body {
   border-right: 1px solid var(--border);
   overflow-y: auto;
   z-index: 100;
+  transition: width 0.18s ease, min-width 0.18s ease;
+}
+
+.admin-sidebar.collapsed {
+  width: 58px;
+  min-width: 58px;
+  overflow: hidden;
+}
+
+.admin-sidebar-toggle {
+  position: absolute;
+  top: 10px;
+  right: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 999px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  z-index: 3;
 }
 
 .admin-brand {
@@ -139,6 +160,11 @@ body {
   text-decoration: none;
   letter-spacing: -0.3px;
   border-bottom: 1px solid var(--border);
+}
+
+.admin-sidebar.collapsed .admin-brand {
+  text-align: center;
+  padding: 20px 6px 16px;
 }
 
 .sidebar-nav {
@@ -622,6 +648,14 @@ tbody tr:last-child td { border-bottom: none; }
   margin: 4px 0 0;
 }
 
+.events-live-topbar .row {
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 10px 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
 .events-live-layout {
   min-height: 0;
   flex: 1;
@@ -810,9 +844,36 @@ tbody tr:last-child td { border-bottom: none; }
 }
 
 .map-info-window {
-  color: #0f172a;
-  font-size: 0.82rem;
-  min-width: 210px;
+  color: #e2e8f0;
+  font-size: 0.84rem;
+  min-width: 240px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.98));
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+}
+
+.map-info-window-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.map-info-window-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  margin-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.map-info-window-label {
+  color: #94a3b8;
+  font-weight: 600;
 }
 
 @keyframes alarmPulse {
@@ -859,11 +920,17 @@ tbody tr:last-child td { border-bottom: none; }
 .select-sm {
   padding: 4px 8px;
   border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
+  border: 1px solid rgba(148, 163, 184, 0.7);
+  background: rgba(15, 23, 42, 0.96);
+  color: #f8fafc;
   font-size: 0.82rem;
   cursor: pointer;
+}
+
+.select-sm:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
 }
 
 /* ── Botão ícone tiny (ex: info no item da sidebar) ────── */
@@ -880,6 +947,14 @@ tbody tr:last-child td { border-bottom: none; }
 }
 .btn-icon-tiny:hover {
   color: var(--primary);
+}
+
+.btn-icon-audio {
+  color: #22c55e;
+}
+
+.btn-icon-audio:hover {
+  color: #16a34a;
 }
 
 /* ── User detail modal ─────────────────────────────────── */
@@ -963,6 +1038,59 @@ tbody tr:last-child td { border-bottom: none; }
 }
 .user-detail-contact-item:last-child { border-bottom: none; }
 
+/* ── Reconhecimento criterioso ─────────────────────────── */
+.recognize-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.recognize-modal {
+  width: 100%;
+  max-width: 460px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.recognize-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.recognize-modal-header h3 {
+  margin: 0;
+}
+
+.recognize-summary {
+  border: 1px solid var(--border);
+  background: rgba(30, 41, 59, 0.6);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.recognize-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 /* ── Responsive ──────────────────────────────────────── */
 @media (max-width: 768px) {
   .admin-shell    { flex-direction: column; }
@@ -991,6 +1119,11 @@ tbody tr:last-child td { border-bottom: none; }
     width: 100%;
     min-width: 100%;
     max-height: 54vh;
+  }
+
+  .admin-sidebar.collapsed {
+    width: 100%;
+    min-width: 100%;
   }
 
   .events-live-sidebar.collapsed {

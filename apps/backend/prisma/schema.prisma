@@ -123,10 +123,18 @@ model PanicEvent {
   userId              String   @map("user_id")
   deviceId            String?  @map("device_id")
   createdAt           DateTime @default(now()) @map("created_at")
+  subEvent            Int      @default(0) @map("sub_event")
   status              String   @default("OPEN")
+  recognizedAt        DateTime? @map("recognized_at")
+  closedAt            DateTime? @map("closed_at")
   eventType           String   @default("PANIC") @map("event_type")
   triggerMode         String?  @map("trigger_mode")
   healthRiskProfile   String?  @map("health_risk_profile")
+  incidentSeverity    String?  @map("incident_severity")
+  assistanceType      String?  @map("assistance_type")
+  incidentOutcome     String?  @map("incident_outcome")
+  assistanceNotes     String?  @map("assistance_notes")
+  locationTrail       Json?    @map("location_trail")
   latitude            Float
   longitude           Float
   accuracyM           Float    @map("accuracy_m")

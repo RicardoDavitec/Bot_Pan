@@ -86,6 +86,7 @@ export interface PanicEventReceived {
   id: string;
   userId: string;
   createdAt: string;
+  subEvent?: number;
   status: string;
   eventType?: 'PANIC' | 'HEALTH';
   triggerMode?: 'DEFAULT' | 'CAMOUFLAGE' | 'HEALTH';
@@ -448,4 +449,18 @@ export const panicEvents = {
   get: (id: string) => api<PanicEventReceived & { notificationLogs?: unknown[] }>(`/panic-events/${id}`),
   getNotificationStatus: (id: string) => api<NotificationStatusItem[]>(`/panic-events/${id}/notification-status`),
   markRead: (id: string) => api<unknown>(`/panic-events/${id}/read`, { method: 'POST' }),
+  close: (id: string) => api<PanicEventReceived>(`/panic-events/${id}/close`, { method: 'PATCH' }),
+  createSubEvent: (
+    id: string,
+    payload: {
+      latitude: number;
+      longitude: number;
+      accuracyM: number;
+      capturedAt: string;
+      addressStreet?: string;
+      addressNeighborhood?: string;
+      addressCity?: string;
+      addressState?: string;
+    },
+  ) => api<PanicEventReceived>(`/panic-events/${id}/sub-event`, { method: 'POST', body: JSON.stringify(payload) }),
 };

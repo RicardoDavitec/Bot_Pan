@@ -1,4 +1,4 @@
-import { GoogleMap, InfoWindow, MarkerF, useJsApiLoader } from '@react-google-maps/api';
+import { GoogleMap, InfoWindow, MarkerF, PolylineF, useJsApiLoader } from '@react-google-maps/api';
 import { useEffect, useMemo, useRef } from 'react';
 import panicIcon from '../../assets/icons/panic-marker.svg';
 import healthIcon from '../../assets/icons/health-marker.svg';
@@ -19,6 +19,7 @@ const MULTI_EVENT_PADDING = 76;
 const GoogleMapCompat = GoogleMap as unknown as React.ComponentType<any>;
 const InfoWindowCompat = InfoWindow as unknown as React.ComponentType<any>;
 const MarkerCompat = MarkerF as unknown as React.ComponentType<any>;
+const PolylineCompat = PolylineF as unknown as React.ComponentType<any>;
 
 function hasCoordinates(event: LiveEvent) {
   return Number.isFinite(event.latitude) && Number.isFinite(event.longitude);
@@ -26,6 +27,12 @@ function hasCoordinates(event: LiveEvent) {
 
 function iconByType(eventType: string) {
   return eventType === 'HEALTH' ? healthIcon : panicIcon;
+}
+
+function getTrailPath(event: LiveEvent) {
+  return (event.locationTrail ?? [])
+    .filter((point) => Number.isFinite(point.latitude) && Number.isFinite(point.longitude))
+    .map((point) => ({ lat: point.latitude, lng: point.longitude }));
 }
 
 export function EventsLiveMap({
@@ -135,6 +142,25 @@ export function EventsLiveMap({
       }}
     >
       {mappableEvents.map((event) => {
+        const path = getTrailPath(event);
+        if (path.length < 2) return null;
+
+        return (
+          <PolylineCompat
+            key={`${event.id}-trail`}
+            path={path}
+            options={{
+              strokeColor: event.eventType === 'HEALTH' ? '#f59e0b' : '#ef4444',
+              strokeOpacity: 0.9,
+              strokeWeight: 3,
+              geodesic: true,
+              zIndex: 2,
+            }}
+          />
+        );
+      })}
+
+      {mappableEvents.map((event) => {
         const isSelected = event.id === selectedEventId;
         const isHovered = event.id === hoveredEventId;
         const urgency = urgencyClass(event.createdAt, event.status);
@@ -170,13 +196,23 @@ export function EventsLiveMap({
           onCloseClick={() => onSelectEvent('')}
         >
           <div className="map-info-window">
-            <strong>{infoEvent.eventType === 'PANIC' ? 'Alerta de Panico' : 'Alerta de Saude'}</strong>
-            <div>Status: {infoEvent.status}</div>
-            <div>Hora: {new Date(infoEvent.createdAt).toLocaleTimeString('pt-BR')}</div>
-            <div>
-              Local: {infoEvent.addressCity
-                ? `${infoEvent.addressCity}/${infoEvent.addressState ?? ''}`
-                : 'Coordenadas'}
+            <div className="map-info-window-header">
+              <strong>{infoEvent.eventType === 'PANIC' ? 'Alerta de Panico' : 'Alerta de Saude'}</strong>
+              <span className={`badge ${infoEvent.eventType === 'PANIC' ? 'badge-error' : 'badge-pending'}`}>
+                {infoEvent.status}
+              </span>
+            </div>
+            <div className="map-info-window-row">
+              <span className="map-info-window-label">Hora</span>
+              <span>{new Date(infoEvent.createdAt).toLocaleTimeString('pt-BR')}</span>
+            </div>
+            <div className="map-info-window-row">
+              <span className="map-info-window-label">Local</span>
+              <span>
+                {infoEvent.addressCity
+                  ? `${infoEvent.addressCity}/${infoEvent.addressState ?? ''}`
+                  : `${Number(infoEvent.latitude).toFixed(4)}, ${Number(infoEvent.longitude).toFixed(4)}`}
+              </span>
             </div>
           </div>
         </InfoWindowCompat>
