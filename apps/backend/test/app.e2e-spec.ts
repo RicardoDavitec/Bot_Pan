@@ -133,13 +133,11 @@ describe('Backend e2e', () => {
     expect(body.message).toEqual(expect.any(String));
   });
 
-  it('POST /auth/register creates a user and returns tokens', async () => {
+  it('POST /auth/register creates a user with pending account when self registered', async () => {
     prismaMock.user.findUnique
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce(null);
     prismaMock.user.create.mockResolvedValueOnce({ id: 'user-1' });
-    prismaMock.refreshToken.create.mockResolvedValueOnce({ id: 'token-1' });
-
     const payload = {
       email: 'maria@example.com',
       cpf: '12345678901',
@@ -160,10 +158,12 @@ describe('Backend e2e', () => {
 
     const body = await response.json();
     expect(body).toMatchObject({
-      expiresIn: 7200,
+      accountStatus: 'PENDING',
+      message: 'Cadastro recebido. Conta pendente de aprovação.',
+      notFoundCpfs: [],
     });
-    expect(body.accessToken).toEqual(expect.any(String));
-    expect(body.refreshToken).toEqual(expect.any(String));
+    expect(body.accessToken).toBeUndefined();
+    expect(body.refreshToken).toBeUndefined();
 
     expect(prismaMock.user.findUnique).toHaveBeenNthCalledWith(1, {
       where: { email: payload.email },
@@ -172,7 +172,7 @@ describe('Backend e2e', () => {
       where: { cpf: payload.cpf },
     });
     expect(prismaMock.user.create).toHaveBeenCalledWith({
-      data: {
+      data: expect.objectContaining({
         name: payload.name,
         email: payload.email,
         cpf: payload.cpf,
@@ -181,10 +181,11 @@ describe('Backend e2e', () => {
         active: true,
         supportOnly: false,
         registrationSource: payload.registrationSource,
+        accountStatus: 'PENDING',
         mustChangePassword: false,
-      },
+      }),
     });
-    expect(prismaMock.refreshToken.create).toHaveBeenCalledTimes(1);
+    expect(prismaMock.refreshToken.create).not.toHaveBeenCalled();
   });
 
   it('POST /auth/login authenticates a user and returns tokens', async () => {
