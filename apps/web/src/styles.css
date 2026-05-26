@@ -636,7 +636,7 @@ tbody tr:last-child td { border-bottom: none; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .events-live-topbar h2 {
@@ -649,10 +649,13 @@ tbody tr:last-child td { border-bottom: none; }
 }
 
 .events-live-topbar .row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   background: rgba(15, 23, 42, 0.92);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 10px 12px;
+  padding: 4px 8px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
@@ -918,6 +921,7 @@ tbody tr:last-child td { border-bottom: none; }
 
 /* ── Select pequeno (topbar) ───────────────────────────── */
 .select-sm {
+  height: 30px;
   padding: 4px 8px;
   border-radius: var(--radius);
   border: 1px solid rgba(148, 163, 184, 0.7);
@@ -925,6 +929,8 @@ tbody tr:last-child td { border-bottom: none; }
   color: #f8fafc;
   font-size: 0.82rem;
   cursor: pointer;
+  width: auto;
+  min-width: 140px;
 }
 
 .select-sm:focus {
