@@ -951,4 +951,70 @@ export class PanicEventsService {
       select: panicEventSelectWithUser,
     });
   }
+
+  async acknowledgeAlert(contactUserId: string, panicEventId: string, status: 'ACKNOWLEDGED' | 'REJECTED' = 'ACKNOWLEDGED') {
+    const panicEvent = await this.prisma.panicEvent.findUnique({
+      where: { id: panicEventId },
+      select: { id: true, userId: true, status: true, createdAt: true },
+    });
+
+    if (!panicEvent) {
+      throw new NotFoundException('Evento de pânico não encontrado');
+    }
+
+    // Valida que contactUserId é um contato autorizado do owner
+    const contact = await this.prisma.emergencyContact.findFirst({
+      where: {
+        userId: panicEvent.userId,
+        contactUserId,
+      },
+      select: { id: true, name: true },
+    });
+
+    if (!contact) {
+      throw new ForbiddenException('Contato não autorizado para este evento');
+    }
+
+    const now = new Date();
+    const responseTimeS = Math.round((now.getTime() - panicEvent.createdAt.getTime()) / 1000);
+
+    // Registra o reconhecimento
+    const acknowledge = await this.prisma.panicEventAcknowledge.upsert({
+      where: {
+        panicEventId_contactUserId: {
+          panicEventId,
+          contactUserId,
+        },
+      },
+      create: {
+        panicEventId,
+        contactUserId,
+        status,
+        acknowledgedAt: now,
+        responseTimeS,
+      },
+      update: {
+        status,
+        acknowledgedAt: now,
+        responseTimeS,
+      },
+    });
+
+    // Notifica que houve reconhecimento
+    const updatedEvent = await this.prisma.panicEvent.findUnique({
+      where: { id: panicEventId },
+      select: panicEventSelect,
+    });
+
+    this.events$.next({ ...updatedEvent });
+
+    return {
+      id: acknowledge.id,
+      panicEventId: acknowledge.panicEventId,
+      contactUserId: acknowledge.contactUserId,
+      status: acknowledge.status,
+      acknowledgedAt: acknowledge.acknowledgedAt,
+      responseTimeS: acknowledge.responseTimeS,
+    };
+  }
 }

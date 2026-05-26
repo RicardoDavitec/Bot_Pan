@@ -449,6 +449,14 @@ export const panicEvents = {
   get: (id: string) => api<PanicEventReceived & { notificationLogs?: unknown[] }>(`/panic-events/${id}`),
   getNotificationStatus: (id: string) => api<NotificationStatusItem[]>(`/panic-events/${id}/notification-status`),
   markRead: (id: string) => api<unknown>(`/panic-events/${id}/read`, { method: 'POST' }),
+  acknowledgeAlert: (id: string, status: 'ACKNOWLEDGED' | 'REJECTED' = 'ACKNOWLEDGED') =>
+    api<{ id: string; panicEventId: string; status: string; acknowledgedAt: string; responseTimeS: number }>(
+      `/panic-events/${id}/acknowledge-alert`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ status }),
+      },
+    ),
   close: (id: string) => api<PanicEventReceived>(`/panic-events/${id}/close`, { method: 'PATCH' }),
   createSubEvent: (
     id: string,

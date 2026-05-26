@@ -32,7 +32,7 @@ import { mkdirSync } from 'fs';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
-import { CreatePanicEventDto, CreateSubEventDto } from './dto';
+import { CreatePanicEventDto, CreateSubEventDto, AcknowledgeAlertDto } from './dto';
 import { PanicEventsService } from './panic-events.service';
 
 const panicAudioUploadDir = join(process.cwd(), 'uploads', 'panic-audio');
@@ -189,6 +189,19 @@ export class PanicEventsController {
   @ApiResponse({ status: 201, description: 'Leitura registrada com sucesso' })
   markAsRead(@Request() req: { user: { id: string } }, @Param('id') id: string) {
     return this.panicEventsService.markAsRead(req.user.id, id);
+  }
+
+  @Post(':id/acknowledge-alert')
+  @ApiOperation({ summary: 'Contato reconhece alerta de pânico (aceitar/rejeitar) com áudio em loop' })
+  @ApiResponse({ status: 201, description: 'Alerta reconhecido com sucesso' })
+  @ApiResponse({ status: 404, description: 'Evento não encontrado' })
+  @ApiResponse({ status: 403, description: 'Contato não autorizado para este evento' })
+  acknowledgeAlert(
+    @Request() req: { user: { id: string } },
+    @Param('id') id: string,
+    @Body() dto: AcknowledgeAlertDto,
+  ) {
+    return this.panicEventsService.acknowledgeAlert(req.user.id, id, dto.status);
   }
 
   @Post(':id/acknowledge')

@@ -150,6 +150,7 @@ model PanicEvent {
   device           Device?                  @relation(fields: [deviceId], references: [id], onDelete: SetNull)
   notificationLogs PanicNotificationLog[]
   readReceipts     PanicEventReadReceipt[]
+  acknowledgements PanicEventAcknowledge[]
   escalationLogs   PanicEscalationLog[]
 
   @@index([userId, eventType])
@@ -165,6 +166,22 @@ model PanicEventReadReceipt {
   panicEvent PanicEvent @relation(fields: [panicEventId], references: [id], onDelete: Cascade)
 
   @@unique([panicEventId, contactUserId])
+}
+
+model PanicEventAcknowledge {
+  id              String   @id @default(uuid())
+  panicEventId    String   @map("panic_event_id")
+  contactUserId   String   @map("contact_user_id")
+  acknowledgedAt  DateTime @default(now()) @map("acknowledged_at")
+  status          String   @default("ACKNOWLEDGED") // ACKNOWLEDGED | REJECTED
+  responseTimeS   Int?     @map("response_time_s") // tempo em segundos do disparo até reconhecimento
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  panicEvent PanicEvent @relation(fields: [panicEventId], references: [id], onDelete: Cascade)
+
+  @@unique([panicEventId, contactUserId])
+  @@index([panicEventId])
+  @@index([contactUserId])
 }
 
 model PanicNotificationLog {
