@@ -4,20 +4,21 @@
 Padronizar a rotina de alteração, validação e registro no repositório com um fluxo simples, rígido e rastreável.
 
 ## Formato obrigatorio de commit
-`<emoji> <tipo>(<escopo>): <mensagem-curta-pt-br-sem-acentos>_DD_MM_YY-hh_mm`
+`<gitmoji> <tipo>(<escopo>): <mensagem-curta-pt-br-sem-acentos>_DD-MM-AA_hh-mm`
 
 ## Regras do padrao
 - Usar conventional commits com tipo semantico internacional, como `feat`, `fix`, `docs`, `chore`, `refactor`.
-- Incluir git emoji no inicio, alinhado ao tipo do commit.
+- Incluir gitmoji no inicio, coerente com o tipo e o contexto do commit.
 - Mensagem curta em portugues-BR, sem acentos e sem caracteres especiais extras.
 - Uma intencao principal por commit.
-- Data e hora sempre no final no formato `DD_MM_YY-hh_mm`.
+- Data e hora sempre no final no formato `DD-MM-AA_hh-mm` (comando: `TZ=America/Sao_Paulo date '+%d-%m-%y_%H-%M'`).
+- Skill detalhado: `.github/skills/commit/SKILL.md`
 
 ## Exemplos
-- `✨ feat(backend): adicionar health check_09_04_26-14_30`
-- `📝 docs(plano): atualizar checklist_09_04_26-15_05`
-- `🐛 fix(mobile): corrigir abertura do botao_09_04_26-18_10`
-- `♻️ refactor(estrutura): reorganizar documentos_09_04_26-19_42`
+- `✨ feat(backend): adicionar health check_08-06-26_11-30`
+- `📝 docs(plano): atualizar checklist_08-06-26_15-05`
+- `🐛 fix(mobile): corrigir abertura do botao_08-06-26_18-10`
+- `♻️ refactor(estrutura): reorganizar documentos_08-06-26_19-42`
 
 ## Fluxo operacional recomendado
 1. Entender a mudança.

@@ -55,7 +55,6 @@
   - API: `/panic-events/stream`, `/panic-events/admin`, `/panic-events/:id/close`
 
 ## 3. Fluxograma detalhado do ciclo funcional
-
 ```mermaid
 flowchart TD
   A[Usuário aciona Botão do Pânico] -->|Evento humano| B[App Mobile envia pedido de ajuda]
@@ -78,7 +77,4 @@ flowchart TD
   M -->|Registro final| N[Logs e relatórios completos]
 ```
 
----
-
-- Documento gerado automaticamente em 25/05/2026.
-- Consulte arquivos-fonte e docs para detalhes de implementação.
+- Documento gerado em 25/05/2026.

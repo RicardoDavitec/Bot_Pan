@@ -1,6 +1,7 @@
 # Guia de uso dos skills — Bot_Pan
 
 ## Mapa rápido
+- `commit`: mensagem de commit com gitmoji, conventional commits, PT-BR sem acento e timestamp.
 - `documentar`: progresso, plano, guia, decisão e documentação operacional.
 - `registrar-tentativa`: erro, falha, tentativa de build, deploy ou configuração.
 - `revisar-docs`: auditoria de estrutura, nomes e links em `docs/`.
@@ -8,6 +9,7 @@
 - `backup`: cópia de segurança antes de mudanças relevantes.
 
 ## Frases recomendadas
+- Commit: "faça commit e push seguindo o padrao corporativo"
 - Documentar: "documente o plano da semana"
 - Registrar tentativa: "registre essa falha de build"
 - Revisar docs: "audite a documentação do projeto"

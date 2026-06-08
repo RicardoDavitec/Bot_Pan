@@ -50,6 +50,7 @@ Bot_Pan é um projeto monorepo unificado com backend, web, mobile e documentaç�
 - Manter o plano, os checklists e os todo lists como fonte principal de direção para a execução.
 
 ## Skills recomendados
+- `commit` para mensagem de commit com gitmoji, conventional commits e timestamp.
 - `documentar` para planos, guias, progresso e decisões.
 - `registrar-tentativa` para falhas, builds, deploys e configurações.
 - `revisar-docs` para auditoria de estrutura e links.
@@ -62,24 +63,23 @@ Bot_Pan é um projeto monorepo unificado com backend, web, mobile e documentaç�
 
 ## Padrão de commit rígido
 ### Formato obrigatório
-`<emoji> <tipo>(<escopo>): <mensagem-em-pt-br>_DD-MM-YY_hh:mm`
+`<gitmoji> <tipo>(<escopo>): <mensagem-em-pt-br-sem-acentos>_DD-MM-AA_hh-mm`
 
 ### Regras
 - Usar conventional commits com tipo semântico internacional, como `feat`, `fix`, `docs`, `chore`, `refactor`.
-- Incluir git emoji no início, alinhado ao tipo do commit.
-- Mensagem curta em português-BR.
-- Preferir sem acentos, para evitar atrito entre ferramentas.
+- Incluir gitmoji no início, coerente com o tipo e o contexto do commit.
+- Mensagem curta em português-BR, sem acentuação e sem caracteres especiais desnecessários.
 - Manter uma intenção principal por commit.
-- Incluir data e hora no final.
+- Finalizar com timestamp `_DD-MM-AA_hh-mm` (dia-mês-ano_hora-minuto, fuso `America/Sao_Paulo`).
 
 ### Exemplo
-- `✨ feat(backend): adicionar health check_09-04-26_14:30`
+- `✨ feat(backend): adicionar health check_08-06-26_11-30`
 
 ### Exemplos
-- `✨ feat(backend): adicionar health check_09-04-26_14:30`
-- `📝 docs(infra): atualizar visao grafica_09-04-26_15:05`
-- `🐛 fix(mobile): corrigir fluxo de pânico_09-04-26_18:10`
-- `♻️ refactor(estrutura): reorganizar docs_09-04-26_19:42`
+- `✨ feat(backend): adicionar health check_08-06-26_11-30`
+- `📝 docs(infra): atualizar visao grafica_08-06-26_15-05`
+- `🐛 fix(mobile): corrigir fluxo de panico_08-06-26_18-10`
+- `♻️ refactor(estrutura): reorganizar docs_08-06-26_19-42`
 
 ## Ordem recomendada de trabalho
 1. Entender o impacto.

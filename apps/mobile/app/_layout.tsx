@@ -45,47 +45,48 @@ function RootLayoutContent() {
 
     const startAlarmVibration = () => {
       Vibration.vibrate([0, 700, 300, 700, 300, 700], true);
-
-      // Remover o timeout de 60s — manter vibrando até reconhecimento
-      // if (vibrationTimerRef.current) {
-      //   clearTimeout(vibrationTimerRef.current);
-      // }
-
-      // vibrationTimerRef.current = setTimeout(() => {
-      //   stopAlarmVibration();
-      // }, 60000);
     };
 
-    const receivedSub = Notifications.addNotificationReceivedListener(async (notification) => {
+    const receivedSub = Notifications.addNotificationReceivedListener((notification) => {
       const panicEventId = notification.request.content.data?.panicEventId;
+      const ownerName = notification.request.content.data?.ownerName || 'Pessoa';
+      const ownerPhone = notification.request.content.data?.ownerPhone;
+      const latitude = notification.request.content.data?.latitude ? parseFloat(notification.request.content.data.latitude) : undefined;
+      const longitude = notification.request.content.data?.longitude ? parseFloat(notification.request.content.data.longitude) : undefined;
+      const address = notification.request.content.data?.address;
+
       if (typeof panicEventId !== 'string' || panicEventId.length === 0) {
         return;
       }
 
-      try {
-        // Buscar detalhes do evento
-        const eventData = await panicEvents.getReceived(panicEventId);
-        setEventDetails(eventData);
+      // Mostrar modal IMEDIATAMENTE com dados da notificação
+      console.log('[Notification] Mostrando alerta para evento:', panicEventId);
+      showAlert({
+        eventId: panicEventId,
+        ownerName,
+        ownerPhone,
+        latitude,
+        longitude,
+        address,
+      });
 
-        // Disparar modal de alerta
-        showAlert({
-          eventId: panicEventId,
-          ownerName: (eventData.user?.name) || 'Pessoa', // Usar nome do owner se disponível
-          address: eventData.addressStreet ? `${eventData.addressStreet}, ${eventData.addressCity}` : undefined,
-          latitude: eventData.latitude,
-          longitude: eventData.longitude,
+      // Iniciar vibração
+      startAlarmVibration();
+
+      // Buscar detalhes em background (não bloqueia modal)
+      panicEvents
+        .getReceived(panicEventId)
+        .then((eventData) => {
+          console.log('[Notification] Detalhes do evento carregados');
+          setEventDetails(eventData);
+        })
+        .catch((error) => {
+          console.error('[Notification] Erro ao buscar detalhes:', error);
         });
-
-        // Iniciar vibração/áudio (a modal cuida do áudio)
-        startAlarmVibration();
-      } catch (error) {
-        console.error('Erro ao processár notificação:', error);
-      }
     });
 
     const responseSub = Notifications.addNotificationResponseReceivedListener(() => {
       // Parar vibração quando o usuário interage com a notificação
-      // (mas a modal cuida de parar o som)
       Vibration.cancel();
     });
 
@@ -100,6 +101,7 @@ function RootLayoutContent() {
   }, [showAlert]);
 
   const handleAcknowledge = (status: 'ACKNOWLEDGED' | 'REJECTED') => {
+    console.log('[Modal] Reconhecimento:', status);
     Vibration.cancel();
     closeAlert();
     setEventDetails(null);
@@ -121,7 +123,7 @@ function RootLayoutContent() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
 
-      {alert && eventDetails && (
+      {alert && (
         <AcknowledgeAlertModal
           visible={!!alert}
           eventId={alert.eventId}

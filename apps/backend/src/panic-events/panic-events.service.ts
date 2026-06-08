@@ -149,7 +149,7 @@ export class PanicEventsService {
     });
 
     // Disparo de notificação é best-effort: falha de push não invalida a criação do evento.
-    this.notifyEmergencyContacts(userId, panicEvent.id, panicEvent.eventType).catch((error: unknown) => {
+    this.notifyEmergencyContacts(userId, panicEvent).catch((error: unknown) => {
       const msg = error instanceof Error ? error.message : String(error);
       this.logger.error(`Falha ao notificar contatos do evento ${panicEvent.id}: ${msg}`);
     });
@@ -162,12 +162,11 @@ export class PanicEventsService {
 
   private async notifyEmergencyContacts(
     ownerUserId: string,
-    panicEventId: string,
-    eventType: string,
+    panicEvent: any, // PanicEvent with id, eventType, latitude, longitude, addressStreet, etc.
   ) {
     const owner = await this.prisma.user.findUnique({
       where: { id: ownerUserId },
-      select: { name: true },
+      select: { name: true, phone: true },
     });
 
     const contacts = await this.prisma.emergencyContact.findMany({
@@ -185,7 +184,7 @@ export class PanicEventsService {
     });
 
     if (contacts.length === 0) {
-      this.logger.log(`Evento ${panicEventId} sem contatos de emergencia para notificar`);
+      this.logger.log(`Evento ${panicEvent.id} sem contatos de emergencia para notificar`);
       return;
     }
 
@@ -218,7 +217,7 @@ export class PanicEventsService {
         unresolvedContacts.map((c) =>
           this.prisma.panicNotificationLog.create({
             data: {
-              panicEventId,
+              panicEventId: panicEvent.id,
               targetToken: `contact:${c.contactId}`,
               targetContactId: c.contactId,
               attemptType: 'CONTACT_RESOLUTION',
@@ -242,7 +241,7 @@ export class PanicEventsService {
       linkedUsers.map((u) => [u.id, u.phone]).filter((entry): entry is [string, string] => !!entry[1]),
     );
 
-    const immediateSmsMessage = this.buildImmediateSmsMessage(eventType, owner?.name, panicEventId);
+    const immediateSmsMessage = this.buildImmediateSmsMessage(panicEvent.eventType, owner?.name, panicEvent.id);
     const smsAttemptedPhones = new Set<string>();
     const escalationLogs = (this.prisma as any).panicEscalationLog;
 
@@ -261,14 +260,14 @@ export class PanicEventsService {
       const smsResult = await this.smsNotificationService.sendSms({
         to: candidatePhone,
         message: immediateSmsMessage,
-        panicEventId,
-        eventType,
+        panicEventId: panicEvent.id,
+        eventType: panicEvent.eventType,
         contactId: contact.contactId,
       });
 
       await this.prisma.panicNotificationLog.create({
         data: {
-          panicEventId,
+          panicEventId: panicEvent.id,
           targetToken: `sms:${candidatePhone}`,
           targetUserId: contact.resolvedUserId,
           targetContactId: contact.contactId,
@@ -286,8 +285,8 @@ export class PanicEventsService {
 
       await escalationLogs.create({
         data: {
-          panicEventId,
-          eventType,
+          panicEventId: panicEvent.id,
+          eventType: panicEvent.eventType,
           channel: 'SMS',
           stage: 'IMMEDIATE_SMS_ATTEMPT',
           targetContactId: contact.contactId,
@@ -321,7 +320,7 @@ export class PanicEventsService {
     );
 
     if (contactUserIds.length === 0) {
-      this.logger.log(`Evento ${panicEventId} sem contatos vinculados a usuarios para push`);
+      this.logger.log(`Evento ${panicEvent.id} sem contatos vinculados a usuarios para push`);
       return;
     }
 
@@ -356,7 +355,7 @@ export class PanicEventsService {
         linkedContactsWithoutToken.map((c) =>
           this.prisma.panicNotificationLog.create({
             data: {
-              panicEventId,
+              panicEventId: panicEvent.id,
               targetToken: `user:${c.resolvedUserId}`,
               targetUserId: c.resolvedUserId,
               targetContactId: c.contactId,
@@ -372,11 +371,20 @@ export class PanicEventsService {
     const expoTokens = tokens.filter((t) => /^ExponentPushToken\[.+\]$|^ExpoPushToken\[.+\]$/i.test(t.token));
 
     if (expoTokens.length === 0) {
-      this.logger.log(`Evento ${panicEventId} sem device tokens Expo nos contatos vinculados`);
+      this.logger.log(`Evento ${panicEvent.id} sem device tokens Expo nos contatos vinculados`);
       return;
     }
 
-    const notificationContent = this.buildNotificationContent(eventType, owner?.name);
+    // Formatar address completo
+    const addressParts = [
+      panicEvent.addressStreet,
+      panicEvent.addressNeighborhood,
+      panicEvent.addressCity,
+      panicEvent.addressState,
+    ].filter((part) => !!part);
+    const formattedAddress = addressParts.join(', ');
+
+    const notificationContent = this.buildNotificationContent(panicEvent.eventType, owner?.name);
     const body = expoTokens.map((tokenRow) => ({
       to: tokenRow.token,
       sound: 'default',
@@ -385,8 +393,13 @@ export class PanicEventsService {
       title: notificationContent.title,
       body: notificationContent.body,
       data: {
-        panicEventId,
-        eventType,
+        panicEventId: panicEvent.id,
+        eventType: panicEvent.eventType,
+        ownerName: owner?.name ?? 'Usuário',
+        ownerPhone: owner?.phone ?? '',
+        latitude: panicEvent.latitude.toString(),
+        longitude: panicEvent.longitude.toString(),
+        address: formattedAddress,
       },
     }));
     this.logger.debug(`notifyEmergencyContacts: sending ${body.length} expo messages, sample=${JSON.stringify(body[0])}`);
@@ -408,7 +421,7 @@ export class PanicEventsService {
         expoTokens.map((tokenRow) =>
           this.prisma.panicNotificationLog.create({
             data: {
-              panicEventId,
+              panicEventId: panicEvent.id,
               targetToken: tokenRow.token,
               targetUserId: tokenRow.ownerId,
               platform: tokenRow.platform,
@@ -450,7 +463,7 @@ export class PanicEventsService {
 
         return this.prisma.panicNotificationLog.create({
           data: {
-            panicEventId,
+            panicEventId: panicEvent.id,
             targetToken: tokenRow.token,
             targetUserId: tokenRow.ownerId,
             platform: tokenRow.platform,
