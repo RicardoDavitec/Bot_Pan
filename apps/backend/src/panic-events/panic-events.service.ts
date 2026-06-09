@@ -155,7 +155,7 @@ export class PanicEventsService {
     });
 
     // Emite evento para subscribers SSE
-    this.events$.next({ ...panicEvent });
+    this.emitLiveEvent(panicEvent);
 
     return panicEvent;
   }
@@ -387,7 +387,7 @@ export class PanicEventsService {
     const notificationContent = this.buildNotificationContent(panicEvent.eventType, owner?.name);
     const body = expoTokens.map((tokenRow) => ({
       to: tokenRow.token,
-      sound: 'default',
+      sound: 'emergency_alarm',
       priority: 'high',
       channelId: 'emergency-alerts',
       title: notificationContent.title,
@@ -659,7 +659,7 @@ export class PanicEventsService {
     });
 
     // Atualiza painel ao vivo (SSE) para refletir ACKNOWLEDGED/leituras em tempo real.
-    this.events$.next({ ...updatedEvent });
+    this.emitLiveEvent(updatedEvent);
 
     // Push reverso ao dono do evento: notifica que o contato reconheceu o alerta.
     this.notifyOwnerOfReadReceipt(panicEvent.userId, contact.name, panicEvent.triggerMode, panicEventId).catch(() => {});
@@ -747,7 +747,7 @@ export class PanicEventsService {
     });
 
     // Atualiza o painel ao vivo para refletir o status imediatamente.
-    this.events$.next({ ...updatedEvent });
+    this.emitLiveEvent(updatedEvent);
 
     return {
       id: updatedEvent.id,
@@ -923,7 +923,7 @@ export class PanicEventsService {
       select: panicEventSelect,
     });
 
-    this.events$.next({ ...updated });
+    this.emitLiveEvent(updated);
 
     return updated;
   }
@@ -1019,7 +1019,7 @@ export class PanicEventsService {
       select: panicEventSelect,
     });
 
-    this.events$.next({ ...updatedEvent });
+    this.emitLiveEvent(updatedEvent);
 
     return {
       id: acknowledge.id,
@@ -1029,5 +1029,50 @@ export class PanicEventsService {
       acknowledgedAt: acknowledge.acknowledgedAt,
       responseTimeS: acknowledge.responseTimeS,
     };
+  }
+
+  private normalizeLocationTrail(
+    value: unknown,
+  ): Array<{ latitude: number; longitude: number; capturedAt?: string }> {
+    if (value == null) return [];
+
+    let candidate: unknown = value;
+    if (typeof candidate === 'string') {
+      try {
+        candidate = JSON.parse(candidate);
+      } catch {
+        return [];
+      }
+    }
+
+    const toPoint = (point: Record<string, unknown>) => ({
+      latitude: Number(point.latitude),
+      longitude: Number(point.longitude),
+      capturedAt: typeof point.capturedAt === 'string' ? point.capturedAt : undefined,
+    });
+
+    const isPoint = (point: unknown): point is Record<string, unknown> => {
+      if (!point || typeof point !== 'object') return false;
+      const row = point as Record<string, unknown>;
+      return Number.isFinite(Number(row.latitude)) && Number.isFinite(Number(row.longitude));
+    };
+
+    if (Array.isArray(candidate)) {
+      return candidate.filter(isPoint).map(toPoint);
+    }
+
+    if (isPoint(candidate)) {
+      return [toPoint(candidate)];
+    }
+
+    return [];
+  }
+
+  private emitLiveEvent(event: Record<string, unknown> | null | undefined) {
+    if (!event) return;
+    this.events$.next({
+      ...event,
+      locationTrail: this.normalizeLocationTrail(event.locationTrail),
+    });
   }
 }
