@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { stopEmergencyAlarm, testEmergencyAlarm } from './emergency-alarm';
 import {
   loadAlarmLocalSettings,
   saveAlarmLocalSettings,
@@ -18,6 +19,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
   const [settings, setSettings] = useState<AppSettings>({});
   const [alarmSettings, setAlarmSettings] = useState<AlarmLocalSettings>(() => loadAlarmLocalSettings());
   const [saving, setSaving] = useState(false);
+  const [testingAlarm, setTestingAlarm] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -101,6 +103,30 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           <p className="muted small">
             Essas preferências são locais do navegador do operador e têm prioridade no painel de Eventos ao Vivo.
           </p>
+          <div className="row">
+            <button
+              className="btn btn-sm btn-ghost"
+              type="button"
+              disabled={testingAlarm}
+              onClick={async () => {
+                setTestingAlarm(true);
+                try {
+                  await testEmergencyAlarm('PANIC');
+                } finally {
+                  setTestingAlarm(false);
+                }
+              }}
+            >
+              {testingAlarm ? 'Testando...' : 'Testar alarme sonoro'}
+            </button>
+            <button
+              className="btn btn-sm btn-ghost"
+              type="button"
+              onClick={() => stopEmergencyAlarm()}
+            >
+              Parar teste
+            </button>
+          </div>
         </div>
       </div>
       <div className="card" style={{ maxWidth: 640 }}>

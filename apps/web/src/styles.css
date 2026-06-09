@@ -623,6 +623,22 @@ tbody tr:last-child td { border-bottom: none; }
   color: #fde68a;
 }
 
+.alarm-audio-hint {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  opacity: 0.95;
+}
+
+.alarm-audio-hint-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+
 /* ── Live Events Map ─────────────────────────────────── */
 .events-live-page {
   display: flex;

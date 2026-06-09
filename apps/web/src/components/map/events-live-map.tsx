@@ -2,6 +2,7 @@ import { GoogleMap, InfoWindow, MarkerF, PolylineF, useJsApiLoader } from '@reac
 import { useEffect, useMemo, useRef } from 'react';
 import panicIcon from '../../assets/icons/panic-marker.svg';
 import healthIcon from '../../assets/icons/health-marker.svg';
+import { normalizeLocationTrail } from '../../lib/location-trail';
 import { LiveEvent, urgencyClass } from '../../pages/admin/live-events-types';
 
 type EventsLiveMapProps = {
@@ -30,9 +31,10 @@ function iconByType(eventType: string) {
 }
 
 function getTrailPath(event: LiveEvent) {
-  return (event.locationTrail ?? [])
-    .filter((point) => Number.isFinite(point.latitude) && Number.isFinite(point.longitude))
-    .map((point) => ({ lat: point.latitude, lng: point.longitude }));
+  return normalizeLocationTrail(event.locationTrail).map((point) => ({
+    lat: point.latitude,
+    lng: point.longitude,
+  }));
 }
 
 export function EventsLiveMap({

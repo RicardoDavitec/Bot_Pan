@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
 import { getAdminBranch } from '../admin/permissions';
+import { setupEmergencyAlarmUnlock } from '../admin/emergency-alarm';
 
 function NavGroup({
   label,
@@ -32,6 +33,8 @@ function NavGroup({
 export function AdminLayout() {
   const { user, signOut } = useAuth();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  useEffect(() => setupEmergencyAlarmUnlock(), []);
   const isMaster = user?.role === 'ADMIN_MASTER';
   const branch = getAdminBranch(user);
   const navClass = ({ isActive }: { isActive: boolean }) =>

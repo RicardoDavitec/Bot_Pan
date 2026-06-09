@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
-import {
-  loadAlarmLocalSettings,
-  saveAlarmLocalSettings,
-  type AlarmLocalSettings,
-} from '../../admin/local-settings';
+import { ensureEmergencyAlarmAudio, startEmergencyAlarm } from '../../admin/emergency-alarm';
+import { useLiveEventAlarm } from '../../admin/use-live-event-alarm';
+import { EmergencyAlarmBanner } from '../../components/admin/emergency-alarm-banner';
 
 type LiveEvent = {
   id: string;
@@ -23,33 +21,6 @@ type LiveEvent = {
 const MAX_EVENTS = 50;
 const RECONNECT_DELAY_MS = 5000;
 const MAX_RECONNECTS = 3;
-const ALARM_VISIBLE_MS = 14000;
-
-function playAlertTone(eventType: string) {
-  if (typeof window === 'undefined' || !window.AudioContext) return;
-  const ctx = new window.AudioContext();
-  const base = eventType === 'HEALTH' ? 740 : 920;
-
-  // Sequencia curta para alarmar sem manter audio continuo.
-  [0, 0.22, 0.46].forEach((offset, idx) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = idx % 2 === 0 ? 'sawtooth' : 'square';
-    osc.frequency.value = base + idx * 70;
-    gain.gain.value = 0.0001;
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    const start = ctx.currentTime + offset;
-    gain.gain.exponentialRampToValueAtTime(0.2, start + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.18);
-    osc.start(start);
-    osc.stop(start + 0.2);
-  });
-
-  setTimeout(() => {
-    void ctx.close();
-  }, 1200);
-}
 
 function eventTypeLabel(type: string) {
   if (type === 'HEALTH') return { label: 'Saúde', cls: 'badge-pending' };
@@ -68,45 +39,18 @@ export function AdminEventsPage() {
   const [events, setEvents] = useState<LiveEvent[]>([]);
   const [connected, setConnected] = useState(false);
   const [fallbackPolling, setFallbackPolling] = useState(false);
-  const [alarmSettings, setAlarmSettings] = useState<AlarmLocalSettings>(() => loadAlarmLocalSettings());
-  const [activeAlarmEvent, setActiveAlarmEvent] = useState<LiveEvent | null>(null);
-  const [alarmVisible, setAlarmVisible] = useState(false);
-  const alarmSettingsRef = useRef<AlarmLocalSettings>(alarmSettings);
+  const {
+    alarmSettings,
+    activeAlarmEvent,
+    alarmVisible,
+    audioReady,
+    updateAlarmSettings,
+    triggerAlarm,
+    dismissAlarm,
+  } = useLiveEventAlarm();
   const reconnectCount = useRef(0);
   const esRef = useRef<EventSource | null>(null);
   const knownEventIdsRef = useRef<Set<string>>(new Set());
-  const alarmHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    alarmSettingsRef.current = alarmSettings;
-  }, [alarmSettings]);
-
-  function updateAlarmSettings(patch: Partial<AlarmLocalSettings>) {
-    setAlarmSettings((prev) => {
-      const next = { ...prev, ...patch };
-      saveAlarmLocalSettings(next);
-      return next;
-    });
-  }
-
-  function triggerAlarm(event: LiveEvent) {
-    if (event.eventType !== 'PANIC' && event.eventType !== 'HEALTH') return;
-
-    if (alarmSettingsRef.current.soundEnabled) {
-      playAlertTone(event.eventType);
-    }
-
-    if (alarmSettingsRef.current.visualEnabled) {
-      setActiveAlarmEvent(event);
-      setAlarmVisible(true);
-      if (alarmHideTimerRef.current) {
-        clearTimeout(alarmHideTimerRef.current);
-      }
-      alarmHideTimerRef.current = setTimeout(() => {
-        setAlarmVisible(false);
-      }, ALARM_VISIBLE_MS);
-    }
-  }
 
   function ingestEvent(event: LiveEvent) {
     const alreadyKnown = knownEventIdsRef.current.has(event.id);
@@ -139,7 +83,6 @@ export function AdminEventsPage() {
       if (!token) {
         return;
       }
-      // EventSource does not support headers natively; use query param for token
       const url = `/api/panic-events/stream?token=${encodeURIComponent(token)}`;
       const es = new EventSource(url);
       esRef.current = es;
@@ -165,7 +108,6 @@ export function AdminEventsPage() {
           setFallbackPolling(true);
         }
 
-        // Continua tentando SSE mesmo em fallback para retornar ao modo em tempo real.
         reconnectTimer = setTimeout(connect, RECONNECT_DELAY_MS);
       };
     }
@@ -180,7 +122,6 @@ export function AdminEventsPage() {
     };
   }, [accessToken]);
 
-  // Fallback: polling a cada 5s se SSE falhou
   useEffect(() => {
     if (!fallbackPolling) return;
     const id = setInterval(async () => {
@@ -196,14 +137,6 @@ export function AdminEventsPage() {
     }, 5000);
     return () => clearInterval(id);
   }, [fallbackPolling, accessToken]);
-
-  useEffect(() => {
-    return () => {
-      if (alarmHideTimerRef.current) {
-        clearTimeout(alarmHideTimerRef.current);
-      }
-    };
-  }, []);
 
   return (
     <>
@@ -240,16 +173,22 @@ export function AdminEventsPage() {
         </div>
       </div>
 
-      {alarmVisible && activeAlarmEvent && (
-        <div className={`alarm-banner ${activeAlarmEvent.eventType === 'PANIC' ? 'alarm-banner-panic' : 'alarm-banner-health'}`}>
-          <div>
-            <strong>ALERTA IMEDIATO: {activeAlarmEvent.eventType === 'PANIC' ? 'PANICO' : 'SAUDE'}</strong>
-            <div className="small">Novo evento em {new Date(activeAlarmEvent.createdAt).toLocaleTimeString('pt-BR')}</div>
-          </div>
-          <button className="btn btn-sm btn-ghost" type="button" onClick={() => setAlarmVisible(false)}>
-            Dispensar
-          </button>
-        </div>
+      {activeAlarmEvent && (
+        <EmergencyAlarmBanner
+          visible={alarmVisible}
+          eventType={activeAlarmEvent.eventType}
+          createdAt={activeAlarmEvent.createdAt}
+          audioReady={audioReady}
+          soundEnabled={alarmSettings.soundEnabled}
+          onDismiss={dismissAlarm}
+          onUnlockAudio={() => {
+            void ensureEmergencyAlarmAudio().then((ctx) => {
+              if (ctx && activeAlarmEvent) {
+                void startEmergencyAlarm(activeAlarmEvent.eventType);
+              }
+            });
+          }}
+        />
       )}
 
       {events.length === 0 ? (
