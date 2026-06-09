@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useState, ReactNode } from 'react';
 
 export interface AlertData {
   eventId: string;
@@ -20,19 +20,20 @@ const AlertContext = createContext<AlertContextType | undefined>(undefined);
 export function AlertProvider({ children }: { children: ReactNode }) {
   const [alert, setAlert] = useState<AlertData | null>(null);
 
-  const showAlert = (data: AlertData) => {
+  const showAlert = useCallback((data: AlertData) => {
     setAlert(data);
-  };
+  }, []);
 
-  const closeAlert = () => {
+  const closeAlert = useCallback(() => {
     setAlert(null);
-  };
+  }, []);
 
-  return (
-    <AlertContext.Provider value={{ alert, showAlert, closeAlert }}>
-      {children}
-    </AlertContext.Provider>
+  const value = useMemo(
+    () => ({ alert, showAlert, closeAlert }),
+    [alert, showAlert, closeAlert],
   );
+
+  return <AlertContext.Provider value={value}>{children}</AlertContext.Provider>;
 }
 
 export function useAlert() {

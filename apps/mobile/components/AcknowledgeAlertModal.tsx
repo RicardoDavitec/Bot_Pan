@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { panicEvents } from '@/lib/api';
-import { isPanicAlarmLoopActive } from '@/lib/panic-alarm-loop';
+import { startPanicAlarmLoop, stopPanicAlarmLoop } from '@/lib/panic-alarm-loop';
 import { isEmergencyAlarmActive } from '@/lib/emergency-alarm';
 
 interface AcknowledgeAlertModalProps {
@@ -37,25 +37,41 @@ export const AcknowledgeAlertModal: React.FC<AcknowledgeAlertModalProps> = ({
 }) => {
   const [loading, setLoading] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [soundError, setSoundError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!visible) {
       setIsPlaying(false);
+      setSoundError(null);
       return;
     }
 
-    const syncPlayingState = () => {
-      setIsPlaying(isEmergencyAlarmActive() || isPanicAlarmLoopActive(eventId));
-    };
+    let cancelled = false;
 
-    syncPlayingState();
-    const timer = setInterval(syncPlayingState, 500);
-    return () => clearInterval(timer);
-  }, [visible, eventId]);
+    void startPanicAlarmLoop({
+      eventId,
+      ownerName,
+      ownerPhone,
+      latitude,
+      longitude,
+      address,
+    }).then((soundOk) => {
+      if (cancelled) return;
+      setIsPlaying(soundOk || isEmergencyAlarmActive());
+      if (!soundOk) {
+        setSoundError('Som indisponivel — pulso de notificacao ativo como reforco');
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [visible, eventId, ownerName, ownerPhone, latitude, longitude, address]);
 
   const handleAcknowledge = async (status: 'ACKNOWLEDGED' | 'REJECTED') => {
     setLoading(true);
     try {
+      await stopPanicAlarmLoop();
       setIsPlaying(false);
       await panicEvents.acknowledgeAlert(eventId, status);
       onAcknowledge(status);
@@ -87,6 +103,12 @@ export const AcknowledgeAlertModal: React.FC<AcknowledgeAlertModalProps> = ({
           {isPlaying && (
             <View style={styles.soundIndicator}>
               <Text style={styles.soundIndicatorText}>Alarme tocando...</Text>
+            </View>
+          )}
+
+          {soundError && !isPlaying && (
+            <View style={styles.soundWarning}>
+              <Text style={styles.soundWarningText}>{soundError}</Text>
             </View>
           )}
 
@@ -189,6 +211,19 @@ const styles = StyleSheet.create({
     color: '#FFF',
     fontWeight: '600',
     fontSize: 14,
+  },
+  soundWarning: {
+    width: '100%',
+    backgroundColor: '#664400',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 20,
+    alignItems: 'center',
+  },
+  soundWarningText: {
+    color: '#FFE0A0',
+    fontSize: 13,
+    textAlign: 'center',
   },
   buttonContainer: {
     flexDirection: 'row',

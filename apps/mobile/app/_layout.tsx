@@ -3,7 +3,7 @@ import { Stack } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { AlertProvider, useAlert } from '@/contexts/AlertContext';
 import { AcknowledgeAlertModal } from '@/components/AcknowledgeAlertModal';
-import { startPanicAlarmLoop, stopPanicAlarmLoop } from '@/lib/panic-alarm-loop';
+import { stopPanicAlarmLoop } from '@/lib/panic-alarm-loop';
 import {
   configureForegroundNotificationHandler,
   ensureEmergencyNotificationChannel,
@@ -17,13 +17,13 @@ configureForegroundNotificationHandler();
 
 function RootLayoutContent() {
   const { alert, showAlert, closeAlert } = useAlert();
+
   useEffect(() => {
     const openPanicAlert = (payload: ReturnType<typeof parsePanicNotification>) => {
       if (!payload) return;
 
       console.log('[Notification] Abrindo alerta para evento:', payload.eventId);
       showAlert(payload);
-      void startPanicAlarmLoop(payload);
 
       panicEvents.getReceived(payload.eventId).catch((error) => {
         console.error('[Notification] Erro ao buscar detalhes:', error);
@@ -43,9 +43,14 @@ function RootLayoutContent() {
     return () => {
       receivedSub.remove();
       responseSub.remove();
-      void stopPanicAlarmLoop();
     };
   }, [showAlert]);
+
+  useEffect(() => {
+    return () => {
+      void stopPanicAlarmLoop();
+    };
+  }, []);
 
   const handleAcknowledge = (status: 'ACKNOWLEDGED' | 'REJECTED') => {
     console.log('[Modal] Reconhecimento:', status);

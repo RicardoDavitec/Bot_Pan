@@ -1,4 +1,4 @@
-import { AppState, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { SchedulableTriggerInputTypes } from 'expo-notifications';
 import type { AlertData } from '@/contexts/AlertContext';
@@ -6,8 +6,6 @@ import { startEmergencyAlarm, stopEmergencyAlarm } from '@/lib/emergency-alarm';
 import { EMERGENCY_CHANNEL_ID } from '@/lib/panic-notification';
 
 const PULSE_SECONDS = 3;
-const MAX_PULSES = 40;
-const PULSE_TAG = 'panic-alarm-pulse';
 
 let activeEventId: string | null = null;
 let pulseNotificationIds: string[] = [];
@@ -47,7 +45,6 @@ async function scheduleAlarmPulses(alert: AlertData): Promise<void> {
     },
   };
 
-  // Pulso repetido enquanto o alerta estiver ativo.
   const repeatingId = await Notifications.scheduleNotificationAsync({
     content,
     trigger: {
@@ -59,7 +56,6 @@ async function scheduleAlarmPulses(alert: AlertData): Promise<void> {
   });
   repeatingPulseId = repeatingId;
 
-  // Pulso inicial imediato para nao esperar o primeiro intervalo.
   const immediateId = await Notifications.scheduleNotificationAsync({
     content,
     trigger: {
@@ -69,45 +65,23 @@ async function scheduleAlarmPulses(alert: AlertData): Promise<void> {
     },
   });
   pulseNotificationIds.push(immediateId);
-
-  // Reforco com agendamentos pontuais caso o trigger repetido seja limitado pelo SO.
-  for (let i = 2; i <= MAX_PULSES; i += 1) {
-    const id = await Notifications.scheduleNotificationAsync({
-      content: { ...content, data: { ...content.data, pulseIndex: i, tag: PULSE_TAG } },
-      trigger: {
-        type: SchedulableTriggerInputTypes.TIME_INTERVAL,
-        seconds: i * PULSE_SECONDS,
-        channelId: EMERGENCY_CHANNEL_ID,
-      },
-    });
-    pulseNotificationIds.push(id);
-  }
 }
 
-function runWhenAppActive(task: () => Promise<void>): void {
-  if (AppState.currentState === 'active') {
-    void task();
-    return;
+/** Mesmo fluxo validado no app alarm-test: som + vibracao imediatos, pulso como reforco. */
+export async function startPanicAlarmLoop(alert: AlertData): Promise<boolean> {
+  if (activeEventId === alert.eventId) {
+    return startEmergencyAlarm();
   }
 
-  const subscription = AppState.addEventListener('change', (state) => {
-    if (state === 'active') {
-      subscription.remove();
-      void task();
-    }
-  });
-}
-
-export async function startPanicAlarmLoop(alert: AlertData): Promise<void> {
-  if (activeEventId === alert.eventId) return;
   await stopPanicAlarmLoop();
-
   activeEventId = alert.eventId;
 
-  runWhenAppActive(async () => {
-    await startEmergencyAlarm();
-    await scheduleAlarmPulses(alert);
+  const soundOk = await startEmergencyAlarm();
+  await scheduleAlarmPulses(alert).catch((error) => {
+    console.error('[PanicAlarmLoop] Falha ao agendar pulso:', error);
   });
+
+  return soundOk;
 }
 
 export async function stopPanicAlarmLoop(): Promise<void> {
