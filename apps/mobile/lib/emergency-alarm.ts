@@ -26,7 +26,7 @@ export async function startEmergencyAlarm(): Promise<void> {
     Vibration.vibrate(VIBRATION_PATTERN, true);
 
     const { sound } = await Audio.Sound.createAsync(
-      require('../assets/emergency-alarm.wav'),
+      require('../assets/emergency_alarm.wav'),
       { isLooping: true, shouldPlay: true, volume: 1.0 },
     );
     alarmSound = sound;

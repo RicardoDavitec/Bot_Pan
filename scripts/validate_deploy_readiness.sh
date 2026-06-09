@@ -10,11 +10,11 @@ warn() { echo "[AVISO] $*"; }
 
 echo "=== Validacao local Bot_Pan ==="
 
-test -f apps/mobile/assets/emergency-alarm.wav \
+test -f apps/mobile/assets/emergency_alarm.wav \
   && pass "Som de alarme mobile presente" \
-  || fail "Arquivo apps/mobile/assets/emergency-alarm.wav ausente"
+  || fail "Arquivo apps/mobile/assets/emergency_alarm.wav ausente"
 
-file apps/mobile/assets/emergency-alarm.wav | grep -q "WAVE audio" \
+file apps/mobile/assets/emergency_alarm.wav | grep -q "WAVE audio" \
   && pass "Som de alarme em formato WAV valido" \
   || fail "Som de alarme com formato invalido"
 

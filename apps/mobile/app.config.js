@@ -92,7 +92,7 @@ module.exports = {
         'expo-notifications',
         {
           color: '#7c3aed',
-          sounds: ['./assets/emergency-alarm.wav'],
+          sounds: ['./assets/emergency_alarm.wav'],
         },
       ],
     ],
