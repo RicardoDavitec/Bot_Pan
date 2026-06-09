@@ -9,7 +9,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { panicEvents } from '@/lib/api';
-import { isEmergencyAlarmActive, startEmergencyAlarm, stopEmergencyAlarm } from '@/lib/emergency-alarm';
+import { isPanicAlarmLoopActive } from '@/lib/panic-alarm-loop';
+import { isEmergencyAlarmActive } from '@/lib/emergency-alarm';
 
 interface AcknowledgeAlertModalProps {
   visible: boolean;
@@ -39,24 +40,22 @@ export const AcknowledgeAlertModal: React.FC<AcknowledgeAlertModalProps> = ({
 
   useEffect(() => {
     if (!visible) {
-      void stopEmergencyAlarm();
       setIsPlaying(false);
       return;
     }
 
-    void startEmergencyAlarm().then(() => {
-      setIsPlaying(isEmergencyAlarmActive());
-    });
-
-    return () => {
-      void stopEmergencyAlarm();
+    const syncPlayingState = () => {
+      setIsPlaying(isEmergencyAlarmActive() || isPanicAlarmLoopActive(eventId));
     };
-  }, [visible]);
+
+    syncPlayingState();
+    const timer = setInterval(syncPlayingState, 500);
+    return () => clearInterval(timer);
+  }, [visible, eventId]);
 
   const handleAcknowledge = async (status: 'ACKNOWLEDGED' | 'REJECTED') => {
     setLoading(true);
     try {
-      await stopEmergencyAlarm();
       setIsPlaying(false);
       await panicEvents.acknowledgeAlert(eventId, status);
       onAcknowledge(status);

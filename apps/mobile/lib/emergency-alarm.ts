@@ -1,4 +1,4 @@
-import { Audio } from 'expo-av';
+import { Audio, InterruptionModeAndroid, InterruptionModeIOS } from 'expo-av';
 import { Vibration } from 'react-native';
 
 const VIBRATION_PATTERN = [0, 700, 300, 700, 300, 700, 300, 700];
@@ -12,7 +12,6 @@ export function isEmergencyAlarmActive(): boolean {
 
 export async function startEmergencyAlarm(): Promise<void> {
   if (running) return;
-  running = true;
 
   try {
     await Audio.setAudioModeAsync({
@@ -21,6 +20,8 @@ export async function startEmergencyAlarm(): Promise<void> {
       staysActiveInBackground: true,
       shouldDuckAndroid: false,
       playThroughEarpieceAndroid: false,
+      interruptionModeIOS: InterruptionModeIOS.DoNotMix,
+      interruptionModeAndroid: InterruptionModeAndroid.DoNotMix,
     });
 
     Vibration.vibrate(VIBRATION_PATTERN, true);
@@ -29,10 +30,13 @@ export async function startEmergencyAlarm(): Promise<void> {
       require('../assets/emergency_alarm.wav'),
       { isLooping: true, shouldPlay: true, volume: 1.0 },
     );
+
     alarmSound = sound;
+    running = true;
   } catch (error) {
     running = false;
     console.error('[EmergencyAlarm] Falha ao iniciar alarme:', error);
+    throw error;
   }
 }
 

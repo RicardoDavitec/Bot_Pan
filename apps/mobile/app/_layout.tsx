@@ -3,7 +3,7 @@ import { Stack } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { AlertProvider, useAlert } from '@/contexts/AlertContext';
 import { AcknowledgeAlertModal } from '@/components/AcknowledgeAlertModal';
-import { stopEmergencyAlarm } from '@/lib/emergency-alarm';
+import { startPanicAlarmLoop, stopPanicAlarmLoop } from '@/lib/panic-alarm-loop';
 import {
   configureForegroundNotificationHandler,
   ensureEmergencyNotificationChannel,
@@ -23,6 +23,7 @@ function RootLayoutContent() {
 
       console.log('[Notification] Abrindo alerta para evento:', payload.eventId);
       showAlert(payload);
+      void startPanicAlarmLoop(payload);
 
       panicEvents.getReceived(payload.eventId).catch((error) => {
         console.error('[Notification] Erro ao buscar detalhes:', error);
@@ -42,13 +43,13 @@ function RootLayoutContent() {
     return () => {
       receivedSub.remove();
       responseSub.remove();
-      void stopEmergencyAlarm();
+      void stopPanicAlarmLoop();
     };
   }, [showAlert]);
 
   const handleAcknowledge = (status: 'ACKNOWLEDGED' | 'REJECTED') => {
     console.log('[Modal] Reconhecimento:', status);
-    void stopEmergencyAlarm();
+    void stopPanicAlarmLoop();
     closeAlert();
   };
 
@@ -78,7 +79,7 @@ function RootLayoutContent() {
           longitude={alert.longitude}
           address={alert.address}
           onDismiss={() => {
-            void stopEmergencyAlarm();
+            void stopPanicAlarmLoop();
             closeAlert();
           }}
           onAcknowledge={handleAcknowledge}

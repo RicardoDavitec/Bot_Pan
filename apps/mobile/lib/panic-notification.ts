@@ -1,22 +1,41 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import {
+  AndroidAudioContentType,
+  AndroidAudioUsage,
+  AndroidImportance,
+} from 'expo-notifications';
 import type { AlertData } from '@/contexts/AlertContext';
 
-const EMERGENCY_CHANNEL_ID = 'emergency-alerts';
+/** Novo ID para forcar canal com som de alarme (canais Android sao imutaveis). */
+export const EMERGENCY_CHANNEL_ID = 'emergency-alerts-v2';
+const LEGACY_EMERGENCY_CHANNEL_ID = 'emergency-alerts';
 
 export async function ensureEmergencyNotificationChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
 
-  await Notifications.setNotificationChannelAsync(EMERGENCY_CHANNEL_ID, {
+  const channelConfig: Notifications.NotificationChannelInput = {
     name: 'Alertas de emergencia',
-    importance: Notifications.AndroidImportance.MAX,
-    vibrationPattern: [0, 500, 250, 500, 250, 800],
+    importance: AndroidImportance.MAX,
+    vibrationPattern: [0, 500, 250, 500, 250, 800, 250, 800],
     lightColor: '#FF3B30',
     sound: 'emergency_alarm',
     lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
     bypassDnd: true,
     enableVibrate: true,
-  });
+    audioAttributes: {
+      usage: AndroidAudioUsage.ALARM,
+      contentType: AndroidAudioContentType.SONIFICATION,
+      flags: {
+        enforceAudibility: true,
+        requestHardwareAudioVideoSynchronization: false,
+      },
+    },
+  };
+
+  await Notifications.setNotificationChannelAsync(EMERGENCY_CHANNEL_ID, channelConfig);
+  // Mantem canal legado para instalacoes antigas que ainda recebem push nele.
+  await Notifications.setNotificationChannelAsync(LEGACY_EMERGENCY_CHANNEL_ID, channelConfig);
 }
 
 function readString(value: unknown): string | undefined {
@@ -39,7 +58,7 @@ export function parsePanicNotification(
 ): AlertData | null {
   const data = notification.request.content.data ?? {};
 
-  if (data.type === 'read_receipt') {
+  if (data.type === 'read_receipt' || data.type === 'alarm_pulse') {
     return null;
   }
 
@@ -68,6 +87,7 @@ export function configureForegroundNotificationHandler(): void {
         shouldShowList: true,
         shouldPlaySound: isPanic,
         shouldSetBadge: true,
+        priority: Notifications.AndroidNotificationPriority.MAX,
       };
     },
   });

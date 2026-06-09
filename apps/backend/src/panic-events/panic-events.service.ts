@@ -389,7 +389,7 @@ export class PanicEventsService {
       to: tokenRow.token,
       sound: 'emergency_alarm',
       priority: 'high',
-      channelId: 'emergency-alerts',
+      channelId: 'emergency-alerts-v2',
       title: notificationContent.title,
       body: notificationContent.body,
       data: {
