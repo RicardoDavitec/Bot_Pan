@@ -6,7 +6,7 @@ import { EmergencyAlarmBanner } from '../../components/admin/emergency-alarm-ban
 import { EventsLiveMap } from '../../components/map/events-live-map';
 import { EventsLiveSidebar } from '../../components/sidebar/events-live-sidebar';
 import { normalizeLocationTrail } from '../../lib/location-trail';
-import { LiveEvent } from './live-events-types';
+import { LiveEvent, canAdminAcknowledgeStatus, statusLabel } from './live-events-types';
 
 // ── UserDetailModal ──────────────────────────────────────────────────────────
 type UserInfo = { id: string; name: string; email: string; cpf: string; phone: string | null };
@@ -222,6 +222,7 @@ export function EventsMapPage() {
   const [listScrollTop, setListScrollTop] = useState<number>(persistedUiState.listScrollTop);
   const [viewUserId, setViewUserId] = useState<string | null>(null);
   const [pendingRecognition, setPendingRecognition] = useState<LiveEvent | null>(null);
+  const [isRecognizing, setIsRecognizing] = useState(false);
 
   const reconnectCount = useRef(0);
   const esRef = useRef<EventSource | null>(null);
@@ -395,7 +396,12 @@ export function EventsMapPage() {
   const selectedEvent = effectiveSelectedEventId
     ? events.find((event) => event.id === effectiveSelectedEventId) ?? null
     : null;
-  const canResolveSelected = !!selectedEvent && selectedEvent.status === 'OPEN';
+  const canResolveSelected = !!selectedEvent && canAdminAcknowledgeStatus(selectedEvent.status);
+  const resolveDisabledReason = !selectedEvent
+    ? 'Selecione um evento para reconhecer'
+    : !canAdminAcknowledgeStatus(selectedEvent.status)
+      ? `Evento ${statusLabel(selectedEvent.status).label.toLowerCase()} nao pode ser reconhecido`
+      : 'Reconhecer selecionado';
 
   useEffect(() => {
     if (hoveredEventId && !filteredEvents.some((event) => event.id === hoveredEventId)) {
@@ -404,38 +410,73 @@ export function EventsMapPage() {
   }, [filteredEvents, hoveredEventId]);
 
   useEffect(() => {
-    if (pendingRecognition && !events.some((event) => event.id === pendingRecognition.id)) {
+    if (!pendingRecognition) return;
+    const current = events.find((event) => event.id === pendingRecognition.id);
+    if (!current) {
       setPendingRecognition(null);
+      setIsRecognizing(false);
+      return;
     }
-  }, [events, pendingRecognition]);
+    if (!isRecognizing) return;
+    if (!canAdminAcknowledgeStatus(current.status)) {
+      setPendingRecognition(null);
+      setIsRecognizing(false);
+      return;
+    }
+    if (pendingRecognition.status === 'OPEN' && current.status !== 'OPEN') {
+      setPendingRecognition(null);
+      setIsRecognizing(false);
+    }
+  }, [events, pendingRecognition, isRecognizing]);
+
+  function closeRecognitionModal() {
+    if (isRecognizing) return;
+    setPendingRecognition(null);
+  }
 
   async function recognizeSelected() {
     if (!selectedEvent) return;
-    if (selectedEvent.status !== 'OPEN') {
-      setError('Apenas eventos em aberto podem ser reconhecidos.');
+    if (!canAdminAcknowledgeStatus(selectedEvent.status)) {
+      setError('Apenas eventos abertos ou em atendimento podem ser reconhecidos.');
       return;
     }
 
+    setError(null);
     setPendingRecognition(selectedEvent);
   }
 
   async function confirmRecognizeSelected() {
-    if (!pendingRecognition) return;
+    if (!pendingRecognition || isRecognizing) return;
+    const eventId = pendingRecognition.id;
     setError(null);
+    setIsRecognizing(true);
     try {
-      await apiClient.request(`/panic-events/${pendingRecognition.id}/acknowledge`, { method: 'POST' });
+      const result = await apiClient.request<{ id: string; status: string }>(
+        `/panic-events/${eventId}/acknowledge`,
+        { method: 'POST' },
+      );
       setEvents((prev) =>
         prev.map((event) =>
-          event.id === pendingRecognition.id && event.status === 'OPEN'
-            ? { ...event, status: 'ACKNOWLEDGED' }
-            : event,
+          event.id === eventId ? { ...event, status: result.status } : event,
         ),
       );
       setPendingRecognition(null);
     } catch (e) {
+      const current = events.find((event) => event.id === eventId);
+      if (current && !canAdminAcknowledgeStatus(current.status)) {
+        setPendingRecognition(null);
+        return;
+      }
       setError(e instanceof Error ? e.message : 'Falha ao reconhecer evento no backend');
+    } finally {
+      setIsRecognizing(false);
     }
   }
+
+  const recognitionPreview = pendingRecognition
+    ? events.find((event) => event.id === pendingRecognition.id) ?? pendingRecognition
+    : null;
+  const recognitionStatus = recognitionPreview ? statusLabel(recognitionPreview.status) : null;
 
   return (
     <div className="events-live-page">
@@ -473,7 +514,7 @@ export function EventsMapPage() {
             type="button"
             onClick={() => void recognizeSelected()}
             disabled={!canResolveSelected}
-            title={!canResolveSelected ? 'Selecione um evento em aberto para reconhecer' : 'Reconhecer selecionado'}
+            title={resolveDisabledReason}
           >
             Reconhecer selecionado
           </button>
@@ -554,6 +595,7 @@ export function EventsMapPage() {
           onToggleOnlyUnanswered={() => setOnlyUnanswered((prev) => !prev)}
           onResolveSelected={() => void recognizeSelected()}
           canResolveSelected={canResolveSelected}
+          resolveDisabledReason={resolveDisabledReason}
           onViewUser={(userId) => setViewUserId(userId)}
           listScrollTop={listScrollTop}
           onListScroll={setListScrollTop}
@@ -578,12 +620,17 @@ export function EventsMapPage() {
         />
       )}
 
-      {pendingRecognition && (
-        <div className="recognize-overlay" onClick={() => setPendingRecognition(null)}>
+      {recognitionPreview && recognitionStatus && (
+        <div className="recognize-overlay" onClick={closeRecognitionModal}>
           <div className="recognize-modal" onClick={(e) => e.stopPropagation()}>
             <div className="recognize-modal-header">
               <h3>Confirmar reconhecimento</h3>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPendingRecognition(null)}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                disabled={isRecognizing}
+                onClick={closeRecognitionModal}
+              >
                 ✕
               </button>
             </div>
@@ -591,19 +638,22 @@ export function EventsMapPage() {
               Confirme apenas se deseja reconhecer o evento abaixo.
             </p>
             <div className="recognize-summary">
-              <strong>{pendingRecognition.eventType === 'PANIC' ? 'Panico' : 'Saude'}</strong>
-              <span className={`badge ${pendingRecognition.status === 'OPEN' ? 'badge-error' : 'badge-pending'}`}>
-                {pendingRecognition.status}
-              </span>
-              <div>{pendingRecognition.user?.name ?? pendingRecognition.userId}</div>
-              <div>{new Date(pendingRecognition.createdAt).toLocaleString('pt-BR')}</div>
+              <strong>{recognitionPreview.eventType === 'PANIC' ? 'Panico' : 'Saude'}</strong>
+              <span className={`badge ${recognitionStatus.cls}`}>{recognitionStatus.label}</span>
+              <div>{recognitionPreview.user?.name ?? recognitionPreview.userId}</div>
+              <div>{new Date(recognitionPreview.createdAt).toLocaleString('pt-BR')}</div>
             </div>
             <div className="recognize-actions">
-              <button type="button" className="btn btn-ghost" onClick={() => setPendingRecognition(null)}>
+              <button type="button" className="btn btn-ghost" disabled={isRecognizing} onClick={closeRecognitionModal}>
                 Cancelar
               </button>
-              <button type="button" className="btn btn-success" onClick={() => void confirmRecognizeSelected()}>
-                Confirmar reconhecimento
+              <button
+                type="button"
+                className="btn btn-success"
+                disabled={isRecognizing}
+                onClick={() => void confirmRecognizeSelected()}
+              >
+                {isRecognizing ? 'Reconhecendo...' : 'Confirmar reconhecimento'}
               </button>
             </div>
           </div>

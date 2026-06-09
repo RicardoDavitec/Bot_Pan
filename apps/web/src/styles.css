@@ -382,7 +382,7 @@ button,
 }
 
 button:disabled,
-.btn:disabled { opacity: 0.55; cursor: wait; }
+.btn:disabled { opacity: 0.55; cursor: default; }
 
 button:not(:disabled):hover,
 .btn:not(:disabled):hover { filter: brightness(1.1); }

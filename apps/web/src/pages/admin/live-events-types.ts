@@ -24,7 +24,12 @@ export function statusLabel(status: string) {
   if (status === 'OPEN') return { label: 'Aberto', cls: 'badge-error' };
   if (status === 'ACKNOWLEDGED') return { label: 'Em atendimento', cls: 'badge-pending' };
   if (status === 'RESOLVED') return { label: 'Resolvido', cls: 'badge-active' };
+  if (status === 'CLOSED') return { label: 'Encerrado', cls: 'badge-active' };
   return { label: status, cls: '' };
+}
+
+export function canAdminAcknowledgeStatus(status: string) {
+  return status === 'OPEN' || status === 'ACKNOWLEDGED';
 }
 
 export function urgencyClass(createdAt: string, status: string) {

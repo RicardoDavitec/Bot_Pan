@@ -17,6 +17,7 @@ type EventsLiveSidebarProps = {
   onToggleOnlyUnanswered: () => void;
   onResolveSelected: () => void;
   canResolveSelected: boolean;
+  resolveDisabledReason?: string;
   onViewUser?: (userId: string) => void;
   listScrollTop: number;
   onListScroll: (top: number) => void;
@@ -36,6 +37,7 @@ export function EventsLiveSidebar({
   onToggleOnlyUnanswered,
   onResolveSelected,
   canResolveSelected,
+  resolveDisabledReason = 'Reconhecer selecionado',
   onViewUser,
   listScrollTop,
   onListScroll,
@@ -206,7 +208,7 @@ export function EventsLiveSidebar({
               className="btn btn-success btn-sm"
               onClick={onResolveSelected}
               disabled={!canResolveSelected}
-              title={!canResolveSelected ? 'Selecione um evento em aberto para reconhecer' : 'Reconhecer selecionado'}
+              title={resolveDisabledReason}
             >
               Reconhecer selecionado
             </button>
