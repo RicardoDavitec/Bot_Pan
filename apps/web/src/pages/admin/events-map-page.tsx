@@ -252,6 +252,21 @@ export function EventsMapPage() {
   }
 
   useEffect(() => {
+    if (!accessToken || historyFilter !== 'live') return;
+
+    apiClient
+      .request<LiveEvent[]>('/panic-events/admin?limit=50')
+      .then((data) => {
+        // Marca como conhecidos antes de ingerir para nao disparar alarme retroativo.
+        data.forEach((item) => knownEventIdsRef.current.add(item.id));
+        data.forEach((item) => ingestEvent(item));
+      })
+      .catch(() => {
+        // Mantem SSE/polling como fallback se a carga inicial falhar.
+      });
+  }, [accessToken, apiClient, historyFilter]);
+
+  useEffect(() => {
     if (!accessToken) return;
 
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -470,9 +485,15 @@ export function EventsMapPage() {
               const v = e.target.value as typeof historyFilter;
               setHistoryFilter(v);
               if (v === 'live') {
-                // Volta para modo ao vivo — SSE recarregará eventos novos
                 setEvents([]);
                 knownEventIdsRef.current = new Set();
+                apiClient
+                  .request<LiveEvent[]>('/panic-events/admin?limit=50')
+                  .then((data) => {
+                    data.forEach((item) => knownEventIdsRef.current.add(item.id));
+                    data.forEach((item) => ingestEvent(item));
+                  })
+                  .catch(() => {});
               }
             }}
           >
