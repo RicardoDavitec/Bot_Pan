@@ -63,7 +63,14 @@ module.exports = {
       },
       package: androidPackage,
       versionCode: isVitaGuard ? 4 : 8,
-      permissions: ['ACCESS_FINE_LOCATION', 'RECORD_AUDIO', 'POST_NOTIFICATIONS'],
+      permissions: [
+        'ACCESS_FINE_LOCATION',
+        'RECORD_AUDIO',
+        'POST_NOTIFICATIONS',
+        'VIBRATE',
+        'WAKE_LOCK',
+        'USE_FULL_SCREEN_INTENT',
+      ],
     },
     plugins: [
       'expo-router',
@@ -81,7 +88,13 @@ module.exports = {
             'O app grava audio por 30 segundos ao acionar um alerta.',
         },
       ],
-      ['expo-notifications', { color: '#7c3aed' }],
+      [
+        'expo-notifications',
+        {
+          color: '#7c3aed',
+          sounds: ['./assets/emergency-alarm.wav'],
+        },
+      ],
     ],
     // Esquema para deep link conforme especificação
     scheme: isVitaGuard ? 'vitaguard' : 'botaodopanico',

@@ -1,110 +1,55 @@
-import { useEffect, useRef, useState } from 'react';
-import { Platform, Vibration } from 'react-native';
+import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { AlertProvider, useAlert } from '@/contexts/AlertContext';
 import { AcknowledgeAlertModal } from '@/components/AcknowledgeAlertModal';
-import { panicEvents, type PanicEventReceived } from '@/lib/api';
+import { stopEmergencyAlarm } from '@/lib/emergency-alarm';
+import {
+  configureForegroundNotificationHandler,
+  ensureEmergencyNotificationChannel,
+  getInitialPanicNotification,
+  parsePanicNotification,
+} from '@/lib/panic-notification';
+import { panicEvents } from '@/lib/api';
 
-// Criação do canal de alerta o mais cedo possível — antes de qualquer useEffect
-if (Platform.OS === 'android') {
-  Notifications.setNotificationChannelAsync('emergency-alerts', {
-    name: 'Alertas de emergencia',
-    importance: Notifications.AndroidImportance.MAX,
-    vibrationPattern: [0, 400, 250, 400, 250, 650],
-    lightColor: '#FF3B30',
-    sound: 'default',
-    lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
-    bypassDnd: true,
-  }).catch(() => {});
-}
-
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-  }),
-});
+void ensureEmergencyNotificationChannel();
+configureForegroundNotificationHandler();
 
 function RootLayoutContent() {
   const { alert, showAlert, closeAlert } = useAlert();
-  const vibrationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [eventDetails, setEventDetails] = useState<PanicEventReceived | null>(null);
-
   useEffect(() => {
-    const stopAlarmVibration = () => {
-      if (vibrationTimerRef.current) {
-        clearTimeout(vibrationTimerRef.current);
-        vibrationTimerRef.current = null;
-      }
-      Vibration.cancel();
+    const openPanicAlert = (payload: ReturnType<typeof parsePanicNotification>) => {
+      if (!payload) return;
+
+      console.log('[Notification] Abrindo alerta para evento:', payload.eventId);
+      showAlert(payload);
+
+      panicEvents.getReceived(payload.eventId).catch((error) => {
+        console.error('[Notification] Erro ao buscar detalhes:', error);
+      });
     };
 
-    const startAlarmVibration = () => {
-      Vibration.vibrate([0, 700, 300, 700, 300, 700], true);
-    };
+    void getInitialPanicNotification().then(openPanicAlert);
 
     const receivedSub = Notifications.addNotificationReceivedListener((notification) => {
-      const panicEventId = notification.request.content.data?.panicEventId;
-      const ownerName = notification.request.content.data?.ownerName || 'Pessoa';
-      const ownerPhone = notification.request.content.data?.ownerPhone;
-      const latitude = notification.request.content.data?.latitude ? parseFloat(notification.request.content.data.latitude) : undefined;
-      const longitude = notification.request.content.data?.longitude ? parseFloat(notification.request.content.data.longitude) : undefined;
-      const address = notification.request.content.data?.address;
-
-      if (typeof panicEventId !== 'string' || panicEventId.length === 0) {
-        return;
-      }
-
-      // Mostrar modal IMEDIATAMENTE com dados da notificação
-      console.log('[Notification] Mostrando alerta para evento:', panicEventId);
-      showAlert({
-        eventId: panicEventId,
-        ownerName,
-        ownerPhone,
-        latitude,
-        longitude,
-        address,
-      });
-
-      // Iniciar vibração
-      startAlarmVibration();
-
-      // Buscar detalhes em background (não bloqueia modal)
-      panicEvents
-        .getReceived(panicEventId)
-        .then((eventData) => {
-          console.log('[Notification] Detalhes do evento carregados');
-          setEventDetails(eventData);
-        })
-        .catch((error) => {
-          console.error('[Notification] Erro ao buscar detalhes:', error);
-        });
+      openPanicAlert(parsePanicNotification(notification));
     });
 
-    const responseSub = Notifications.addNotificationResponseReceivedListener(() => {
-      // Parar vibração quando o usuário interage com a notificação
-      Vibration.cancel();
+    const responseSub = Notifications.addNotificationResponseReceivedListener((response) => {
+      openPanicAlert(parsePanicNotification(response.notification));
     });
 
     return () => {
       receivedSub.remove();
       responseSub.remove();
-      if (vibrationTimerRef.current) {
-        clearTimeout(vibrationTimerRef.current);
-      }
-      Vibration.cancel();
+      void stopEmergencyAlarm();
     };
   }, [showAlert]);
 
   const handleAcknowledge = (status: 'ACKNOWLEDGED' | 'REJECTED') => {
     console.log('[Modal] Reconhecimento:', status);
-    Vibration.cancel();
+    void stopEmergencyAlarm();
     closeAlert();
-    setEventDetails(null);
   };
 
   return (
@@ -133,8 +78,8 @@ function RootLayoutContent() {
           longitude={alert.longitude}
           address={alert.address}
           onDismiss={() => {
+            void stopEmergencyAlarm();
             closeAlert();
-            setEventDetails(null);
           }}
           onAcknowledge={handleAcknowledge}
         />

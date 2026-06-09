@@ -1,17 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   StyleSheet,
   Pressable,
   Text,
-  Image,
   ActivityIndicator,
+  Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Audio } from 'expo-av';
-import * as Notifications from 'expo-notifications';
-import { useFocusEffect } from '@react-navigation/native';
 import { panicEvents } from '@/lib/api';
+import { isEmergencyAlarmActive, startEmergencyAlarm, stopEmergencyAlarm } from '@/lib/emergency-alarm';
 
 interface AcknowledgeAlertModalProps {
   visible: boolean;
@@ -37,94 +35,30 @@ export const AcknowledgeAlertModal: React.FC<AcknowledgeAlertModalProps> = ({
   onAcknowledge,
 }) => {
   const [loading, setLoading] = useState(false);
-  const soundRef = useRef<Audio.Sound | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const vibrationIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Ativar áudio em loop quando modal fica visível
   useEffect(() => {
     if (!visible) {
-      // Parar áudio e vibração quando modal fecha
-      if (soundRef.current) {
-        try {
-          soundRef.current.stopAsync();
-        } catch {}
-      }
-      if (vibrationIntervalRef.current !== null) {
-        clearInterval(vibrationIntervalRef.current);
-      }
+      void stopEmergencyAlarm();
+      setIsPlaying(false);
       return;
     }
 
-    const startAlarmLoop = async () => {
-      try {
-        // Desabilitar silence mode para garantir que o som toca
-        await Audio.setAudioModeAsync({
-          allowsRecordingIOS: false,
-          playsInSilentModeIOS: true,
-          staysActiveInBackground: true,
-          shouldDuckAndroid: false,
-        });
+    void startEmergencyAlarm().then(() => {
+      setIsPlaying(isEmergencyAlarmActive());
+    });
 
-        // Criar tom de alarme usando expo-av
-        // Usar tone de 800Hz em loop (tom de chamada)
-        const { sound } = await Audio.Sound.createAsync(
-          {
-            uri: 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==',
-          },
-          { shouldPlay: false, isLooping: true }
-        );
-
-        soundRef.current = sound;
-
-        // Iniciar reprodução
-        await sound.playAsync();
-        setIsPlaying(true);
-
-        // Adicionar vibração periódica (cada 3 segundos)
-        await Notifications.requestPermissionsAsync();
-        
-        vibrationIntervalRef.current = setInterval(() => {
-          if (soundRef.current) {
-            // Re-iniciar o som se necessário (fallback para garantir continuidade)
-            soundRef.current.playAsync().catch(() => {});
-          }
-        }, 3000) as any as NodeJS.Timeout;
-      } catch (error) {
-        console.error('Erro ao iniciar áudio de alarme:', error);
-      }
-    };
-
-    startAlarmLoop();
-  }, [visible]);
-
-  // Cleanup effect
-  useEffect(() => {
     return () => {
-      if (vibrationIntervalRef.current !== null) {
-        clearInterval(vibrationIntervalRef.current);
-      }
-      if (soundRef.current) {
-        soundRef.current.stopAsync().catch(() => {});
-      }
+      void stopEmergencyAlarm();
     };
-  }, []);
+  }, [visible]);
 
   const handleAcknowledge = async (status: 'ACKNOWLEDGED' | 'REJECTED') => {
     setLoading(true);
     try {
-      // Parar áudio
-      if (soundRef.current) {
-        await soundRef.current.stopAsync();
-        setIsPlaying(false);
-      }
-      if (vibrationIntervalRef.current !== null) {
-        clearInterval(vibrationIntervalRef.current);
-      }
-
-      // Enviar reconhecimento para o backend
+      await stopEmergencyAlarm();
+      setIsPlaying(false);
       await panicEvents.acknowledgeAlert(eventId, status);
-
       onAcknowledge(status);
       onDismiss();
     } catch (error) {
@@ -133,71 +67,62 @@ export const AcknowledgeAlertModal: React.FC<AcknowledgeAlertModalProps> = ({
     }
   };
 
-  if (!visible) {
-    return null;
-  }
-
   const statusLabel = address || `${latitude?.toFixed(2)}, ${longitude?.toFixed(2)}`;
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        {/* Ícone de Alerta */}
-        <View style={styles.alertIconContainer}>
-          <Text style={styles.alertIcon}>🚨</Text>
-        </View>
-
-        {/* Título */}
-        <Text style={styles.title}>Alerta de Emergência Recebido</Text>
-
-        {/* Informações do Owner */}
-        <View style={styles.infoContainer}>
-          <Text style={styles.ownerName}>{ownerName}</Text>
-          {ownerPhone && <Text style={styles.ownerPhone}>{ownerPhone}</Text>}
-          {statusLabel && <Text style={styles.addressText}>{statusLabel}</Text>}
-        </View>
-
-        {/* Indicador de Som Ativo */}
-        {isPlaying && (
-          <View style={styles.soundIndicator}>
-            <Text style={styles.soundIndicatorText}>🔔 Alarme Tocando...</Text>
+    <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onDismiss}>
+      <SafeAreaView style={styles.container}>
+        <View style={styles.content}>
+          <View style={styles.alertIconContainer}>
+            <Text style={styles.alertIcon}>🚨</Text>
           </View>
-        )}
 
-        {/* Botões de Ação */}
-        <View style={styles.buttonContainer}>
-          <Pressable
-            style={[styles.button, styles.rejectButton]}
-            onPress={() => handleAcknowledge('REJECTED')}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#FFF" />
-            ) : (
-              <Text style={styles.buttonText}>✗ Rejeitar</Text>
-            )}
-          </Pressable>
+          <Text style={styles.title}>Alerta de Emergencia Recebido</Text>
 
-          <Pressable
-            style={[styles.button, styles.acceptButton]}
-            onPress={() => handleAcknowledge('ACKNOWLEDGED')}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#FFF" />
-            ) : (
-              <Text style={styles.buttonText}>✓ Reconhecer</Text>
-            )}
-          </Pressable>
+          <View style={styles.infoContainer}>
+            <Text style={styles.ownerName}>{ownerName}</Text>
+            {ownerPhone && <Text style={styles.ownerPhone}>{ownerPhone}</Text>}
+            {statusLabel ? <Text style={styles.addressText}>{statusLabel}</Text> : null}
+          </View>
+
+          {isPlaying && (
+            <View style={styles.soundIndicator}>
+              <Text style={styles.soundIndicatorText}>Alarme tocando...</Text>
+            </View>
+          )}
+
+          <View style={styles.buttonContainer}>
+            <Pressable
+              style={[styles.button, styles.rejectButton]}
+              onPress={() => handleAcknowledge('REJECTED')}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color="#FFF" />
+              ) : (
+                <Text style={styles.buttonText}>Rejeitar</Text>
+              )}
+            </Pressable>
+
+            <Pressable
+              style={[styles.button, styles.acceptButton]}
+              onPress={() => handleAcknowledge('ACKNOWLEDGED')}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color="#FFF" />
+              ) : (
+                <Text style={styles.buttonText}>Reconhecer</Text>
+              )}
+            </Pressable>
+          </View>
+
+          <Text style={styles.description}>
+            O alarme continua tocando ate voce confirmar o recebimento do alerta.
+          </Text>
         </View>
-
-        {/* Descrição */}
-        <Text style={styles.description}>
-          Clique em "Reconhecer" para confirmar que recebeu o alerta de emergência.
-          O alarme continuará tocando até que você confirme.
-        </Text>
-      </View>
-    </SafeAreaView>
+      </SafeAreaView>
+    </Modal>
   );
 };
 
