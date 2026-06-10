@@ -93,8 +93,24 @@ export function configureForegroundNotificationHandler(): void {
   });
 }
 
+/** Reconfigura canal e handler; chamar ao receber push com app ativo. */
+export async function bootstrapEmergencyNotifications(): Promise<void> {
+  await ensureEmergencyNotificationChannel();
+  configureForegroundNotificationHandler();
+}
+
+const INITIAL_NOTIFICATION_MAX_AGE_MS = 30 * 60 * 1000;
+
 export async function getInitialPanicNotification(): Promise<AlertData | null> {
   const lastResponse = await Notifications.getLastNotificationResponseAsync();
   if (!lastResponse) return null;
+
+  const receivedAtMs = lastResponse.notification.date
+    ? lastResponse.notification.date * 1000
+    : Date.now();
+  if (Date.now() - receivedAtMs > INITIAL_NOTIFICATION_MAX_AGE_MS) {
+    return null;
+  }
+
   return parsePanicNotification(lastResponse.notification);
 }

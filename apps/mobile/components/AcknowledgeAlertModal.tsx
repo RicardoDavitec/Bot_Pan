@@ -20,8 +20,7 @@ interface AcknowledgeAlertModalProps {
   latitude?: number;
   longitude?: number;
   address?: string;
-  onDismiss: () => void;
-  onAcknowledge: (status: 'ACKNOWLEDGED' | 'REJECTED') => void;
+  onAcknowledge: () => void;
 }
 
 export const AcknowledgeAlertModal: React.FC<AcknowledgeAlertModalProps> = ({
@@ -32,7 +31,6 @@ export const AcknowledgeAlertModal: React.FC<AcknowledgeAlertModalProps> = ({
   latitude,
   longitude,
   address,
-  onDismiss,
   onAcknowledge,
 }) => {
   const [loading, setLoading] = useState(false);
@@ -68,24 +66,31 @@ export const AcknowledgeAlertModal: React.FC<AcknowledgeAlertModalProps> = ({
     };
   }, [visible, eventId, ownerName, ownerPhone, latitude, longitude, address]);
 
-  const handleAcknowledge = async (status: 'ACKNOWLEDGED' | 'REJECTED') => {
+  const handleAcknowledge = async () => {
     setLoading(true);
     try {
       await stopPanicAlarmLoop();
       setIsPlaying(false);
-      await panicEvents.acknowledgeAlert(eventId, status);
-      onAcknowledge(status);
-      onDismiss();
-    } catch (error) {
-      console.error('Erro ao reconhecer alerta:', error);
+      await panicEvents.acknowledgeAlert(eventId, 'ACKNOWLEDGED').catch((error) => {
+        console.error('Erro ao reconhecer alerta:', error);
+      });
+    } finally {
       setLoading(false);
+      onAcknowledge();
     }
   };
 
   const statusLabel = address || `${latitude?.toFixed(2)}, ${longitude?.toFixed(2)}`;
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onDismiss}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      presentationStyle="fullScreen"
+      onRequestClose={() => {
+        // Reconhecimento obrigatorio: botao voltar do Android nao fecha o alerta.
+      }}
+    >
       <SafeAreaView style={styles.container}>
         <View style={styles.content}>
           <View style={styles.alertIconContainer}>
@@ -112,34 +117,20 @@ export const AcknowledgeAlertModal: React.FC<AcknowledgeAlertModalProps> = ({
             </View>
           )}
 
-          <View style={styles.buttonContainer}>
-            <Pressable
-              style={[styles.button, styles.rejectButton]}
-              onPress={() => handleAcknowledge('REJECTED')}
-              disabled={loading}
-            >
-              {loading ? (
-                <ActivityIndicator color="#FFF" />
-              ) : (
-                <Text style={styles.buttonText}>Rejeitar</Text>
-              )}
-            </Pressable>
-
-            <Pressable
-              style={[styles.button, styles.acceptButton]}
-              onPress={() => handleAcknowledge('ACKNOWLEDGED')}
-              disabled={loading}
-            >
-              {loading ? (
-                <ActivityIndicator color="#FFF" />
-              ) : (
-                <Text style={styles.buttonText}>Reconhecer</Text>
-              )}
-            </Pressable>
-          </View>
+          <Pressable
+            style={[styles.button, styles.acceptButton]}
+            onPress={handleAcknowledge}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="#FFF" />
+            ) : (
+              <Text style={styles.buttonText}>Reconhecer alerta</Text>
+            )}
+          </Pressable>
 
           <Text style={styles.description}>
-            O alarme continua tocando ate voce confirmar o recebimento do alerta.
+            O alarme continua tocando ate voce reconhecer o recebimento do alerta.
           </Text>
         </View>
       </SafeAreaView>
@@ -225,21 +216,13 @@ const styles = StyleSheet.create({
     fontSize: 13,
     textAlign: 'center',
   },
-  buttonContainer: {
-    flexDirection: 'row',
-    gap: 12,
-    width: '100%',
-    marginBottom: 16,
-  },
   button: {
-    flex: 1,
+    width: '100%',
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  rejectButton: {
-    backgroundColor: '#666',
+    marginBottom: 16,
   },
   acceptButton: {
     backgroundColor: '#34C759',

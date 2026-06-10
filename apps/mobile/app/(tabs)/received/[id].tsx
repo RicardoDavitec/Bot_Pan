@@ -4,7 +4,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Audio } from 'expo-av';
 import { panicEvents, type PanicEventReceived } from '@/lib/api';
-import { colors, spacing, radius, typography, cardStyle, statusBadge } from '@/lib/theme';
+import {
+  formatReceivedEventStatus,
+  receivedStatusColor,
+} from '@/lib/received-alert';
+import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
 
 export default function ReceivedDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -41,6 +45,7 @@ export default function ReceivedDetailScreen() {
     try {
       await panicEvents.markRead(eventId);
       setReadError('');
+      setEvent((prev) => (prev ? { ...prev, status: 'ACKNOWLEDGED' } : prev));
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
       setReadError(message || 'Falha ao confirmar leitura do alerta.');
@@ -54,9 +59,8 @@ export default function ReceivedDetailScreen() {
       return;
     }
     loadReceivedEvent(normalizedId)
-      .then(async (loadedEvent) => {
+      .then((loadedEvent) => {
         setEvent(loadedEvent);
-        await markEventAsRead(normalizedId);
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
@@ -126,9 +130,8 @@ export default function ReceivedDetailScreen() {
               setReadError('');
               setLoading(true);
               loadReceivedEvent(normalizedId)
-                .then(async (loadedEvent) => {
+                .then((loadedEvent) => {
                   setEvent(loadedEvent);
-                  await markEventAsRead(normalizedId);
                 })
                 .catch((e) => setError(e.message))
                 .finally(() => setLoading(false));
@@ -179,12 +182,22 @@ export default function ReceivedDetailScreen() {
             📍 {[event.addressStreet, event.addressNeighborhood, event.addressCity, event.addressState].filter(Boolean).join(', ')}
           </Text>
         ) : null}
-        <View style={[styles.badgeWrap, statusBadge(event.status === 'OPEN')]}>
-          <Text style={[styles.badgeText, { color: event.status === 'OPEN' ? colors.error : colors.success }]}>
-            {event.status === 'OPEN' ? 'Aberto' : 'Fechado'}
-          </Text>
-        </View>
+        {(() => {
+          const status = formatReceivedEventStatus(event.status);
+          return (
+            <View style={[styles.badgeWrap, { backgroundColor: `${receivedStatusColor(status.tone)}1F` }]}>
+              <Text style={[styles.badgeText, { color: receivedStatusColor(status.tone) }]}>
+                {status.label}
+              </Text>
+            </View>
+          );
+        })()}
         {readError ? <Text style={styles.readError}>Falha ao confirmar leitura: {readError}</Text> : null}
+        {event.status === 'OPEN' ? (
+          <TouchableOpacity style={styles.readButton} onPress={() => markEventAsRead(normalizedId!)}>
+            <Text style={styles.readButtonText}>Confirmar que estou ciente do alerta</Text>
+          </TouchableOpacity>
+        ) : null}
         {hasValidCoords && (
           <TouchableOpacity
             style={styles.linkButton}
@@ -268,4 +281,16 @@ const styles = StyleSheet.create({
   },
   error: { ...typography.body, color: colors.error, textAlign: 'center' },
   readError: { ...typography.bodySmall, color: colors.error, marginTop: spacing.sm },
+  readButton: {
+    marginTop: spacing.md,
+    paddingVertical: 12,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+  },
+  readButtonText: {
+    ...typography.button,
+    color: colors.onPrimary,
+  },
 });

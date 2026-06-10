@@ -7,11 +7,10 @@ import {
   getAppVersion,
   getDeviceName,
 } from '@/lib/device-signin';
-
 /**
  * Solicita permissão de notificação, obtém o Expo Push Token e registra no backend.
  * Não bloqueia o fluxo: em caso de falha (ex.: sem projectId no dev), apenas não registra.
- * Chamar após login/cadastro quando o usuário já está autenticado.
+ * Chamar após login/cadastro ou no bootstrap de sessão existente.
  */
 export async function registerPushTokenIfPossible(userId?: string): Promise<void> {
   try {

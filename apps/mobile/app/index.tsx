@@ -4,6 +4,8 @@ import { View, Text, ActivityIndicator } from 'react-native';
 import { auth, setToken } from '@/lib/api';
 import { clearStorage, getStoredToken, setStoredRefreshToken, setStoredToken, setStoredUser } from '@/lib/storage';
 import { clearDeviceSigninToken, getDeviceSigninToken } from '@/lib/device-signin';
+import { registerPushTokenIfPossible } from '@/lib/push-notifications';
+import type { User } from '@/lib/api';
 
 export default function Index() {
   const router = useRouter();
@@ -20,6 +22,13 @@ export default function Index() {
       safeReplace('/login');
     }, 8000);
 
+    async function enterApp(user?: User) {
+      if (user?.id) {
+        registerPushTokenIfPossible(user.id).catch(() => {});
+      }
+      safeReplace('/(tabs)');
+    }
+
     async function bootstrap() {
       try {
         const token = await getStoredToken();
@@ -28,7 +37,7 @@ export default function Index() {
           try {
             const user = await auth.me();
             await setStoredUser(JSON.stringify(user));
-            safeReplace('/(tabs)');
+            await enterApp(user);
             return;
           } catch {
             setToken(null);
@@ -54,12 +63,13 @@ export default function Index() {
         await setStoredToken(access);
         if (refresh) await setStoredRefreshToken(refresh);
 
+        let user: User | undefined;
         try {
-          const user = await auth.me();
+          user = await auth.me();
           await setStoredUser(JSON.stringify(user));
         } catch {}
 
-        safeReplace('/(tabs)');
+        await enterApp(user);
       } catch {
         setToken(null);
         await clearStorage().catch(() => {});

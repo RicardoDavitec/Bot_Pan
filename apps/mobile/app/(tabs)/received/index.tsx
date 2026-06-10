@@ -3,10 +3,19 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, 
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { panicEvents, type PanicEventReceived } from '@/lib/api';
-import { colors, spacing, radius, typography, cardStyle, statusBadge, primaryButtonStyle } from '@/lib/theme';
+import { useAlert } from '@/contexts/AlertContext';
+import { isAlertHandled, rememberAlertedEvent } from '@/lib/open-received-alerts';
+import {
+  formatReceivedEventStatus,
+  isOpenReceivedEvent,
+  receivedStatusColor,
+  toAlertData,
+} from '@/lib/received-alert';
+import { colors, spacing, radius, typography, cardStyle, primaryButtonStyle } from '@/lib/theme';
 
 export default function ReceivedListScreen() {
   const router = useRouter();
+  const { showAlert } = useAlert();
   const [list, setList] = useState<PanicEventReceived[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -75,11 +84,17 @@ export default function ReceivedListScreen() {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[colors.primary]} />
         }
-        renderItem={({ item }) => (
+        renderItem={({ item }) => {
+          const status = formatReceivedEventStatus(item.status);
+          return (
           <TouchableOpacity
             style={styles.card}
-            onPress={() => {
-              panicEvents.get(item.id).catch(() => {});
+            onPress={async () => {
+              if (isOpenReceivedEvent(item.status) && !(await isAlertHandled(item.id))) {
+                rememberAlertedEvent(item.id);
+                showAlert(toAlertData(item));
+                return;
+              }
               router.push(`/received/${item.id}`);
             }}
             activeOpacity={0.8}
@@ -95,9 +110,9 @@ export default function ReceivedListScreen() {
                 📍 {[item.addressStreet, item.addressNeighborhood, item.addressCity].filter(Boolean).join(', ')}
               </Text>
             ) : null}
-            <View style={[styles.badge, statusBadge(item.status === 'OPEN')]}>
-              <Text style={[styles.badgeText, { color: item.status === 'OPEN' ? colors.error : colors.success }]}>
-                {item.status === 'OPEN' ? 'Aberto' : 'Fechado'}
+            <View style={[styles.badge, { backgroundColor: `${receivedStatusColor(status.tone)}1F` }]}>
+              <Text style={[styles.badgeText, { color: receivedStatusColor(status.tone) }]}>
+                {status.label}
               </Text>
             </View>
             <View style={styles.linkRow}>
@@ -108,7 +123,7 @@ export default function ReceivedListScreen() {
               <Text style={styles.cardDetail}>Toque no alerta para ouvir o áudio.</Text>
             ) : null}
           </TouchableOpacity>
-        )}
+        );}}
         ListEmptyComponent={
           <View style={styles.empty}>
             <Ionicons name="notifications-off-outline" size={48} color={colors.gray} style={{ marginBottom: spacing.md }} />

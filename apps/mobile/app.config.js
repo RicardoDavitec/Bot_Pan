@@ -62,7 +62,7 @@ module.exports = {
         backgroundColor: '#ffffff',
       },
       package: androidPackage,
-      versionCode: isVitaGuard ? 6 : 10,
+      versionCode: isVitaGuard ? 10 : 10,
       permissions: [
         'ACCESS_FINE_LOCATION',
         'RECORD_AUDIO',
