@@ -2,7 +2,7 @@
 
 **Data:** 2026-06-10  
 **Foco:** alarme evidente no app contato (VitaGuard), fluxo de reconhecimento e push  
-**Status ao encerrar:** bug da chamada de alarme solucionado no mobile; APK vc10 gerado
+**Status ao encerrar:** bug da chamada de alarme solucionado no mobile; APK vc10 gerado; push remoto concluido
 
 ---
 
@@ -19,11 +19,12 @@
 
 ---
 
-## Commits da sessao
+## Commits da sessao (enviados ao remoto)
 
-| Descricao |
-|-----------|
-| fix(mobile): bug chamada de alarme solucionado |
+| Hash | Descricao |
+|------|-----------|
+| `f5ec9ca` | fix(mobile): bug chamada de alarme solucionado |
+| `33b6114` | fix(mobile): corrigir cleanup do alarme e adicionar app alarm-test |
 
 ---
 
