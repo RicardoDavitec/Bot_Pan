@@ -60,6 +60,7 @@ Bot_Pan é um projeto monorepo unificado com backend, web, mobile e documentaç�
   - `build-backend`
   - `build-web`
   - `build-mobile`
+  - `empacotar-apk`
 
 ## Padrão de commit rígido
 ### Formato obrigatório

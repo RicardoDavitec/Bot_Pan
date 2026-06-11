@@ -1,4 +1,4 @@
-package br.gov.sp.franca.vitaguard
+package com.botaodopanico.app.qa
 
 import android.app.Application
 import android.content.res.Configuration

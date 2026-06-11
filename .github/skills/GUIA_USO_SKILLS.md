@@ -1,6 +1,8 @@
 # Guia de uso dos skills — Bot_Pan
 
 ## Mapa rápido
+- `build-mobile`: gerar APK release no WSL e comando `adb install` para PowerShell Windows.
+- `empacotar-apk`: alias de `build-mobile` para empacotamento de APK.
 - `commit`: mensagem de commit com gitmoji, conventional commits, PT-BR sem acento e timestamp.
 - `documentar`: progresso, plano, guia, decisão e documentação operacional.
 - `registrar-tentativa`: erro, falha, tentativa de build, deploy ou configuração.
@@ -9,6 +11,7 @@
 - `backup`: cópia de segurança antes de mudanças relevantes.
 
 ## Frases recomendadas
+- Build mobile / APK: "gere o apk release e me passe o comando adb para o powershell"
 - Commit: "faça commit e push seguindo o padrao corporativo"
 - Documentar: "documente o plano da semana"
 - Registrar tentativa: "registre essa falha de build"

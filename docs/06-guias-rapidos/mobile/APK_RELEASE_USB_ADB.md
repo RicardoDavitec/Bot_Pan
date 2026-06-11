@@ -27,11 +27,19 @@ APK esperado:
 
 ---
 
-## 3. Instalacao via ADB
+## 3. Instalacao via ADB (PowerShell Windows)
 
-```bash
-adb devices -l
-adb install -r /home/wsl/projetos/Bot_Pan/apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+O build roda no WSL; a instalacao no aparelho deve ser feita no **PowerShell do Windows** (nao funciona de forma confiavel a partir do WSL).
+
+```powershell
+adb devices
+adb install -r "\\wsl.localhost\Ubuntu\home\wsl\projetos\Bot_Pan\apps\mobile\android\app\build\outputs\apk\release\app-release.apk"
+```
+
+Caminho Windows alternativo (se o acima falhar):
+
+```powershell
+adb install -r "\\wsl$\Ubuntu\home\wsl\projetos\Bot_Pan\apps\mobile\android\app\build\outputs\apk\release\app-release.apk"
 ```
 
 Verificar pacote instalado:
