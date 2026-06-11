@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { LiveEvent, eventTypeLabel, statusLabel, urgencyClass } from '../../pages/admin/live-events-types';
+import { DisplayLiveEvent } from '../../lib/group-live-events';
+import { eventTypeLabel, statusLabel, urgencyClass } from '../../pages/admin/live-events-types';
 
 type EventFilter = 'ALL' | 'PANIC' | 'HEALTH';
 
@@ -7,7 +8,7 @@ type EventsLiveSidebarProps = {
   collapsed: boolean;
   selectedEventId: string | null;
   hoveredEventId: string | null;
-  events: LiveEvent[];
+  events: DisplayLiveEvent[];
   filter: EventFilter;
   onlyUnanswered: boolean;
   onToggleCollapsed: () => void;
@@ -15,9 +16,6 @@ type EventsLiveSidebarProps = {
   onHoverEvent: (eventId: string | null) => void;
   onFilterChange: (filter: EventFilter) => void;
   onToggleOnlyUnanswered: () => void;
-  onResolveSelected: () => void;
-  canResolveSelected: boolean;
-  resolveDisabledReason?: string;
   onViewUser?: (userId: string) => void;
   listScrollTop: number;
   onListScroll: (top: number) => void;
@@ -35,9 +33,6 @@ export function EventsLiveSidebar({
   onHoverEvent,
   onFilterChange,
   onToggleOnlyUnanswered,
-  onResolveSelected,
-  canResolveSelected,
-  resolveDisabledReason = 'Reconhecer selecionado',
   onViewUser,
   listScrollTop,
   onListScroll,
@@ -158,6 +153,11 @@ export function EventsLiveSidebar({
                   <div className="events-live-item-main">
                     <span className={`badge ${eventType.cls}`}>{eventType.label}</span>
                     <span className={`badge ${status.cls}`}>{status.label}</span>
+                    {event.occurrenceCount > 1 && (
+                      <span className="badge badge-pending" title="Ocorrencias do mesmo incidente">
+                        x{event.occurrenceCount}
+                      </span>
+                    )}
                   </div>
                   <div className="events-live-item-user">
                     <span>{event.user?.name ?? event.userId}</span>
@@ -200,18 +200,6 @@ export function EventsLiveSidebar({
                 </button>
               );
             })}
-          </div>
-
-          <div className="events-live-sidebar-footer">
-            <button
-              type="button"
-              className="btn btn-success btn-sm"
-              onClick={onResolveSelected}
-              disabled={!canResolveSelected}
-              title={resolveDisabledReason}
-            >
-              Reconhecer selecionado
-            </button>
           </div>
         </>
       )}

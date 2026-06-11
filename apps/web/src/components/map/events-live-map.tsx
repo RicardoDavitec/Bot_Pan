@@ -3,11 +3,12 @@ import { useEffect, useMemo, useRef } from 'react';
 import panicIcon from '../../assets/icons/panic-marker.svg';
 import healthIcon from '../../assets/icons/health-marker.svg';
 import { normalizeLocationTrail } from '../../lib/location-trail';
-import { LiveEvent, urgencyClass } from '../../pages/admin/live-events-types';
+import { DisplayLiveEvent } from '../../lib/group-live-events';
+import { urgencyClass } from '../../pages/admin/live-events-types';
 
 type EventsLiveMapProps = {
   apiKey?: string;
-  events: LiveEvent[];
+  events: DisplayLiveEvent[];
   selectedEventId: string | null;
   hoveredEventId: string | null;
   onSelectEvent: (eventId: string) => void;
@@ -22,7 +23,7 @@ const InfoWindowCompat = InfoWindow as unknown as React.ComponentType<any>;
 const MarkerCompat = MarkerF as unknown as React.ComponentType<any>;
 const PolylineCompat = PolylineF as unknown as React.ComponentType<any>;
 
-function hasCoordinates(event: LiveEvent) {
+function hasCoordinates(event: DisplayLiveEvent) {
   return Number.isFinite(event.latitude) && Number.isFinite(event.longitude);
 }
 
@@ -30,7 +31,7 @@ function iconByType(eventType: string) {
   return eventType === 'HEALTH' ? healthIcon : panicIcon;
 }
 
-function getTrailPath(event: LiveEvent) {
+function getTrailPath(event: DisplayLiveEvent) {
   return normalizeLocationTrail(event.locationTrail).map((point) => ({
     lat: point.latitude,
     lng: point.longitude,
@@ -180,7 +181,14 @@ export function EventsLiveMap({
             animation={isSelected ? ((window as any).google?.maps?.Animation?.BOUNCE as any) : undefined}
             title={`${event.eventType} - ${new Date(event.createdAt).toLocaleTimeString('pt-BR')}`}
             label={{
-              text: urgency === 'urgency-high' ? '!' : urgency === 'urgency-medium' ? '•' : '',
+              text:
+                event.occurrenceCount > 1
+                  ? String(event.occurrenceCount)
+                  : urgency === 'urgency-high'
+                    ? '!'
+                    : urgency === 'urgency-medium'
+                      ? '•'
+                      : '',
               color: '#ffffff',
               fontWeight: '700',
               fontSize: '12px',
@@ -203,6 +211,9 @@ export function EventsLiveMap({
               <span className={`badge ${infoEvent.eventType === 'PANIC' ? 'badge-error' : 'badge-pending'}`}>
                 {infoEvent.status}
               </span>
+              {infoEvent.occurrenceCount > 1 && (
+                <span className="badge badge-pending">{infoEvent.occurrenceCount} ocorrencias</span>
+              )}
             </div>
             <div className="map-info-window-row">
               <span className="map-info-window-label">Hora</span>

@@ -19,9 +19,9 @@
 # WEB (frontend):
 
 ## "Janela de Evento" no painel "Eventos ao Vivo":
-- 5.1. Mensagens subsequêntes de rechamada mesmo usuário, mesmo evento, mesmo local devem ser integrados em uma única janela substituindo cada novo evento por um contador de eventos auto incrementados, para evitar superpopulação de janelas na área de janelas.
-- 5.2. Existem dois botões "Reconhecer selecionado". Eliminar o que fica na aba de janelas de eventos recolhível
-- 5.3. Alterar mensagem de confirmação "Confirmar reconhecimento". Onde se vê: "Confirme apenas se deseja reconhecer o evento abaixo." por: Confirme apenas se realmente vai EFETIVASMENTE ATENDER ou se ja providenciou o atendimento referente ao evento abaixo. O atendimento será atribuido a sua pessoa."
+- [x] 5.1. Mensagens subsequêntes de rechamada mesmo usuário, mesmo evento, mesmo local devem ser integrados em uma única janela substituindo cada novo evento por um contador de eventos auto incrementados, para evitar superpopulação de janelas na área de janelas.
+- [x] 5.2. Existem dois botões "Reconhecer selecionado". Eliminar o que fica na aba de janelas de eventos recolhível
+- [x] 5.3. Alterar mensagem de confirmação "Confirmar reconhecimento". Onde se vê: "Confirme apenas se deseja reconhecer o evento abaixo." por: Confirme apenas se realmente vai EFETIVASMENTE ATENDER ou se ja providenciou o atendimento referente ao evento abaixo. O atendimento será atribuido a sua pessoa."
 
 
 

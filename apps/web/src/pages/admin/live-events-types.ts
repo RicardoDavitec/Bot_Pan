@@ -1,6 +1,7 @@
 export type LiveEvent = {
   id: string;
   userId: string;
+  subEvent?: number;
   audioUrl?: string | null;
   locationTrail?: Array<{ latitude: number; longitude: number; capturedAt?: string }> | null;
   eventType: 'PANIC' | 'HEALTH' | string;
@@ -11,6 +12,7 @@ export type LiveEvent = {
   addressState?: string;
   latitude?: number;
   longitude?: number;
+  capturedAt?: string;
   createdAt: string;
   user?: { id: string; name: string; email: string; cpf: string } | null;
 };

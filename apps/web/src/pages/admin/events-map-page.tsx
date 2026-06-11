@@ -5,6 +5,7 @@ import { useLiveEventAlarm } from '../../admin/use-live-event-alarm';
 import { EmergencyAlarmBanner } from '../../components/admin/emergency-alarm-banner';
 import { EventsLiveMap } from '../../components/map/events-live-map';
 import { EventsLiveSidebar } from '../../components/sidebar/events-live-sidebar';
+import { groupLiveEvents } from '../../lib/group-live-events';
 import { normalizeLocationTrail } from '../../lib/location-trail';
 import { LiveEvent, canAdminAcknowledgeStatus, statusLabel } from './live-events-types';
 
@@ -375,7 +376,7 @@ export function EventsMapPage() {
   }, [loadHistory]);
 
   const filteredEvents = useMemo(() => {
-    return events.filter((event) => {
+    const filtered = events.filter((event) => {
       const filterMatch = filter === 'ALL' || event.eventType === filter;
       const unansweredMatch = !onlyUnanswered || event.status === 'OPEN';
       const radiusMatch =
@@ -389,6 +390,8 @@ export function EventsMapPage() {
 
       return filterMatch && unansweredMatch && radiusMatch;
     });
+
+    return groupLiveEvents(filtered);
   }, [events, filter, onlyUnanswered, radiusFilter]);
 
   const selectedEventExists = selectedEventId && filteredEvents.some((event) => event.id === selectedEventId);
@@ -593,9 +596,6 @@ export function EventsMapPage() {
           onHoverEvent={setHoveredEventId}
           onFilterChange={setFilter}
           onToggleOnlyUnanswered={() => setOnlyUnanswered((prev) => !prev)}
-          onResolveSelected={() => void recognizeSelected()}
-          canResolveSelected={canResolveSelected}
-          resolveDisabledReason={resolveDisabledReason}
           onViewUser={(userId) => setViewUserId(userId)}
           listScrollTop={listScrollTop}
           onListScroll={setListScrollTop}
@@ -635,7 +635,8 @@ export function EventsMapPage() {
               </button>
             </div>
             <p>
-              Confirme apenas se deseja reconhecer o evento abaixo.
+              Confirme apenas se realmente vai EFETIVAMENTE ATENDER ou se ja providenciou o atendimento
+              referente ao evento abaixo. O atendimento sera atribuido a sua pessoa.
             </p>
             <div className="recognize-summary">
               <strong>{recognitionPreview.eventType === 'PANIC' ? 'Panico' : 'Saude'}</strong>
