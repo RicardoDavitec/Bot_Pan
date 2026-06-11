@@ -330,7 +330,7 @@ export default function ContactsScreen() {
         style={styles.fab}
         onPress={() => {
           if (list.length >= 3) {
-            Alert.alert('Limite atingido', 'Você já cadastrou 3 contatos de emergência. Remova um para adicionar outro.');
+            Alert.alert('Limite atingido', 'Você já cadastrou 3 contatos de emergência. Remova um para adicionar outro, ou solicite liberaçãoao administrador .');
           } else {
             openAdd();
           }
