@@ -27,7 +27,7 @@ module.exports = {
   expo: {
     name: appName,
     slug: 'botao-do-panico',
-    version: '1.04',
+    version: '2.0',
     orientation: 'portrait',
     // Troca de ícone só é viável via build (não muda em runtime no Expo Go).
     // Para usar: coloque um arquivo ./assets/icon-disguised.png e rode com EXPO_PUBLIC_DISGUISE_ICON=1

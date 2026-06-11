@@ -14,3 +14,9 @@ local.properties
 
 # Bundle artifacts
 *.jsbundle
+
+# Keystore e credenciais de assinatura (NUNCA commitar)
+*.keystore
+*.jks
+keystore.properties
+!keystore.properties.example

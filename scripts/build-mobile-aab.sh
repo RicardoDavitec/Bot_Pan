@@ -47,14 +47,73 @@ fi
 
 if [ ! -f "$KEYSTORE_PROPS" ]; then
   echo ""
-  echo "AVISO: $KEYSTORE_PROPS nao encontrado."
-  echo "O bundle sera assinado com debug.keystore e o Play Console pode rejeitar."
-  echo "Para release real, copie keystore.properties.example e configure a upload key."
+  echo "ERRO: $KEYSTORE_PROPS nao encontrado."
+  echo "O bundle seria assinado com debug.keystore e o Play Console rejeitaria."
   echo ""
+  echo "Para corrigir:"
+  echo "  1. Coloque vita-guard-release.keystore em apps/mobile/android/"
+  echo "     (SHA1 esperado: F5:A8:B2:C3:48:E0:01:BA:1B:80:64:93:ED:A4:1E:F9:A8:0B:42:B8)"
+  echo "  2. Copie: cp apps/mobile/android/keystore.properties.example apps/mobile/android/keystore.properties"
+  echo "  3. Preencha storePassword e keyPassword em keystore.properties"
+  echo ""
+  exit 1
 fi
 
 echo "=== expo prebuild (android) ==="
 npx expo prebuild --platform android --clean
+
+echo "=== Aplicando configuracao de assinatura release ==="
+GRADLE_APP="$MOBILE/android/app/build.gradle"
+python3 - "$GRADLE_APP" << 'PYEOF'
+import sys, re
+
+path = sys.argv[1]
+with open(path) as f:
+    content = f.read()
+
+release_block = '''
+        release {
+            def propsFile = rootProject.file('../keystore.properties')
+            if (propsFile.exists()) {
+                def props = new Properties()
+                props.load(new FileInputStream(propsFile))
+                storeFile file(props['storeFile'])
+                storePassword props['storePassword']
+                keyAlias props['keyAlias']
+                keyPassword props['keyPassword']
+            } else {
+                storeFile file('debug.keystore')
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
+        }'''
+
+# Adiciona bloco release apos o bloco debug em signingConfigs
+content = re.sub(
+    r'(signingConfigs \{(\s+debug \{[^}]*\})\s*\})',
+    lambda m: m.group(0).replace(
+        '\n    }',
+        release_block + '\n    }',
+        1
+    ),
+    content,
+    count=1
+)
+
+# Troca signingConfig do buildType release para usar release em vez de debug
+content = re.sub(
+    r'(buildTypes \{.*?release \{.*?)signingConfig signingConfigs\.debug',
+    r'\1signingConfig signingConfigs.release',
+    content,
+    count=1,
+    flags=re.DOTALL
+)
+
+with open(path, 'w') as f:
+    f.write(content)
+print("build.gradle: assinatura release configurada via keystore.properties")
+PYEOF
 
 cd android
 ./gradlew bundleRelease
