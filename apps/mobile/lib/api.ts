@@ -303,6 +303,18 @@ export const auth = {
   updateMe: (data: Partial<User>) => api<User>('/auth/me', { method: 'PATCH', body: JSON.stringify(data) }),
 };
 
+export type CoContact = {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+};
+
+export type ContactPeerGroup = {
+  owner: { id: string; name: string };
+  peers: CoContact[];
+};
+
 export const contacts = {
   list: () =>
     api<
@@ -315,6 +327,7 @@ export const contacts = {
         contactUser?: { id: string; name: string; email: string; cpf: string };
       }[]
     >('/contacts'),
+  listPeers: () => api<ContactPeerGroup[]>('/contacts/peers'),
   /** Retorna apenas exists e name (para preencher formulário); não expõe id/cpf. */
   lookupByCpf: (cpf: string) =>
     api<{ exists: boolean; name?: string }>(`/contacts/lookup-by-cpf/${encodeURIComponent(cpf)}`),
@@ -446,6 +459,7 @@ export const panicEvents = {
   list: () => api<unknown[]>('/panic-events'),
   received: () => api<PanicEventReceived[]>('/panic-events/received'),
   getReceived: (id: string) => api<PanicEventReceived>(`/panic-events/received/${id}`),
+  getReceivedCoContacts: (id: string) => api<CoContact[]>(`/panic-events/received/${id}/co-contacts`),
   get: (id: string) => api<PanicEventReceived & { notificationLogs?: unknown[] }>(`/panic-events/${id}`),
   getNotificationStatus: (id: string) => api<NotificationStatusItem[]>(`/panic-events/${id}/notification-status`),
   markRead: (id: string) => api<unknown>(`/panic-events/${id}/read`, { method: 'POST' }),

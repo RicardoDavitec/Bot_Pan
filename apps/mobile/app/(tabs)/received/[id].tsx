@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ActivityIndicator, Linking, TouchableOpacity, A
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Audio } from 'expo-av';
-import { panicEvents, type PanicEventReceived } from '@/lib/api';
+import { panicEvents, type CoContact, type PanicEventReceived } from '@/lib/api';
 import {
   formatReceivedEventStatus,
   receivedStatusColor,
@@ -15,6 +15,7 @@ export default function ReceivedDetailScreen() {
   const router = useRouter();
   const normalizedId = Array.isArray(id) ? id[0] : id;
   const [event, setEvent] = useState<PanicEventReceived | null>(null);
+  const [coContacts, setCoContacts] = useState<CoContact[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [readError, setReadError] = useState('');
@@ -58,9 +59,13 @@ export default function ReceivedDetailScreen() {
       setError('ID do evento não informado.');
       return;
     }
-    loadReceivedEvent(normalizedId)
-      .then((loadedEvent) => {
+    Promise.all([
+      loadReceivedEvent(normalizedId),
+      panicEvents.getReceivedCoContacts(normalizedId).catch(() => [] as CoContact[]),
+    ])
+      .then(([loadedEvent, peers]) => {
         setEvent(loadedEvent);
+        setCoContacts(peers);
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
@@ -222,6 +227,37 @@ export default function ReceivedDetailScreen() {
             </Text>
           </TouchableOpacity>
         ) : null}
+        {coContacts.length > 0 ? (
+          <View style={styles.coContactsSection}>
+            <Text style={styles.coContactsTitle}>Outros contatos de emergencia</Text>
+            <Text style={styles.coContactsHint}>
+              Contatos ligados a {event.user?.name ?? 'esta pessoa'} para comunicacao entre voces.
+            </Text>
+            {coContacts.map((peer) => (
+              <View key={peer.id} style={styles.coContactCard}>
+                <Text style={styles.coContactName}>{peer.name}</Text>
+                {peer.phone ? (
+                  <TouchableOpacity
+                    style={styles.coContactAction}
+                    onPress={() => Linking.openURL(`tel:${peer.phone.replace(/\D/g, '')}`)}
+                  >
+                    <Ionicons name="call-outline" size={16} color={colors.link} style={{ marginRight: 6 }} />
+                    <Text style={styles.coContactActionText}>{peer.phone}</Text>
+                  </TouchableOpacity>
+                ) : null}
+                {peer.email ? (
+                  <TouchableOpacity
+                    style={styles.coContactAction}
+                    onPress={() => Linking.openURL(`mailto:${peer.email}`)}
+                  >
+                    <Ionicons name="mail-outline" size={16} color={colors.link} style={{ marginRight: 6 }} />
+                    <Text style={styles.coContactActionText}>{peer.email}</Text>
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+            ))}
+          </View>
+        ) : null}
       </View>
     </ScrollView>
   );
@@ -293,4 +329,21 @@ const styles = StyleSheet.create({
     ...typography.button,
     color: colors.onPrimary,
   },
+  coContactsSection: {
+    marginTop: spacing.lg,
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  coContactsTitle: { ...typography.section, color: colors.text, marginBottom: spacing.xs },
+  coContactsHint: { ...typography.bodySmall, color: colors.gray, marginBottom: spacing.sm },
+  coContactCard: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radius.sm,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  coContactName: { ...typography.body, fontWeight: '600', color: colors.text, marginBottom: spacing.xs },
+  coContactAction: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
+  coContactActionText: { ...typography.bodySmall, color: colors.link },
 });

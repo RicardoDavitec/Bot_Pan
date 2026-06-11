@@ -88,6 +88,36 @@ export class ContactsService {
     });
   }
 
+  /** Contatos de apoio veem os demais contatos vinculados ao mesmo usuario proprietario. */
+  async findPeersForContactUser(contactUserId: string) {
+    const myLinks = await this.prisma.emergencyContact.findMany({
+      where: { contactUserId },
+      select: {
+        userId: true,
+        user: { select: { id: true, name: true } },
+      },
+    });
+
+    const groups = await Promise.all(
+      myLinks.map(async (link) => {
+        const peers = await this.prisma.emergencyContact.findMany({
+          where: {
+            userId: link.userId,
+            NOT: { contactUserId },
+          },
+          select: { id: true, name: true, phone: true, email: true },
+          orderBy: { createdAt: 'asc' },
+        });
+        return {
+          owner: link.user,
+          peers,
+        };
+      }),
+    );
+
+    return groups.filter((g) => g.peers.length > 0);
+  }
+
   async findOne(ownerUserId: string, id: string) {
     const contact = await this.prisma.emergencyContact.findFirst({
       where: { id, userId: ownerUserId },

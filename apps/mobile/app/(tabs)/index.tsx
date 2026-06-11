@@ -307,8 +307,9 @@ export default function PanicScreen() {
     countdownRef.current = null;
     setPhase('idle');
     setCountdown(COUNTDOWN_SECONDS);
-    setPanicSwitchOn(false);
-    setSubCycleStatus('Ativacao cancelada. Interruptor desativado.');
+    if (!panicSwitchOnRef.current) {
+      setSubCycleStatus('Ativacao cancelada.');
+    }
   }, []);
 
   const startCountdown = useCallback(() => {
@@ -337,35 +338,37 @@ export default function PanicScreen() {
     }, 1000);
   }, []);
 
-  const togglePanicSwitch = useCallback(async () => {
-    if (panicSwitchOn) {
-      if (lastEventId) {
-        try {
-          await flushQueuedSubEvents(lastEventId);
-          await panicEvents.close(lastEventId);
-          setEventStatus('CLOSED');
-        } catch (err) {
-          const msg = err instanceof Error ? err.message : String(err);
-          if (isLikelyNetworkError(msg)) {
-            setSubCycleStatus('Sem conexão. Interruptor permanece ativo ate conseguir encerrar.');
-          }
-          Alert.alert('Erro', msg || 'Nao foi possivel encerrar o evento ativo.');
-          return;
+  const deactivatePanic = useCallback(async () => {
+    if (lastEventId) {
+      try {
+        await flushQueuedSubEvents(lastEventId);
+        await panicEvents.close(lastEventId);
+        setEventStatus('CLOSED');
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (isLikelyNetworkError(msg)) {
+          setSubCycleStatus('Sem conexão. Alerta permanece ativo ate conseguir encerrar.');
         }
+        Alert.alert('Erro', msg || 'Nao foi possivel encerrar o evento ativo.');
+        return;
       }
-      stopSubEventCycle();
-      setPanicSwitchOn(false);
-      setSubCycleStatus('Interruptor desativado e evento encerrado.');
-      await Promise.all([
-        AsyncStorage.removeItem(PANIC_ACTIVE_KEY),
-        AsyncStorage.removeItem(PANIC_ACTIVE_EVENT_ID_KEY),
-      ]);
-      return;
     }
+    stopSubEventCycle();
+    setPanicSwitchOn(false);
+    setSubCycleStatus('Alerta encerrado.');
+    await Promise.all([
+      AsyncStorage.removeItem(PANIC_ACTIVE_KEY),
+      AsyncStorage.removeItem(PANIC_ACTIVE_EVENT_ID_KEY),
+    ]);
+  }, [flushQueuedSubEvents, isLikelyNetworkError, lastEventId, stopSubEventCycle]);
 
-    setSubCycleStatus('Preparando ativacao do alerta...');
-    startCountdown();
-  }, [flushQueuedSubEvents, isLikelyNetworkError, panicSwitchOn, lastEventId, startCountdown, stopSubEventCycle]);
+  const handleMainButtonPress = useCallback(() => {
+    if (panicSwitchOn) {
+      deactivatePanic();
+    } else {
+      startCountdown();
+    }
+  }, [panicSwitchOn, deactivatePanic, startCountdown]);
 
   async function triggerPanic() {
     setPhase('recording');
@@ -580,40 +583,23 @@ export default function PanicScreen() {
       </Text>
 
       {phase === 'idle' && (
-        <View style={styles.switchWrap}>
-          <TouchableOpacity
-            style={[styles.switchPanicButton, panicSwitchOn ? styles.switchPanicOn : styles.switchPanicOff]}
-            onPress={togglePanicSwitch}
-            activeOpacity={0.85}
-            accessibilityRole="switch"
-            accessibilityState={{ checked: panicSwitchOn }}
-          >
-            <Text style={styles.switchPanicText}>{panicSwitchOn ? 'PANICO ATIVO (ON)' : 'PANICO DESATIVADO (OFF)'}</Text>
-          </TouchableOpacity>
-          <Text style={styles.switchStatusText}>{subCycleStatus}</Text>
-        </View>
-      )}
-
-      {phase === 'idle' && (
         healthModeEnabled ? (
           <View style={styles.fakeCard}>
             <Text style={styles.fakeTitle}>Assistencia imediata</Text>
             <Text style={styles.fakeHint}>Perfil de risco: {HEALTH_RISK_LABEL[healthRiskProfile]}</Text>
-            <View style={styles.fakeRow}>
-              <View style={styles.fakeChip}><Text style={styles.fakeChipText}>Respiracao</Text></View>
-              <View style={styles.fakeChip}><Text style={styles.fakeChipText}>Pressao</Text></View>
-              <View style={styles.fakeChip}><Text style={styles.fakeChipText}>Consciencia</Text></View>
-            </View>
             <TouchableOpacity
-              style={styles.fakeButton}
-              onPress={startCountdown}
+              style={[styles.fakeButton, panicSwitchOn && styles.fakeButtonActive]}
+              onPress={handleMainButtonPress}
               activeOpacity={0.85}
-              accessibilityLabel="Acionar emergencia de saude"
+              accessibilityLabel={panicSwitchOn ? 'Encerrar emergencia de saude' : 'Acionar emergencia de saude'}
               accessibilityRole="button"
             >
-              <Ionicons name="medical" size={20} color={colors.onPrimary} style={{ marginRight: 8 }} />
-              <Text style={styles.fakeButtonText}>Acionar emergencia</Text>
+              <Ionicons name={panicSwitchOn ? 'stop-circle' : 'medical'} size={20} color={colors.onPrimary} style={{ marginRight: 8 }} />
+              <Text style={styles.fakeButtonText}>
+                {panicSwitchOn ? 'Encerrar emergencia' : 'Acionar emergencia'}
+              </Text>
             </TouchableOpacity>
+            <Text style={styles.cycleStatusText}>{subCycleStatus}</Text>
           </View>
         ) : disguiseMode ? (
           <View style={styles.fakeCard}>
@@ -625,26 +611,34 @@ export default function PanicScreen() {
               <View style={styles.fakeChip}><Text style={styles.fakeChipText}>🥤 Refrigerante</Text></View>
             </View>
             <TouchableOpacity
-              style={styles.fakeButton}
-              onPress={startCountdown}
+              style={[styles.fakeButton, panicSwitchOn && styles.fakeButtonActive]}
+              onPress={handleMainButtonPress}
               activeOpacity={0.85}
-              accessibilityLabel="Confirmar pedido (acionar pânico)"
+              accessibilityLabel={panicSwitchOn ? 'Encerrar pedido (encerrar alerta)' : 'Confirmar pedido (acionar pânico)'}
               accessibilityRole="button"
             >
-              <Ionicons name="cart" size={20} color={colors.onPrimary} style={{ marginRight: 8 }} />
-              <Text style={styles.fakeButtonText}>Confirmar pedido</Text>
+              <Ionicons name={panicSwitchOn ? 'stop-circle' : 'cart'} size={20} color={colors.onPrimary} style={{ marginRight: 8 }} />
+              <Text style={styles.fakeButtonText}>
+                {panicSwitchOn ? 'Encerrar pedido' : 'Confirmar pedido'}
+              </Text>
             </TouchableOpacity>
+            <Text style={styles.cycleStatusText}>{subCycleStatus}</Text>
           </View>
         ) : (
-          <TouchableOpacity
-            style={styles.panicButton}
-            onPress={startCountdown}
-            activeOpacity={0.8}
-            accessibilityLabel="Acionar pânico"
-            accessibilityRole="button"
-          >
-            <Text style={styles.panicButtonText}>PÂNICO</Text>
-          </TouchableOpacity>
+          <View style={styles.panicButtonWrap}>
+            <TouchableOpacity
+              style={[styles.panicButton, panicSwitchOn && styles.panicButtonActive]}
+              onPress={handleMainButtonPress}
+              activeOpacity={0.8}
+              accessibilityLabel={panicSwitchOn ? 'Encerrar alerta de pânico' : 'Acionar pânico'}
+              accessibilityRole="button"
+            >
+              <Text style={styles.panicButtonText}>
+                {panicSwitchOn ? 'ENCERRAR\nALERTA' : 'PÂNICO'}
+              </Text>
+            </TouchableOpacity>
+            <Text style={styles.cycleStatusText}>{subCycleStatus}</Text>
+          </View>
         )
       )}
 
@@ -773,6 +767,9 @@ const styles = StyleSheet.create({
     marginBottom: 48,
     paddingHorizontal: spacing.md,
   },
+  panicButtonWrap: {
+    alignItems: 'center',
+  },
   panicButton: {
     width: 200,
     height: 200,
@@ -786,35 +783,25 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
     elevation: 8,
   },
+  panicButtonActive: {
+    backgroundColor: colors.primary,
+    shadowColor: colors.primary,
+    borderWidth: 4,
+    borderColor: colors.panic,
+  },
   panicButtonText: {
     color: colors.onPrimary,
     fontSize: 28,
     fontWeight: '800',
     letterSpacing: 2,
+    textAlign: 'center',
   },
-  switchPanicButton: {
-    width: '100%',
-    maxWidth: 340,
-    borderRadius: radius.md,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    marginBottom: spacing.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  switchPanicOn: { backgroundColor: colors.panic },
-  switchPanicOff: { backgroundColor: colors.primary },
-  switchPanicText: { ...typography.button, color: colors.onPrimary },
-  switchWrap: {
-    width: '100%',
-    maxWidth: 340,
-    marginBottom: spacing.lg,
-  },
-  switchStatusText: {
+  cycleStatusText: {
     ...typography.caption,
     color: colors.gray,
-    marginTop: spacing.xs,
+    marginTop: spacing.md,
     textAlign: 'center',
+    maxWidth: 340,
   },
   fakeCard: {
     width: '100%',
@@ -843,6 +830,9 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 16,
     ...shadows.button,
+  },
+  fakeButtonActive: {
+    backgroundColor: colors.panic,
   },
   fakeButtonText: { ...typography.button, color: colors.onPrimary },
   supportOnlyCard: {

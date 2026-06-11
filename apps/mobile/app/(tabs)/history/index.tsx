@@ -131,4 +131,3 @@ const styles = StyleSheet.create({
   },
   emptyText: { ...typography.bodySmall, color: colors.gray, textAlign: 'center' },
 });
-

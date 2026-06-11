@@ -68,6 +68,13 @@ export class ContactsController {
     return this.contactsService.lookupByCpf(cpf);
   }
 
+  @Get('peers')
+  @ApiOperation({ summary: 'Lista co-contatos de emergencia para perfil de apoio' })
+  @ApiResponse({ status: 200, description: 'Co-contatos agrupados por usuario proprietario' })
+  findPeers(@Request() req: { user: { id: string } }) {
+    return this.contactsService.findPeersForContactUser(req.user.id);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Busca um contato do usuário autenticado' })
   @ApiResponse({ status: 200, description: 'Contato encontrado' })

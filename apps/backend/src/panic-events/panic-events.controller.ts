@@ -144,6 +144,17 @@ export class PanicEventsController {
     return this.panicEventsService.findReceivedOne(req.user.id, id);
   }
 
+  @Get('received/:id/co-contacts')
+  @ApiOperation({ summary: 'Lista co-contatos de emergencia do usuario que acionou o alerta' })
+  @ApiResponse({ status: 200, description: 'Co-contatos encontrados' })
+  @ApiResponse({ status: 404, description: 'Evento não encontrado para este contato' })
+  getCoContactsForReceived(
+    @Request() req: { user: { id: string } },
+    @Param('id') id: string,
+  ) {
+    return this.panicEventsService.getCoContactsForReceivedEvent(req.user.id, id);
+  }
+
   @Sse('stream')
   @ApiOperation({ summary: 'Stream SSE de novos eventos de pânico/saúde em tempo real' })
   stream(): Observable<MessageEvent> {

@@ -10,11 +10,13 @@ import {
   Alert,
   ActivityIndicator,
   RefreshControl,
+  Linking,
+  ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { auth, contacts as contactsApi, panicEvents, type NotificationStatusItem } from '@/lib/api';
+import { auth, contacts as contactsApi, panicEvents, type ContactPeerGroup, type NotificationStatusItem } from '@/lib/api';
 import { colors, spacing, radius, typography, cardStyle, primaryButtonStyle } from '@/lib/theme';
 
 function stripDigits(s: string) {
@@ -51,14 +53,25 @@ export default function ContactsScreen() {
   const hasLoadedOnce = useRef(false);
   const [statusByContact, setStatusByContact] = useState<Record<string, NotificationStatusItem | undefined>>({});
   const [hasStatus, setHasStatus] = useState(false);
+  const [peerGroups, setPeerGroups] = useState<ContactPeerGroup[]>([]);
 
   function load(background = false) {
     if (!background) setLoading(true);
     else setRefreshing(true);
-    Promise.all([auth.me(), contactsApi.list()])
-      .then(([user, contacts]) => {
-        setSupportOnly(user.supportOnly ?? false);
-        setList(contacts);
+    auth.me()
+      .then((user) => {
+        const isSupportOnly = user.supportOnly ?? false;
+        setSupportOnly(isSupportOnly);
+        if (isSupportOnly) {
+          return contactsApi.listPeers().then((groups) => {
+            setPeerGroups(groups);
+            setList([]);
+          });
+        }
+        return contactsApi.list().then((contacts) => {
+          setList(contacts);
+          setPeerGroups([]);
+        });
       })
       .catch((e) => setError(e.message))
       .finally(() => { setLoading(false); setRefreshing(false); });
@@ -238,15 +251,56 @@ export default function ContactsScreen() {
 
   if (supportOnly === true) {
     return (
-      <View style={styles.container}>
-        <View style={styles.supportOnlyCard}>
-          <Ionicons name="people-outline" size={56} color={colors.primary} style={{ marginBottom: spacing.md, opacity: 0.9 }} />
-          <Text style={styles.supportOnlyTitle}>Você é apenas contato de apoio</Text>
-          <Text style={styles.supportOnlyText}>
-            Você não cadastra contatos de emergência. Você receberá alertas de quem te adicionar como contato.
-          </Text>
-        </View>
-      </View>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={{ paddingBottom: spacing.xl }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} colors={[colors.primary]} />
+        }
+      >
+        <Text style={styles.supportOnlyHeader}>Contatos de emergencia vinculados</Text>
+        <Text style={styles.supportOnlyIntro}>
+          Outros contatos ligados as pessoas que te cadastraram. Use para se comunicar entre voces em caso de necessidade.
+        </Text>
+        {peerGroups.length === 0 ? (
+          <View style={styles.supportOnlyCard}>
+            <Ionicons name="people-outline" size={56} color={colors.primary} style={{ marginBottom: spacing.md, opacity: 0.9 }} />
+            <Text style={styles.supportOnlyTitle}>Nenhum co-contato disponivel</Text>
+            <Text style={styles.supportOnlyText}>
+              Voce ainda nao tem outros contatos de emergencia visiveis para as pessoas que te cadastraram.
+            </Text>
+          </View>
+        ) : (
+          peerGroups.map((group) => (
+            <View key={group.owner.id} style={styles.peerGroupCard}>
+              <Text style={styles.peerGroupTitle}>Contatos de {group.owner.name}</Text>
+              {group.peers.map((peer) => (
+                <View key={peer.id} style={styles.peerCard}>
+                  <Text style={styles.peerName}>{peer.name}</Text>
+                  {peer.phone ? (
+                    <TouchableOpacity
+                      style={styles.peerAction}
+                      onPress={() => Linking.openURL(`tel:${peer.phone.replace(/\D/g, '')}`)}
+                    >
+                      <Ionicons name="call-outline" size={16} color={colors.link} style={{ marginRight: 6 }} />
+                      <Text style={styles.peerActionText}>{peer.phone}</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                  {peer.email ? (
+                    <TouchableOpacity
+                      style={styles.peerAction}
+                      onPress={() => Linking.openURL(`mailto:${peer.email}`)}
+                    >
+                      <Ionicons name="mail-outline" size={16} color={colors.link} style={{ marginRight: 6 }} />
+                      <Text style={styles.peerActionText}>{peer.email}</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              ))}
+            </View>
+          ))
+        )}
+      </ScrollView>
     );
   }
 
@@ -502,9 +556,10 @@ const styles = StyleSheet.create({
   },
   subtitle: { ...typography.bodySmall, color: colors.gray },
   error: { ...typography.bodySmall, color: colors.error, marginBottom: spacing.md },
+  supportOnlyHeader: { ...typography.section, color: colors.text, marginBottom: spacing.xs },
+  supportOnlyIntro: { ...typography.bodySmall, color: colors.gray, marginBottom: spacing.lg, lineHeight: 22 },
   supportOnlyCard: {
     ...cardStyle,
-    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: spacing.xl,
@@ -513,6 +568,17 @@ const styles = StyleSheet.create({
   },
   supportOnlyTitle: { ...typography.section, color: colors.text, marginBottom: spacing.sm, textAlign: 'center' },
   supportOnlyText: { ...typography.bodySmall, color: colors.gray, textAlign: 'center', lineHeight: 22 },
+  peerGroupCard: { ...cardStyle, padding: spacing.lg, marginBottom: spacing.md },
+  peerGroupTitle: { ...typography.section, color: colors.text, marginBottom: spacing.sm },
+  peerCard: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radius.sm,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  peerName: { ...typography.body, fontWeight: '600', color: colors.text, marginBottom: spacing.xs },
+  peerAction: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
+  peerActionText: { ...typography.bodySmall, color: colors.link },
   addButton: {
     flexDirection: 'row',
     ...primaryButtonStyle,

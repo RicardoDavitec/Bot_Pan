@@ -809,6 +809,20 @@ export class PanicEventsService {
     return panicEvent;
   }
 
+  async getCoContactsForReceivedEvent(contactUserId: string, panicEventId: string) {
+    const panicEvent = await this.findReceivedOne(contactUserId, panicEventId);
+
+    const contacts = await this.prisma.emergencyContact.findMany({
+      where: { userId: panicEvent.userId },
+      select: { id: true, name: true, phone: true, email: true, contactUserId: true },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    return contacts
+      .filter((c) => c.contactUserId !== contactUserId)
+      .map(({ id, name, phone, email }) => ({ id, name, phone, email }));
+  }
+
   async getNotificationStatus(ownerUserId: string, panicEventId: string) {
     await this.ensureOwnedEvent(ownerUserId, panicEventId);
 
