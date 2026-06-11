@@ -27,7 +27,7 @@ module.exports = {
   expo: {
     name: appName,
     slug: 'botao-do-panico',
-    version: '1.03',
+    version: '1.04',
     orientation: 'portrait',
     // Troca de ícone só é viável via build (não muda em runtime no Expo Go).
     // Para usar: coloque um arquivo ./assets/icon-disguised.png e rode com EXPO_PUBLIC_DISGUISE_ICON=1
@@ -47,7 +47,7 @@ module.exports = {
       // Identificador seguindo o padrão desejado
       bundleIdentifier: iosBundleId,
       // Build number iOS (inteiro; incrementar a cada envio à App Store)
-      buildNumber: '5',
+      buildNumber: '6',
       infoPlist: {
         NSLocationWhenInUseUsageDescription:
           'O app precisa da sua localizacao para enviar em caso de emergencia ao acionar um alerta.',
@@ -62,7 +62,7 @@ module.exports = {
         backgroundColor: '#ffffff',
       },
       package: androidPackage,
-      versionCode: isVitaGuard ? 10 : 10,
+      versionCode: 11,
       permissions: [
         'ACCESS_FINE_LOCATION',
         'RECORD_AUDIO',

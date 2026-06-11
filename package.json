@@ -17,6 +17,7 @@
     "dev:mobile:lan": "bash scripts/expo-start-wsl-lan.sh",
     "build:mobile:apk:mainline": "bash scripts/build-mobile-apk.sh mainline",
     "build:mobile:apk:paralelo": "bash scripts/build-mobile-apk.sh paralelo",
+    "build:mobile:aab:vitaguard": "bash scripts/build-mobile-aab.sh vitaguard",
     "build:alarm-test:apk": "bash scripts/build-alarm-test-apk.sh"
   },
   "engines": {

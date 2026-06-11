@@ -22,7 +22,8 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api-panico.franca.sp.gov.br"
+        "EXPO_PUBLIC_API_URL": "https://api-panico.franca.sp.gov.br",
+        "APP_VARIANT": "vitaguard"
       }
     }
   },

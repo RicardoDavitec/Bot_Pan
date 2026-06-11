@@ -1,0 +1,95 @@
+# Release Google Play Store — VitaGuard
+
+**Pacote:** `br.gov.sp.franca.vitaguard`  
+**Variante:** `vitaguard`  
+**Formato:** Android App Bundle (`.aab`)
+
+---
+
+## 1. Versao atual (referencia)
+
+Conferir em `apps/mobile/app.config.js`:
+
+- `version` — versionName exibido ao usuario (ex.: `1.04`)
+- `android.versionCode` — inteiro monotonico exigido pelo Play (ex.: `11`)
+
+**Regra:** cada envio ao Play deve ter `versionCode` maior que o anterior publicado.
+
+---
+
+## 2. Pre-requisitos
+
+| Item | Onde |
+|------|------|
+| Upload key (keystore) | `apps/mobile/android/vita-guard-release.keystore` (local, nao commitar) |
+| Config de assinatura | `apps/mobile/android/keystore.properties` (copiar de `keystore.properties.example`) |
+| SHA1 da upload key | Play Console > Configuracao > Integridade do app |
+| Conta Play Console | Acesso ao app VitaGuard |
+
+Historico de assinatura: `docs/03-compilacao/problemas-e-solucoes/TENTATIVA_2026-05-11_PLAYSTORE_SHA1_ASSINATURA_INVALIDA.md`
+
+---
+
+## 3. Gerar AAB (WSL)
+
+```bash
+cd /home/wsl/projetos/Bot_Pan
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+./scripts/build-mobile-aab.sh vitaguard
+```
+
+Saida nomeada em:
+
+```text
+releases/mobile/aab/bot_pan_vitaguard_v<version>_vc<code>_<timestamp>.aab
+```
+
+O script executa `expo prebuild` + `gradlew bundleRelease`.
+
+---
+
+## 4. Upload no Play Console (manual)
+
+1. Abrir [Google Play Console](https://play.google.com/console)
+2. Selecionar app **VitaGuard** (`br.gov.sp.franca.vitaguard`)
+3. **Teste** > Teste interno (ou Producao, conforme estrategia)
+4. **Criar nova versao**
+5. Fazer upload do `.aab` gerado em `releases/mobile/aab/`
+6. Preencher notas da versao (o que mudou nesta release)
+7. Revisar e **enviar para analise**
+
+Confirmar no console que o `versionCode` exibido e o esperado antes de publicar.
+
+---
+
+## 5. Alternativa: EAS Submit
+
+Requer login Expo (`eas login`) e credenciais Android no EAS.
+
+```bash
+cd apps/mobile
+npx eas-cli login
+npx eas-cli build --platform android --profile production
+npx eas-cli submit --platform android --latest
+```
+
+Perfil `production` em `eas.json` ja define `APP_VARIANT=vitaguard` e `buildType: app-bundle`.
+
+---
+
+## 6. Validacao pos-publicacao
+
+1. No Play Console: confirmar `versionCode` publicado no track
+2. No aparelho: Configuracoes do app > versao instalada
+3. Testar fluxos criticos: login, panico, alertas recebidos, co-contatos
+
+---
+
+## 7. Troubleshooting
+
+| Sintoma | Acao |
+|---------|------|
+| Assinatura SHA1 invalida | Conferir `keystore.properties` e upload key no Play |
+| App instalado sem mudancas novas | Verificar se o AAB correto foi enviado (nome com vc certo) |
+| versionCode ja usado | Incrementar em `app.config.js` e rebuild |
+| AAB assinado com debug | Configurar `keystore.properties` antes do build |
