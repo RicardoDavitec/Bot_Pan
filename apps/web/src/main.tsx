@@ -2,7 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import { AuthProvider } from './auth/auth-context';
-import { RequireAuth, RequireRole } from './components/route-guards';
+import { RequireAuth, RequireCapability, RequireRole } from './components/route-guards';
 import './styles.css';
 
 const routeFallback = <div className="route-loading">Carregando...</div>;
@@ -140,6 +140,58 @@ const router = createBrowserRouter([
                   const { AdminEventsPage } = await import('./pages/admin/admin-events-page');
                   return { Component: AdminEventsPage };
                 },
+              },
+              {
+                path: 'distribuicao',
+                lazy: async () => {
+                  const { AdminDistributionPage } = await import('./pages/admin/admin-distribution-page');
+                  return { Component: AdminDistributionPage };
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    path: '/portal',
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <RequireCapability capability="portal.access" />,
+        children: [
+          {
+            lazy: async () => {
+              const { PortalLayout } = await import('./layouts/portal-layout');
+              return { Component: PortalLayout };
+            },
+            children: [
+              {
+                index: true,
+                lazy: async () => {
+                  const { PortalHomePage } = await import('./pages/portal/portal-home-page');
+                  return { Component: PortalHomePage };
+                },
+              },
+              {
+                path: 'app',
+                lazy: async () => {
+                  const { AppDownloadPage } = await import('./pages/portal/app-download-page');
+                  return { Component: AppDownloadPage };
+                },
+              },
+              {
+                element: <RequireCapability capability="portal.documents" />,
+                children: [
+                  {
+                    path: 'documentos',
+                    lazy: async () => {
+                      const { PortalDocumentsPage } = await import('./pages/portal/documents-page');
+                      return { Component: PortalDocumentsPage };
+                    },
+                  },
+                ],
               },
             ],
           },

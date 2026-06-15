@@ -1,0 +1,124 @@
+name: Mobile Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: 'Variante do app'
+        required: true
+        default: vitaguard
+        type: choice
+        options:
+          - mainline
+          - paralelo
+          - vitaguard
+      build_apk:
+        description: 'Gerar APK distribuivel'
+        required: true
+        default: true
+        type: boolean
+      build_aab:
+        description: 'Gerar AAB (arquivo de loja)'
+        required: true
+        default: false
+        type: boolean
+      publish_apk:
+        description: 'Publicar APK no portal (mainline/vitaguard)'
+        required: true
+        default: true
+        type: boolean
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build APK
+        if: inputs.build_apk == true
+        run: ./scripts/build-mobile-apk.sh ${{ inputs.variant }}
+
+      - name: Build AAB
+        if: inputs.build_aab == true
+        run: ./scripts/build-mobile-aab.sh ${{ inputs.variant }}
+
+      - name: Upload APK to distribution center
+        if: inputs.build_apk == true
+        env:
+          RELEASE_UPLOAD_TOKEN: ${{ secrets.RELEASE_UPLOAD_TOKEN }}
+          RELEASE_API_URL: ${{ secrets.RELEASE_API_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RELEASE_UPLOAD_TOKEN:-}" ] || [ -z "${RELEASE_API_URL:-}" ]; then
+            echo "RELEASE_UPLOAD_TOKEN ou RELEASE_API_URL nao configurados; pulando upload."
+            exit 0
+          fi
+          VARIANT="${{ inputs.variant }}"
+          MOBILE="apps/mobile"
+          APK_PATH="$MOBILE/android/app/build/outputs/apk/release/app-release.apk"
+          VERSION=$(node -e "const c=require('./$MOBILE/app.config.js'); console.log(c.expo?.version ?? '0.0.0')")
+          VC=$(node -e "const c=require('./$MOBILE/app.config.js'); console.log(c.expo?.android?.versionCode ?? 0)")
+          PUBLISH=false
+          if [ "${{ inputs.publish_apk }}" = "true" ] && [ "$VARIANT" != "paralelo" ]; then
+            PUBLISH=true
+          fi
+          curl -fsS -X POST "${RELEASE_API_URL}/admin/app-releases/ci" \
+            -H "X-Release-Token: ${RELEASE_UPLOAD_TOKEN}" \
+            -F "file=@${APK_PATH}" \
+            -F "variant=${VARIANT}" \
+            -F "version=${VERSION}" \
+            -F "buildNumber=${VC}" \
+            -F "artifactKind=DISTRIBUTABLE" \
+            -F "published=${PUBLISH}"
+
+      - name: Upload AAB to distribution center
+        if: inputs.build_aab == true
+        env:
+          RELEASE_UPLOAD_TOKEN: ${{ secrets.RELEASE_UPLOAD_TOKEN }}
+          RELEASE_API_URL: ${{ secrets.RELEASE_API_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RELEASE_UPLOAD_TOKEN:-}" ] || [ -z "${RELEASE_API_URL:-}" ]; then
+            echo "RELEASE_UPLOAD_TOKEN ou RELEASE_API_URL nao configurados; pulando upload."
+            exit 0
+          fi
+          VARIANT="${{ inputs.variant }}"
+          MOBILE="apps/mobile"
+          AAB_PATH="$MOBILE/android/app/build/outputs/bundle/release/app-release.aab"
+          VERSION=$(node -e "const c=require('./$MOBILE/app.config.js'); console.log(c.expo?.version ?? '0.0.0')")
+          VC=$(node -e "const c=require('./$MOBILE/app.config.js'); console.log(c.expo?.android?.versionCode ?? 0)")
+          curl -fsS -X POST "${RELEASE_API_URL}/admin/app-releases/ci" \
+            -H "X-Release-Token: ${RELEASE_UPLOAD_TOKEN}" \
+            -F "file=@${AAB_PATH}" \
+            -F "variant=${VARIANT}" \
+            -F "version=${VERSION}" \
+            -F "buildNumber=${VC}" \
+            -F "artifactKind=STORE_ARCHIVE" \
+            -F "storeUploadStatus=PENDING"
+
+      - name: Upload artifacts to GitHub
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-${{ inputs.variant }}-${{ github.run_id }}
+          path: |
+            apps/mobile/android/app/build/outputs/apk/release/*.apk
+            apps/mobile/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: ignore

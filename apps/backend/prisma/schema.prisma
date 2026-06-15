@@ -44,6 +44,35 @@ model User {
   receivedPanicAlerts EmergencyContact[] @relation("ContactUser")
   refreshTokens       RefreshToken[]
   auditLogs           AuditLog[]
+  uploadedAppReleases AppRelease[]
+}
+
+model AppRelease {
+  id                String    @id @default(uuid())
+  platform          String
+  variant           String
+  artifactKind      String    @map("artifact_kind")
+  format            String
+  storeTarget       String?   @map("store_target")
+  version           String
+  buildNumber       Int       @map("build_number")
+  fileName          String    @map("file_name")
+  storageKey        String    @map("storage_key")
+  fileSize          Int       @map("file_size")
+  sha256            String
+  releaseNotes      String?   @map("release_notes")
+  storeUploadStatus String?   @map("store_upload_status")
+  targetAudience    String    @default("ALL") @map("target_audience")
+  published         Boolean   @default(false)
+  publishedAt       DateTime? @map("published_at")
+  uploadedById      String?   @map("uploaded_by_id")
+  source            String
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  uploadedBy User? @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([artifactKind, published, platform, variant])
+  @@index([platform, format, buildNumber])
 }
 
 model Device {

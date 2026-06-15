@@ -8,7 +8,7 @@ type AuthContextValue = {
   accessToken: string | null;
   loading: boolean;
   apiClient: ApiClient;
-  signIn: (email: string, password: string) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<AuthUser>;
   signUp: (payload: Record<string, unknown>) => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -80,7 +80,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [accessToken],
   );
 
-  const signIn = async (email: string, password: string) => {
+  const signIn = async (email: string, password: string): Promise<AuthUser> => {
     setLoading(true);
     try {
       const tokens = await fetch('/api/auth/login', {
@@ -98,7 +98,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setAccessToken(tokenData.accessToken);
       localStorage.setItem(REFRESH_STORAGE_KEY, tokenData.refreshToken);
 
-      await fetchMe(tokenData.accessToken);
+      const me = await fetch('/api/auth/me', {
+        headers: { Authorization: `Bearer ${tokenData.accessToken}` },
+        credentials: 'include',
+      });
+
+      if (!me.ok) {
+        throw new Error('Falha ao carregar usuario');
+      }
+
+      const userData = (await me.json()) as AuthUser;
+      setUser(userData);
+      return userData;
     } finally {
       setLoading(false);
     }

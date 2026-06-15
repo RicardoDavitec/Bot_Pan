@@ -2,6 +2,12 @@ export type UserRole = 'USER' | 'ADMIN' | 'ADMIN_MASTER';
 
 export type AccountStatus = 'PENDING' | 'ACTIVE' | 'REJECTED';
 
+export type WebProfile = {
+  isTitular: boolean;
+  isContact: boolean;
+  capabilities: string[];
+};
+
 export type AuthUser = {
   id: string;
   name: string;
@@ -15,6 +21,7 @@ export type AuthUser = {
   mustChangePassword?: boolean;
   registrationSource?: 'ASSISTED_PANEL' | 'INVITED' | 'OPEN_APP' | 'SELF_REGISTERED';
   createdAt?: string;
+  webProfile?: WebProfile;
 };
 
 export type AuthTokens = {

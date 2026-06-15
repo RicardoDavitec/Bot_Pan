@@ -15,6 +15,7 @@ import { DevicesModule } from './devices/devices.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PanicEventsModule } from './panic-events/panic-events.module';
 import { UsersModule } from './users/users.module';
+import { AppReleasesModule } from './app-releases/app-releases.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { UsersModule } from './users/users.module';
     NotificationsModule,
     PanicEventsModule,
     UsersModule,
+    AppReleasesModule,
   ],
   controllers: [AppController, HealthController, ConfigController],
   providers: [

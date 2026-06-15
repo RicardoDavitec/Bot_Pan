@@ -280,6 +280,14 @@ body {
   margin-bottom: 24px;
 }
 
+.page-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
 .page-header h2 {
   margin: 0 0 4px;
   font-size: 1.5rem;
@@ -1170,4 +1178,88 @@ tbody tr:last-child td { border-bottom: none; }
   .events-map-fallback {
     min-height: 46vh;
   }
+}
+
+/* ── Portal / Distribuição ─────────────────────────── */
+.tab-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.release-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.release-meta dt {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.release-meta dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.release-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.install-help {
+  margin-top: 16px;
+}
+
+.install-help ol {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.document-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.document-links a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.document-links a:hover {
+  text-decoration: underline;
+}
+
+.table-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.alert-success {
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: #86efac;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+}
+
+.portal-shell .admin-sidebar {
+  min-width: 240px;
 }

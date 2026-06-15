@@ -7,6 +7,7 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import type { AccountStatus } from '../auth/auth.constants';
+import { buildWebProfile } from '../auth/web-profile';
 import { CreateUserDto, UpdateUserDto } from './dto';
 
 const userSelect = {
@@ -113,7 +114,9 @@ export class UsersService {
       throw new NotFoundException('Usuário não encontrado');
     }
 
-    return user;
+    const webProfile = await buildWebProfile(this.prisma, user);
+
+    return { ...user, webProfile };
   }
 
   async update(id: string, dto: UpdateUserDto) {

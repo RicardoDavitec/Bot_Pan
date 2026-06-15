@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
+import { resolvePostLoginRedirect } from '../lib/permissions';
 
 export function LoginPage() {
   const { signIn, loading } = useAuth();
@@ -21,13 +22,14 @@ export function LoginPage() {
     event.preventDefault();
     setError(null);
     try {
-      await signIn(email, password);
+      const loggedUser = await signIn(email, password);
       if (rememberEmail) {
         localStorage.setItem('admin_remember_email', email);
       } else {
         localStorage.removeItem('admin_remember_email');
       }
-      const redirectTo = (location.state as { from?: string } | null)?.from ?? '/admin';
+      const from = (location.state as { from?: string } | null)?.from;
+      const redirectTo = resolvePostLoginRedirect(loggedUser, from);
       navigate(redirectTo, { replace: true });
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Falha no login';
@@ -50,7 +52,7 @@ export function LoginPage() {
   return (
     <div className="public-card">
       <h2>Entrar</h2>
-      <p>Painel administrativo Safe Vida. Acesso restrito a perfis autorizados.</p>
+      <p>Safe Vida — area autenticada para usuarios e administradores.</p>
       <form className="form" onSubmit={handleSubmit}>
         <label>
           Email

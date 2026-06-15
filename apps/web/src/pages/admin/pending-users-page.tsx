@@ -57,7 +57,7 @@ export function PendingUsersPage() {
     <>
       <div className="page-header">
         <h2>Usuários Pendentes de Aprovação</h2>
-        <p>Gerencie as solicitações de acesso administrativo aguardando aprovação.</p>
+        <p>Gerencie solicitacoes de acesso ao portal web (usuarios e contatos).</p>
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}

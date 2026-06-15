@@ -53,6 +53,20 @@ export function AdminHomePage() {
             Exiba e exporte logs de auditoria, eventos e notificações.
           </span>
         </Link>
+        <Link to="/admin/distribuicao" className="nav-card">
+          <span className="nav-card-icon">📦</span>
+          <span className="nav-card-title">Centro de Distribuição</span>
+          <span className="nav-card-desc">
+            Publique APK para usuários e arquive AAB/IPA para as lojas.
+          </span>
+        </Link>
+        <Link to="/portal/app" className="nav-card">
+          <span className="nav-card-icon">📱</span>
+          <span className="nav-card-title">Portal de Download (visão usuário)</span>
+          <span className="nav-card-desc">
+            Veja como titulares e contatos baixam o APK publicado.
+          </span>
+        </Link>
         <a href="/politicas/" className="nav-card" target="_blank" rel="noreferrer">
           <span className="nav-card-icon">📘</span>
           <span className="nav-card-title">Documentos de Privacidade</span>

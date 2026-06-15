@@ -43,3 +43,14 @@ cd android
 ./gradlew assembleRelease
 
 echo "APK generated at: $MOBILE/android/app/build/outputs/apk/release/app-release.apk"
+
+APK_SRC="$MOBILE/android/app/build/outputs/apk/release/app-release.apk"
+DEST_DIR="$ROOT/releases/mobile/apk"
+mkdir -p "$DEST_DIR"
+
+VERSION=$(node -e "const c=require('$MOBILE/app.config.js'); console.log(c.expo?.version ?? '0.0.0')" 2>/dev/null || echo "0.0.0")
+VC=$(node -e "const c=require('$MOBILE/app.config.js'); console.log(c.expo?.android?.versionCode ?? 0)" 2>/dev/null || echo "0")
+TIMESTAMP=$(date '+%d-%m-%y_%H-%M')
+DEST="$DEST_DIR/bot_pan_${VARIANT}_v${VERSION}_vc${VC}_${TIMESTAMP}.apk"
+cp -f "$APK_SRC" "$DEST"
+echo "Copia versionada em: $DEST"

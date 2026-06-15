@@ -1,0 +1,27 @@
+import { Link } from 'react-router-dom';
+import { useAuth } from '../../auth/auth-context';
+
+export function PortalHomePage() {
+  const { user } = useAuth();
+
+  return (
+    <section>
+      <header className="page-header">
+        <h1>Bem-vindo, {user?.name}</h1>
+        <p className="muted">Area autenticada do Safe Vida.</p>
+      </header>
+
+      <div className="grid-cards">
+        <Link to="/portal/app" className="nav-card">
+          <span className="nav-card-title">Download do App</span>
+          <span className="nav-card-desc">Instale a versao mais recente do aplicativo Android.</span>
+        </Link>
+
+        <Link to="/portal/documentos" className="nav-card">
+          <span className="nav-card-title">Documentos Publicos</span>
+          <span className="nav-card-desc">Politicas de privacidade, termos e conformidade.</span>
+        </Link>
+      </div>
+    </section>
+  );
+}

@@ -91,6 +91,15 @@ export function AdminLayout() {
                 </NavLink>
               </NavGroup>
 
+              <NavGroup label="Distribuição" defaultOpen>
+                <NavLink to="/admin/distribuicao" className={navClass}>
+                  Gestão de Releases
+                </NavLink>
+                <NavLink to="/portal/app" className={navClass}>
+                  Portal de Download (APK)
+                </NavLink>
+              </NavGroup>
+
               <NavGroup label="Configurações">
                 <NavLink to="/admin/config" className={navClass}>
                   Configurações
