@@ -5,13 +5,22 @@ import type { AlertData } from '@/contexts/AlertContext';
 import { startEmergencyAlarm, stopEmergencyAlarm } from '@/lib/emergency-alarm';
 import { EMERGENCY_CHANNEL_ID } from '@/lib/panic-notification';
 
-const PULSE_SECONDS = 3;
+const PULSE_SECONDS = 5;
+/** Pulso de notificacao como reforco; som continua ate reconhecimento. */
+export const ALARM_PULSE_DURATION_MS = 3 * 60 * 1000;
 
 let activeEventId: string | null = null;
 let pulseNotificationIds: string[] = [];
 let repeatingPulseId: string | null = null;
+let pulseStopTimer: ReturnType<typeof setTimeout> | null = null;
 
-async function cancelPulseNotifications(): Promise<void> {
+function clearPulseStopTimer(): void {
+  if (!pulseStopTimer) return;
+  clearTimeout(pulseStopTimer);
+  pulseStopTimer = null;
+}
+
+async function cancelPulseNotificationsOnly(): Promise<void> {
   const ids = [...pulseNotificationIds];
   pulseNotificationIds = [];
 
@@ -27,6 +36,19 @@ async function cancelPulseNotifications(): Promise<void> {
   if (Platform.OS === 'android') {
     await Notifications.dismissAllNotificationsAsync().catch(() => undefined);
   }
+}
+
+async function cancelPulseNotifications(): Promise<void> {
+  clearPulseStopTimer();
+  await cancelPulseNotificationsOnly();
+}
+
+function schedulePulseAutoStop(): void {
+  clearPulseStopTimer();
+  pulseStopTimer = setTimeout(() => {
+    pulseStopTimer = null;
+    void cancelPulseNotificationsOnly();
+  }, ALARM_PULSE_DURATION_MS);
 }
 
 async function scheduleAlarmPulses(alert: AlertData): Promise<void> {
@@ -65,9 +87,10 @@ async function scheduleAlarmPulses(alert: AlertData): Promise<void> {
     },
   });
   pulseNotificationIds.push(immediateId);
+  schedulePulseAutoStop();
 }
 
-/** Mesmo fluxo validado no app alarm-test: som + vibracao imediatos, pulso como reforco. */
+/** Mesmo fluxo validado no app alarm-test: som + vibracao imediatos, pulso como reforco limitado. */
 export async function startPanicAlarmLoop(alert: AlertData): Promise<boolean> {
   if (activeEventId === alert.eventId) {
     return startEmergencyAlarm();
@@ -86,6 +109,7 @@ export async function startPanicAlarmLoop(alert: AlertData): Promise<boolean> {
 
 export async function stopPanicAlarmLoop(): Promise<void> {
   activeEventId = null;
+  clearPulseStopTimer();
   await stopEmergencyAlarm();
   await cancelPulseNotifications();
 }

@@ -18,6 +18,10 @@ import { auth, setToken, panicEvents, devices } from '@/lib/api';
 import { setStoredToken, setStoredRefreshToken, setStoredUser } from '@/lib/storage';
 import { registerPushTokenIfPossible } from '@/lib/push-notifications';
 import {
+  isContactOnlyUser,
+  markUserAsAlertRecipient,
+} from '@/lib/alert-poll-policy';
+import {
   buildDeviceIdentifier,
   getAppVersion,
   getDeviceName,
@@ -114,12 +118,16 @@ export default function LoginScreen() {
       }
 
       registerPushTokenIfPossible(user?.id).catch(() => {});
+      if (isContactOnlyUser(user)) {
+        markUserAsAlertRecipient().catch(() => {});
+      }
       // Após login, se houver alertas abertos, abrir a lista de alertas (não o detalhe)
       // para preservar navegação e evitar ficar preso em evento antigo sem botão de retorno.
       try {
         const received = await panicEvents.received();
         const openAlerts = received.filter((ev) => ev.status === 'OPEN');
         if (openAlerts.length > 0) {
+          markUserAsAlertRecipient().catch(() => {});
           router.replace('/(tabs)/received');
         } else {
           router.replace('/(tabs)');

@@ -1,9 +1,22 @@
 import { useEffect } from 'react';
+import { AppState, type AppStateStatus } from 'react-native';
 import { Stack } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { AlertProvider, useAlert } from '@/contexts/AlertContext';
 import { AcknowledgeAlertModal } from '@/components/AcknowledgeAlertModal';
-import { stopPanicAlarmLoop } from '@/lib/panic-alarm-loop';
+import { registerBackgroundNotificationTask } from '@/lib/background-notification-task';
+import {
+  getInitialPanicDeepLink,
+  resolveAlertFromDeepLink,
+  setupPanicDeepLinkListener,
+} from '@/lib/deep-link-panic';
+import {
+  markUserAsAlertRecipient,
+  OPEN_ALERT_POLL_INTERVAL_MS,
+  shouldPollForOpenAlerts,
+} from '@/lib/alert-poll-policy';
+import { tryShowNextOpenAlert } from '@/lib/open-received-alert-flow';
+import { stopPanicAlarmLoop, startPanicAlarmLoop } from '@/lib/panic-alarm-loop';
 import {
   bootstrapEmergencyNotifications,
   getInitialPanicNotification,
@@ -11,11 +24,13 @@ import {
 } from '@/lib/panic-notification';
 import { panicEvents } from '@/lib/api';
 import {
-  findNextUnalertedOpenEvent,
   isAlertHandled,
   markAlertHandled,
   rememberAlertedEvent,
 } from '@/lib/open-received-alerts';
+import { consumePendingPanicAlert } from '@/lib/pending-panic-alert';
+import { registerPushTokenIfPossible } from '@/lib/push-notifications';
+import { getStoredUser } from '@/lib/storage';
 
 function RootLayoutContent() {
   const { alert, showAlert, closeAlert } = useAlert();
@@ -26,7 +41,11 @@ function RootLayoutContent() {
       if (await isAlertHandled(payload.eventId)) return;
 
       rememberAlertedEvent(payload.eventId);
+      void markUserAsAlertRecipient();
       console.log('[Notification] Abrindo alerta para evento:', payload.eventId);
+      void startPanicAlarmLoop(payload).catch((error) => {
+        console.error('[Notification] Falha ao iniciar alarme:', error);
+      });
       showAlert(payload);
 
       panicEvents.getReceived(payload.eventId).catch((error) => {
@@ -34,9 +53,19 @@ function RootLayoutContent() {
       });
     };
 
-    void bootstrapEmergencyNotifications();
+    const openFromDeepLink = async (url: string) => {
+      const payload = await resolveAlertFromDeepLink(url);
+      await openPanicAlert(payload);
+    };
 
+    void bootstrapEmergencyNotifications();
+    void registerBackgroundNotificationTask();
+
+    void consumePendingPanicAlert().then((payload) => void openPanicAlert(payload));
     void getInitialPanicNotification().then((payload) => void openPanicAlert(payload));
+    void getInitialPanicDeepLink().then((url) => {
+      if (url) void openFromDeepLink(url);
+    });
 
     const receivedSub = Notifications.addNotificationReceivedListener((notification) => {
       void bootstrapEmergencyNotifications().then(() => {
@@ -48,25 +77,71 @@ function RootLayoutContent() {
       void openPanicAlert(parsePanicNotification(response.notification));
     });
 
+    const deepLinkUnsub = setupPanicDeepLinkListener((url) => {
+      void openFromDeepLink(url);
+    });
+
     return () => {
       receivedSub.remove();
       responseSub.remove();
+      deepLinkUnsub();
     };
   }, [showAlert]);
 
   useEffect(() => {
-    const pollOpenAlerts = async () => {
+    const refreshOnForeground = async (state: AppStateStatus) => {
+      if (state !== 'active') return;
+
       try {
-        const payload = await findNextUnalertedOpenEvent();
-        if (payload) showAlert(payload);
+        const rawUser = await getStoredUser();
+        const user = rawUser ? (JSON.parse(rawUser) as { id?: string }) : null;
+        if (user?.id) {
+          registerPushTokenIfPossible(user.id).catch(() => {});
+        }
+      } catch {
+        // Ignora falha ao renovar token push.
+      }
+
+      if (alert) return;
+
+      try {
+        if (!(await shouldPollForOpenAlerts())) return;
+        await tryShowNextOpenAlert(showAlert);
+      } catch {
+        // Ignora falha de rede no poll ao voltar ao foreground.
+      }
+    };
+
+    const subscription = AppState.addEventListener('change', (state) => {
+      void refreshOnForeground(state);
+    });
+
+    return () => subscription.remove();
+  }, [showAlert, alert]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const pollOpenAlerts = async () => {
+      if (cancelled || alert) return;
+
+      try {
+        if (!(await shouldPollForOpenAlerts())) return;
+        await tryShowNextOpenAlert(showAlert);
       } catch {
         // Ignora falha de rede no poll.
       }
     };
 
-    const interval = setInterval(pollOpenAlerts, 10000);
-    return () => clearInterval(interval);
-  }, [showAlert]);
+    const interval = setInterval(() => {
+      void pollOpenAlerts();
+    }, OPEN_ALERT_POLL_INTERVAL_MS);
+
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [showAlert, alert]);
 
   useEffect(() => {
     return () => {

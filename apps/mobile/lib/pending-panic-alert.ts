@@ -1,0 +1,23 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { AlertData } from '@/contexts/AlertContext';
+
+const PENDING_ALERT_KEY = '@panico_pending_alert';
+
+export async function savePendingPanicAlert(alert: AlertData): Promise<void> {
+  try {
+    await AsyncStorage.setItem(PENDING_ALERT_KEY, JSON.stringify(alert));
+  } catch {
+    // Falha ao persistir nao deve bloquear o alarme em background.
+  }
+}
+
+export async function consumePendingPanicAlert(): Promise<AlertData | null> {
+  try {
+    const raw = await AsyncStorage.getItem(PENDING_ALERT_KEY);
+    if (!raw) return null;
+    await AsyncStorage.removeItem(PENDING_ALERT_KEY);
+    return JSON.parse(raw) as AlertData;
+  } catch {
+    return null;
+  }
+}

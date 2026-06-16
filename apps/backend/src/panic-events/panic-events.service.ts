@@ -390,6 +390,7 @@ export class PanicEventsService {
       sound: 'emergency_alarm',
       priority: 'high',
       channelId: 'emergency-alerts-v2',
+      _contentAvailable: true,
       title: notificationContent.title,
       body: notificationContent.body,
       data: {

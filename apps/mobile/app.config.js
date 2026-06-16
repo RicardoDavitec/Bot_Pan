@@ -27,7 +27,7 @@ module.exports = {
   expo: {
     name: appName,
     slug: 'botao-do-panico',
-    version: '2.0',
+    version: '2.01',
     orientation: 'portrait',
     // Troca de ícone só é viável via build (não muda em runtime no Expo Go).
     // Para usar: coloque um arquivo ./assets/icon-disguised.png e rode com EXPO_PUBLIC_DISGUISE_ICON=1
@@ -47,13 +47,22 @@ module.exports = {
       // Identificador seguindo o padrão desejado
       bundleIdentifier: iosBundleId,
       // Build number iOS (inteiro; incrementar a cada envio à App Store)
-      buildNumber: '6',
+      buildNumber: '7',
       infoPlist: {
         NSLocationWhenInUseUsageDescription:
           'O app precisa da sua localizacao para enviar em caso de emergencia ao acionar um alerta.',
         NSMicrophoneUsageDescription:
           'O app grava audio por 30 segundos ao acionar um alerta para enviar como evidencia.',
-        UIBackgroundModes: ['audio'],
+        UIBackgroundModes: ['audio', 'remote-notification'],
+        CFBundleURLTypes: [
+          {
+            CFBundleURLSchemes: [
+              isVitaGuard ? 'vitaguard' : 'botaodopanico',
+              'vitaguard',
+              'botaodopanico',
+            ],
+          },
+        ],
       },
     },
     android: {
@@ -62,7 +71,7 @@ module.exports = {
         backgroundColor: '#ffffff',
       },
       package: androidPackage,
-      versionCode: 11,
+      versionCode: 13,
       permissions: [
         'ACCESS_FINE_LOCATION',
         'RECORD_AUDIO',
@@ -70,6 +79,15 @@ module.exports = {
         'VIBRATE',
         'WAKE_LOCK',
         'USE_FULL_SCREEN_INTENT',
+        'RECEIVE_BOOT_COMPLETED',
+        'FOREGROUND_SERVICE',
+      ],
+      intentFilters: [
+        {
+          action: 'VIEW',
+          category: ['BROWSABLE', 'DEFAULT'],
+          data: [{ scheme: 'vitaguard' }, { scheme: 'botaodopanico' }],
+        },
       ],
     },
     plugins: [
@@ -93,6 +111,7 @@ module.exports = {
         {
           color: '#7c3aed',
           sounds: ['./assets/emergency_alarm.wav'],
+          enableBackgroundRemoteNotifications: true,
         },
       ],
     ],
