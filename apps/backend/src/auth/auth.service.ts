@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException, BadRequestException, ConflictException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, BadRequestException, ConflictException, HttpException, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
@@ -12,6 +12,7 @@ import {
   RegisterDeviceSigninTokenDto,
   ChangePasswordDto,
 } from './dto';
+import { normalizeCpf, normalizeEmail, isBcryptHash } from './auth-credentials.util';
 
 const INVITED_INITIAL_PASSWORD = 'Trocar123!';
 const INVITED_LEGACY_PASSWORDS = ['trocar1'];
@@ -21,6 +22,8 @@ const INVITED_LEGACY_PASSWORDS = ['trocar1'];
  */
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
@@ -32,12 +35,14 @@ export class AuthService {
    * Valida credenciais e retorna access token + refresh token
    */
   async login(dto: LoginDto) {
-    const normalizedEmail = dto.email.trim();
-    const user = await this.prisma.user.findUnique({
-      where: { email: normalizedEmail },
-    });
+    const user = await this.findUserByEmail(dto.email);
 
     if (!user) {
+      throw new UnauthorizedException('Email ou senha inválidos');
+    }
+
+    if (!isBcryptHash(user.passwordHash)) {
+      this.logger.warn(`Login bloqueado: hash de senha invalido para usuario ${user.id}`);
       throw new UnauthorizedException('Email ou senha inválidos');
     }
 
@@ -80,8 +85,11 @@ export class AuthService {
    * Registra novo usuário com email, CPF, nome e senha
    */
   async register(dto: RegisterDto) {
-    const existingEmail = await this.prisma.user.findUnique({ where: { email: dto.email } });
-    const existingCpf = await this.prisma.user.findUnique({ where: { cpf: dto.cpf } });
+    const email = normalizeEmail(dto.email);
+    const cpf = normalizeCpf(dto.cpf);
+
+    const existingEmail = await this.findUserByEmail(email);
+    const existingCpf = await this.prisma.user.findUnique({ where: { cpf } });
 
     // Permite resgate de conta convidada (INVITED) no cadastro inicial.
     const existing = existingEmail ?? existingCpf;
@@ -99,8 +107,8 @@ export class AuthService {
           where: { id: existing.id },
           data: {
             name: dto.name,
-            email: dto.email,
-            cpf: dto.cpf,
+            email,
+            cpf,
             passwordHash,
             active: true,
             supportOnly: dto.supportOnly ?? false,
@@ -146,8 +154,8 @@ export class AuthService {
           where: { id: existing.id },
           data: {
             name: dto.name,
-            email: dto.email,
-            cpf: dto.cpf,
+            email,
+            cpf,
             passwordHash,
             active: true,
             // Contato convidado permanece perfil de apoio.
@@ -190,8 +198,8 @@ export class AuthService {
       const user = await this.prisma.user.create({
         data: {
           name: dto.name,
-          email: dto.email,
-          cpf: dto.cpf,
+          email,
+          cpf,
           passwordHash,
           role: 'USER',
           accountStatus: isPublicSignup ? 'PENDING' : 'ACTIVE',
@@ -229,6 +237,10 @@ export class AuthService {
         notFoundCpfs,
       };
     } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      this.logger.error('Falha ao registrar usuario', error instanceof Error ? error.stack : String(error));
       throw new BadRequestException('Erro ao registrar usuário');
     }
   }
@@ -509,7 +521,31 @@ export class AuthService {
       throw new UnauthorizedException('Usuário não encontrado ou inativo');
     }
 
+    if (user.accountStatus === 'PENDING') {
+      throw new UnauthorizedException('Conta pendente de aprovação');
+    }
+
+    if (user.accountStatus === 'REJECTED') {
+      throw new UnauthorizedException('Conta rejeitada');
+    }
+
     return user;
+  }
+
+  private async findUserByEmail(rawEmail: string) {
+    const normalized = normalizeEmail(rawEmail);
+
+    const exact = await this.prisma.user.findUnique({
+      where: { email: normalized },
+    });
+    if (exact) {
+      return exact;
+    }
+
+    // Compatibilidade com registros antigos (casing diferente no banco).
+    return this.prisma.user.findFirst({
+      where: { email: { equals: normalized, mode: 'insensitive' } },
+    });
   }
 
   private async comparePasswordSafely(

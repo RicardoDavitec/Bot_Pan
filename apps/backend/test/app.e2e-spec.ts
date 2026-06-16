@@ -14,6 +14,7 @@ type PrismaMock = {
   $queryRaw: jest.Mock;
   user: {
     findUnique: jest.Mock;
+    findFirst: jest.Mock;
     create: jest.Mock;
   };
   refreshToken: {
@@ -32,6 +33,7 @@ describe('Backend e2e', () => {
     $queryRaw: jest.fn(),
     user: {
       findUnique: jest.fn(),
+      findFirst: jest.fn(),
       create: jest.fn(),
     },
     refreshToken: {
@@ -188,11 +190,14 @@ describe('Backend e2e', () => {
     expect(prismaMock.refreshToken.create).not.toHaveBeenCalled();
   });
 
-  it('POST /auth/login authenticates a user and returns tokens', async () => {
+  it('POST /auth/login authenticates an approved user and returns tokens', async () => {
     prismaMock.user.findUnique.mockResolvedValueOnce({
       id: 'user-1',
       passwordHash: 'hash:senhaSegura123',
+      accountStatus: 'ACTIVE',
       active: true,
+      registrationSource: 'SELF_REGISTERED',
+      mustChangePassword: false,
     });
     prismaMock.refreshToken.create.mockResolvedValueOnce({ id: 'token-1' });
 
@@ -221,11 +226,70 @@ describe('Backend e2e', () => {
     expect(prismaMock.refreshToken.create).toHaveBeenCalledTimes(1);
   });
 
+  it('POST /auth/login blocks pending users after approval flow password check', async () => {
+    prismaMock.user.findUnique.mockResolvedValueOnce({
+      id: 'user-1',
+      passwordHash: 'hash:senhaSegura123',
+      accountStatus: 'PENDING',
+      active: true,
+      registrationSource: 'SELF_REGISTERED',
+      mustChangePassword: false,
+    });
+
+    const response = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email: 'maria@example.com',
+        password: 'senhaSegura123',
+      }),
+    });
+
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toMatchObject({
+      message: 'Conta pendente de aprovação',
+    });
+  });
+
+  it('POST /auth/login resolves email case-insensitively for legacy records', async () => {
+    prismaMock.user.findUnique.mockResolvedValueOnce(null);
+    prismaMock.user.findFirst.mockResolvedValueOnce({
+      id: 'user-legacy',
+      passwordHash: 'hash:senhaSegura123',
+      accountStatus: 'ACTIVE',
+      active: true,
+      registrationSource: 'SELF_REGISTERED',
+      mustChangePassword: false,
+    });
+    prismaMock.refreshToken.create.mockResolvedValueOnce({ id: 'token-1' });
+
+    const response = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email: 'Maria@Example.com',
+        password: 'senhaSegura123',
+      }),
+    });
+
+    expect(response.status).toBe(201);
+    expect(prismaMock.user.findFirst).toHaveBeenCalledWith({
+      where: { email: { equals: 'maria@example.com', mode: 'insensitive' } },
+    });
+  });
+
   it('POST /auth/refresh renews tokens', async () => {
     prismaMock.user.findUnique.mockResolvedValueOnce({
       id: 'user-1',
       passwordHash: 'hash:senhaSegura123',
+      accountStatus: 'ACTIVE',
       active: true,
+      registrationSource: 'SELF_REGISTERED',
+      mustChangePassword: false,
     });
     prismaMock.refreshToken.create.mockResolvedValueOnce({ id: 'token-1' });
 

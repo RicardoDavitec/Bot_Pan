@@ -16,7 +16,13 @@ export function SignupPage() {
     setError(null);
     setMessage(null);
     try {
-      await signUp({ name, email, cpf, password, registrationSource: 'SELF_REGISTERED' });
+      await signUp({
+        name,
+        email: email.trim().toLowerCase(),
+        cpf: cpf.replace(/\D/g, ''),
+        password,
+        registrationSource: 'SELF_REGISTERED',
+      });
       setMessage('Solicitacao enviada. Apos aprovacao, faca login para acessar o portal em /portal/app.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha no cadastro');

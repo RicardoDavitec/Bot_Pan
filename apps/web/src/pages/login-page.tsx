@@ -22,7 +22,7 @@ export function LoginPage() {
     event.preventDefault();
     setError(null);
     try {
-      const loggedUser = await signIn(email, password);
+      const loggedUser = await signIn(email.trim().toLowerCase(), password);
       if (rememberEmail) {
         localStorage.setItem('admin_remember_email', email);
       } else {

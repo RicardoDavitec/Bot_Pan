@@ -7,6 +7,7 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import type { AccountStatus } from '../auth/auth.constants';
+import { normalizeEmail } from '../auth/auth-credentials.util';
 import { buildWebProfile } from '../auth/web-profile';
 import { CreateUserDto, UpdateUserDto } from './dto';
 
@@ -48,7 +49,7 @@ export class UsersService {
     return this.prisma.user.create({
       data: {
         name: dto.name,
-        email: dto.email,
+        email: normalizeEmail(dto.email),
         cpf: dto.cpf,
         passwordHash,
         role: dto.role ?? 'USER',
@@ -132,7 +133,7 @@ export class UsersService {
 
     const data: Record<string, unknown> = {
       name: dto.name,
-      email: dto.email,
+      email: dto.email ? normalizeEmail(dto.email) : undefined,
       cpf: dto.cpf,
       role: dto.role,
       accountStatus: dto.accountStatus,
@@ -183,8 +184,10 @@ export class UsersService {
     currentUserId?: string,
   ) {
     if (email) {
-      const existingEmail = await this.prisma.user.findUnique({
-        where: { email },
+      const existingEmail = await this.prisma.user.findFirst({
+        where: {
+          email: { equals: normalizeEmail(email), mode: 'insensitive' },
+        },
       });
 
       if (existingEmail && existingEmail.id !== currentUserId) {

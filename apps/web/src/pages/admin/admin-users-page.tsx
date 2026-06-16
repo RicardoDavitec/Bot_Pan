@@ -234,7 +234,7 @@ export function AdminUsersPage() {
         method: 'POST',
         body: JSON.stringify({
           name: newUser.name,
-          email: newUser.email,
+          email: newUser.email.trim().toLowerCase(),
           cpf: newUser.cpf,
           phone: newUser.phone || undefined,
           password: newUser.password,
@@ -303,6 +303,32 @@ export function AdminUsersPage() {
       await loadAll();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao remover usuário');
+    } finally {
+      setSaving(null);
+    }
+  }
+
+  async function resetUserPassword(userId: string, userEmail: string) {
+    const newPassword = window.prompt(
+      `Definir nova senha para ${userEmail} (minimo 8 caracteres). Informe ao usuario para testar o login.`,
+    );
+    if (!newPassword) return;
+    if (newPassword.length < 8) {
+      setError('A senha deve ter no minimo 8 caracteres.');
+      return;
+    }
+
+    setSaving(userId);
+    setError(null);
+    setMessage(null);
+    try {
+      await apiClient.request(`/users/${userId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ password: newPassword }),
+      });
+      setMessage(`Senha redefinida para ${userEmail}. Peça ao usuario testar o login no portal.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao redefinir senha');
     } finally {
       setSaving(null);
     }
@@ -612,6 +638,16 @@ export function AdminUsersPage() {
                           <button className="btn btn-sm btn-primary" disabled={disabled} type="button" onClick={() => void saveUserEdits(item)}>
                             Salvar
                           </button>
+                          {isAdminMaster && (
+                            <button
+                              className="btn btn-sm"
+                              disabled={disabled}
+                              type="button"
+                              onClick={() => void resetUserPassword(item.id, item.email)}
+                            >
+                              Redefinir senha
+                            </button>
+                          )}
                           <button className="btn btn-sm btn-danger" disabled={disabled} type="button" onClick={() => void deleteUser(item.id)}>
                             Excluir
                           </button>

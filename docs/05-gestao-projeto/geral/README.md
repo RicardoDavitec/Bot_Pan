@@ -32,3 +32,4 @@ Centralizar decisões, planos de execução e materiais de acompanhamento do pro
 - [Sequencia de testes 2026-05-20 - painel ao vivo e Android QA](SEQUENCIA_TESTES_2026-05-20_PAINEL_AO_VIVO_E_ANDROID_QA.md)
 - [Sessao 2026-05-15 — encerramento](SESSAO_2026-05-15_ENCERRAMENTO.md)
 - [Sessao 2026-05-19 — encerramento](SESSAO_2026-05-19_ENCERRAMENTO.md)
+- [Sessao 2026-06-15 — encerramento](SESSAO_2026-06-15_ENCERRAMENTO.md)
