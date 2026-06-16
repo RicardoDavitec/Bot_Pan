@@ -46,7 +46,11 @@ Item **10.1** — campos obrigatorios de e-mail/telefone no convite de contato.
 ## Item 2.2 (mesmo build)
 Ver `BATERIA_2.2_2026-06-16.md` — poll 60s, pulso limitado, `version` 2.01 / `versionCode` 13.
 
-## Validacao recomendada
+## Validacao (atualizado 16/06/2026)
+- Foreground v2.03: alarme toca e para apos reconhecimento — OK em teste de campo.
+- Background app morto: **FALHOU** — ver `RASTREIO_ALARM_BACKGROUND_2026-06-16.md`.
+
+## Validacao recomendada (apos correcao FCM)
 1. Build release Android (`vc` incrementado) e instalar em dispositivo fisico.
 2. Login como contato; fechar app completamente.
 3. Disparar panico como usuario; verificar push, som e modal ao abrir.

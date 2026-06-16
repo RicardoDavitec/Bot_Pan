@@ -20,6 +20,10 @@
 `2.03` / `versionCode` 15
 
 ## Validacao
+1. Foreground: OK (v2.03).
+2. Background app morto: **pendente** — ver `RASTREIO_ALARM_BACKGROUND_2026-06-16.md`.
+
+## Historico v2.02 (regressao corrigida em v2.03)
 1. Titular dispara panico; contato com app **fechado** — push deve tocar (FCM).
 2. Contato abre app, reconhece — alarme **para imediatamente**.
 3. Titular desliga interruptor — sem alarme nos 2 min seguintes.
