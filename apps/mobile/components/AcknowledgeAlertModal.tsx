@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { panicEvents } from '@/lib/api';
-import { startPanicAlarmLoop, stopPanicAlarmLoop } from '@/lib/panic-alarm-loop';
+import { startPanicAlarmLoop } from '@/lib/panic-alarm-loop';
 import { isEmergencyAlarmActive } from '@/lib/emergency-alarm';
 
 interface AcknowledgeAlertModalProps {
@@ -69,13 +69,12 @@ export const AcknowledgeAlertModal: React.FC<AcknowledgeAlertModalProps> = ({
   const handleAcknowledge = async () => {
     setLoading(true);
     try {
-      await stopPanicAlarmLoop();
-      setIsPlaying(false);
       await panicEvents.acknowledgeAlert(eventId, 'ACKNOWLEDGED').catch((error) => {
         console.error('Erro ao reconhecer alerta:', error);
       });
     } finally {
       setLoading(false);
+      setIsPlaying(false);
       onAcknowledge();
     }
   };

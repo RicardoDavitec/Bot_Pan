@@ -1028,6 +1028,16 @@ export class PanicEventsService {
       },
     });
 
+    if (panicEvent.status === 'OPEN' && status === 'ACKNOWLEDGED') {
+      await this.prisma.panicEvent.update({
+        where: { id: panicEventId },
+        data: {
+          status: 'ACKNOWLEDGED',
+          recognizedAt: now,
+        },
+      });
+    }
+
     // Notifica que houve reconhecimento
     const updatedEvent = await this.prisma.panicEvent.findUnique({
       where: { id: panicEventId },

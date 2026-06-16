@@ -6,6 +6,7 @@ import {
   AndroidImportance,
 } from 'expo-notifications';
 import type { AlertData } from '@/contexts/AlertContext';
+import { isAlertHandled } from '@/lib/open-received-alerts';
 
 /** Novo ID para forcar canal com som de alarme (canais Android sao imutaveis). */
 export const EMERGENCY_CHANNEL_ID = 'emergency-alerts-v2';
@@ -80,6 +81,20 @@ export function parsePanicNotification(
 export function configureForegroundNotificationHandler(): void {
   Notifications.setNotificationHandler({
     handleNotification: async (notification) => {
+      const data = notification.request.content.data ?? {};
+      const notificationType = typeof data.type === 'string' ? data.type : '';
+
+      if (notificationType === 'read_receipt' || notificationType === 'alarm_pulse') {
+        return {
+          shouldShowAlert: false,
+          shouldShowBanner: false,
+          shouldShowList: false,
+          shouldPlaySound: false,
+          shouldSetBadge: false,
+          priority: Notifications.AndroidNotificationPriority.LOW,
+        };
+      }
+
       const isPanic = parsePanicNotification(notification) !== null;
       return {
         shouldShowAlert: true,
@@ -112,5 +127,9 @@ export async function getInitialPanicNotification(): Promise<AlertData | null> {
     return null;
   }
 
-  return parsePanicNotification(lastResponse.notification);
+  const payload = parsePanicNotification(lastResponse.notification);
+  if (!payload) return null;
+  if (await isAlertHandled(payload.eventId)) return null;
+
+  return payload;
 }

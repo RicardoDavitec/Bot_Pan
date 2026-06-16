@@ -22,14 +22,21 @@ async function getHandledIds(): Promise<Set<string>> {
 }
 
 export async function markAlertHandled(eventId: string): Promise<void> {
-  sessionAlertedIds.add(eventId);
-  const ids = await getHandledIds();
-  ids.add(eventId);
+  markAlertHandledSync(eventId);
   try {
-    await AsyncStorage.setItem(HANDLED_ALERTS_KEY, JSON.stringify([...ids]));
+    await AsyncStorage.setItem(HANDLED_ALERTS_KEY, JSON.stringify([...handledIdsCache ?? new Set()]));
   } catch {
     // Falha ao persistir nao deve bloquear fechamento do modal.
   }
+}
+
+/** Atualiza cache em memoria imediatamente (antes do AsyncStorage). */
+export function markAlertHandledSync(eventId: string): void {
+  sessionAlertedIds.add(eventId);
+  if (!handledIdsCache) {
+    handledIdsCache = new Set();
+  }
+  handledIdsCache.add(eventId);
 }
 
 export async function isAlertHandled(eventId: string): Promise<boolean> {

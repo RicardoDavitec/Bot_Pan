@@ -7,7 +7,9 @@
 - [x] 2.1. Como fazer o app funcionar enquanto não estiver rodando efetivamente (como acontece com o app Whatsapp, que abre/roda automaticamenet quando chega uma nova mensagem). Notificações push, broadcast receivers para SMS, FCM, interceptar SMS, serviço em Background profundo
 - [x] 2.2. Otimizar para econmomizar bateria
 - [ ] 10.1. A janela de convite de contato precisa incluir campos de e-mail e telefone (campo Obrigatório). O contato salvo na tabela USER deve ser replicada na tabela EmergencyContact.
-- [ ] 10.2. Ao rodar o app, ele deve verificar se a versão do APP está atualizada com a mais recente no registro da tabela AppRelease (Android ou Apple)  
+- [ ] 10.2. Ao rodar o app, ele deve verificar se a versão do APP está atualizada com a mais recente no registro da tabela AppRelease (Android ou Apple). Chamar página de download pode ser uma opção.  
+- [ ] 10.3. Criar opção de verificar/instalar atualizações do APP no menu de configurações.
+
 
 ## app logado como Contato:
 - [ ] 3.1. Para um contato eliminar seu cadastro, precisa responder questâo: "Por que está deixando o papel de pessoa de contato de <nome do usuário>?" Justifique seu cancelamento."  A resposta precisa ser salva no registro de log de auditoria e em campo específico no cadastro de contatos antes da deleção lógica.

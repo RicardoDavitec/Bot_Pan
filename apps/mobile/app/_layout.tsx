@@ -16,7 +16,8 @@ import {
   shouldPollForOpenAlerts,
 } from '@/lib/alert-poll-policy';
 import { tryShowNextOpenAlert } from '@/lib/open-received-alert-flow';
-import { stopPanicAlarmLoop, startPanicAlarmLoop } from '@/lib/panic-alarm-loop';
+import { dismissPanicAlertSession } from '@/lib/panic-alert-session';
+import { startPanicAlarmLoop, stopPanicAlarmLoop } from '@/lib/panic-alarm-loop';
 import {
   bootstrapEmergencyNotifications,
   getInitialPanicNotification,
@@ -25,7 +26,6 @@ import {
 import { panicEvents } from '@/lib/api';
 import {
   isAlertHandled,
-  markAlertHandled,
   rememberAlertedEvent,
 } from '@/lib/open-received-alerts';
 import { consumePendingPanicAlert } from '@/lib/pending-panic-alert';
@@ -150,14 +150,15 @@ function RootLayoutContent() {
   }, []);
 
   const handleAcknowledge = () => {
-    console.log('[Modal] Reconhecimento obrigatorio');
-    void stopPanicAlarmLoop();
     const eventId = alert?.eventId;
-    if (eventId) {
-      void markAlertHandled(eventId);
-      panicEvents.markRead(eventId).catch(() => {});
-    }
-    closeAlert();
+    void (async () => {
+      console.log('[Modal] Reconhecimento obrigatorio');
+      if (eventId) {
+        await dismissPanicAlertSession(eventId);
+        await panicEvents.markRead(eventId).catch(() => {});
+      }
+      closeAlert();
+    })();
   };
 
   return (

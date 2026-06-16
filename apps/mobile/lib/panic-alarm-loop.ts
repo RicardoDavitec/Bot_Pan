@@ -54,11 +54,10 @@ function schedulePulseAutoStop(): void {
 async function scheduleAlarmPulses(alert: AlertData): Promise<void> {
   if (Platform.OS !== 'android') return;
 
-  const content = {
+  const content: Notifications.NotificationContentInput = {
     title: 'ALERTA DE EMERGENCIA',
     body: `${alert.ownerName} precisa de ajuda agora`,
-    sound: 'emergency_alarm',
-    priority: Notifications.AndroidNotificationPriority.MAX,
+    priority: Notifications.AndroidNotificationPriority.HIGH,
     sticky: true,
     autoDismiss: false,
     data: {
@@ -112,6 +111,7 @@ export async function stopPanicAlarmLoop(): Promise<void> {
   clearPulseStopTimer();
   await stopEmergencyAlarm();
   await cancelPulseNotifications();
+  await Notifications.cancelAllScheduledNotificationsAsync().catch(() => undefined);
 }
 
 export function isPanicAlarmLoopActive(eventId?: string): boolean {
