@@ -16,8 +16,8 @@ import {
   shouldPollForOpenAlerts,
 } from '@/lib/alert-poll-policy';
 import { tryShowNextOpenAlert } from '@/lib/open-received-alert-flow';
-import { dismissPanicAlertSession } from '@/lib/panic-alert-session';
-import { startPanicAlarmLoop, stopPanicAlarmLoop } from '@/lib/panic-alarm-loop';
+import { acknowledgePanicAlert } from '@/lib/panic-alert-session';
+import { stopPanicAlarmLoop } from '@/lib/panic-alarm-loop';
 import {
   bootstrapEmergencyNotifications,
   getInitialPanicNotification,
@@ -43,9 +43,6 @@ function RootLayoutContent() {
       rememberAlertedEvent(payload.eventId);
       void markUserAsAlertRecipient();
       console.log('[Notification] Abrindo alerta para evento:', payload.eventId);
-      void startPanicAlarmLoop(payload).catch((error) => {
-        console.error('[Notification] Falha ao iniciar alarme:', error);
-      });
       showAlert(payload);
 
       panicEvents.getReceived(payload.eventId).catch((error) => {
@@ -150,15 +147,7 @@ function RootLayoutContent() {
   }, []);
 
   const handleAcknowledge = () => {
-    const eventId = alert?.eventId;
-    void (async () => {
-      console.log('[Modal] Reconhecimento obrigatorio');
-      if (eventId) {
-        await dismissPanicAlertSession(eventId);
-        await panicEvents.markRead(eventId).catch(() => {});
-      }
-      closeAlert();
-    })();
+    closeAlert();
   };
 
   return (

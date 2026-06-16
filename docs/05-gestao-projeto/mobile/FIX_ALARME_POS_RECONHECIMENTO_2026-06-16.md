@@ -1,26 +1,26 @@
 # Correcao alarme apos reconhecimento — 16/06/2026
 
-## Sintoma
-Alarme reativava a cada ~5–10s apos reconhecimento do alerta e desligamento do panico.
+## Sintoma (regressao v2.02)
+- Alarme em background parou de funcionar.
+- Com app aberto, alarme continuava apos reconhecimento.
 
-## Causas
-1. **Pulsos locais de notificacao** (`alarm_pulse`) tocavam `emergency_alarm` em loop mesmo apos reconhecimento.
-2. **Alerta pendente** em AsyncStorage nao era limpo ao reconhecer.
-3. **Corrida** entre `markAlertHandled` (async) e poll/push reabrindo o fluxo.
-4. **Backend:** `acknowledgeAlert` nao mudava status do evento de `OPEN` para `ACKNOWLEDGED`.
+## Causa raiz
+1. **Notificacoes locais repetidas** (`alarm_pulse` a cada 5s) no canal `emergency-alerts-v2` com som padrao `emergency_alarm` — o Android tocava o canal mesmo apos `stopPanicAlarmLoop`.
+2. **Multiplos pontos** chamavam `startPanicAlarmLoop` (_layout, poll, modal, background) — reiniciavam o som apos parada.
+3. Reconhecimento dividido entre modal e layout gerava corrida.
 
-## Correcoes
-- `dismissPanicAlertSession()` centraliza parada do alarme, limpeza pendente e marcacao imediata como tratado.
-- Pulsos de notificacao sem som (som continua apenas no `expo-av`).
-- Handler de notificacao ignora `alarm_pulse` (sem som/banner).
-- `cancelAllScheduledNotificationsAsync` ao parar alarme.
-- Backend atualiza status do evento no `acknowledgeAlert`.
+## Correcao v2.03
+- **Som unico:** apenas `expo-av` em loop (sem notificacoes locais repetidas).
+- **Som so no modal** `AcknowledgeAlertModal` — poll/push so abrem o modal.
+- **`acknowledgePanicAlert()`** unificado: marca tratado → para audio → API → persiste.
+- **Background:** task salva pendente + tenta `startEmergencyAlarm`; push FCM continua com som do servidor.
+- **Cleanup** do modal chama `stopPanicAlarmLoop` ao desmontar.
 
 ## Versao
-`2.02` / `versionCode` 14
+`2.03` / `versionCode` 15
 
 ## Validacao
-1. Disparar panico como titular.
-2. Contato reconhece alerta.
-3. Titular desliga interruptor.
-4. Confirmar que alarme nao retorna apos 1–2 minutos.
+1. Titular dispara panico; contato com app **fechado** — push deve tocar (FCM).
+2. Contato abre app, reconhece — alarme **para imediatamente**.
+3. Titular desliga interruptor — sem alarme nos 2 min seguintes.
+4. Novo disparo (novo evento) — alarme volta a funcionar.

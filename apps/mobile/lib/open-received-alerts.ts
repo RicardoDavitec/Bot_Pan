@@ -61,6 +61,7 @@ export async function findNextUnalertedOpenEvent(): Promise<AlertData | null> {
     .sort((a, b) => new Date(b.capturedAt).getTime() - new Date(a.capturedAt).getTime())[0];
 
   if (!next) return null;
+  if (handled.has(next.id)) return null;
 
   sessionAlertedIds.add(next.id);
   return toAlertData(next);

@@ -8,8 +8,8 @@ import {
   Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { panicEvents } from '@/lib/api';
-import { startPanicAlarmLoop } from '@/lib/panic-alarm-loop';
+import { startPanicAlarmLoop, stopPanicAlarmLoop } from '@/lib/panic-alarm-loop';
+import { acknowledgePanicAlert } from '@/lib/panic-alert-session';
 import { isEmergencyAlarmActive } from '@/lib/emergency-alarm';
 
 interface AcknowledgeAlertModalProps {
@@ -57,21 +57,20 @@ export const AcknowledgeAlertModal: React.FC<AcknowledgeAlertModalProps> = ({
       if (cancelled) return;
       setIsPlaying(soundOk || isEmergencyAlarmActive());
       if (!soundOk) {
-        setSoundError('Som indisponivel — pulso de notificacao ativo como reforco');
+        setSoundError('Som indisponivel — verifique volume e modo silencioso');
       }
     });
 
     return () => {
       cancelled = true;
+      void stopPanicAlarmLoop();
     };
   }, [visible, eventId, ownerName, ownerPhone, latitude, longitude, address]);
 
   const handleAcknowledge = async () => {
     setLoading(true);
     try {
-      await panicEvents.acknowledgeAlert(eventId, 'ACKNOWLEDGED').catch((error) => {
-        console.error('Erro ao reconhecer alerta:', error);
-      });
+      await acknowledgePanicAlert(eventId);
     } finally {
       setLoading(false);
       setIsPlaying(false);
