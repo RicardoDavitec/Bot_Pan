@@ -17,6 +17,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { auth, setToken, panicEvents, devices } from '@/lib/api';
 import { setStoredToken, setStoredRefreshToken, setStoredUser } from '@/lib/storage';
 import { registerPushTokenIfPossible } from '@/lib/push-notifications';
+import { bootstrapEmergencyNotifications } from '@/lib/panic-notification';
 import {
   isContactOnlyUser,
   markUserAsAlertRecipient,
@@ -118,6 +119,7 @@ export default function LoginScreen() {
       }
 
       registerPushTokenIfPossible(user?.id).catch(() => {});
+      bootstrapEmergencyNotifications().catch(() => {});
       if (isContactOnlyUser(user)) {
         markUserAsAlertRecipient().catch(() => {});
       }

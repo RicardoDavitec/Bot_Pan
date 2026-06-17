@@ -1,10 +1,10 @@
+import '@/lib/register-panic-background';
 import { useEffect } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 import { Stack } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { AlertProvider, useAlert } from '@/contexts/AlertContext';
 import { AcknowledgeAlertModal } from '@/components/AcknowledgeAlertModal';
-import { registerBackgroundNotificationTask } from '@/lib/background-notification-task';
 import {
   getInitialPanicDeepLink,
   resolveAlertFromDeepLink,
@@ -16,7 +16,7 @@ import {
   shouldPollForOpenAlerts,
 } from '@/lib/alert-poll-policy';
 import { tryShowNextOpenAlert } from '@/lib/open-received-alert-flow';
-import { stopPanicAlarmLoop } from '@/lib/panic-alarm-loop';
+import { startPanicAlarmLoop, stopPanicAlarmLoop } from '@/lib/panic-alarm-loop';
 import {
   bootstrapEmergencyNotifications,
   getInitialPanicNotification,
@@ -42,6 +42,13 @@ function RootLayoutContent() {
       rememberAlertedEvent(payload.eventId);
       void markUserAsAlertRecipient();
       console.log('[Notification] Abrindo alerta para evento:', payload.eventId);
+
+      if (AppState.currentState !== 'active') {
+        void startPanicAlarmLoop(payload, { backgroundReinforcement: true }).catch((error) => {
+          console.error('[Notification] Falha ao iniciar alarme em background:', error);
+        });
+      }
+
       showAlert(payload);
 
       panicEvents.getReceived(payload.eventId).catch((error) => {
@@ -55,7 +62,6 @@ function RootLayoutContent() {
     };
 
     void bootstrapEmergencyNotifications();
-    void registerBackgroundNotificationTask();
 
     void consumePendingPanicAlert().then((payload) => void openPanicAlert(payload));
     void getInitialPanicNotification().then((payload) => void openPanicAlert(payload));

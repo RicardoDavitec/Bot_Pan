@@ -72,6 +72,12 @@ async function scheduleAlarmPulses(alert: AlertData): Promise<void> {
     },
   };
 
+  const nowId = await Notifications.scheduleNotificationAsync({
+    content,
+    trigger: null,
+  });
+  pulseNotificationIds.push(nowId);
+
   const repeatingId = await Notifications.scheduleNotificationAsync({
     content,
     trigger: {

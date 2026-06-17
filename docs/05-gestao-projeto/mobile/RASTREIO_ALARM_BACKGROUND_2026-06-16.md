@@ -98,10 +98,18 @@ Dois caminhos paralelos:
 - Loop de pulsos locais a cada 5s — removido em v2.03; **regressao confirmada**: background dependia dos pulsos (7301f1f).
 - Poll de 60s reabrindo alarme — bloqueado por `isAlertHandled` / `sessionAlertedIds`.
 
-## Causa raiz confirmada (17/06/2026)
-Commit `7301f1f` usava `startPanicAlarmLoop` na task de background, com **pulsos locais** a cada 5s no canal `emergency-alerts-v2`. Em v2.03 os pulsos foram removidos globalmente para corrigir repeticao apos reconhecimento em foreground — e o background perdeu o unico mecanismo audivel headless (`expo-av` nao toca com app morto).
+## Causa raiz confirmada (17/06/2026) — atualizado
 
-**Correcao v2.04:** pulsos restaurados **somente** em `background-notification-task` via `startPanicAlarmLoop(payload, { backgroundReinforcement: true })`. Foreground (modal) continua so com `expo-av`; `acknowledgePanicAlert()` cancela pulsos + audio.
+### Bug 1 — Parser da task headless (CRITICO)
+`background-notification-task.ts` usava `parsePanicNotification()` no payload FCM da task. O formato correto e `NotificationTaskPayload` (`{ data: { panicEventId, ... } }`), nao `Notifications.Notification`. A task retornava sem disparar alarme.
+
+### Bug 2 — Push Android com title/body (CRITICO)
+Com app morto/suspenso, FCM entrega notificacoes com title/body ao sistema **sem** chamar `onMessageReceived` nem a task JS. Solucao: push **data-only** no Android; a task apresenta notificacao local + alarme.
+
+### Bug 3 — Canal so em runtime JS
+Canal `emergency-alerts-v2` criado apenas quando JS roda. Plugin nativo `with-emergency-notification-channel.js` cria o canal no `onCreate` do app.
+
+**Correcao v2.06:** `parsePanicTaskPayload`, push data-only Android, canal nativo, `presentEmergencyLocalNotification` na task.
 
 ## Plano de acao para amanha (ordem sugerida)
 

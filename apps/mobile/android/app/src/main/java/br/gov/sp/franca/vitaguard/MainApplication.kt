@@ -2,6 +2,12 @@ package br.gov.sp.franca.vitaguard
 
 import android.app.Application
 import android.content.res.Configuration
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.media.AudioAttributes
+import android.net.Uri
+import android.os.Build
+import androidx.core.app.NotificationCompat
 
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
@@ -38,8 +44,34 @@ class MainApplication : Application(), ReactApplication {
   override val reactHost: ReactHost
     get() = ReactNativeHostWrapper.createReactHost(applicationContext, reactNativeHost)
 
+
+  private fun createEmergencyNotificationChannel() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+    val manager = getSystemService(NotificationManager::class.java) ?: return
+    val soundUri = Uri.parse("android.resource://$packageName/" + R.raw.emergency_alarm)
+    val audioAttrs = AudioAttributes.Builder()
+      .setUsage(AudioAttributes.USAGE_ALARM)
+      .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+      .build()
+
+    fun ensureChannel(channelId: String) {
+      if (manager.getNotificationChannel(channelId) != null) return
+      val channel = NotificationChannel(channelId, "Alertas de emergencia", NotificationManager.IMPORTANCE_HIGH).apply {
+        setSound(soundUri, audioAttrs)
+        enableVibration(true)
+        vibrationPattern = longArrayOf(0, 500, 250, 500, 250, 800, 250, 800)
+        setBypassDnd(true)
+        lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
+      }
+      manager.createNotificationChannel(channel)
+    }
+
+    ensureChannel("emergency-alerts-v2")
+    ensureChannel("emergency-alerts")
+  }
   override fun onCreate() {
     super.onCreate()
+    createEmergencyNotificationChannel()
     DefaultNewArchitectureEntryPoint.releaseLevel = try {
       ReleaseLevel.valueOf(BuildConfig.REACT_NATIVE_RELEASE_LEVEL.uppercase())
     } catch (e: IllegalArgumentException) {

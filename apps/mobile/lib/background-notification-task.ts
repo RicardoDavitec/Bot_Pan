@@ -3,7 +3,8 @@ import * as TaskManager from 'expo-task-manager';
 import type { AlertData } from '@/contexts/AlertContext';
 import {
   bootstrapEmergencyNotifications,
-  parsePanicNotification,
+  parsePanicTaskPayload,
+  presentEmergencyLocalNotification,
 } from '@/lib/panic-notification';
 import { isAlertHandled, rememberAlertedEvent } from '@/lib/open-received-alerts';
 import { savePendingPanicAlert } from '@/lib/pending-panic-alert';
@@ -12,27 +13,15 @@ import { startPanicAlarmLoop } from '@/lib/panic-alarm-loop';
 
 export const BACKGROUND_NOTIFICATION_TASK = 'BACKGROUND-PANIC-NOTIFICATION-TASK';
 
-function extractNotification(data: unknown): Notifications.Notification | null {
-  if (!data || typeof data !== 'object') return null;
-
-  if ('notification' in data) {
-    const nested = (data as Notifications.NotificationResponse).notification;
-    return nested ?? null;
-  }
-
-  if ('request' in data) {
-    return data as Notifications.Notification;
-  }
-
-  return null;
-}
-
 async function handlePanicPayload(payload: AlertData): Promise<void> {
   if (await isAlertHandled(payload.eventId)) return;
 
   rememberAlertedEvent(payload.eventId);
   await markUserAsAlertRecipient();
   await savePendingPanicAlert(payload);
+  await presentEmergencyLocalNotification(payload).catch((error) => {
+    console.error('[BackgroundNotification] Falha ao exibir notificacao local:', error);
+  });
   await startPanicAlarmLoop(payload, { backgroundReinforcement: true }).catch((error) => {
     console.error('[BackgroundNotification] Falha ao iniciar alarme:', error);
   });
@@ -44,12 +33,9 @@ TaskManager.defineTask(BACKGROUND_NOTIFICATION_TASK, async ({ data, error }) => 
     return;
   }
 
-  const notification = extractNotification(data);
-  if (!notification) return;
-
   await bootstrapEmergencyNotifications().catch(() => undefined);
 
-  const payload = parsePanicNotification(notification);
+  const payload = parsePanicTaskPayload(data);
   if (!payload) return;
 
   await handlePanicPayload(payload);

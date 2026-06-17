@@ -27,7 +27,7 @@ module.exports = {
   expo: {
     name: appName,
     slug: 'botao-do-panico',
-    version: '2.04',
+    version: '2.06',
     orientation: 'portrait',
     // Troca de ícone só é viável via build (não muda em runtime no Expo Go).
     // Para usar: coloque um arquivo ./assets/icon-disguised.png e rode com EXPO_PUBLIC_DISGUISE_ICON=1
@@ -71,7 +71,7 @@ module.exports = {
         backgroundColor: '#ffffff',
       },
       package: androidPackage,
-      versionCode: 16,
+      versionCode: 18,
       permissions: [
         'ACCESS_FINE_LOCATION',
         'RECORD_AUDIO',
@@ -81,6 +81,8 @@ module.exports = {
         'USE_FULL_SCREEN_INTENT',
         'RECEIVE_BOOT_COMPLETED',
         'FOREGROUND_SERVICE',
+        'SCHEDULE_EXACT_ALARM',
+        'USE_EXACT_ALARM',
       ],
       intentFilters: [
         {
@@ -91,6 +93,7 @@ module.exports = {
       ],
     },
     plugins: [
+      './plugins/with-emergency-notification-channel.js',
       'expo-router',
       [
         'expo-location',
@@ -110,6 +113,7 @@ module.exports = {
         'expo-notifications',
         {
           color: '#7c3aed',
+          defaultChannel: 'emergency-alerts-v2',
           sounds: ['./assets/emergency_alarm.wav'],
           enableBackgroundRemoteNotifications: true,
         },

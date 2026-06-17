@@ -385,24 +385,39 @@ export class PanicEventsService {
     const formattedAddress = addressParts.join(', ');
 
     const notificationContent = this.buildNotificationContent(panicEvent.eventType, owner?.name);
-    const body = expoTokens.map((tokenRow) => ({
-      to: tokenRow.token,
-      sound: 'emergency_alarm',
-      priority: 'high',
-      channelId: 'emergency-alerts-v2',
-      _contentAvailable: true,
-      title: notificationContent.title,
-      body: notificationContent.body,
-      data: {
-        panicEventId: panicEvent.id,
-        eventType: panicEvent.eventType,
-        ownerName: owner?.name ?? 'Usuário',
-        ownerPhone: owner?.phone ?? '',
-        latitude: panicEvent.latitude.toString(),
-        longitude: panicEvent.longitude.toString(),
-        address: formattedAddress,
-      },
-    }));
+    const panicData = {
+      panicEventId: panicEvent.id,
+      eventType: panicEvent.eventType,
+      ownerName: owner?.name ?? 'Usuario',
+      ownerPhone: owner?.phone ?? '',
+      latitude: panicEvent.latitude.toString(),
+      longitude: panicEvent.longitude.toString(),
+      address: formattedAddress,
+    };
+
+    const body = expoTokens.map((tokenRow) => {
+      // Android app morto: push com title/body nao aciona onMessageReceived nem a task headless.
+      // Data-only dispara FCM -> task JS -> notificacao local + alarme.
+      if (tokenRow.platform === 'android') {
+        return {
+          to: tokenRow.token,
+          priority: 'high',
+          _contentAvailable: true,
+          data: panicData,
+        };
+      }
+
+      return {
+        to: tokenRow.token,
+        sound: 'emergency_alarm',
+        priority: 'high',
+        channelId: 'emergency-alerts-v2',
+        _contentAvailable: true,
+        title: notificationContent.title,
+        body: notificationContent.body,
+        data: panicData,
+      };
+    });
     this.logger.debug(`notifyEmergencyContacts: sending ${body.length} expo messages, sample=${JSON.stringify(body[0])}`);
 
     let response: Response;

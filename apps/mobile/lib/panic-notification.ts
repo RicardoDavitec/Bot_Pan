@@ -54,11 +54,7 @@ function readCoordinate(value: unknown): number | undefined {
   return undefined;
 }
 
-export function parsePanicNotification(
-  notification: Notifications.Notification,
-): AlertData | null {
-  const data = notification.request.content.data ?? {};
-
+export function parsePanicDataRecord(data: Record<string, unknown>): AlertData | null {
   if (data.type === 'read_receipt' || data.type === 'alarm_pulse') {
     return null;
   }
@@ -76,6 +72,58 @@ export function parsePanicNotification(
     longitude: readCoordinate(data.longitude),
     address: readString(data.address),
   };
+}
+
+/** Payload FCM recebido pela task headless (formato diferente de Notifications.Notification). */
+export function parsePanicTaskPayload(taskData: unknown): AlertData | null {
+  if (!taskData || typeof taskData !== 'object') return null;
+
+  if ('actionIdentifier' in taskData) {
+    return parsePanicNotification(
+      (taskData as Notifications.NotificationResponse).notification,
+    );
+  }
+
+  const remote = taskData as {
+    data?: Record<string, unknown>;
+  };
+
+  if (remote.data && typeof remote.data === 'object') {
+    return parsePanicDataRecord(remote.data);
+  }
+
+  return null;
+}
+
+export async function presentEmergencyLocalNotification(alert: AlertData): Promise<void> {
+  if (Platform.OS !== 'android') return;
+
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: 'ALERTA DE EMERGENCIA',
+      body: `${alert.ownerName} precisa de ajuda agora`,
+      sound: 'emergency_alarm',
+      priority: Notifications.AndroidNotificationPriority.MAX,
+      sticky: true,
+      autoDismiss: false,
+      data: {
+        panicEventId: alert.eventId,
+        ownerName: alert.ownerName,
+        ownerPhone: alert.ownerPhone ?? '',
+        latitude: alert.latitude?.toString() ?? '',
+        longitude: alert.longitude?.toString() ?? '',
+        address: alert.address ?? '',
+      },
+    },
+    trigger: null,
+  });
+}
+
+export function parsePanicNotification(
+  notification: Notifications.Notification,
+): AlertData | null {
+  const data = notification.request.content.data ?? {};
+  return parsePanicDataRecord(data as Record<string, unknown>);
 }
 
 export function configureForegroundNotificationHandler(): void {
