@@ -5,6 +5,8 @@
 Com app **morto**, o alarme depende do **FCM nativo** (notificacao + som na barra). O JS nao roda.
 APKs locais sem `google-services.json` e plugin Gradle **nao registram FCM corretamente** no dispositivo.
 
+**PostgreSQL/Prisma nao substitui Firebase aqui:** o banco guarda tokens e eventos; o Firebase FCM e apenas o canal de entrega push no Android (via Expo Push API). Ver `ESTRATEGIA_ALARM_BACKGROUND_H1_2026-06-17.md`.
+
 ## Pre-requisitos
 
 - Conta Google / Firebase Console

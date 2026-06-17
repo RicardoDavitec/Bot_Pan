@@ -188,8 +188,20 @@ Com app **morto**, o alarme depende do **FCM exibir notificacao + som nativo** (
 - `apps/backend/src/panic-events/panic-events.service.ts` (payload Expo)
 - `apps/mobile/android/` (FCM nativo — **pendente configuracao**)
 
+## Estrategia consolidada (17/06/2026)
+
+Ver documento mestre: **`ESTRATEGIA_ALARM_BACKGROUND_H1_2026-06-17.md`**
+
+Resumo:
+- Git: `google-services.json` **nunca** existiu antes de `620d9a3` — nao houve delete.
+- “Funcionou antes” = provavelmente app **minimizado** (JS + pulsos), nao **morto** (FCM).
+- Firebase FCM ≠ PostgreSQL — camadas de entrega push vs banco de dados.
+- Proximo passo: H1 completo (JSON + Expo FCM V1 + rebuild + teste swipe away).
+
 ## Referencias
+- `ESTRATEGIA_ALARM_BACKGROUND_H1_2026-06-17.md`
 - `BACKGROUND_EXECUCAO_2.1_2026-06-16.md`
 - `FIX_ALARME_POS_RECONHECIMENTO_2026-06-16.md`
+- `SESSAO_2026-06-17_ENCERRAMENTO.md`
 - [Expo Push — FCM credentials](https://docs.expo.dev/push-notifications/fcm-credentials/)
 - [Expo — custom sounds](https://docs.expo.dev/versions/latest/sdk/notifications/#custom-notification-sounds)
