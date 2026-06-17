@@ -35,7 +35,6 @@ export async function ensureEmergencyNotificationChannel(): Promise<void> {
   };
 
   await Notifications.setNotificationChannelAsync(EMERGENCY_CHANNEL_ID, channelConfig);
-  // Mantem canal legado para instalacoes antigas que ainda recebem push nele.
   await Notifications.setNotificationChannelAsync(LEGACY_EMERGENCY_CHANNEL_ID, channelConfig);
 }
 
@@ -74,7 +73,7 @@ export function parsePanicDataRecord(data: Record<string, unknown>): AlertData |
   };
 }
 
-/** Payload FCM recebido pela task headless (formato diferente de Notifications.Notification). */
+/** Payload FCM da task headless (formato diferente de Notifications.Notification). */
 export function parsePanicTaskPayload(taskData: unknown): AlertData | null {
   if (!taskData || typeof taskData !== 'object') return null;
 
@@ -84,39 +83,12 @@ export function parsePanicTaskPayload(taskData: unknown): AlertData | null {
     );
   }
 
-  const remote = taskData as {
-    data?: Record<string, unknown>;
-  };
-
+  const remote = taskData as { data?: Record<string, unknown> };
   if (remote.data && typeof remote.data === 'object') {
     return parsePanicDataRecord(remote.data);
   }
 
   return null;
-}
-
-export async function presentEmergencyLocalNotification(alert: AlertData): Promise<void> {
-  if (Platform.OS !== 'android') return;
-
-  await Notifications.scheduleNotificationAsync({
-    content: {
-      title: 'ALERTA DE EMERGENCIA',
-      body: `${alert.ownerName} precisa de ajuda agora`,
-      sound: 'emergency_alarm',
-      priority: Notifications.AndroidNotificationPriority.MAX,
-      sticky: true,
-      autoDismiss: false,
-      data: {
-        panicEventId: alert.eventId,
-        ownerName: alert.ownerName,
-        ownerPhone: alert.ownerPhone ?? '',
-        latitude: alert.latitude?.toString() ?? '',
-        longitude: alert.longitude?.toString() ?? '',
-        address: alert.address ?? '',
-      },
-    },
-    trigger: null,
-  });
 }
 
 export function parsePanicNotification(
@@ -132,6 +104,7 @@ export function configureForegroundNotificationHandler(): void {
       const data = notification.request.content.data ?? {};
       const notificationType = typeof data.type === 'string' ? data.type : '';
 
+      // Pulso local apos reconhecimento: nao reexibir nem tocar som em foreground.
       if (notificationType === 'read_receipt' || notificationType === 'alarm_pulse') {
         return {
           shouldShowAlert: false,
@@ -156,7 +129,6 @@ export function configureForegroundNotificationHandler(): void {
   });
 }
 
-/** Reconfigura canal e handler; chamar ao receber push com app ativo. */
 export async function bootstrapEmergencyNotifications(): Promise<void> {
   await ensureEmergencyNotificationChannel();
   configureForegroundNotificationHandler();

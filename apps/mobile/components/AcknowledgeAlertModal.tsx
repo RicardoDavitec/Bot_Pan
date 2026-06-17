@@ -8,7 +8,7 @@ import {
   Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { startPanicAlarmLoop, stopPanicAlarmLoop } from '@/lib/panic-alarm-loop';
+import { startPanicAlarmLoop } from '@/lib/panic-alarm-loop';
 import { acknowledgePanicAlert } from '@/lib/panic-alert-session';
 import { isEmergencyAlarmActive } from '@/lib/emergency-alarm';
 
@@ -57,13 +57,12 @@ export const AcknowledgeAlertModal: React.FC<AcknowledgeAlertModalProps> = ({
       if (cancelled) return;
       setIsPlaying(soundOk || isEmergencyAlarmActive());
       if (!soundOk) {
-        setSoundError('Som indisponivel — verifique volume e modo silencioso');
+        setSoundError('Som indisponivel — pulso de notificacao ativo como reforco');
       }
     });
 
     return () => {
       cancelled = true;
-      void stopPanicAlarmLoop();
     };
   }, [visible, eventId, ownerName, ownerPhone, latitude, longitude, address]);
 

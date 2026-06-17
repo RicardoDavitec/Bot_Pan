@@ -98,18 +98,24 @@ Dois caminhos paralelos:
 - Loop de pulsos locais a cada 5s — removido em v2.03; **regressao confirmada**: background dependia dos pulsos (7301f1f).
 - Poll de 60s reabrindo alarme — bloqueado por `isAlertHandled` / `sessionAlertedIds`.
 
-## Causa raiz confirmada (17/06/2026) — atualizado
+## Causa raiz confirmada (17/06/2026) — atualizado v2.07
 
-### Bug 1 — Parser da task headless (CRITICO)
-`background-notification-task.ts` usava `parsePanicNotification()` no payload FCM da task. O formato correto e `NotificationTaskPayload` (`{ data: { panicEventId, ... } }`), nao `Notifications.Notification`. A task retornava sem disparar alarme.
+### O que funcionava em 7301f1f (modelo WhatsApp)
+Com app morto, o **FCM exibe notificacao com som** via push `title + body + sound + channelId`. O JS nao roda — o Android toca o som nativo do canal. Ao abrir o app (toque na notificacao), `openPanicAlert` chama `startPanicAlarmLoop`.
 
-### Bug 2 — Push Android com title/body (CRITICO)
-Com app morto/suspenso, FCM entrega notificacoes com title/body ao sistema **sem** chamar `onMessageReceived` nem a task JS. Solucao: push **data-only** no Android; a task apresenta notificacao local + alarme.
+### O que quebrou nas versoes v2.03–v2.06
+| Versao | Mudanca | Efeito |
+|--------|---------|--------|
+| v2.03 | Removeu pulsos e `startPanicAlarmLoop` do `_layout` | Perdeu reforco de alarme |
+| v2.06 | Push **data-only** no Android (sem title/body/sound) | **Zero notificacao com app morto** — regressao critica |
 
-### Bug 3 — Canal so em runtime JS
-Canal `emergency-alerts-v2` criado apenas quando JS roda. Plugin nativo `with-emergency-notification-channel.js` cria o canal no `onCreate` do app.
+### Correcao v2.07
+- **Restaurado** codigo de alarme do `7301f1f` (`panic-alarm-loop`, `_layout`, push backend)
+- **Mantido** apenas fix de reconhecimento: `acknowledgePanicAlert()` + suprimir `alarm_pulse` no handler
+- **Mantido** `parsePanicTaskPayload` (parser correto da task headless)
+- **Mantido** canal nativo no `MainApplication` (plugin)
 
-**Correcao v2.06:** `parsePanicTaskPayload`, push data-only Android, canal nativo, `presentEmergencyLocalNotification` na task.
+**Deploy backend obrigatorio** — reverter push data-only para formato 7301f1f.
 
 ## Plano de acao para amanha (ordem sugerida)
 

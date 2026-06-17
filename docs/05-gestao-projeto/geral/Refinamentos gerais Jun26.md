@@ -4,7 +4,7 @@
 - [x] 1.1. Integrar Botôes de disparo de pânico e Chave Liga/desliga em um único botão. Rever a funcionalidade da chave liga e desliga.
 - [x] 1.2. A janela do botão "* Acionar emergência" tem três botões sem função (Respiração, Pressãp e Consciência). Retirar os botôes.
 - [x] 1.3. Por que existem dois ícones de menu (Histórico e history[id]) na barra de menús? Eliminar o history[id].
-- [ ] 2.1. App em background (v2.06: fix parser task + push data-only Android; **requer deploy backend** + novo APK)
+- [ ] 2.1. App em background (v2.07 restaura 7301f1f + fix reconhecimento; **deploy backend** + APK vc19)
 - [x] 2.2. Otimizar para econmomizar bateria
 - [ ] 10.1. A janela de convite de contato precisa incluir campos de e-mail e telefone (campo Obrigatório). O contato salvo na tabela USER deve ser replicada na tabela EmergencyContact.
 - [ ] 10.2. Ao rodar o app, ele deve verificar se a versão do APP está atualizada com a mais recente no registro da tabela AppRelease (Android ou Apple). Chamar página de download pode ser uma opção.  

@@ -16,7 +16,7 @@ import {
   shouldPollForOpenAlerts,
 } from '@/lib/alert-poll-policy';
 import { tryShowNextOpenAlert } from '@/lib/open-received-alert-flow';
-import { startPanicAlarmLoop, stopPanicAlarmLoop } from '@/lib/panic-alarm-loop';
+import { stopPanicAlarmLoop, startPanicAlarmLoop } from '@/lib/panic-alarm-loop';
 import {
   bootstrapEmergencyNotifications,
   getInitialPanicNotification,
@@ -42,13 +42,9 @@ function RootLayoutContent() {
       rememberAlertedEvent(payload.eventId);
       void markUserAsAlertRecipient();
       console.log('[Notification] Abrindo alerta para evento:', payload.eventId);
-
-      if (AppState.currentState !== 'active') {
-        void startPanicAlarmLoop(payload, { backgroundReinforcement: true }).catch((error) => {
-          console.error('[Notification] Falha ao iniciar alarme em background:', error);
-        });
-      }
-
+      void startPanicAlarmLoop(payload).catch((error) => {
+        console.error('[Notification] Falha ao iniciar alarme:', error);
+      });
       showAlert(payload);
 
       panicEvents.getReceived(payload.eventId).catch((error) => {

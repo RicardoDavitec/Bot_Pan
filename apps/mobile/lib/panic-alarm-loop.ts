@@ -6,13 +6,8 @@ import { startEmergencyAlarm, stopEmergencyAlarm } from '@/lib/emergency-alarm';
 import { EMERGENCY_CHANNEL_ID } from '@/lib/panic-notification';
 
 const PULSE_SECONDS = 5;
-/** Pulso de notificacao como reforco em background; som continua ate reconhecimento. */
+/** Pulso de notificacao como reforco; som continua ate reconhecimento. */
 export const ALARM_PULSE_DURATION_MS = 3 * 60 * 1000;
-
-export type PanicAlarmLoopOptions = {
-  /** Pulso local a cada 5s — necessario em background headless (7301f1f). Nao usar em foreground. */
-  backgroundReinforcement?: boolean;
-};
 
 let activeEventId: string | null = null;
 let pulseNotificationIds: string[] = [];
@@ -72,12 +67,6 @@ async function scheduleAlarmPulses(alert: AlertData): Promise<void> {
     },
   };
 
-  const nowId = await Notifications.scheduleNotificationAsync({
-    content,
-    trigger: null,
-  });
-  pulseNotificationIds.push(nowId);
-
   const repeatingId = await Notifications.scheduleNotificationAsync({
     content,
     trigger: {
@@ -101,32 +90,19 @@ async function scheduleAlarmPulses(alert: AlertData): Promise<void> {
   schedulePulseAutoStop();
 }
 
-/**
- * Foreground: som via expo-av (modal). Background: expo-av + pulsos locais (reforco headless).
- */
-export async function startPanicAlarmLoop(
-  alert: AlertData,
-  options?: PanicAlarmLoopOptions,
-): Promise<boolean> {
+/** Mesmo fluxo validado no app alarm-test: som + vibracao imediatos, pulso como reforco limitado. */
+export async function startPanicAlarmLoop(alert: AlertData): Promise<boolean> {
   if (activeEventId === alert.eventId) {
-    const soundOk = await startEmergencyAlarm();
-    if (options?.backgroundReinforcement) {
-      await scheduleAlarmPulses(alert).catch((error) => {
-        console.error('[PanicAlarmLoop] Falha ao agendar pulso:', error);
-      });
-    }
-    return soundOk;
+    return startEmergencyAlarm();
   }
 
   await stopPanicAlarmLoop();
   activeEventId = alert.eventId;
 
   const soundOk = await startEmergencyAlarm();
-  if (options?.backgroundReinforcement) {
-    await scheduleAlarmPulses(alert).catch((error) => {
-      console.error('[PanicAlarmLoop] Falha ao agendar pulso:', error);
-    });
-  }
+  await scheduleAlarmPulses(alert).catch((error) => {
+    console.error('[PanicAlarmLoop] Falha ao agendar pulso:', error);
+  });
 
   return soundOk;
 }
