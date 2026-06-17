@@ -95,14 +95,20 @@ Dois caminhos paralelos:
 **Possivel melhoria:** `priority: "high"` no Expo pode nao mapear para `PRIORITY_MAX` no FCM; testar campo `android` com `priority: "max"` e `channelId` conforme doc Expo Push.
 
 ## O que NAO e a causa (descartado no teste v2.03)
-- Loop de pulsos locais a cada 5s — removido; problema de repeticao apos reconhecimento resolvido em foreground.
+- Loop de pulsos locais a cada 5s — removido em v2.03; **regressao confirmada**: background dependia dos pulsos (7301f1f).
 - Poll de 60s reabrindo alarme — bloqueado por `isAlertHandled` / `sessionAlertedIds`.
+
+## Causa raiz confirmada (17/06/2026)
+Commit `7301f1f` usava `startPanicAlarmLoop` na task de background, com **pulsos locais** a cada 5s no canal `emergency-alerts-v2`. Em v2.03 os pulsos foram removidos globalmente para corrigir repeticao apos reconhecimento em foreground — e o background perdeu o unico mecanismo audivel headless (`expo-av` nao toca com app morto).
+
+**Correcao v2.04:** pulsos restaurados **somente** em `background-notification-task` via `startPanicAlarmLoop(payload, { backgroundReinforcement: true })`. Foreground (modal) continua so com `expo-av`; `acknowledgePanicAlert()` cancela pulsos + audio.
 
 ## Plano de acao para amanha (ordem sugerida)
 
 | # | Acao | Esforco | Impacto |
 |---|------|---------|---------|
-| 1 | Confirmar entrega push no DB (`PanicNotificationLog`) e na barra do Android | 30 min | Isola H1 vs H3 |
+| 1 | **Retestar v2.04** com pulsos so em background; validar foreground + app morto | 30 min | Resolve regressao 7301f1f |
+| 2 | Confirmar entrega push no DB (`PanicNotificationLog`) e na barra do Android | 30 min | Isola H1 vs H3 |
 | 2 | Configurar Firebase + `google-services.json` + plugin Gradle; rebuild vc16 | 2–3 h | Resolve H1 se confirmado |
 | 3 | Garantir canal nativo com som `emergency_alarm` antes do primeiro push | 1–2 h | Resolve H2 |
 | 4 | Testar com otimizacao de bateria desligada | 15 min | Descarta H4 |

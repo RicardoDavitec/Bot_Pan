@@ -16,7 +16,6 @@ import {
   shouldPollForOpenAlerts,
 } from '@/lib/alert-poll-policy';
 import { tryShowNextOpenAlert } from '@/lib/open-received-alert-flow';
-import { acknowledgePanicAlert } from '@/lib/panic-alert-session';
 import { stopPanicAlarmLoop } from '@/lib/panic-alarm-loop';
 import {
   bootstrapEmergencyNotifications,

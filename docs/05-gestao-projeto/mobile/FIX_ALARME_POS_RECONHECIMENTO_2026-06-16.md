@@ -16,12 +16,17 @@
 - **Background:** task salva pendente + tenta `startEmergencyAlarm`; push FCM continua com som do servidor.
 - **Cleanup** do modal chama `stopPanicAlarmLoop` ao desmontar.
 
+## Correcao v2.04 (regressao background)
+- **Causa:** v2.03 removeu pulsos locais que sustentavam alarme em background (7301f1f).
+- **Fix:** `backgroundReinforcement: true` so na task headless; foreground sem pulsos.
+- **Parada:** `acknowledgePanicAlert()` → `stopPanicAlarmLoop()` + `cancelAllScheduledNotificationsAsync()`.
+
 ## Versao
-`2.03` / `versionCode` 15
+`2.04` / `versionCode` 16
 
 ## Validacao
 1. Foreground: OK (v2.03).
-2. Background app morto: **pendente** — ver `RASTREIO_ALARM_BACKGROUND_2026-06-16.md`.
+2. Background app morto: **retestar v2.04** — ver `RASTREIO_ALARM_BACKGROUND_2026-06-16.md`.
 
 ## Historico v2.02 (regressao corrigida em v2.03)
 1. Titular dispara panico; contato com app **fechado** — push deve tocar (FCM).

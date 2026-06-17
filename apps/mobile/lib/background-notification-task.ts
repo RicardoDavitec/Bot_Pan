@@ -8,7 +8,7 @@ import {
 import { isAlertHandled, rememberAlertedEvent } from '@/lib/open-received-alerts';
 import { savePendingPanicAlert } from '@/lib/pending-panic-alert';
 import { markUserAsAlertRecipient } from '@/lib/alert-poll-policy';
-import { startEmergencyAlarm } from '@/lib/emergency-alarm';
+import { startPanicAlarmLoop } from '@/lib/panic-alarm-loop';
 
 export const BACKGROUND_NOTIFICATION_TASK = 'BACKGROUND-PANIC-NOTIFICATION-TASK';
 
@@ -33,7 +33,7 @@ async function handlePanicPayload(payload: AlertData): Promise<void> {
   rememberAlertedEvent(payload.eventId);
   await markUserAsAlertRecipient();
   await savePendingPanicAlert(payload);
-  await startEmergencyAlarm().catch((error) => {
+  await startPanicAlarmLoop(payload, { backgroundReinforcement: true }).catch((error) => {
     console.error('[BackgroundNotification] Falha ao iniciar alarme:', error);
   });
 }
