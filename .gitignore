@@ -35,7 +35,9 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Git / misc
+# Chave privada FCM V1 (conta de servico) — nunca commitar
+*-firebase-adminsdk-*.json
+fcm-service-account.json
 *.pid
 *.seed
 *.tmp

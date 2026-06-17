@@ -27,7 +27,20 @@ Dois caminhos paralelos:
 
 ## Hipoteses ranqueadas (mais provavel primeiro)
 
-### H1 — FCM mal configurado no APK local (ALTA)
+### H1 — FCM (implementado 17/06/2026, aguarda google-services.json real)
+
+**Infra no repo:**
+- `apps/mobile/plugins/with-google-services.js` — copia JSON + plugin Gradle
+- `apps/mobile/app.config.js` — `android.googleServicesFile`
+- `scripts/verify-fcm-setup.sh` — valida antes do build
+- `docs/03-compilacao/mobile/FCM_FIREBASE_H1_SETUP.md` — guia completo
+
+**Pendente (usuario):**
+1. Baixar `google-services.json` do Firebase para `br.gov.sp.franca.vitaguard`
+2. Upload FCM V1 service account no Expo Credentials
+3. Rebuild vc21+ e retestar app morto
+
+### H1 — FCM mal configurado no APK local (ALTA) — historico
 **Evidencias no repo:**
 - Nao existe `google-services.json` em `apps/mobile/`.
 - `apps/mobile/android/build.gradle` **nao** aplica plugin `com.google.gms.google-services`.

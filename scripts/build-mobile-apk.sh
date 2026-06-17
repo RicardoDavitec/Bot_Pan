@@ -33,6 +33,8 @@ fi
 
 export APP_VARIANT="$VARIANT"
 
+"$ROOT/scripts/verify-fcm-setup.sh"
+
 command -v npx >/dev/null 2>&1 || {
   echo "npx not found" >&2
   exit 1
