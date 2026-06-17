@@ -115,9 +115,40 @@ Com app morto, o **FCM exibe notificacao com som** via push `title + body + soun
 - **Mantido** `parsePanicTaskPayload` (parser correto da task headless)
 - **Mantido** canal nativo no `MainApplication` (plugin)
 
-**Deploy backend obrigatorio** — reverter push data-only para formato 7301f1f.
+**Correcao v2.08:** foreground sem pulsos (so expo-av); alarme unico no modal; `suppressPanicAlarmForEvent` bloqueia reinicio; push Android `priority: max` mantendo title/body/sound.
 
-## Plano de acao para amanha (ordem sugerida)
+## Auditoria: estamos repetindo a mesma estrategia? (17/06/2026)
+
+### O que NUNCA mudou no problema real (app morto)
+Com app **morto**, o alarme depende do **FCM exibir notificacao + som nativo** (modelo WhatsApp). O JS **nao roda**. Nenhuma versao v2.02–v2.08 alterou de forma decisiva a hipotese **H1** (credenciais Firebase / `google-services.json`).
+
+### Estrategias repetidas (ja testadas, background continua falhando)
+
+| Estrategia | Versoes que repetiram | Resultado |
+|------------|----------------------|-----------|
+| Restaurar codigo `7301f1f` (pulsos + `_layout` + push title/body) | v2.04, v2.07 | Background ainda falhou em campo |
+| Pulsos so em background (`backgroundReinforcement`) | v2.04, v2.05 | Nao ajuda app morto (JS nao roda) |
+| `parsePanicTaskPayload` / task headless | v2.06, v2.07 | Irrelevante se FCM nao acorda o app |
+| Push `android.priority: max` | v2.05, v2.08 | Incremento marginal; nao resolve sozinho |
+| Canal nativo `MainApplication` + `defaultChannel` | v2.05–v2.08 | Mitiga H2; nao substitui H1 |
+| Registro antecipado da task (`register-panic-background`) | v2.05–v2.08 | Nao afeta app morto |
+
+### Estrategia que PIOROU (nao repetir)
+| Estrategia | Versao | Resultado |
+|------------|--------|-----------|
+| Push **data-only** Android (sem title/body/sound) | v2.06 | Zero notificacao com app morto |
+
+### O que v2.08 faz de diferente (escopo honesto)
+- **Foreground:** corrige triplo disparo (layout + modal + poll) e pulsos apos reconhecimento — problema **distinto** do background.
+- **Background:** mesma aposta do `7301f1f` + `priority: max` — **nao e estrategia nova** para app morto.
+
+### Proximo passo que ainda NAO foi executado (unico caminho novo)
+1. **Confirmar entrega FCM** — `PanicNotificationLog` + notificacao na barra (com ou sem som).
+2. Se push chega sem som → H2 (canal).
+3. Se push **nao chega** → **H1 obrigatorio:** Firebase + `google-services.json` + plugin Gradle + rebuild.
+4. So apos H1 resolvido: retestar `7301f1f`/v2.08 em campo.
+
+**Conclusao:** sim, estavamos em circulo nas correcoes JS/pulsos/parser. O proximo passo nao e outra variante de `panic-alarm-loop` — e **validar e corrigir entrega FCM nativa (H1)**.
 
 | # | Acao | Esforco | Impacto |
 |---|------|---------|---------|

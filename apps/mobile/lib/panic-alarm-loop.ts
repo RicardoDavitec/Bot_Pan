@@ -6,13 +6,22 @@ import { startEmergencyAlarm, stopEmergencyAlarm } from '@/lib/emergency-alarm';
 import { EMERGENCY_CHANNEL_ID } from '@/lib/panic-notification';
 
 const PULSE_SECONDS = 5;
-/** Pulso de notificacao como reforco; som continua ate reconhecimento. */
 export const ALARM_PULSE_DURATION_MS = 3 * 60 * 1000;
 
+export type PanicAlarmLoopOptions = {
+  /** Pulso local so em background; foreground usa apenas expo-av. */
+  enablePulses?: boolean;
+};
+
 let activeEventId: string | null = null;
+const suppressedEventIds = new Set<string>();
 let pulseNotificationIds: string[] = [];
 let repeatingPulseId: string | null = null;
 let pulseStopTimer: ReturnType<typeof setTimeout> | null = null;
+
+export function suppressPanicAlarmForEvent(eventId: string): void {
+  suppressedEventIds.add(eventId);
+}
 
 function clearPulseStopTimer(): void {
   if (!pulseStopTimer) return;
@@ -90,28 +99,54 @@ async function scheduleAlarmPulses(alert: AlertData): Promise<void> {
   schedulePulseAutoStop();
 }
 
-/** Mesmo fluxo validado no app alarm-test: som + vibracao imediatos, pulso como reforco limitado. */
-export async function startPanicAlarmLoop(alert: AlertData): Promise<boolean> {
+/**
+ * Foreground (modal): expo-av sem pulsos. Background/headless: expo-av + pulsos.
+ */
+export async function startPanicAlarmLoop(
+  alert: AlertData,
+  options?: PanicAlarmLoopOptions,
+): Promise<boolean> {
+  if (suppressedEventIds.has(alert.eventId)) {
+    return false;
+  }
+
+  const enablePulses = options?.enablePulses ?? true;
+
   if (activeEventId === alert.eventId) {
-    return startEmergencyAlarm();
+    const soundOk = await startEmergencyAlarm();
+    if (enablePulses) {
+      await scheduleAlarmPulses(alert).catch((error) => {
+        console.error('[PanicAlarmLoop] Falha ao agendar pulso:', error);
+      });
+    }
+    return soundOk;
   }
 
   await stopPanicAlarmLoop();
   activeEventId = alert.eventId;
 
   const soundOk = await startEmergencyAlarm();
-  await scheduleAlarmPulses(alert).catch((error) => {
-    console.error('[PanicAlarmLoop] Falha ao agendar pulso:', error);
-  });
+  if (enablePulses) {
+    await scheduleAlarmPulses(alert).catch((error) => {
+      console.error('[PanicAlarmLoop] Falha ao agendar pulso:', error);
+    });
+  }
 
   return soundOk;
 }
 
-export async function stopPanicAlarmLoop(): Promise<void> {
+export async function stopPanicAlarmLoop(eventId?: string): Promise<void> {
+  if (eventId) {
+    suppressedEventIds.add(eventId);
+  } else if (activeEventId) {
+    suppressedEventIds.add(activeEventId);
+  }
+
   activeEventId = null;
   clearPulseStopTimer();
   await stopEmergencyAlarm();
   await cancelPulseNotifications();
+  await Notifications.cancelAllScheduledNotificationsAsync().catch(() => undefined);
 }
 
 export function isPanicAlarmLoopActive(eventId?: string): boolean {

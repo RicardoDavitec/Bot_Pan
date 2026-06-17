@@ -35,16 +35,26 @@ function RootLayoutContent() {
   const { alert, showAlert, closeAlert } = useAlert();
 
   useEffect(() => {
-    const openPanicAlert = async (payload: ReturnType<typeof parsePanicNotification>) => {
+    const openPanicAlert = async (
+      payload: ReturnType<typeof parsePanicNotification>,
+      options?: { startAlarm?: boolean },
+    ) => {
       if (!payload) return;
       if (await isAlertHandled(payload.eventId)) return;
 
       rememberAlertedEvent(payload.eventId);
       void markUserAsAlertRecipient();
       console.log('[Notification] Abrindo alerta para evento:', payload.eventId);
-      void startPanicAlarmLoop(payload).catch((error) => {
-        console.error('[Notification] Falha ao iniciar alarme:', error);
-      });
+
+      const shouldStartAlarm =
+        options?.startAlarm ?? AppState.currentState !== 'active';
+
+      if (shouldStartAlarm) {
+        void startPanicAlarmLoop(payload, { enablePulses: true }).catch((error) => {
+          console.error('[Notification] Falha ao iniciar alarme:', error);
+        });
+      }
+
       showAlert(payload);
 
       panicEvents.getReceived(payload.eventId).catch((error) => {
@@ -59,20 +69,20 @@ function RootLayoutContent() {
 
     void bootstrapEmergencyNotifications();
 
-    void consumePendingPanicAlert().then((payload) => void openPanicAlert(payload));
-    void getInitialPanicNotification().then((payload) => void openPanicAlert(payload));
+    void consumePendingPanicAlert().then((payload) => void openPanicAlert(payload, { startAlarm: true }));
+    void getInitialPanicNotification().then((payload) => void openPanicAlert(payload, { startAlarm: true }));
     void getInitialPanicDeepLink().then((url) => {
       if (url) void openFromDeepLink(url);
     });
 
     const receivedSub = Notifications.addNotificationReceivedListener((notification) => {
       void bootstrapEmergencyNotifications().then(() => {
-        void openPanicAlert(parsePanicNotification(notification));
+        void openPanicAlert(parsePanicNotification(notification), { startAlarm: false });
       });
     });
 
     const responseSub = Notifications.addNotificationResponseReceivedListener((response) => {
-      void openPanicAlert(parsePanicNotification(response.notification));
+      void openPanicAlert(parsePanicNotification(response.notification), { startAlarm: true });
     });
 
     const deepLinkUnsub = setupPanicDeepLinkListener((url) => {
