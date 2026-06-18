@@ -53,3 +53,49 @@ Sessao focada em **entender por que o alarme background falhou** apos varias cor
 - [x] 1.1–1.4, 2.2
 - [ ] **2.1** — H1 FCM (JSON + Expo + rebuild + teste app morto)
 - [ ] 10.1+ (apos 2.1)
+
+---
+
+## Continuacao tarde (17/06 — encerramento 16:53)
+
+### O que foi feito nesta continuacao
+
+1. Identificado `google-services.json` antigo com package errado (`com.botaopanico.mobile` / projeto `botao-do-panico-franca`).
+2. Orientacao para criar projeto Firebase **novo** do zero.
+3. Usuario configurou projeto **`vitaguard-franca`** com package correto.
+
+### Estado Firebase / FCM (atual)
+
+| Item | Valor | Status |
+|------|-------|--------|
+| Projeto Firebase | `vitaguard-franca` | OK |
+| Project number (remetente) | `838125757351` | OK |
+| Package Android | `br.gov.sp.franca.vitaguard` | OK |
+| `apps/mobile/google-services.json` | Arquivo local correto | OK (ainda **untracked** no git) |
+| FCM V1 (conta de servico) | Upload Expo | **BLOQUEADO** |
+| Build APK vc21+ | `verify-fcm-setup.sh` + build | Pendente (pode rodar sem FCM V1) |
+| Teste push app morto | E2E swipe away | Pendente (depende FCM V1 no Expo) |
+
+### Bloqueio atual — politica da organizacao Google (sem equipe TI)
+
+Projeto `vitaguard-franca` (conta municipal) bloqueia FCM V1 com `iam.disableServiceAccountKeyCreation`. **Nao ha TI municipal** para liberar excecao.
+
+**Decisao:** recriar Firebase com **Gmail pessoal fora da org** → novo `google-services.json` + FCM V1 → upload Expo. Ver `FCM_FIREBASE_H1_SETUP.md`.
+
+### Caminhos para amanha
+
+1. **Unico caminho viavel:** Firebase novo com Gmail pessoal (nao @prefeitura).
+2. Gerar FCM V1 + upload Expo → Credentials → `br.gov.sp.franca.vitaguard`.
+3. `verify-fcm-setup.sh` → build → teste swipe away.
+
+### Ultimo commit no repo
+
+`4a5f261` — docs estrategia H1 (ainda nao inclui `google-services.json` nem docs desta tarde).
+
+### Proximas acoes (18/06)
+
+1. Resolver FCM V1 com TI ou alternativa dev.
+2. Upload FCM V1 em expo.dev → Credentials → Android → `br.gov.sp.franca.vitaguard`.
+3. Validar `verify-fcm-setup.sh` e build APK.
+4. Teste E2E app morto + `PanicNotificationLog`.
+5. Decidir se commita `google-services.json` (permitido pelo guia Expo; arquivo publico).

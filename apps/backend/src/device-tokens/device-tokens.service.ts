@@ -35,7 +35,7 @@ export class DeviceTokensService {
     });
 
     if (existing) {
-      return this.prisma.deviceToken.update({
+      const updated = await this.prisma.deviceToken.update({
         where: { id: existing.id },
         data: {
           platform: dto.platform,
@@ -43,9 +43,16 @@ export class DeviceTokensService {
         },
         select: deviceTokenSelect,
       });
+      await this.removeStaleTokensForOwner(
+        ownership.ownerType,
+        ownership.ownerId,
+        dto.platform,
+        dto.token,
+      );
+      return updated;
     }
 
-    return this.prisma.deviceToken.create({
+    const created = await this.prisma.deviceToken.create({
       data: {
         ownerType: ownership.ownerType,
         ownerId: ownership.ownerId,
@@ -54,6 +61,30 @@ export class DeviceTokensService {
         token: dto.token,
       },
       select: deviceTokenSelect,
+    });
+    await this.removeStaleTokensForOwner(
+      ownership.ownerType,
+      ownership.ownerId,
+      dto.platform,
+      dto.token,
+    );
+    return created;
+  }
+
+  /** Tokens Expo invalidam ao trocar projectId/FCM; um token ativo por plataforma evita push morto. */
+  private async removeStaleTokensForOwner(
+    ownerType: string,
+    ownerId: string,
+    platform: string,
+    activeToken: string,
+  ) {
+    await this.prisma.deviceToken.deleteMany({
+      where: {
+        ownerType,
+        ownerId,
+        platform,
+        token: { not: activeToken },
+      },
     });
   }
 

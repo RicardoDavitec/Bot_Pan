@@ -89,13 +89,26 @@ Firebase **nao substitui** o banco. E o canal de notificacao push do Android (me
 - `scripts/verify-fcm-setup.sh` — bloqueia build sem JSON real
 - `docs/03-compilacao/mobile/FCM_FIREBASE_H1_SETUP.md`
 
-### Pendente (usuario, ao retomar)
+### Estado em 17/06/2026 (tarde)
 
-1. Baixar `google-services.json` do Firebase Console → `apps/mobile/google-services.json`
-2. Upload FCM V1 service account no [expo.dev](https://expo.dev) (projeto `c521579c-606b-4c25-a17c-e8ec43e8ff03`)
-3. `APP_VARIANT=vitaguard ./scripts/verify-fcm-setup.sh`
-4. `./scripts/build-mobile-apk.sh vitaguard` → APK vc21+
-5. Deploy backend se producao ainda nao tiver `android.priority: max` no push
+| Etapa | Status |
+|-------|--------|
+| Projeto Firebase `vitaguard-franca` | Concluido |
+| `google-services.json` (`br.gov.sp.franca.vitaguard`) | Concluido (local, untracked) |
+| Remetente FCM `838125757351` | Concluido |
+| FCM V1 conta de servico | **Bloqueado** — org municipal; **sem TI** — usar Gmail pessoal fora da org |
+| Upload FCM V1 no Expo | Pendente |
+| Build APK vc21+ | Pendente |
+| Teste E2E app morto | Pendente |
+
+### Pendente (ao retomar)
+
+1. **Firebase com Gmail pessoal** (fora da org municipal): app `br.gov.sp.franca.vitaguard` → novo `google-services.json` + FCM V1.
+2. Upload FCM V1 no [expo.dev](https://expo.dev) → Credentials → Android → `br.gov.sp.franca.vitaguard`.
+3. `APP_VARIANT=vitaguard ./scripts/verify-fcm-setup.sh` → build APK vc21+.
+4. Teste swipe away + `PanicNotificationLog`.
+
+Projeto `vitaguard-franca` na conta municipal — **descartado** para FCM V1 (politica org, sem equipe TI).
 
 ### Teste E2E obrigatorio (app morto, nao minimizado)
 

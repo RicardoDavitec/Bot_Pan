@@ -26,7 +26,7 @@ const adaptiveIconPath = './assets/adaptive-icon-vitaguard.png';
 module.exports = {
   expo: {
     name: appName,
-    slug: 'botao-do-panico',
+    slug: 'vitaguard-franca',
     version: '2.09',
     orientation: 'portrait',
     // Troca de ícone só é viável via build (não muda em runtime no Expo Go).
@@ -71,7 +71,7 @@ module.exports = {
         backgroundColor: '#ffffff',
       },
       package: androidPackage,
-      versionCode: 21,
+      versionCode: 23,
       googleServicesFile: './google-services.json',
       permissions: [
         'ACCESS_FINE_LOCATION',
@@ -127,11 +127,9 @@ module.exports = {
       apiUrl,
       appVariant,
       eas: {
-        // Já configurado ao vincular o projeto ao EAS
-        projectId: 'c521579c-606b-4c25-a17c-e8ec43e8ff03',
+        projectId: '044995e1-3423-4bff-8468-a3df58398dc1',
       },
     },
-    // Dono do projeto no Expo
-    owner: 'leandroborgesbr',
+    owner: 'prefeitura-municipal-de-franca',
   },
 };

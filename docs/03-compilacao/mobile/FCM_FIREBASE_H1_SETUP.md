@@ -10,7 +10,8 @@ APKs locais sem `google-services.json` e plugin Gradle **nao registram FCM corre
 ## Pre-requisitos
 
 - Conta Google / Firebase Console
-- Acesso ao projeto Expo: `leandroborgesbr` / `c521579c-606b-4c25-a17c-e8ec43e8ff03`
+- Acesso ao projeto Expo: conta [`prefeitura-municipal-de-franca`](https://expo.dev/accounts/prefeitura-municipal-de-franca) — slug `vitaguard-franca` (criar via `eas init`)
+- Application identifier Android (Credentials): `br.gov.sp.franca.vitaguard` (nao e o slug nem o projectId Expo)
 - Package Android VitaGuard: `br.gov.sp.franca.vitaguard`
 
 ## Passo 1 — Projeto Firebase + app Android
@@ -26,13 +27,24 @@ APKs locais sem `google-services.json` e plugin Gradle **nao registram FCM corre
 cp ~/Downloads/google-services.json /home/wsl/projetos/Bot_Pan/apps/mobile/google-services.json
 ```
 
+## Projeto Firebase atual (17/06/2026)
+
+| Campo | Valor |
+|-------|-------|
+| `project_id` | `vitaguard-franca` |
+| `project_number` (remetente) | `838125757351` |
+| `package_name` | `br.gov.sp.franca.vitaguard` |
+| Arquivo local | `apps/mobile/google-services.json` |
+
+Projeto antigo `botao-do-panico-franca` / `com.botaopanico.mobile` — **descartado**.
+
 ## Passo 2 — Chave FCM V1 no Expo (servidor de push)
 
 O backend envia via **Expo Push API**. O Expo precisa da chave FCM V1 para entregar no Android.
 
 1. Firebase Console > Configuracoes do projeto > **Contas de servico**.
 2. **Gerar nova chave privada** (JSON). Guarde em local seguro — **nao commitar**.
-3. Expo: [expo.dev](https://expo.dev) > projeto `botao-do-panico` > **Credentials** > Android > `br.gov.sp.franca.vitaguard`.
+3. Expo: [expo.dev](https://expo.dev/accounts/prefeitura-municipal-de-franca) > projeto `vitaguard-franca` > **Credentials** > Android > application id **`br.gov.sp.franca.vitaguard`**.
 4. Em **FCM V1 service account key**, faca upload do JSON da conta de servico.
 
 Alternativa CLI (se `eas` instalado e logado):
@@ -42,6 +54,43 @@ cd apps/mobile
 npx eas-cli credentials
 # Android > production > Google Service Account > Upload FCM V1 key
 ```
+
+## Bloqueio: politica da organizacao (`iam.disableServiceAccountKeyCreation`)
+
+Se ao gerar a chave privada aparecer *"A criacao da chave da conta de servico esta desativada"*, a conta Google esta vinculada a uma **organizacao** (ex.: Prefeitura) que proibe chaves de conta de servico.
+
+**O Expo exige o JSON FCM V1** — nao ha substituto so com `google-services.json`.
+
+### Contexto Bot_Pan (sem equipe TI municipal)
+
+Nao ha TI para liberar excecao de politica. O projeto `vitaguard-franca` criado com conta **@prefeitura / Workspace municipal** fica **bloqueado** para FCM V1.
+
+**Caminho viavel:** recriar Firebase com **Gmail pessoal** que **nao** pertenca a org da Prefeitura (conta usada so para FCM/push).
+
+### Passo a passo — Firebase fora da org (recomendado)
+
+1. **Sair** da conta municipal no Firebase Console (ou use aba anonima).
+2. Entrar com **Gmail pessoal** (ex.: `seu.nome@gmail.com`) — confirme que nao e Google Workspace da Prefeitura.
+3. **Adicionar projeto** > nome ex.: `vitaguard-push` (pode ser outro; anote o `project_id`).
+4. **Adicionar app Android** com package **`br.gov.sp.franca.vitaguard`** (exatamente igual ao APK).
+5. Baixar **`google-services.json`** e substituir `apps/mobile/google-services.json`.
+6. Firebase > Configuracoes > **Contas de servico** > **Gerar nova chave privada** (deve funcionar sem bloqueio).
+7. Upload do JSON em expo.dev → Credentials → Android → `br.gov.sp.franca.vitaguard` → **FCM V1 service account key**.
+8. `APP_VARIANT=vitaguard ./scripts/verify-fcm-setup.sh` → build APK.
+
+**Importante:**
+- O app Android (`br.gov.sp.franca.vitaguard`) e o backend **nao mudam** — so o projeto Firebase que entrega push.
+- Guarde o JSON FCM V1 em local seguro; **nao commitar**.
+- `google-services.json` pode commitar (identificadores publicos).
+- Anote qual Gmail administra o Firebase para nao perder acesso.
+
+### Se a conta municipal for admin da org (raro)
+
+So se **voce** tiver papel **Organization Policy Administrator** na org Google: Policies > `Disable service account key creation` > excecao no projeto. Sem esse papel, use o fluxo Gmail pessoal acima.
+
+### Opcao descartada neste projeto
+
+Projeto `vitaguard-franca` (remetente `838125757351`) na conta municipal — **nao gera FCM V1** enquanto a politica org existir e nao houver TI.
 
 ## Passo 3 — Validar e buildar APK
 

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "838125757351",
+    "project_id": "vitaguard-franca",
+    "storage_bucket": "vitaguard-franca.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:838125757351:android:63d3d650cebf4bb4fd0c82",
+        "android_client_info": {
+          "package_name": "br.gov.sp.franca.vitaguard"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCUbXte67WsCnTJaloSBbpnrHh9Q5XVeDo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

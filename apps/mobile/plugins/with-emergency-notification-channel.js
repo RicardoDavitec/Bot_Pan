@@ -20,7 +20,7 @@ const METHOD = `
 
     fun ensureChannel(channelId: String) {
       if (manager.getNotificationChannel(channelId) != null) return
-      val channel = NotificationChannel(channelId, "Alertas de emergencia", NotificationManager.IMPORTANCE_HIGH).apply {
+      val channel = NotificationChannel(channelId, "Alertas de emergencia", NotificationManager.IMPORTANCE_MAX).apply {
         setSound(soundUri, audioAttrs)
         enableVibration(true)
         vibrationPattern = longArrayOf(0, 500, 250, 500, 250, 800, 250, 800)

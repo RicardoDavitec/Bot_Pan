@@ -25,9 +25,17 @@ export async function registerPushTokenIfPossible(userId?: string): Promise<void
     if (finalStatus !== 'granted') return;
 
     const projectId = Constants.expoConfig?.extra?.eas?.projectId;
+    if (!projectId) {
+      console.warn('[Push] extra.eas.projectId ausente; token Expo nao registrado');
+      return;
+    }
+
     const expoPushToken = await Notifications.getExpoPushTokenAsync({
-      projectId: projectId ?? undefined,
-    }).catch(() => null);
+      projectId,
+    }).catch((error) => {
+      console.warn('[Push] Falha ao obter Expo Push Token:', error);
+      return null;
+    });
     if (!expoPushToken?.data) return;
 
     const platform = Platform.OS === 'ios' ? 'ios' : Platform.OS === 'android' ? 'android' : 'web';
