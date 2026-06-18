@@ -10,8 +10,7 @@ Sessao focada em **FCM H1**, migracao Expo para conta **prefeitura-municipal-de-
 |--------|-----------|
 | `0739204` | FCM vitaguard-franca, Expo prefeitura, limpeza token, vc23 |
 | `d7c8d1b` | Fix regressao alarme minimizado (startAlarm false), vc24 |
-
-**Pendente commit:** vc25 — canal v3, push token bootstrap, backend token mais recente, script teste push.
+| `9bebd4b` | Canal push v3, token bootstrap, backend token mais recente, script teste push, vc25 |
 
 ## Infra concluida nesta sessao
 
