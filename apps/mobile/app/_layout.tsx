@@ -46,8 +46,9 @@ function RootLayoutContent() {
       void markUserAsAlertRecipient();
       console.log('[Notification] Abrindo alerta para evento:', payload.eventId);
 
+      // Foreground: som so no modal. Background/minimizado: alarme + pulsos aqui.
       const shouldStartAlarm =
-        options?.startAlarm ?? AppState.currentState !== 'active';
+        options?.startAlarm === true || AppState.currentState !== 'active';
 
       if (shouldStartAlarm) {
         void startPanicAlarmLoop(payload, { enablePulses: true }).catch((error) => {
@@ -77,7 +78,7 @@ function RootLayoutContent() {
 
     const receivedSub = Notifications.addNotificationReceivedListener((notification) => {
       void bootstrapEmergencyNotifications().then(() => {
-        void openPanicAlert(parsePanicNotification(notification), { startAlarm: false });
+        void openPanicAlert(parsePanicNotification(notification));
       });
     });
 
