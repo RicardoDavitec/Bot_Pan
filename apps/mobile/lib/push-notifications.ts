@@ -7,12 +7,12 @@ import {
   getAppVersion,
   getDeviceName,
 } from '@/lib/device-signin';
+
 /**
  * Solicita permissão de notificação, obtém o Expo Push Token e registra no backend.
- * Não bloqueia o fluxo: em caso de falha (ex.: sem projectId no dev), apenas não registra.
- * Chamar após login/cadastro ou no bootstrap de sessão existente.
+ * Chamar após login/cadastro, no bootstrap e ao voltar ao foreground.
  */
-export async function registerPushTokenIfPossible(userId?: string): Promise<void> {
+export async function registerPushTokenIfPossible(userId?: string): Promise<boolean> {
   try {
     const { status: existingStatus } = await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
@@ -22,12 +22,15 @@ export async function registerPushTokenIfPossible(userId?: string): Promise<void
       });
       finalStatus = status;
     }
-    if (finalStatus !== 'granted') return;
+    if (finalStatus !== 'granted') {
+      console.warn('[Push] Permissao de notificacao negada');
+      return false;
+    }
 
     const projectId = Constants.expoConfig?.extra?.eas?.projectId;
     if (!projectId) {
       console.warn('[Push] extra.eas.projectId ausente; token Expo nao registrado');
-      return;
+      return false;
     }
 
     const expoPushToken = await Notifications.getExpoPushTokenAsync({
@@ -36,7 +39,7 @@ export async function registerPushTokenIfPossible(userId?: string): Promise<void
       console.warn('[Push] Falha ao obter Expo Push Token:', error);
       return null;
     });
-    if (!expoPushToken?.data) return;
+    if (!expoPushToken?.data) return false;
 
     const platform = Platform.OS === 'ios' ? 'ios' : Platform.OS === 'android' ? 'android' : 'web';
     const deviceIdentifier = userId ? await buildDeviceIdentifier(userId) : undefined;
@@ -48,8 +51,11 @@ export async function registerPushTokenIfPossible(userId?: string): Promise<void
       appVersion: getAppVersion(),
       deviceName: getDeviceName(),
     });
-  } catch {
-    // Não bloqueia login/cadastro; o usuário poderá receber notificações depois
-    // se configurar EAS (extra.eas.projectId) e tentar de novo
+
+    console.log('[Push] Token registrado no backend:', expoPushToken.data.slice(0, 32) + '...');
+    return true;
+  } catch (error) {
+    console.warn('[Push] Falha ao registrar token no backend:', error);
+    return false;
   }
 }

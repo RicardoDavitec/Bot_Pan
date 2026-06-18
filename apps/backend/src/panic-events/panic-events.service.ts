@@ -333,7 +333,9 @@ export class PanicEventsService {
         ownerId: true,
         token: true,
         platform: true,
+        updatedAt: true,
       },
+      orderBy: { updatedAt: 'desc' },
     });
 
     const tokensByUserId = tokens.reduce((acc, tokenRow) => {
@@ -368,7 +370,14 @@ export class PanicEventsService {
       );
     }
 
-    const expoTokens = tokens.filter((t) => /^ExponentPushToken\[.+\]$|^ExpoPushToken\[.+\]$/i.test(t.token));
+    const latestExpoByUser = new Map<string, (typeof tokens)[number]>();
+    for (const row of tokens) {
+      if (!/^ExponentPushToken\[.+\]$|^ExpoPushToken\[.+\]$/i.test(row.token)) continue;
+      if (!latestExpoByUser.has(row.ownerId)) {
+        latestExpoByUser.set(row.ownerId, row);
+      }
+    }
+    const expoTokens = Array.from(latestExpoByUser.values());
 
     if (expoTokens.length === 0) {
       this.logger.log(`Evento ${panicEvent.id} sem device tokens Expo nos contatos vinculados`);
@@ -389,12 +398,12 @@ export class PanicEventsService {
       to: tokenRow.token,
       sound: 'emergency_alarm',
       priority: 'high',
-      channelId: 'emergency-alerts-v2',
+      channelId: 'emergency-alerts-v3',
       _contentAvailable: true,
       title: notificationContent.title,
       body: notificationContent.body,
       android: {
-        channelId: 'emergency-alerts-v2',
+        channelId: 'emergency-alerts-v3',
         priority: 'max',
         sound: 'emergency_alarm',
         vibrate: [0, 500, 250, 500, 250, 800, 250, 800],
@@ -410,7 +419,9 @@ export class PanicEventsService {
         address: formattedAddress,
       },
     }));
-    this.logger.debug(`notifyEmergencyContacts: sending ${body.length} expo messages, sample=${JSON.stringify(body[0])}`);
+    this.logger.log(
+      `notifyEmergencyContacts: enviando ${body.length} push(es) Expo, canal=emergency-alerts-v3`,
+    );
 
     let response: Response;
     try {
@@ -468,6 +479,12 @@ export class PanicEventsService {
         const expoTicketId = success && typeof result?.id === 'string' ? result.id : null;
         const error = success ? null : result?.message || `expo_http_${response.status}`;
         const receiptStatus = success ? 'PENDING' : 'ERROR';
+
+        if (!success) {
+          this.logger.warn(
+            `notifyEmergencyContacts: push falhou user=${tokenRow.ownerId} token=${tokenRow.token.slice(0, 24)}... err=${error}`,
+          );
+        }
 
         return this.prisma.panicNotificationLog.create({
           data: {

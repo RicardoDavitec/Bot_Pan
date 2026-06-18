@@ -9,8 +9,9 @@ import type { AlertData } from '@/contexts/AlertContext';
 import { isAlertHandled } from '@/lib/open-received-alerts';
 
 /** Novo ID para forcar canal com som de alarme (canais Android sao imutaveis). */
-export const EMERGENCY_CHANNEL_ID = 'emergency-alerts-v2';
+export const EMERGENCY_CHANNEL_ID = 'emergency-alerts-v3';
 const LEGACY_EMERGENCY_CHANNEL_ID = 'emergency-alerts';
+const LEGACY_V2_CHANNEL_ID = 'emergency-alerts-v2';
 
 export async function ensureEmergencyNotificationChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
@@ -35,6 +36,7 @@ export async function ensureEmergencyNotificationChannel(): Promise<void> {
   };
 
   await Notifications.setNotificationChannelAsync(EMERGENCY_CHANNEL_ID, channelConfig);
+  await Notifications.setNotificationChannelAsync(LEGACY_V2_CHANNEL_ID, channelConfig);
   await Notifications.setNotificationChannelAsync(LEGACY_EMERGENCY_CHANNEL_ID, channelConfig);
 }
 

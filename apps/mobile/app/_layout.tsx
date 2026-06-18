@@ -70,6 +70,18 @@ function RootLayoutContent() {
 
     void bootstrapEmergencyNotifications();
 
+    void getStoredUser()
+      .then((raw) => {
+        if (!raw) return null;
+        return JSON.parse(raw) as { id?: string };
+      })
+      .then((user) => {
+        if (user?.id) {
+          registerPushTokenIfPossible(user.id).catch(() => {});
+        }
+      })
+      .catch(() => {});
+
     void consumePendingPanicAlert().then((payload) => void openPanicAlert(payload, { startAlarm: true }));
     void getInitialPanicNotification().then((payload) => void openPanicAlert(payload, { startAlarm: true }));
     void getInitialPanicDeepLink().then((url) => {

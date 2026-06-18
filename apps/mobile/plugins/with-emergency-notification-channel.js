@@ -30,6 +30,7 @@ const METHOD = `
       manager.createNotificationChannel(channel)
     }
 
+    ensureChannel("emergency-alerts-v3")
     ensureChannel("emergency-alerts-v2")
     ensureChannel("emergency-alerts")
   }`;

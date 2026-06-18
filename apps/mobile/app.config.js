@@ -71,7 +71,7 @@ module.exports = {
         backgroundColor: '#ffffff',
       },
       package: androidPackage,
-      versionCode: 24,
+      versionCode: 25,
       googleServicesFile: './google-services.json',
       permissions: [
         'ACCESS_FINE_LOCATION',
@@ -115,7 +115,7 @@ module.exports = {
         'expo-notifications',
         {
           color: '#7c3aed',
-          defaultChannel: 'emergency-alerts-v2',
+          defaultChannel: 'emergency-alerts-v3',
           sounds: ['./assets/emergency_alarm.wav'],
           enableBackgroundRemoteNotifications: true,
         },

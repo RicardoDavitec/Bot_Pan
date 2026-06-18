@@ -101,14 +101,16 @@ Firebase **nao substitui** o banco. E o canal de notificacao push do Android (me
 | Build APK vc21+ | Pendente |
 | Teste E2E app morto | Pendente |
 
-### Pendente (ao retomar)
+### Pendente (ao retomar — 18/06 pausa)
 
-1. **Firebase com Gmail pessoal** (fora da org municipal): app `br.gov.sp.franca.vitaguard` → novo `google-services.json` + FCM V1.
-2. Upload FCM V1 no [expo.dev](https://expo.dev) → Credentials → Android → `br.gov.sp.franca.vitaguard`.
-3. `APP_VARIANT=vitaguard ./scripts/verify-fcm-setup.sh` → build APK vc21+.
-4. Teste swipe away + `PanicNotificationLog`.
+1. Deploy **backend** (token mais recente + canal v3 + logs push).
+2. Instalar **APK vc25** (desinstalar app antes).
+3. Login contato → `./scripts/test-expo-push.sh` → teste minimizado/morto.
+4. Consultar `PanicNotificationLog`.
 
-Projeto `vitaguard-franca` na conta municipal — **descartado** para FCM V1 (politica org, sem equipe TI).
+**APK local:** `releases/mobile/apk/bot_pan_vitaguard_v2.09_vc25_18-06-26_13-52.apk`
+
+Ver `SESSAO_2026-06-18_ENCERRAMENTO.md`.
 
 ### Teste E2E obrigatorio (app morto, nao minimizado)
 
