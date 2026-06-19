@@ -21,10 +21,13 @@ BODY=$(cat <<EOF
     "priority": "high",
     "channelId": "emergency-alerts-v3",
     "_contentAvailable": true,
+    "autoDismiss": false,
     "android": {
       "channelId": "emergency-alerts-v3",
       "priority": "max",
-      "sound": "emergency_alarm"
+      "sound": "emergency_alarm",
+      "sticky": true,
+      "autoDismiss": false
     },
     "data": {
       "panicEventId": "$EVENT_ID",

@@ -97,16 +97,23 @@ Firebase **nao substitui** o banco. E o canal de notificacao push do Android (me
 | `google-services.json` (`br.gov.sp.franca.vitaguard`) | Concluido (local, untracked) |
 | Remetente FCM `838125757351` | Concluido |
 | FCM V1 conta de servico | **Bloqueado** — org municipal; **sem TI** — usar Gmail pessoal fora da org |
-| Upload FCM V1 no Expo | Pendente |
-| Build APK vc21+ | Pendente |
-| Teste E2E app morto | Pendente |
+| Upload FCM V1 no Expo | **Pendente — erro confirmado 19/06** |
+| Build APK vc25 | Concluido |
+| Teste E2E app morto | Falhou — causa: FCM V1 ausente no Expo |
 
-### Pendente (ao retomar — 18/06 pausa)
+### Diagnostico DBeaver (19/06/2026)
 
-1. Deploy **backend** (token mais recente + canal v3 + logs push).
-2. Instalar **APK vc25** (desinstalar app antes).
-3. Login contato → `./scripts/test-expo-push.sh` → teste minimizado/morto.
-4. Consultar `PanicNotificationLog`.
+`EXPO_RESPONSE` com erro `Unable to retrieve the FCM server key...` — ver [`DIAGNOSTICO_FCM_EXPO_2026-06-19.md`](DIAGNOSTICO_FCM_EXPO_2026-06-19.md).
+
+**Proximo passo unico:** [`GUIA_CORRIGIR_FCM_EXPO_PASSO_A_PASSO.md`](../../03-compilacao/mobile/GUIA_CORRIGIR_FCM_EXPO_PASSO_A_PASSO.md)
+
+### Pendente (ao retomar — 19/06)
+
+1. **Upload FCM V1 no Expo** (Parte A + B do guia passo a passo).
+2. `./scripts/test-expo-push.sh` com app morto.
+3. Novo panico → `PanicNotificationLog` com `EXPO_RESPONSE` ok.
+4. Contatos sem token: relogin vc25.
+5. SMS Twilio 400 — investigar em paralelo.
 
 **APK local:** `releases/mobile/apk/bot_pan_vitaguard_v2.09_vc25_18-06-26_13-52.apk`
 

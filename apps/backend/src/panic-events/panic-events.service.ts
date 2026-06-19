@@ -402,12 +402,14 @@ export class PanicEventsService {
       _contentAvailable: true,
       title: notificationContent.title,
       body: notificationContent.body,
+      autoDismiss: false,
       android: {
         channelId: 'emergency-alerts-v3',
         priority: 'max',
         sound: 'emergency_alarm',
         vibrate: [0, 500, 250, 500, 250, 800, 250, 800],
         sticky: true,
+        autoDismiss: false,
       },
       data: {
         panicEventId: panicEvent.id,

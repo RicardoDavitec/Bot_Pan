@@ -1,7 +1,7 @@
 import '@/lib/register-panic-background';
 import { useEffect } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { AlertProvider, useAlert } from '@/contexts/AlertContext';
 import { AcknowledgeAlertModal } from '@/components/AcknowledgeAlertModal';
@@ -16,7 +16,7 @@ import {
   shouldPollForOpenAlerts,
 } from '@/lib/alert-poll-policy';
 import { tryShowNextOpenAlert } from '@/lib/open-received-alert-flow';
-import { stopPanicAlarmLoop, startPanicAlarmLoop } from '@/lib/panic-alarm-loop';
+import { stopPanicAlarmLoop } from '@/lib/panic-alarm-loop';
 import {
   bootstrapEmergencyNotifications,
   getInitialPanicNotification,
@@ -33,28 +33,21 @@ import { getStoredUser } from '@/lib/storage';
 
 function RootLayoutContent() {
   const { alert, showAlert, closeAlert } = useAlert();
+  const router = useRouter();
 
   useEffect(() => {
+    /** Notificacao/toque/cold start: para pulsos headless e abre modal (som so no modal). */
     const openPanicAlert = async (
       payload: ReturnType<typeof parsePanicNotification>,
-      options?: { startAlarm?: boolean },
     ) => {
       if (!payload) return;
       if (await isAlertHandled(payload.eventId)) return;
 
+      await stopPanicAlarmLoop();
+
       rememberAlertedEvent(payload.eventId);
       void markUserAsAlertRecipient();
       console.log('[Notification] Abrindo alerta para evento:', payload.eventId);
-
-      // Foreground: som so no modal. Background/minimizado: alarme + pulsos aqui.
-      const shouldStartAlarm =
-        options?.startAlarm === true || AppState.currentState !== 'active';
-
-      if (shouldStartAlarm) {
-        void startPanicAlarmLoop(payload, { enablePulses: true }).catch((error) => {
-          console.error('[Notification] Falha ao iniciar alarme:', error);
-        });
-      }
 
       showAlert(payload);
 
@@ -82,20 +75,23 @@ function RootLayoutContent() {
       })
       .catch(() => {});
 
-    void consumePendingPanicAlert().then((payload) => void openPanicAlert(payload, { startAlarm: true }));
-    void getInitialPanicNotification().then((payload) => void openPanicAlert(payload, { startAlarm: true }));
+    void consumePendingPanicAlert().then((payload) => void openPanicAlert(payload));
+    void getInitialPanicNotification().then((payload) => void openPanicAlert(payload));
     void getInitialPanicDeepLink().then((url) => {
       if (url) void openFromDeepLink(url);
     });
 
     const receivedSub = Notifications.addNotificationReceivedListener((notification) => {
+      const payload = parsePanicNotification(notification);
+      if (!payload) return;
+
       void bootstrapEmergencyNotifications().then(() => {
-        void openPanicAlert(parsePanicNotification(notification));
+        void openPanicAlert(payload);
       });
     });
 
     const responseSub = Notifications.addNotificationResponseReceivedListener((response) => {
-      void openPanicAlert(parsePanicNotification(response.notification), { startAlarm: true });
+      void openPanicAlert(parsePanicNotification(response.notification));
     });
 
     const deepLinkUnsub = setupPanicDeepLinkListener((url) => {
@@ -172,6 +168,7 @@ function RootLayoutContent() {
 
   const handleAcknowledge = () => {
     closeAlert();
+    router.replace('/(tabs)/received');
   };
 
   return (

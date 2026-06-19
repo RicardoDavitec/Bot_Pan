@@ -1,0 +1,103 @@
+# Diagnostico FCM/Expo — evento 19/06/2026
+
+## Sumario executivo
+
+Teste de campo com backend vc25 deployado e APK vc25 instalado: **foreground OK** (poll); **background/bloqueio/morto falham**. Consulta `PanicNotificationLog` no DBeaver confirma **causa raiz do push**: Expo sem credencial **FCM V1** (`Unable to retrieve the FCM server key`). SMS paralelo falha com **Twilio HTTP 400** (problema separado).
+
+## Evidencia — `PanicNotificationLog` (19/06/2026 ~11:42)
+
+| attempt_type | success | error | Interpretacao |
+|--------------|---------|-------|---------------|
+| `EXPO_RESPONSE` | **false** | `Unable to retrieve the FCM server key for the recipient's app...` | **Bloqueio principal** — upload FCM V1 pendente no Expo |
+| `TOKEN_LOOKUP` | false | `contact_user_without_device_token` | 3 contatos sem `ExponentPushToken` no banco |
+| `SMS_IMMEDIATE` | false | `sms_gateway_http_400` | Twilio rejeitou envio (400) |
+| `READ_RECEIPT` | true | — | Contato `84c82ec9...` leu via **app aberto/poll**, nao via push |
+
+### Push — linha decisiva
+
+```
+attempt_type: EXPO_RESPONSE
+success: false
+receipt_status: ERROR
+target_token: ExponentPushToken[Re4T4DF-hrhtyfZIoTBy0E]
+target_user_id: 84c82ec9-8c2c-4f3f-98c9-83d52f1d34b4
+platform: android
+error: Unable to retrieve the FCM server key for the recipient's app...
+```
+
+O backend **chamou** a Expo Push API. A Expo **nao consegue** entregar ao FCM porque falta a chave V1 em Credentials.
+
+### Contatos sem token (apos corrigir FCM)
+
+Usuarios sem registro em `DeviceToken`:
+
+- `acb54ab3-12bf-4378-886a-7754e945fc25`
+- `732b84fe-d7e9-4d22-9e04-59c50a884b2b`
+- `669433bc-b148-47a4-85ea-dcc408a99561`
+
+Acao: login no vc25 + permissao de notificacao + confirmar linha em `DeviceToken`.
+
+## SMS — problema separado
+
+Erro `sms_gateway_http_400` indica resposta HTTP 400 da **Twilio** (integracao em `sms-notification.service.ts`). Verificar no servidor:
+
+- `SMS_ENABLED=true`
+- `SMS_ACCOUNT_SID`, `SMS_AUTH_TOKEN`, `SMS_MESSAGING_SERVICE_SID`
+- Logs: `docker compose logs backend | grep -i twilio`
+- Console Twilio → Monitor → Logs (motivo exato do 400)
+
+## O que NAO e o problema
+
+- Logica JS de alarme (`panic-alarm-loop`, task background) — so roda **depois** do FCM entregar
+- Canal `emergency-alerts-v3` — irrelevante se push nao chega
+- Deploy backend vc25 — ja aplicado; logs provam envio ate a Expo
+
+## Proximas acoes (ordem)
+
+1. **Upload FCM V1 no Expo** — guia: [`GUIA_CORRIGIR_FCM_EXPO_PASSO_A_PASSO.md`](../../03-compilacao/mobile/GUIA_CORRIGIR_FCM_EXPO_PASSO_A_PASSO.md)
+2. Validar: `./scripts/test-expo-push.sh 'ExponentPushToken[...]'` com app morto
+3. Confirmar no DBeaver: `EXPO_RESPONSE` com `success=true`, `receipt_status=ok`
+4. Contatos sem token: relogar no app
+5. SMS: investigar Twilio 400 em paralelo
+
+## Item checklist 2.1
+
+**Parcialmente validado (19/06/2026 pos FCM V1)** — entrega push OK (`EXPO_RESPONSE` / `receipt_status=ok`). App morto: som + notificacao nativa; modal visual so ao abrir/tocar notificacao (limite Android). Contatos sem token e SMS Twilio 400 ainda pendentes.
+
+---
+
+## Validacao pos-correcao FCM V1 (19/06/2026 tarde)
+
+| Teste | Resultado |
+|-------|-----------|
+| Upload FCM V1 Expo (`vitaguard-franca`) | OK |
+| `test-expo-push.sh` app morto | Som de alarme (FCM entregou) |
+| Panico real app morto contato | Som; `EXPO_RESPONSE` + `receipt_status=ok` |
+| App contato ativo | Modal visual + som + `READ_RECEIPT` OK |
+
+**Conclusao:** bloqueio `Unable to retrieve the FCM server key` **resolvido**. Com app morto, e **esperado** nao ver o modal fullscreen ate tocar na notificacao ou abrir o app (`consumePendingPanicAlert` / `getInitialPanicNotification`).
+
+### Plano A implementado (vc26 — 19/06/2026)
+
+| Fix | Descricao |
+|-----|-----------|
+| `panic-alarm-loop` | Remove `dismissAllNotificationsAsync` dos pulsos; headless sem `expo-av` |
+| `background-notification-task` | So pulsos + pending; sem som fantasma headless |
+| `_layout` | Toque/cold start: `stopPanicAlarmLoop` → modal unico; pos-reconhecimento → `/(tabs)/received` |
+| Backend push | `sticky` + `autoDismiss: false` |
+
+**Teste vc26:** app morto → notificacao persiste + pulsos; toque → modal → reconhecer → som para → Alertas.
+
+**Plano B pendente:** lock screen (`showWhenLocked`) + full-screen intent.
+
+---
+
+## Evidencia — `PanicNotificationLog` (19/06/2026 ~11:42) — historico pre-fix
+
+Ver tabela no inicio deste documento (erro `Unable to retrieve the FCM server key`).
+
+## Referencias
+
+- [`FCM_FIREBASE_H1_SETUP.md`](../../03-compilacao/mobile/FCM_FIREBASE_H1_SETUP.md)
+- [`GUIA_CORRIGIR_FCM_EXPO_PASSO_A_PASSO.md`](../../03-compilacao/mobile/GUIA_CORRIGIR_FCM_EXPO_PASSO_A_PASSO.md)
+- [`ESTRATEGIA_ALARM_BACKGROUND_H1_2026-06-17.md`](ESTRATEGIA_ALARM_BACKGROUND_H1_2026-06-17.md)

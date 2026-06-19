@@ -117,8 +117,22 @@ O plugin `with-google-services.js` copia o JSON para `android/app/` e aplica o p
 | Sintoma | Verificar |
 |---------|-----------|
 | Nada na barra | `PanicNotificationLog` no backend; token Expo do contato; FCM V1 no Expo |
-| Notificacao sem som | Canal `emergency-alerts-v2` em Ajustes > Notificacoes do app |
+| Notificacao sem som | Canal `emergency-alerts-v3` em Ajustes > Notificacoes do app |
 | Erro no build | `./scripts/verify-fcm-setup.sh` |
+| `Unable to retrieve the FCM server key` em `EXPO_RESPONSE` | **Upload FCM V1 pendente no Expo** — ver [`GUIA_CORRIGIR_FCM_EXPO_PASSO_A_PASSO.md`](GUIA_CORRIGIR_FCM_EXPO_PASSO_A_PASSO.md) |
+
+### Erro confirmado em producao (19/06/2026)
+
+Consulta DBeaver em `PanicNotificationLog`:
+
+```
+EXPO_RESPONSE | success=false | ERROR
+Unable to retrieve the FCM server key for the recipient's app...
+```
+
+Detalhes: [`DIAGNOSTICO_FCM_EXPO_2026-06-19.md`](../../05-gestao-projeto/mobile/DIAGNOSTICO_FCM_EXPO_2026-06-19.md)
+
+**Correcao:** Parte A + B do guia passo a passo (Firebase JSON conta de servico → upload Expo Credentials). **Nao exige novo APK** se o Firebase continuar `vitaguard-franca`.
 
 ```bash
 adb logcat | grep -iE 'fcm|firebase|expo.modules.notifications'

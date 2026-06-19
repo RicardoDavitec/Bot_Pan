@@ -43,8 +43,8 @@ async function handlePanicPayload(payload: AlertData): Promise<void> {
   rememberAlertedEvent(payload.eventId);
   await markUserAsAlertRecipient();
   await savePendingPanicAlert(payload);
-  await startPanicAlarmLoop(payload, { enablePulses: true }).catch((error) => {
-    console.error('[BackgroundNotification] Falha ao iniciar alarme:', error);
+  await startPanicAlarmLoop(payload, { enablePulses: true, enableAvAlarm: false }).catch((error) => {
+    console.error('[BackgroundNotification] Falha ao agendar pulsos:', error);
   });
 }
 

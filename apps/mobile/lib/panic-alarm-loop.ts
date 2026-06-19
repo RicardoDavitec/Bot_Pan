@@ -9,8 +9,10 @@ const PULSE_SECONDS = 5;
 export const ALARM_PULSE_DURATION_MS = 3 * 60 * 1000;
 
 export type PanicAlarmLoopOptions = {
-  /** Pulso local so em background; foreground usa apenas expo-av. */
+  /** Pulso local so em background headless; modal/foreground nao usa. */
   enablePulses?: boolean;
+  /** expo-av no processo UI; desligado na task headless para evitar som fantasma. */
+  enableAvAlarm?: boolean;
 };
 
 let activeEventId: string | null = null;
@@ -41,10 +43,6 @@ async function cancelPulseNotificationsOnly(): Promise<void> {
   await Promise.all(
     ids.map((id) => Notifications.cancelScheduledNotificationAsync(id).catch(() => undefined)),
   );
-
-  if (Platform.OS === 'android') {
-    await Notifications.dismissAllNotificationsAsync().catch(() => undefined);
-  }
 }
 
 async function cancelPulseNotifications(): Promise<void> {
@@ -100,7 +98,7 @@ async function scheduleAlarmPulses(alert: AlertData): Promise<void> {
 }
 
 /**
- * Foreground (modal): expo-av sem pulsos. Background/headless: expo-av + pulsos.
+ * Modal (UI): expo-av sem pulsos. Headless: pulsos sem expo-av.
  */
 export async function startPanicAlarmLoop(
   alert: AlertData,
@@ -111,28 +109,35 @@ export async function startPanicAlarmLoop(
   }
 
   const enablePulses = options?.enablePulses ?? true;
+  const enableAvAlarm = options?.enableAvAlarm ?? true;
 
   if (activeEventId === alert.eventId) {
-    const soundOk = await startEmergencyAlarm();
+    let soundOk = false;
+    if (enableAvAlarm) {
+      soundOk = await startEmergencyAlarm();
+    }
     if (enablePulses) {
       await scheduleAlarmPulses(alert).catch((error) => {
         console.error('[PanicAlarmLoop] Falha ao agendar pulso:', error);
       });
     }
-    return soundOk;
+    return enableAvAlarm ? soundOk : enablePulses;
   }
 
   await stopPanicAlarmLoop();
   activeEventId = alert.eventId;
 
-  const soundOk = await startEmergencyAlarm();
+  let soundOk = false;
+  if (enableAvAlarm) {
+    soundOk = await startEmergencyAlarm();
+  }
   if (enablePulses) {
     await scheduleAlarmPulses(alert).catch((error) => {
       console.error('[PanicAlarmLoop] Falha ao agendar pulso:', error);
     });
   }
 
-  return soundOk;
+  return enableAvAlarm ? soundOk : enablePulses;
 }
 
 export async function stopPanicAlarmLoop(eventId?: string): Promise<void> {
