@@ -11,24 +11,16 @@ if [ -z "$TOKEN" ]; then
   exit 1
 fi
 
-# Hibrido: title/body no topo (bandeja em background) + data (expo/FSI).
+# Data-only: evita notificacao efemera do sistema (~2s). Presenter nativo exibe sticky + FSI.
 BODY=$(cat <<EOF
 [
   {
     "to": "$TOKEN",
-    "title": "Alerta de panico",
-    "body": "Teste push VitaGuard — toque para abrir",
-    "sound": "emergency_alarm",
     "priority": "high",
-    "channelId": "emergency-alerts-v3",
     "_contentAvailable": true,
-    "autoDismiss": false,
     "android": {
       "channelId": "emergency-alerts-v3",
-      "priority": "max",
-      "sound": "emergency_alarm",
-      "sticky": true,
-      "autoDismiss": false
+      "priority": "max"
     },
     "data": {
       "title": "Alerta de panico",
@@ -39,6 +31,7 @@ BODY=$(cat <<EOF
       "sticky": "true",
       "vibrate": "[0,500,250,500,250,800,250,800]",
       "type": "panic_alert",
+      "tag": "panic-$EVENT_ID",
       "panicEventId": "$EVENT_ID",
       "eventType": "PANIC",
       "ownerName": "Teste Push",
@@ -52,7 +45,7 @@ BODY=$(cat <<EOF
 EOF
 )
 
-echo "Enviando push hibrido de teste para ${TOKEN:0:32}..."
+echo "Enviando push data-only de teste para ${TOKEN:0:32}..."
 curl -sS -X POST 'https://exp.host/--/api/v2/push/send' \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json' \

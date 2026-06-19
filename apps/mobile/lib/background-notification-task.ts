@@ -43,7 +43,8 @@ async function handlePanicPayload(payload: AlertData): Promise<void> {
   rememberAlertedEvent(payload.eventId);
   await markUserAsAlertRecipient();
   await savePendingPanicAlert(payload);
-  await startPanicAlarmLoop(payload, { enablePulses: true, enableAvAlarm: false }).catch((error) => {
+  // Pulsos locais competem com a notificacao nativa persistente (~2s). Som vem do canal FCM.
+  await startPanicAlarmLoop(payload, { enablePulses: false, enableAvAlarm: false }).catch((error) => {
     console.error('[BackgroundNotification] Falha ao agendar pulsos:', error);
   });
 }

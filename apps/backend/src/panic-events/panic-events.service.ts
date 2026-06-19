@@ -562,8 +562,8 @@ export class PanicEventsService {
   }
 
   /**
-   * Push hibrido: title/body no topo garantem bandeja em background (FCM sistema);
-   * data completo alimenta expo + PanicNotificationPresenter quando onMessageReceived roda.
+   * Push data-only: title/body no topo geram notificacao efemera do sistema (~2s).
+   * Campos de apresentacao ficam em data; PanicNotificationPresenter exibe sticky + FSI.
    */
   private buildEmergencyExpoPushMessage(
     token: string,
@@ -579,19 +579,11 @@ export class PanicEventsService {
     const notificationContent = this.buildNotificationContent(panicEvent.eventType, owner?.name);
     return {
       to: token,
-      title: notificationContent.title,
-      body: notificationContent.body,
-      sound: 'emergency_alarm',
       priority: 'high' as const,
-      channelId: 'emergency-alerts-v3',
       _contentAvailable: true,
-      autoDismiss: false,
       android: {
         channelId: 'emergency-alerts-v3',
         priority: 'max' as const,
-        sound: 'emergency_alarm',
-        sticky: true,
-        autoDismiss: false,
       },
       data: {
         title: notificationContent.title,
@@ -602,6 +594,7 @@ export class PanicEventsService {
         sticky: 'true',
         vibrate: JSON.stringify([0, 500, 250, 500, 250, 800, 250, 800]),
         type: 'panic_alert',
+        tag: `panic-${panicEvent.id}`,
         panicEventId: panicEvent.id,
         eventType: panicEvent.eventType,
         ownerName: owner?.name ?? 'Usuario',

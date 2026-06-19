@@ -10,16 +10,9 @@ import expo.modules.notifications.notifications.model.triggers.FirebaseNotificat
 import org.json.JSONObject
 
 /**
- * Full-screen intent para alertas de panico (lock screen / app morto).
- * Invocado via patch em ExpoNotificationBuilder (prebuild).
+ * Full-screen intent + notificacao persistente ate reconhecimento.
  */
 object PanicFullScreenIntent {
-  private val EMERGENCY_CHANNELS = setOf(
-    "emergency-alerts-v3",
-    "emergency-alerts-v2",
-    "emergency-alerts",
-  )
-
   fun applyIfNeeded(
     context: Context,
     builder: NotificationCompat.Builder,
@@ -33,6 +26,10 @@ object PanicFullScreenIntent {
     builder.setCategory(NotificationCompat.CATEGORY_ALARM)
     builder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
     builder.setPriority(NotificationCompat.PRIORITY_MAX)
+    builder.setOnlyAlertOnce(false)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      builder.setTimeoutAfter(0)
+    }
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
       val nm = context.getSystemService(NotificationManager::class.java)
