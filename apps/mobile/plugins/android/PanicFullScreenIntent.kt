@@ -50,15 +50,7 @@ object PanicFullScreenIntent {
 
     if (trigger is FirebaseNotificationTrigger) {
       val remoteMessage: RemoteMessage = trigger.remoteMessage
-      val data: Map<String, String> = remoteMessage.data
-      val type = data["type"] ?: data["notificationType"]
-      if (type == "alarm_pulse" || type == "read_receipt") return false
-      val panicEventId = data["panicEventId"]
-      if (!panicEventId.isNullOrBlank()) return true
-      val channelId = data["channelId"] ?: remoteMessage.notification?.channelId
-      if (channelId != null && EMERGENCY_CHANNELS.contains(channelId)) {
-        return data["eventType"] == "PANIC" || data["eventType"] == "HEALTH"
-      }
+      return PanicNotificationPresenter.isPanicRemoteMessage(remoteMessage)
     }
 
     val body = content.body

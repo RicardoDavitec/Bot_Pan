@@ -562,8 +562,8 @@ export class PanicEventsService {
   }
 
   /**
-   * Push data-only: sem title/body no topo para o Android rotear via expo-notifications
-   * (FSI, sticky, autoDismiss). Title/message ficam em data (spec Expo Android).
+   * Push hibrido: title/body no topo garantem bandeja em background (FCM sistema);
+   * data completo alimenta expo + PanicNotificationPresenter quando onMessageReceived roda.
    */
   private buildEmergencyExpoPushMessage(
     token: string,
@@ -579,11 +579,19 @@ export class PanicEventsService {
     const notificationContent = this.buildNotificationContent(panicEvent.eventType, owner?.name);
     return {
       to: token,
+      title: notificationContent.title,
+      body: notificationContent.body,
+      sound: 'emergency_alarm',
       priority: 'high' as const,
+      channelId: 'emergency-alerts-v3',
       _contentAvailable: true,
+      autoDismiss: false,
       android: {
         channelId: 'emergency-alerts-v3',
         priority: 'max' as const,
+        sound: 'emergency_alarm',
+        sticky: true,
+        autoDismiss: false,
       },
       data: {
         title: notificationContent.title,

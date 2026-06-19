@@ -101,10 +101,16 @@ Erro `sms_gateway_http_400` indica resposta HTTP 400 da **Twilio** (integracao e
 
 **Plano D (vc30):** `PanicNotificationPresenter` apresenta panico **sincrono** no `onMessageReceived` (background/morto), mantendo data-only + FSI. Foreground continua via fluxo JS do expo.
 
-**Teste vc30 (checklist):**
-1. Deploy backend + instalar APK vc30
-2. App morto/minimizado/tela bloqueada: notificacao visivel + som
-3. FSI: tela acende e app abre (Android 14+ permissao FSI)
+**Regressao vc28/vc30 data-only:** notificacao sumiu em background — push data-only pode ser ignorado pelo OEM ou title/message nao chegam no FCM data map.
+
+**Plano E (vc31):** push **hibrido** (title/body no topo + data) restaura bandeja em background via FCM sistema; presenter nativo com fallback NotificationCompat + canal de emergencia criado no processo.
+
+**Pos-reconhecimento — push ao dono (confirmado 19/06/2026):** ao reconhecer, `markRead` dispara `notifyOwnerOfReadReceipt` — push Expo com titulo *"Alerta reconhecido"* / *"{contato} reconheceu o seu alerta"* para tokens do **usuario dono do evento**. Teste com logins invertidos entre dois aparelhos (incl. aparelho **sem chip** como usuario): mensagem aparece no dispositivo do **usuario**, nao no contato — **nao e SMS**. Origem: `notifyOwnerOfReadReceipt` em `panic-events.service.ts`.
+
+**Teste vc31 (checklist):**
+1. Deploy backend + instalar APK vc31
+2. App morto/minimizado: notificacao visivel + som (hibrido)
+3. FSI: tela acende ao receber (Android 14+ permissao FSI)
 
 ---
 

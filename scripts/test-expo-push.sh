@@ -11,16 +11,24 @@ if [ -z "$TOKEN" ]; then
   exit 1
 fi
 
-# Data-only: title/message em data para expo-notifications apresentar com FSI/sticky.
+# Hibrido: title/body no topo (bandeja em background) + data (expo/FSI).
 BODY=$(cat <<EOF
 [
   {
     "to": "$TOKEN",
+    "title": "Alerta de panico",
+    "body": "Teste push VitaGuard — toque para abrir",
+    "sound": "emergency_alarm",
     "priority": "high",
+    "channelId": "emergency-alerts-v3",
     "_contentAvailable": true,
+    "autoDismiss": false,
     "android": {
       "channelId": "emergency-alerts-v3",
-      "priority": "max"
+      "priority": "max",
+      "sound": "emergency_alarm",
+      "sticky": true,
+      "autoDismiss": false
     },
     "data": {
       "title": "Alerta de panico",
@@ -44,7 +52,7 @@ BODY=$(cat <<EOF
 EOF
 )
 
-echo "Enviando push data-only de teste para ${TOKEN:0:32}..."
+echo "Enviando push hibrido de teste para ${TOKEN:0:32}..."
 curl -sS -X POST 'https://exp.host/--/api/v2/push/send' \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json' \
