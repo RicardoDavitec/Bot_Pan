@@ -71,7 +71,7 @@ module.exports = {
         backgroundColor: '#ffffff',
       },
       package: androidPackage,
-      versionCode: 27,
+      versionCode: 28,
       googleServicesFile: './google-services.json',
       permissions: [
         'ACCESS_FINE_LOCATION',

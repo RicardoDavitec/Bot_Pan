@@ -393,37 +393,9 @@ export class PanicEventsService {
     ].filter((part) => !!part);
     const formattedAddress = addressParts.join(', ');
 
-    const notificationContent = this.buildNotificationContent(panicEvent.eventType, owner?.name);
-    const body = expoTokens.map((tokenRow) => ({
-      to: tokenRow.token,
-      sound: 'emergency_alarm',
-      priority: 'high',
-      channelId: 'emergency-alerts-v3',
-      _contentAvailable: true,
-      title: notificationContent.title,
-      body: notificationContent.body,
-      autoDismiss: false,
-      android: {
-        channelId: 'emergency-alerts-v3',
-        priority: 'max',
-        sound: 'emergency_alarm',
-        vibrate: [0, 500, 250, 500, 250, 800, 250, 800],
-        sticky: true,
-        autoDismiss: false,
-      },
-      data: {
-        panicEventId: panicEvent.id,
-        eventType: panicEvent.eventType,
-        ownerName: owner?.name ?? 'Usuario',
-        ownerPhone: owner?.phone ?? '',
-        latitude: panicEvent.latitude.toString(),
-        longitude: panicEvent.longitude.toString(),
-        address: formattedAddress,
-        channelId: 'emergency-alerts-v3',
-        autoDismiss: 'false',
-        sticky: 'true',
-      },
-    }));
+    const body = expoTokens.map((tokenRow) =>
+      this.buildEmergencyExpoPushMessage(tokenRow.token, panicEvent, owner, formattedAddress),
+    );
     this.logger.log(
       `notifyEmergencyContacts: enviando ${body.length} push(es) Expo, canal=emergency-alerts-v3`,
     );
@@ -587,6 +559,46 @@ export class PanicEventsService {
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/\s+/g, '_');
     return normalized || null;
+  }
+
+  /**
+   * Push data-only: sem title/body no topo para o Android rotear via expo-notifications
+   * (FSI, sticky, autoDismiss). Title/message ficam em data (spec Expo Android).
+   */
+  private buildEmergencyExpoPushMessage(
+    token: string,
+    panicEvent: {
+      id: string;
+      eventType: string;
+      latitude: number;
+      longitude: number;
+    },
+    owner: { name?: string | null; phone?: string | null } | null | undefined,
+    formattedAddress: string,
+  ) {
+    const notificationContent = this.buildNotificationContent(panicEvent.eventType, owner?.name);
+    return {
+      to: token,
+      priority: 'high' as const,
+      _contentAvailable: true,
+      data: {
+        title: notificationContent.title,
+        message: notificationContent.body,
+        sound: 'emergency_alarm',
+        channelId: 'emergency-alerts-v3',
+        autoDismiss: 'false',
+        sticky: 'true',
+        vibrate: JSON.stringify([0, 500, 250, 500, 250, 800, 250, 800]),
+        type: 'panic_alert',
+        panicEventId: panicEvent.id,
+        eventType: panicEvent.eventType,
+        ownerName: owner?.name ?? 'Usuario',
+        ownerPhone: owner?.phone ?? '',
+        latitude: panicEvent.latitude.toString(),
+        longitude: panicEvent.longitude.toString(),
+        address: formattedAddress,
+      },
+    };
   }
 
   private buildNotificationContent(eventType: string, ownerName?: string | null) {

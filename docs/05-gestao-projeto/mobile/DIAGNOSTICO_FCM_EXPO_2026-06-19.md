@@ -88,12 +88,19 @@ Erro `sms_gateway_http_400` indica resposta HTTP 400 da **Twilio** (integracao e
 
 **Teste vc26:** som para apos reconhecer — **confirmado OK**. Pendente: notificacao persistente app morto, lock screen, abrir modal sem toque (Plano B).
 
-**Plano B implementado (vc27 — 19/06/2026):** plugin `with-panic-lockscreen-fsi` (FSI + `showWhenLocked`/`turnScreenOn`) + `data.autoDismiss`/`data.sticky` no FCM. APK: `releases/mobile/apk/bot_pan_vitaguard_v2.09_vc27_19-06-26_10-57.apk`. **Pendente validacao em campo.**
+**Plano B implementado (vc27 — 19/06/2026):** plugin `with-panic-lockscreen-fsi` (FSI + `showWhenLocked`/`turnScreenOn`) + `data.autoDismiss`/`data.sticky` no FCM. APK: `releases/mobile/apk/bot_pan_vitaguard_v2.09_vc27_19-06-26_10-57.apk`. **Falhou em campo** — notif some ~2s, FSI nao abre app.
 
-**Teste vc27 (checklist):**
-1. Instalar APK vc27 no contato; deploy backend com `data.autoDismiss`/`sticky`.
-2. Android 14+: Configuracoes → Apps → VitaGuard → Notificacoes → **Notificacoes em tela cheia** = permitido.
-3. App morto + tela bloqueada: notificacao persiste, tela acende, app/modal abre sem toque manual.
+**Causa raiz vc27:** push com `title`/`body` no topo vira mensagem FCM do **sistema** em background/morto; expo-notifications (e o patch FSI) **nao roda**. `autoDismiss`/`sticky` em `data` sao ignorados.
+
+**Plano C (vc28):**
+- Backend: push **data-only** (`title`/`message` dentro de `data`, sem title/body no topo)
+- Kotlin: `setAutoCancel(false)` + `setOngoing(true)` forcados no panico
+- App: prompt configuracao FSI na 1a abertura (Android 14+)
+
+**Teste vc28 (checklist):**
+1. Deploy backend + instalar APK vc28
+2. 1a abertura: confirmar tela **Notificacoes em tela cheia** (Android 14+)
+3. App morto + tela bloqueada: notificacao persiste, tela acende, app/modal abre
 
 ---
 

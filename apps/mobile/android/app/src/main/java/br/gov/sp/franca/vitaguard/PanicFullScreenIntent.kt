@@ -28,19 +28,19 @@ object PanicFullScreenIntent {
   ) {
     if (!isEmergencyPanic(notification)) return
 
+    builder.setAutoCancel(false)
+    builder.setOngoing(true)
+    builder.setCategory(NotificationCompat.CATEGORY_ALARM)
+    builder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+    builder.setPriority(NotificationCompat.PRIORITY_MAX)
+
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
       val nm = context.getSystemService(NotificationManager::class.java)
       if (nm != null && !nm.canUseFullScreenIntent()) {
-        builder.setCategory(NotificationCompat.CATEGORY_ALARM)
-        builder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-        builder.setPriority(NotificationCompat.PRIORITY_MAX)
         return
       }
     }
 
-    builder.setCategory(NotificationCompat.CATEGORY_ALARM)
-    builder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-    builder.setPriority(NotificationCompat.PRIORITY_MAX)
     builder.setFullScreenIntent(contentIntent, true)
   }
 

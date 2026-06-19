@@ -11,42 +11,36 @@ if [ -z "$TOKEN" ]; then
   exit 1
 fi
 
+# Data-only: title/message em data para expo-notifications apresentar com FSI/sticky.
 BODY=$(cat <<EOF
 [
   {
     "to": "$TOKEN",
-    "title": "Alerta de panico",
-    "body": "Teste push VitaGuard — toque para abrir",
-    "sound": "emergency_alarm",
     "priority": "high",
-    "channelId": "emergency-alerts-v3",
     "_contentAvailable": true,
-    "autoDismiss": false,
-    "android": {
-      "channelId": "emergency-alerts-v3",
-      "priority": "max",
-      "sound": "emergency_alarm",
-      "sticky": true,
-      "autoDismiss": false
-    },
     "data": {
+      "title": "Alerta de panico",
+      "message": "Teste push VitaGuard — toque para abrir",
+      "sound": "emergency_alarm",
+      "channelId": "emergency-alerts-v3",
+      "autoDismiss": "false",
+      "sticky": "true",
+      "vibrate": "[0,500,250,500,250,800,250,800]",
+      "type": "panic_alert",
       "panicEventId": "$EVENT_ID",
       "eventType": "PANIC",
       "ownerName": "Teste Push",
       "ownerPhone": "",
       "latitude": "-20.5386",
       "longitude": "-47.4009",
-      "address": "Teste FCM",
-      "channelId": "emergency-alerts-v3",
-      "autoDismiss": "false",
-      "sticky": "true"
+      "address": "Teste FCM"
     }
   }
 ]
 EOF
 )
 
-echo "Enviando push de teste para ${TOKEN:0:32}..."
+echo "Enviando push data-only de teste para ${TOKEN:0:32}..."
 curl -sS -X POST 'https://exp.host/--/api/v2/push/send' \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json' \
