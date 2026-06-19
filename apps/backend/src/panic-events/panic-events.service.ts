@@ -2,6 +2,7 @@ import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundEx
 import { Subject } from 'rxjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { EmergencyExpoPushService } from '../notifications/emergency-expo-push.service';
 import { SmsNotificationService } from '../notifications/sms-notification.service';
 import { CreatePanicEventDto, CreateSubEventDto } from './dto';
 
@@ -55,6 +56,7 @@ export class PanicEventsService {
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
     private readonly smsNotificationService: SmsNotificationService,
+    private readonly emergencyExpoPush: EmergencyExpoPushService,
   ) {}
 
   async create(userId: string, dto: CreatePanicEventDto, audioUrl?: string) {
@@ -393,99 +395,21 @@ export class PanicEventsService {
     ].filter((part) => !!part);
     const formattedAddress = addressParts.join(', ');
 
-    const body = expoTokens.flatMap((tokenRow) =>
-      this.buildEmergencyExpoPushMessages(tokenRow.token, panicEvent, owner, formattedAddress),
+    const pushEntries = expoTokens.flatMap((tokenRow) =>
+      this.emergencyExpoPush.buildDualPushEntries(
+        tokenRow.token,
+        tokenRow.ownerId,
+        tokenRow.platform,
+        panicEvent,
+        owner,
+        formattedAddress,
+      ),
     );
     this.logger.log(
-      `notifyEmergencyContacts: enviando ${body.length} push(es) Expo (${expoTokens.length} contatos x2), canal=emergency-alerts-v3`,
+      `notifyEmergencyContacts: enviando ${pushEntries.length} push(es) Expo (${expoTokens.length} contatos x2), canal=emergency-alerts-v3`,
     );
 
-    let response: Response;
-    try {
-      response = await fetch('https://exp.host/--/api/v2/push/send', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(body),
-      });
-    } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : String(error);
-      this.logger.error(`notifyEmergencyContacts: expo request failed: ${msg}`);
-      await Promise.all(
-        expoTokens.map((tokenRow) =>
-          this.prisma.panicNotificationLog.create({
-            data: {
-              panicEventId: panicEvent.id,
-              targetToken: tokenRow.token,
-              targetUserId: tokenRow.ownerId,
-              platform: tokenRow.platform,
-              attemptType: 'EXPO_REQUEST',
-              receiptStatus: 'ERROR',
-              success: false,
-              error: `expo_request_failed: ${msg}`,
-            },
-          }),
-        ),
-      );
-      return;
-    }
-
-    let payload: any = {};
-    try {
-      payload = await response.json();
-    } catch (err) {
-      this.logger.error(`notifyEmergencyContacts: failed to parse expo response JSON: ${(err as Error).message}`);
-      payload = {};
-    }
-    const results = Array.isArray(payload.data) ? payload.data : [];
-
-    if (!response.ok) {
-      this.logger.warn(`notifyEmergencyContacts: expo responded with http ${response.status}`);
-      try {
-        const text = await response.text().catch(() => 'unreadable');
-        this.logger.debug(`notifyEmergencyContacts: expo response body: ${text}`);
-      } catch {}
-    }
-
-    await Promise.all(
-      expoTokens.map((tokenRow, index) => {
-        const result = results[index];
-        const success = response.ok && result?.status === 'ok';
-        const expoTicketId = success && typeof result?.id === 'string' ? result.id : null;
-        const error = success ? null : result?.message || `expo_http_${response.status}`;
-        const receiptStatus = success ? 'PENDING' : 'ERROR';
-
-        if (!success) {
-          this.logger.warn(
-            `notifyEmergencyContacts: push falhou user=${tokenRow.ownerId} token=${tokenRow.token.slice(0, 24)}... err=${error}`,
-          );
-        }
-
-        return this.prisma.panicNotificationLog.create({
-          data: {
-            panicEventId: panicEvent.id,
-            targetToken: tokenRow.token,
-            targetUserId: tokenRow.ownerId,
-            platform: tokenRow.platform,
-            attemptType: 'EXPO_RESPONSE',
-            expoTicketId,
-            receiptStatus,
-            receiptDetails: success
-              ? undefined
-              : {
-                  message: result?.message ?? '',
-                  status: result?.status ?? '',
-                  responseStatus: response.status,
-                  details: result?.details ?? {},
-                },
-            success,
-            error,
-          },
-        });
-      }),
-    );
+    await this.emergencyExpoPush.sendEntries(panicEvent.id, pushEntries);
   }
 
   private async resolveDeviceContext(userId: string, deviceIdentifier?: string) {
@@ -559,138 +483,6 @@ export class PanicEventsService {
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/\s+/g, '_');
     return normalized || null;
-  }
-
-  /**
-   * Plano G — push duplo (para de alternar hibrido/data-only):
-   * 1) data-only → onMessageReceived → PanicNotificationPresenter (persistente + FSI)
-   * 2) hibrido fallback → bandeja do sistema se (1) falhar no OEM (nao passa pelo presenter)
-   */
-  private buildEmergencyExpoPushMessages(
-    token: string,
-    panicEvent: {
-      id: string;
-      eventType: string;
-      latitude: number;
-      longitude: number;
-    },
-    owner: { name?: string | null; phone?: string | null } | null | undefined,
-    formattedAddress: string,
-  ) {
-    return [
-      this.buildEmergencyDataOnlyPushMessage(token, panicEvent, owner, formattedAddress),
-      this.buildEmergencyHybridFallbackPushMessage(token, panicEvent, owner, formattedAddress),
-    ];
-  }
-
-  private buildEmergencyPushData(
-    panicEvent: { id: string; eventType: string; latitude: number; longitude: number },
-    owner: { name?: string | null; phone?: string | null } | null | undefined,
-    formattedAddress: string,
-    notificationContent: { title: string; body: string },
-    type: 'panic_alert' | 'panic_fallback',
-  ) {
-    return {
-      title: notificationContent.title,
-      message: notificationContent.body,
-      sound: 'emergency_alarm',
-      channelId: 'emergency-alerts-v3',
-      autoDismiss: 'false',
-      sticky: 'true',
-      vibrate: JSON.stringify([0, 500, 250, 500, 250, 800, 250, 800]),
-      type,
-      tag: `panic-${panicEvent.id}`,
-      panicEventId: panicEvent.id,
-      eventType: panicEvent.eventType,
-      ownerName: owner?.name ?? 'Usuario',
-      ownerPhone: owner?.phone ?? '',
-      latitude: panicEvent.latitude.toString(),
-      longitude: panicEvent.longitude.toString(),
-      address: formattedAddress,
-    };
-  }
-
-  /** Primario: data-only — aciona presenter nativo persistente. */
-  private buildEmergencyDataOnlyPushMessage(
-    token: string,
-    panicEvent: {
-      id: string;
-      eventType: string;
-      latitude: number;
-      longitude: number;
-    },
-    owner: { name?: string | null; phone?: string | null } | null | undefined,
-    formattedAddress: string,
-  ) {
-    const notificationContent = this.buildNotificationContent(panicEvent.eventType, owner?.name);
-    return {
-      to: token,
-      priority: 'high' as const,
-      _contentAvailable: true,
-      android: {
-        channelId: 'emergency-alerts-v3',
-        priority: 'max' as const,
-      },
-      data: this.buildEmergencyPushData(
-        panicEvent,
-        owner,
-        formattedAddress,
-        notificationContent,
-        'panic_alert',
-      ),
-    };
-  }
-
-  /** Fallback: hibrido — bandeja via FCM sistema quando data-only nao acorda o app. */
-  private buildEmergencyHybridFallbackPushMessage(
-    token: string,
-    panicEvent: {
-      id: string;
-      eventType: string;
-      latitude: number;
-      longitude: number;
-    },
-    owner: { name?: string | null; phone?: string | null } | null | undefined,
-    formattedAddress: string,
-  ) {
-    const notificationContent = this.buildNotificationContent(panicEvent.eventType, owner?.name);
-    return {
-      to: token,
-      title: notificationContent.title,
-      body: notificationContent.body,
-      sound: 'emergency_alarm',
-      priority: 'high' as const,
-      channelId: 'emergency-alerts-v3',
-      autoDismiss: false,
-      android: {
-        channelId: 'emergency-alerts-v3',
-        priority: 'max' as const,
-        sound: 'emergency_alarm',
-        sticky: true,
-        autoDismiss: false,
-      },
-      data: this.buildEmergencyPushData(
-        panicEvent,
-        owner,
-        formattedAddress,
-        notificationContent,
-        'panic_fallback',
-      ),
-    };
-  }
-
-  private buildNotificationContent(eventType: string, ownerName?: string | null) {
-    if (eventType === 'HEALTH') {
-      return {
-        title: 'Alerta de saude',
-        body: `${ownerName ?? 'Uma pessoa'} acionou um evento de saude.`,
-      };
-    }
-
-    return {
-      title: 'Alerta de panico',
-      body: `${ownerName ?? 'Uma pessoa'} acionou um evento de panico.`,
-    };
   }
 
   private buildImmediateSmsMessage(eventType: string, ownerName?: string | null, panicEventId?: string) {

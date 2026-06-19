@@ -1,0 +1,264 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+
+export type EmergencyPushEvent = {
+  id: string;
+  eventType: string;
+  latitude: number;
+  longitude: number;
+};
+
+export type EmergencyPushOwner = {
+  name?: string | null;
+  phone?: string | null;
+} | null;
+
+export type ExpoPushSendEntry = {
+  message: Record<string, unknown>;
+  token: string;
+  ownerId: string;
+  platform?: string | null;
+  attemptType: 'EXPO_RESPONSE' | 'EXPO_REMINDER';
+  pushKind?: 'primary' | 'fallback' | 'reminder';
+};
+
+@Injectable()
+export class EmergencyExpoPushService {
+  private readonly logger = new Logger(EmergencyExpoPushService.name);
+
+  constructor(private readonly prisma: PrismaService) {}
+
+  buildDualPushEntries(
+    token: string,
+    ownerId: string,
+    platform: string | null | undefined,
+    panicEvent: EmergencyPushEvent,
+    owner: EmergencyPushOwner,
+    formattedAddress: string,
+  ): ExpoPushSendEntry[] {
+    return [
+      {
+        message: this.buildDataOnlyPushMessage(token, panicEvent, owner, formattedAddress),
+        token,
+        ownerId,
+        platform,
+        attemptType: 'EXPO_RESPONSE',
+        pushKind: 'primary',
+      },
+      {
+        message: this.buildHybridFallbackPushMessage(token, panicEvent, owner, formattedAddress),
+        token,
+        ownerId,
+        platform,
+        attemptType: 'EXPO_RESPONSE',
+        pushKind: 'fallback',
+      },
+    ];
+  }
+
+  buildHybridReminderEntry(
+    token: string,
+    ownerId: string,
+    platform: string | null | undefined,
+    panicEvent: EmergencyPushEvent,
+    owner: EmergencyPushOwner,
+    formattedAddress: string,
+  ): ExpoPushSendEntry {
+    return {
+      message: this.buildHybridFallbackPushMessage(token, panicEvent, owner, formattedAddress),
+      token,
+      ownerId,
+      platform,
+      attemptType: 'EXPO_REMINDER',
+      pushKind: 'reminder',
+    };
+  }
+
+  async sendEntries(panicEventId: string, entries: ExpoPushSendEntry[]): Promise<void> {
+    if (entries.length === 0) return;
+
+    const body = entries.map((entry) => entry.message);
+    this.logger.log(
+      `sendEntries: panicEvent=${panicEventId} count=${entries.length} types=${entries.map((e) => e.pushKind ?? e.attemptType).join(',')}`,
+    );
+
+    let response: Response;
+    try {
+      response = await fetch('https://exp.host/--/api/v2/push/send', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : String(error);
+      this.logger.error(`sendEntries: expo request failed panicEvent=${panicEventId}: ${msg}`);
+      await Promise.all(
+        entries.map((entry) =>
+          this.prisma.panicNotificationLog.create({
+            data: {
+              panicEventId,
+              targetToken: entry.token,
+              targetUserId: entry.ownerId,
+              platform: entry.platform ?? undefined,
+              attemptType: entry.attemptType,
+              receiptStatus: 'ERROR',
+              success: false,
+              error: `expo_request_failed: ${msg}`,
+              receiptDetails: { pushKind: entry.pushKind ?? null },
+            },
+          }),
+        ),
+      );
+      return;
+    }
+
+    let payload: any = {};
+    try {
+      payload = await response.json();
+    } catch {
+      payload = {};
+    }
+
+    const results = Array.isArray(payload.data) ? payload.data : [];
+
+    await Promise.all(
+      entries.map((entry, index) => {
+        const result = results[index];
+        const success = response.ok && result?.status === 'ok';
+        const expoTicketId = success && typeof result?.id === 'string' ? result.id : null;
+        const error = success ? null : result?.message || `expo_http_${response.status}`;
+        const receiptStatus = success ? 'PENDING' : 'ERROR';
+
+        if (!success) {
+          this.logger.warn(
+            `sendEntries: push falhou user=${entry.ownerId} kind=${entry.pushKind ?? entry.attemptType} err=${error}`,
+          );
+        }
+
+        return this.prisma.panicNotificationLog.create({
+          data: {
+            panicEventId,
+            targetToken: entry.token,
+            targetUserId: entry.ownerId,
+            platform: entry.platform ?? undefined,
+            attemptType: entry.attemptType,
+            expoTicketId,
+            receiptStatus,
+            receiptDetails: success
+              ? { pushKind: entry.pushKind ?? null }
+              : {
+                  pushKind: entry.pushKind ?? null,
+                  message: result?.message ?? '',
+                  status: result?.status ?? '',
+                  responseStatus: response.status,
+                  details: result?.details ?? {},
+                },
+            success,
+            error,
+          },
+        });
+      }),
+    );
+  }
+
+  private buildNotificationContent(eventType: string, ownerName?: string | null) {
+    if (eventType === 'HEALTH') {
+      return {
+        title: 'Alerta de saude',
+        body: `${ownerName ?? 'Uma pessoa'} acionou um evento de saude.`,
+      };
+    }
+
+    return {
+      title: 'Alerta de panico',
+      body: `${ownerName ?? 'Uma pessoa'} acionou um alerta de panico.`,
+    };
+  }
+
+  private buildEmergencyPushData(
+    panicEvent: EmergencyPushEvent,
+    owner: EmergencyPushOwner,
+    formattedAddress: string,
+    notificationContent: { title: string; body: string },
+    type: 'panic_alert' | 'panic_fallback',
+  ) {
+    return {
+      title: notificationContent.title,
+      message: notificationContent.body,
+      sound: 'emergency_alarm',
+      channelId: 'emergency-alerts-v3',
+      autoDismiss: 'false',
+      sticky: 'true',
+      vibrate: JSON.stringify([0, 500, 250, 500, 250, 800, 250, 800]),
+      type,
+      tag: `panic-${panicEvent.id}`,
+      panicEventId: panicEvent.id,
+      eventType: panicEvent.eventType,
+      ownerName: owner?.name ?? 'Usuario',
+      ownerPhone: owner?.phone ?? '',
+      latitude: panicEvent.latitude.toString(),
+      longitude: panicEvent.longitude.toString(),
+      address: formattedAddress,
+    };
+  }
+
+  private buildDataOnlyPushMessage(
+    token: string,
+    panicEvent: EmergencyPushEvent,
+    owner: EmergencyPushOwner,
+    formattedAddress: string,
+  ) {
+    const notificationContent = this.buildNotificationContent(panicEvent.eventType, owner?.name);
+    return {
+      to: token,
+      priority: 'high' as const,
+      _contentAvailable: true,
+      android: {
+        channelId: 'emergency-alerts-v3',
+        priority: 'max' as const,
+      },
+      data: this.buildEmergencyPushData(
+        panicEvent,
+        owner,
+        formattedAddress,
+        notificationContent,
+        'panic_alert',
+      ),
+    };
+  }
+
+  buildHybridFallbackPushMessage(
+    token: string,
+    panicEvent: EmergencyPushEvent,
+    owner: EmergencyPushOwner,
+    formattedAddress: string,
+  ) {
+    const notificationContent = this.buildNotificationContent(panicEvent.eventType, owner?.name);
+    return {
+      to: token,
+      title: notificationContent.title,
+      body: notificationContent.body,
+      sound: 'emergency_alarm',
+      priority: 'high' as const,
+      channelId: 'emergency-alerts-v3',
+      autoDismiss: false,
+      android: {
+        channelId: 'emergency-alerts-v3',
+        priority: 'max' as const,
+        sound: 'emergency_alarm',
+        sticky: true,
+        autoDismiss: false,
+      },
+      data: this.buildEmergencyPushData(
+        panicEvent,
+        owner,
+        formattedAddress,
+        notificationContent,
+        'panic_fallback',
+      ),
+    };
+  }
+}

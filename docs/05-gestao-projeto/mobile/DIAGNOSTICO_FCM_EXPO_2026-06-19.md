@@ -130,6 +130,15 @@ Erro `sms_gateway_http_400` indica resposta HTTP 400 da **Twilio** (integracao e
 2. App morto: **sempre** receber algo (fallback); se primario acordar, notificacao **permanece** na bandeja
 3. Reconhecer: notificacoes somem (`dismissAll` + tag `panic-{id}`)
 
+**Plano H implementado (backend — reenvio configuravel):**
+- Worker `PanicPushReminderWorkerService` reenvia push **hibrido only** a cada N segundos (default 30, max 6)
+- Para quando contato reconhece (`readReceipt`) ou evento deixa de estar `OPEN`
+- Configuravel em **Admin → Configuracoes** (`app-settings.json`), sem restart:
+  - `panicPushReminderEnabled`
+  - `panicPushReminderIntervalSeconds`
+  - `panicPushReminderMaxCount`
+- Logs em `PanicNotificationLog` com `attemptType=EXPO_REMINDER`
+
 ---
 
 **Teste vc32 (checklist — regressao):**

@@ -4,5 +4,8 @@
   "passwordExpirationMonths": 9,
   "passwordMinLength": 8,
   "panicEscalationSlaSeconds": 90,
-  "healthEscalationSlaSeconds": 180
+  "healthEscalationSlaSeconds": 180,
+  "panicPushReminderEnabled": true,
+  "panicPushReminderIntervalSeconds": 30,
+  "panicPushReminderMaxCount": 6
 }

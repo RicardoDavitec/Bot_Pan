@@ -1,4 +1,4 @@
-import { IsOptional, IsInt, Min } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, Min, Max } from 'class-validator';
 
 export class UpdateConfigDto {
   @IsOptional()
@@ -30,4 +30,19 @@ export class UpdateConfigDto {
   @IsInt()
   @Min(10)
   healthEscalationSlaSeconds?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  panicPushReminderEnabled?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(10)
+  panicPushReminderIntervalSeconds?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(20)
+  panicPushReminderMaxCount?: number;
 }

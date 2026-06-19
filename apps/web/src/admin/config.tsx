@@ -13,6 +13,9 @@ type AppSettings = {
   passwordMinLength?: number;
   panicEscalationSlaSeconds?: number;
   healthEscalationSlaSeconds?: number;
+  panicPushReminderEnabled?: boolean;
+  panicPushReminderIntervalSeconds?: number;
+  panicPushReminderMaxCount?: number;
 };
 
 export default function AdminConfig({ accessToken }: { accessToken: string | null }) {
@@ -188,6 +191,54 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
               min={10}
               value={settings.healthEscalationSlaSeconds ?? ''}
               onChange={(e) => updateField('healthEscalationSlaSeconds', Number(e.target.value))}
+            />
+          </label>
+
+          <p className="card-title" style={{ marginTop: 16 }}>
+            Reenvio push ao contato (Plano H)
+          </p>
+          <p className="muted small" style={{ marginTop: -8, marginBottom: 8 }}>
+            Reenvia push hibrido enquanto o evento estiver OPEN e o contato nao reconhecer. Valores aplicam no proximo ciclo do worker (segundos), sem restart.
+          </p>
+
+          <label>
+            Reenvio push habilitado:
+            <div className="row">
+              <button
+                className={`btn btn-sm ${settings.panicPushReminderEnabled !== false ? 'btn-primary' : 'btn-ghost'}`}
+                type="button"
+                onClick={() => updateField('panicPushReminderEnabled', true)}
+              >
+                Ligado
+              </button>
+              <button
+                className={`btn btn-sm ${settings.panicPushReminderEnabled === false ? 'btn-danger' : 'btn-ghost'}`}
+                type="button"
+                onClick={() => updateField('panicPushReminderEnabled', false)}
+              >
+                Desligado
+              </button>
+            </div>
+          </label>
+
+          <label>
+            Intervalo entre reenvios (segundos):
+            <input
+              type="number"
+              min={10}
+              value={settings.panicPushReminderIntervalSeconds ?? ''}
+              onChange={(e) => updateField('panicPushReminderIntervalSeconds', Number(e.target.value))}
+            />
+          </label>
+
+          <label>
+            Maximo de reenvios por contato:
+            <input
+              type="number"
+              min={1}
+              max={20}
+              value={settings.panicPushReminderMaxCount ?? ''}
+              onChange={(e) => updateField('panicPushReminderMaxCount', Number(e.target.value))}
             />
           </label>
 

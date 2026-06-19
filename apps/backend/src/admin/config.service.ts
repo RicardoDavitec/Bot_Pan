@@ -1,16 +1,14 @@
 import { Injectable, Logger } from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
+import {
+  DEFAULT_APP_SETTINGS,
+  mergeAppSettings,
+  type AppSettings,
+} from './app-settings.types';
 import { SETTINGS_PATH } from './config-path';
 
-export type AppSettings = {
-  deviceSigninTokenExpirationDays?: number;
-  refreshTokenExpirationDays?: number;
-  passwordExpirationMonths?: number;
-  passwordMinLength?: number;
-  panicEscalationSlaSeconds?: number;
-  healthEscalationSlaSeconds?: number;
-};
+export type { AppSettings } from './app-settings.types';
 
 @Injectable()
 export class ConfigAdminService {
@@ -26,38 +24,22 @@ export class ConfigAdminService {
       fs.mkdirSync(dir, { recursive: true });
     }
     if (!fs.existsSync(SETTINGS_PATH)) {
-      const defaults: AppSettings = {
-        deviceSigninTokenExpirationDays: 270,
-        refreshTokenExpirationDays: 7,
-        passwordExpirationMonths: 9,
-        passwordMinLength: 8,
-        panicEscalationSlaSeconds: 90,
-        healthEscalationSlaSeconds: 180,
-      };
-      fs.writeFileSync(SETTINGS_PATH, JSON.stringify(defaults, null, 2), 'utf-8');
+      fs.writeFileSync(SETTINGS_PATH, JSON.stringify(DEFAULT_APP_SETTINGS, null, 2), 'utf-8');
     }
   }
 
   read(): AppSettings {
     try {
       const raw = fs.readFileSync(SETTINGS_PATH, 'utf-8');
-      return JSON.parse(raw) as AppSettings;
+      return mergeAppSettings(JSON.parse(raw) as AppSettings);
     } catch (err) {
       this.logger.error('Erro lendo app-settings.json, retornando defaults');
-      return {
-        deviceSigninTokenExpirationDays: 270,
-        refreshTokenExpirationDays: 7,
-        passwordExpirationMonths: 9,
-        passwordMinLength: 8,
-        panicEscalationSlaSeconds: 90,
-        healthEscalationSlaSeconds: 180,
-      };
+      return mergeAppSettings();
     }
   }
 
   write(next: AppSettings): AppSettings {
-    const current = this.read();
-    const merged = { ...current, ...next };
+    const merged = mergeAppSettings({ ...this.read(), ...next });
     fs.writeFileSync(SETTINGS_PATH, JSON.stringify(merged, null, 2), 'utf-8');
     return merged;
   }
