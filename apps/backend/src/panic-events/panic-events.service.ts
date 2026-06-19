@@ -419,6 +419,9 @@ export class PanicEventsService {
         latitude: panicEvent.latitude.toString(),
         longitude: panicEvent.longitude.toString(),
         address: formattedAddress,
+        channelId: 'emergency-alerts-v3',
+        autoDismiss: 'false',
+        sticky: 'true',
       },
     }));
     this.logger.log(

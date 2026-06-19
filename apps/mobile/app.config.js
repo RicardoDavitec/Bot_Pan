@@ -71,7 +71,7 @@ module.exports = {
         backgroundColor: '#ffffff',
       },
       package: androidPackage,
-      versionCode: 26,
+      versionCode: 27,
       googleServicesFile: './google-services.json',
       permissions: [
         'ACCESS_FINE_LOCATION',
@@ -96,6 +96,7 @@ module.exports = {
     plugins: [
       './plugins/with-google-services.js',
       './plugins/with-emergency-notification-channel.js',
+      './plugins/with-panic-lockscreen-fsi.js',
       'expo-router',
       [
         'expo-location',

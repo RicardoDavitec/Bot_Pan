@@ -36,7 +36,10 @@ BODY=$(cat <<EOF
       "ownerPhone": "",
       "latitude": "-20.5386",
       "longitude": "-47.4009",
-      "address": "Teste FCM"
+      "address": "Teste FCM",
+      "channelId": "emergency-alerts-v3",
+      "autoDismiss": "false",
+      "sticky": "true"
     }
   }
 ]

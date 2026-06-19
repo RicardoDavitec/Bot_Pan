@@ -79,16 +79,21 @@ Erro `sms_gateway_http_400` indica resposta HTTP 400 da **Twilio** (integracao e
 
 ### Plano A implementado (vc26 — 19/06/2026)
 
-| Fix | Descricao |
-|-----|-----------|
-| `panic-alarm-loop` | Remove `dismissAllNotificationsAsync` dos pulsos; headless sem `expo-av` |
-| `background-notification-task` | So pulsos + pending; sem som fantasma headless |
-| `_layout` | Toque/cold start: `stopPanicAlarmLoop` → modal unico; pos-reconhecimento → `/(tabs)/received` |
-| Backend push | `sticky` + `autoDismiss: false` |
+| Fix | Descricao | Campo |
+|-----|-----------|-------|
+| `panic-alarm-loop` | Remove `dismissAllNotificationsAsync` dos pulsos; headless sem `expo-av` | Parcial |
+| `background-notification-task` | So pulsos + pending; sem som fantasma headless | Parcial |
+| `_layout` | Toque/cold start: `stopPanicAlarmLoop` → modal unico; pos-reconhecimento → `/(tabs)/received` | **Som para apos reconhecer — OK (vc26)** |
+| Backend push | `sticky` + `autoDismiss: false` | Pendente validacao (notif ainda some?) |
 
-**Teste vc26:** app morto → notificacao persiste + pulsos; toque → modal → reconhecer → som para → Alertas.
+**Teste vc26:** som para apos reconhecer — **confirmado OK**. Pendente: notificacao persistente app morto, lock screen, abrir modal sem toque (Plano B).
 
-**Plano B pendente:** lock screen (`showWhenLocked`) + full-screen intent.
+**Plano B implementado (vc27 — 19/06/2026):** plugin `with-panic-lockscreen-fsi` (FSI + `showWhenLocked`/`turnScreenOn`) + `data.autoDismiss`/`data.sticky` no FCM. APK: `releases/mobile/apk/bot_pan_vitaguard_v2.09_vc27_19-06-26_10-57.apk`. **Pendente validacao em campo.**
+
+**Teste vc27 (checklist):**
+1. Instalar APK vc27 no contato; deploy backend com `data.autoDismiss`/`sticky`.
+2. Android 14+: Configuracoes → Apps → VitaGuard → Notificacoes → **Notificacoes em tela cheia** = permitido.
+3. App morto + tela bloqueada: notificacao persiste, tela acende, app/modal abre sem toque manual.
 
 ---
 
