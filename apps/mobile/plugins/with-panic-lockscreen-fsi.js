@@ -7,18 +7,28 @@ const {
   withDangerousMod,
 } = require('@expo/config-plugins');
 
-const PANIC_KOTLIN = 'PanicFullScreenIntent.kt';
+const PANIC_KOTLIN_FILES = ['PanicFullScreenIntent.kt', 'PanicNotificationPresenter.kt'];
 const EXPO_BUILDER_REL =
   'node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt';
+const EXPO_FCM_DELEGATE_REL =
+  'node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/delegates/FirebaseMessagingDelegate.kt';
 
-function findExpoNotificationBuilderPath(projectRoot) {
+function findExpoFilePath(projectRoot, relativePath) {
   let dir = projectRoot;
   for (let depth = 0; depth < 6; depth += 1) {
-    const candidate = path.join(dir, EXPO_BUILDER_REL);
+    const candidate = path.join(dir, relativePath);
     if (fs.existsSync(candidate)) return candidate;
     dir = path.dirname(dir);
   }
   return null;
+}
+
+function findExpoNotificationBuilderPath(projectRoot) {
+  return findExpoFilePath(projectRoot, EXPO_BUILDER_REL);
+}
+
+function findExpoFirebaseMessagingDelegatePath(projectRoot) {
+  return findExpoFilePath(projectRoot, EXPO_FCM_DELEGATE_REL);
 }
 
 const MAIN_ACTIVITY_WAKE = `
@@ -40,11 +50,13 @@ function withPanicKotlinFile(config) {
       const packageName = modConfig.android?.package ?? 'br.gov.sp.franca.vitaguard';
       const packagePath = packageName.replace(/\./g, '/');
       const destDir = path.join(platformRoot, 'app/src/main/java', packagePath);
-      const srcFile = path.join(projectRoot, 'plugins/android', PANIC_KOTLIN);
-      const destFile = path.join(destDir, PANIC_KOTLIN);
 
       fs.mkdirSync(destDir, { recursive: true });
-      fs.copyFileSync(srcFile, destFile);
+      for (const fileName of PANIC_KOTLIN_FILES) {
+        const srcFile = path.join(projectRoot, 'plugins/android', fileName);
+        const destFile = path.join(destDir, fileName);
+        fs.copyFileSync(srcFile, destFile);
+      }
       return modConfig;
     },
   ]);
@@ -147,12 +159,75 @@ function patchExpoNotificationBuilder(projectRoot, packageName) {
   fs.writeFileSync(builderPath, contents);
 }
 
+function patchFirebaseMessagingDelegate(projectRoot, packageName) {
+  const delegatePath = findExpoFirebaseMessagingDelegatePath(projectRoot);
+  if (!delegatePath) {
+    console.warn(
+      '[with-panic-lockscreen-fsi] FirebaseMessagingDelegate nao encontrado a partir de',
+      projectRoot,
+    );
+    return;
+  }
+
+  let contents = fs.readFileSync(delegatePath, 'utf8');
+  if (contents.includes('PanicNotificationPresenter.tryPresentSynchronously')) {
+    return;
+  }
+
+  if (!contents.includes('import androidx.lifecycle.Lifecycle')) {
+    contents = contents.replace(
+      'import android.os.Bundle',
+      `import android.os.Bundle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner`,
+    );
+  }
+
+  const marker = `  override fun onMessageReceived(remoteMessage: RemoteMessage) {
+    // the entry point for notifications. For its behavior, see table at https://firebase.google.com/docs/cloud-messaging/android/receive
+    DebugLogging.logRemoteMessage("FirebaseMessagingDelegate.onMessageReceived: message", remoteMessage)
+    val notification = createNotification(remoteMessage)
+    DebugLogging.logNotification("FirebaseMessagingDelegate.onMessageReceived: notification", notification)
+    NotificationsService.receive(context, notification)
+    runTaskManagerTasks(context.applicationContext, RemoteMessageSerializer.toBundle(remoteMessage))
+  }`;
+
+  const replacement = `  override fun onMessageReceived(remoteMessage: RemoteMessage) {
+    // the entry point for notifications. For its behavior, see table at https://firebase.google.com/docs/cloud-messaging/android/receive
+    DebugLogging.logRemoteMessage("FirebaseMessagingDelegate.onMessageReceived: message", remoteMessage)
+    val taskBundle = RemoteMessageSerializer.toBundle(remoteMessage)
+    val isForeground =
+      ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+    if (
+      !isForeground &&
+      ${packageName}.PanicNotificationPresenter.tryPresentSynchronously(context, remoteMessage)
+    ) {
+      runTaskManagerTasks(context.applicationContext, taskBundle)
+      return
+    }
+    val notification = createNotification(remoteMessage)
+    DebugLogging.logNotification("FirebaseMessagingDelegate.onMessageReceived: notification", notification)
+    NotificationsService.receive(context, notification)
+    runTaskManagerTasks(context.applicationContext, taskBundle)
+  }`;
+
+  if (!contents.includes(marker)) {
+    throw new Error(
+      '[with-panic-lockscreen-fsi] Nao foi possivel patchar FirebaseMessagingDelegate (marker ausente).',
+    );
+  }
+
+  contents = contents.replace(marker, replacement);
+  fs.writeFileSync(delegatePath, contents);
+}
+
 function withExpoNotificationBuilderPatch(config) {
   return withDangerousMod(config, [
     'android',
     async (modConfig) => {
       const packageName = modConfig.android?.package ?? 'br.gov.sp.franca.vitaguard';
       patchExpoNotificationBuilder(modConfig.modRequest.projectRoot, packageName);
+      patchFirebaseMessagingDelegate(modConfig.modRequest.projectRoot, packageName);
       return modConfig;
     },
   ]);

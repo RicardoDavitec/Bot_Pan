@@ -97,10 +97,14 @@ Erro `sms_gateway_http_400` indica resposta HTTP 400 da **Twilio** (integracao e
 - Kotlin: `setAutoCancel(false)` + `setOngoing(true)` forcados no panico
 - App: prompt configuracao FSI na 1a abertura (Android 14+)
 
-**Teste vc28 (checklist):**
-1. Deploy backend + instalar APK vc28
-2. 1a abertura: confirmar tela **Notificacoes em tela cheia** (Android 14+)
-3. App morto + tela bloqueada: notificacao persiste, tela acende, app/modal abre
+**Regressao vc28:** notificacao sumiu em background — expo apresenta data-only via `CoroutineScope` async; processo morto antes de concluir.
+
+**Plano D (vc30):** `PanicNotificationPresenter` apresenta panico **sincrono** no `onMessageReceived` (background/morto), mantendo data-only + FSI. Foreground continua via fluxo JS do expo.
+
+**Teste vc30 (checklist):**
+1. Deploy backend + instalar APK vc30
+2. App morto/minimizado/tela bloqueada: notificacao visivel + som
+3. FSI: tela acende e app abre (Android 14+ permissao FSI)
 
 ---
 

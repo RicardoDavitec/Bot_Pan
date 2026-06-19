@@ -581,6 +581,10 @@ export class PanicEventsService {
       to: token,
       priority: 'high' as const,
       _contentAvailable: true,
+      android: {
+        channelId: 'emergency-alerts-v3',
+        priority: 'max' as const,
+      },
       data: {
         title: notificationContent.title,
         message: notificationContent.body,

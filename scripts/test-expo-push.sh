@@ -18,6 +18,10 @@ BODY=$(cat <<EOF
     "to": "$TOKEN",
     "priority": "high",
     "_contentAvailable": true,
+    "android": {
+      "channelId": "emergency-alerts-v3",
+      "priority": "max"
+    },
     "data": {
       "title": "Alerta de panico",
       "message": "Teste push VitaGuard — toque para abrir",
