@@ -393,11 +393,11 @@ export class PanicEventsService {
     ].filter((part) => !!part);
     const formattedAddress = addressParts.join(', ');
 
-    const body = expoTokens.map((tokenRow) =>
-      this.buildEmergencyExpoPushMessage(tokenRow.token, panicEvent, owner, formattedAddress),
+    const body = expoTokens.flatMap((tokenRow) =>
+      this.buildEmergencyExpoPushMessages(tokenRow.token, panicEvent, owner, formattedAddress),
     );
     this.logger.log(
-      `notifyEmergencyContacts: enviando ${body.length} push(es) Expo, canal=emergency-alerts-v3`,
+      `notifyEmergencyContacts: enviando ${body.length} push(es) Expo (${expoTokens.length} contatos x2), canal=emergency-alerts-v3`,
     );
 
     let response: Response;
@@ -562,10 +562,56 @@ export class PanicEventsService {
   }
 
   /**
-   * Push data-only: title/body no topo geram notificacao efemera do sistema (~2s).
-   * Campos de apresentacao ficam em data; PanicNotificationPresenter exibe sticky + FSI.
+   * Plano G — push duplo (para de alternar hibrido/data-only):
+   * 1) data-only → onMessageReceived → PanicNotificationPresenter (persistente + FSI)
+   * 2) hibrido fallback → bandeja do sistema se (1) falhar no OEM (nao passa pelo presenter)
    */
-  private buildEmergencyExpoPushMessage(
+  private buildEmergencyExpoPushMessages(
+    token: string,
+    panicEvent: {
+      id: string;
+      eventType: string;
+      latitude: number;
+      longitude: number;
+    },
+    owner: { name?: string | null; phone?: string | null } | null | undefined,
+    formattedAddress: string,
+  ) {
+    return [
+      this.buildEmergencyDataOnlyPushMessage(token, panicEvent, owner, formattedAddress),
+      this.buildEmergencyHybridFallbackPushMessage(token, panicEvent, owner, formattedAddress),
+    ];
+  }
+
+  private buildEmergencyPushData(
+    panicEvent: { id: string; eventType: string; latitude: number; longitude: number },
+    owner: { name?: string | null; phone?: string | null } | null | undefined,
+    formattedAddress: string,
+    notificationContent: { title: string; body: string },
+    type: 'panic_alert' | 'panic_fallback',
+  ) {
+    return {
+      title: notificationContent.title,
+      message: notificationContent.body,
+      sound: 'emergency_alarm',
+      channelId: 'emergency-alerts-v3',
+      autoDismiss: 'false',
+      sticky: 'true',
+      vibrate: JSON.stringify([0, 500, 250, 500, 250, 800, 250, 800]),
+      type,
+      tag: `panic-${panicEvent.id}`,
+      panicEventId: panicEvent.id,
+      eventType: panicEvent.eventType,
+      ownerName: owner?.name ?? 'Usuario',
+      ownerPhone: owner?.phone ?? '',
+      latitude: panicEvent.latitude.toString(),
+      longitude: panicEvent.longitude.toString(),
+      address: formattedAddress,
+    };
+  }
+
+  /** Primario: data-only — aciona presenter nativo persistente. */
+  private buildEmergencyDataOnlyPushMessage(
     token: string,
     panicEvent: {
       id: string;
@@ -585,24 +631,51 @@ export class PanicEventsService {
         channelId: 'emergency-alerts-v3',
         priority: 'max' as const,
       },
-      data: {
-        title: notificationContent.title,
-        message: notificationContent.body,
-        sound: 'emergency_alarm',
+      data: this.buildEmergencyPushData(
+        panicEvent,
+        owner,
+        formattedAddress,
+        notificationContent,
+        'panic_alert',
+      ),
+    };
+  }
+
+  /** Fallback: hibrido — bandeja via FCM sistema quando data-only nao acorda o app. */
+  private buildEmergencyHybridFallbackPushMessage(
+    token: string,
+    panicEvent: {
+      id: string;
+      eventType: string;
+      latitude: number;
+      longitude: number;
+    },
+    owner: { name?: string | null; phone?: string | null } | null | undefined,
+    formattedAddress: string,
+  ) {
+    const notificationContent = this.buildNotificationContent(panicEvent.eventType, owner?.name);
+    return {
+      to: token,
+      title: notificationContent.title,
+      body: notificationContent.body,
+      sound: 'emergency_alarm',
+      priority: 'high' as const,
+      channelId: 'emergency-alerts-v3',
+      autoDismiss: false,
+      android: {
         channelId: 'emergency-alerts-v3',
-        autoDismiss: 'false',
-        sticky: 'true',
-        vibrate: JSON.stringify([0, 500, 250, 500, 250, 800, 250, 800]),
-        type: 'panic_alert',
-        tag: `panic-${panicEvent.id}`,
-        panicEventId: panicEvent.id,
-        eventType: panicEvent.eventType,
-        ownerName: owner?.name ?? 'Usuario',
-        ownerPhone: owner?.phone ?? '',
-        latitude: panicEvent.latitude.toString(),
-        longitude: panicEvent.longitude.toString(),
-        address: formattedAddress,
+        priority: 'max' as const,
+        sound: 'emergency_alarm',
+        sticky: true,
+        autoDismiss: false,
       },
+      data: this.buildEmergencyPushData(
+        panicEvent,
+        owner,
+        formattedAddress,
+        notificationContent,
+        'panic_fallback',
+      ),
     };
   }
 

@@ -113,10 +113,31 @@ Erro `sms_gateway_http_400` indica resposta HTTP 400 da **Twilio** (integracao e
 
 **Pos-reconhecimento — push ao dono (confirmado 19/06/2026):** ao reconhecer, `markRead` dispara `notifyOwnerOfReadReceipt` — push Expo com titulo *"Alerta reconhecido"* / *"{contato} reconheceu o seu alerta"* para tokens do **usuario dono do evento**. Teste com logins invertidos entre dois aparelhos (incl. aparelho **sem chip** como usuario): mensagem aparece no dispositivo do **usuario**, nao no contato — **nao e SMS**. Origem: `notifyOwnerOfReadReceipt` em `panic-events.service.ts`.
 
-**Teste vc32 (checklist):**
+**Regressao vc32 (Plano F):** voltou a data-only unica — **parou de receber notificacao** (mesmo padrao vc28). Confirma ciclo hibrido vs data-only.
+
+**Plano G (vc33 — quebra o ciclo):** push **duplo por contato** no backend:
+1. **Primario data-only** (`type: panic_alert`) → `onMessageReceived` → `PanicNotificationPresenter` (persistente + FSI)
+2. **Fallback hibrido** (`type: panic_fallback`, title/body no topo) → bandeja via FCM sistema se (1) falhar no OEM; **nao** passa pelo presenter nativo
+
+| Estrategia | Entrega app morto | Persistencia bandeja | FSI nativo |
+|------------|-------------------|----------------------|------------|
+| So hibrido (vc31) | OK | Falha (~2s) | Parcial |
+| So data-only (vc28/32) | Falha OEM | OK se entregar | OK se entregar |
+| **Duplo (vc33)** | Fallback garante | Primario garante se entregar | Primario |
+
+**Teste vc33 (checklist):**
+1. Deploy backend + instalar APK vc33 (mesmo binario vc30–32; mudanca e backend + filtro `panic_fallback` no presenter)
+2. App morto: **sempre** receber algo (fallback); se primario acordar, notificacao **permanece** na bandeja
+3. Reconhecer: notificacoes somem (`dismissAll` + tag `panic-{id}`)
+
+---
+
+**Teste vc32 (checklist — regressao):**
 1. Deploy backend + instalar APK vc32
 2. App morto: notificacao **permanece** na bandeja + som; app abre via FSI (Android 14+ permissao)
 3. Reconhecer: notificacao some
+
+**Resultado vc32:** regressao — parou de receber notificacao (confirmado em campo).
 
 ---
 

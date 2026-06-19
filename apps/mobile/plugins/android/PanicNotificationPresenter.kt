@@ -41,7 +41,7 @@ object PanicNotificationPresenter {
   fun isPanicRemoteMessage(remoteMessage: RemoteMessage): Boolean {
     val data = remoteMessage.data
     val type = data["type"] ?: data["notificationType"]
-    if (type == "alarm_pulse" || type == "read_receipt") return false
+    if (type == "alarm_pulse" || type == "read_receipt" || type == "panic_fallback") return false
 
     if (!data["panicEventId"].isNullOrBlank()) return true
 

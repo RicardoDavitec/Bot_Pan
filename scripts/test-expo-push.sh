@@ -11,7 +11,7 @@ if [ -z "$TOKEN" ]; then
   exit 1
 fi
 
-# Data-only: evita notificacao efemera do sistema (~2s). Presenter nativo exibe sticky + FSI.
+# Data-only (primario) + hibrido fallback — Plano G (igual backend vc33).
 BODY=$(cat <<EOF
 [
   {
@@ -40,12 +40,43 @@ BODY=$(cat <<EOF
       "longitude": "-47.4009",
       "address": "Teste FCM"
     }
+  },
+  {
+    "to": "$TOKEN",
+    "title": "Alerta de panico",
+    "body": "Teste push VitaGuard — toque para abrir",
+    "sound": "emergency_alarm",
+    "priority": "high",
+    "channelId": "emergency-alerts-v3",
+    "autoDismiss": false,
+    "android": {
+      "channelId": "emergency-alerts-v3",
+      "priority": "max",
+      "sound": "emergency_alarm",
+      "sticky": true,
+      "autoDismiss": false
+    },
+    "data": {
+      "title": "Alerta de panico",
+      "message": "Teste push VitaGuard — toque para abrir",
+      "sound": "emergency_alarm",
+      "channelId": "emergency-alerts-v3",
+      "type": "panic_fallback",
+      "tag": "panic-$EVENT_ID",
+      "panicEventId": "$EVENT_ID",
+      "eventType": "PANIC",
+      "ownerName": "Teste Push",
+      "ownerPhone": "",
+      "latitude": "-20.5386",
+      "longitude": "-47.4009",
+      "address": "Teste FCM"
+    }
   }
 ]
 EOF
 )
 
-echo "Enviando push data-only de teste para ${TOKEN:0:32}..."
+echo "Enviando push duplo (data-only + fallback hibrido) para ${TOKEN:0:32}..."
 curl -sS -X POST 'https://exp.host/--/api/v2/push/send' \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json' \
