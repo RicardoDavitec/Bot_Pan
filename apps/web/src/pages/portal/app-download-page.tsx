@@ -151,6 +151,8 @@ export function AppDownloadPage() {
               <li>Baixe o arquivo APK nesta pagina.</li>
               <li>Abra o arquivo baixado no dispositivo.</li>
               <li>Se solicitado, permita instalacao de fontes desconhecidas.</li>
+              <li>Se o Android Secury quard bloquear, clique em ver mais e permita a instalacao.</li>
+              <li>Se o app já estiver instalado, atualize-o para a versão mais recente.</li>
               <li>Conclua a instalacao e abra o app Safe Vida.</li>
             </ol>
           </details>
