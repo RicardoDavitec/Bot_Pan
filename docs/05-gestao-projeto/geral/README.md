@@ -4,6 +4,9 @@
 Centralizar decisões, planos de execução e materiais de acompanhamento do projeto.
 
 ## Documentos
+- [Refinamentos gerais Jun/2026](Refinamentos%20gerais%20Jun26.md)
+- [Plano de acao — escalonamento ligacao voz (Jun/2026)](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md)
+- [Sessao 2026-06-22 — encerramento](SESSAO_2026-06-22_ENCERRAMENTO.md)
 - [Fluxo de commit e checklist](FLUXO_COMMIT_CHECKLIST.md)
 - [Estrutura documental humana + IA](ESTRUTURA_DOCUMENTAL_HUMANA_IA.md)
 - [Contrato da API do backend](CONTRATO_API_BACKEND.md)

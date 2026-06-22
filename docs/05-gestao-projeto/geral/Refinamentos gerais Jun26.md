@@ -1,37 +1,465 @@
-# Mobile:
+# Refinamentos gerais — Jun/2026
 
-## Ambos APPs (Usuário e Contato):
-- [x] 1.1. Integrar Botôes de disparo de pânico e Chave Liga/desliga em um único botão. Rever a funcionalidade da chave liga e desliga.
-- [x] 1.2. A janela do botão "* Acionar emergência" tem três botões sem função (Respiração, Pressãp e Consciência). Retirar os botôes.
-- [x] 1.3. Por que existem dois ícones de menu (Histórico e history[id]) na barra de menús? Eliminar o history[id].
-- [~] 2.1. App em background — **NAO concluido** (16–22/06: Planos A–I + permissoes vc35). Push chega e toque abre app; **auto-abrir modal/FSI falha** com app morto/minimizado/bloqueado mesmo com FSI+overlay+push concedidos no perfil. Retomar depois. Ver [`TENTATIVA_2026-06-22_MOBILE_ALARM_BACKGROUND_FSI_PLANOS_A_I_VC35.md`](../../03-compilacao/problemas-e-solucoes/TENTATIVA_2026-06-22_MOBILE_ALARM_BACKGROUND_FSI_PLANOS_A_I_VC35.md).
-- [x] 2.2. Otimizar para econmomizar bateria
-- [ ] 10.1. A janela de convite de contato precisa incluir campos de e-mail e telefone (campo Obrigatório). O contato salvo na tabela USER deve ser replicada na tabela EmergencyContact.
-- [ ] 10.2. Ao rodar o app, ele deve verificar se a versão do APP está atualizada com a mais recente no registro da tabela AppRelease (Android ou Apple). Chamar página de download pode ser uma opção.  
-- [ ] 10.3. Criar opção de verificar/instalar atualizações do APP no menu de configurações.
+> **Fonte de direcao:** este arquivo e a ordem abaixo definem a sequencia de trabalho.  
+> **Ligacao telefonica (itens 11.x):** planejada para **depois** dos itens das fases 1–3 — ver [Plano de acao — escalonamento ligacao voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md).
 
+---
 
-## app logado como Contato:
-- [ ] 3.1. Para um contato eliminar seu cadastro, precisa responder questâo: "Por que está deixando o papel de pessoa de contato de <nome do usuário>?" Justifique seu cancelamento."  A resposta precisa ser salva no registro de log de auditoria e em campo específico no cadastro de contatos antes da deleção lógica.
-- [ ] 4.1. As mensagens de alerta, mostradas na tela de alertas, devem diferenciar se o evento é de pânico ou de saúde.
-- [x] 1.4. Os contatos devem ter acesso as informações de contatos dos outros contatos ligados ao usuário que o convidou/cadastrou. (Para que possam se comunicar entre si caso necessário)
+## Ordem de execucao recomendada
 
-## APP logado como usuário:
+Criterios: **dependencias tecnicas** → **dados cadastrais** → **UX contato** → **operacao/distribuicao** → **tecnico complexo pausado (2.1)** → **escalonamento voz (11.x)** → **grandes features (8.x, 9.x)**.
 
-## APP logado como Cuidador:
-- [ ] 9.2. -Criar o modo "cuidador" no aplicativo.
+| Ordem | Fase | Item | Modulo(s) | Status | Depende de |
+|-------|------|------|-----------|--------|------------|
+| — | ✅ Concluido | 1.1–1.4, 2.2, 5.1–5.3, 6.1 | Mobile / Web | `[x]` | — |
+| **1** | Cadastro | **10.1** | Mobile, Backend, Web | `[ ]` | — |
+| **2** | Fallback | **2.3** | Backend, Infra | `[ ]` | 10.1 (telefones validos) |
+| **3** | UX contato | **4.1** | Mobile | `[ ]` | — |
+| **4** | Governanca | **3.1** | Mobile, Backend | `[ ]` | — |
+| **5** | Distribuicao | **10.2**, **10.3** | Mobile, Backend | `[ ]` | 6.1 (portal APK) ✅ |
+| **6** | Web admin | **7.1** | Web | `[ ]` | — |
+| **7** | Push nativo | **2.1** | Mobile, Backend | `[~]` | Tentativa vc35; retomar com plano data-only |
+| **8** | Escalonamento voz | **11.1–11.5** | Backend, Web, Mobile, Infra | `[ ]` | **10.1**, **2.3**, **4.1** — [plano voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md) |
+| **9** | Cuidador | **9.1**, **9.2** | Web, Mobile | `[ ]` | 7.1 desejavel |
+| **10** | Operacao mapa | **8.1** | Web, Backend, Mobile | `[ ]` | 9.x desejavel |
 
-# WEB (frontend):
+---
 
-## "Janela de Evento" no painel "Eventos ao Vivo":
-- [x] 5.1. Mensagens subsequêntes de rechamada mesmo usuário, mesmo evento, mesmo local devem ser integrados em uma única janela substituindo cada novo evento por um contador de eventos auto incrementados, para evitar superpopulação de janelas na área de janelas.
-- [x] 5.2. Existem dois botões "Reconhecer selecionado". Eliminar o que fica na aba de janelas de eventos recolhível
-- [x] 5.3. Alterar mensagem de confirmação "Confirmar reconhecimento". Onde se vê: "Confirme apenas se deseja reconhecer o evento abaixo." por: Confirme apenas se realmente vai EFETIVASMENTE ATENDER ou se ja providenciou o atendimento referente ao evento abaixo. O atendimento será atribuido a sua pessoa."
-- [x] 6.1. Criar Centro de distribuição de aplicativos com recurso do painel WEB, de onde seja possíuvel baixar o(s) aplicativo(s) móveis.
-- [ ] 7.1. Reorganizar caixas de edição dos campos CRUDE nos paineis de cadastro de usuários, Contatos. As caixas de edição dos campos estão muito curtos e inadequados para o tamanho dos dados a serem editados/inseridos
-- [ ] 8.1. Criar recurso de controle de Estação de Acompanhamento móvel (Viatura ou ambulância) ou fixo (Delegacia ou Centro de saúde), geolocalizado com acompanhamento de movimentação em tempo real (quando móvel), mostrados no mapa. Inserir informações de cadastro (contato, endereço, telefone, site, Latitude, longitude, horário de funcionamento, etc.) O cadastro deve permitir inserir a rastreio de localização em tempo real para os móveis e único para os fixos, escolhidos por inserção manual ou clicando na posição no Maps. A estação móvel pode ser um celular ou tablet ou algo semelhante (Somente aparato geolocalizador com Chip Celular para instalar na viatura ou ambulância)
-- [ ] 9.1. Criar novo tipo de usuário: "Cuidador", com cadastro independente, mais informações de horários de atendimento semanais. etc. 
+## Checklist consolidado
 
+Legenda: `[x]` concluido | `[ ]` pendente | `[~]` parcial / pausado
 
+### Concluidos
 
+- [x] 1.1 — Botao unico panico + liga/desliga
+- [x] 1.2 — Remover botoes sem funcao (Respiracao, Pressao, Consciencia)
+- [x] 1.3 — Eliminar menu duplicado history[id]
+- [x] 1.4 — Contatos veem outros contatos do titular
+- [x] 2.2 — Otimizacao bateria
+- [x] 5.1 — Agrupar rechamadas em janela unica
+- [x] 5.2 — Eliminar botao duplicado Reconhecer
+- [x] 5.3 — Mensagem confirmacao reconhecimento reforcada
+- [x] 6.1 — Portal download APK no painel WEB
 
+### Pendentes — ordem de execucao
+
+**Fase 1 — 10.1**
+- [ ] 10.1.a Backend — DTO e validacao email/telefone obrigatorios
+- [ ] 10.1.b Backend — Replicar USER → EmergencyContact no convite
+- [ ] 10.1.c Banco — Colunas/constraints; migration se necessario
+- [ ] 10.1.d Mobile — Formulario convite/aceite com campos obrigatorios
+- [ ] 10.1.e Web — Painel cadastro contatos alinhado
+- [ ] 10.1.f QA — Convite E2E; telefone persiste em ambas tabelas
+
+**Fase 2 — 2.3**
+- [ ] 2.3.a Infra — `SMS_ENABLED` e credenciais Twilio no servidor
+- [ ] 2.3.b Twilio — Messaging Service e numeros autorizados (corrigir HTTP 400)
+- [ ] 2.3.c Backend — Validar `SmsNotificationService` em producao
+- [ ] 2.3.d QA — `SMS_IMMEDIATE success=true` no DBeaver
+- [ ] 2.3.e QA — Escalonamento SLA 90s dispara SMS se sem readReceipt
+
+**Fase 3 — 4.1 e 3.1**
+- [ ] 4.1.a Mobile — Rotulo/cor/icone PANIC vs HEALTH na lista recebidos
+- [ ] 4.1.b Mobile — Diferenciacao no detalhe do alerta
+- [ ] 4.1.c QA — Disparar PANIC e HEALTH; conferir UI contato
+- [ ] 3.1.a Mobile — Modal justificativa obrigatoria ao sair como contato
+- [ ] 3.1.b Backend — Campo justificativa + AuditLog antes delecao logica
+- [ ] 3.1.c Web — (Opcional) Exibir justificativa no admin
+- [ ] 3.1.d QA — Exclusao gera registro auditoria consultavel
+
+**Fase 4 — 10.2 e 10.3**
+- [ ] 10.2.a Backend — Endpoint consulta `AppRelease` por plataforma
+- [ ] 10.2.b Mobile — Bootstrap compara versao local vs servidor
+- [ ] 10.2.c Mobile — Modal/link download quando desatualizado
+- [ ] 10.3.a Mobile — Menu configuracoes: Verificar atualizacoes
+- [ ] 10.3.b Web — Manter registros `AppRelease` atualizados
+- [ ] 10.3.c QA — Simular versao antiga; fluxo download funciona
+
+**Fase 5 — 7.1**
+- [ ] 7.1.a Web — Formularios usuarios: largura/textarea adequados
+- [ ] 7.1.b Web — Formularios contatos: largura/textarea adequados
+- [ ] 7.1.c QA — Revisao visual paineis CRUD
+
+**Fase 6 — 2.1 (pausado)**
+- [~] 2.1.a Mobile — Retomar path data-only / presenter (ver TENTATIVA vc35)
+- [ ] 2.1.b Backend — Ajustar push duplo primary vs fallback se necessario
+- [ ] 2.1.c QA — Auto-abrir modal app morto/minimizado/bloqueado
+- [ ] 2.1.d Docs — Registrar resultado em problemas-e-solucoes
+
+**Fase 7 — 11.x ligacao voz** → [plano detalhado](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md)
+- [ ] 11.1.a Backend — `VoiceNotificationService` + env vars
+- [ ] 11.1.b Backend — Webhooks Twilio + TwiML PT-BR
+- [ ] 11.1.c Backend — Extensao `PanicEscalationWorkerService`
+- [ ] 11.1.d Prisma — `voiceAlertOptIn` em EmergencyContact
+- [ ] 11.1.e Backend — Settings Admin (delay, max, toggle)
+- [ ] 11.2.a Web — Admin config escalonamento voz
+- [ ] 11.2.b Web — Status tentativas VOICE no painel evento
+- [ ] 11.2.c Web — Opt-in no CRUD contato
+- [ ] 11.3.a Mobile — Checkbox opt-in + termos LGPD
+- [ ] 11.4.a Infra — Numero Twilio Voice + HTTPS webhooks
+- [ ] 11.5.a QA — E2E delay 120s, opt-in, readReceipt cancela ligacao
+- [ ] 11.5.b Docs — Registrar tentativas e custo operacional
+
+**Fase 8 — 9.x cuidador**
+- [ ] 9.1.a Backend — Role CUIDADOR + horarios semanais
+- [ ] 9.1.b Web — CRUD cuidador
+- [ ] 9.2.a Mobile — Fluxo modo cuidador
+- [ ] 9.2.b Backend — APIs especificas se necessario
+- [ ] 9.x.c QA — Cadastro e uso modo cuidador E2E
+
+**Fase 9 — 8.1 estacoes**
+- [ ] 8.1.a Backend — Modelo estacao + geolocalizacao movel
+- [ ] 8.1.b Web — CRUD estacao + mapa tempo real
+- [ ] 8.1.c Mobile — Rastreador viatura/tablet (se aplicavel)
+- [ ] 8.1.d QA — Estacao fixa e movel no mapa
+
+---
+
+## Fase ✅ — Concluido
+
+### Mobile — ambos apps (Usuario e Contato)
+
+- [x] **1.1.** Integrar botoes de disparo de panico e chave liga/desliga em um unico botao.
+- [x] **1.2.** Retirar botoes sem funcao (Respiracao, Pressao, Consciencia) da janela de emergencia.
+- [x] **1.3.** Eliminar icone duplicado `history[id]` na barra de menus.
+- [x] **1.4.** Contatos veem informacoes dos outros contatos do mesmo titular.
+- [x] **2.2.** Otimizar consumo de bateria.
+
+### Web — eventos ao vivo e portal
+
+- [x] **5.1.** Agrupar rechamadas do mesmo evento em janela unica com contador.
+- [x] **5.2.** Eliminar botao duplicado "Reconhecer selecionado".
+- [x] **5.3.** Mensagem de confirmacao de reconhecimento reforcada (atendimento efetivo).
+- [x] **6.1.** Centro de distribuicao de APKs no painel WEB.
+
+---
+
+## Fase 1 — Cadastro e dados (prioridade maxima)
+
+### **10.1** — Convite contato: e-mail e telefone obrigatorios
+
+| Modulo | Etapas |
+|--------|--------|
+| **Backend** | DTO convite/contato: `email` e `phone` obrigatorios; validacao; replicar dados do `User` convidado em `EmergencyContact` |
+| **Mobile** | Formulario convite/aceite com campos obrigatorios e validacao |
+| **Web** | Painel cadastro contatos alinhado aos mesmos campos |
+| **Banco** | Garantir colunas e constraints; migracao se necessario |
+
+**Por que primeiro:** pre-requisito de **SMS**, **ligacao voz (11.x)** e fallback offline.
+
+- [ ] **10.1.** A janela de convite de contato precisa incluir campos de e-mail e telefone (obrigatorios). O contato salvo na tabela USER deve ser replicado na tabela EmergencyContact.
+
+#### Checklist 10.1
+
+- [ ] **10.1.a** Backend — DTO convite/contato: `email` e `phone` obrigatorios com validacao
+- [ ] **10.1.b** Backend — Ao aceitar convite, replicar dados do `User` em `EmergencyContact`
+- [ ] **10.1.c** Banco — Colunas e constraints; migration Prisma se necessario
+- [ ] **10.1.d** Mobile — Formulario convite/aceite: campos obrigatorios + feedback de erro
+- [ ] **10.1.e** Web — Painel cadastro contatos com mesmos campos obrigatorios
+- [ ] **10.1.f** QA — E2E convite: telefone/email gravados em USER e EmergencyContact
+
+---
+
+## Fase 2 — Fallback SMS em producao
+
+### **2.3** — Corrigir Twilio SMS (escalonamento existente)
+
+| Modulo | Etapas |
+|--------|--------|
+| **Infra** | `SMS_ENABLED=true`; `SMS_ACCOUNT_SID`, `SMS_AUTH_TOKEN`, `SMS_MESSAGING_SERVICE_SID` no servidor |
+| **Backend** | Validar `SmsNotificationService`; logs `SMS_IMMEDIATE` / `PanicEscalationLog` com `success=true` |
+| **Twilio** | Console → Messaging Service; numeros permitidos; corrigir HTTP 400 |
+| **QA** | Panico teste → DBeaver `SMS_IMMEDIATE success=true` |
+
+**Referencia:** [`DIAGNOSTICO_FCM_EXPO_2026-06-19.md`](../mobile/DIAGNOSTICO_FCM_EXPO_2026-06-19.md) (SMS `sms_gateway_http_400`).
+
+- [ ] **2.3.** Corrigir envio SMS Twilio em producao (`SMS_IMMEDIATE` e escalonamento SLA 90s). Codigo ja existe; falta configuracao/credenciais validas.
+
+#### Checklist 2.3
+
+- [ ] **2.3.a** Infra — Definir `SMS_ENABLED=true`, `SMS_ACCOUNT_SID`, `SMS_AUTH_TOKEN`, `SMS_MESSAGING_SERVICE_SID`
+- [ ] **2.3.b** Twilio — Revisar Messaging Service; corrigir causa do HTTP 400
+- [ ] **2.3.c** Backend — Confirmar `SmsNotificationService` normaliza telefone BR (+55)
+- [ ] **2.3.d** QA — Panico teste: `PanicNotificationLog` com `SMS_IMMEDIATE success=true`
+- [ ] **2.3.e** QA — Evento OPEN sem readReceipt apos 90s: SMS escalonado em `PanicEscalationLog`
+
+---
+
+## Fase 3 — UX e governanca contato
+
+### **4.1** — Diferenciar panico e saude na tela de alertas (contato)
+
+| Modulo | Etapas |
+|--------|--------|
+| **Mobile** | Lista/detalhe recebidos: rotulo, cor ou icone por `eventType` (`PANIC` vs `HEALTH`) |
+| **Backend** | Garantir `eventType` no payload push/SMS (ja enviado) |
+
+- [ ] **4.1.** As mensagens de alerta na tela de alertas devem diferenciar panico e saude.
+
+#### Checklist 4.1
+
+- [ ] **4.1.a** Mobile — Lista recebidos: badge/rotulo visual por `eventType`
+- [ ] **4.1.b** Mobile — Tela detalhe: titulo e cor distintos PANIC vs HEALTH
+- [ ] **4.1.c** QA — Disparar PANIC e HEALTH; contato identifica tipo corretamente
+
+### **3.1** — Cancelamento de papel de contato com auditoria
+
+| Modulo | Etapas |
+|--------|--------|
+| **Mobile** | Modal com pergunta obrigatoria e campo justificativa antes da exclusao |
+| **Backend** | Campo justificativa em `EmergencyContact`; `AuditLog` antes da delecao logica |
+| **Web** | Exibir justificativa no historico admin (opcional) |
+
+- [ ] **3.1.** Contato que eliminar cadastro responde: "Por que esta deixando o papel de contato de \<nome\>?" — salvar em auditoria e campo especifico antes da delecao logica.
+
+#### Checklist 3.1
+
+- [ ] **3.1.a** Mobile — Modal com pergunta dinamica (`<nome do usuario>`) e campo justificativa obrigatorio
+- [ ] **3.1.b** Backend — Persistir justificativa em `EmergencyContact` antes da delecao logica
+- [ ] **3.1.c** Backend — Registrar `AuditLog` com acao de cancelamento de contato
+- [ ] **3.1.d** Web — (Opcional) Exibir justificativa no historico admin
+- [ ] **3.1.e** QA — Cancelamento sem justificativa bloqueado; com justificativa gera auditoria
+
+---
+
+## Fase 4 — Distribuicao e versao do app
+
+### **10.2** / **10.3** — Verificacao de versao
+
+| Modulo | Etapas |
+|--------|--------|
+| **Backend** | Endpoint consulta `AppRelease` por plataforma |
+| **Mobile** | Bootstrap: comparar `versionCode` / versao com servidor; modal/link download |
+| **Mobile** | Menu configuracoes: "Verificar atualizacoes" |
+| **Web** | Manter `AppRelease` atualizado (portal 6.1 ✅) |
+
+- [ ] **10.2.** Ao rodar o app, verificar versao contra `AppRelease` (Android/Apple); opcao abrir pagina de download.
+- [ ] **10.3.** Opcao verificar/instalar atualizacoes no menu de configuracoes.
+
+#### Checklist 10.2 / 10.3
+
+- [ ] **10.2.a** Backend — GET versao atual por plataforma (`AppRelease`)
+- [ ] **10.2.b** Mobile — Bootstrap: comparar `versionCode`/`version` com resposta API
+- [ ] **10.2.c** Mobile — Modal ou deep link para pagina de download (portal 6.1)
+- [ ] **10.3.a** Mobile — Item "Verificar atualizacoes" em configuracoes/perfil
+- [ ] **10.3.b** Web — Processo operacional: publicar nova versao em `AppRelease`
+- [ ] **10.3.c** QA — App desatualizado exibe aviso; app atualizado nao exibe
+
+---
+
+## Fase 5 — Web administrativo
+
+### **7.1** — CRUD: caixas de edicao adequadas
+
+| Modulo | Etapas |
+|--------|--------|
+| **Web** | Revisar formularios usuarios e contatos: largura, textarea, layout responsivo |
+
+- [ ] **7.1.** Reorganizar caixas de edicao CRUD nos paineis de usuarios e contatos (campos curtos demais).
+
+#### Checklist 7.1
+
+- [ ] **7.1.a** Web — Formulario usuarios: inputs largos, textarea onde aplicavel
+- [ ] **7.1.b** Web — Formulario contatos: inputs largos, textarea onde aplicavel
+- [ ] **7.1.c** Web — Layout responsivo sem truncar dados visiveis
+- [ ] **7.1.d** QA — Revisao visual com dados reais longos (nome, endereco, email)
+
+---
+
+## Fase 6 — Push background (pausado, retomar depois)
+
+### **2.1** — App em background / auto-abrir alerta
+
+| Modulo | Etapas |
+|--------|--------|
+| **Mobile** | Retomar plano data-only / presenter nativo (nao repetir armadilhas vc27–vc35) |
+| **Backend** | Ajustar push duplo se necessario (`primary` vs `fallback`) |
+| **Docs** | Seguir [`TENTATIVA_2026-06-22_...VC35.md`](../../03-compilacao/problemas-e-solucoes/TENTATIVA_2026-06-22_MOBILE_ALARM_BACKGROUND_FSI_PLANOS_A_I_VC35.md) secao 9 |
+
+- [~] **2.1.** App em background — **NAO concluido** (16–22/06: Planos A–I + permissoes vc35). Push chega e toque abre app; **auto-abrir modal/FSI falha** com app morto/minimizado/bloqueado. **Retomar apos fases 1–5.** Ver tentativa mal-sucedida (link acima).
+
+#### Checklist 2.1
+
+- [~] **2.1.a** Mobile — Garantir entrega via path `primary` data-only (nao repetir armadilhas hibrido vc27–vc31)
+- [ ] **2.1.b** Mobile — `PanicNotificationPresenter` + FSI nativo em background/morto
+- [ ] **2.1.c** Backend — Revisar push duplo: fallback silencioso ou delay se necessario
+- [ ] **2.1.d** QA — App morto: auto-abrir modal sem toque na notificacao
+- [ ] **2.1.e** QA — Tela bloqueada e minimizado
+- [ ] **2.1.f** Docs — Atualizar TENTATIVA ou encerrar item 2.1 com evidencia
+
+---
+
+## Fase 7 — Escalonamento por ligacao telefonica (planejado)
+
+> **Implementacao posterior.** Plano completo: [**PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md**](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md)
+
+### **11.1** — Backend: voz Twilio + worker escalonamento
+
+| Modulo | Etapas (resumo) |
+|--------|-----------------|
+| **Backend** | `VoiceNotificationService`; webhooks Twilio; extensao `PanicEscalationWorkerService`; logs `VOICE_*` |
+| **Prisma** | `EmergencyContact.voiceAlertOptIn` |
+| **Backend** | Settings Admin: `panicVoiceEscalationEnabled`, `panicVoiceDelaySeconds`, `panicVoiceMaxAttempts` |
+
+- [ ] **11.1.** Backend — servico de ligacao Twilio Voice, webhooks TwiML PT-BR e worker pos-SLA (sem ligacao no T0). → [Plano secao 4 — Fases 1–2](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md#4-fases-de-implementacao)
+
+#### Checklist 11.1
+
+- [ ] **11.1.a** Backend — Criar `VoiceNotificationService` (POST Twilio Calls API)
+- [ ] **11.1.b** Backend — Webhook TwiML PT-BR + validacao `X-Twilio-Signature`
+- [ ] **11.1.c** Backend — Estender `PanicEscalationWorkerService` (pos-SLA, sem readReceipt)
+- [ ] **11.1.d** Prisma — Campo `voiceAlertOptIn` em `EmergencyContact`
+- [ ] **11.1.e** Backend — `app-settings.json`: toggle, delay, max attempts
+- [ ] **11.1.f** Backend — Logs `PanicEscalationLog` channel `VOICE`
+
+### **11.2** — Web: configuracao e visibilidade
+
+| Modulo | Etapas (resumo) |
+|--------|-----------------|
+| **Web** | Admin config toggles voz; painel evento — status ultima ligacao; opt-in no CRUD contato |
+
+- [ ] **11.2.** Web Admin — configurar escalonamento voz e exibir tentativas no painel. → [Plano secao 4 — Fase 3](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md#4-fases-de-implementacao)
+
+#### Checklist 11.2
+
+- [ ] **11.2.a** Web — Formulario Admin: `panicVoiceEscalationEnabled`, delay, max
+- [ ] **11.2.b** Web — Painel evento ao vivo: ultima tentativa VOICE (status, duracao)
+- [ ] **11.2.c** Web — CRUD contato: editar/visualizar `voiceAlertOptIn`
+
+### **11.3** — Mobile: opt-in e termos
+
+| Modulo | Etapas (resumo) |
+|--------|-----------------|
+| **Mobile** | Checkbox opt-in ligacao emergencia; link LGPD; integrar com **10.1** |
+
+- [ ] **11.3.** Mobile — opt-in explicito para ligacoes de emergencia (LGPD). → [Plano secao 4 — Fase 4](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md#4-fases-de-implementacao)
+
+#### Checklist 11.3
+
+- [ ] **11.3.a** Mobile — Checkbox opt-in no fluxo convite/aceite contato
+- [ ] **11.3.b** Mobile — Link para termos/LGPD sobre ligacoes automaticas
+- [ ] **11.3.c** Backend/Mobile — Persistir opt-in via API contato
+- [ ] **11.3.d** QA — Opt-in false: nenhuma ligacao disparada
+
+### **11.4** — Infra: numero Voice e deploy
+
+| Modulo | Etapas (resumo) |
+|--------|-----------------|
+| **Infra** | Numero Twilio `VOICE_FROM_NUMBER`; env vars; HTTPS webhooks nginx → backend |
+
+- [ ] **11.4.** Infra — numero outbound Twilio Voice e variaveis de ambiente em producao. → [Plano secao 5.4](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md#54-infra--deploy)
+
+#### Checklist 11.4
+
+- [ ] **11.4.a** Infra — Contratar/configurar numero Twilio Voice (`VOICE_FROM_NUMBER`)
+- [ ] **11.4.b** Infra — Env vars producao: `VOICE_ENABLED`, credenciais Twilio
+- [ ] **11.4.c** Infra — URL HTTPS publica webhooks nginx → backend
+- [ ] **11.4.d** Twilio — Console apontando webhooks para producao
+
+### **11.5** — QA e documentacao operacional
+
+| Modulo | Etapas (resumo) |
+|--------|-----------------|
+| **QA** | E2E: delay 120s, opt-in, readReceipt cancela ligacao |
+| **Docs** | Registrar tentativas; atualizar custo operacional |
+
+- [ ] **11.5.** Validacao E2E e registro operacional do canal voz. → [Plano secao 4 — Fase 5](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md#4-fases-de-implementacao)
+
+#### Checklist 11.5
+
+- [ ] **11.5.a** QA — Panico sem reconhecer: ligacao apos delay configurado (ex. 120s)
+- [ ] **11.5.b** QA — readReceipt antes do delay: ligacao nao dispara
+- [ ] **11.5.c** QA — Caller ID e mensagem TwiML compreensiveis
+- [ ] **11.5.d** Docs — Registrar tentativa se falhar; atualizar custo operacional
+
+---
+
+## Fase 8 — Modo cuidador (escopo amplo)
+
+### **9.1** — Web: tipo usuario Cuidador
+
+| Modulo | Etapas |
+|--------|--------|
+| **Backend** | Role `CUIDADOR`; cadastro; horarios semanais |
+| **Web** | CRUD cuidador |
+
+- [ ] **9.1.** Criar tipo de usuario "Cuidador", cadastro independente, horarios de atendimento semanais.
+
+#### Checklist 9.1
+
+- [ ] **9.1.a** Backend — Role `CUIDADOR` e permissoes
+- [ ] **9.1.b** Backend — Modelo horarios semanais de atendimento
+- [ ] **9.1.c** Web — CRUD cadastro cuidador
+- [ ] **9.1.d** QA — Admin cadastra cuidador; login isolado funciona
+
+### **9.2** — Mobile: modo cuidador
+
+| Modulo | Etapas |
+|--------|--------|
+| **Mobile** | Fluxo login/navegacao modo cuidador |
+| **Backend** | APIs especificas se necessario |
+
+- [ ] **9.2.** Criar modo "cuidador" no aplicativo.
+
+#### Checklist 9.2
+
+- [ ] **9.2.a** Mobile — Fluxo login/navegacao dedicado modo cuidador
+- [ ] **9.2.b** Backend — Endpoints especificos se necessario
+- [ ] **9.2.c** QA — Cuidador acessa funcoes previstas sem perfil titular/contato
+
+---
+
+## Fase 9 — Estacoes de acompanhamento (escopo amplo)
+
+### **8.1** — Estacoes fixas/movel no mapa
+
+| Modulo | Etapas |
+|--------|--------|
+| **Backend** | Modelo estacao; geolocalizacao tempo real (movel) |
+| **Web** | CRUD + mapa |
+| **Mobile** | Rastreador movel (viatura/tablet) se aplicavel |
+
+- [ ] **8.1.** Controle de Estacao de Acompanhamento (movel ou fixa), geolocalizada, mapa tempo real, cadastro completo.
+
+#### Checklist 8.1
+
+- [ ] **8.1.a** Backend — Modelo `Station` (fixa/movel, contato, horarios, lat/lng)
+- [ ] **8.1.b** Backend — API rastreio tempo real para estacao movel
+- [ ] **8.1.c** Web — CRUD estacao + selecao no mapa (clique ou manual)
+- [ ] **8.1.d** Web — Mapa eventos ao vivo com estacoes e movimentacao movel
+- [ ] **8.1.e** Mobile — App rastreador viatura/tablet (chip GPS) se aplicavel
+- [ ] **8.1.f** QA — Estacao fixa no mapa; movel atualiza posicao em tempo real
+
+---
+
+## Diagrama — visao da sequencia
+
+```mermaid
+flowchart TD
+  DONE["✅ Fase concluida<br/>1.x 2.2 5.x 6.1"]
+  F1["Fase 1 — 10.1 telefone/email"]
+  F2["Fase 2 — 2.3 SMS producao"]
+  F3["Fase 3 — 4.1 + 3.1 UX contato"]
+  F4["Fase 4 — 10.2 10.3 versao app"]
+  F5["Fase 5 — 7.1 web CRUD"]
+  F6["Fase 6 — 2.1 push background<br/>pausado"]
+  F7["Fase 7 — 11.x ligacao voz<br/>PLANO_ACAO"]
+  F8["Fase 8–9 — 9.x 8.1 cuidador/estacoes"]
+
+  DONE --> F1 --> F2 --> F3 --> F4 --> F5
+  F5 --> F6
+  F5 --> F7
+  F2 --> F7
+  F1 --> F7
+  F3 --> F7
+  F5 --> F8
+```
+
+---
+
+## Referencias
+
+- [Plano de acao — escalonamento ligacao voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md)
+- [Guia integracao Firebase/Expo/FCM](../../06-guias-rapidos/GUIA_INTEGRACAO_FIREBASE_EXPO_FCM_PUSH.md)
+- [Tentativa alarme background vc35](../../03-compilacao/problemas-e-solucoes/TENTATIVA_2026-06-22_MOBILE_ALARM_BACKGROUND_FSI_PLANOS_A_I_VC35.md)
+- [Diagnostico FCM/Expo](../mobile/DIAGNOSTICO_FCM_EXPO_2026-06-19.md)
