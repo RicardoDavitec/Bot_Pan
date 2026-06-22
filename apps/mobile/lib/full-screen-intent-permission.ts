@@ -1,25 +1,22 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
-import { Linking, Platform } from 'react-native';
+import { Linking, NativeModules, Platform } from 'react-native';
 
 const STORAGE_KEY = 'vitaguard_fsi_settings_prompted_v1';
+const { OverlayPermission } = NativeModules;
 
 function getAndroidPackage(): string {
   return Constants.expoConfig?.android?.package ?? 'br.gov.sp.franca.vitaguard';
 }
 
-/**
- * Android 14+ nao tem dialog runtime para FSI — abre a tela de configuracao uma vez.
- * Deve ser chamado apos login / bootstrap do app contato.
- */
-export async function promptFullScreenIntentPermissionIfNeeded(): Promise<void> {
+/** Abre configuracao de FSI (Android 14+) ou notificacoes do app. */
+export async function openFullScreenIntentSettings(): Promise<void> {
   if (Platform.OS !== 'android') return;
-  if (typeof Platform.Version !== 'number' || Platform.Version < 34) return;
 
-  const prompted = await AsyncStorage.getItem(STORAGE_KEY);
-  if (prompted === '1') return;
-
-  await AsyncStorage.setItem(STORAGE_KEY, '1');
+  if (OverlayPermission?.openFullScreenIntentSettings) {
+    OverlayPermission.openFullScreenIntentSettings();
+    return;
+  }
 
   const pkg = getAndroidPackage();
   try {
@@ -29,4 +26,18 @@ export async function promptFullScreenIntentPermissionIfNeeded(): Promise<void> 
   } catch {
     await Linking.openSettings().catch(() => undefined);
   }
+}
+
+/**
+ * Android 14+ — redireciona uma vez ao bootstrap; reconfigurar via menu Permissoes de alerta.
+ */
+export async function promptFullScreenIntentPermissionIfNeeded(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  if (typeof Platform.Version !== 'number' || Platform.Version < 34) return;
+
+  const prompted = await AsyncStorage.getItem(STORAGE_KEY);
+  if (prompted === '1') return;
+
+  await AsyncStorage.setItem(STORAGE_KEY, '1');
+  await openFullScreenIntentSettings();
 }

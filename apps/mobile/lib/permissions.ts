@@ -17,7 +17,11 @@ export async function checkOverlayPermission(): Promise<boolean> {
 export async function requestOverlayPermission(): Promise<void> {
   if (Platform.OS !== 'android') return;
   try {
-    OverlayPermission.requestPermission();
+    if (OverlayPermission.openOverlaySettings) {
+      OverlayPermission.openOverlaySettings();
+    } else {
+      OverlayPermission.requestPermission();
+    }
   } catch (error) {
     console.warn('[OverlayPermission] Erro ao solicitar permissao:', error);
     await Linking.openSettings().catch(() => undefined);

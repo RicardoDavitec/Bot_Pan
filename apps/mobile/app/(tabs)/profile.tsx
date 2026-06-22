@@ -301,6 +301,24 @@ export default function ProfileScreen() {
       </View>
       {/* Preferências */}
       <View style={styles.card}>
+        <Text style={styles.section}>Permissoes de alerta</Text>
+        <Text style={styles.hint}>
+          Notificacoes, tela cheia (FSI), overlay, GPS e microfone — essenciais para contatos receberem
+          alertas com o app fechado.
+        </Text>
+        <TouchableOpacity
+          style={styles.linkButton}
+          onPress={() => router.push('/alert-permissions')}
+        >
+          <View style={styles.permissionLinkRow}>
+            <Ionicons name="shield-checkmark-outline" size={22} color={colors.primary} />
+            <Text style={styles.linkText}>Gerenciar permissoes de alerta</Text>
+            <Ionicons name="chevron-forward" size={20} color={colors.primary} />
+          </View>
+        </TouchableOpacity>
+      </View>
+      {/* Preferências app */}
+      <View style={styles.card}>
         <Text style={styles.section}>Preferências</Text>
         <View style={styles.row}>
           <View style={{ flex: 1 }}>
@@ -581,7 +599,12 @@ const styles = StyleSheet.create({
   },
   logoutButtonText: { ...typography.button, color: colors.onPrimary },
   linkButton: { marginTop: spacing.md },
-  linkText: { ...typography.body, color: colors.primary, fontWeight: '600' },
+  permissionLinkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  linkText: { ...typography.body, color: colors.primary, fontWeight: '600', flex: 1 },
   deviceItem: {
     borderWidth: 1,
     borderColor: colors.border,

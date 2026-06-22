@@ -1,42 +1,33 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Alert, Platform } from 'react-native';
+import { NativeModules, Platform } from 'react-native';
 import { checkOverlayPermission, requestOverlayPermission } from '@/lib/permissions';
-import { promptFullScreenIntentPermissionIfNeeded } from '@/lib/full-screen-intent-permission';
+import { openFullScreenIntentSettings } from '@/lib/full-screen-intent-permission';
 
-const OVERLAY_PROMPT_KEY = 'vitaguard_overlay_prompted_v1';
+const { OverlayPermission } = NativeModules;
+
+async function isFullScreenIntentGranted(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  if (typeof Platform.Version === 'number' && Platform.Version < 34) return true;
+  try {
+    return await OverlayPermission.isFullScreenIntentGranted();
+  } catch {
+    return false;
+  }
+}
 
 /**
- * Permissoes Android para alerta em background:
- * 1) FSI (Notificacoes em tela cheia) — principal para auto-abrir
- * 2) Overlay — opcional/complementar (nao substitui FSI)
+ * Bootstrap silencioso — configuracao completa em Configuracoes → Permissoes de alerta.
  */
 export async function promptEmergencyAndroidPermissionsIfNeeded(): Promise<void> {
   if (Platform.OS !== 'android') return;
 
-  await promptFullScreenIntentPermissionIfNeeded();
-
-  const prompted = await AsyncStorage.getItem(OVERLAY_PROMPT_KEY);
-  if (prompted === '1') return;
-
-  const overlayGranted = await checkOverlayPermission();
-  if (overlayGranted) {
-    await AsyncStorage.setItem(OVERLAY_PROMPT_KEY, '1');
+  const fsiGranted = await isFullScreenIntentGranted();
+  if (!fsiGranted) {
+    await openFullScreenIntentSettings();
     return;
   }
 
-  await AsyncStorage.setItem(OVERLAY_PROMPT_KEY, '1');
-
-  Alert.alert(
-    'Permissao complementar (opcional)',
-    'Para melhorar alertas com o app em segundo plano, voce pode habilitar "Exibir sobre outros aplicativos". A permissao principal e "Notificacoes em tela cheia" (FSI), ja solicitada acima.',
-    [
-      {
-        text: 'Configurar overlay',
-        onPress: () => {
-          void requestOverlayPermission();
-        },
-      },
-      { text: 'Depois', style: 'cancel' },
-    ],
-  );
+  const overlayGranted = await checkOverlayPermission();
+  if (!overlayGranted) {
+    await requestOverlayPermission();
+  }
 }
