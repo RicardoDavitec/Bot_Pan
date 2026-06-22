@@ -38,7 +38,52 @@ object PanicFullScreenIntent {
       }
     }
 
-    builder.setFullScreenIntent(contentIntent, true)
+    val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+    if (launchIntent != null) {
+      launchIntent.addFlags(
+        android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
+          android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or
+          android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
+      )
+      
+      val trigger = notification.notificationRequest.trigger
+      if (trigger is FirebaseNotificationTrigger) {
+        val remoteMessage = trigger.remoteMessage
+        remoteMessage.data["panicEventId"]?.let { launchIntent.putExtra("panicEventId", it) }
+      } else {
+        val body = notification.notificationRequest.content.body
+        if (body is JSONObject) {
+          val id = body.optString("panicEventId", "")
+          if (id.isNotBlank()) {
+            launchIntent.putExtra("panicEventId", id)
+          }
+        }
+      }
+
+      var flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        flags = flags or android.app.PendingIntent.FLAG_IMMUTABLE
+      }
+
+      val options = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        android.app.ActivityOptions.makeBasic()
+          .setPendingIntentBackgroundActivityStartMode(android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+          .toBundle()
+      } else {
+        null
+      }
+
+      val customFsiIntent = android.app.PendingIntent.getActivity(
+        context,
+        notification.hashCode(),
+        launchIntent,
+        flags,
+        options
+      )
+      builder.setFullScreenIntent(customFsiIntent, true)
+    } else {
+      builder.setFullScreenIntent(contentIntent, true)
+    }
   }
 
   private fun isEmergencyPanic(notification: Notification): Boolean {
