@@ -153,7 +153,7 @@ export class PanicPushReminderWorkerService implements OnModuleInit, OnModuleDes
       });
       if (recentAttempt) continue;
 
-      const entry = this.emergencyExpoPush.buildHybridReminderEntry(
+      const entries = this.emergencyExpoPush.buildDualReminderEntries(
         tokenRow.token,
         tokenRow.ownerId,
         tokenRow.platform,
@@ -162,10 +162,10 @@ export class PanicPushReminderWorkerService implements OnModuleInit, OnModuleDes
         formattedAddress,
       );
 
-      await this.emergencyExpoPush.sendEntries(event.id, [entry]);
+      await this.emergencyExpoPush.sendEntries(event.id, entries);
 
       this.logger.log(
-        `Reenvio push hibrido evento=${event.id} contato=${tokenRow.ownerId} seq=${sentCount + 1}/${maxCount}`,
+        `Reenvio push duplo evento=${event.id} contato=${tokenRow.ownerId} seq=${sentCount + 1}/${maxCount}`,
       );
     }
   }

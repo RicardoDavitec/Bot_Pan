@@ -139,6 +139,19 @@ Erro `sms_gateway_http_400` indica resposta HTTP 400 da **Twilio** (integracao e
   - `panicPushReminderMaxCount`
 - Logs em `PanicNotificationLog` com `attemptType=EXPO_REMINDER`
 
+**Plano I (vc34 — auto-abrir background + Antigravity nativo):**
+- Reenvios H passam a ser **duplos** (`reminder_primary` data-only + `reminder_fallback` hibrido)
+- `PanicNotificationPresenter`: **fallback nativo primeiro** (FSI + `ActivityOptions` API 34); ExpoBuilder como reserva
+- `PanicFullScreenIntent`: FSI com `PendingIntent` dedicado + `MODE_BACKGROUND_ACTIVITY_START_ALLOWED`
+- `launchAppForPanic`: tenta `startActivity` sem bloquear so por FSI negado
+- Modulo `OverlayPermission` (opcional) + prompt unificado FSI + overlay em `emergency-permissions.ts`
+
+**Teste vc34 (checklist):**
+1. Deploy backend + instalar APK vc34
+2. Contato logado: conceder **Notificacoes em tela cheia** (FSI) — Settings → VitaGuard
+3. App morto/minimizado: disparar panico — auto-abrir modal (FSI) + notificacao
+4. DBeaver: `EXPO_REMINDER` com `push_kind=reminder_primary` e `reminder_fallback`
+
 ---
 
 **Teste vc32 (checklist — regressao):**

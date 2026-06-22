@@ -2,12 +2,18 @@ const fs = require('fs');
 const path = require('path');
 const {
   withMainActivity,
+  withMainApplication,
   withAndroidManifest,
   withAppBuildGradle,
   withDangerousMod,
 } = require('@expo/config-plugins');
 
-const PANIC_KOTLIN_FILES = ['PanicFullScreenIntent.kt', 'PanicNotificationPresenter.kt'];
+const PANIC_KOTLIN_FILES = [
+  'PanicFullScreenIntent.kt',
+  'PanicNotificationPresenter.kt',
+  'OverlayPermissionModule.kt',
+  'OverlayPermissionPackage.kt',
+];
 const EXPO_BUILDER_REL =
   'node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt';
 const EXPO_FCM_DELEGATE_REL =
@@ -233,9 +239,33 @@ function withExpoNotificationBuilderPatch(config) {
   ]);
 }
 
+function withMainApplicationOverlayPackage(config) {
+  return withMainApplication(config, (modConfig) => {
+    let src = modConfig.modResults.contents;
+    if (src.includes('OverlayPermissionPackage')) {
+      return modConfig;
+    }
+
+    const packageName = modConfig.android?.package ?? 'br.gov.sp.franca.vitaguard';
+    const target = 'PackageList(this).packages.apply {';
+    if (src.includes(target)) {
+      src = src.replace(
+        target,
+        `${target}\n              add(${packageName}.OverlayPermissionPackage())`
+      );
+    } else {
+      console.warn('[with-panic-lockscreen-fsi] Nao foi possivel encontrar getPackages() em MainApplication.kt');
+    }
+
+    modConfig.modResults.contents = src;
+    return modConfig;
+  });
+}
+
 module.exports = function withPanicLockscreenFsi(config) {
   config = withPanicKotlinFile(config);
   config = withMainActivityLockScreen(config);
+  config = withMainApplicationOverlayPackage(config);
   config = withMainActivityManifestFlags(config);
   config = withPanicGradleDeps(config);
   config = withExpoNotificationBuilderPatch(config);

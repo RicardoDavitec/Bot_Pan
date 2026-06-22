@@ -4,9 +4,15 @@
  */
 import '@/lib/background-notification-task';
 import { registerBackgroundNotificationTask } from '@/lib/background-notification-task';
-import { promptFullScreenIntentPermissionIfNeeded } from '@/lib/full-screen-intent-permission';
+import { promptEmergencyAndroidPermissionsIfNeeded } from '@/lib/emergency-permissions';
 import { bootstrapEmergencyNotifications } from '@/lib/panic-notification';
+import { getStoredUser } from '@/lib/storage';
 
 void bootstrapEmergencyNotifications();
 void registerBackgroundNotificationTask();
-void promptFullScreenIntentPermissionIfNeeded();
+void getStoredUser()
+  .then((raw) => {
+    if (!raw) return;
+    return promptEmergencyAndroidPermissionsIfNeeded();
+  })
+  .catch(() => undefined);

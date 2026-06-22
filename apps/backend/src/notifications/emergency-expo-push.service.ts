@@ -19,7 +19,7 @@ export type ExpoPushSendEntry = {
   ownerId: string;
   platform?: string | null;
   attemptType: 'EXPO_RESPONSE' | 'EXPO_REMINDER';
-  pushKind?: 'primary' | 'fallback' | 'reminder';
+  pushKind?: 'primary' | 'fallback' | 'reminder_primary' | 'reminder_fallback';
 };
 
 @Injectable()
@@ -56,6 +56,36 @@ export class EmergencyExpoPushService {
     ];
   }
 
+  /** Plano I — reenvio duplo (data-only acorda presenter + hibrido garante entrega). */
+  buildDualReminderEntries(
+    token: string,
+    ownerId: string,
+    platform: string | null | undefined,
+    panicEvent: EmergencyPushEvent,
+    owner: EmergencyPushOwner,
+    formattedAddress: string,
+  ): ExpoPushSendEntry[] {
+    return [
+      {
+        message: this.buildDataOnlyPushMessage(token, panicEvent, owner, formattedAddress),
+        token,
+        ownerId,
+        platform,
+        attemptType: 'EXPO_REMINDER',
+        pushKind: 'reminder_primary',
+      },
+      {
+        message: this.buildHybridFallbackPushMessage(token, panicEvent, owner, formattedAddress),
+        token,
+        ownerId,
+        platform,
+        attemptType: 'EXPO_REMINDER',
+        pushKind: 'reminder_fallback',
+      },
+    ];
+  }
+
+  /** @deprecated use buildDualReminderEntries */
   buildHybridReminderEntry(
     token: string,
     ownerId: string,
@@ -70,7 +100,7 @@ export class EmergencyExpoPushService {
       ownerId,
       platform,
       attemptType: 'EXPO_REMINDER',
-      pushKind: 'reminder',
+      pushKind: 'reminder_fallback',
     };
   }
 

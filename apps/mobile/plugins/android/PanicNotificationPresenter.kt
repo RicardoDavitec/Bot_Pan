@@ -64,12 +64,17 @@ object PanicNotificationPresenter {
       return false
     }
 
-    val presented = try {
-      presentWithExpoBuilder(context, remoteMessage)
-    } catch (error: Exception) {
-      Log.e(TAG, "ExpoNotificationBuilder falhou, usando fallback", error)
-      presentFallback(context, remoteMessage, title, message)
-    }
+    val presented =
+      if (presentFallback(context, remoteMessage, title, message)) {
+        true
+      } else {
+        try {
+          presentWithExpoBuilder(context, remoteMessage)
+        } catch (error: Exception) {
+          Log.e(TAG, "ExpoNotificationBuilder falhou apos fallback", error)
+          false
+        }
+      }
 
     if (presented) {
       launchAppForPanic(context, remoteMessage)
@@ -171,18 +176,34 @@ object PanicNotificationPresenter {
     return launchIntent
   }
 
-  private fun createLaunchPendingIntent(context: Context, remoteMessage: RemoteMessage): PendingIntent? {
+  private fun createLaunchPendingIntent(
+    context: Context,
+    remoteMessage: RemoteMessage,
+    requestCodeOffset: Int = 0,
+  ): PendingIntent? {
     val launchIntent = createLaunchIntent(context, remoteMessage) ?: return null
     var flags = PendingIntent.FLAG_UPDATE_CURRENT
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
       flags = flags or PendingIntent.FLAG_IMMUTABLE
     }
-    return PendingIntent.getActivity(context, remoteMessage.hashCode(), launchIntent, flags)
+    val options = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+      android.app.ActivityOptions.makeBasic()
+        .setPendingIntentBackgroundActivityStartMode(android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+        .toBundle()
+    } else {
+      null
+    }
+    return PendingIntent.getActivity(
+      context,
+      remoteMessage.hashCode() + requestCodeOffset,
+      launchIntent,
+      flags,
+      options,
+    )
   }
 
   /** Abre o app sem toque (FSI + startActivity quando permitido). */
   private fun launchAppForPanic(context: Context, remoteMessage: RemoteMessage) {
-    if (!canUseFullScreenIntent(context)) return
     val launchIntent = createLaunchIntent(context, remoteMessage) ?: return
     try {
       context.startActivity(launchIntent)
@@ -194,6 +215,7 @@ object PanicNotificationPresenter {
   private fun applyPersistentEmergencyFlags(
     builder: NotificationCompat.Builder,
     contentIntent: PendingIntent,
+    fullScreenIntent: PendingIntent,
     context: Context,
   ) {
     builder.setAutoCancel(false)
@@ -206,7 +228,7 @@ object PanicNotificationPresenter {
       builder.setTimeoutAfter(0)
     }
     if (canUseFullScreenIntent(context)) {
-      builder.setFullScreenIntent(contentIntent, true)
+      builder.setFullScreenIntent(fullScreenIntent, true)
     }
   }
 
@@ -236,6 +258,8 @@ object PanicNotificationPresenter {
   ): Boolean {
     val identifier = resolveNotificationTag(remoteMessage)
     val contentIntent = createLaunchPendingIntent(context, remoteMessage) ?: return false
+    val fullScreenIntent =
+      createLaunchPendingIntent(context, remoteMessage, requestCodeOffset = 1) ?: contentIntent
     val iconRes = context.applicationInfo.icon
 
     val builder = NotificationCompat.Builder(context, CHANNEL_ID)
@@ -245,7 +269,7 @@ object PanicNotificationPresenter {
       .setStyle(NotificationCompat.BigTextStyle().bigText(message))
       .setContentIntent(contentIntent)
 
-    applyPersistentEmergencyFlags(builder, contentIntent, context)
+    applyPersistentEmergencyFlags(builder, contentIntent, fullScreenIntent, context)
 
     NotificationManagerCompat.from(context).notify(identifier, NOTIFY_ID, builder.build())
     Log.i(TAG, "Notificacao persistente via fallback tag=$identifier")

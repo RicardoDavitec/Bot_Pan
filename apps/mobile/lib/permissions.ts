@@ -1,6 +1,28 @@
-import { Linking, Alert, Platform } from 'react-native';
+import { Linking, Alert, Platform, NativeModules } from 'react-native';
 import * as Location from 'expo-location';
 import { Audio } from 'expo-av';
+
+const { OverlayPermission } = NativeModules;
+
+export async function checkOverlayPermission(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  try {
+    return await OverlayPermission.isGranted();
+  } catch (error) {
+    console.warn('[OverlayPermission] Erro ao verificar permissao:', error);
+    return false;
+  }
+}
+
+export async function requestOverlayPermission(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  try {
+    OverlayPermission.requestPermission();
+  } catch (error) {
+    console.warn('[OverlayPermission] Erro ao solicitar permissao:', error);
+    await Linking.openSettings().catch(() => undefined);
+  }
+}
 
 export async function requestLocationPermission(): Promise<boolean> {
   const { status } = await Location.requestForegroundPermissionsAsync();

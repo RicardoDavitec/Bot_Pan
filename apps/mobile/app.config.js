@@ -71,7 +71,7 @@ module.exports = {
         backgroundColor: '#ffffff',
       },
       package: androidPackage,
-      versionCode: 33,
+      versionCode: 34,
       googleServicesFile: './google-services.json',
       permissions: [
         'ACCESS_FINE_LOCATION',
@@ -80,6 +80,7 @@ module.exports = {
         'VIBRATE',
         'WAKE_LOCK',
         'USE_FULL_SCREEN_INTENT',
+        'SYSTEM_ALERT_WINDOW',
         'RECEIVE_BOOT_COMPLETED',
         'FOREGROUND_SERVICE',
         'SCHEDULE_EXACT_ALARM',
