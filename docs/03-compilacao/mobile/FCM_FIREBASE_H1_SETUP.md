@@ -149,5 +149,6 @@ adb logcat | grep -iE 'fcm|firebase|expo.modules.notifications'
 
 ## Referencias
 
+- [**Guia completo Firebase + Expo + FCM (06-guias-rapidos)**](../../06-guias-rapidos/GUIA_INTEGRACAO_FIREBASE_EXPO_FCM_PUSH.md)
 - [Expo — FCM credentials](https://docs.expo.dev/push-notifications/fcm-credentials/)
 - `docs/05-gestao-projeto/mobile/RASTREIO_ALARM_BACKGROUND_2026-06-16.md`

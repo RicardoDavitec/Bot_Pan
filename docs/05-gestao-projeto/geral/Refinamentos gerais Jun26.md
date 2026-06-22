@@ -4,7 +4,7 @@
 - [x] 1.1. Integrar Botôes de disparo de pânico e Chave Liga/desliga em um único botão. Rever a funcionalidade da chave liga e desliga.
 - [x] 1.2. A janela do botão "* Acionar emergência" tem três botões sem função (Respiração, Pressãp e Consciência). Retirar os botôes.
 - [x] 1.3. Por que existem dois ícones de menu (Histórico e history[id]) na barra de menús? Eliminar o history[id].
-- [~] 2.1. App em background — **vc32 Plano F** (data-only persistente + FSI auto-abrir) em teste
+- [~] 2.1. App em background — **NAO concluido** (16–22/06: Planos A–I + permissoes vc35). Push chega e toque abre app; **auto-abrir modal/FSI falha** com app morto/minimizado/bloqueado mesmo com FSI+overlay+push concedidos no perfil. Retomar depois. Ver [`TENTATIVA_2026-06-22_MOBILE_ALARM_BACKGROUND_FSI_PLANOS_A_I_VC35.md`](../../03-compilacao/problemas-e-solucoes/TENTATIVA_2026-06-22_MOBILE_ALARM_BACKGROUND_FSI_PLANOS_A_I_VC35.md).
 - [x] 2.2. Otimizar para econmomizar bateria
 - [ ] 10.1. A janela de convite de contato precisa incluir campos de e-mail e telefone (campo Obrigatório). O contato salvo na tabela USER deve ser replicada na tabela EmergencyContact.
 - [ ] 10.2. Ao rodar o app, ele deve verificar se a versão do APP está atualizada com a mais recente no registro da tabela AppRelease (Android ou Apple). Chamar página de download pode ser uma opção.  

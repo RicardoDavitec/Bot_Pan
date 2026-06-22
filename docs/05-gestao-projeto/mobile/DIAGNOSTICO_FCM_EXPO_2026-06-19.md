@@ -152,6 +152,8 @@ Erro `sms_gateway_http_400` indica resposta HTTP 400 da **Twilio** (integracao e
 3. App morto/minimizado: disparar panico — auto-abrir modal (FSI) + notificacao
 4. DBeaver: `EXPO_REMINDER` com `push_kind=reminder_primary` e `reminder_fallback`
 
+**Resultado vc34/vc35 (22/06/2026):** comportamento identico ao vc33 — notificacao chega, toque abre app, auto-abrir so em foreground. **vc35:** todas permissoes (push, FSI, overlay, GPS, microfone) concedidas via tela **Permissoes de alerta** — **sem efeito**. Item 2.1 **nao concluido**. Registro completo: [`TENTATIVA_2026-06-22_MOBILE_ALARM_BACKGROUND_FSI_PLANOS_A_I_VC35.md`](../../03-compilacao/problemas-e-solucoes/TENTATIVA_2026-06-22_MOBILE_ALARM_BACKGROUND_FSI_PLANOS_A_I_VC35.md).
+
 ---
 
 **Teste vc32 (checklist — regressao):**

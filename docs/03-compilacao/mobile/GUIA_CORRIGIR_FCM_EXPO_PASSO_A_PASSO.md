@@ -247,6 +247,7 @@ APP_VARIANT=vitaguard ./scripts/verify-fcm-setup.sh
 
 ## Referencias
 
+- [**Guia completo Firebase + Expo + FCM (06-guias-rapidos)**](../../06-guias-rapidos/GUIA_INTEGRACAO_FIREBASE_EXPO_FCM_PUSH.md)
 - [Expo — FCM credentials](https://docs.expo.dev/push-notifications/fcm-credentials/)
 - [`FCM_FIREBASE_H1_SETUP.md`](FCM_FIREBASE_H1_SETUP.md)
 - [`DIAGNOSTICO_FCM_EXPO_2026-06-19.md`](../../05-gestao-projeto/mobile/DIAGNOSTICO_FCM_EXPO_2026-06-19.md)
