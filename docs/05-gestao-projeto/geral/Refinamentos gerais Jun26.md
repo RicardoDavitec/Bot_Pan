@@ -16,7 +16,7 @@ Criterios: **dependencias tecnicas** → **dados cadastrais** → **UX contato**
 | **2** | Fallback | **2.3** | Backend, Infra | Concluido | 10.1 ✅ |
 | **3** | UX contato | **4.1** | Mobile | Concluido | — |
 | **4** | Governanca | **3.1** | Mobile, Backend, Web | Concluido | — |
-| **5** | Distribuicao | **10.2**, **10.3** | Mobile, Backend | Pendente | 6.1 (portal APK) ✅ |
+| **5** | Distribuicao | **10.2**, **10.3** | Mobile, Backend | Implementado (QA pendente) | 6.1 (portal APK) ✅ |
 | **6** | Web admin | **7.1** | Web | Pendente | — |
 | **7** | Push nativo | **2.1** | Mobile, Backend | Pausado | Tentativa vc35; retomar com plano data-only |
 | **8** | Escalonamento voz | **11.1–11.5** | Backend, Web, Mobile, Infra | Pendente | **10.1**, **2.3**, **4.1** — [plano voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md) |
@@ -62,23 +62,23 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 - [x] 2.3.d QA — `SMS_IMMEDIATE success=true` no DBeaver
 - [x] 2.3.e QA — Escalonamento SLA 90s dispara SMS se sem readReceipt
 
-**Fase 3 — 4.1 e 3.1** ✅ (QA mobile pendente)
+**Fase 3 — 4.1 e 3.1** ✅
 
 - [x] 4.1.a Mobile — Rotulo/cor/icone PANIC vs HEALTH na lista recebidos
 - [x] 4.1.b Mobile — Diferenciacao no detalhe do alerta
-- [ ] 4.1.c QA — Disparar PANIC e HEALTH; conferir UI contato
+- [x] 4.1.c QA — Disparar PANIC e HEALTH; conferir UI contato (vc38, 23/06/26)
 - [x] 3.1.a Mobile — Modal justificativa obrigatoria ao sair como contato
 - [x] 3.1.b Backend — Campo justificativa + AuditLog antes delecao logica
 - [x] 3.1.c Web — Exibir justificativa no admin
-- [ ] 3.1.d QA — Exclusao gera registro auditoria consultavel
+- [x] 3.1.d QA — Exclusao gera registro auditoria consultavel (vc38, 23/06/26)
 
-**Fase 4 — 10.2 e 10.3**
+**Fase 4 — 10.2 e 10.3** (implementado — QA pendente)
 
-- [ ] 10.2.a Backend — Endpoint consulta `AppRelease` por plataforma
-- [ ] 10.2.b Mobile — Bootstrap compara versao local vs servidor
-- [ ] 10.2.c Mobile — Modal/link download quando desatualizado
-- [ ] 10.3.a Mobile — Menu configuracoes: Verificar atualizacoes
-- [ ] 10.3.b Web — Manter registros `AppRelease` atualizados
+- [x] 10.2.a Backend — Endpoint consulta `AppRelease` por plataforma
+- [x] 10.2.b Mobile — Bootstrap compara versao local vs servidor
+- [x] 10.2.c Mobile — Modal/link download quando desatualizado
+- [x] 10.3.a Mobile — Menu configuracoes: Verificar atualizacoes
+- [x] 10.3.b Web — Manter registros `AppRelease` atualizados (portal + admin; hint operacional)
 - [ ] 10.3.c QA — Simular versao antiga; fluxo download funciona
 
 **Fase 5 — 7.1**
@@ -211,7 +211,7 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 
 - [x] **4.1.a** Mobile — Lista recebidos: badge/rotulo visual por `eventType`
 - [x] **4.1.b** Mobile — Tela detalhe: titulo e cor distintos PANIC vs HEALTH
-- [ ] **4.1.c** QA — Disparar PANIC e HEALTH; contato identifica tipo corretamente
+- [x] **4.1.c** QA — Disparar PANIC e HEALTH; contato identifica tipo corretamente ✅ vc38 23/06/26 ✅ vc38 23/06/26
 
 ### **3.1** — Cancelamento de papel de contato com auditoria
 
@@ -229,7 +229,14 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 - [x] **3.1.b** Backend — Persistir justificativa em `EmergencyContact` antes da delecao logica
 - [x] **3.1.c** Backend — Registrar `AuditLog` com acao de cancelamento de contato
 - [x] **3.1.d** Web — Exibir justificativa no historico admin
-- [ ] **3.1.e** QA — Cancelamento sem justificativa bloqueado; com justificativa gera auditoria
+- [x] **3.1.e** QA — Cancelamento sem justificativa bloqueado; com justificativa gera auditoria ✅ vc38 23/06/26
+
+#### Encerramento Fase 3 (23/06/26)
+
+- **APK QA:** `bot_pan_vitaguard_v2.09_vc38_23-06-26_13-32.apk`
+- **Commit:** `15fada0` — alertas PANIC/HEALTH + sair papel contato + migration `leave_justification`
+- **Validado:** badges por tipo de alerta; modal justificativa; admin exibe saida de contato
+- **Deploy:** backend + migration via `scripts/deploy-fase3-vc38.sh`
 
 ---
 
@@ -244,16 +251,16 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 | **Mobile** | Menu configuracoes: "Verificar atualizacoes" |
 | **Web** | Manter `AppRelease` atualizado (portal 6.1 ✅) |
 
-- [ ] **10.2.** Ao rodar o app, verificar versao contra `AppRelease` (Android/Apple); opcao abrir pagina de download.
-- [ ] **10.3.** Opcao verificar/instalar atualizacoes no menu de configuracoes.
+- [x] **10.2.** Ao rodar o app, verificar versao contra `AppRelease` (Android/Apple); opcao abrir pagina de download.
+- [x] **10.3.** Opcao verificar/instalar atualizacoes no menu de configuracoes.
 
 #### Checklist 10.2 / 10.3
 
-- [ ] **10.2.a** Backend — GET versao atual por plataforma (`AppRelease`)
-- [ ] **10.2.b** Mobile — Bootstrap: comparar `versionCode`/`version` com resposta API
-- [ ] **10.2.c** Mobile — Modal ou deep link para pagina de download (portal 6.1)
-- [ ] **10.3.a** Mobile — Item "Verificar atualizacoes" em configuracoes/perfil
-- [ ] **10.3.b** Web — Processo operacional: publicar nova versao em `AppRelease`
+- [x] **10.2.a** Backend — GET `/app-releases/latest` por plataforma/variante
+- [x] **10.2.b** Mobile — Bootstrap: comparar `versionCode`/`version` com resposta API
+- [x] **10.2.c** Mobile — Modal ou deep link para pagina de download (portal 6.1)
+- [x] **10.3.a** Mobile — Item "Verificar atualizacoes" em configuracoes/perfil
+- [x] **10.3.b** Web — Processo operacional: publicar nova versao em `AppRelease` (admin distribuicao)
 - [ ] **10.3.c** QA — App desatualizado exibe aviso; app atualizado nao exibe
 
 ---
