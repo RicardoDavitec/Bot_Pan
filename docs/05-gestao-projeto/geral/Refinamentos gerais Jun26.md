@@ -11,23 +11,25 @@ Criterios: **dependencias tecnicas** → **dados cadastrais** → **UX contato**
 
 | Ordem | Fase | Item | Modulo(s) | Status | Depende de |
 |-------|------|------|-----------|--------|------------|
-| — | ✅ Concluido | 1.1–1.4, 2.2, 5.1–5.3, 6.1 | Mobile / Web | `[x]` | — |
-| **1** | Cadastro | **10.1** | Mobile, Backend, Web | `[ ]` | — |
-| **2** | Fallback | **2.3** | Backend, Infra | `[ ]` | 10.1 (telefones validos) |
-| **3** | UX contato | **4.1** | Mobile | `[ ]` | — |
-| **4** | Governanca | **3.1** | Mobile, Backend | `[ ]` | — |
-| **5** | Distribuicao | **10.2**, **10.3** | Mobile, Backend | `[ ]` | 6.1 (portal APK) ✅ |
-| **6** | Web admin | **7.1** | Web | `[ ]` | — |
-| **7** | Push nativo | **2.1** | Mobile, Backend | `[~]` | Tentativa vc35; retomar com plano data-only |
-| **8** | Escalonamento voz | **11.1–11.5** | Backend, Web, Mobile, Infra | `[ ]` | **10.1**, **2.3**, **4.1** — [plano voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md) |
-| **9** | Cuidador | **9.1**, **9.2** | Web, Mobile | `[ ]` | 7.1 desejavel |
-| **10** | Operacao mapa | **8.1** | Web, Backend, Mobile | `[ ]` | 9.x desejavel |
+| — | ✅ Concluido | 1.1–1.4, 2.2, 5.1–5.3, 6.1 | Mobile / Web | Concluido | — |
+| **1** | Cadastro | **10.1** | Mobile, Backend, Web | Concluido | — |
+| **2** | Fallback | **2.3** | Backend, Infra | Pendente | 10.1 (telefones validos) |
+| **3** | UX contato | **4.1** | Mobile | Pendente | — |
+| **4** | Governanca | **3.1** | Mobile, Backend | Pendente | — |
+| **5** | Distribuicao | **10.2**, **10.3** | Mobile, Backend | Pendente | 6.1 (portal APK) ✅ |
+| **6** | Web admin | **7.1** | Web | Pendente | — |
+| **7** | Push nativo | **2.1** | Mobile, Backend | Pausado | Tentativa vc35; retomar com plano data-only |
+| **8** | Escalonamento voz | **11.1–11.5** | Backend, Web, Mobile, Infra | Pendente | **10.1**, **2.3**, **4.1** — [plano voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md) |
+| **9** | Cuidador | **9.1**, **9.2** | Web, Mobile | Pendente | 7.1 desejavel |
+| **10** | Operacao mapa | **8.1** | Web, Backend, Mobile | Pendente | 9.x desejavel |
+
+> Checkboxes interativos funcionam apenas em **listas** abaixo (sintaxe GFM `- [ ]` / `- [x]`). Na tabela, use os status em texto.
 
 ---
 
 ## Checklist consolidado
 
-Legenda: `[x]` concluido | `[ ]` pendente | `[~]` parcial / pausado
+Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ainda aberto
 
 ### Concluidos
 
@@ -43,15 +45,17 @@ Legenda: `[x]` concluido | `[ ]` pendente | `[~]` parcial / pausado
 
 ### Pendentes — ordem de execucao
 
-**Fase 1 — 10.1**
-- [ ] 10.1.a Backend — DTO e validacao email/telefone obrigatorios
-- [ ] 10.1.b Backend — Replicar USER → EmergencyContact no convite
-- [ ] 10.1.c Banco — Colunas/constraints; migration se necessario
-- [ ] 10.1.d Mobile — Formulario convite/aceite com campos obrigatorios
-- [ ] 10.1.e Web — Painel cadastro contatos alinhado
+**Fase 1 — 10.1** ✅
+
+- [x] 10.1.a Backend — DTO e validacao email/telefone obrigatorios
+- [x] 10.1.b Backend — Replicar USER → EmergencyContact no convite
+- [x] 10.1.c Banco — Colunas/constraints; migration se necessario
+- [x] 10.1.d Mobile — Formulario convite/aceite com campos obrigatorios
+- [x] 10.1.e Web — Painel cadastro contatos alinhado
 - [ ] 10.1.f QA — Convite E2E; telefone persiste em ambas tabelas
 
 **Fase 2 — 2.3**
+
 - [ ] 2.3.a Infra — `SMS_ENABLED` e credenciais Twilio no servidor
 - [ ] 2.3.b Twilio — Messaging Service e numeros autorizados (corrigir HTTP 400)
 - [ ] 2.3.c Backend — Validar `SmsNotificationService` em producao
@@ -59,6 +63,7 @@ Legenda: `[x]` concluido | `[ ]` pendente | `[~]` parcial / pausado
 - [ ] 2.3.e QA — Escalonamento SLA 90s dispara SMS se sem readReceipt
 
 **Fase 3 — 4.1 e 3.1**
+
 - [ ] 4.1.a Mobile — Rotulo/cor/icone PANIC vs HEALTH na lista recebidos
 - [ ] 4.1.b Mobile — Diferenciacao no detalhe do alerta
 - [ ] 4.1.c QA — Disparar PANIC e HEALTH; conferir UI contato
@@ -68,6 +73,7 @@ Legenda: `[x]` concluido | `[ ]` pendente | `[~]` parcial / pausado
 - [ ] 3.1.d QA — Exclusao gera registro auditoria consultavel
 
 **Fase 4 — 10.2 e 10.3**
+
 - [ ] 10.2.a Backend — Endpoint consulta `AppRelease` por plataforma
 - [ ] 10.2.b Mobile — Bootstrap compara versao local vs servidor
 - [ ] 10.2.c Mobile — Modal/link download quando desatualizado
@@ -76,17 +82,20 @@ Legenda: `[x]` concluido | `[ ]` pendente | `[~]` parcial / pausado
 - [ ] 10.3.c QA — Simular versao antiga; fluxo download funciona
 
 **Fase 5 — 7.1**
+
 - [ ] 7.1.a Web — Formularios usuarios: largura/textarea adequados
 - [ ] 7.1.b Web — Formularios contatos: largura/textarea adequados
 - [ ] 7.1.c QA — Revisao visual paineis CRUD
 
 **Fase 6 — 2.1 (pausado)**
-- [~] 2.1.a Mobile — Retomar path data-only / presenter (ver TENTATIVA vc35)
+
+- [ ] 2.1.a Mobile — Retomar path data-only / presenter (ver TENTATIVA vc35) *(pausado)*
 - [ ] 2.1.b Backend — Ajustar push duplo primary vs fallback se necessario
 - [ ] 2.1.c QA — Auto-abrir modal app morto/minimizado/bloqueado
 - [ ] 2.1.d Docs — Registrar resultado em problemas-e-solucoes
 
 **Fase 7 — 11.x ligacao voz** → [plano detalhado](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md)
+
 - [ ] 11.1.a Backend — `VoiceNotificationService` + env vars
 - [ ] 11.1.b Backend — Webhooks Twilio + TwiML PT-BR
 - [ ] 11.1.c Backend — Extensao `PanicEscalationWorkerService`
@@ -101,6 +110,7 @@ Legenda: `[x]` concluido | `[ ]` pendente | `[~]` parcial / pausado
 - [ ] 11.5.b Docs — Registrar tentativas e custo operacional
 
 **Fase 8 — 9.x cuidador**
+
 - [ ] 9.1.a Backend — Role CUIDADOR + horarios semanais
 - [ ] 9.1.b Web — CRUD cuidador
 - [ ] 9.2.a Mobile — Fluxo modo cuidador
@@ -108,6 +118,7 @@ Legenda: `[x]` concluido | `[ ]` pendente | `[~]` parcial / pausado
 - [ ] 9.x.c QA — Cadastro e uso modo cuidador E2E
 
 **Fase 9 — 8.1 estacoes**
+
 - [ ] 8.1.a Backend — Modelo estacao + geolocalizacao movel
 - [ ] 8.1.b Web — CRUD estacao + mapa tempo real
 - [ ] 8.1.c Mobile — Rastreador viatura/tablet (se aplicavel)
@@ -147,15 +158,15 @@ Legenda: `[x]` concluido | `[ ]` pendente | `[~]` parcial / pausado
 
 **Por que primeiro:** pre-requisito de **SMS**, **ligacao voz (11.x)** e fallback offline.
 
-- [ ] **10.1.** A janela de convite de contato precisa incluir campos de e-mail e telefone (obrigatorios). O contato salvo na tabela USER deve ser replicado na tabela EmergencyContact.
+- [x] **10.1.** A janela de convite de contato precisa incluir campos de e-mail e telefone (obrigatorios). O contato salvo na tabela USER deve ser replicado na tabela EmergencyContact.
 
 #### Checklist 10.1
 
-- [ ] **10.1.a** Backend — DTO convite/contato: `email` e `phone` obrigatorios com validacao
-- [ ] **10.1.b** Backend — Ao aceitar convite, replicar dados do `User` em `EmergencyContact`
-- [ ] **10.1.c** Banco — Colunas e constraints; migration Prisma se necessario
-- [ ] **10.1.d** Mobile — Formulario convite/aceite: campos obrigatorios + feedback de erro
-- [ ] **10.1.e** Web — Painel cadastro contatos com mesmos campos obrigatorios
+- [x] **10.1.a** Backend — DTO convite/contato: `email` e `phone` obrigatorios com validacao
+- [x] **10.1.b** Backend — Ao aceitar convite, replicar dados do `User` em `EmergencyContact`
+- [x] **10.1.c** Banco — Colunas e constraints; migration Prisma se necessario
+- [x] **10.1.d** Mobile — Formulario convite/aceite: campos obrigatorios + feedback de erro
+- [x] **10.1.e** Web — Painel cadastro contatos com mesmos campos obrigatorios
 - [ ] **10.1.f** QA — E2E convite: telefone/email gravados em USER e EmergencyContact
 
 ---
@@ -276,11 +287,11 @@ Legenda: `[x]` concluido | `[ ]` pendente | `[~]` parcial / pausado
 | **Backend** | Ajustar push duplo se necessario (`primary` vs `fallback`) |
 | **Docs** | Seguir [`TENTATIVA_2026-06-22_...VC35.md`](../../03-compilacao/problemas-e-solucoes/TENTATIVA_2026-06-22_MOBILE_ALARM_BACKGROUND_FSI_PLANOS_A_I_VC35.md) secao 9 |
 
-- [~] **2.1.** App em background — **NAO concluido** (16–22/06: Planos A–I + permissoes vc35). Push chega e toque abre app; **auto-abrir modal/FSI falha** com app morto/minimizado/bloqueado. **Retomar apos fases 1–5.** Ver tentativa mal-sucedida (link acima).
+- [ ] **2.1.** App em background — **NAO concluido** *(pausado)* (16–22/06: Planos A–I + permissoes vc35). Push chega e toque abre app; **auto-abrir modal/FSI falha** com app morto/minimizado/bloqueado. **Retomar apos fases 1–5.** Ver tentativa mal-sucedida (link acima).
 
 #### Checklist 2.1
 
-- [~] **2.1.a** Mobile — Garantir entrega via path `primary` data-only (nao repetir armadilhas hibrido vc27–vc31)
+- [ ] **2.1.a** Mobile — Garantir entrega via path `primary` data-only (nao repetir armadilhas hibrido vc27–vc31) *(pausado)*
 - [ ] **2.1.b** Mobile — `PanicNotificationPresenter` + FSI nativo em background/morto
 - [ ] **2.1.c** Backend — Revisar push duplo: fallback silencioso ou delay se necessario
 - [ ] **2.1.d** QA — App morto: auto-abrir modal sem toque na notificacao

@@ -188,6 +188,15 @@ export function AdminContactsPage() {
       setError('Selecione o usuário dono do contato.');
       return;
     }
+    if (!newContact.email.trim()) {
+      setError('Email do contato é obrigatório.');
+      return;
+    }
+    const phoneDigits = newContact.phone.replace(/\D/g, '');
+    if (phoneDigits.length !== 10 && phoneDigits.length !== 11) {
+      setError('Telefone do contato é obrigatório (10 ou 11 dígitos com DDD).');
+      return;
+    }
     setSaving('create-contact');
     setError(null);
     setMessage(null);
@@ -196,9 +205,9 @@ export function AdminContactsPage() {
         method: 'POST',
         body: JSON.stringify({
           name: newContact.name,
-          email: newContact.email || undefined,
+          email: newContact.email.trim(),
           cpf: newContact.cpf,
-          phone: newContact.phone || undefined,
+          phone: phoneDigits,
           contactUserId: newContact.contactUserId || undefined,
         }),
       });
@@ -215,6 +224,15 @@ export function AdminContactsPage() {
   async function saveContact(contact: ContactItem) {
     const draft = draftByContactId[contact.id];
     if (!draft) return;
+    if (!draft.email.trim()) {
+      setError('Email do contato é obrigatório.');
+      return;
+    }
+    const phoneDigits = draft.phone.replace(/\D/g, '');
+    if (phoneDigits.length !== 10 && phoneDigits.length !== 11) {
+      setError('Telefone do contato é obrigatório (10 ou 11 dígitos com DDD).');
+      return;
+    }
 
     setSaving(contact.id);
     setError(null);
@@ -224,9 +242,9 @@ export function AdminContactsPage() {
         method: 'PATCH',
         body: JSON.stringify({
           name: draft.name,
-          email: draft.email || undefined,
+          email: draft.email.trim(),
           cpf: draft.cpf,
-          phone: draft.phone || undefined,
+          phone: phoneDigits,
           contactUserId: draft.contactUserId || null,
         }),
       });
@@ -287,8 +305,8 @@ export function AdminContactsPage() {
               <input value={newContact.name} onChange={(e) => setNewContact((s) => ({ ...s, name: e.target.value }))} required />
             </label>
             <label>
-              Email (opcional)
-              <input type="email" value={newContact.email} onChange={(e) => setNewContact((s) => ({ ...s, email: e.target.value }))} />
+              Email
+              <input type="email" value={newContact.email} onChange={(e) => setNewContact((s) => ({ ...s, email: e.target.value }))} required />
             </label>
             <label>
               CPF
@@ -296,7 +314,7 @@ export function AdminContactsPage() {
             </label>
             <label>
               Telefone
-              <input value={newContact.phone} onChange={(e) => setNewContact((s) => ({ ...s, phone: e.target.value }))} />
+              <input value={newContact.phone} onChange={(e) => setNewContact((s) => ({ ...s, phone: e.target.value }))} required placeholder="(00) 00000-0000" />
             </label>
             <label>
               Usuário vinculado (opcional)

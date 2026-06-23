@@ -48,6 +48,7 @@ export default function RegisterScreen() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [cpf, setCpf] = useState('');
   const [password, setPassword] = useState('');
   const [supportOnly, setSupportOnly] = useState(false);
@@ -115,6 +116,14 @@ export default function RegisterScreen() {
     setContactCpfs(next);
   }
 
+  function handlePhoneChange(text: string) {
+    const d = stripDigits(text).slice(0, 11);
+    if (d.length <= 2) setPhone(d.length ? `(${d}` : '');
+    else if (d.length <= 6) setPhone(`(${d.slice(0, 2)}) ${d.slice(2)}`);
+    else if (d.length <= 10) setPhone(`(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`);
+    else setPhone(`(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7, 11)}`);
+  }
+
   async function handleRegister() {
     Keyboard.dismiss();
     if (!termsAccepted) {
@@ -129,6 +138,11 @@ export default function RegisterScreen() {
     const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
     if (!fullName || !email.trim() || !password) {
       setError('Preencha nome, sobrenome, e-mail e senha.');
+      return;
+    }
+    const phoneDigits = stripDigits(phone);
+    if (phoneDigits.length !== 10 && phoneDigits.length !== 11) {
+      setError('Informe um telefone válido com DDD (10 ou 11 dígitos).');
       return;
     }
     if (password.length < 6) {
@@ -162,6 +176,7 @@ export default function RegisterScreen() {
         neighborhood: neighborhood || undefined,
         city: city || undefined,
         state: state || undefined,
+        phone: phoneDigits,
       });
 
       if (result.accountStatus === 'PENDING' || /pendente/i.test(result.message ?? '')) {
@@ -302,6 +317,16 @@ export default function RegisterScreen() {
           onChangeText={setEmail}
           keyboardType="email-address"
           autoCapitalize="none"
+        />
+        <Text style={styles.label}>Telefone *</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="(00) 00000-0000"
+          placeholderTextColor={colors.gray}
+          value={phone}
+          onChangeText={handlePhoneChange}
+          keyboardType="phone-pad"
+          maxLength={16}
         />
         <Text style={styles.label}>CPF *</Text>
         <TextInput

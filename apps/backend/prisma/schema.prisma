@@ -121,7 +121,7 @@ model EmergencyContact {
   userId        String   @map("user_id")
   cpf           String
   name          String
-  phone         String?
+  phone         String
   email         String
   contactUserId String?  @map("contact_user_id")
   createdAt     DateTime @default(now()) @map("created_at")

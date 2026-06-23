@@ -6,6 +6,8 @@ import {
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { Prisma } from '@prisma/client';
+import { normalizeEmail } from '../auth/auth-credentials.util';
+import { normalizePhoneDigits, isValidBrazilPhone } from '../common/phone.util';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateContactDto, UpdateContactDto } from './dto';
 
@@ -44,26 +46,29 @@ export class ContactsService {
 
     const user = await this.prisma.user.findUnique({
       where: { cpf: digits },
-      select: { id: true, name: true, email: true, active: true },
+      select: { id: true, name: true, email: true, phone: true, active: true },
     });
 
     if (!user || !user.active) {
       return { exists: false };
     }
 
-    // Retornamos existência e nome apenas; não expor email/CPF diretamente.
+    // Retornamos existência e nome apenas; não expor email/CPF/telefone diretamente.
     return { exists: true, name: user.name };
   }
 
   async create(ownerUserId: string, dto: CreateContactDto) {
     await this.ensureOwnerExists(ownerUserId);
-    await this.ensureUniqueContact(ownerUserId, dto.cpf, dto.email);
+
+    const resolved = await this.resolveContactFields(dto);
+    await this.ensureUniqueContact(ownerUserId, dto.cpf, resolved.email);
 
     const linkedUserId = await this.resolveLinkedUserId(
       ownerUserId,
       dto.contactUserId,
       dto.cpf,
-      dto.email,
+      resolved.email,
+      resolved.phone,
       dto.name,
     );
 
@@ -72,8 +77,8 @@ export class ContactsService {
         userId: ownerUserId,
         cpf: dto.cpf,
         name: dto.name,
-        phone: dto.phone,
-        email: dto.email ?? '',
+        phone: resolved.phone,
+        email: resolved.email,
         contactUserId: linkedUserId,
       },
       select: contactSelect,
@@ -135,7 +140,10 @@ export class ContactsService {
     const contact = await this.ensureOwnedContact(ownerUserId, id);
 
     const nextCpf = dto.cpf ?? contact.cpf;
-    const nextEmail = dto.email ?? contact.email ?? undefined;
+    const nextEmail = dto.email ? normalizeEmail(dto.email) : contact.email;
+    const nextPhone = dto.phone !== undefined
+      ? this.normalizeRequiredPhone(dto.phone)
+      : contact.phone;
 
     if (dto.cpf || dto.email) {
       await this.ensureUniqueContact(ownerUserId, nextCpf, nextEmail, id);
@@ -146,6 +154,7 @@ export class ContactsService {
       dto.contactUserId,
       nextCpf,
       nextEmail,
+      nextPhone,
       dto.name ?? contact.name,
     );
 
@@ -154,8 +163,8 @@ export class ContactsService {
       data: {
         cpf: dto.cpf,
         name: dto.name,
-        phone: dto.phone,
-        email: dto.email,
+        phone: dto.phone !== undefined ? nextPhone : undefined,
+        email: dto.email ? nextEmail : undefined,
         contactUserId: linkedUserId,
       },
       select: contactSelect,
@@ -168,6 +177,69 @@ export class ContactsService {
     await this.prisma.emergencyContact.delete({ where: { id } });
 
     return { message: 'Contato removido com sucesso' };
+  }
+
+  /** Replica dados cadastrais do User vinculado em todos os EmergencyContact correspondentes. */
+  async replicateUserToEmergencyContacts(contactUserId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: contactUserId },
+      select: { name: true, email: true, cpf: true, phone: true },
+    });
+
+    if (!user?.phone?.trim()) {
+      return;
+    }
+
+    const phone = normalizePhoneDigits(user.phone);
+    if (!isValidBrazilPhone(phone)) {
+      return;
+    }
+
+    await this.prisma.emergencyContact.updateMany({
+      where: {
+        OR: [{ contactUserId }, { cpf: user.cpf }],
+      },
+      data: {
+        name: user.name,
+        email: user.email,
+        phone,
+      },
+    });
+  }
+
+  private async resolveContactFields(dto: CreateContactDto) {
+    const existingUser = await this.prisma.user.findUnique({
+      where: { cpf: dto.cpf },
+      select: { email: true, phone: true },
+    });
+
+    const email = dto.email
+      ? normalizeEmail(dto.email)
+      : existingUser?.email
+        ? normalizeEmail(existingUser.email)
+        : '';
+    let phone = dto.phone
+      ? normalizePhoneDigits(dto.phone)
+      : existingUser?.phone
+        ? normalizePhoneDigits(existingUser.phone)
+        : '';
+
+    if (!email) {
+      throw new BadRequestException('Email é obrigatório');
+    }
+    if (!isValidBrazilPhone(phone)) {
+      throw new BadRequestException('Telefone é obrigatório e deve ter 10 ou 11 dígitos');
+    }
+
+    return { email, phone };
+  }
+
+  private normalizeRequiredPhone(phone: string): string {
+    const digits = normalizePhoneDigits(phone);
+    if (!isValidBrazilPhone(digits)) {
+      throw new BadRequestException('Telefone deve ter 10 ou 11 dígitos (DDD + número)');
+    }
+    return digits;
   }
 
   private async ensureOwnerExists(ownerUserId: string) {
@@ -193,16 +265,13 @@ export class ContactsService {
   private async ensureUniqueContact(
     ownerUserId: string,
     cpf: string,
-    email: string | undefined,
+    email: string,
     currentContactId?: string,
   ) {
-    const orConditions: { cpf?: string; email?: string }[] = [{ cpf }];
-    if (email) orConditions.push({ email });
-
     const existing = await this.prisma.emergencyContact.findFirst({
       where: {
         userId: ownerUserId,
-        OR: orConditions,
+        OR: [{ cpf }, { email }],
       },
     });
 
@@ -215,7 +284,8 @@ export class ContactsService {
     ownerUserId: string,
     explicitContactUserId: string | undefined,
     cpf: string,
-    email: string | undefined,
+    email: string,
+    phone: string,
     name: string,
   ) {
     if (explicitContactUserId === '') {
@@ -234,18 +304,14 @@ export class ContactsService {
         throw new BadRequestException('contactUserId informado não existe');
       }
     } else {
-      // Busca por CPF primeiro; email é opcional (app não exige)
-      const orConditions: { cpf?: string; email?: string }[] = [{ cpf }];
-      if (email) orConditions.push({ email });
-
       const candidates = await this.prisma.user.findMany({
-        where: { OR: orConditions },
+        where: { OR: [{ cpf }, { email }] },
         select: { id: true, cpf: true, email: true },
       });
 
       if (candidates.length > 0) {
         const userIdByCpf = candidates.find((c) => c.cpf === cpf)?.id;
-        const userIdByEmail = email ? candidates.find((c) => c.email === email)?.id : undefined;
+        const userIdByEmail = candidates.find((c) => c.email === email)?.id;
 
         if (userIdByCpf && userIdByEmail && userIdByCpf !== userIdByEmail) {
           throw new ConflictException('CPF e email pertencem a usuários diferentes');
@@ -256,9 +322,7 @@ export class ContactsService {
     }
 
     if (!linkedUser) {
-      // Contato ainda não tem usuário: cria conta convidada para habilitar vínculo e notificações.
-      // Email é obrigatório na tabela User (unique); se não informado, gera placeholder único.
-      const resolvedEmail = email ?? `invited+${cpf}@bot-pan.local`;
+      const resolvedEmail = email;
       const passwordHash = await bcrypt.hash(INVITED_INITIAL_PASSWORD, 10);
 
       try {
@@ -267,6 +331,7 @@ export class ContactsService {
             name,
             email: resolvedEmail,
             cpf,
+            phone,
             passwordHash,
             supportOnly: true,
             mustChangePassword: true,
@@ -277,13 +342,9 @@ export class ContactsService {
 
         linkedUser = created;
       } catch (error) {
-        // Tratamento idempotente para corrida de criação (P2002 em CPF/email).
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-          const orFallback: { cpf?: string; email?: string }[] = [{ cpf }];
-          if (email) orFallback.push({ email });
-
           const existingAfterRace = await this.prisma.user.findFirst({
-            where: { OR: orFallback },
+            where: { OR: [{ cpf }, { email }] },
             select: { id: true },
           });
 
@@ -296,6 +357,15 @@ export class ContactsService {
           throw error;
         }
       }
+    } else {
+      // Mantém User alinhado aos dados informados no convite quando ainda incompletos.
+      await this.prisma.user.updateMany({
+        where: {
+          id: linkedUser.id,
+          OR: [{ phone: null }, { phone: '' }],
+        },
+        data: { phone },
+      });
     }
 
     if (linkedUser.id === ownerUserId) {

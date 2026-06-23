@@ -1,9 +1,11 @@
-import { Injectable, UnauthorizedException, BadRequestException, ConflictException, HttpException, Logger } from '@nestjs/common';
+import { Injectable, UnauthorizedException, BadRequestException, ConflictException, HttpException, Logger, Inject, forwardRef } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import { ContactsService } from '../contacts/contacts.service';
+import { isValidBrazilPhone, normalizePhoneDigits } from '../common/phone.util';
 import {
   LoginDto,
   RegisterDto,
@@ -28,6 +30,8 @@ export class AuthService {
     private prisma: PrismaService,
     private jwtService: JwtService,
     private configService: ConfigService,
+    @Inject(forwardRef(() => ContactsService))
+    private contactsService: ContactsService,
   ) {}
 
   /**
@@ -149,6 +153,12 @@ export class AuthService {
       }
 
       if (existing.registrationSource === 'INVITED') {
+        if (!dto.phone || !isValidBrazilPhone(dto.phone)) {
+          throw new BadRequestException(
+            'Telefone é obrigatório para concluir o cadastro de contato convidado',
+          );
+        }
+        const phone = normalizePhoneDigits(dto.phone);
         const passwordHash = await bcrypt.hash(dto.password, 10);
         const updated = await this.prisma.user.update({
           where: { id: existing.id },
@@ -164,6 +174,7 @@ export class AuthService {
             registrationSource: 'SELF_REGISTERED',
             accountStatus: 'ACTIVE',
             mustChangePassword: false,
+            phone,
             cep: dto.cep,
             street: dto.street,
             number: dto.number,
@@ -173,6 +184,8 @@ export class AuthService {
             state: dto.state,
           },
         });
+
+        await this.contactsService.replicateUserToEmergencyContacts(updated.id);
 
         const notFoundCpfs = await this.linkEmergencyContactsFromCpfs(
           updated.id,
@@ -285,6 +298,7 @@ export class AuthService {
         cpf: true,
         name: true,
         email: true,
+        phone: true,
       },
     });
 
@@ -315,11 +329,13 @@ export class AuthService {
 
     const toCreate = candidates
       .filter((c) => !existingCpf.has(c.cpf) && !existingEmail.has(c.email))
+      .filter((c) => c.phone && isValidBrazilPhone(c.phone))
       .map((c) => ({
         userId: ownerUserId,
         cpf: c.cpf,
         name: c.name,
         email: c.email,
+        phone: normalizePhoneDigits(c.phone!),
         contactUserId: c.id,
       }));
 

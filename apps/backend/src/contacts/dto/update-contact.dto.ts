@@ -3,7 +3,25 @@ import {
   IsOptional,
   IsString,
   Matches,
+  Validate,
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
 } from 'class-validator';
+import { isValidBrazilPhone } from '../../common/phone.util';
+
+@ValidatorConstraint({ name: 'isBrazilPhoneOptional', async: false })
+class IsBrazilPhoneOptionalConstraint implements ValidatorConstraintInterface {
+  validate(value: unknown) {
+    if (value === undefined || value === null || value === '') {
+      return true;
+    }
+    return typeof value === 'string' && isValidBrazilPhone(value);
+  }
+
+  defaultMessage() {
+    return 'Telefone deve ter 10 ou 11 dígitos (DDD + número)';
+  }
+}
 
 export class UpdateContactDto {
   @IsOptional()
@@ -17,6 +35,7 @@ export class UpdateContactDto {
 
   @IsOptional()
   @IsString({ message: 'Telefone deve ser uma string' })
+  @Validate(IsBrazilPhoneOptionalConstraint)
   phone?: string;
 
   @IsOptional()

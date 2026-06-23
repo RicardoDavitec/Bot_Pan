@@ -49,6 +49,8 @@ export default function ContactsScreen() {
   const [editPhone, setEditPhone] = useState('');
   const [editSaving, setEditSaving] = useState(false);
   const [inviteName, setInviteName] = useState('');
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [invitePhone, setInvitePhone] = useState('');
   const [inviteSaving, setInviteSaving] = useState(false);
   const hasLoadedOnce = useRef(false);
   const [statusByContact, setStatusByContact] = useState<Record<string, NotificationStatusItem | undefined>>({});
@@ -113,8 +115,15 @@ export default function ContactsScreen() {
     setCpfInput('');
     setLookupResult(null);
     setInviteName('');
+    setInviteEmail('');
+    setInvitePhone('');
     setError('');
     setModalVisible(true);
+  }
+
+  function isValidPhone(value: string) {
+    const digits = stripDigits(value);
+    return digits.length === 10 || digits.length === 11;
   }
 
   async function handleInviteContact() {
@@ -122,11 +131,24 @@ export default function ContactsScreen() {
       setError('Informe o nome do contato para convidá-lo.');
       return;
     }
+    if (!inviteEmail.trim()) {
+      setError('Informe o e-mail do contato.');
+      return;
+    }
+    if (!isValidPhone(invitePhone)) {
+      setError('Informe um telefone válido com DDD (10 ou 11 dígitos).');
+      return;
+    }
     const digits = stripDigits(cpfInput);
     setInviteSaving(true);
     setError('');
     try {
-      await contactsApi.create({ cpf: digits, name: inviteName.trim() });
+      await contactsApi.create({
+        cpf: digits,
+        name: inviteName.trim(),
+        email: inviteEmail.trim(),
+        phone: stripDigits(invitePhone),
+      });
       setModalVisible(false);
       load();
     } catch (e: unknown) {
@@ -450,10 +472,36 @@ export default function ContactsScreen() {
                   onChangeText={setInviteName}
                   maxLength={80}
                 />
+                <Text style={styles.modalHint}>E-mail do contato</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="email@exemplo.com"
+                  placeholderTextColor={colors.gray}
+                  value={inviteEmail}
+                  onChangeText={setInviteEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  maxLength={120}
+                />
+                <Text style={styles.modalHint}>Telefone do contato</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="(00) 00000-0000"
+                  placeholderTextColor={colors.gray}
+                  value={invitePhone}
+                  onChangeText={setInvitePhone}
+                  keyboardType="phone-pad"
+                  maxLength={20}
+                />
                 <TouchableOpacity
                   style={[styles.button, styles.buttonPrimary, styles.buttonWithIcon]}
                   onPress={handleInviteContact}
-                  disabled={inviteSaving || inviteName.trim().length === 0}
+                  disabled={
+                    inviteSaving ||
+                    inviteName.trim().length === 0 ||
+                    inviteEmail.trim().length === 0 ||
+                    !isValidPhone(invitePhone)
+                  }
                 >
                   <Ionicons name="mail-outline" size={20} color={colors.onPrimary} style={{ marginRight: 8 }} />
                   <Text style={styles.buttonText}>
@@ -476,7 +524,7 @@ export default function ContactsScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>Editar contato</Text>
-            <Text style={styles.modalHint}>Altere o nome ou telefone do contato.</Text>
+            <Text style={styles.modalHint}>Altere o nome, e-mail ou telefone do contato.</Text>
             <TextInput
               style={styles.input}
               placeholder="Nome"
