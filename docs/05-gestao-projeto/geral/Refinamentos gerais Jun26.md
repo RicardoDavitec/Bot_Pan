@@ -72,14 +72,14 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 - [x] 3.1.c Web — Exibir justificativa no admin
 - [x] 3.1.d QA — Exclusao gera registro auditoria consultavel (vc38, 23/06/26)
 
-**Fase 4 — 10.2 e 10.3** (implementado — QA pendente)
+**Fase 4 — 10.2 e 10.3** (QA parcial vc39 — pendente reteste throttle 6h)
 
 - [x] 10.2.a Backend — Endpoint consulta `AppRelease` por plataforma
 - [x] 10.2.b Mobile — Bootstrap compara versao local vs servidor
 - [x] 10.2.c Mobile — Modal/link download quando desatualizado
 - [x] 10.3.a Mobile — Menu configuracoes: Verificar atualizacoes
 - [x] 10.3.b Web — Manter registros `AppRelease` atualizados (portal + admin; hint operacional)
-- [ ] 10.3.c QA — Simular versao antiga; fluxo download funciona
+- [ ] 10.3.c QA — Simular versao antiga; fluxo download funciona *(parcial 23/06: Perfil OK; bootstrap apos 6h pendente)*
 
 **Fase 5 — 7.1**
 
@@ -261,7 +261,14 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 - [x] **10.2.c** Mobile — Modal ou deep link para pagina de download (portal 6.1)
 - [x] **10.3.a** Mobile — Item "Verificar atualizacoes" em configuracoes/perfil
 - [x] **10.3.b** Web — Processo operacional: publicar nova versao em `AppRelease` (admin distribuicao)
-- [ ] **10.3.c** QA — App desatualizado exibe aviso; app atualizado nao exibe
+- [ ] **10.3.c** QA — App desatualizado exibe aviso; app atualizado nao exibe *(parcial vc39 23/06: Perfil + app atualizado OK; reteste bootstrap apos 6h)*
+
+#### QA 10.3.c — reteste throttle (bootstrap)
+
+1. **Preparar:** admin com APK publicado `buildNumber` **maior** que o instalado (ex. 40 vs vc39).
+2. **Abrir app** sem usar Perfil (nao forcar checagem) — **6 h ou mais** apos ultima consulta automatica.
+3. **Esperado:** modal de atualizacao no bootstrap (se divergencia) ou silencio (se atualizado).
+4. **Atalho para testar antes das 6h:** Perfil → Verificar atualizacoes (`force: true`, ignora throttle).
 
 ---
 
