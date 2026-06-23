@@ -22,3 +22,27 @@ export function normalizePhoneForTwilio(phone: string): string | null {
   }
   return `+55${digits}`;
 }
+
+/** Telefones legados da migration ou placeholders invalidos para SMS. */
+export function isPlaceholderPhone(phone: string): boolean {
+  const digits = normalizePhoneDigits(phone);
+  return /^0+$/.test(digits);
+}
+
+/**
+ * Prioriza telefone do EmergencyContact; fallback para User.phone.
+ * Ignora placeholders e numeros invalidos.
+ */
+export function resolveEmergencyContactPhone(
+  contactPhone: string | null | undefined,
+  userPhone: string | null | undefined,
+): string | null {
+  for (const candidate of [contactPhone, userPhone]) {
+    if (!candidate?.trim()) continue;
+    if (isPlaceholderPhone(candidate)) continue;
+    const digits = normalizePhoneDigits(candidate);
+    if (!isValidBrazilPhone(digits)) continue;
+    return digits;
+  }
+  return null;
+}

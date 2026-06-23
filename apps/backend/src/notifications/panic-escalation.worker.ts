@@ -1,5 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import * as fs from 'fs';
+import { resolveEmergencyContactPhone } from '../common/phone.util';
 import { SETTINGS_PATH } from '../admin/config-path';
 import { PrismaService } from '../prisma/prisma.service';
 import { SmsNotificationService } from './sms-notification.service';
@@ -207,13 +208,15 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
     let attemptedCount = 0;
 
     for (const contact of contacts) {
-      const candidatePhone = contact.phone?.trim() || contact.contactUser?.phone?.trim() || '';
-      const normalizedPhone = candidatePhone;
-      if (!normalizedPhone) continue;
+      const candidatePhone = resolveEmergencyContactPhone(
+        contact.phone,
+        contact.contactUser?.phone ?? null,
+      );
+      if (!candidatePhone) continue;
       attemptedCount += 1;
 
       const result = await this.smsNotificationService.sendSms({
-        to: normalizedPhone,
+        to: candidatePhone,
         message,
         panicEventId,
         eventType,
@@ -227,7 +230,7 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
           channel: 'SMS',
           stage: 'SMS_ATTEMPT',
           targetContactId: contact.id,
-          targetPhone: normalizedPhone,
+          targetPhone: candidatePhone,
           slaSeconds,
           scheduledFor: new Date(),
           executedAt: new Date(),

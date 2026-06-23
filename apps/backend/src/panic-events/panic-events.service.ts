@@ -1,5 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Subject } from 'rxjs';
+import { resolveEmergencyContactPhone } from '../common/phone.util';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { EmergencyExpoPushService } from '../notifications/emergency-expo-push.service';
@@ -192,19 +193,41 @@ export class PanicEventsService {
 
     const unresolvedCpfs = Array.from(new Set(contacts.filter((c) => !c.contactUserId).map((c) => c.cpf)));
     const unresolvedEmails = Array.from(new Set(contacts.filter((c) => !c.contactUserId).map((c) => c.email)));
-    this.logger.debug(`notifyEmergencyContacts: owner=${ownerUserId} contactsCount=${contacts.length} unresolvedCpfs=${JSON.stringify(unresolvedCpfs)} unresolvedEmails=${JSON.stringify(unresolvedEmails)}`);
-    const linkedUsers = await this.prisma.user.findMany({
-      where: {
-        OR: [
-          ...(unresolvedCpfs.length > 0 ? [{ cpf: { in: unresolvedCpfs } }] : []),
-          ...(unresolvedEmails.length > 0 ? [{ email: { in: unresolvedEmails } }] : []),
-        ],
-      },
-      select: { id: true, cpf: true, email: true, phone: true },
-    });
+    const explicitContactUserIds = Array.from(
+      new Set(contacts.map((c) => c.contactUserId).filter((id): id is string => !!id)),
+    );
 
-    const userIdByCpf = new Map(linkedUsers.map((u) => [u.cpf, u.id]));
-    const userIdByEmail = new Map(linkedUsers.map((u) => [u.email, u.id]));
+    this.logger.debug(
+      `notifyEmergencyContacts: owner=${ownerUserId} contactsCount=${contacts.length} explicitContactUserIds=${explicitContactUserIds.length}`,
+    );
+
+    const [linkedUsers, contactUsers] = await Promise.all([
+      unresolvedCpfs.length > 0 || unresolvedEmails.length > 0
+        ? this.prisma.user.findMany({
+            where: {
+              OR: [
+                ...(unresolvedCpfs.length > 0 ? [{ cpf: { in: unresolvedCpfs } }] : []),
+                ...(unresolvedEmails.length > 0 ? [{ email: { in: unresolvedEmails } }] : []),
+              ],
+            },
+            select: { id: true, cpf: true, email: true, phone: true },
+          })
+        : Promise.resolve([]),
+      explicitContactUserIds.length > 0
+        ? this.prisma.user.findMany({
+            where: { id: { in: explicitContactUserIds } },
+            select: { id: true, cpf: true, email: true, phone: true },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const usersById = new Map<string, { id: string; cpf: string; email: string; phone: string | null }>();
+    for (const user of [...linkedUsers, ...contactUsers]) {
+      usersById.set(user.id, user);
+    }
+
+    const userIdByCpf = new Map([...usersById.values()].map((u) => [u.cpf, u.id]));
+    const userIdByEmail = new Map([...usersById.values()].map((u) => [u.email, u.id]));
 
     const contactResolutions = contacts.map((c) => ({
       contactId: c.id,
@@ -240,7 +263,9 @@ export class PanicEventsService {
     );
 
     const linkedUserPhones = new Map(
-      linkedUsers.map((u) => [u.id, u.phone]).filter((entry): entry is [string, string] => !!entry[1]),
+      [...usersById.values()]
+        .map((u) => [u.id, u.phone] as const)
+        .filter((entry): entry is [string, string] => !!entry[1]?.trim()),
     );
 
     const immediateSmsMessage = this.buildImmediateSmsMessage(panicEvent.eventType, owner?.name, panicEvent.id);
@@ -249,13 +274,34 @@ export class PanicEventsService {
 
     // Envio imediato de SMS em paralelo ao push para cobrir contatos com app offline.
     for (const contact of contactResolutions) {
-      if (!contact.resolvedUserId || contact.resolvedUserId === ownerUserId) continue;
+      if (contact.resolvedUserId === ownerUserId) continue;
 
-      const candidatePhone =
-        contact.contactPhone?.trim() || linkedUserPhones.get(contact.resolvedUserId)?.trim() || '';
-      if (!candidatePhone) continue;
+      const linkedUserPhone = contact.resolvedUserId
+        ? linkedUserPhones.get(contact.resolvedUserId) ?? null
+        : null;
+      const candidatePhone = resolveEmergencyContactPhone(contact.contactPhone, linkedUserPhone);
 
-      const dedupeKey = `${contact.resolvedUserId}:${candidatePhone}`;
+      if (!candidatePhone) {
+        await this.prisma.panicNotificationLog.create({
+          data: {
+            panicEventId: panicEvent.id,
+            targetToken: `contact:${contact.contactId}`,
+            targetUserId: contact.resolvedUserId,
+            targetContactId: contact.contactId,
+            attemptType: 'SMS_IMMEDIATE',
+            success: false,
+            error: 'sms_no_valid_phone',
+            receiptDetails: {
+              contactName: contact.contactName,
+              sourcePhone: contact.contactPhone ?? null,
+              sourceLinkedUserPhone: linkedUserPhone,
+            },
+          },
+        });
+        continue;
+      }
+
+      const dedupeKey = `${contact.resolvedUserId ?? contact.contactId}:${candidatePhone}`;
       if (smsAttemptedPhones.has(dedupeKey)) continue;
       smsAttemptedPhones.add(dedupeKey);
 
@@ -280,7 +326,7 @@ export class PanicEventsService {
             providerMessageId: smsResult.providerMessageId ?? '',
             contactName: contact.contactName,
             sourcePhone: contact.contactPhone ?? null,
-            sourceLinkedUserPhone: linkedUserPhones.get(contact.resolvedUserId) ?? null,
+            sourceLinkedUserPhone: linkedUserPhone,
           },
         },
       });

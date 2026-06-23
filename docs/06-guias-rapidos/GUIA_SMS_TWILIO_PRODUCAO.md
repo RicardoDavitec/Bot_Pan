@@ -51,7 +51,7 @@ curl -fsS http://localhost:3690/health
 | error | Causa provavel | Acao |
 |-------|----------------|------|
 | `sms_gateway_not_configured` | `SMS_ENABLED=false` ou credencial ausente no container | Conferir `.env` + `docker-compose up -d backend` |
-| `sms_invalid_recipient_phone` | Telefone do contato invalido/vazio | Corrigir cadastro contato (10.1) |
+| `sms_no_valid_phone` | Telefone ausente, placeholder (`0000000000`) ou invalido no contato/User | Revisar cadastro contato (Fase 10.1) |
 | `sms_gateway_http_400:21608` | Trial — destino nao verificado | Verificar numero no Console Twilio |
 | `sms_gateway_http_400:21703` | Messaging Service sem remetente | Adicionar numero ao Service |
 | `sms_gateway_http_400:21211` | Numero `To` invalido | Normalizar telefone BR |
