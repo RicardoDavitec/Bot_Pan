@@ -13,6 +13,7 @@ Backend: `apps/backend/src/app-releases/`
 
 | Metodo | Rota | Descricao |
 |--------|------|-----------|
+| GET | `/app-releases/latest?platform=ANDROID&variant=vitaguard` | Versao publicada mais recente (mobile, sem auth) |
 | GET | `/app-releases` | Lista APK publicados (portal) |
 | GET | `/app-releases/:id/download` | Download APK (portal) |
 | GET | `/admin/app-releases` | Lista todos (admin) |

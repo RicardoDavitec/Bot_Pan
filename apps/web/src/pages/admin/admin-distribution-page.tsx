@@ -206,6 +206,10 @@ export function AdminDistributionPage() {
           <div>
             <h1>Centro de Distribuicao</h1>
             <p className="muted">Gerencie APK para usuarios e arquivos de loja (AAB/IPA) como backup interno.</p>
+            <p className="muted small">
+              O app mobile consulta <code>GET /app-releases/latest</code> no bootstrap. Mantenha o APK publicado
+              com <strong>buildNumber</strong> maior que a versao em circulacao.
+            </p>
           </div>
           <Link to="/portal/app" className="btn btn-primary">
             Abrir portal de download (APK)

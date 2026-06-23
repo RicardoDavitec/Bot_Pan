@@ -69,4 +69,6 @@ export class UpdateAppReleaseDto {
   storeUploadStatus?: 'PENDING' | 'UPLOADED' | 'PUBLISHED';
 }
 
+export * from './latest-app-release-query.dto';
+
 export class CiUploadDto extends CreateAppReleaseDto {}

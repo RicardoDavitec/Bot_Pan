@@ -88,6 +88,24 @@ export function getAppVersion(): string | undefined {
   return Constants.expoConfig?.version;
 }
 
+export function getAppBuildNumber(): number | undefined {
+  const androidCode = Constants.expoConfig?.android?.versionCode;
+  if (typeof androidCode === 'number') return androidCode;
+
+  const iosBuild = Constants.expoConfig?.ios?.buildNumber;
+  if (iosBuild) {
+    const parsed = Number.parseInt(String(iosBuild), 10);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+
+  return undefined;
+}
+
+export function getAppVariant(): string {
+  const variant = Constants.expoConfig?.extra?.appVariant;
+  return typeof variant === 'string' && variant.trim() ? variant : 'vitaguard';
+}
+
 export function getDeviceName(): string | undefined {
   return (Constants as unknown as { deviceName?: string }).deviceName;
 }

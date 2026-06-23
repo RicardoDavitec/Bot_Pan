@@ -34,10 +34,13 @@ import {
 import {
   buildDeviceIdentifier,
   clearDeviceSigninToken,
+  getAppBuildNumber,
   getAppVersion,
   getDeviceName,
   getDevicePlatform,
 } from '@/lib/device-signin';
+import { AppUpdateModal } from '@/components/AppUpdateModal';
+import { checkAppUpdate, type LatestAppRelease } from '@/lib/app-update';
 
 function stripDigits(s: string) {
   return s.replace(/\D/g, '');
@@ -89,6 +92,14 @@ export default function ProfileScreen() {
   const [leaveModalLink, setLeaveModalLink] = useState<SupportLink | null>(null);
   const [leaveJustification, setLeaveJustification] = useState('');
   const [leavingContact, setLeavingContact] = useState(false);
+  const [checkingUpdates, setCheckingUpdates] = useState(false);
+  const [updatePrompt, setUpdatePrompt] = useState<{
+    latest: LatestAppRelease;
+    localBuildNumber: number;
+  } | null>(null);
+
+  const appVersion = getAppVersion() ?? '-';
+  const appBuildNumber = getAppBuildNumber();
 
   function load() {
     Promise.all([auth.me(), devices.list()])
@@ -232,6 +243,34 @@ export default function ProfileScreen() {
         },
       ],
     );
+  }
+
+  async function handleCheckUpdates() {
+    setCheckingUpdates(true);
+    setError('');
+    try {
+      const result = await checkAppUpdate({ force: true });
+      if (result.status === 'update_available') {
+        setUpdatePrompt({
+          latest: result.latest,
+          localBuildNumber: result.localBuildNumber,
+        });
+        return;
+      }
+      if (result.status === 'up_to_date') {
+        Alert.alert('App atualizado', `Voce ja esta na versao mais recente (build ${result.localBuildNumber}).`);
+        return;
+      }
+      if (result.status === 'skipped' && result.reason === 'platform') {
+        Alert.alert('Indisponivel', 'Verificacao automatica disponivel apenas no Android.');
+        return;
+      }
+      Alert.alert('Verificacao indisponivel', 'Nao foi possivel consultar o servidor agora. Tente novamente mais tarde.');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Erro ao verificar atualizacoes');
+    } finally {
+      setCheckingUpdates(false);
+    }
   }
 
   async function handleLeaveContactRole() {
@@ -529,6 +568,28 @@ export default function ProfileScreen() {
       </View>
       {/* Sobre e privacidade */}
       <View style={styles.card}>
+        <Text style={styles.section}>App e atualizacoes</Text>
+        <Text style={styles.label}>Versao instalada</Text>
+        <Text style={styles.value}>
+          {appVersion}
+          {appBuildNumber ? ` (build ${appBuildNumber})` : ''}
+        </Text>
+        <TouchableOpacity
+          style={[styles.linkButton, checkingUpdates && styles.buttonDisabled]}
+          onPress={() => void handleCheckUpdates()}
+          disabled={checkingUpdates}
+        >
+          <View style={styles.permissionLinkRow}>
+            <Ionicons name="cloud-download-outline" size={22} color={colors.primary} />
+            <Text style={styles.linkText}>
+              {checkingUpdates ? 'Verificando atualizacoes...' : 'Verificar atualizacoes'}
+            </Text>
+            <Ionicons name="chevron-forward" size={20} color={colors.primary} />
+          </View>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.card}>
         <Text style={styles.section}>Sobre e privacidade</Text>
         <Text style={styles.hint}>
           Veja mais detalhes sobre como seus dados são tratados, como solicitar exclusão e os padrões de segurança adotados.
@@ -677,6 +738,15 @@ export default function ProfileScreen() {
           </View>
         </View>
       </Modal>
+
+      {updatePrompt ? (
+        <AppUpdateModal
+          visible
+          latest={updatePrompt.latest}
+          localBuildNumber={updatePrompt.localBuildNumber}
+          onDismiss={() => setUpdatePrompt(null)}
+        />
+      ) : null}
     </ScrollView>
   );
 }

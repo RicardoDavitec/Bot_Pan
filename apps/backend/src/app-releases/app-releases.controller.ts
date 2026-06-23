@@ -7,6 +7,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Req,
   Res,
   UnauthorizedException,
@@ -16,14 +17,14 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request, Response } from 'express';
-import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { UsersService } from '../users/users.service';
 import { AppReleasesService } from './app-releases.service';
 import { releaseUploadMulterOptions } from './app-releases.constants';
-import { CiUploadDto, CreateAppReleaseDto, UpdateAppReleaseDto } from './dto';
+import { CiUploadDto, CreateAppReleaseDto, LatestAppReleaseQueryDto, UpdateAppReleaseDto } from './dto';
 
 @ApiTags('app-releases')
 @Controller()
@@ -32,6 +33,14 @@ export class AppReleasesController {
     private readonly appReleasesService: AppReleasesService,
     private readonly usersService: UsersService,
   ) {}
+
+  @Get('app-releases/latest')
+  @ApiOperation({ summary: 'Versao publicada mais recente por plataforma/variante (mobile)' })
+  getLatest(@Query() query: LatestAppReleaseQueryDto) {
+    const platform = query.platform ?? 'ANDROID';
+    const variant = query.variant ?? 'vitaguard';
+    return this.appReleasesService.getLatestPublished({ platform, variant });
+  }
 
   @Get('app-releases')
   @UseGuards(JwtAuthGuard)

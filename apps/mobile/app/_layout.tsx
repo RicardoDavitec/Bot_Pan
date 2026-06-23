@@ -1,10 +1,12 @@
 import '@/lib/register-panic-background';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { AlertProvider, useAlert } from '@/contexts/AlertContext';
 import { AcknowledgeAlertModal } from '@/components/AcknowledgeAlertModal';
+import { AppUpdateModal } from '@/components/AppUpdateModal';
+import { checkAppUpdate, type LatestAppRelease } from '@/lib/app-update';
 import {
   getInitialPanicDeepLink,
   resolveAlertFromDeepLink,
@@ -34,6 +36,21 @@ import { getStoredUser } from '@/lib/storage';
 function RootLayoutContent() {
   const { alert, showAlert, closeAlert } = useAlert();
   const router = useRouter();
+  const [updatePrompt, setUpdatePrompt] = useState<{
+    latest: LatestAppRelease;
+    localBuildNumber: number;
+  } | null>(null);
+
+  useEffect(() => {
+    void checkAppUpdate().then((result) => {
+      if (result.status === 'update_available') {
+        setUpdatePrompt({
+          latest: result.latest,
+          localBuildNumber: result.localBuildNumber,
+        });
+      }
+    });
+  }, []);
 
   useEffect(() => {
     /** Notificacao/toque/cold start: para pulsos headless e abre modal (som so no modal). */
@@ -200,6 +217,15 @@ function RootLayoutContent() {
           onAcknowledge={handleAcknowledge}
         />
       )}
+
+      {updatePrompt ? (
+        <AppUpdateModal
+          visible
+          latest={updatePrompt.latest}
+          localBuildNumber={updatePrompt.localBuildNumber}
+          onDismiss={() => setUpdatePrompt(null)}
+        />
+      ) : null}
     </>
   );
 }

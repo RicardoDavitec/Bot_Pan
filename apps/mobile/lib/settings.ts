@@ -13,6 +13,7 @@ const healthRiskListeners = new Set<HealthRiskListener>();
 
 const WEB_BASE_URL = process.env.EXPO_PUBLIC_WEB_URL || 'https://panico.franca.sp.gov.br';
 
+export const APP_DOWNLOAD_URL = `${WEB_BASE_URL}/portal/app`;
 export const PRIVACY_POLICY_URL = `${WEB_BASE_URL}/politicas/privacidade/`;
 export const UNSUBSCRIBE_URL = `${WEB_BASE_URL}/politicas/exclusao-conta/`;
 export const CSAE_STANDARDS_URL = `${WEB_BASE_URL}/politicas/csae/`;

@@ -159,6 +159,39 @@ export class AppReleasesService {
     return false;
   }
 
+  async getLatestPublished(params: {
+    platform: ReleasePlatform;
+    variant: string;
+  }) {
+    const row = await this.prisma.appRelease.findFirst({
+      where: {
+        artifactKind: 'DISTRIBUTABLE',
+        format: 'APK',
+        published: true,
+        platform: params.platform,
+        variant: params.variant,
+      },
+      orderBy: [{ buildNumber: 'desc' }, { createdAt: 'desc' }],
+      select: {
+        id: true,
+        platform: true,
+        variant: true,
+        version: true,
+        buildNumber: true,
+        releaseNotes: true,
+        publishedAt: true,
+      },
+    });
+
+    if (!row) {
+      throw new NotFoundException(
+        `Nenhuma release publicada para ${params.platform}/${params.variant}`,
+      );
+    }
+
+    return row;
+  }
+
   async listPortalReleases(webProfile?: WebProfile | null) {
     const rows = await this.prisma.appRelease.findMany({
       where: {
