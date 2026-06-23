@@ -13,7 +13,7 @@ Criterios: **dependencias tecnicas** → **dados cadastrais** → **UX contato**
 |-------|------|------|-----------|--------|------------|
 | — | ✅ Concluido | 1.1–1.4, 2.2, 5.1–5.3, 6.1 | Mobile / Web | Concluido | — |
 | **1** | Cadastro | **10.1** | Mobile, Backend, Web | Concluido | — |
-| **2** | Fallback | **2.3** | Backend, Infra | Pendente | 10.1 (telefones validos) |
+| **2** | Fallback | **2.3** | Backend, Infra | Em andamento | 10.1 ✅ |
 | **3** | UX contato | **4.1** | Mobile | Pendente | — |
 | **4** | Governanca | **3.1** | Mobile, Backend | Pendente | — |
 | **5** | Distribuicao | **10.2**, **10.3** | Mobile, Backend | Pendente | 6.1 (portal APK) ✅ |
@@ -52,13 +52,13 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 - [x] 10.1.c Banco — Colunas/constraints; migration se necessario
 - [x] 10.1.d Mobile — Formulario convite/aceite com campos obrigatorios
 - [x] 10.1.e Web — Painel cadastro contatos alinhado
-- [ ] 10.1.f QA — Convite E2E; telefone persiste em ambas tabelas
+- [x] 10.1.f QA — Convite E2E; telefone persiste em ambas tabelas
 
-**Fase 2 — 2.3**
+**Fase 2 — 2.3** (em andamento)
 
 - [ ] 2.3.a Infra — `SMS_ENABLED` e credenciais Twilio no servidor
 - [ ] 2.3.b Twilio — Messaging Service e numeros autorizados (corrigir HTTP 400)
-- [ ] 2.3.c Backend — Validar `SmsNotificationService` em producao
+- [x] 2.3.c Backend — Validar `SmsNotificationService` em producao
 - [ ] 2.3.d QA — `SMS_IMMEDIATE success=true` no DBeaver
 - [ ] 2.3.e QA — Escalonamento SLA 90s dispara SMS se sem readReceipt
 
@@ -167,7 +167,7 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 - [x] **10.1.c** Banco — Colunas e constraints; migration Prisma se necessario
 - [x] **10.1.d** Mobile — Formulario convite/aceite: campos obrigatorios + feedback de erro
 - [x] **10.1.e** Web — Painel cadastro contatos com mesmos campos obrigatorios
-- [ ] **10.1.f** QA — E2E convite: telefone/email gravados em USER e EmergencyContact
+- [x] **10.1.f** QA — E2E convite: telefone/email gravados em USER e EmergencyContact
 
 ---
 
@@ -182,15 +182,15 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 | **Twilio** | Console → Messaging Service; numeros permitidos; corrigir HTTP 400 |
 | **QA** | Panico teste → DBeaver `SMS_IMMEDIATE success=true` |
 
-**Referencia:** [`DIAGNOSTICO_FCM_EXPO_2026-06-19.md`](../mobile/DIAGNOSTICO_FCM_EXPO_2026-06-19.md) (SMS `sms_gateway_http_400`).
+**Referencia:** [`DIAGNOSTICO_FCM_EXPO_2026-06-19.md`](../mobile/DIAGNOSTICO_FCM_EXPO_2026-06-19.md) (SMS `sms_gateway_http_400`); guia operacional: [`GUIA_SMS_TWILIO_PRODUCAO.md`](../../06-guias-rapidos/GUIA_SMS_TWILIO_PRODUCAO.md).
 
-- [ ] **2.3.** Corrigir envio SMS Twilio em producao (`SMS_IMMEDIATE` e escalonamento SLA 90s). Codigo ja existe; falta configuracao/credenciais validas.
+- [ ] **2.3.** Corrigir envio SMS Twilio em producao (`SMS_IMMEDIATE` e escalonamento SLA 90s). Backend validado localmente; pendente `.env` servidor + QA DBeaver.
 
 #### Checklist 2.3
 
 - [ ] **2.3.a** Infra — Definir `SMS_ENABLED=true`, `SMS_ACCOUNT_SID`, `SMS_AUTH_TOKEN`, `SMS_MESSAGING_SERVICE_SID`
 - [ ] **2.3.b** Twilio — Revisar Messaging Service; corrigir causa do HTTP 400
-- [ ] **2.3.c** Backend — Confirmar `SmsNotificationService` normaliza telefone BR (+55)
+- [x] **2.3.c** Backend — Confirmar `SmsNotificationService` normaliza telefone BR (+55)
 - [ ] **2.3.d** QA — Panico teste: `PanicNotificationLog` com `SMS_IMMEDIATE success=true`
 - [ ] **2.3.e** QA — Evento OPEN sem readReceipt apos 90s: SMS escalonado em `PanicEscalationLog`
 

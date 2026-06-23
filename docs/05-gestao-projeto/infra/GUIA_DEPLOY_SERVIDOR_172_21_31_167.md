@@ -72,13 +72,29 @@ git pull origin main
 docker-compose config >/dev/null
 ```
 
-### 3.1 Variáveis obrigatórias para a integração SMS
-- `SMS_ENABLED`
-- `SMS_GATEWAY_URL`
-- `SMS_GATEWAY_TOKEN`
-- `SMS_SENDER_ID`
+### 3.1 Variáveis obrigatórias para integração SMS (Twilio)
 
-Se a homologação do provedor ainda não estiver concluída, manter `SMS_ENABLED=false` no servidor para subir sem disparo externo.
+No `.env` do servidor (mesmos nomes do `docker-compose.yml`):
+
+```bash
+SMS_ENABLED=true
+SMS_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+SMS_AUTH_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+SMS_MESSAGING_SERVICE_SID=MGxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+Validar credenciais **no servidor** após deploy:
+
+```bash
+./scripts/test_sms_twilio.sh --env-file .env
+./scripts/test_sms_twilio.sh --env-file .env --send --to +55DDDNUMERO
+curl -fsS http://localhost:3690/health | jq .sms
+# Esperado: "enabled": true, "configured": true, "ready": true
+```
+
+Guia completo Twilio (HTTP 400, Messaging Service, trial): [`GUIA_SMS_TWILIO_PRODUCAO.md`](../../06-guias-rapidos/GUIA_SMS_TWILIO_PRODUCAO.md)
+
+Se a homologação ainda não estiver concluída, manter `SMS_ENABLED=false` para subir sem disparo externo.
 
 ### 4. Subir o banco
 - Subir apenas o serviço de banco

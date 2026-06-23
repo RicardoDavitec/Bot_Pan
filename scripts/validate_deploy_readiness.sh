@@ -44,7 +44,7 @@ echo "Execute no servidor SSH:"
 echo "  cd ~/deploys/Bot_Pan"
 echo "  grep -E '^SMS_' .env"
 echo "  docker compose exec -T backend printenv | grep -E '^SMS_'"
-echo "  curl -fsS http://127.0.0.1:3690/health"
+  echo "  curl -fsS http://127.0.0.1:3690/health | jq .sms"
 echo "  docker compose exec -T db psql -U botpan -d botpan -c \"SELECT attempt_type, success, error, created_at FROM \\\"PanicNotificationLog\\\" WHERE attempt_type LIKE 'SMS%' ORDER BY created_at DESC LIMIT 5;\""
 echo
 echo "Validacao local concluida."

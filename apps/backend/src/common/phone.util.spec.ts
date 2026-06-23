@@ -1,4 +1,4 @@
-import { isValidBrazilPhone, normalizePhoneDigits } from './phone.util';
+import { isValidBrazilPhone, normalizePhoneDigits, normalizePhoneForTwilio } from './phone.util';
 
 describe('phone.util', () => {
   it('normalizePhoneDigits remove formatacao e codigo do pais', () => {
@@ -10,5 +10,10 @@ describe('phone.util', () => {
     expect(isValidBrazilPhone('16991738657')).toBe(true);
     expect(isValidBrazilPhone('1633334444')).toBe(true);
     expect(isValidBrazilPhone('123')).toBe(false);
+  });
+
+  it('normalizePhoneForTwilio retorna E.164 BR', () => {
+    expect(normalizePhoneForTwilio('16991738657')).toBe('+5516991738657');
+    expect(normalizePhoneForTwilio('invalid')).toBeNull();
   });
 });
