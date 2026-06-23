@@ -331,7 +331,9 @@ export const contacts = {
   listPeers: () => api<ContactPeerGroup[]>('/contacts/peers'),
   /** Retorna apenas exists e name (para preencher formulário); não expõe id/cpf. */
   lookupByCpf: (cpf: string) =>
-    api<{ exists: boolean; name?: string }>(`/contacts/lookup-by-cpf/${encodeURIComponent(cpf)}`),
+    api<{ exists: boolean; name?: string; email?: string; phone?: string }>(
+      `/contacts/lookup-by-cpf/${encodeURIComponent(cpf)}`,
+    ),
   create: (data: { cpf: string; name: string; phone?: string; email?: string }) =>
     api<unknown>('/contacts', { method: 'POST', body: JSON.stringify(data) }),
   update: (id: string, data: { name?: string; phone?: string; email?: string }) =>

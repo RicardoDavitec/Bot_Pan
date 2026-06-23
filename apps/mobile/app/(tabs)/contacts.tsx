@@ -39,7 +39,12 @@ export default function ContactsScreen() {
   const [error, setError] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
   const [cpfInput, setCpfInput] = useState('');
-  const [lookupResult, setLookupResult] = useState<{ exists: boolean; name?: string } | null>(null);
+  const [lookupResult, setLookupResult] = useState<{
+    exists: boolean;
+    name?: string;
+    email?: string;
+    phone?: string;
+  } | null>(null);
   const [lookupLoading, setLookupLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -51,7 +56,6 @@ export default function ContactsScreen() {
   const [inviteName, setInviteName] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
   const [invitePhone, setInvitePhone] = useState('');
-  const [inviteSaving, setInviteSaving] = useState(false);
   const hasLoadedOnce = useRef(false);
   const [statusByContact, setStatusByContact] = useState<Record<string, NotificationStatusItem | undefined>>({});
   const [hasStatus, setHasStatus] = useState(false);
@@ -121,14 +125,31 @@ export default function ContactsScreen() {
     setModalVisible(true);
   }
 
+  function formatPhoneDisplay(digits: string) {
+    const d = stripDigits(digits).slice(0, 11);
+    if (d.length <= 2) return d;
+    if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+    if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+    return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7, 11)}`;
+  }
+
   function isValidPhone(value: string) {
     const digits = stripDigits(value);
     return digits.length === 10 || digits.length === 11;
   }
 
-  async function handleInviteContact() {
+  function canSubmitContact() {
+    return (
+      stripDigits(cpfInput).length === 11 &&
+      inviteName.trim().length > 0 &&
+      inviteEmail.trim().length > 0 &&
+      isValidPhone(invitePhone)
+    );
+  }
+
+  async function handleSubmitContact() {
     if (!inviteName.trim()) {
-      setError('Informe o nome do contato para convidá-lo.');
+      setError('Informe o nome do contato.');
       return;
     }
     if (!inviteEmail.trim()) {
@@ -140,7 +161,11 @@ export default function ContactsScreen() {
       return;
     }
     const digits = stripDigits(cpfInput);
-    setInviteSaving(true);
+    if (digits.length !== 11) {
+      setError('Informe um CPF com 11 dígitos.');
+      return;
+    }
+    setSaving(true);
     setError('');
     try {
       await contactsApi.create({
@@ -152,10 +177,14 @@ export default function ContactsScreen() {
       setModalVisible(false);
       load();
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : 'Erro ao convidar');
+      setError(e instanceof Error ? e.message : 'Erro ao adicionar contato');
     } finally {
-      setInviteSaving(false);
+      setSaving(false);
     }
+  }
+
+  function handlePhoneChange(text: string) {
+    setInvitePhone(formatPhoneDisplay(text));
   }
 
   function handleCpfChange(text: string) {
@@ -178,33 +207,14 @@ export default function ContactsScreen() {
     try {
       const data = await contactsApi.lookupByCpf(digits);
       setLookupResult(data);
-      setInviteName(data.name ?? '');
-      if (!data.exists) {
-        setError('');
-      }
+      if (data.name) setInviteName(data.name);
+      if (data.email) setInviteEmail(data.email);
+      if (data.phone) setInvitePhone(formatPhoneDisplay(data.phone));
+      setError('');
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Erro ao buscar');
     } finally {
       setLookupLoading(false);
-    }
-  }
-
-  async function handleAddContact() {
-    if (!lookupResult?.exists) return;
-    const digits = stripDigits(cpfInput);
-    setSaving(true);
-    setError('');
-    try {
-      await contactsApi.create({
-        cpf: digits,
-        name: lookupResult.name ?? '',
-      });
-      setModalVisible(false);
-      load();
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : 'Erro ao adicionar');
-    } finally {
-      setSaving(false);
     }
   }
 
@@ -417,20 +427,25 @@ export default function ContactsScreen() {
       </TouchableOpacity>
       <Modal visible={modalVisible} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Adicionar contato por CPF</Text>
-            <Text style={styles.modalHint}>A pessoa precisa estar cadastrada no app.</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="000.000.000-00"
-              placeholderTextColor={colors.gray}
-              value={cpfInput}
-              onChangeText={handleCpfChange}
-              keyboardType="number-pad"
-              maxLength={14}
-            />
-            {error ? <Text style={styles.error}>{error}</Text> : null}
-            {!lookupResult ? (
+          <ScrollView
+            contentContainerStyle={styles.modalScroll}
+            keyboardShouldPersistTaps="handled"
+          >
+            <View style={styles.modalContent}>
+              <Text style={styles.modalTitle}>Adicionar contato de emergência</Text>
+              <Text style={styles.modalHint}>
+                Informe CPF, nome, e-mail e telefone. Use Buscar para preencher dados de quem já está no app.
+              </Text>
+              <Text style={styles.fieldLabel}>CPF *</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="000.000.000-00"
+                placeholderTextColor={colors.gray}
+                value={cpfInput}
+                onChangeText={handleCpfChange}
+                keyboardType="number-pad"
+                maxLength={14}
+              />
               <TouchableOpacity
                 style={[styles.buttonSecondary, styles.buttonWithIcon]}
                 onPress={handleLookup}
@@ -438,86 +453,69 @@ export default function ContactsScreen() {
               >
                 <Ionicons name="search" size={20} color={colors.link} style={{ marginRight: 8 }} />
                 <Text style={styles.buttonSecondaryText}>
-                  {lookupLoading ? 'Buscando...' : 'Buscar'}
+                  {lookupLoading ? 'Buscando...' : 'Buscar CPF'}
                 </Text>
               </TouchableOpacity>
-            ) : lookupResult.exists ? (
-              <>
+              {lookupResult?.exists ? (
                 <View style={styles.foundBox}>
-                  <Text style={styles.foundName}>{lookupResult.name ?? 'Usuário encontrado'}</Text>
+                  <Text style={styles.foundName}>Usuário encontrado: {lookupResult.name ?? '—'}</Text>
                 </View>
-                <TouchableOpacity
-                  style={[styles.button, styles.buttonPrimary, styles.buttonWithIcon]}
-                  onPress={handleAddContact}
-                  disabled={saving}
-                >
-                  <Ionicons name="person-add" size={20} color={colors.onPrimary} style={{ marginRight: 8 }} />
-                  <Text style={styles.buttonText}>
-                    {saving ? 'Adicionando...' : 'Adicionar como contato'}
-                  </Text>
-                </TouchableOpacity>
-              </>
-            ) : (
-              <>
+              ) : lookupResult && !lookupResult.exists ? (
                 <View style={styles.notFoundBox}>
                   <Ionicons name="information-circle-outline" size={20} color={colors.gray} style={{ marginRight: 6 }} />
-                  <Text style={styles.notFoundText}>CPF não encontrado. Você pode convidar essa pessoa pelo nome.</Text>
+                  <Text style={styles.notFoundText}>CPF não cadastrado. Preencha os dados para convidar.</Text>
                 </View>
-                <Text style={styles.modalHint}>Nome do contato</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Nome completo"
-                  placeholderTextColor={colors.gray}
-                  value={inviteName}
-                  onChangeText={setInviteName}
-                  maxLength={80}
-                />
-                <Text style={styles.modalHint}>E-mail do contato</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="email@exemplo.com"
-                  placeholderTextColor={colors.gray}
-                  value={inviteEmail}
-                  onChangeText={setInviteEmail}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  maxLength={120}
-                />
-                <Text style={styles.modalHint}>Telefone do contato</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="(00) 00000-0000"
-                  placeholderTextColor={colors.gray}
-                  value={invitePhone}
-                  onChangeText={setInvitePhone}
-                  keyboardType="phone-pad"
-                  maxLength={20}
-                />
-                <TouchableOpacity
-                  style={[styles.button, styles.buttonPrimary, styles.buttonWithIcon]}
-                  onPress={handleInviteContact}
-                  disabled={
-                    inviteSaving ||
-                    inviteName.trim().length === 0 ||
-                    inviteEmail.trim().length === 0 ||
-                    !isValidPhone(invitePhone)
-                  }
-                >
-                  <Ionicons name="mail-outline" size={20} color={colors.onPrimary} style={{ marginRight: 8 }} />
-                  <Text style={styles.buttonText}>
-                    {inviteSaving ? 'Convidando...' : 'Convidar e adicionar'}
-                  </Text>
-                </TouchableOpacity>
-              </>
-            )}
-            <TouchableOpacity
-              style={[styles.buttonSecondary, styles.buttonWithIcon]}
-              onPress={() => setModalVisible(false)}
-            >
-              <Ionicons name="close" size={20} color={colors.link} style={{ marginRight: 8 }} />
-              <Text style={styles.buttonSecondaryText}>Cancelar</Text>
-            </TouchableOpacity>
-          </View>
+              ) : null}
+              <Text style={styles.fieldLabel}>Nome *</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Nome completo"
+                placeholderTextColor={colors.gray}
+                value={inviteName}
+                onChangeText={setInviteName}
+                maxLength={80}
+              />
+              <Text style={styles.fieldLabel}>E-mail *</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="email@exemplo.com"
+                placeholderTextColor={colors.gray}
+                value={inviteEmail}
+                onChangeText={setInviteEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                maxLength={120}
+              />
+              <Text style={styles.fieldLabel}>Telefone *</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="(00) 00000-0000"
+                placeholderTextColor={colors.gray}
+                value={invitePhone}
+                onChangeText={handlePhoneChange}
+                keyboardType="phone-pad"
+                maxLength={16}
+              />
+              {error ? <Text style={styles.error}>{error}</Text> : null}
+              <TouchableOpacity
+                style={[styles.button, styles.buttonPrimary, styles.buttonWithIcon]}
+                onPress={handleSubmitContact}
+                disabled={saving || !canSubmitContact()}
+              >
+                <Ionicons name="person-add" size={20} color={colors.onPrimary} style={{ marginRight: 8 }} />
+                <Text style={styles.buttonText}>
+                  {saving ? 'Salvando...' : lookupResult?.exists ? 'Adicionar contato' : 'Convidar e adicionar'}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.buttonSecondary, styles.buttonWithIcon]}
+                onPress={() => setModalVisible(false)}
+              >
+                <Ionicons name="close" size={20} color={colors.link} style={{ marginRight: 8 }} />
+                <Text style={styles.buttonSecondaryText}>Cancelar</Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
         </View>
       </Modal>
       <Modal visible={editModalVisible} animationType="slide" transparent>
@@ -667,7 +665,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.6)',
     padding: spacing.lg,
   },
+  modalScroll: { flexGrow: 1, justifyContent: 'center' },
   modalContent: { ...cardStyle, padding: spacing.lg },
+  fieldLabel: { ...typography.caption, color: colors.text, marginBottom: spacing.xs, fontWeight: '600' },
   modalTitle: { ...typography.titleSmall, color: colors.text, marginBottom: spacing.xs },
   modalHint: { ...typography.caption, color: colors.gray, marginBottom: spacing.md },
   input: {

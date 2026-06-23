@@ -53,8 +53,14 @@ export class ContactsService {
       return { exists: false };
     }
 
-    // Retornamos existência e nome apenas; não expor email/CPF/telefone diretamente.
-    return { exists: true, name: user.name };
+    const isPlaceholderEmail = /^invited\+.+@bot-pan\.local$/i.test(user.email);
+
+    return {
+      exists: true,
+      name: user.name,
+      email: isPlaceholderEmail ? undefined : user.email,
+      phone: user.phone ?? undefined,
+    };
   }
 
   async create(ownerUserId: string, dto: CreateContactDto) {
