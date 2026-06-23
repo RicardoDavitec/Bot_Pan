@@ -20,6 +20,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { ContactsService } from './contacts.service';
 import { CreateContactDto, UpdateContactDto } from './dto';
+import { LeaveContactRoleDto } from './dto/leave-contact-role.dto';
 
 @ApiTags('contacts')
 @ApiBearerAuth()
@@ -58,7 +59,26 @@ export class ContactsController {
   @ApiOperation({ summary: '[Admin] Lista contatos de emergência de outro usuário' })
   @ApiResponse({ status: 200, description: 'Lista de contatos' })
   findAllForUser(@Param('userId') userId: string) {
-    return this.contactsService.findAll(userId);
+    return this.contactsService.findAll(userId, { includeLeft: true });
+  }
+
+  @Get('my-support-links')
+  @ApiOperation({ summary: 'Lista titulares para os quais o usuario e contato de apoio ativo' })
+  @ApiResponse({ status: 200, description: 'Vinculos ativos como contato de apoio' })
+  findMySupportLinks(@Request() req: { user: { id: string } }) {
+    return this.contactsService.findMySupportLinks(req.user.id);
+  }
+
+  @Post('leave-as-contact/:id')
+  @ApiOperation({ summary: 'Contato de apoio encerra vinculo com justificativa (delecao logica)' })
+  @ApiResponse({ status: 200, description: 'Vinculo encerrado com sucesso' })
+  @ApiResponse({ status: 404, description: 'Vinculo nao encontrado' })
+  leaveAsContact(
+    @Request() req: { user: { id: string } },
+    @Param('id') id: string,
+    @Body() dto: LeaveContactRoleDto,
+  ) {
+    return this.contactsService.leaveAsContact(req.user.id, id, dto);
   }
 
   @Get('lookup-by-cpf/:cpf')

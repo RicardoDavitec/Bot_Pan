@@ -10,6 +10,9 @@ import { normalizeEmail } from '../auth/auth-credentials.util';
 import { normalizePhoneDigits, isValidBrazilPhone } from '../common/phone.util';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateContactDto, UpdateContactDto } from './dto';
+import { LeaveContactRoleDto } from './dto/leave-contact-role.dto';
+
+const activeContactWhere = { leftAt: null } as const;
 
 const contactSelect = {
   id: true,
@@ -19,6 +22,8 @@ const contactSelect = {
   phone: true,
   email: true,
   contactUserId: true,
+  leaveJustification: true,
+  leftAt: true,
   createdAt: true,
   contactUser: {
     select: {
@@ -28,6 +33,12 @@ const contactSelect = {
       cpf: true,
       role: true,
       active: true,
+    },
+  },
+  user: {
+    select: {
+      id: true,
+      name: true,
     },
   },
 } as const;
@@ -91,18 +102,86 @@ export class ContactsService {
     });
   }
 
-  async findAll(ownerUserId: string) {
+  async findAll(ownerUserId: string, options?: { includeLeft?: boolean }) {
     return this.prisma.emergencyContact.findMany({
-      where: { userId: ownerUserId },
+      where: {
+        userId: ownerUserId,
+        ...(options?.includeLeft ? {} : activeContactWhere),
+      },
       orderBy: { createdAt: 'desc' },
       select: contactSelect,
     });
   }
 
+  /** Vinculos ativos em que o usuario autenticado e contato de apoio. */
+  async findMySupportLinks(contactUserId: string) {
+    return this.prisma.emergencyContact.findMany({
+      where: { contactUserId, ...activeContactWhere },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        userId: true,
+        user: { select: { id: true, name: true } },
+      },
+    });
+  }
+
+  /** Contato de apoio deixa o papel para um titular especifico (delecao logica + auditoria). */
+  async leaveAsContact(contactUserId: string, contactId: string, dto: LeaveContactRoleDto) {
+    const contact = await this.prisma.emergencyContact.findFirst({
+      where: {
+        id: contactId,
+        contactUserId,
+        ...activeContactWhere,
+      },
+      select: {
+        id: true,
+        userId: true,
+        name: true,
+        user: { select: { id: true, name: true } },
+      },
+    });
+
+    if (!contact) {
+      throw new NotFoundException('Vinculo de contato nao encontrado ou ja encerrado');
+    }
+
+    const now = new Date();
+
+    await this.prisma.$transaction([
+      this.prisma.emergencyContact.update({
+        where: { id: contactId },
+        data: {
+          leaveJustification: dto.justification.trim(),
+          leftAt: now,
+        },
+      }),
+      this.prisma.auditLog.create({
+        data: {
+          userId: contactUserId,
+          action: 'CONTACT_ROLE_LEFT',
+          entityType: 'EmergencyContact',
+          entityId: contactId,
+          metadata: {
+            ownerUserId: contact.userId,
+            ownerName: contact.user.name,
+            contactName: contact.name,
+            justification: dto.justification.trim(),
+          },
+        },
+      }),
+    ]);
+
+    return {
+      message: `Papel de contato de ${contact.user.name} encerrado com sucesso`,
+      ownerName: contact.user.name,
+    };
+  }
+
   /** Contatos de apoio veem os demais contatos vinculados ao mesmo usuario proprietario. */
   async findPeersForContactUser(contactUserId: string) {
     const myLinks = await this.prisma.emergencyContact.findMany({
-      where: { contactUserId },
+      where: { contactUserId, ...activeContactWhere },
       select: {
         userId: true,
         user: { select: { id: true, name: true } },
@@ -115,6 +194,7 @@ export class ContactsService {
           where: {
             userId: link.userId,
             NOT: { contactUserId },
+            ...activeContactWhere,
           },
           select: { id: true, name: true, phone: true, email: true },
           orderBy: { createdAt: 'asc' },
@@ -131,7 +211,7 @@ export class ContactsService {
 
   async findOne(ownerUserId: string, id: string) {
     const contact = await this.prisma.emergencyContact.findFirst({
-      where: { id, userId: ownerUserId },
+      where: { id, userId: ownerUserId, ...activeContactWhere },
       select: contactSelect,
     });
 
@@ -204,6 +284,7 @@ export class ContactsService {
     await this.prisma.emergencyContact.updateMany({
       where: {
         OR: [{ contactUserId }, { cpf: user.cpf }],
+        ...activeContactWhere,
       },
       data: {
         name: user.name,
@@ -258,7 +339,7 @@ export class ContactsService {
 
   private async ensureOwnedContact(ownerUserId: string, id: string) {
     const contact = await this.prisma.emergencyContact.findFirst({
-      where: { id, userId: ownerUserId },
+      where: { id, userId: ownerUserId, ...activeContactWhere },
     });
 
     if (!contact) {
@@ -278,6 +359,7 @@ export class ContactsService {
       where: {
         userId: ownerUserId,
         OR: [{ cpf }, { email }],
+        ...activeContactWhere,
       },
     });
 

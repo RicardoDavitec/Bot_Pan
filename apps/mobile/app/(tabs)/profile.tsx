@@ -13,9 +13,10 @@ import {
   Switch,
   Linking,
   Alert,
+  Modal,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { auth, devices, setToken, type UserDevice } from '@/lib/api';
+import { auth, contacts, devices, setToken, type SupportLink, type UserDevice } from '@/lib/api';
 import { fetchAddressByCep } from '@/lib/viacep';
 import { clearStorage } from '@/lib/storage';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
@@ -55,6 +56,7 @@ export default function ProfileScreen() {
     name: string;
     email: string;
     cpf?: string;
+    supportOnly?: boolean;
     cep?: string;
     street?: string;
     number?: string;
@@ -83,12 +85,21 @@ export default function ProfileScreen() {
   const [deviceIdentifierLocal, setDeviceIdentifierLocal] = useState('');
   const [deviceActionLoadingId, setDeviceActionLoadingId] = useState<string | null>(null);
   const [deactivatingAccount, setDeactivatingAccount] = useState(false);
+  const [supportLinks, setSupportLinks] = useState<SupportLink[]>([]);
+  const [leaveModalLink, setLeaveModalLink] = useState<SupportLink | null>(null);
+  const [leaveJustification, setLeaveJustification] = useState('');
+  const [leavingContact, setLeavingContact] = useState(false);
 
   function load() {
     Promise.all([auth.me(), devices.list()])
       .then(async ([u, loadedDevices]) => {
         setUser(u);
         setDeviceList(loadedDevices);
+        if (u.supportOnly) {
+          contacts.listMySupportLinks().then(setSupportLinks).catch(() => setSupportLinks([]));
+        } else {
+          setSupportLinks([]);
+        }
         const parts = (u.name || '').trim().split(/\s+/);
         setFirstName(parts[0] ?? '');
         setLastName(parts.slice(1).join(' ') ?? '');
@@ -223,7 +234,35 @@ export default function ProfileScreen() {
     );
   }
 
+  async function handleLeaveContactRole() {
+    if (!leaveModalLink) return;
+    const justification = leaveJustification.trim();
+    if (justification.length < 5) {
+      setError('Informe uma justificativa com pelo menos 5 caracteres.');
+      return;
+    }
+    setLeavingContact(true);
+    setError('');
+    try {
+      await contacts.leaveAsContact(leaveModalLink.id, justification);
+      setLeaveModalLink(null);
+      setLeaveJustification('');
+      load();
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Erro ao encerrar papel de contato');
+    } finally {
+      setLeavingContact(false);
+    }
+  }
+
   async function handleDeactivateAccount() {
+    if (user?.supportOnly && supportLinks.length > 0) {
+      Alert.alert(
+        'Encerre o papel de contato primeiro',
+        'Antes de cancelar a conta, deixe o papel de contato de emergencia de cada pessoa vinculada informando o motivo.',
+      );
+      return;
+    }
     Alert.alert(
       'Cancelar minha conta',
       'Sua conta ficará inativa, sem acesso no app. Seus dados permanecerão na base e você precisará realizar novo cadastro para voltar a usar.',
@@ -542,6 +581,36 @@ export default function ProfileScreen() {
         )}
       </View>
 
+      {user.supportOnly ? (
+        <View style={styles.card}>
+          <Text style={styles.section}>Papel de contato de emergencia</Text>
+          <Text style={styles.hint}>
+            Voce atua como contato de apoio. Para deixar esse papel, informe o motivo para cada pessoa vinculada.
+          </Text>
+          {supportLinks.length === 0 ? (
+            <Text style={styles.value}>Nenhum vinculo ativo como contato de apoio.</Text>
+          ) : (
+            supportLinks.map((link) => (
+              <View key={link.id} style={styles.supportLinkItem}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.deviceTitle}>{link.user.name}</Text>
+                  <Text style={styles.deviceDetail}>Contato de emergencia vinculado</Text>
+                </View>
+                <TouchableOpacity
+                  style={styles.leaveContactButton}
+                  onPress={() => {
+                    setLeaveJustification('');
+                    setLeaveModalLink(link);
+                  }}
+                >
+                  <Text style={styles.leaveContactButtonText}>Deixar papel</Text>
+                </TouchableOpacity>
+              </View>
+            ))
+          )}
+        </View>
+      ) : null}
+
       <View style={styles.card}>
         <Text style={styles.section}>Gerenciar conta</Text>
         {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -555,6 +624,59 @@ export default function ProfileScreen() {
           </Text>
         </TouchableOpacity>
       </View>
+
+      <Modal
+        visible={leaveModalLink !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          if (!leavingContact) {
+            setLeaveModalLink(null);
+            setLeaveJustification('');
+          }
+        }}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>Deixar papel de contato</Text>
+            <Text style={styles.modalQuestion}>
+              Por que esta deixando o papel de contato de {leaveModalLink?.user.name ?? 'esta pessoa'}?
+            </Text>
+            <TextInput
+              style={[styles.input, styles.modalInput]}
+              placeholder="Descreva o motivo (obrigatorio)"
+              placeholderTextColor={colors.gray}
+              value={leaveJustification}
+              onChangeText={setLeaveJustification}
+              multiline
+              numberOfLines={4}
+              textAlignVertical="top"
+              editable={!leavingContact}
+            />
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={styles.modalCancelButton}
+                onPress={() => {
+                  setLeaveModalLink(null);
+                  setLeaveJustification('');
+                }}
+                disabled={leavingContact}
+              >
+                <Text style={styles.modalCancelText}>Cancelar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalConfirmButton, leavingContact && styles.buttonDisabled]}
+                onPress={handleLeaveContactRole}
+                disabled={leavingContact}
+              >
+                <Text style={styles.modalConfirmText}>
+                  {leavingContact ? 'Encerrando...' : 'Confirmar'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }
@@ -634,4 +756,48 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cancelAccountButtonText: { ...typography.body, color: colors.error, fontWeight: '700' },
+  supportLinkItem: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
+    padding: spacing.md,
+    marginTop: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  leaveContactButton: {
+    borderWidth: 1,
+    borderColor: colors.error,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  leaveContactButtonText: { ...typography.caption, color: colors.error, fontWeight: '600' },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'center',
+    padding: spacing.lg,
+  },
+  modalCard: {
+    ...cardStyle,
+    padding: spacing.lg,
+  },
+  modalTitle: { ...typography.section, color: colors.text, marginBottom: spacing.sm },
+  modalQuestion: { ...typography.body, color: colors.text, marginBottom: spacing.md, lineHeight: 22 },
+  modalInput: { minHeight: 100, marginBottom: spacing.md },
+  modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm },
+  modalCancelButton: {
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+  },
+  modalCancelText: { ...typography.body, color: colors.gray, fontWeight: '600' },
+  modalConfirmButton: {
+    backgroundColor: colors.error,
+    borderRadius: radius.sm,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+  },
+  modalConfirmText: { ...typography.button, color: colors.onPrimary },
 });

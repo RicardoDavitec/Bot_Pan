@@ -316,6 +316,12 @@ export type ContactPeerGroup = {
   peers: CoContact[];
 };
 
+export type SupportLink = {
+  id: string;
+  userId: string;
+  user: { id: string; name: string };
+};
+
 export const contacts = {
   list: () =>
     api<
@@ -329,6 +335,12 @@ export const contacts = {
       }[]
     >('/contacts'),
   listPeers: () => api<ContactPeerGroup[]>('/contacts/peers'),
+  listMySupportLinks: () => api<SupportLink[]>('/contacts/my-support-links'),
+  leaveAsContact: (id: string, justification: string) =>
+    api<{ message: string; ownerName: string }>(`/contacts/leave-as-contact/${id}`, {
+      method: 'POST',
+      body: JSON.stringify({ justification }),
+    }),
   /** Retorna apenas exists e name (para preencher formulário); não expõe id/cpf. */
   lookupByCpf: (cpf: string) =>
     api<{ exists: boolean; name?: string; email?: string; phone?: string }>(

@@ -13,9 +13,9 @@ Criterios: **dependencias tecnicas** → **dados cadastrais** → **UX contato**
 |-------|------|------|-----------|--------|------------|
 | — | ✅ Concluido | 1.1–1.4, 2.2, 5.1–5.3, 6.1 | Mobile / Web | Concluido | — |
 | **1** | Cadastro | **10.1** | Mobile, Backend, Web | Concluido | — |
-| **2** | Fallback | **2.3** | Backend, Infra | Em andamento | 10.1 ✅ |
-| **3** | UX contato | **4.1** | Mobile | Pendente | — |
-| **4** | Governanca | **3.1** | Mobile, Backend | Pendente | — |
+| **2** | Fallback | **2.3** | Backend, Infra | Concluido | 10.1 ✅ |
+| **3** | UX contato | **4.1** | Mobile | Concluido | — |
+| **4** | Governanca | **3.1** | Mobile, Backend, Web | Concluido | — |
 | **5** | Distribuicao | **10.2**, **10.3** | Mobile, Backend | Pendente | 6.1 (portal APK) ✅ |
 | **6** | Web admin | **7.1** | Web | Pendente | — |
 | **7** | Push nativo | **2.1** | Mobile, Backend | Pausado | Tentativa vc35; retomar com plano data-only |
@@ -54,22 +54,22 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 - [x] 10.1.e Web — Painel cadastro contatos alinhado
 - [x] 10.1.f QA — Convite E2E; telefone persiste em ambas tabelas
 
-**Fase 2 — 2.3** (em andamento)
+**Fase 2 — 2.3** ✅
 
-- [ ] 2.3.a Infra — `SMS_ENABLED` e credenciais Twilio no servidor
-- [ ] 2.3.b Twilio — Messaging Service e numeros autorizados (corrigir HTTP 400)
+- [x] 2.3.a Infra — `SMS_ENABLED` e credenciais Twilio no servidor
+- [x] 2.3.b Twilio — Messaging Service e numeros autorizados (corrigir HTTP 400)
 - [x] 2.3.c Backend — Validar `SmsNotificationService` em producao
-- [ ] 2.3.d QA — `SMS_IMMEDIATE success=true` no DBeaver
-- [ ] 2.3.e QA — Escalonamento SLA 90s dispara SMS se sem readReceipt
+- [x] 2.3.d QA — `SMS_IMMEDIATE success=true` no DBeaver
+- [x] 2.3.e QA — Escalonamento SLA 90s dispara SMS se sem readReceipt
 
-**Fase 3 — 4.1 e 3.1**
+**Fase 3 — 4.1 e 3.1** ✅ (QA mobile pendente)
 
-- [ ] 4.1.a Mobile — Rotulo/cor/icone PANIC vs HEALTH na lista recebidos
-- [ ] 4.1.b Mobile — Diferenciacao no detalhe do alerta
+- [x] 4.1.a Mobile — Rotulo/cor/icone PANIC vs HEALTH na lista recebidos
+- [x] 4.1.b Mobile — Diferenciacao no detalhe do alerta
 - [ ] 4.1.c QA — Disparar PANIC e HEALTH; conferir UI contato
-- [ ] 3.1.a Mobile — Modal justificativa obrigatoria ao sair como contato
-- [ ] 3.1.b Backend — Campo justificativa + AuditLog antes delecao logica
-- [ ] 3.1.c Web — (Opcional) Exibir justificativa no admin
+- [x] 3.1.a Mobile — Modal justificativa obrigatoria ao sair como contato
+- [x] 3.1.b Backend — Campo justificativa + AuditLog antes delecao logica
+- [x] 3.1.c Web — Exibir justificativa no admin
 - [ ] 3.1.d QA — Exclusao gera registro auditoria consultavel
 
 **Fase 4 — 10.2 e 10.3**
@@ -184,15 +184,15 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 
 **Referencia:** [`DIAGNOSTICO_FCM_EXPO_2026-06-19.md`](../mobile/DIAGNOSTICO_FCM_EXPO_2026-06-19.md) (SMS `sms_gateway_http_400`); guia operacional: [`GUIA_SMS_TWILIO_PRODUCAO.md`](../../06-guias-rapidos/GUIA_SMS_TWILIO_PRODUCAO.md).
 
-- [ ] **2.3.** Corrigir envio SMS Twilio em producao (`SMS_IMMEDIATE` e escalonamento SLA 90s). Backend validado localmente; pendente `.env` servidor + QA DBeaver.
+- [x] **2.3.** Corrigir envio SMS Twilio em producao (`SMS_IMMEDIATE` e escalonamento SLA 90s). **Funcional em producao** apos deploy backend + fix telefone contato vinculado (`91a702a`).
 
 #### Checklist 2.3
 
-- [ ] **2.3.a** Infra — Definir `SMS_ENABLED=true`, `SMS_ACCOUNT_SID`, `SMS_AUTH_TOKEN`, `SMS_MESSAGING_SERVICE_SID`
-- [ ] **2.3.b** Twilio — Revisar Messaging Service; corrigir causa do HTTP 400
+- [x] **2.3.a** Infra — Definir `SMS_ENABLED=true`, `SMS_ACCOUNT_SID`, `SMS_AUTH_TOKEN`, `SMS_MESSAGING_SERVICE_SID`
+- [x] **2.3.b** Twilio — Revisar Messaging Service; corrigir causa do HTTP 400
 - [x] **2.3.c** Backend — Confirmar `SmsNotificationService` normaliza telefone BR (+55)
-- [ ] **2.3.d** QA — Panico teste: `PanicNotificationLog` com `SMS_IMMEDIATE success=true`
-- [ ] **2.3.e** QA — Evento OPEN sem readReceipt apos 90s: SMS escalonado em `PanicEscalationLog`
+- [x] **2.3.d** QA — Panico teste: `PanicNotificationLog` com `SMS_IMMEDIATE success=true`
+- [x] **2.3.e** QA — Evento OPEN sem readReceipt apos 90s: SMS escalonado em `PanicEscalationLog`
 
 ---
 
@@ -205,12 +205,12 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 | **Mobile** | Lista/detalhe recebidos: rotulo, cor ou icone por `eventType` (`PANIC` vs `HEALTH`) |
 | **Backend** | Garantir `eventType` no payload push/SMS (ja enviado) |
 
-- [ ] **4.1.** As mensagens de alerta na tela de alertas devem diferenciar panico e saude.
+- [x] **4.1.** As mensagens de alerta na tela de alertas devem diferenciar panico e saude.
 
 #### Checklist 4.1
 
-- [ ] **4.1.a** Mobile — Lista recebidos: badge/rotulo visual por `eventType`
-- [ ] **4.1.b** Mobile — Tela detalhe: titulo e cor distintos PANIC vs HEALTH
+- [x] **4.1.a** Mobile — Lista recebidos: badge/rotulo visual por `eventType`
+- [x] **4.1.b** Mobile — Tela detalhe: titulo e cor distintos PANIC vs HEALTH
 - [ ] **4.1.c** QA — Disparar PANIC e HEALTH; contato identifica tipo corretamente
 
 ### **3.1** — Cancelamento de papel de contato com auditoria
@@ -221,14 +221,14 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 | **Backend** | Campo justificativa em `EmergencyContact`; `AuditLog` antes da delecao logica |
 | **Web** | Exibir justificativa no historico admin (opcional) |
 
-- [ ] **3.1.** Contato que eliminar cadastro responde: "Por que esta deixando o papel de contato de \<nome\>?" — salvar em auditoria e campo especifico antes da delecao logica.
+- [x] **3.1.** Contato que eliminar cadastro responde: "Por que esta deixando o papel de contato de \<nome\>?" — salvar em auditoria e campo especifico antes da delecao logica.
 
 #### Checklist 3.1
 
-- [ ] **3.1.a** Mobile — Modal com pergunta dinamica (`<nome do usuario>`) e campo justificativa obrigatorio
-- [ ] **3.1.b** Backend — Persistir justificativa em `EmergencyContact` antes da delecao logica
-- [ ] **3.1.c** Backend — Registrar `AuditLog` com acao de cancelamento de contato
-- [ ] **3.1.d** Web — (Opcional) Exibir justificativa no historico admin
+- [x] **3.1.a** Mobile — Modal com pergunta dinamica (`<nome do usuario>`) e campo justificativa obrigatorio
+- [x] **3.1.b** Backend — Persistir justificativa em `EmergencyContact` antes da delecao logica
+- [x] **3.1.c** Backend — Registrar `AuditLog` com acao de cancelamento de contato
+- [x] **3.1.d** Web — Exibir justificativa no historico admin
 - [ ] **3.1.e** QA — Cancelamento sem justificativa bloqueado; com justificativa gera auditoria
 
 ---

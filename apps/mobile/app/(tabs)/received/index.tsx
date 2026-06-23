@@ -7,6 +7,8 @@ import { useAlert } from '@/contexts/AlertContext';
 import { isAlertHandled, rememberAlertedEvent } from '@/lib/open-received-alerts';
 import {
   formatReceivedEventStatus,
+  formatReceivedAlertTitle,
+  formatReceivedEventType,
   isOpenReceivedEvent,
   receivedStatusColor,
   toAlertData,
@@ -86,9 +88,10 @@ export default function ReceivedListScreen() {
         }
         renderItem={({ item }) => {
           const status = formatReceivedEventStatus(item.status);
+          const eventType = formatReceivedEventType(item.eventType);
           return (
           <TouchableOpacity
-            style={styles.card}
+            style={[styles.card, { borderLeftWidth: 4, borderLeftColor: eventType.color }]}
             onPress={async () => {
               if (isOpenReceivedEvent(item.status) && !(await isAlertHandled(item.id))) {
                 rememberAlertedEvent(item.id);
@@ -99,9 +102,13 @@ export default function ReceivedListScreen() {
             }}
             activeOpacity={0.8}
           >
-            <Text style={styles.cardTitle}>
-              {item.user?.name ?? 'Pessoa'} acionou um alerta de emergencia
-            </Text>
+            <View style={styles.cardHeader}>
+              <Ionicons name={eventType.icon} size={20} color={eventType.color} style={{ marginRight: 8 }} />
+              <Text style={styles.cardTitle}>{formatReceivedAlertTitle(item)}</Text>
+            </View>
+            <View style={[styles.typeBadge, { backgroundColor: `${eventType.color}1F` }]}>
+              <Text style={[styles.typeBadgeText, { color: eventType.color }]}>{eventType.shortLabel}</Text>
+            </View>
             <Text style={styles.cardDetail}>
               {new Date(item.capturedAt).toLocaleString('pt-BR')}
             </Text>
@@ -148,7 +155,16 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     marginBottom: spacing.md,
   },
-  cardTitle: { ...typography.section, color: colors.text, marginBottom: spacing.xs },
+  cardHeader: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: spacing.xs },
+  cardTitle: { ...typography.section, color: colors.text, flex: 1 },
+  typeBadge: {
+    alignSelf: 'flex-start',
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    marginBottom: spacing.xs,
+  },
+  typeBadgeText: { ...typography.caption, fontWeight: '700' },
   cardDetail: { ...typography.bodySmall, color: colors.gray, marginBottom: 2 },
   badge: { marginTop: 4 },
   badgeText: { ...typography.caption, fontWeight: '600' },

@@ -6,6 +6,8 @@ import { Audio } from 'expo-av';
 import { panicEvents, type CoContact, type PanicEventReceived } from '@/lib/api';
 import {
   formatReceivedEventStatus,
+  formatReceivedAlertTitle,
+  formatReceivedEventType,
   receivedStatusColor,
 } from '@/lib/received-alert';
 import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
@@ -158,6 +160,9 @@ export default function ReceivedDetailScreen() {
     ? `https://staticmap.openstreetmap.de/staticmap.php?center=${lat},${lng}&zoom=16&size=600x300&markers=${lat},${lng},red-pushpin`
     : null;
 
+  const eventTypeInfo = formatReceivedEventType(event.eventType);
+  const status = formatReceivedEventStatus(event.status);
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
       {mapThumbUrl ? (
@@ -180,7 +185,13 @@ export default function ReceivedDetailScreen() {
           <Ionicons name="arrow-back" size={16} color={colors.link} style={{ marginRight: 6 }} />
           <Text style={styles.backToAlertsText}>Voltar para Alertas</Text>
         </TouchableOpacity>
-        <Text style={styles.title}>{event.user?.name ?? 'Pessoa'} acionou um alerta de emergencia</Text>
+        <View style={[styles.typeHeader, { backgroundColor: `${eventTypeInfo.color}14` }]}>
+          <Ionicons name={eventTypeInfo.icon} size={28} color={eventTypeInfo.color} />
+          <View style={styles.typeHeaderText}>
+            <Text style={[styles.typeLabel, { color: eventTypeInfo.color }]}>{eventTypeInfo.label}</Text>
+            <Text style={styles.title}>{formatReceivedAlertTitle(event)}</Text>
+          </View>
+        </View>
         <Text style={styles.detail}>{new Date(event.capturedAt).toLocaleString('pt-BR')}</Text>
         {(event.addressStreet || event.addressNeighborhood || event.addressCity) ? (
           <Text style={styles.address}>
@@ -188,7 +199,6 @@ export default function ReceivedDetailScreen() {
           </Text>
         ) : null}
         {(() => {
-          const status = formatReceivedEventStatus(event.status);
           return (
             <View style={[styles.badgeWrap, { backgroundColor: `${receivedStatusColor(status.tone)}1F` }]}>
               <Text style={[styles.badgeText, { color: receivedStatusColor(status.tone) }]}>
@@ -296,7 +306,17 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   backToAlertsText: { ...typography.bodySmall, color: colors.link, fontWeight: '600' },
-  title: { ...typography.section, color: colors.text, marginBottom: spacing.sm },
+  typeHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.sm,
+    marginBottom: spacing.sm,
+  },
+  typeHeaderText: { flex: 1 },
+  typeLabel: { ...typography.caption, fontWeight: '700', marginBottom: 4, textTransform: 'uppercase' },
+  title: { ...typography.section, color: colors.text },
   detail: { ...typography.bodySmall, color: colors.gray, marginBottom: spacing.xs },
   address: { ...typography.bodySmall, color: colors.text, marginTop: spacing.xs, marginBottom: spacing.sm },
   badgeWrap: { marginTop: spacing.sm, marginBottom: spacing.sm },

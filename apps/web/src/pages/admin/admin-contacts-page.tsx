@@ -15,6 +15,8 @@ type ContactItem = {
   email: string;
   phone: string;
   contactUserId: string | null;
+  leaveJustification?: string | null;
+  leftAt?: string | null;
   createdAt: string;
   contactUser?: {
     id: string;
@@ -382,22 +384,25 @@ export function AdminContactsPage() {
                     <th>CPF</th>
                     <th>Telefone</th>
                     <th>Usuário associado</th>
+                    <th>Status</th>
+                    <th>Justificativa saida</th>
                     <th className="acoes-col">Ações</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredContacts.length === 0 && (
-                    <tr><td colSpan={6} className="muted">Nenhum contato encontrado para os filtros aplicados.</td></tr>
+                    <tr><td colSpan={8} className="muted">Nenhum contato encontrado para os filtros aplicados.</td></tr>
                   )}
                   {filteredContacts.map((contact) => {
                     const draft = draftByContactId[contact.id];
+                    const isLeft = Boolean(contact.leftAt);
                     return (
-                      <tr key={contact.id}>
+                      <tr key={contact.id} className={isLeft ? 'row-muted' : undefined}>
                         <td>
                           <input
                             value={draft?.name ?? contact.name}
                             onChange={(e) => updateContactDraft(contact.id, { name: e.target.value })}
-                            disabled={saving === contact.id}
+                            disabled={saving === contact.id || isLeft}
                           />
                         </td>
                         <td>
@@ -405,7 +410,7 @@ export function AdminContactsPage() {
                             type="email"
                             value={draft?.email ?? contact.email ?? ''}
                             onChange={(e) => updateContactDraft(contact.id, { email: e.target.value })}
-                            disabled={saving === contact.id}
+                            disabled={saving === contact.id || isLeft}
                           />
                         </td>
                         <td>
@@ -413,21 +418,21 @@ export function AdminContactsPage() {
                             value={draft?.cpf ?? contact.cpf}
                             onChange={(e) => updateContactDraft(contact.id, { cpf: e.target.value })}
                             maxLength={11}
-                            disabled={saving === contact.id}
+                            disabled={saving === contact.id || isLeft}
                           />
                         </td>
                         <td>
                           <input
                             value={draft?.phone ?? contact.phone ?? ''}
                             onChange={(e) => updateContactDraft(contact.id, { phone: e.target.value })}
-                            disabled={saving === contact.id}
+                            disabled={saving === contact.id || isLeft}
                           />
                         </td>
                         <td>
                           <select
                             value={draft?.contactUserId ?? contact.contactUserId ?? ''}
                             onChange={(e) => updateContactDraft(contact.id, { contactUserId: e.target.value })}
-                            disabled={saving === contact.id}
+                            disabled={saving === contact.id || isLeft}
                           >
                             <option value="">Sem associação</option>
                             {users.map((u) => (
@@ -435,12 +440,30 @@ export function AdminContactsPage() {
                             ))}
                           </select>
                         </td>
+                        <td>
+                          {isLeft ? (
+                            <span className="badge badge-muted">
+                              Saiu em {new Date(contact.leftAt!).toLocaleString('pt-BR')}
+                            </span>
+                          ) : (
+                            <span className="badge badge-ok">Ativo</span>
+                          )}
+                        </td>
+                        <td>
+                          {contact.leaveJustification ? (
+                            <span className="small" title={contact.leaveJustification}>
+                              {contact.leaveJustification}
+                            </span>
+                          ) : (
+                            <span className="muted small">—</span>
+                          )}
+                        </td>
                         <td className="acoes-col">
                           <div className="row">
-                            <button className="btn btn-sm btn-primary" disabled={saving === contact.id} type="button" onClick={() => void saveContact(contact)}>
+                            <button className="btn btn-sm btn-primary" disabled={saving === contact.id || isLeft} type="button" onClick={() => void saveContact(contact)}>
                               Salvar
                             </button>
-                            <button className="btn btn-sm btn-danger" disabled={saving === contact.id} type="button" onClick={() => void removeContact(contact.id)}>
+                            <button className="btn btn-sm btn-danger" disabled={saving === contact.id || isLeft} type="button" onClick={() => void removeContact(contact.id)}>
                               Remover
                             </button>
                           </div>

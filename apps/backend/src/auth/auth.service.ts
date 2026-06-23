@@ -313,6 +313,7 @@ export class AuthService {
     const existingContacts = await this.prisma.emergencyContact.findMany({
       where: {
         userId: ownerUserId,
+        leftAt: null,
         OR: [
           { cpf: { in: candidates.map((c) => c.cpf) } },
           { email: { in: candidates.map((c) => c.email) } },

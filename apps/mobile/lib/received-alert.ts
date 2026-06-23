@@ -1,6 +1,37 @@
 import type { AlertData } from '@/contexts/AlertContext';
 import type { PanicEventReceived } from '@/lib/api';
 
+export type ReceivedEventType = 'PANIC' | 'HEALTH';
+
+export function formatReceivedEventType(eventType?: ReceivedEventType): {
+  label: string;
+  shortLabel: string;
+  icon: 'warning' | 'medkit';
+  color: string;
+} {
+  if (eventType === 'HEALTH') {
+    return {
+      label: 'Emergencia de saude',
+      shortLabel: 'Saude',
+      icon: 'medkit',
+      color: '#0d9488',
+    };
+  }
+
+  return {
+    label: 'Alerta de panico',
+    shortLabel: 'Panico',
+    icon: 'warning',
+    color: '#c53030',
+  };
+}
+
+export function formatReceivedAlertTitle(event: Pick<PanicEventReceived, 'user' | 'eventType'>): string {
+  const ownerName = event.user?.name ?? 'Pessoa';
+  const type = formatReceivedEventType(event.eventType);
+  return `${ownerName} acionou ${type.label.toLowerCase()}`;
+}
+
 export function toAlertData(event: PanicEventReceived): AlertData {
   const addressParts = [
     event.addressStreet,

@@ -72,7 +72,7 @@ export class PanicEventsService {
     }
 
     const linkedAsContact = await this.prisma.emergencyContact.findFirst({
-      where: { contactUserId: userId },
+      where: { contactUserId: userId, leftAt: null },
       select: { id: true },
     });
     if (linkedAsContact) {
@@ -175,6 +175,7 @@ export class PanicEventsService {
     const contacts = await this.prisma.emergencyContact.findMany({
       where: {
         userId: ownerUserId,
+        leftAt: null,
       },
       select: {
         id: true,
@@ -553,6 +554,7 @@ export class PanicEventsService {
       where: {
         userId: panicEvent.userId,
         contactUserId,
+        leftAt: null,
       },
       select: { id: true, name: true },
     });
@@ -723,7 +725,7 @@ export class PanicEventsService {
 
   async findReceived(contactUserId: string) {
     const ownerContacts = await this.prisma.emergencyContact.findMany({
-      where: { contactUserId },
+      where: { contactUserId, leftAt: null },
       select: { userId: true },
     });
 
@@ -755,6 +757,7 @@ export class PanicEventsService {
       where: {
         userId: panicEvent.userId,
         contactUserId,
+        leftAt: null,
       },
       select: { id: true },
     });
@@ -771,7 +774,7 @@ export class PanicEventsService {
     const panicEvent = await this.findReceivedOne(contactUserId, panicEventId);
 
     const contacts = await this.prisma.emergencyContact.findMany({
-      where: { userId: panicEvent.userId },
+      where: { userId: panicEvent.userId, leftAt: null },
       select: { id: true, name: true, phone: true, email: true, contactUserId: true },
       orderBy: { createdAt: 'asc' },
     });
@@ -785,7 +788,7 @@ export class PanicEventsService {
     await this.ensureOwnedEvent(ownerUserId, panicEventId);
 
     const contacts = await this.prisma.emergencyContact.findMany({
-      where: { userId: ownerUserId },
+      where: { userId: ownerUserId, leftAt: null },
       select: {
         id: true,
         name: true,
@@ -952,6 +955,7 @@ export class PanicEventsService {
       where: {
         userId: panicEvent.userId,
         contactUserId,
+        leftAt: null,
       },
       select: { id: true, name: true },
     });
