@@ -27,6 +27,7 @@ Saida padrao: `apps/web/storybook-static/`.
 | Admin/CRUD/TabelaScroll | demo `CrudTableWrap` | — (isolado) |
 | Admin/CRUD/Usuarios | `AdminUsersPage` | `/admin/usuarios` |
 | Admin/CRUD/Contatos | `AdminContactsPage` | `/admin/contatos` |
+| Admin/CRUD/Cuidadores | `AdminCaregiversPage` | `/admin/cuidadores` |
 | Admin/CRUD/Acessos | `AdminAccessPage` | `/admin/acessos` |
 | Admin/CRUD/Configuracoes | `AdminConfigPage` | `/admin/config` |
 | Admin/CRUD/UsuariosPendentes | `PendingUsersPage` | `/admin/usuarios-pendentes` |
@@ -47,7 +48,7 @@ Priorizar revisao em **Admin/CRUD/TabelaScroll** antes de alterar paginas reais;
 
 - Fixtures: `apps/web/src/storybook/fixtures.ts`
 - Store mutavel em memoria: `apps/web/src/storybook/mock-store.ts`
-- API fake (`StorybookApiClient`): rotas `/users`, `/contacts/*`, `/device-tokens`, `/admin/app-releases`, `/app-releases`
+- API fake (`StorybookApiClient`): rotas `/users`, `/contacts/*`, `/caregivers`, `/device-tokens`, `/admin/app-releases`, `/app-releases`
 - `fetch` global mockado para `/api/admin/config` (tela de configuracoes) e downloads de APK
 
 Usuario padrao nas stories: **ADMIN_MASTER** (`Ana Master Silva`). Variantes com **Admin Panico** existem onde permissoes importam.
@@ -72,7 +73,7 @@ Usuario padrao nas stories: **ADMIN_MASTER** (`Ana Master Silva`). Variantes com
 |--------|------|------------|
 | Busca dinamica usuario | Contatos titular, Usuarios dispositivos, vinculo contato | `UserSearchField` |
 | Filtros compactos (select fit) | Usuarios, Contatos, Acessos | `CrudFilterBox` + `FitWidthSelect` |
-| Busca composta (4 campos + Enter) | Contatos gerenciar | `CompositeFilterFields` |
+| Busca composta (4 campos + Enter) | Contatos gerenciar, Cuidadores | `CompositeFilterFields` |
 
 **Candidatos a migrar para busca composta** (mesma filosofia, ainda campo unico):
 

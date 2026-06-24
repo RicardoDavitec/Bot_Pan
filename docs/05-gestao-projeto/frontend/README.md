@@ -18,7 +18,7 @@ Concentrar o planejamento e a execucao da evolucao do frontend web (admin + publ
 5. Commitar ao final de cada fase completa.
 
 ## Status atual
-- Fase em andamento: **Fase 5 — item 7.1** (Refinamentos Jun/2026)
-- Ultimo item implementado: **7.1.a–c** (24/06/2026; revisao Storybook OK)
-- Proximo item: **7.1.d** QA visual CRUD em ambiente real
-- Item futuro relacionado: **10.4** endereco obrigatorio cadastro Web
+- Fase em andamento: **Fase 8 — item 9.1** (Refinamentos Jun/2026)
+- Ultimo item implementado: **9.1.a–c** Web CRUD cuidador + backend (16/06/2026)
+- Proximo item: **9.1.d** QA cadastro cuidador no admin; depois **9.2.a** mobile modo cuidador
+- Fase 7.1 concluida (QA 7.1.d aprovado)

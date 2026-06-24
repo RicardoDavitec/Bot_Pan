@@ -122,6 +122,13 @@ const router = createBrowserRouter([
                   return { Component: AdminContactsPage };
                 },
               },
+              {
+                path: 'cuidadores',
+                lazy: async () => {
+                  const { AdminCaregiversPage } = await import('./pages/admin/admin-caregivers-page');
+                  return { Component: AdminCaregiversPage };
+                },
+              },
               { path: 'dados', element: <Navigate to="/admin/usuarios" replace /> },
               {
                 path: 'relatorios',

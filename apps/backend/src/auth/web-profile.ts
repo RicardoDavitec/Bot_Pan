@@ -30,6 +30,10 @@ export function resolveWebCapabilities(
 ): WebCapability[] {
   const caps: WebCapability[] = ['portal.access', 'portal.download', 'portal.documents'];
 
+  if (role === 'CUIDADOR') {
+    return caps;
+  }
+
   if (role === 'ADMIN' || role === 'ADMIN_MASTER') {
     caps.push('admin.panel', 'admin.releases.manage', 'admin.releases.storeArchive');
   }

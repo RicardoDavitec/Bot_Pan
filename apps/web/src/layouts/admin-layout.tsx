@@ -76,6 +76,9 @@ export function AdminLayout() {
                 <NavLink to="/admin/contatos" className={navClass}>
                   Contatos
                 </NavLink>
+                <NavLink to="/admin/cuidadores" className={navClass}>
+                  Cuidadores
+                </NavLink>
                 <NavLink to="/admin/acessos" className={navClass}>
                   Acessos
                 </NavLink>

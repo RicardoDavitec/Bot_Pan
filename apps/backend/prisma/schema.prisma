@@ -45,6 +45,39 @@ model User {
   refreshTokens       RefreshToken[]
   auditLogs           AuditLog[]
   uploadedAppReleases AppRelease[]
+  caregiverProfile    CaregiverProfile?
+}
+
+model CaregiverProfile {
+  id        String   @id @default(uuid())
+  userId    String   @unique @map("user_id")
+  notes     String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user      User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  schedules CaregiverScheduleSlot[]
+}
+
+enum CaregiverWorkPeriod {
+  MORNING
+  AFTERNOON
+  EVENING
+}
+
+model CaregiverScheduleSlot {
+  id                 String              @id @default(uuid())
+  caregiverProfileId String              @map("caregiver_profile_id")
+  dayOfWeek          Int                 @map("day_of_week")
+  period             CaregiverWorkPeriod @default(MORNING)
+  startMinutes       Int                 @map("start_minutes")
+  endMinutes         Int                 @map("end_minutes")
+
+  caregiverProfile CaregiverProfile @relation(fields: [caregiverProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([caregiverProfileId, dayOfWeek, period])
+  @@index([caregiverProfileId, dayOfWeek])
 }
 
 model AppRelease {

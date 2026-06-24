@@ -41,6 +41,8 @@ export const withAdminMasterPending = withAdminCrudStory({ route: '/admin/usuari
 
 export const withAdminMasterDistribution = withAdminCrudStory({ route: '/admin/distribuicao' });
 
+export const withAdminMasterCaregivers = withAdminCrudStory({ route: '/admin/cuidadores' });
+
 export function withPortalDownloadStory(): Decorator {
   return withAdminCrudStory({ user: mockPortalUser, route: '/portal/app' });
 }

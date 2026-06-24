@@ -2,6 +2,7 @@ import {
   createDefaultMockStore,
   type MockAppRelease,
   type MockAppSettings,
+  type MockCaregiver,
   type MockContact,
   type MockDeviceToken,
   type MockStoreData,
@@ -37,6 +38,10 @@ export class MockStore {
 
   listContactsForUser(ownerId: string): MockContact[] {
     return structuredClone(this.data.contactsByOwner[ownerId] ?? []);
+  }
+
+  listCaregivers(): MockCaregiver[] {
+    return structuredClone(this.data.caregivers);
   }
 
   getAppSettings(): MockAppSettings {
@@ -178,6 +183,46 @@ export class MockStore {
     }
   }
 
+  createCaregiver(payload: Record<string, unknown>): MockCaregiver {
+    const schedules = Array.isArray(payload.schedules)
+      ? (payload.schedules as MockCaregiver['schedules'])
+      : [];
+    const caregiver: MockCaregiver = {
+      id: `caregiver-${Date.now()}`,
+      userId: `user-caregiver-${Date.now()}`,
+      name: String(payload.name ?? ''),
+      email: String(payload.email ?? ''),
+      cpf: String(payload.cpf ?? ''),
+      phone: payload.phone ? String(payload.phone) : null,
+      active: payload.active !== false,
+      userActive: true,
+      accountStatus: 'ACTIVE',
+      notes: payload.notes ? String(payload.notes) : null,
+      schedules,
+      createdAt: new Date().toISOString(),
+    };
+    this.data.caregivers.push(caregiver);
+    return { ...caregiver };
+  }
+
+  updateCaregiver(id: string, payload: Record<string, unknown>): MockCaregiver {
+    const caregiver = this.findCaregiver(id);
+    if (payload.name !== undefined) caregiver.name = String(payload.name);
+    if (payload.email !== undefined) caregiver.email = String(payload.email);
+    if (payload.cpf !== undefined) caregiver.cpf = String(payload.cpf);
+    if (payload.phone !== undefined) caregiver.phone = payload.phone ? String(payload.phone) : null;
+    if (payload.notes !== undefined) caregiver.notes = payload.notes ? String(payload.notes) : null;
+    if (payload.active !== undefined) caregiver.active = Boolean(payload.active);
+    if (Array.isArray(payload.schedules)) {
+      caregiver.schedules = payload.schedules as MockCaregiver['schedules'];
+    }
+    return { ...caregiver };
+  }
+
+  deleteCaregiver(id: string): void {
+    this.data.caregivers = this.data.caregivers.filter((c) => c.id !== id);
+  }
+
   private findUser(id: string): MockUser {
     const user = this.data.users.find((u) => u.id === id);
     if (!user) throw new Error('Usuario nao encontrado');
@@ -188,6 +233,12 @@ export class MockStore {
     const release = this.data.appReleases.find((r) => r.id === id);
     if (!release) throw new Error('Release nao encontrada');
     return release;
+  }
+
+  private findCaregiver(id: string): MockCaregiver {
+    const caregiver = this.data.caregivers.find((c) => c.id === id);
+    if (!caregiver) throw new Error('Cuidador nao encontrado');
+    return caregiver;
   }
 
   private syncPending(user: MockUser): void {

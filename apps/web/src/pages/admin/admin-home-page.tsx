@@ -46,6 +46,13 @@ export function AdminHomePage() {
             Associe contatos de emergência a usuários selecionáveis.
           </span>
         </Link>
+        <Link to="/admin/cuidadores" className="nav-card">
+          <span className="nav-card-icon">🩺</span>
+          <span className="nav-card-title">Cuidadores</span>
+          <span className="nav-card-desc">
+            Cadastre cuidadores com horários semanais de atendimento.
+          </span>
+        </Link>
         <Link to="/admin/relatorios" className="nav-card">
           <span className="nav-card-icon">📊</span>
           <span className="nav-card-title">Relatórios Operacionais</span>

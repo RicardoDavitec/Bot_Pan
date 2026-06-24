@@ -73,6 +73,7 @@ export class UsersService {
 
   async findAll() {
     return this.prisma.user.findMany({
+      where: { role: { not: 'CUIDADOR' } },
       orderBy: { createdAt: 'desc' },
       select: userSelect,
     });

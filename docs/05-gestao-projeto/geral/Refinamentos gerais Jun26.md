@@ -17,10 +17,10 @@ Criterios: **dependencias tecnicas** → **dados cadastrais** → **UX contato**
 | **3** | UX contato | **4.1** | Mobile | Concluido | — |
 | **4** | Governanca | **3.1** | Mobile, Backend, Web | Concluido | — |
 | **5** | Distribuicao | **10.2**, **10.3** | Mobile, Backend | Implementado (QA pendente) | 6.1 (portal APK) ✅ |
-| **6** | Web admin | **7.1** | Web | Implementado (QA 7.1.d pendente) | — |
+| **6** | Web admin | **7.1** | Web | Concluido | — |
 | **7** | Push nativo | **2.1** | Mobile, Backend | Pausado | Tentativa vc35; retomar com plano data-only |
 | **8** | Escalonamento voz | **11.1–11.5** | Backend, Web, Mobile, Infra | Pendente | **10.1**, **2.3**, **4.1** — [plano voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md) |
-| **9** | Cuidador | **9.1**, **9.2** | Web, Mobile | Pendente | 7.1 desejavel |
+| **9** | Cuidador | **9.1**, **9.2** | Web, Mobile | Implementado Web (9.2 mobile pendente) | 7.1 ✅ |
 | **10** | Operacao mapa | **8.1** | Web, Backend, Mobile | Pendente | 9.x desejavel |
 
 > Checkboxes interativos funcionam apenas em **listas** abaixo (sintaxe GFM `- [ ]` / `- [x]`). Na tabela, use os status em texto.
@@ -95,7 +95,7 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 - [x] 7.1.a Web — Formularios usuarios: filtros, layout, textarea, dispositivos dinamicos
 - [x] 7.1.b Web — Contatos: busca titular, filtros compostos, vinculo dinamico
 - [x] 7.1.c Web — Acessos e config: filtros, campos numericos, acoes compactas
-- [ ] 7.1.d QA — Revisao visual paineis CRUD em ambiente real
+- [x] 7.1.d QA — Revisao visual paineis CRUD em ambiente real
 
 **Fase 6 — 2.1 (pausado)**
 
@@ -121,8 +121,8 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 
 **Fase 8 — 9.x cuidador**
 
-- [ ] 9.1.a Backend — Role CUIDADOR + horarios semanais
-- [ ] 9.1.b Web — CRUD cuidador
+- [x] 9.1.a Backend — Role CUIDADOR + horarios semanais
+- [x] 9.1.b Web — CRUD cuidador
 - [ ] 9.2.a Mobile — Fluxo modo cuidador
 - [ ] 9.2.b Backend — APIs especificas se necessario
 - [ ] 9.x.c QA — Cadastro e uso modo cuidador E2E
@@ -311,7 +311,7 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 |--------|--------|
 | **Web** | Revisar formularios usuarios e contatos: largura, textarea, layout responsivo |
 
-- [x] **7.1.** Reorganizar caixas de edicao CRUD nos paineis admin (usuarios, contatos, acessos, config): filtros, busca dinamica, campos proporcionais ao dado. *(implementado 24/06; QA 7.1.d pendente)*
+- [x] **7.1.** Reorganizar caixas de edicao CRUD nos paineis admin (usuarios, contatos, acessos, config): filtros, busca dinamica, campos proporcionais ao dado. *(implementado 24/06; QA 7.1.d concluido)*
 
 #### Checklist 7.1
 
@@ -319,7 +319,7 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 - [x] **7.1.a** Web — Usuarios: caixa Filtros, formulario seccionado, tabela editavel, dispositivos dinamicos
 - [x] **7.1.b** Web — Contatos: busca titular; filtros compostos Nome/Email/CPF/Telefone; vinculo dinamico
 - [x] **7.1.c** Web — Acessos: filtros avancados; acoes em listbox; config campos numericos
-- [ ] **7.1.d** QA — Revisao visual com dados reais longos (nome, endereco, email) em ambiente real
+- [x] **7.1.d** QA — Revisao visual com dados reais longos (nome, endereco, email) em ambiente real
 
 > Ver item **10.4** para endereco obrigatorio no cadastro Web (regra futura; UI ainda exibe "opcional").
 
@@ -442,13 +442,13 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 | **Backend** | Role `CUIDADOR`; cadastro; horarios semanais |
 | **Web** | CRUD cuidador |
 
-- [ ] **9.1.** Criar tipo de usuario "Cuidador", cadastro independente, horarios de atendimento semanais.
+- [x] **9.1.** Criar tipo de usuario "Cuidador", cadastro independente, horarios de atendimento semanais. *(Web + backend 16/06/26; QA 9.1.d pendente)*
 
 #### Checklist 9.1
 
-- [ ] **9.1.a** Backend — Role `CUIDADOR` e permissoes
-- [ ] **9.1.b** Backend — Modelo horarios semanais de atendimento
-- [ ] **9.1.c** Web — CRUD cadastro cuidador
+- [x] **9.1.a** Backend — Role `CUIDADOR` e permissoes
+- [x] **9.1.b** Backend — Modelo horarios semanais de atendimento
+- [x] **9.1.c** Web — CRUD cadastro cuidador
 - [ ] **9.1.d** QA — Admin cadastra cuidador; login isolado funciona
 
 ### **9.2** — Mobile: modo cuidador

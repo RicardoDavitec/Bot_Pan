@@ -81,6 +81,24 @@ export class StorybookApiClient extends ApiClient {
       return undefined as T;
     }
 
+    if (method === 'GET' && path === '/caregivers') {
+      return this.store.listCaregivers() as T;
+    }
+
+    if (method === 'POST' && path === '/caregivers') {
+      return this.store.createCaregiver(body) as T;
+    }
+
+    const caregiverPatchMatch = path.match(/^\/caregivers\/([^/]+)$/);
+    if (method === 'PATCH' && caregiverPatchMatch) {
+      return this.store.updateCaregiver(caregiverPatchMatch[1], body) as T;
+    }
+
+    if (method === 'DELETE' && caregiverPatchMatch) {
+      this.store.deleteCaregiver(caregiverPatchMatch[1]);
+      return undefined as T;
+    }
+
     if (method === 'GET' && path === '/admin/app-releases') {
       return this.store.listAppReleases() as T;
     }

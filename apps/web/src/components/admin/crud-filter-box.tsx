@@ -34,8 +34,9 @@ export function CrudFilterField({ label, children, className }: CrudFilterFieldP
 
 type FitWidthSelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
   optionLabels: string[];
+  extraChars?: number;
 };
 
-export function FitWidthSelect({ optionLabels, style, ...rest }: FitWidthSelectProps) {
-  return <select {...rest} style={{ ...selectWidthStyle(optionLabels), ...style }} />;
+export function FitWidthSelect({ optionLabels, extraChars, style, ...rest }: FitWidthSelectProps) {
+  return <select {...rest} style={{ ...selectWidthStyle(optionLabels, extraChars ?? 2), ...style }} />;
 }

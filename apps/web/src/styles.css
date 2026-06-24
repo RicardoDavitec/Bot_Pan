@@ -271,6 +271,8 @@ body {
   padding: 28px 24px;
   max-width: 1200px;
   width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 
@@ -566,6 +568,246 @@ textarea:focus { border-color: var(--accent); }
   white-space: normal;
 }
 
+/* Cuidadores (9.1) */
+.admin-caregivers-page {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-caregivers-page .caregiver-form-card,
+.admin-caregivers-page .caregiver-manage-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-caregivers-page fieldset.crud-form-section {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.caregiver-table {
+  min-width: 1280px;
+}
+
+.caregiver-manage-card .crud-table-scroll-shell {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.caregiver-manage-card .table-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.caregiver-schedule-hint {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+}
+
+.caregiver-schedule-scroll {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.caregiver-schedule-head {
+  display: grid;
+  grid-template-columns: 4.5rem repeat(3, max-content);
+  column-gap: 6px;
+  min-width: max-content;
+  padding: 0 2px 4px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.caregiver-schedule-head-period {
+  text-align: center;
+  width: 9.4rem;
+}
+
+.caregiver-schedule-grid {
+  display: grid;
+  gap: 4px;
+  min-width: max-content;
+}
+
+.caregiver-schedule-row {
+  display: grid;
+  grid-template-columns: 4.5rem repeat(3, max-content);
+  column-gap: 6px;
+  align-items: center;
+}
+
+.caregiver-schedule-scroll label.caregiver-schedule-day {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.caregiver-schedule-day-check {
+  width: 0.85rem;
+  height: 0.85rem;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--primary, #2563eb);
+}
+
+.caregiver-period-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: 9.4rem;
+  padding: 2px 4px;
+  border: 1px solid var(--border, #d1d5db);
+  border-radius: 6px;
+  background: var(--bg2, #f8fafc);
+  box-sizing: border-box;
+}
+
+.caregiver-period-group--inactive {
+  opacity: 0.72;
+}
+
+.caregiver-period-sep {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1;
+  user-select: none;
+}
+
+.caregiver-schedule-scroll .caregiver-time-input {
+  display: block;
+  width: 4.1rem;
+  min-width: 4.1rem;
+  max-width: 4.1rem;
+  height: 28px;
+  padding: 0 2px;
+  font-size: 0.74rem;
+  border-radius: 4px;
+}
+
+.caregiver-schedule-cell {
+  min-width: 8.5rem;
+  vertical-align: middle;
+}
+
+.caregiver-schedule-cell-compact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.caregiver-schedule-cell-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg2, #f1f5f9);
+  border: 1px solid var(--border, #d1d5db);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.caregiver-schedule-cell-range,
+.caregiver-schedule-cell-tags {
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.caregiver-schedule-cell-empty {
+  font-size: 0.78rem;
+}
+
+.caregiver-schedule-cell-btn {
+  margin-top: 2px;
+}
+
+.caregiver-schedule-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 58%);
+}
+
+.caregiver-schedule-modal {
+  width: min(760px, 96vw);
+  max-height: 88vh;
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--border, #d1d5db);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--surface, #fff);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.caregiver-schedule-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.caregiver-schedule-modal-header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.caregiver-schedule-modal-preview {
+  padding: 10px 12px;
+  border: 1px solid var(--border, #d1d5db);
+  border-radius: 8px;
+  background: var(--bg2, #f8fafc);
+  max-height: 9rem;
+  overflow-y: auto;
+}
+
+.caregiver-schedule-modal-preview p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.caregiver-schedule-modal-preview p + p {
+  margin-top: 4px;
+}
+
+.crud-filter-field-ordem select {
+  min-width: 7ch;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 @media (max-width: 720px) {
   .crud-field-span-2 {
     grid-column: span 1;
@@ -747,11 +989,16 @@ textarea:focus { border-color: var(--accent); }
 /* ── Table ───────────────────────────────────────────── */
 .crud-table-scroll-shell {
   position: relative;
+  min-width: 0;
 }
 
 .table-wrap {
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: auto;
   max-height: min(68vh, calc(100vh - 14rem));
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   scrollbar-width: thin;

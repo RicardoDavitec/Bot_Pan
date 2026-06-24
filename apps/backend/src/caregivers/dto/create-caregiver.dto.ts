@@ -1,0 +1,79 @@
+import { Type } from 'class-transformer';
+import {
+  ArrayMinSize,
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
+
+export const CAREGIVER_WORK_PERIODS = ['MORNING', 'AFTERNOON', 'EVENING'] as const;
+export type CaregiverWorkPeriodDto = (typeof CAREGIVER_WORK_PERIODS)[number];
+
+export class CaregiverScheduleSlotDto {
+  @IsInt({ message: 'Dia da semana deve ser inteiro (1=segunda ... 7=domingo)' })
+  @Min(1)
+  @Max(7)
+  dayOfWeek!: number;
+
+  @IsIn(CAREGIVER_WORK_PERIODS, { message: 'Período deve ser MORNING, AFTERNOON ou EVENING' })
+  period!: CaregiverWorkPeriodDto;
+
+  @IsInt({ message: 'Início deve ser minutos desde meia-noite' })
+  @Min(0)
+  @Max(1439)
+  startMinutes!: number;
+
+  @IsInt({ message: 'Fim deve ser minutos desde meia-noite' })
+  @Min(1)
+  @Max(1440)
+  endMinutes!: number;
+}
+
+export class CreateCaregiverDto {
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  name!: string;
+
+  @IsString()
+  @MinLength(5)
+  @MaxLength(120)
+  email!: string;
+
+  @IsString()
+  @MinLength(11)
+  @MaxLength(11)
+  cpf!: string;
+
+  @IsString()
+  @MinLength(8)
+  password!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  phone?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  notes?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  active?: boolean;
+
+  @IsArray()
+  @ArrayMinSize(1, { message: 'Informe ao menos um horário de atendimento' })
+  @ValidateNested({ each: true })
+  @Type(() => CaregiverScheduleSlotDto)
+  schedules!: CaregiverScheduleSlotDto[];
+}

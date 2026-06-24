@@ -75,6 +75,21 @@ export type MockContact = {
   } | null;
 };
 
+export type MockCaregiver = {
+  id: string;
+  userId: string;
+  name: string;
+  email: string;
+  cpf: string;
+  phone?: string | null;
+  active: boolean;
+  userActive: boolean;
+  accountStatus: string;
+  notes?: string | null;
+  schedules: { dayOfWeek: number; period: string; startMinutes: number; endMinutes: number }[];
+  createdAt: string;
+};
+
 export type MockDeviceToken = {
   id: string;
   userId: string;
@@ -119,6 +134,7 @@ export type MockStoreData = {
   users: MockUser[];
   pendingUsers: MockUser[];
   contactsByOwner: Record<string, MockContact[]>;
+  caregivers: MockCaregiver[];
   deviceTokens: MockDeviceToken[];
   appSettings: MockAppSettings;
   appReleases: MockAppRelease[];
@@ -226,6 +242,46 @@ export function createDefaultMockStore(): MockStoreData {
     },
   ];
 
+  const weekdaySchedules = [1, 2, 3, 4, 5].flatMap((dayOfWeek) => [
+    { dayOfWeek, period: 'MORNING', startMinutes: 8 * 60, endMinutes: 12 * 60 },
+    { dayOfWeek, period: 'AFTERNOON', startMinutes: 13 * 60, endMinutes: 18 * 60 },
+  ]);
+
+  const caregivers: MockCaregiver[] = [
+    {
+      id: 'caregiver-1',
+      userId: 'user-caregiver-1',
+      name: 'Helena Martins Cuidadora',
+      email: 'helena.cuidadora@vitaguard.local',
+      cpf: '88899900011',
+      phone: '16991112233',
+      active: true,
+      userActive: true,
+      accountStatus: 'ACTIVE',
+      notes: 'Plantão diurno seg–sex.',
+      schedules: weekdaySchedules,
+      createdAt: '2026-05-01T09:00:00.000Z',
+    },
+    {
+      id: 'caregiver-2',
+      userId: 'user-caregiver-2',
+      name: 'Igor Souza Plantonista',
+      email: 'igor.plantao@vitaguard.local',
+      cpf: '99900011122',
+      phone: '16993334455',
+      active: false,
+      userActive: true,
+      accountStatus: 'ACTIVE',
+      schedules: [
+        { dayOfWeek: 6, period: 'MORNING', startMinutes: 9 * 60, endMinutes: 12 * 60 },
+        { dayOfWeek: 6, period: 'AFTERNOON', startMinutes: 13 * 60, endMinutes: 15 * 60 },
+        { dayOfWeek: 7, period: 'MORNING', startMinutes: 9 * 60, endMinutes: 12 * 60 },
+        { dayOfWeek: 7, period: 'AFTERNOON', startMinutes: 13 * 60, endMinutes: 15 * 60 },
+      ],
+      createdAt: '2026-05-18T14:20:00.000Z',
+    },
+  ];
+
   return {
     users: [titular1, titular2, toMockUser(mockAdminPanic), toMockUser(mockAdminMaster), contactUser],
     pendingUsers: [pendingUser],
@@ -233,6 +289,7 @@ export function createDefaultMockStore(): MockStoreData {
       [titular1.id]: contacts,
       [titular2.id]: [],
     },
+    caregivers,
     deviceTokens: [
       {
         id: 'token-1',
@@ -460,6 +517,46 @@ export function createLongScrollMockStore(): MockStoreData {
   const distributables = createManyAppReleases(28);
   const storeArchives = createDefaultAppReleases().filter((r) => r.artifactKind === 'STORE_ARCHIVE');
   base.appReleases = [...distributables, ...storeArchives];
+
+  const extraCaregivers = Array.from({ length: 26 }, (_, index) => ({
+    id: `caregiver-scroll-${index}`,
+    userId: `user-caregiver-scroll-${index}`,
+    name: `Cuidador Scroll ${String(index + 1).padStart(2, '0')} Oliveira Santos Pereira`,
+    email: `cuidador.scroll.${index + 1}.plantao@instituicao.exemplo.br`,
+    cpf: String(90000000000 + index),
+    phone: `1696${String(400000 + index).slice(-7)}`,
+    active: index % 4 !== 0,
+    userActive: true,
+    accountStatus: 'ACTIVE',
+    schedules: [
+      {
+        dayOfWeek: (index % 7) + 1,
+        period: 'MORNING',
+        startMinutes: 8 * 60,
+        endMinutes: 12 * 60,
+      },
+      {
+        dayOfWeek: (index % 7) + 1,
+        period: 'AFTERNOON',
+        startMinutes: 13 * 60,
+        endMinutes: 17 * 60,
+      },
+      {
+        dayOfWeek: ((index + 3) % 7) + 1,
+        period: 'MORNING',
+        startMinutes: 9 * 60,
+        endMinutes: 12 * 60,
+      },
+      {
+        dayOfWeek: ((index + 3) % 7) + 1,
+        period: 'EVENING',
+        startMinutes: 19 * 60,
+        endMinutes: 22 * 60,
+      },
+    ],
+    createdAt: new Date(Date.now() - index * 5400000).toISOString(),
+  }));
+  base.caregivers = [...base.caregivers, ...extraCaregivers];
 
   return base;
 }

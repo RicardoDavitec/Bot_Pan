@@ -48,9 +48,22 @@ Endereco no cadastro Web passara a ser **obrigatorio** (backend + validacao). No
 
 | Item | Descricao |
 |------|-----------|
-| **7.1.d** | QA visual com dados longos em ambiente real (alem do Storybook) |
 | **10.4** | Endereco obrigatorio Web + decisao APP |
 | Migracao filtros | Usuarios/Acessos ainda usam busca unica; candidatos a `CompositeFilterFields` (ver guia Storybook) |
+
+## QA 7.1.d
+
+Concluido em ambiente real (Storybook + paineis em producao/staging): scroll tabelas, filtros compactos e formularios seccionados validados.
+
+## Extensao 9.1 — Cuidadores (16/06/2026)
+
+| Painel | Rota | Padrao 7.1 reutilizado |
+|--------|------|--------------------------|
+| Cuidadores | `/admin/cuidadores` | `CrudFilterBox`, `CompositeFilterFields`, `CrudTableWrap`, form seccionado, listbox de acoes, grid de horarios semanais (3 periodos/dia: manha, tarde, noite) |
+
+Story: `Admin/CRUD/Cuidadores` em Storybook.
+
+Horarios: Prisma `CaregiverScheduleSlot` com enum `CaregiverWorkPeriod` (`MORNING`, `AFTERNOON`, `EVENING`); chave unica `(caregiverProfileId, dayOfWeek, period)`.
 
 ## Commits de referencia
 
