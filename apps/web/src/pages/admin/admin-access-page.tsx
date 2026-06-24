@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
-import { canManageAdmins, getAdminBranch } from '../../admin/permissions';
+import { canManageAdmins, getAdminBranch, getUserFunctionLabel } from '../../admin/permissions';
+import { CrudFilterBox, CrudFilterField, FitWidthSelect } from '../../components/admin/crud-filter-box';
+import { selectWidthStyle } from '../../lib/select-fit-width';
 
 type UserItem = {
   id: string;
@@ -8,10 +10,75 @@ type UserItem = {
   email: string;
   role: 'USER' | 'ADMIN' | 'ADMIN_MASTER';
   supportOnly?: boolean;
+  service?: 'PANIC' | 'HEALTH';
   active: boolean;
   accountStatus: 'PENDING' | 'ACTIVE' | 'REJECTED';
   createdAt: string;
 };
+
+type FunctionFilter = 'ALL' | 'PANIC' | 'HEALTH';
+type ProfileFilter = 'ALL' | 'ADMIN' | 'ADMIN_MASTER';
+type BranchFilter = 'ALL' | 'MASTER' | 'PANIC' | 'HEALTH';
+type StatusFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
+
+type AdminAction =
+  | 'MAKE_MASTER'
+  | 'REMOVE_MASTER'
+  | 'BRANCH_PANIC'
+  | 'BRANCH_HEALTH'
+  | 'DEACTIVATE'
+  | 'ACTIVATE';
+
+const FUNCTION_OPTIONS = [
+  { value: 'ALL', label: 'Todos' },
+  { value: 'PANIC', label: 'Pânico' },
+  { value: 'HEALTH', label: 'Saúde' },
+] as const;
+
+const PROFILE_OPTIONS = [
+  { value: 'ALL', label: 'Todos' },
+  { value: 'ADMIN', label: 'ADMIN' },
+  { value: 'ADMIN_MASTER', label: 'ADMIN_MASTER' },
+] as const;
+
+const BRANCH_OPTIONS = [
+  { value: 'ALL', label: 'Todos' },
+  { value: 'MASTER', label: 'MASTER' },
+  { value: 'PANIC', label: 'PÂNICO' },
+  { value: 'HEALTH', label: 'SAÚDE' },
+] as const;
+
+const STATUS_OPTIONS = [
+  { value: 'ALL', label: 'Todos' },
+  { value: 'ACTIVE', label: 'Ativo' },
+  { value: 'INACTIVE', label: 'Inativo' },
+] as const;
+
+function getAdminActions(admin: UserItem, canEdit: boolean): { value: AdminAction; label: string }[] {
+  if (!canEdit) return [];
+
+  const actions: { value: AdminAction; label: string }[] = [];
+
+  if (admin.role !== 'ADMIN_MASTER') {
+    actions.push({ value: 'MAKE_MASTER', label: 'Tornar MASTER' });
+  }
+
+  if (admin.role === 'ADMIN_MASTER') {
+    actions.push({ value: 'REMOVE_MASTER', label: 'Remover MASTER' });
+  }
+
+  if (admin.role === 'ADMIN') {
+    actions.push({ value: 'BRANCH_PANIC', label: 'Ramo Pânico' });
+    actions.push({ value: 'BRANCH_HEALTH', label: 'Ramo Saúde' });
+  }
+
+  actions.push({
+    value: admin.active ? 'DEACTIVATE' : 'ACTIVATE',
+    label: admin.active ? 'Desativar' : 'Ativar',
+  });
+
+  return actions;
+}
 
 export function AdminAccessPage() {
   const { apiClient, user } = useAuth();
@@ -19,6 +86,14 @@ export function AdminAccessPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [processing, setProcessing] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [functionFilter, setFunctionFilter] = useState<FunctionFilter>('ALL');
+  const [profileFilter, setProfileFilter] = useState<ProfileFilter>('ALL');
+  const [branchFilter, setBranchFilter] = useState<BranchFilter>('ALL');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
+  const [createdFrom, setCreatedFrom] = useState('');
+  const [createdTo, setCreatedTo] = useState('');
+  const [actionResetKey, setActionResetKey] = useState(0);
 
   const canEditAdmins = canManageAdmins(user);
 
@@ -41,9 +116,58 @@ export function AdminAccessPage() {
   }, []);
 
   const admins = useMemo(
-    () => users.filter((u) => u.role === 'ADMIN' || u.role === 'ADMIN_MASTER'),
+    () => users.filter((item) => item.role === 'ADMIN' || item.role === 'ADMIN_MASTER'),
     [users],
   );
+
+  const filteredAdmins = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+
+    return admins.filter((admin) => {
+      const branch = getAdminBranch(admin);
+      const fn = getUserFunctionLabel(admin);
+
+      const matchesQuery =
+        !normalized ||
+        admin.name.toLowerCase().includes(normalized) ||
+        admin.email.toLowerCase().includes(normalized);
+
+      const matchesFunction =
+        functionFilter === 'ALL' ||
+        (functionFilter === 'PANIC' && fn === 'PANIC') ||
+        (functionFilter === 'HEALTH' && fn === 'HEALTH');
+
+      const matchesProfile =
+        profileFilter === 'ALL' ||
+        (profileFilter === 'ADMIN' && admin.role === 'ADMIN') ||
+        (profileFilter === 'ADMIN_MASTER' && admin.role === 'ADMIN_MASTER');
+
+      const matchesBranch =
+        branchFilter === 'ALL' ||
+        (branchFilter === 'MASTER' && branch === 'MASTER') ||
+        (branchFilter === 'PANIC' && branch === 'PANIC') ||
+        (branchFilter === 'HEALTH' && branch === 'HEALTH');
+
+      const matchesStatus =
+        statusFilter === 'ALL' ||
+        (statusFilter === 'ACTIVE' && admin.active) ||
+        (statusFilter === 'INACTIVE' && !admin.active);
+
+      const createdAt = new Date(admin.createdAt);
+      const matchesFrom = !createdFrom || createdAt >= new Date(`${createdFrom}T00:00:00`);
+      const matchesTo = !createdTo || createdAt <= new Date(`${createdTo}T23:59:59.999`);
+
+      return (
+        matchesQuery &&
+        matchesFunction &&
+        matchesProfile &&
+        matchesBranch &&
+        matchesStatus &&
+        matchesFrom &&
+        matchesTo
+      );
+    });
+  }, [admins, branchFilter, createdFrom, createdTo, functionFilter, profileFilter, query, statusFilter]);
 
   async function patchAdmin(id: string, payload: Record<string, unknown>) {
     setProcessing(id);
@@ -58,6 +182,37 @@ export function AdminAccessPage() {
       setError(e instanceof Error ? e.message : 'Falha ao atualizar administrador');
     } finally {
       setProcessing(null);
+      setActionResetKey((key) => key + 1);
+    }
+  }
+
+  async function executeAdminAction(admin: UserItem, action: AdminAction) {
+    if (!canEditAdmins) return;
+
+    switch (action) {
+      case 'MAKE_MASTER':
+        if (!confirm(`Tornar ${admin.name} ADMIN_MASTER?`)) return;
+        await patchAdmin(admin.id, { role: 'ADMIN_MASTER' });
+        return;
+      case 'REMOVE_MASTER':
+        if (!confirm(`Remover perfil MASTER de ${admin.name}?`)) return;
+        await patchAdmin(admin.id, { role: 'ADMIN' });
+        return;
+      case 'BRANCH_PANIC':
+        await patchAdmin(admin.id, { supportOnly: false, service: 'PANIC' });
+        return;
+      case 'BRANCH_HEALTH':
+        await patchAdmin(admin.id, { supportOnly: true, service: 'HEALTH' });
+        return;
+      case 'DEACTIVATE':
+        if (!confirm(`Desativar ${admin.name}?`)) return;
+        await patchAdmin(admin.id, { active: false });
+        return;
+      case 'ACTIVATE':
+        await patchAdmin(admin.id, { active: true });
+        return;
+      default:
+        return;
     }
   }
 
@@ -80,103 +235,155 @@ export function AdminAccessPage() {
       {loading && <p className="loading-text">Carregando administradores...</p>}
 
       {!loading && (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Nome</th>
-                <th>Email</th>
-                <th>Perfil</th>
-                <th>Ramo</th>
-                <th>Status</th>
-                <th>Criado em</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {admins.map((admin) => {
-                const branch = getAdminBranch(admin);
-                const disabled = !canEditAdmins || processing === admin.id;
+        <div className="card stack">
+          <CrudFilterBox footer={<span className="muted small">Total filtrado: {filteredAdmins.length}</span>}>
+            <CrudFilterField label="Buscar" className="crud-filter-field-grow">
+              <input
+                placeholder="Nome ou email"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </CrudFilterField>
+            <CrudFilterField label="Função">
+              <FitWidthSelect
+                optionLabels={FUNCTION_OPTIONS.map((option) => option.label)}
+                value={functionFilter}
+                onChange={(event) => setFunctionFilter(event.target.value as FunctionFilter)}
+              >
+                {FUNCTION_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </FitWidthSelect>
+            </CrudFilterField>
+            <CrudFilterField label="Perfil">
+              <FitWidthSelect
+                optionLabels={PROFILE_OPTIONS.map((option) => option.label)}
+                value={profileFilter}
+                onChange={(event) => setProfileFilter(event.target.value as ProfileFilter)}
+              >
+                {PROFILE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </FitWidthSelect>
+            </CrudFilterField>
+            <CrudFilterField label="Ramo">
+              <FitWidthSelect
+                optionLabels={BRANCH_OPTIONS.map((option) => option.label)}
+                value={branchFilter}
+                onChange={(event) => setBranchFilter(event.target.value as BranchFilter)}
+              >
+                {BRANCH_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </FitWidthSelect>
+            </CrudFilterField>
+            <CrudFilterField label="Status">
+              <FitWidthSelect
+                optionLabels={STATUS_OPTIONS.map((option) => option.label)}
+                value={statusFilter}
+                onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
+              >
+                {STATUS_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </FitWidthSelect>
+            </CrudFilterField>
+            <CrudFilterField label="Criado de">
+              <input type="date" value={createdFrom} onChange={(event) => setCreatedFrom(event.target.value)} />
+            </CrudFilterField>
+            <CrudFilterField label="Criado até">
+              <input type="date" value={createdTo} onChange={(event) => setCreatedTo(event.target.value)} />
+            </CrudFilterField>
+          </CrudFilterBox>
 
-                return (
-                  <tr key={admin.id}>
-                    <td>
-                      <strong>{admin.name}</strong>
-                    </td>
-                    <td className="muted">{admin.email}</td>
-                    <td>
-                      <span className={`badge ${admin.role === 'ADMIN_MASTER' ? 'badge-admin' : 'badge-active'}`}>
-                        {admin.role}
-                      </span>
-                    </td>
-                    <td>
-                      <span className={`badge ${branch === 'HEALTH' ? 'badge-pending' : 'badge-active'}`}>
-                        {branch ?? 'N/D'}
-                      </span>
-                    </td>
-                    <td>
-                      <span className={`badge ${admin.active ? 'badge-active' : 'badge-rejected'}`}>
-                        {admin.active ? 'Ativo' : 'Inativo'}
-                      </span>
-                    </td>
-                    <td className="muted">{new Date(admin.createdAt).toLocaleDateString('pt-BR')}</td>
-                    <td>
-                      <div className="row">
-                        {admin.role !== 'ADMIN_MASTER' && (
-                          <button
-                            className="btn btn-sm btn-primary"
-                            disabled={disabled}
-                            type="button"
-                            onClick={() => void patchAdmin(admin.id, { role: 'ADMIN_MASTER' })}
-                          >
-                            Tornar MASTER
-                          </button>
-                        )}
-                        {admin.role === 'ADMIN_MASTER' && (
-                          <button
-                            className="btn btn-sm btn-ghost"
-                            disabled={disabled}
-                            type="button"
-                            onClick={() => void patchAdmin(admin.id, { role: 'ADMIN' })}
-                          >
-                            Remover MASTER
-                          </button>
-                        )}
-                        {admin.role === 'ADMIN' && (
-                          <>
-                            <button
-                              className="btn btn-sm btn-success"
-                              disabled={disabled}
-                              type="button"
-                              onClick={() => void patchAdmin(admin.id, { supportOnly: false })}
-                            >
-                              Ramo Pânico
-                            </button>
-                            <button
-                              className="btn btn-sm btn-ghost"
-                              disabled={disabled}
-                              type="button"
-                              onClick={() => void patchAdmin(admin.id, { supportOnly: true })}
-                            >
-                              Ramo Saúde
-                            </button>
-                          </>
-                        )}
-                        <button
-                          className="btn btn-sm btn-danger"
-                          disabled={disabled}
-                          type="button"
-                          onClick={() => void patchAdmin(admin.id, { active: !admin.active })}
-                        >
-                          {admin.active ? 'Desativar' : 'Ativar'}
-                        </button>
-                      </div>
+          <div className="table-wrap">
+            <table className="crud-access-table">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Email</th>
+                  <th>Perfil</th>
+                  <th>Ramo</th>
+                  <th>Status</th>
+                  <th>Criado em</th>
+                  <th className="acoes-col">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredAdmins.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="muted">
+                      Nenhum administrador encontrado para os filtros aplicados.
                     </td>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                )}
+                {filteredAdmins.map((admin) => {
+                  const branch = getAdminBranch(admin);
+                  const disabled = !canEditAdmins || processing === admin.id;
+                  const actions = getAdminActions(admin, canEditAdmins);
+                  const actionLabels = actions.map((action) => action.label);
+
+                  return (
+                    <tr key={admin.id}>
+                      <td className="cell-name">
+                        <strong>{admin.name}</strong>
+                      </td>
+                      <td className="muted">{admin.email}</td>
+                      <td>
+                        <span className={`badge ${admin.role === 'ADMIN_MASTER' ? 'badge-admin' : 'badge-active'}`}>
+                          {admin.role}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`badge ${branch === 'HEALTH' ? 'badge-pending' : 'badge-active'}`}>
+                          {branch ?? 'N/D'}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`badge ${admin.active ? 'badge-active' : 'badge-rejected'}`}>
+                          {admin.active ? 'Ativo' : 'Inativo'}
+                        </span>
+                      </td>
+                      <td className="muted">{new Date(admin.createdAt).toLocaleDateString('pt-BR')}</td>
+                      <td className="acoes-col">
+                        {actions.length === 0 ? (
+                          <span className="muted small">Somente leitura</span>
+                        ) : (
+                          <select
+                            key={`${admin.id}-${actionResetKey}`}
+                            className="crud-action-select"
+                            defaultValue=""
+                            disabled={disabled}
+                            style={selectWidthStyle([...actionLabels, 'Selecionar ação...'])}
+                            onChange={(event) => {
+                              const action = event.target.value as AdminAction;
+                              if (!action) return;
+                              void executeAdminAction(admin, action);
+                            }}
+                          >
+                            <option value="">Selecionar ação...</option>
+                            {actions.map((action) => (
+                              <option key={action.value} value={action.value}>
+                                {action.label}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </>

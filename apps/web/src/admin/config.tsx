@@ -142,6 +142,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
             Dias de expiração do token de dispositivo:
             <input
               type="number"
+              className="input-numeric-7"
               value={settings.deviceSigninTokenExpirationDays ?? ''}
               onChange={(e) => updateField('deviceSigninTokenExpirationDays', Number(e.target.value))}
             />
@@ -151,6 +152,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
             Dias de expiração do refresh token:
             <input
               type="number"
+              className="input-numeric-7"
               value={settings.refreshTokenExpirationDays ?? ''}
               onChange={(e) => updateField('refreshTokenExpirationDays', Number(e.target.value))}
             />
@@ -160,6 +162,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
             Meses para expiração de senha:
             <input
               type="number"
+              className="input-numeric-7"
               value={settings.passwordExpirationMonths ?? ''}
               onChange={(e) => updateField('passwordExpirationMonths', Number(e.target.value))}
             />
@@ -169,6 +172,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
             Tamanho mínimo da senha:
             <input
               type="number"
+              className="input-numeric-7"
               value={settings.passwordMinLength ?? ''}
               onChange={(e) => updateField('passwordMinLength', Number(e.target.value))}
             />
@@ -178,6 +182,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
             SLA de escalonamento do evento de pânico (segundos):
             <input
               type="number"
+              className="input-numeric-7"
               min={10}
               value={settings.panicEscalationSlaSeconds ?? ''}
               onChange={(e) => updateField('panicEscalationSlaSeconds', Number(e.target.value))}
@@ -188,6 +193,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
             SLA de escalonamento da emergência médica (segundos):
             <input
               type="number"
+              className="input-numeric-7"
               min={10}
               value={settings.healthEscalationSlaSeconds ?? ''}
               onChange={(e) => updateField('healthEscalationSlaSeconds', Number(e.target.value))}
@@ -225,6 +231,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
             Intervalo entre reenvios (segundos):
             <input
               type="number"
+              className="input-numeric-5"
               min={10}
               value={settings.panicPushReminderIntervalSeconds ?? ''}
               onChange={(e) => updateField('panicPushReminderIntervalSeconds', Number(e.target.value))}
@@ -235,6 +242,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
             Maximo de reenvios por contato:
             <input
               type="number"
+              className="input-numeric-5"
               min={1}
               max={20}
               value={settings.panicPushReminderMaxCount ?? ''}
@@ -242,13 +250,13 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
             />
           </label>
 
-        <div>
-          <button className="btn btn-primary" onClick={save} disabled={saving}>
-            {saving ? 'Salvando...' : '💾 Salvar configurações'}
-          </button>
+          <div>
+            <button className="btn btn-primary" onClick={save} disabled={saving}>
+              {saving ? 'Salvando...' : '💾 Salvar configurações'}
+            </button>
+          </div>
         </div>
       </div>
     </div>
-  </div>
   );
 }

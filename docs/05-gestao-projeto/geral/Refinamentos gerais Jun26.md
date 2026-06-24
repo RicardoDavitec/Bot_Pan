@@ -54,6 +54,14 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 - [x] 10.1.e Web — Painel cadastro contatos alinhado
 - [x] 10.1.f QA — Convite E2E; telefone persiste em ambas tabelas
 
+**Fase 1b — 10.4** *(futuro)*
+
+- [ ] 10.4.a Produto — Politica endereco no APP (opcional/postergado/obrigatorio)
+- [ ] 10.4.b Backend — Validacao endereco cadastro Web
+- [ ] 10.4.c Web — Endereco obrigatorio no formulario usuarios
+- [ ] 10.4.d Mobile — Fluxo acordado para coleta de endereco
+- [ ] 10.4.e QA — Web bloqueia sem endereco; APP conforme decisao
+
 **Fase 2 — 2.3** ✅
 
 - [x] 2.3.a Infra — `SMS_ENABLED` e credenciais Twilio no servidor
@@ -83,9 +91,11 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 
 **Fase 5 — 7.1**
 
-- [ ] 7.1.a Web — Formularios usuarios: largura/textarea adequados
-- [ ] 7.1.b Web — Formularios contatos: largura/textarea adequados
-- [ ] 7.1.c QA — Revisao visual paineis CRUD
+- [x] 7.1.e Web — Storybook dos paineis CRUD admin (usuarios, contatos, acessos, config, pendentes)
+- [ ] 7.1.a Web — Formularios usuarios: filtros, layout, textarea *(em revisao Storybook)*
+- [ ] 7.1.b Web — Formularios contatos: busca titular, filtros compostos, vinculo dinamico *(em revisao Storybook)*
+- [ ] 7.1.c Web — Acessos e config: filtros, campos numericos, acoes compactas
+- [ ] 7.1.d QA — Revisao visual paineis CRUD
 
 **Fase 6 — 2.1 (pausado)**
 
@@ -168,6 +178,27 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 - [x] **10.1.d** Mobile — Formulario convite/aceite: campos obrigatorios + feedback de erro
 - [x] **10.1.e** Web — Painel cadastro contatos com mesmos campos obrigatorios
 - [x] **10.1.f** QA — E2E convite: telefone/email gravados em USER e EmergencyContact
+
+### **10.4** — Endereco obrigatorio no cadastro Web (implementacao futura)
+
+| Modulo | Etapas |
+|--------|--------|
+| **Web** | Tornar endereco obrigatorio no cadastro assistido de usuario (hoje rotulo "opcional" apenas na UI) |
+| **Backend** | Validar CEP/logradouro/cidade/UF no DTO de cadastro via painel admin |
+| **Mobile** | Estudar se endereco pode permanecer opcional ou postergado no cadastro APP (autoatendimento) |
+| **Produto** | Decisao: obrigatoriedade total vs coleta em etapa posterior no app |
+
+**Regra de negocio:** no cadastro via **Web admin**, endereco deixa de ser opcional. No **APP**, avaliar opcional ou postergado (ex.: completar perfil apos primeiro login).
+
+- [ ] **10.4.** Endereco obrigatorio no cadastro Web; estudo de opcional/postergado no APP.
+
+#### Checklist 10.4
+
+- [ ] **10.4.a** Produto — Definir politica APP (opcional vs postergado vs obrigatorio)
+- [ ] **10.4.b** Backend — Validacao endereco no cadastro assistido Web
+- [ ] **10.4.c** Web — Formulario usuarios: endereco obrigatorio + mensagens de erro
+- [ ] **10.4.d** Mobile — Implementar fluxo acordado (se postergado: tela completar cadastro)
+- [ ] **10.4.e** QA — Cadastro Web bloqueado sem endereco; APP conforme decisao
 
 ---
 
@@ -280,14 +311,17 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 |--------|--------|
 | **Web** | Revisar formularios usuarios e contatos: largura, textarea, layout responsivo |
 
-- [ ] **7.1.** Reorganizar caixas de edicao CRUD nos paineis de usuarios e contatos (campos curtos demais).
+- [ ] **7.1.** Reorganizar caixas de edicao CRUD nos paineis admin (usuarios, contatos, acessos, config): filtros, busca dinamica, campos proporcionais ao dado.
 
 #### Checklist 7.1
 
-- [ ] **7.1.a** Web — Formulario usuarios: inputs largos, textarea onde aplicavel
-- [ ] **7.1.b** Web — Formulario contatos: inputs largos, textarea onde aplicavel
-- [ ] **7.1.c** Web — Layout responsivo sem truncar dados visiveis
+- [x] **7.1.e** Web — Storybook dos paineis CRUD admin (mock API + auth)
+- [ ] **7.1.a** Web — Usuarios: caixa Filtros, formulario seccionado, tabela editavel *(em revisao Storybook)*
+- [ ] **7.1.b** Web — Contatos: busca titular; filtros compostos Nome/Email/CPF/Telefone; vinculo dinamico *(em revisao Storybook)*
+- [ ] **7.1.c** Web — Acessos: filtros avancados; acoes em listbox; config campos numericos
 - [ ] **7.1.d** QA — Revisao visual com dados reais longos (nome, endereco, email)
+
+> Ver item **10.4** para endereco obrigatorio no cadastro Web (regra futura; UI ainda exibe "opcional").
 
 ---
 

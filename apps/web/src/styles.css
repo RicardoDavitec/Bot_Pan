@@ -453,6 +453,297 @@ select {
 
 select:focus { border-color: var(--accent); }
 
+textarea {
+  min-height: 72px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.15s;
+  width: 100%;
+  font-family: inherit;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+textarea:focus { border-color: var(--accent); }
+
+/* ── CRUD admin (7.1) ─────────────────────────────────── */
+.crud-form-section {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.crud-form-section legend {
+  padding: 0 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.crud-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px 16px;
+}
+
+.crud-field-span-2 {
+  grid-column: span 2;
+}
+
+.crud-field-narrow {
+  max-width: 160px;
+}
+
+.crud-toolbar-search {
+  flex: 1 1 320px;
+  min-width: 240px;
+  max-width: 480px !important;
+}
+
+.crud-table-editable {
+  min-width: 1120px;
+}
+
+.crud-table-editable td.cell-name input {
+  min-width: 11rem;
+}
+
+.crud-table-editable td.cell-email input {
+  min-width: 15rem;
+}
+
+.crud-table-editable td.cell-cpf input {
+  min-width: 9.5rem;
+}
+
+.crud-table-editable td.cell-phone input {
+  min-width: 10rem;
+}
+
+.crud-table-editable td.cell-profile select,
+.crud-table-editable td.cell-status select {
+  min-width: 9.5rem;
+}
+
+.crud-table-editable td.cell-linked-user {
+  min-width: 14rem;
+  vertical-align: top;
+}
+
+.form.split label.crud-field-span-2 {
+  grid-column: span 2;
+}
+
+.crud-table-editable .acoes-col {
+  min-width: 17rem;
+  vertical-align: top;
+}
+
+.crud-table-editable .acoes-col .row {
+  justify-content: flex-start;
+}
+
+.crud-table-readonly td.cell-email,
+.crud-table-readonly td.cell-name {
+  min-width: 16rem;
+  max-width: 32rem;
+  word-break: break-word;
+}
+
+.crud-token-cell {
+  max-width: 28rem;
+  word-break: break-all;
+  white-space: normal;
+}
+
+@media (max-width: 720px) {
+  .crud-field-span-2 {
+    grid-column: span 1;
+  }
+
+  .crud-field-narrow {
+    max-width: none;
+  }
+}
+
+.input-numeric-7 {
+  width: 9ch;
+  min-width: 9ch;
+  max-width: 100%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.input-numeric-5 {
+  width: 7ch;
+  min-width: 7ch;
+  max-width: 100%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.crud-filter-box {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  background: rgba(15, 23, 42, 0.35);
+}
+
+.crud-filter-title {
+  margin: 0 0 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.crud-filter-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+}
+
+.crud-filter-field {
+  display: grid;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.crud-filter-field > span {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.crud-filter-field-grow {
+  flex: 1 1 280px;
+  min-width: 220px;
+}
+
+.crud-filter-field-grow input {
+  width: 100%;
+}
+
+.crud-filter-field-full {
+  flex: 1 1 100%;
+  min-width: 100%;
+}
+
+.crud-composite-filter {
+  display: grid;
+  gap: 10px;
+  flex: 1 1 100%;
+  min-width: 100%;
+}
+
+.crud-composite-filter-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px 16px;
+}
+
+.crud-composite-filter-actions {
+  align-items: center;
+  gap: 10px;
+}
+
+.user-search-field-compact .user-search-input-wrap input {
+  min-height: 36px;
+  font-size: 0.85rem;
+}
+
+.user-search-field {
+  position: relative;
+  display: grid;
+  gap: 6px;
+}
+
+.user-search-input-wrap {
+  position: relative;
+}
+
+.user-search-field input {
+  width: 100%;
+}
+
+.user-search-suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg2);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.user-search-suggestions button {
+  width: 100%;
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.user-search-suggestions button:hover,
+.user-search-suggestions button.active {
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.user-search-hint {
+  margin: 0;
+}
+
+.crud-access-table {
+  min-width: 980px;
+}
+
+.crud-access-table td.cell-name {
+  min-width: 14rem;
+  max-width: 28rem;
+  word-break: break-word;
+}
+
+.crud-action-select {
+  min-width: 11rem;
+}
+
+@media (max-width: 720px) {
+  .crud-filter-grid {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .crud-filter-field-grow {
+    min-width: 0;
+  }
+}
+
 /* ── Table ───────────────────────────────────────────── */
 .table-wrap {
   overflow-x: auto;

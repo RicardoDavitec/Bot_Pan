@@ -94,12 +94,14 @@ flowchart LR
 
 ## 3. Pre-requisitos (outros refinamentos)
 
-| Ordem | Item | Motivo |
-|-------|------|--------|
-| 1 | **10.1** — telefone obrigatorio no convite | Sem numero valido nao ha destino |
-| 2 | **2.3** — SMS Twilio em producao | Validar credenciais Twilio antes de Voice |
-| 3 | **4.1** — diferenciar panico/saude | Mensagem falada correta no TwiML |
-| — | **2.1** — background push | Pode retomar em paralelo; voz nao depende |
+> **Status 16/06/2026:** **10.1**, **2.3** e **4.1** concluidos em deploy/QA — liberado para Fase 0.3+ do plano de voz quando produto decidir iniciar **11.x**.
+
+| Ordem | Item | Motivo | Status |
+|-------|------|--------|--------|
+| 1 | **10.1** — telefone/email obrigatorio no convite | Sem numero valido nao ha destino | Concluido |
+| 2 | **2.3** — SMS Twilio em producao | Validar credenciais Twilio antes de Voice | Concluido |
+| 3 | **4.1** — diferenciar panico/saude | Mensagem falada correta no TwiML | Concluido |
+| — | **2.1** — background push | Pode retomar em paralelo; voz nao depende | Parcial |
 
 ---
 

@@ -1,6 +1,8 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
 import { canEditManagedUser, getAdminBranch } from '../../admin/permissions';
+import { CrudFilterBox, CrudFilterField, FitWidthSelect } from '../../components/admin/crud-filter-box';
+import { UserSearchField } from '../../components/admin/user-search-field';
 
 type UserItem = {
   id: string;
@@ -104,6 +106,33 @@ function compareText(a: string, b: string, dir: SortDir) {
   return dir === 'asc' ? a.localeCompare(b, 'pt-BR') : b.localeCompare(a, 'pt-BR');
 }
 
+const USER_STATUS_OPTIONS = [
+  { value: 'ALL', label: 'Todos' },
+  { value: 'ACTIVE', label: 'Ativo' },
+  { value: 'PENDING', label: 'Pendente' },
+  { value: 'REJECTED', label: 'Rejeitado' },
+] as const;
+
+const USER_PROFILE_OPTIONS = [
+  { value: 'ALL', label: 'Todos' },
+  { value: 'USER', label: 'Usuário padrão' },
+  { value: 'ADMIN_PANICO', label: 'Admin Pânico' },
+  { value: 'ADMIN_HEALTH', label: 'Admin Saúde' },
+  { value: 'ADMIN_MASTER', label: 'Admin MASTER' },
+] as const;
+
+const USER_SORT_OPTIONS = [
+  { value: 'name', label: 'Nome' },
+  { value: 'email', label: 'Email' },
+  { value: 'cpf', label: 'CPF' },
+  { value: 'createdAt', label: 'Data' },
+] as const;
+
+const USER_ORDER_OPTIONS = [
+  { value: 'asc', label: 'A-Z' },
+  { value: 'desc', label: 'Z-A' },
+] as const;
+
 export function AdminUsersPage() {
   const { apiClient, user } = useAuth();
   const [users, setUsers] = useState<UserItem[]>([]);
@@ -203,6 +232,15 @@ export function AdminUsersPage() {
   const filteredTokens = selectedUser
     ? tokens.filter((t) => t.userId === selectedUser.id)
     : [];
+
+  const deviceSearchUsers = useMemo(
+    () =>
+      users
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+        .map((item) => ({ id: item.id, name: item.name, email: item.email })),
+    [users],
+  );
 
   function updateDraft(userId: string, patch: Partial<DraftEdit>) {
     setDraftByUserId((prev) => ({
@@ -373,79 +411,151 @@ export function AdminUsersPage() {
     <>
       <div className="page-header">
         <h2>Usuários</h2>
-        <p>
-          Cadastro completo com inclusão, edição, exclusão, filtros e ordenação para grande volume.
-        </p>
       </div>
 
       <div className="card stack">
         <p className="card-title">Cadastro de novo usuário</p>
-        <form className="form split" onSubmit={createUser}>
-          <label>
-            Nome
-            <input value={newUser.name} onChange={(e) => setNewUser((s) => ({ ...s, name: e.target.value }))} required />
-          </label>
-          <label>
-            Email
-            <input type="email" value={newUser.email} onChange={(e) => setNewUser((s) => ({ ...s, email: e.target.value }))} required />
-          </label>
-          <label>
-            CPF
-            <input value={newUser.cpf} onChange={(e) => setNewUser((s) => ({ ...s, cpf: e.target.value }))} pattern="\d{11}" maxLength={11} required />
-          </label>
-          <label>
-            Telefone
-            <input value={newUser.phone} onChange={(e) => setNewUser((s) => ({ ...s, phone: e.target.value }))} placeholder="(opcional)" />
-          </label>
-          <label>
-            Senha inicial
-            <input type="password" value={newUser.password} onChange={(e) => setNewUser((s) => ({ ...s, password: e.target.value }))} minLength={8} required />
-          </label>
-          <label>
-            Perfil
-            <select value={newUser.profile} onChange={(e) => setNewUser((s) => ({ ...s, profile: e.target.value as UserProfileOption }))}>
-              <option value="USER">Usuário padrão</option>
-              <option value="ADMIN_PANICO" disabled={!isAdminMaster}>Admin Pânico</option>
-              <option value="ADMIN_HEALTH" disabled={!isAdminMaster}>Admin Saúde</option>
-              <option value="ADMIN_MASTER" disabled={!isAdminMaster}>Admin MASTER</option>
-            </select>
-          </label>
-          <label>
-            CEP
-            <input value={newUser.cep} onChange={(e) => setNewUser((s) => ({ ...s, cep: e.target.value }))} placeholder="(opcional)" maxLength={8} />
-          </label>
-          <label>
-            Logradouro
-            <input value={newUser.street} onChange={(e) => setNewUser((s) => ({ ...s, street: e.target.value }))} placeholder="(opcional)" />
-          </label>
-          <label>
-            Número
-            <input value={newUser.number} onChange={(e) => setNewUser((s) => ({ ...s, number: e.target.value }))} placeholder="(opcional)" />
-          </label>
-          <label>
-            Complemento
-            <input value={newUser.complement} onChange={(e) => setNewUser((s) => ({ ...s, complement: e.target.value }))} placeholder="(opcional)" />
-          </label>
-          <label>
-            Bairro
-            <input value={newUser.neighborhood} onChange={(e) => setNewUser((s) => ({ ...s, neighborhood: e.target.value }))} placeholder="(opcional)" />
-          </label>
-          <label>
-            Cidade
-            <input value={newUser.city} onChange={(e) => setNewUser((s) => ({ ...s, city: e.target.value }))} placeholder="(opcional)" />
-          </label>
-          <label>
-            Estado (UF)
-            <input value={newUser.state} onChange={(e) => setNewUser((s) => ({ ...s, state: e.target.value }))} placeholder="(opcional)" maxLength={2} />
-          </label>
-          <label>
-            Status da conta
-            <select value={newUser.accountStatus} onChange={(e) => setNewUser((s) => ({ ...s, accountStatus: e.target.value as 'ACTIVE' | 'PENDING' | 'REJECTED' }))}>
-              <option value="ACTIVE">Ativa</option>
-              <option value="PENDING">Pendente</option>
-              <option value="REJECTED">Rejeitada</option>
-            </select>
-          </label>
+        <form className="form crud-form" onSubmit={createUser}>
+          <fieldset className="crud-form-section">
+            <legend>Dados pessoais</legend>
+            <div className="crud-form-grid">
+              <label className="crud-field-span-2">
+                Nome completo
+                <input
+                  value={newUser.name}
+                  onChange={(e) => setNewUser((s) => ({ ...s, name: e.target.value }))}
+                  placeholder="Nome e sobrenome"
+                  required
+                />
+              </label>
+              <label className="crud-field-span-2">
+                Email
+                <input
+                  type="email"
+                  value={newUser.email}
+                  onChange={(e) => setNewUser((s) => ({ ...s, email: e.target.value }))}
+                  placeholder="email@exemplo.com"
+                  required
+                />
+              </label>
+              <label>
+                CPF
+                <input
+                  value={newUser.cpf}
+                  onChange={(e) => setNewUser((s) => ({ ...s, cpf: e.target.value }))}
+                  pattern="\d{11}"
+                  maxLength={11}
+                  inputMode="numeric"
+                  required
+                />
+              </label>
+              <label>
+                Telefone
+                <input
+                  value={newUser.phone}
+                  onChange={(e) => setNewUser((s) => ({ ...s, phone: e.target.value }))}
+                  placeholder="DDD + número (opcional)"
+                />
+              </label>
+              <label>
+                Senha inicial
+                <input
+                  type="password"
+                  value={newUser.password}
+                  onChange={(e) => setNewUser((s) => ({ ...s, password: e.target.value }))}
+                  minLength={8}
+                  required
+                />
+              </label>
+              <label>
+                Perfil
+                <select
+                  value={newUser.profile}
+                  onChange={(e) => setNewUser((s) => ({ ...s, profile: e.target.value as UserProfileOption }))}
+                >
+                  <option value="USER">Usuário padrão</option>
+                  <option value="ADMIN_PANICO" disabled={!isAdminMaster}>Admin Pânico</option>
+                  <option value="ADMIN_HEALTH" disabled={!isAdminMaster}>Admin Saúde</option>
+                  <option value="ADMIN_MASTER" disabled={!isAdminMaster}>Admin MASTER</option>
+                </select>
+              </label>
+              <label>
+                Status da conta
+                <select
+                  value={newUser.accountStatus}
+                  onChange={(e) =>
+                    setNewUser((s) => ({ ...s, accountStatus: e.target.value as 'ACTIVE' | 'PENDING' | 'REJECTED' }))
+                  }
+                >
+                  <option value="ACTIVE">Ativa</option>
+                  <option value="PENDING">Pendente</option>
+                  <option value="REJECTED">Rejeitada</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset className="crud-form-section">
+            <legend>Endereço (opcional)</legend>
+            <div className="crud-form-grid">
+              <label className="crud-field-narrow">
+                CEP
+                <input
+                  value={newUser.cep}
+                  onChange={(e) => setNewUser((s) => ({ ...s, cep: e.target.value }))}
+                  maxLength={8}
+                  inputMode="numeric"
+                />
+              </label>
+              <label className="crud-field-span-2">
+                Logradouro
+                <input
+                  value={newUser.street}
+                  onChange={(e) => setNewUser((s) => ({ ...s, street: e.target.value }))}
+                  placeholder="Rua, avenida, travessa..."
+                />
+              </label>
+              <label className="crud-field-narrow">
+                Número
+                <input
+                  value={newUser.number}
+                  onChange={(e) => setNewUser((s) => ({ ...s, number: e.target.value }))}
+                />
+              </label>
+              <label className="crud-field-span-2">
+                Complemento
+                <textarea
+                  rows={2}
+                  value={newUser.complement}
+                  onChange={(e) => setNewUser((s) => ({ ...s, complement: e.target.value }))}
+                  placeholder="Apartamento, bloco, referência..."
+                />
+              </label>
+              <label>
+                Bairro
+                <input
+                  value={newUser.neighborhood}
+                  onChange={(e) => setNewUser((s) => ({ ...s, neighborhood: e.target.value }))}
+                />
+              </label>
+              <label>
+                Cidade
+                <input
+                  value={newUser.city}
+                  onChange={(e) => setNewUser((s) => ({ ...s, city: e.target.value }))}
+                />
+              </label>
+              <label className="crud-field-narrow">
+                Estado (UF)
+                <input
+                  value={newUser.state}
+                  onChange={(e) => setNewUser((s) => ({ ...s, state: e.target.value.toUpperCase() }))}
+                  maxLength={2}
+                />
+              </label>
+            </div>
+          </fieldset>
+
           <div className="row end">
             <button className="btn btn-primary" disabled={saving === 'create-user'} type="submit">
               {saving === 'create-user' ? 'Salvando...' : 'Criar usuário'}
@@ -465,7 +575,7 @@ export function AdminUsersPage() {
         )}
 
         <div className="table-wrap">
-          <table>
+          <table className="crud-table-readonly">
             <thead>
               <tr>
                 <th>Nome</th>
@@ -483,7 +593,7 @@ export function AdminUsersPage() {
               )}
               {pendingUsers.map((item) => (
                 <tr key={`pending-${item.id}`}>
-                  <td><strong>{item.name}</strong></td>
+                  <td className="cell-name"><strong>{item.name}</strong></td>
                   <td className="muted">{item.email}</td>
                   <td className="muted">{item.registrationSource ?? '-'}</td>
                   <td className="muted">{new Date(item.createdAt).toLocaleDateString('pt-BR')}</td>
@@ -515,41 +625,71 @@ export function AdminUsersPage() {
       </div>
 
       <div className="card stack mt-16">
-        <div className="toolbar wrap">
-          <p className="card-title">Gerenciar usuários</p>
-          <span className="muted small">Total filtrado: {filteredUsers.length}</span>
-        </div>
+        <p className="card-title">Gerenciar usuários</p>
 
-        <div className="toolbar wrap">
-          <input
-            placeholder="Buscar por nome, email, CPF ou telefone"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as UserStatusFilter)}>
-            <option value="ALL">Status: todos</option>
-            <option value="ACTIVE">Status: ativo</option>
-            <option value="PENDING">Status: pendente</option>
-            <option value="REJECTED">Status: rejeitado</option>
-          </select>
-          <select value={profileFilter} onChange={(e) => setProfileFilter(e.target.value as UserProfileFilter)}>
-            <option value="ALL">Perfil: todos</option>
-            <option value="USER">Usuário padrão</option>
-            <option value="ADMIN_PANICO">Admin Pânico</option>
-            <option value="ADMIN_HEALTH">Admin Saúde</option>
-            <option value="ADMIN_MASTER">Admin MASTER</option>
-          </select>
-          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as UserSortBy)}>
-            <option value="name">Ordenar por nome</option>
-            <option value="email">Ordenar por email</option>
-            <option value="cpf">Ordenar por CPF</option>
-            <option value="createdAt">Ordenar por data</option>
-          </select>
-          <select value={sortDir} onChange={(e) => setSortDir(e.target.value as SortDir)}>
-            <option value="asc">A-Z / mais antigo</option>
-            <option value="desc">Z-A / mais novo</option>
-          </select>
-        </div>
+        <CrudFilterBox
+          footer={<span className="muted small">Total filtrado: {filteredUsers.length}</span>}
+        >
+          <CrudFilterField label="Buscar" className="crud-filter-field-grow">
+            <input
+              placeholder="Nome, email, CPF ou telefone"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </CrudFilterField>
+          <CrudFilterField label="Status">
+            <FitWidthSelect
+              optionLabels={USER_STATUS_OPTIONS.map((option) => option.label)}
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as UserStatusFilter)}
+            >
+              {USER_STATUS_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </FitWidthSelect>
+          </CrudFilterField>
+          <CrudFilterField label="Perfil">
+            <FitWidthSelect
+              optionLabels={USER_PROFILE_OPTIONS.map((option) => option.label)}
+              value={profileFilter}
+              onChange={(e) => setProfileFilter(e.target.value as UserProfileFilter)}
+            >
+              {USER_PROFILE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </FitWidthSelect>
+          </CrudFilterField>
+          <CrudFilterField label="Ordenar por">
+            <FitWidthSelect
+              optionLabels={USER_SORT_OPTIONS.map((option) => option.label)}
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as UserSortBy)}
+            >
+              {USER_SORT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </FitWidthSelect>
+          </CrudFilterField>
+          <CrudFilterField label="Ordem">
+            <FitWidthSelect
+              optionLabels={USER_ORDER_OPTIONS.map((option) => option.label)}
+              value={sortDir}
+              onChange={(e) => setSortDir(e.target.value as SortDir)}
+            >
+              {USER_ORDER_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </FitWidthSelect>
+          </CrudFilterField>
+        </CrudFilterBox>
 
         {error && <div className="alert alert-error">{error}</div>}
         {message && <div className="alert alert-ok">{message}</div>}
@@ -557,7 +697,7 @@ export function AdminUsersPage() {
 
         {!loading && (
           <div className="table-wrap">
-            <table>
+            <table className="crud-table-editable">
               <thead>
                 <tr>
                   <th>Nome</th>
@@ -579,14 +719,14 @@ export function AdminUsersPage() {
 
                   return (
                     <tr key={item.id}>
-                      <td>
+                      <td className="cell-name">
                         <input
                           value={draft?.name ?? item.name}
                           onChange={(e) => updateDraft(item.id, { name: e.target.value })}
                           disabled={disabled}
                         />
                       </td>
-                      <td>
+                      <td className="cell-email">
                         <input
                           type="email"
                           value={draft?.email ?? item.email}
@@ -594,22 +734,23 @@ export function AdminUsersPage() {
                           disabled={disabled}
                         />
                       </td>
-                      <td>
+                      <td className="cell-cpf">
                         <input
                           value={draft?.cpf ?? item.cpf}
                           onChange={(e) => updateDraft(item.id, { cpf: e.target.value })}
                           maxLength={11}
+                          inputMode="numeric"
                           disabled={disabled}
                         />
                       </td>
-                      <td>
+                      <td className="cell-phone">
                         <input
                           value={draft?.phone ?? item.phone ?? ''}
                           onChange={(e) => updateDraft(item.id, { phone: e.target.value })}
                           disabled={disabled}
                         />
                       </td>
-                      <td>
+                      <td className="cell-profile">
                         <select
                           value={selectedProfile}
                           onChange={(e) => updateDraft(item.id, { profile: e.target.value as UserProfileOption })}
@@ -621,7 +762,7 @@ export function AdminUsersPage() {
                           <option value="ADMIN_MASTER" disabled={!isAdminMaster}>Admin MASTER</option>
                         </select>
                       </td>
-                      <td>
+                      <td className="cell-status">
                         <select
                           value={draft?.accountStatus ?? item.accountStatus}
                           onChange={(e) => updateDraft(item.id, { accountStatus: e.target.value as 'PENDING' | 'ACTIVE' | 'REJECTED' })}
@@ -667,20 +808,21 @@ export function AdminUsersPage() {
       </div>
 
       <div className="card stack mt-16">
-        <div className="toolbar">
-          <p className="card-title">Dispositivos vinculados por usuário</p>
-          <select value={selectedUserId} onChange={(e) => setSelectedUserId(e.target.value)}>
-            <option value="">Selecione um usuário</option>
-            {users
-              .slice()
-              .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
-              .map((u) => (
-                <option key={u.id} value={u.id}>{u.name} ({u.email})</option>
-              ))}
-          </select>
-        </div>
+        <p className="card-title">Dispositivos vinculados por usuário</p>
+        <label>
+          Usuário
+          <UserSearchField
+            users={deviceSearchUsers}
+            selectedUserId={selectedUserId}
+            onSelect={setSelectedUserId}
+            placeholder="Digite nome ou email do usuário..."
+            hint="Enter ou Tab confirma a seleção e exibe os dispositivos vinculados."
+          />
+        </label>
 
-        {!selectedUser && <p className="muted">Selecione um usuário para visualizar os dispositivos vinculados.</p>}
+        {!selectedUser && (
+          <p className="muted">Busque e confirme um usuário para visualizar os dispositivos vinculados.</p>
+        )}
 
         {selectedUser && (
           <>
@@ -702,7 +844,7 @@ export function AdminUsersPage() {
                     <tr key={t.id}>
                       <td className="mono">{t.id}</td>
                       <td>{t.platform ?? '-'}</td>
-                      <td className="mono">{t.token}</td>
+                      <td className="mono crud-token-cell">{t.token}</td>
                       <td>
                         <button className="btn btn-sm btn-danger" disabled={saving === t.id} type="button" onClick={() => void removeDeviceToken(t.id)}>
                           Remover dispositivo
