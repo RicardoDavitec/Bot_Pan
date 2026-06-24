@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
+import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 
 type AppRelease = {
   id: string;
@@ -162,6 +163,7 @@ export function AppDownloadPage() {
       {releases.length > 1 && (
         <div className="card">
           <h3>Outras versoes</h3>
+          <CrudTableWrap>
           <table className="data-table">
             <thead>
               <tr>
@@ -195,6 +197,7 @@ export function AppDownloadPage() {
                 ))}
             </tbody>
           </table>
+          </CrudTableWrap>
         </div>
       )}
     </section>

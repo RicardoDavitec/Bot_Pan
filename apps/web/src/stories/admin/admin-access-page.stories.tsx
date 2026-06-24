@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { AdminAccessPage } from '../../pages/admin/admin-access-page';
-import { withAdminMasterAccess, withAdminPanic } from '../../storybook/decorators';
+import { withAdminMasterAccess, withAdminPanic, withLongScrollStory } from '../../storybook/decorators';
 
 const meta = {
   title: 'Admin/CRUD/Acessos',
@@ -32,4 +32,8 @@ export const AdminPanicoLeitura: Story = {
       },
     },
   },
+};
+
+export const ListaLongaScroll: Story = {
+  decorators: [withLongScrollStory('/admin/acessos')],
 };

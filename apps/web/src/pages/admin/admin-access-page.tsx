@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
 import { canManageAdmins, getAdminBranch, getUserFunctionLabel } from '../../admin/permissions';
 import { CrudFilterBox, CrudFilterField, FitWidthSelect } from '../../components/admin/crud-filter-box';
+import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 import { selectWidthStyle } from '../../lib/select-fit-width';
 
 type UserItem = {
@@ -304,7 +305,7 @@ export function AdminAccessPage() {
             </CrudFilterField>
           </CrudFilterBox>
 
-          <div className="table-wrap">
+          <CrudTableWrap>
             <table className="crud-access-table">
               <thead>
                 <tr>
@@ -383,7 +384,7 @@ export function AdminAccessPage() {
                 })}
               </tbody>
             </table>
-          </div>
+          </CrudTableWrap>
         </div>
       )}
     </>

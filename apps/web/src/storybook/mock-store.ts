@@ -1,5 +1,6 @@
 import {
   createDefaultMockStore,
+  type MockAppRelease,
   type MockAppSettings,
   type MockContact,
   type MockDeviceToken,
@@ -40,6 +41,36 @@ export class MockStore {
 
   getAppSettings(): MockAppSettings {
     return { ...this.data.appSettings };
+  }
+
+  listAppReleases(): MockAppRelease[] {
+    return structuredClone(this.data.appReleases);
+  }
+
+  listStoreArchives(): MockAppRelease[] {
+    return structuredClone(this.data.appReleases.filter((r) => r.artifactKind === 'STORE_ARCHIVE'));
+  }
+
+  listPublishedAppReleases(): MockAppRelease[] {
+    return structuredClone(
+      this.data.appReleases.filter((r) => r.artifactKind === 'DISTRIBUTABLE' && r.published),
+    );
+  }
+
+  updateAppRelease(id: string, payload: Record<string, unknown>): MockAppRelease {
+    const release = this.findAppRelease(id);
+    if (payload.published !== undefined) {
+      release.published = Boolean(payload.published);
+      release.publishedAt = release.published ? new Date().toISOString() : null;
+    }
+    if (payload.storeUploadStatus !== undefined) {
+      release.storeUploadStatus = String(payload.storeUploadStatus);
+    }
+    return { ...release };
+  }
+
+  deleteAppRelease(id: string): void {
+    this.data.appReleases = this.data.appReleases.filter((r) => r.id !== id);
   }
 
   updateAppSettings(payload: MockAppSettings): MockAppSettings {
@@ -151,6 +182,12 @@ export class MockStore {
     const user = this.data.users.find((u) => u.id === id);
     if (!user) throw new Error('Usuario nao encontrado');
     return user;
+  }
+
+  private findAppRelease(id: string): MockAppRelease {
+    const release = this.data.appReleases.find((r) => r.id === id);
+    if (!release) throw new Error('Release nao encontrada');
+    return release;
   }
 
   private syncPending(user: MockUser): void {

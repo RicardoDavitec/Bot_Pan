@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
+import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 
 type AuditLogItem = {
   id: string;
@@ -263,7 +264,7 @@ export function AdminReportsPage() {
                 Exportar CSV
               </button>
             </div>
-            <div className="table-wrap">
+            <CrudTableWrap>
               <table>
                 <thead>
                   <tr>
@@ -286,7 +287,7 @@ export function AdminReportsPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </CrudTableWrap>
           </div>
 
           <div className="card stack mt-16" id="sec-eventos">
@@ -308,7 +309,7 @@ export function AdminReportsPage() {
               </select>
             </label>
 
-            <div className="table-wrap mt-8" id="sec-recebidos">
+            <CrudTableWrap className="mt-8" id="sec-recebidos">
               <table>
                 <thead>
                   <tr>
@@ -329,9 +330,9 @@ export function AdminReportsPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </CrudTableWrap>
 
-            <div className="table-wrap mt-8" id="sec-leituras">
+            <CrudTableWrap className="mt-8" id="sec-leituras">
               <table>
                 <thead>
                   <tr>
@@ -358,7 +359,7 @@ export function AdminReportsPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </CrudTableWrap>
             <div className="row">
               <button className="btn btn-sm btn-ghost" type="button" onClick={() => downloadCsv('confirmacoes_leitura.csv', readReceipts)}>
                 Exportar confirmações
@@ -373,7 +374,7 @@ export function AdminReportsPage() {
                 Exportar CSV
               </button>
             </div>
-            <div className="table-wrap">
+            <CrudTableWrap>
               <table>
                 <thead>
                   <tr>
@@ -400,7 +401,7 @@ export function AdminReportsPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </CrudTableWrap>
           </div>
         </>
       )}

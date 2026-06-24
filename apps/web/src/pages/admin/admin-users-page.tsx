@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
 import { canEditManagedUser, getAdminBranch } from '../../admin/permissions';
 import { CrudFilterBox, CrudFilterField, FitWidthSelect } from '../../components/admin/crud-filter-box';
+import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 import { UserSearchField } from '../../components/admin/user-search-field';
 
 type UserItem = {
@@ -574,7 +575,7 @@ export function AdminUsersPage() {
           <p className="muted small">Somente ADMIN_MASTER pode aprovar ou rejeitar usuários pendentes.</p>
         )}
 
-        <div className="table-wrap">
+        <CrudTableWrap>
           <table className="crud-table-readonly">
             <thead>
               <tr>
@@ -621,7 +622,7 @@ export function AdminUsersPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </CrudTableWrap>
       </div>
 
       <div className="card stack mt-16">
@@ -696,7 +697,7 @@ export function AdminUsersPage() {
         {loading && <p className="loading-text">Carregando dados...</p>}
 
         {!loading && (
-          <div className="table-wrap">
+          <CrudTableWrap>
             <table className="crud-table-editable">
               <thead>
                 <tr>
@@ -799,7 +800,7 @@ export function AdminUsersPage() {
                 })}
               </tbody>
             </table>
-          </div>
+          </CrudTableWrap>
         )}
 
         <p className="muted small">
@@ -829,7 +830,7 @@ export function AdminUsersPage() {
             <p className="muted small">
               Exibindo dispositivos vinculados ao usuário selecionado: <strong>{selectedUser.name}</strong>
             </p>
-            <div className="table-wrap">
+            <CrudTableWrap>
               <table>
                 <thead>
                   <tr>
@@ -859,7 +860,7 @@ export function AdminUsersPage() {
                   )}
                 </tbody>
               </table>
-            </div>
+            </CrudTableWrap>
           </>
         )}
       </div>

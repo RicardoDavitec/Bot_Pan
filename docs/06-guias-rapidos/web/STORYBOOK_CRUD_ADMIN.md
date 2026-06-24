@@ -24,27 +24,41 @@ Saida padrao: `apps/web/storybook-static/`.
 
 | Story | Componente | Rota simulada |
 |-------|------------|---------------|
+| Admin/CRUD/TabelaScroll | demo `CrudTableWrap` | — (isolado) |
 | Admin/CRUD/Usuarios | `AdminUsersPage` | `/admin/usuarios` |
 | Admin/CRUD/Contatos | `AdminContactsPage` | `/admin/contatos` |
 | Admin/CRUD/Acessos | `AdminAccessPage` | `/admin/acessos` |
 | Admin/CRUD/Configuracoes | `AdminConfigPage` | `/admin/config` |
 | Admin/CRUD/UsuariosPendentes | `PendingUsersPage` | `/admin/usuarios-pendentes` |
+| Admin/Gestao/Distribuicao | `AdminDistributionPage` | `/admin/distribuicao` |
+| Portal/DownloadApp | `AppDownloadPage` | `/portal/app` |
+
+### Variantes `ListaLongaScroll`
+
+Stories com sufixo **ListaLongaScroll** usam `createLongScrollMockStore()` — dezenas de linhas para validar:
+
+- area de scroll vertical limitada (~68vh);
+- cabecalho fixo da tabela;
+- barra horizontal espelhada (`position: sticky`) sincronizada com o conteudo.
+
+Priorizar revisao em **Admin/CRUD/TabelaScroll** antes de alterar paginas reais; depois validar nos paineis CRUD/Gestao/Portal correspondentes.
 
 ## Mock de dados
 
 - Fixtures: `apps/web/src/storybook/fixtures.ts`
 - Store mutavel em memoria: `apps/web/src/storybook/mock-store.ts`
-- API fake (`StorybookApiClient`): rotas `/users`, `/contacts/*`, `/device-tokens`
-- `fetch` global mockado para `/api/admin/config` (tela de configuracoes)
+- API fake (`StorybookApiClient`): rotas `/users`, `/contacts/*`, `/device-tokens`, `/admin/app-releases`, `/app-releases`
+- `fetch` global mockado para `/api/admin/config` (tela de configuracoes) e downloads de APK
 
 Usuario padrao nas stories: **ADMIN_MASTER** (`Ana Master Silva`). Variantes com **Admin Panico** existem onde permissoes importam.
 
 ## Como iterar layout (7.1)
 
-1. Abrir Storybook e escolher o painel CRUD.
-2. Ajustar CSS em `apps/web/src/styles.css` ou classes dos formularios.
-3. Validar variantes Master vs Admin Panico quando houver restricao de edicao.
-4. Repetir com dados longos nos fixtures (nomes, emails, enderecos) antes do QA final.
+1. Abrir Storybook e escolher **Admin/CRUD/TabelaScroll** para prototipar densidade e scroll.
+2. Validar variantes **ListaLongaScroll** nos paineis CRUD, Gestao e Portal.
+3. Ajustar CSS em `apps/web/src/styles.css` ou `CrudTableWrap` / classes dos formularios.
+4. Validar variantes Master vs Admin Panico quando houver restricao de edicao.
+5. Repetir com dados longos nos fixtures antes do QA final (7.1.d).
 
 ## Arquivos de configuracao
 

@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AdminUsersPage } from '../../pages/admin/admin-users-page';
 import { createLongDataMockStore, mockAdminMaster, mockAdminPanic } from '../../storybook/fixtures';
 import { MockStore } from '../../storybook/mock-store';
-import { withAdminMaster, withAdminPanic } from '../../storybook/decorators';
+import { withAdminMaster, withAdminPanic, withLongScrollStory } from '../../storybook/decorators';
 import { StorybookAuthProvider } from '../../storybook/storybook-auth-provider';
 
 const withLongUserData: Decorator = (Story) => (
@@ -46,6 +46,17 @@ export const MasterComDadosLongos: Story = {
     docs: {
       description: {
         story: 'Nomes, emails e tokens extensos para revisao visual (7.1.d).',
+      },
+    },
+  },
+};
+
+export const ListaLongaScroll: Story = {
+  decorators: [withLongScrollStory('/admin/usuarios')],
+  parameters: {
+    docs: {
+      description: {
+        story: 'Dezenas de usuarios — validar area de scroll e barra horizontal espelhada.',
       },
     },
   },

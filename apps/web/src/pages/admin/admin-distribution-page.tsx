@@ -1,7 +1,10 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/auth-context';
+import { FitWidthSelect } from '../../components/admin/crud-filter-box';
+import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 import { hasCapability } from '../../lib/permissions';
+import { selectWidthStyle } from '../../lib/select-fit-width';
 
 type AppRelease = {
   id: string;
@@ -26,7 +29,28 @@ type AppRelease = {
 
 type Tab = 'apk' | 'store';
 
+type ApkReleaseAction = 'PUBLISH' | 'UNPUBLISH' | 'DOWNLOAD' | 'DELETE';
+type StoreReleaseAction = 'DOWNLOAD' | 'DELETE';
+
 const VARIANTS = ['mainline', 'vitaguard', 'paralelo'] as const;
+
+const VARIANT_LABELS: Record<(typeof VARIANTS)[number], string> = {
+  mainline: 'mainline',
+  vitaguard: 'vitaguard',
+  paralelo: 'paralelo',
+};
+
+const AUDIENCE_OPTIONS = [
+  { value: 'ALL', label: 'Todos' },
+  { value: 'USER', label: 'Titulares' },
+  { value: 'CONTACT', label: 'Contatos' },
+] as const;
+
+const STORE_STATUS_OPTIONS = [
+  { value: 'PENDING', label: 'Pendente upload' },
+  { value: 'UPLOADED', label: 'Enviado à console' },
+  { value: 'PUBLISHED', label: 'Publicado na loja' },
+] as const;
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -36,6 +60,27 @@ function formatBytes(bytes: number): string {
 function formatDate(value?: string | null): string {
   if (!value) return '-';
   return new Date(value).toLocaleString('pt-BR');
+}
+
+function getApkReleaseActions(release: AppRelease, canDelete: boolean): { value: ApkReleaseAction; label: string }[] {
+  const actions: { value: ApkReleaseAction; label: string }[] = [
+    release.published
+      ? { value: 'UNPUBLISH', label: 'Despublicar' }
+      : { value: 'PUBLISH', label: 'Publicar' },
+    { value: 'DOWNLOAD', label: 'Baixar' },
+  ];
+  if (canDelete) {
+    actions.push({ value: 'DELETE', label: 'Excluir' });
+  }
+  return actions;
+}
+
+function getStoreReleaseActions(canDelete: boolean): { value: StoreReleaseAction; label: string }[] {
+  const actions: { value: StoreReleaseAction; label: string }[] = [{ value: 'DOWNLOAD', label: 'Baixar' }];
+  if (canDelete) {
+    actions.push({ value: 'DELETE', label: 'Excluir' });
+  }
+  return actions;
 }
 
 export function AdminDistributionPage() {
@@ -54,9 +99,10 @@ export function AdminDistributionPage() {
   const [buildNumber, setBuildNumber] = useState('');
   const [releaseNotes, setReleaseNotes] = useState('');
   const [targetAudience, setTargetAudience] = useState('ALL');
-  const [published, setPublished] = useState(false);
   const [artifactKind, setArtifactKind] = useState<'DISTRIBUTABLE' | 'STORE_ARCHIVE'>('DISTRIBUTABLE');
   const [storeUploadStatus, setStoreUploadStatus] = useState('PENDING');
+  const [actionResetKey, setActionResetKey] = useState(0);
+  const [processingReleaseId, setProcessingReleaseId] = useState<string | null>(null);
 
   const canDelete = hasCapability(user, 'admin.releases.delete');
 
@@ -89,7 +135,7 @@ export function AdminDistributionPage() {
   async function handleUpload(event: FormEvent) {
     event.preventDefault();
     if (!file || !version || !buildNumber) {
-      setError('Preencha arquivo, versao e build number');
+      setError('Preencha arquivo, versão e número de build');
       return;
     }
 
@@ -108,7 +154,7 @@ export function AdminDistributionPage() {
 
       if (artifactKind === 'DISTRIBUTABLE') {
         form.append('targetAudience', targetAudience);
-        form.append('published', String(published));
+        form.append('published', 'true');
       } else {
         form.append('storeUploadStatus', storeUploadStatus);
       }
@@ -124,12 +170,15 @@ export function AdminDistributionPage() {
         throw new Error(await response.text());
       }
 
-      setMessage('Release enviada com sucesso');
+      setMessage(
+        artifactKind === 'DISTRIBUTABLE'
+          ? 'Release enviada e publicada no portal com sucesso.'
+          : 'Release enviada com sucesso.',
+      );
       setFile(null);
       setVersion('');
       setBuildNumber('');
       setReleaseNotes('');
-      setPublished(false);
       await loadData();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha no upload');
@@ -146,7 +195,7 @@ export function AdminDistributionPage() {
       });
       await loadData();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Falha ao atualizar publicacao');
+      setError(e instanceof Error ? e.message : 'Falha ao atualizar publicação');
     }
   }
 
@@ -195,20 +244,56 @@ export function AdminDistributionPage() {
     }
   }
 
+  async function executeApkAction(release: AppRelease, action: ApkReleaseAction) {
+    setProcessingReleaseId(release.id);
+    setError(null);
+    try {
+      if (action === 'PUBLISH' || action === 'UNPUBLISH') {
+        await togglePublished(release);
+      } else if (action === 'DOWNLOAD') {
+        await handleDownload(release);
+      } else if (action === 'DELETE') {
+        await handleDelete(release.id);
+      }
+    } finally {
+      setProcessingReleaseId(null);
+      setActionResetKey((key) => key + 1);
+    }
+  }
+
+  async function executeStoreAction(release: AppRelease, action: StoreReleaseAction) {
+    setProcessingReleaseId(release.id);
+    setError(null);
+    try {
+      if (action === 'DOWNLOAD') {
+        await handleDownload(release);
+      } else if (action === 'DELETE') {
+        await handleDelete(release.id);
+      }
+    } finally {
+      setProcessingReleaseId(null);
+      setActionResetKey((key) => key + 1);
+    }
+  }
+
   useEffect(() => {
     setArtifactKind(tab === 'apk' ? 'DISTRIBUTABLE' : 'STORE_ARCHIVE');
   }, [tab]);
+
+  const variantLabels = VARIANTS.map((v) => VARIANT_LABELS[v]);
+  const audienceLabels = AUDIENCE_OPTIONS.map((option) => option.label);
+  const storeStatusLabels = STORE_STATUS_OPTIONS.map((option) => option.label);
 
   return (
     <section>
       <header className="page-header">
         <div className="page-header-row">
           <div>
-            <h1>Centro de Distribuicao</h1>
-            <p className="muted">Gerencie APK para usuarios e arquivos de loja (AAB/IPA) como backup interno.</p>
+            <h1>Centro de Distribuição</h1>
+            <p className="muted">Gerencie APK para usuários e arquivos de loja (AAB/IPA) como backup interno.</p>
             <p className="muted small">
               O app mobile consulta <code>GET /app-releases/latest</code> no bootstrap. Mantenha o APK publicado
-              com <strong>buildNumber</strong> maior que a versao em circulacao.
+              com <strong>buildNumber</strong> maior que a versão em circulação.
             </p>
           </div>
           <Link to="/portal/app" className="btn btn-primary">
@@ -223,7 +308,7 @@ export function AdminDistributionPage() {
           className={tab === 'apk' ? 'btn btn-primary' : 'btn btn-ghost'}
           onClick={() => setTab('apk')}
         >
-          Distribuicao APK
+          Distribuição APK
         </button>
         <button
           type="button"
@@ -238,9 +323,9 @@ export function AdminDistributionPage() {
       {message && <div className="alert alert-success">{message}</div>}
 
       <div className="card">
-        <h2>{tab === 'apk' ? 'Upload APK (distribuivel)' : 'Upload AAB / IPA (backup de loja)'}</h2>
-        <form className="form" onSubmit={(e) => void handleUpload(e)}>
-          <label>
+        <h2>{tab === 'apk' ? 'Upload APK (distribuível)' : 'Upload AAB / IPA (backup de loja)'}</h2>
+        <form className="form distribution-upload-form" onSubmit={(e) => void handleUpload(e)}>
+          <label className="distribution-field-file">
             Arquivo
             <input
               type="file"
@@ -250,69 +335,95 @@ export function AdminDistributionPage() {
             />
           </label>
 
-          <label>
-            Variante
-            <select value={variant} onChange={(e) => setVariant(e.target.value)}>
-              {VARIANTS.map((v) => (
-                <option key={v} value={v}>{v}</option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            Versao
-            <input value={version} onChange={(e) => setVersion(e.target.value)} required />
-          </label>
-
-          <label>
-            Build number
-            <input
-              type="number"
-              min={1}
-              value={buildNumber}
-              onChange={(e) => setBuildNumber(e.target.value)}
-              required
-            />
-          </label>
-
-          <label>
-            Notas da versao
-            <textarea value={releaseNotes} onChange={(e) => setReleaseNotes(e.target.value)} rows={3} />
-          </label>
-
-          {tab === 'apk' ? (
-            <>
-              <label>
-                Publico
-                <select value={targetAudience} onChange={(e) => setTargetAudience(e.target.value)}>
-                  <option value="ALL">Todos</option>
-                  <option value="USER">Titulares</option>
-                  <option value="CONTACT">Contatos</option>
-                </select>
-              </label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={published}
-                  onChange={(e) => setPublished(e.target.checked)}
-                />
-                Publicar imediatamente no portal
-              </label>
-            </>
-          ) : (
-            <label>
-              Status na loja
-              <select value={storeUploadStatus} onChange={(e) => setStoreUploadStatus(e.target.value)}>
-                <option value="PENDING">Pendente upload</option>
-                <option value="UPLOADED">Enviado a console</option>
-                <option value="PUBLISHED">Publicado na loja</option>
-              </select>
+          <div className="distribution-upload-row">
+            <label className="distribution-field-variant">
+              Variante
+              <FitWidthSelect
+                optionLabels={variantLabels}
+                value={variant}
+                onChange={(e) => setVariant(e.target.value)}
+              >
+                {VARIANTS.map((v) => (
+                  <option key={v} value={v}>
+                    {VARIANT_LABELS[v]}
+                  </option>
+                ))}
+              </FitWidthSelect>
             </label>
-          )}
 
-          <button type="submit" className="btn btn-primary" disabled={uploading}>
-            {uploading ? 'Enviando...' : 'Enviar release'}
-          </button>
+            <label className="distribution-field-version">
+              Versão
+              <input
+                className="input-version"
+                value={version}
+                onChange={(e) => setVersion(e.target.value)}
+                placeholder="2.09"
+                maxLength={12}
+                required
+              />
+            </label>
+
+            <label className="distribution-field-build">
+              Número de build
+              <input
+                className="input-numeric-5"
+                type="number"
+                min={1}
+                value={buildNumber}
+                onChange={(e) => setBuildNumber(e.target.value)}
+                required
+              />
+            </label>
+
+            {tab === 'apk' ? (
+              <label className="distribution-field-audience">
+                Público
+                <FitWidthSelect
+                  optionLabels={audienceLabels}
+                  value={targetAudience}
+                  onChange={(e) => setTargetAudience(e.target.value)}
+                >
+                  {AUDIENCE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </FitWidthSelect>
+              </label>
+            ) : (
+              <label className="distribution-field-store-status">
+                Status na loja
+                <FitWidthSelect
+                  optionLabels={storeStatusLabels}
+                  value={storeUploadStatus}
+                  onChange={(e) => setStoreUploadStatus(e.target.value)}
+                >
+                  {STORE_STATUS_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </FitWidthSelect>
+              </label>
+            )}
+          </div>
+
+          <label className="distribution-field-notes">
+            Notas da versão
+            <textarea value={releaseNotes} onChange={(e) => setReleaseNotes(e.target.value)} rows={2} />
+          </label>
+
+          <p className="muted small distribution-upload-hint">
+            {tab === 'apk'
+              ? 'Enviar release publica o APK no portal automaticamente.'
+              : 'Arquivo de backup interno — não distribuível a usuários finais.'}
+          </p>
+
+          <div className="row">
+            <button type="submit" className="btn btn-primary" disabled={uploading}>
+              {uploading ? 'Enviando...' : 'Enviar release'}
+            </button>
+          </div>
         </form>
       </div>
 
@@ -321,94 +432,130 @@ export function AdminDistributionPage() {
       ) : tab === 'apk' ? (
         <div className="card">
           <h3>APKs registrados</h3>
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Versao</th>
-                <th>Build</th>
-                <th>Variante</th>
-                <th>Publicado</th>
-                <th>Fonte</th>
-                <th>Tamanho</th>
-                <th>Acoes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {apkReleases.map((release) => (
-                <tr key={release.id}>
-                  <td>{release.version}</td>
-                  <td>{release.buildNumber}</td>
-                  <td>{release.variant}</td>
-                  <td>{release.published ? 'Sim' : 'Nao'}</td>
-                  <td>{release.source}</td>
-                  <td>{formatBytes(release.fileSize)}</td>
-                  <td className="table-actions">
-                    <button type="button" className="btn btn-sm" onClick={() => void togglePublished(release)}>
-                      {release.published ? 'Despublicar' : 'Publicar'}
-                    </button>
-                    <button type="button" className="btn btn-sm" onClick={() => void handleDownload(release)}>
-                      Baixar
-                    </button>
-                    {canDelete && (
-                      <button type="button" className="btn btn-sm btn-danger" onClick={() => void handleDelete(release.id)}>
-                        Excluir
-                      </button>
-                    )}
-                  </td>
+          <CrudTableWrap>
+            <table className="data-table distribution-table">
+              <thead>
+                <tr>
+                  <th>Versão</th>
+                  <th>Build</th>
+                  <th>Variante</th>
+                  <th>Publicado</th>
+                  <th>Fonte</th>
+                  <th>Tamanho</th>
+                  <th className="acoes-col">Ações</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {apkReleases.map((release) => {
+                  const actions = getApkReleaseActions(release, canDelete);
+                  const actionLabels = actions.map((action) => action.label);
+                  const disabled = processingReleaseId === release.id;
+
+                  return (
+                    <tr key={release.id}>
+                      <td>{release.version}</td>
+                      <td>{release.buildNumber}</td>
+                      <td>{release.variant}</td>
+                      <td>{release.published ? 'Sim' : 'Não'}</td>
+                      <td>{release.source}</td>
+                      <td>{formatBytes(release.fileSize)}</td>
+                      <td className="acoes-col">
+                        <select
+                          key={`${release.id}-${actionResetKey}`}
+                          className="crud-action-select"
+                          defaultValue=""
+                          disabled={disabled}
+                          style={selectWidthStyle([...actionLabels, 'Selecionar ação...'])}
+                          onChange={(event) => {
+                            const action = event.target.value as ApkReleaseAction;
+                            if (!action) return;
+                            void executeApkAction(release, action);
+                          }}
+                        >
+                          <option value="">Selecionar ação...</option>
+                          {actions.map((action) => (
+                            <option key={action.value} value={action.value}>
+                              {action.label}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </CrudTableWrap>
         </div>
       ) : (
         <div className="card">
-          <p className="muted small">Backup interno — nao distribuivel a usuarios finais.</p>
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Formato</th>
-                <th>Loja</th>
-                <th>Versao</th>
-                <th>Build</th>
-                <th>Status</th>
-                <th>Data</th>
-                <th>Acoes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {storeArchives.map((release) => (
-                <tr key={release.id}>
-                  <td>
-                    <span className="badge badge-active">{release.format}</span>
-                  </td>
-                  <td>{release.storeTarget ?? '-'}</td>
-                  <td>{release.version}</td>
-                  <td>{release.buildNumber}</td>
-                  <td>
-                    <select
-                      value={release.storeUploadStatus ?? 'PENDING'}
-                      onChange={(e) => void updateStoreStatus(release, e.target.value)}
-                    >
-                      <option value="PENDING">Pendente</option>
-                      <option value="UPLOADED">Enviado</option>
-                      <option value="PUBLISHED">Publicado</option>
-                    </select>
-                  </td>
-                  <td>{formatDate(release.createdAt)}</td>
-                  <td className="table-actions">
-                    <button type="button" className="btn btn-sm" onClick={() => void handleDownload(release)}>
-                      Baixar
-                    </button>
-                    {canDelete && (
-                      <button type="button" className="btn btn-sm btn-danger" onClick={() => void handleDelete(release.id)}>
-                        Excluir
-                      </button>
-                    )}
-                  </td>
+          <p className="muted small">Backup interno — não distribuível a usuários finais.</p>
+          <CrudTableWrap>
+            <table className="data-table distribution-table">
+              <thead>
+                <tr>
+                  <th>Formato</th>
+                  <th>Loja</th>
+                  <th>Versão</th>
+                  <th>Build</th>
+                  <th>Status</th>
+                  <th>Data</th>
+                  <th className="acoes-col">Ações</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {storeArchives.map((release) => {
+                  const actions = getStoreReleaseActions(canDelete);
+                  const actionLabels = actions.map((action) => action.label);
+                  const disabled = processingReleaseId === release.id;
+
+                  return (
+                    <tr key={release.id}>
+                      <td>
+                        <span className="badge badge-active">{release.format}</span>
+                      </td>
+                      <td>{release.storeTarget ?? '-'}</td>
+                      <td>{release.version}</td>
+                      <td>{release.buildNumber}</td>
+                      <td>
+                        <FitWidthSelect
+                          optionLabels={storeStatusLabels}
+                          value={release.storeUploadStatus ?? 'PENDING'}
+                          onChange={(e) => void updateStoreStatus(release, e.target.value)}
+                        >
+                          <option value="PENDING">Pendente</option>
+                          <option value="UPLOADED">Enviado</option>
+                          <option value="PUBLISHED">Publicado</option>
+                        </FitWidthSelect>
+                      </td>
+                      <td>{formatDate(release.createdAt)}</td>
+                      <td className="acoes-col">
+                        <select
+                          key={`${release.id}-${actionResetKey}`}
+                          className="crud-action-select"
+                          defaultValue=""
+                          disabled={disabled}
+                          style={selectWidthStyle([...actionLabels, 'Selecionar ação...'])}
+                          onChange={(event) => {
+                            const action = event.target.value as StoreReleaseAction;
+                            if (!action) return;
+                            void executeStoreAction(release, action);
+                          }}
+                        >
+                          <option value="">Selecionar ação...</option>
+                          {actions.map((action) => (
+                            <option key={action.value} value={action.value}>
+                              {action.label}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </CrudTableWrap>
         </div>
       )}
     </section>

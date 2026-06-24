@@ -26,6 +26,19 @@ export const mockAdminPanic: AuthUser = {
   createdAt: '2026-02-15T14:30:00.000Z',
 };
 
+export const mockPortalUser: AuthUser = {
+  id: 'user-titular-1',
+  name: 'Carlos Eduardo Mendes de Souza',
+  email: 'carlos.mendes@email.exemplo',
+  cpf: '33344455566',
+  role: 'USER',
+  accountStatus: 'ACTIVE',
+  active: true,
+  supportOnly: false,
+  service: 'PANIC',
+  createdAt: '2026-03-01T08:00:00.000Z',
+};
+
 export type MockUser = {
   id: string;
   name: string;
@@ -81,12 +94,34 @@ export type MockAppSettings = {
   panicPushReminderMaxCount?: number;
 };
 
+export type MockAppRelease = {
+  id: string;
+  platform: string;
+  variant: string;
+  artifactKind: 'DISTRIBUTABLE' | 'STORE_ARCHIVE';
+  format: string;
+  storeTarget?: string | null;
+  version: string;
+  buildNumber: number;
+  fileName: string;
+  fileSize: number;
+  sha256: string;
+  releaseNotes?: string | null;
+  storeUploadStatus?: string | null;
+  targetAudience: string;
+  published: boolean;
+  publishedAt?: string | null;
+  source: string;
+  createdAt: string;
+};
+
 export type MockStoreData = {
   users: MockUser[];
   pendingUsers: MockUser[];
   contactsByOwner: Record<string, MockContact[]>;
   deviceTokens: MockDeviceToken[];
   appSettings: MockAppSettings;
+  appReleases: MockAppRelease[];
 };
 
 function toMockUser(user: AuthUser): MockUser {
@@ -223,7 +258,128 @@ export function createDefaultMockStore(): MockStoreData {
       panicPushReminderIntervalSeconds: 45,
       panicPushReminderMaxCount: 3,
     },
+    appReleases: createDefaultAppReleases(),
   };
+}
+
+function createDefaultAppReleases(): MockAppRelease[] {
+  const now = Date.now();
+  return [
+    {
+      id: 'release-apk-1',
+      platform: 'android',
+      variant: 'vitaguard',
+      artifactKind: 'DISTRIBUTABLE',
+      format: 'APK',
+      version: '2.09',
+      buildNumber: 39,
+      fileName: 'bot_pan_vitaguard_v2.09_vc39_23-06-26_14-40.apk',
+      fileSize: 28_400_000,
+      sha256: 'a1b2c3d4e5f6789012345678901234567890abcdef1234567890abcdef123456',
+      releaseNotes: 'Correcoes de push e fluxo de panico.',
+      targetAudience: 'ALL',
+      published: true,
+      publishedAt: new Date(now - 86400000).toISOString(),
+      source: 'PANEL_UPLOAD',
+      createdAt: new Date(now - 86400000).toISOString(),
+    },
+    {
+      id: 'release-apk-2',
+      platform: 'android',
+      variant: 'vitaguard',
+      artifactKind: 'DISTRIBUTABLE',
+      format: 'APK',
+      version: '2.08',
+      buildNumber: 35,
+      fileName: 'bot_pan_vitaguard_v2.08_vc35_22-06-26_13-39.apk',
+      fileSize: 27_900_000,
+      sha256: 'fedcba0987654321fedcba0987654321fedcba0987654321fedcba0987654321',
+      targetAudience: 'USER',
+      published: false,
+      source: 'PANEL_UPLOAD',
+      createdAt: new Date(now - 172800000).toISOString(),
+    },
+    {
+      id: 'release-apk-3',
+      platform: 'android',
+      variant: 'mainline',
+      artifactKind: 'DISTRIBUTABLE',
+      format: 'APK',
+      version: '2.05',
+      buildNumber: 17,
+      fileName: 'bot_pan_mainline_v2.05_vc17_17-06-26_09-59.apk',
+      fileSize: 26_500_000,
+      sha256: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
+      targetAudience: 'CONTACT',
+      published: true,
+      publishedAt: new Date(now - 604800000).toISOString(),
+      source: 'PANEL_UPLOAD',
+      createdAt: new Date(now - 604800000).toISOString(),
+    },
+    {
+      id: 'release-store-1',
+      platform: 'android',
+      variant: 'vitaguard',
+      artifactKind: 'STORE_ARCHIVE',
+      format: 'AAB',
+      storeTarget: 'GOOGLE_PLAY',
+      version: '2.09',
+      buildNumber: 39,
+      fileName: 'bot_pan_vitaguard_v2.09_vc39.aab',
+      fileSize: 22_100_000,
+      sha256: 'aaaabbbbccccddddeeeeffffaaaabbbbccccddddeeeeffffaaaabbbbccccdddd',
+      storeUploadStatus: 'UPLOADED',
+      targetAudience: 'ALL',
+      published: false,
+      source: 'PANEL_UPLOAD',
+      createdAt: new Date(now - 43200000).toISOString(),
+    },
+    {
+      id: 'release-store-2',
+      platform: 'ios',
+      variant: 'vitaguard',
+      artifactKind: 'STORE_ARCHIVE',
+      format: 'IPA',
+      storeTarget: 'APP_STORE',
+      version: '2.07',
+      buildNumber: 30,
+      fileName: 'bot_pan_vitaguard_v2.07_vc30.ipa',
+      fileSize: 31_200_000,
+      sha256: 'ffffeeeeddddccccbbbbaaaa9999888877776666555544443333222211110000',
+      storeUploadStatus: 'PENDING',
+      targetAudience: 'ALL',
+      published: false,
+      source: 'PANEL_UPLOAD',
+      createdAt: new Date(now - 259200000).toISOString(),
+    },
+  ];
+}
+
+function createManyAppReleases(count: number): MockAppRelease[] {
+  const base = createDefaultAppReleases().filter((r) => r.artifactKind === 'DISTRIBUTABLE');
+  const releases = [...base];
+  for (let i = base.length; i < count; i += 1) {
+    const build = 40 + i;
+    releases.push({
+      id: `release-apk-bulk-${i}`,
+      platform: 'android',
+      variant: i % 3 === 0 ? 'mainline' : 'vitaguard',
+      artifactKind: 'DISTRIBUTABLE',
+      format: 'APK',
+      version: `2.${String(Math.floor(build / 10)).padStart(2, '0')}`,
+      buildNumber: build,
+      fileName: `bot_pan_vitaguard_v2.${build}_vc${build}_bulk_${i}.apk`,
+      fileSize: 27_000_000 + i * 120_000,
+      sha256: `${String(i).padStart(64, '0')}`,
+      releaseNotes: i % 4 === 0 ? 'Release de teste com notas extensas para validar quebra de linha na tabela.' : null,
+      targetAudience: i % 2 === 0 ? 'ALL' : 'USER',
+      published: i % 5 !== 0,
+      publishedAt: i % 5 !== 0 ? new Date(Date.now() - i * 3600000).toISOString() : null,
+      source: 'PANEL_UPLOAD',
+      createdAt: new Date(Date.now() - i * 3600000).toISOString(),
+    });
+  }
+  return releases;
 }
 
 /** Dados longos para validar layout 7.1.d no Storybook. */
@@ -252,5 +408,58 @@ export function createLongDataMockStore(): MockStoreData {
         }
       : token,
   );
+  return base;
+}
+
+/** Muitas linhas e colunas para validar scroll vertical/horizontal no Storybook. */
+export function createLongScrollMockStore(): MockStoreData {
+  const base = createLongDataMockStore();
+  const titularId = base.users[0]?.id ?? 'user-titular-1';
+  const extraUsers = Array.from({ length: 28 }, (_, index) => ({
+    id: `user-scroll-${index}`,
+    name: `Usuario Cadastro Scroll ${String(index + 1).padStart(2, '0')} Silva Santos Oliveira`,
+    email: `usuario.scroll.${index + 1}.cadastro@instituicao.exemplo.br`,
+    cpf: String(70000000000 + index),
+    phone: `1699${String(100000 + index).slice(-7)}`,
+    role: 'USER' as const,
+    accountStatus: 'ACTIVE' as const,
+    active: true,
+    service: index % 2 === 0 ? ('PANIC' as const) : ('HEALTH' as const),
+    registrationSource: 'ASSISTED_PANEL',
+    createdAt: new Date(Date.now() - index * 86400000).toISOString(),
+  }));
+  base.users = [...base.users, ...extraUsers];
+
+  const extraContacts = Array.from({ length: 32 }, (_, index) => ({
+    id: `contact-scroll-${index}`,
+    userId: titularId,
+    name: `Contato Emergencia Scroll ${String(index + 1).padStart(2, '0')} Pereira da Costa`,
+    cpf: String(80000000000 + index),
+    email: `contato.scroll.${index + 1}@emergencia.exemplo.br`,
+    phone: `1698${String(200000 + index).slice(-7)}`,
+    contactUserId: null,
+    createdAt: new Date(Date.now() - index * 43200000).toISOString(),
+    contactUser: null,
+  }));
+  base.contactsByOwner[titularId] = [...(base.contactsByOwner[titularId] ?? []), ...extraContacts];
+
+  const extraPending = Array.from({ length: 24 }, (_, index) => ({
+    id: `user-pending-scroll-${index}`,
+    name: `Cadastro Pendente Scroll ${String(index + 1).padStart(2, '0')} Almeida Costa`,
+    email: `pendente.scroll.${index + 1}@registro.exemplo.br`,
+    cpf: String(60000000000 + index),
+    phone: `1697${String(300000 + index).slice(-7)}`,
+    role: 'USER' as const,
+    accountStatus: 'PENDING' as const,
+    active: false,
+    registrationSource: 'OPEN_APP',
+    createdAt: new Date(Date.now() - index * 7200000).toISOString(),
+  }));
+  base.pendingUsers = [...base.pendingUsers, ...extraPending];
+
+  const distributables = createManyAppReleases(28);
+  const storeArchives = createDefaultAppReleases().filter((r) => r.artifactKind === 'STORE_ARCHIVE');
+  base.appReleases = [...distributables, ...storeArchives];
+
   return base;
 }

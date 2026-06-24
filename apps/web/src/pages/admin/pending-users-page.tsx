@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
+import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 
 interface PendingUser {
   id: string;
@@ -72,7 +73,7 @@ export function PendingUsersPage() {
       )}
 
       {!loading && users.length > 0 && (
-        <div className="table-wrap">
+        <CrudTableWrap>
           <table>
             <thead>
               <tr>
@@ -124,7 +125,7 @@ export function PendingUsersPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </CrudTableWrap>
       )}
     </>
   );

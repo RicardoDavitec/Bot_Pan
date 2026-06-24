@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
 import { canEditManagedUser, getAdminBranch, getUserFunctionLabel } from '../../admin/permissions';
+import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 
 type UserItem = {
   id: string;
@@ -323,7 +324,7 @@ export function AdminDataPage() {
         {loading && <p className="loading-text">Carregando dados...</p>}
 
         {!loading && (
-          <div className="table-wrap">
+          <CrudTableWrap>
             <table>
               <thead>
                 <tr>
@@ -402,7 +403,7 @@ export function AdminDataPage() {
                 })}
               </tbody>
             </table>
-          </div>
+          </CrudTableWrap>
         )}
 
         <p className="muted small">
@@ -445,7 +446,7 @@ export function AdminDataPage() {
           </div>
         </form>
 
-        <div className="table-wrap mt-8">
+        <CrudTableWrap className="mt-8">
           <table>
             <thead>
               <tr>
@@ -504,12 +505,12 @@ export function AdminDataPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </CrudTableWrap>
       </div>
 
       <div className="card stack mt-16">
         <p className="card-title">Dispositivos vinculados (escopo do usuário autenticado)</p>
-        <div className="table-wrap">
+        <CrudTableWrap>
           <table>
             <thead>
               <tr>
@@ -541,7 +542,7 @@ export function AdminDataPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </CrudTableWrap>
       </div>
     </>
   );

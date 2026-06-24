@@ -7,6 +7,7 @@ import {
   type CompositeFilterValues,
 } from '../../components/admin/composite-filter-fields';
 import { CrudFilterBox, CrudFilterField, FitWidthSelect } from '../../components/admin/crud-filter-box';
+import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 import { UserSearchField } from '../../components/admin/user-search-field';
 
 type UserItem = {
@@ -445,7 +446,7 @@ export function AdminContactsPage() {
               </CrudFilterField>
             </CrudFilterBox>
 
-            <div className="table-wrap">
+            <CrudTableWrap>
               <table className="crud-table-editable">
                 <thead>
                   <tr>
@@ -542,7 +543,7 @@ export function AdminContactsPage() {
                   })}
                 </tbody>
               </table>
-            </div>
+            </CrudTableWrap>
           </>
         )}
       </div>

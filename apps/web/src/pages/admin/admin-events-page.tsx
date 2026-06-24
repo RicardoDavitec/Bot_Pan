@@ -3,6 +3,7 @@ import { useAuth } from '../../auth/auth-context';
 import { ensureEmergencyAlarmAudio, startEmergencyAlarm } from '../../admin/emergency-alarm';
 import { useLiveEventAlarm } from '../../admin/use-live-event-alarm';
 import { EmergencyAlarmBanner } from '../../components/admin/emergency-alarm-banner';
+import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 
 type LiveEvent = {
   id: string;
@@ -194,7 +195,7 @@ export function AdminEventsPage() {
       {events.length === 0 ? (
         <div className="empty-state">Nenhum evento recebido ainda.</div>
       ) : (
-        <div className="table-wrapper">
+        <CrudTableWrap>
           <table className="data-table">
             <thead>
               <tr>
@@ -225,7 +226,7 @@ export function AdminEventsPage() {
               })}
             </tbody>
           </table>
-        </div>
+        </CrudTableWrap>
       )}
     </>
   );

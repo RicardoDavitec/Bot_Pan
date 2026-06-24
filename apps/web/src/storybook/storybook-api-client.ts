@@ -81,6 +81,28 @@ export class StorybookApiClient extends ApiClient {
       return undefined as T;
     }
 
+    if (method === 'GET' && path === '/admin/app-releases') {
+      return this.store.listAppReleases() as T;
+    }
+
+    if (method === 'GET' && path === '/admin/app-releases/store-archives') {
+      return this.store.listStoreArchives() as T;
+    }
+
+    if (method === 'GET' && path === '/app-releases') {
+      return this.store.listPublishedAppReleases() as T;
+    }
+
+    const releasePatchMatch = path.match(/^\/admin\/app-releases\/([^/]+)$/);
+    if (method === 'PATCH' && releasePatchMatch) {
+      return this.store.updateAppRelease(releasePatchMatch[1], body) as T;
+    }
+
+    if (method === 'DELETE' && releasePatchMatch) {
+      this.store.deleteAppRelease(releasePatchMatch[1]);
+      return undefined as T;
+    }
+
     throw new Error(`StorybookApiClient: rota nao mockada (${method} ${path})`);
   }
 }
@@ -108,6 +130,22 @@ export function installStorybookFetch(store: MockStore): () => void {
           headers: { 'Content-Type': 'application/json' },
         });
       }
+    }
+
+    const adminDownloadMatch = url.match(/\/api\/admin\/app-releases\/([^/]+)\/download$/);
+    if (method === 'GET' && adminDownloadMatch) {
+      return new Response(new Blob(['storybook-apk-mock']), {
+        status: 200,
+        headers: { 'Content-Type': 'application/vnd.android.package-archive' },
+      });
+    }
+
+    const portalDownloadMatch = url.match(/\/api\/app-releases\/([^/]+)\/download$/);
+    if (method === 'GET' && portalDownloadMatch) {
+      return new Response(new Blob(['storybook-apk-mock']), {
+        status: 200,
+        headers: { 'Content-Type': 'application/vnd.android.package-archive' },
+      });
     }
 
     return originalFetch(input, init);
