@@ -38,7 +38,7 @@ Sessao focada em fechar a Fase 3 (UX contato + governanca), implementar Fase 4 (
 
 - [ ] **10.3.c** Reteste bootstrap apos throttle 6h (consulta automatica no `_layout`)
 - [ ] Publicar vc39 (ou build 40) no admin `AppRelease` para teste de divergencia em producao
-- [ ] **Fase 5 — 7.1** Web CRUD formularios largos
+- [x] **Fase 5 — 7.1** Web CRUD — implementado 24/06; ver [SESSAO_2026-06-24_WEB_CRUD_STORYBOOK.md](SESSAO_2026-06-24_WEB_CRUD_STORYBOOK.md)
 
 ## Decisoes / notas
 
@@ -50,7 +50,7 @@ Sessao focada em fechar a Fase 3 (UX contato + governanca), implementar Fase 4 (
 
 1. Apos 6h: abrir app e confirmar consulta automatica no bootstrap.
 2. Marcar 10.3.c concluido e fechar Fase 4 no Refinamentos.
-3. Iniciar Fase 5 (7.1) — CRUD web usuarios/contatos.
+3. **7.1.d** — QA visual CRUD web em ambiente real (7.1.a–c concluidos em 24/06).
 
 ## Scripts uteis
 

@@ -69,4 +69,10 @@ Usuario padrao nas stories: **ADMIN_MASTER** (`Ana Master Silva`). Variantes com
 ## Referencias
 
 - [Refinamentos gerais Jun26 — item 7.1](../05-gestao-projeto/geral/Refinamentos%20gerais%20Jun26.md)
-- [Arquitetura frontend](../01-arquitetura/frontend/) (se aplicavel)
+- [CRUD Admin 7.1 — desenvolvimento](../05-gestao-projeto/frontend/CRUD_ADMIN_7_1_DESENVOLVIMENTO.md)
+- [Sessao 24/06/2026](../05-gestao-projeto/geral/SESSAO_2026-06-24_WEB_CRUD_STORYBOOK.md)
+
+## Commits de referencia
+
+- `ef271f6` — Storybook e mocks
+- `5ed0600` — paineis CRUD 7.1

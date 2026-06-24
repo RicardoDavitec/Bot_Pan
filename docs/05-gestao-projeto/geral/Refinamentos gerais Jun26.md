@@ -17,7 +17,7 @@ Criterios: **dependencias tecnicas** → **dados cadastrais** → **UX contato**
 | **3** | UX contato | **4.1** | Mobile | Concluido | — |
 | **4** | Governanca | **3.1** | Mobile, Backend, Web | Concluido | — |
 | **5** | Distribuicao | **10.2**, **10.3** | Mobile, Backend | Implementado (QA pendente) | 6.1 (portal APK) ✅ |
-| **6** | Web admin | **7.1** | Web | Pendente | — |
+| **6** | Web admin | **7.1** | Web | Implementado (QA 7.1.d pendente) | — |
 | **7** | Push nativo | **2.1** | Mobile, Backend | Pausado | Tentativa vc35; retomar com plano data-only |
 | **8** | Escalonamento voz | **11.1–11.5** | Backend, Web, Mobile, Infra | Pendente | **10.1**, **2.3**, **4.1** — [plano voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md) |
 | **9** | Cuidador | **9.1**, **9.2** | Web, Mobile | Pendente | 7.1 desejavel |
@@ -92,10 +92,10 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 **Fase 5 — 7.1**
 
 - [x] 7.1.e Web — Storybook dos paineis CRUD admin (usuarios, contatos, acessos, config, pendentes)
-- [ ] 7.1.a Web — Formularios usuarios: filtros, layout, textarea *(em revisao Storybook)*
-- [ ] 7.1.b Web — Formularios contatos: busca titular, filtros compostos, vinculo dinamico *(em revisao Storybook)*
-- [ ] 7.1.c Web — Acessos e config: filtros, campos numericos, acoes compactas
-- [ ] 7.1.d QA — Revisao visual paineis CRUD
+- [x] 7.1.a Web — Formularios usuarios: filtros, layout, textarea, dispositivos dinamicos
+- [x] 7.1.b Web — Contatos: busca titular, filtros compostos, vinculo dinamico
+- [x] 7.1.c Web — Acessos e config: filtros, campos numericos, acoes compactas
+- [ ] 7.1.d QA — Revisao visual paineis CRUD em ambiente real
 
 **Fase 6 — 2.1 (pausado)**
 
@@ -311,15 +311,15 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 |--------|--------|
 | **Web** | Revisar formularios usuarios e contatos: largura, textarea, layout responsivo |
 
-- [ ] **7.1.** Reorganizar caixas de edicao CRUD nos paineis admin (usuarios, contatos, acessos, config): filtros, busca dinamica, campos proporcionais ao dado.
+- [x] **7.1.** Reorganizar caixas de edicao CRUD nos paineis admin (usuarios, contatos, acessos, config): filtros, busca dinamica, campos proporcionais ao dado. *(implementado 24/06; QA 7.1.d pendente)*
 
 #### Checklist 7.1
 
 - [x] **7.1.e** Web — Storybook dos paineis CRUD admin (mock API + auth)
-- [ ] **7.1.a** Web — Usuarios: caixa Filtros, formulario seccionado, tabela editavel *(em revisao Storybook)*
-- [ ] **7.1.b** Web — Contatos: busca titular; filtros compostos Nome/Email/CPF/Telefone; vinculo dinamico *(em revisao Storybook)*
-- [ ] **7.1.c** Web — Acessos: filtros avancados; acoes em listbox; config campos numericos
-- [ ] **7.1.d** QA — Revisao visual com dados reais longos (nome, endereco, email)
+- [x] **7.1.a** Web — Usuarios: caixa Filtros, formulario seccionado, tabela editavel, dispositivos dinamicos
+- [x] **7.1.b** Web — Contatos: busca titular; filtros compostos Nome/Email/CPF/Telefone; vinculo dinamico
+- [x] **7.1.c** Web — Acessos: filtros avancados; acoes em listbox; config campos numericos
+- [ ] **7.1.d** QA — Revisao visual com dados reais longos (nome, endereco, email) em ambiente real
 
 > Ver item **10.4** para endereco obrigatorio no cadastro Web (regra futura; UI ainda exibe "opcional").
 

@@ -5,16 +5,20 @@ Concentrar o planejamento e a execucao da evolucao do frontend web (admin + publ
 
 ## Documentos
 - [Plano de Refatoracao Frontend Profissional](./PLANO_REFATORACAO_FRONTEND_PROFISSIONAL.md)
+- [**CRUD Admin 7.1 — desenvolvimento**](./CRUD_ADMIN_7_1_DESENVOLVIMENTO.md)
 - [Decisao Fase 0.1 - Modelagem de Autorizacao](./DECISAO_2026-05-12_FASE_0_1_MODELAGEM_AUTORIZACAO_ADMIN_MASTER.md)
 - [Decisao Fase 0.2 e 0.3 - Estados de Conta e Sessao Web](./DECISAO_2026-05-12_FASE_0_2_0_3_ESTADOS_CONTA_E_SESSAO_WEB.md)
+- [Storybook CRUD admin (guia rapido)](../../06-guias-rapidos/web/STORYBOOK_CRUD_ADMIN.md)
 
 ## Fluxo de execucao
 1. Executar um item inteiro por vez.
 2. Salvar evidencias tecnicas no documento correspondente.
 3. Atualizar checklist no plano apos validacao.
-4. Commitar ao final de cada fase completa.
+4. **Atualizar documentacao de desenvolvimento antes do commit** (este README + Refinamentos + sessao se aplicavel).
+5. Commitar ao final de cada fase completa.
 
 ## Status atual
-- Fase em andamento: `Fase 3`
-- Ultimo item concluido: `Fase 2.3`
-- Proximo item: `Fase 3.1`
+- Fase em andamento: **Fase 5 — item 7.1** (Refinamentos Jun/2026)
+- Ultimo item implementado: **7.1.a–c** (24/06/2026; revisao Storybook OK)
+- Proximo item: **7.1.d** QA visual CRUD em ambiente real
+- Item futuro relacionado: **10.4** endereco obrigatorio cadastro Web

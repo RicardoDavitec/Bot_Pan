@@ -5,7 +5,9 @@ Centralizar decisões, planos de execução e materiais de acompanhamento do pro
 
 ## Documentos
 - [Refinamentos gerais Jun/2026](Refinamentos%20gerais%20Jun26.md)
+- [Sessao 2026-06-24 — Web CRUD 7.1 e Storybook](SESSAO_2026-06-24_WEB_CRUD_STORYBOOK.md)
 - [Plano de acao — escalonamento ligacao voz (Jun/2026)](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md)
+- [Sessao 2026-06-23 — Fases 3 e 4 mobile](SESSAO_2026-06-23_FASES_3_4_MOBILE.md)
 - [Sessao 2026-06-22 — encerramento](SESSAO_2026-06-22_ENCERRAMENTO.md)
 - [Fluxo de commit e checklist](FLUXO_COMMIT_CHECKLIST.md)
 - [Estrutura documental humana + IA](ESTRUTURA_DOCUMENTAL_HUMANA_IA.md)

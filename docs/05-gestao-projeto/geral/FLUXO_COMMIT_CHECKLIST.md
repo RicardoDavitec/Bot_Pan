@@ -25,14 +25,14 @@ Padronizar a rotina de alteração, validação e registro no repositório com u
 2. Escolher o escopo principal.
 3. Fazer a menor alteração possível.
 4. Validar localmente.
-5. Atualizar documentação se houver impacto.
-6. Registrar tentativa técnica se houver erro ou bloqueio.
-7. Executar commit com o padrão obrigatório.
+5. Atualizar documentacao se houver impacto (Refinamentos, README frontend, sessao, guias).
+6. Registrar tentativa tecnica se houver erro ou bloqueio.
+7. Executar commit com o padrao obrigatorio.
 
 ## Checklist antes do commit
 - [ ] Mudança tem objetivo único
 - [ ] Build ou validação rodou quando aplicável
-- [ ] Docs foram atualizadas se necessário
+- [ ] Docs foram atualizadas se necessario (Refinamentos, `docs/05-gestao-projeto/frontend/`, sessao)
 - [ ] Nenhuma alteração desnecessária ficou junto
 - [ ] Mensagem do commit segue o formato com emoji, conventional commit e data/hora
 - [ ] Data e hora estão corretas
