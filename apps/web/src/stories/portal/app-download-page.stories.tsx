@@ -35,7 +35,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'Portal de download do APK publicado para titulares e contatos.',
+        component: 'Portal de download do APK publicado para titulares e contatos (textos em PT-BR).',
       },
     },
   },
@@ -55,7 +55,7 @@ export const VariasVersoesScroll: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Varias versoes publicadas — tabela "Outras versoes" com scroll ergonomico.',
+        story: 'Várias versões publicadas — tabela "Outras versões" com scroll ergonômico.',
       },
     },
   },

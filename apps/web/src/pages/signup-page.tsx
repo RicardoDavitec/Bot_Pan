@@ -23,7 +23,7 @@ export function SignupPage() {
         password,
         registrationSource: 'SELF_REGISTERED',
       });
-      setMessage('Solicitacao enviada. Apos aprovacao, faca login para acessar o portal em /portal/app.');
+      setMessage('Solicitação enviada. Após aprovação, faça login para acessar o portal em /portal/app.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha no cadastro');
     }
@@ -34,7 +34,7 @@ export function SignupPage() {
       <h2>Solicitar Acesso</h2>
       <p>Preencha os dados para solicitar acesso ao portal web (download do app e documentos).</p>
       <p className="muted small">
-        Acesso administrativo (painel de operacao) e concedido separadamente por um Administrador Master.
+        Acesso administrativo (painel de operação) é concedido separadamente por um Administrador Master.
       </p>
       <form className="form" onSubmit={handleSubmit}>
         <label>

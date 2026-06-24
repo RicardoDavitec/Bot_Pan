@@ -8,7 +8,7 @@ export function ForbiddenPage() {
   return (
     <section>
       <h2>Acesso negado (403)</h2>
-      <p>Seu perfil nao possui permissao para acessar esta area.</p>
+      <p>Seu perfil não possui permissão para acessar esta área.</p>
       {hasCapability(user, 'portal.access') && (
         <p>
           <Link to="/portal/app">Ir para o portal de download do app</Link>

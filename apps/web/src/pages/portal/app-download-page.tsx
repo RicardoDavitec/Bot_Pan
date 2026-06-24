@@ -45,7 +45,7 @@ export function AppDownloadPage() {
         if (mounted) setReleases(data);
       } catch (e) {
         if (mounted) {
-          setError(e instanceof Error ? e.message : 'Falha ao carregar releases');
+          setError(e instanceof Error ? e.message : 'Falha ao carregar versões publicadas');
         }
       } finally {
         if (mounted) setLoading(false);
@@ -104,21 +104,21 @@ export function AppDownloadPage() {
         <p className="muted">Instale o aplicativo Android (APK) diretamente no seu dispositivo.</p>
       </header>
 
-      {loading && <p className="muted">Carregando versoes disponiveis...</p>}
+      {loading && <p className="muted">Carregando versões disponíveis...</p>}
       {error && <div className="alert alert-error">{error}</div>}
 
       {!loading && !recommended && (
         <div className="card">
-          <p>Nenhuma versao publicada disponivel no momento.</p>
+          <p>Nenhuma versão publicada disponível no momento.</p>
         </div>
       )}
 
       {recommended && (
         <div className="card">
-          <h2>Versao recomendada</h2>
+          <h2>Versão recomendada</h2>
           <dl className="release-meta">
-            <div><dt>Versao</dt><dd>{recommended.version}</dd></div>
-            <div><dt>Build</dt><dd>{recommended.buildNumber}</dd></div>
+            <div><dt>Versão</dt><dd>{recommended.version}</dd></div>
+            <div><dt>Número de build</dt><dd>{recommended.buildNumber}</dd></div>
             <div><dt>Variante</dt><dd>{recommended.variant}</dd></div>
             <div><dt>Tamanho</dt><dd>{formatBytes(recommended.fileSize)}</dd></div>
             <div><dt>Publicado em</dt><dd>{formatDate(recommended.publishedAt ?? recommended.createdAt)}</dd></div>
@@ -149,12 +149,12 @@ export function AppDownloadPage() {
           <details className="install-help">
             <summary>Como instalar no Android</summary>
             <ol>
-              <li>Baixe o arquivo APK nesta pagina.</li>
+              <li>Baixe o arquivo APK nesta página.</li>
               <li>Abra o arquivo baixado no dispositivo.</li>
-              <li>Se solicitado, permita instalacao de fontes desconhecidas.</li>
-              <li>Se o Android Secury quard bloquear, clique em ver mais e permita a instalacao.</li>
+              <li>Se solicitado, permita a instalação de fontes desconhecidas.</li>
+              <li>Se a proteção do Android bloquear, toque em &quot;Ver mais&quot; e permita a instalação.</li>
               <li>Se o app já estiver instalado, atualize-o para a versão mais recente.</li>
-              <li>Conclua a instalacao e abra o app Safe Vida.</li>
+              <li>Conclua a instalação e abra o app Safe Vida.</li>
             </ol>
           </details>
         </div>
@@ -162,16 +162,16 @@ export function AppDownloadPage() {
 
       {releases.length > 1 && (
         <div className="card">
-          <h3>Outras versoes</h3>
+          <h3>Outras versões</h3>
           <CrudTableWrap>
           <table className="data-table">
             <thead>
               <tr>
-                <th>Versao</th>
+                <th>Versão</th>
                 <th>Build</th>
                 <th>Variante</th>
                 <th>Data</th>
-                <th />
+                <th aria-label="Ações" />
               </tr>
             </thead>
             <tbody>

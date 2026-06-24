@@ -8,18 +8,18 @@ export function PortalHomePage() {
     <section>
       <header className="page-header">
         <h1>Bem-vindo, {user?.name}</h1>
-        <p className="muted">Area autenticada do Safe Vida.</p>
+        <p className="muted">Área autenticada do Safe Vida.</p>
       </header>
 
       <div className="grid-cards">
         <Link to="/portal/app" className="nav-card">
           <span className="nav-card-title">Download do App</span>
-          <span className="nav-card-desc">Instale a versao mais recente do aplicativo Android.</span>
+          <span className="nav-card-desc">Instale a versão mais recente do aplicativo Android.</span>
         </Link>
 
         <Link to="/portal/documentos" className="nav-card">
-          <span className="nav-card-title">Documentos Publicos</span>
-          <span className="nav-card-desc">Politicas de privacidade, termos e conformidade.</span>
+          <span className="nav-card-title">Documentos Públicos</span>
+          <span className="nav-card-desc">Políticas de privacidade, termos e conformidade.</span>
         </Link>
       </div>
     </section>

@@ -19,7 +19,7 @@ export function PortalLayout() {
 
           {hasCapability(user, 'portal.documents') && (
             <NavLink to="/portal/documentos" className={navClass}>
-              Documentos Publicos
+              Documentos Públicos
             </NavLink>
           )}
 
@@ -36,7 +36,7 @@ export function PortalLayout() {
               <strong className="sidebar-user-name">{user.name}</strong>
                   <div className="sidebar-badges">
                     <span className={`badge ${hasCapability(user, 'admin.panel') ? 'badge-admin' : 'badge-active'}`}>
-                      {hasCapability(user, 'admin.panel') ? 'Admin' : 'Usuario'}
+                      {hasCapability(user, 'admin.panel') ? 'Admin' : 'Usuário'}
                     </span>
                   </div>
             </div>
