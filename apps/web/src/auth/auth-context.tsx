@@ -13,7 +13,7 @@ type AuthContextValue = {
   signOut: () => Promise<void>;
 };
 
-const AuthContext = createContext<AuthContextValue | null>(null);
+export const AuthContext = createContext<AuthContextValue | null>(null);
 
 const REFRESH_STORAGE_KEY = 'bp.refreshToken';
 

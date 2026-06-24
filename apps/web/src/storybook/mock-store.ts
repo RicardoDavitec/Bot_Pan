@@ -1,0 +1,162 @@
+import {
+  createDefaultMockStore,
+  type MockAppSettings,
+  type MockContact,
+  type MockDeviceToken,
+  type MockStoreData,
+  type MockUser,
+} from './fixtures';
+
+function cloneStore(data: MockStoreData): MockStoreData {
+  return structuredClone(data);
+}
+
+export class MockStore {
+  private data: MockStoreData;
+
+  constructor(initial?: MockStoreData) {
+    this.data = cloneStore(initial ?? createDefaultMockStore());
+  }
+
+  snapshot(): MockStoreData {
+    return cloneStore(this.data);
+  }
+
+  listUsers(): MockUser[] {
+    return structuredClone(this.data.users);
+  }
+
+  listPendingUsers(): MockUser[] {
+    return structuredClone(this.data.pendingUsers);
+  }
+
+  listDeviceTokens(): MockDeviceToken[] {
+    return structuredClone(this.data.deviceTokens);
+  }
+
+  listContactsForUser(ownerId: string): MockContact[] {
+    return structuredClone(this.data.contactsByOwner[ownerId] ?? []);
+  }
+
+  getAppSettings(): MockAppSettings {
+    return { ...this.data.appSettings };
+  }
+
+  updateAppSettings(payload: MockAppSettings): MockAppSettings {
+    this.data.appSettings = { ...this.data.appSettings, ...payload };
+    return this.getAppSettings();
+  }
+
+  createUser(payload: Record<string, unknown>): MockUser {
+    const user: MockUser = {
+      id: `user-${Date.now()}`,
+      name: String(payload.name ?? ''),
+      email: String(payload.email ?? ''),
+      cpf: String(payload.cpf ?? ''),
+      phone: payload.phone ? String(payload.phone) : undefined,
+      role: (payload.role as MockUser['role']) ?? 'USER',
+      accountStatus: (payload.accountStatus as MockUser['accountStatus']) ?? 'ACTIVE',
+      supportOnly: Boolean(payload.supportOnly),
+      service: (payload.service as MockUser['service']) ?? 'PANIC',
+      active: payload.active !== false,
+      createdAt: new Date().toISOString(),
+    };
+    this.data.users.push(user);
+    if (user.accountStatus === 'PENDING') {
+      this.data.pendingUsers.push(user);
+    }
+    return { ...user };
+  }
+
+  updateUser(id: string, payload: Record<string, unknown>): MockUser {
+    const user = this.findUser(id);
+    Object.assign(user, payload);
+    this.syncPending(user);
+    return { ...user };
+  }
+
+  deleteUser(id: string): void {
+    this.data.users = this.data.users.filter((u) => u.id !== id);
+    this.data.pendingUsers = this.data.pendingUsers.filter((u) => u.id !== id);
+    this.data.deviceTokens = this.data.deviceTokens.filter((t) => t.userId !== id);
+    for (const ownerId of Object.keys(this.data.contactsByOwner)) {
+      this.data.contactsByOwner[ownerId] = this.data.contactsByOwner[ownerId].filter(
+        (c) => c.userId !== ownerId,
+      );
+    }
+  }
+
+  updateUserStatus(id: string, accountStatus: MockUser['accountStatus']): MockUser {
+    const user = this.findUser(id);
+    user.accountStatus = accountStatus;
+    user.active = accountStatus === 'ACTIVE';
+    this.syncPending(user);
+    return { ...user };
+  }
+
+  deleteDeviceToken(id: string): void {
+    this.data.deviceTokens = this.data.deviceTokens.filter((t) => t.id !== id);
+  }
+
+  createContact(ownerId: string, payload: Record<string, unknown>): MockContact {
+    const contact: MockContact = {
+      id: `contact-${Date.now()}`,
+      userId: ownerId,
+      name: String(payload.name ?? ''),
+      cpf: String(payload.cpf ?? ''),
+      email: String(payload.email ?? ''),
+      phone: String(payload.phone ?? ''),
+      contactUserId: payload.contactUserId ? String(payload.contactUserId) : null,
+      createdAt: new Date().toISOString(),
+      contactUser: null,
+    };
+    if (!this.data.contactsByOwner[ownerId]) {
+      this.data.contactsByOwner[ownerId] = [];
+    }
+    this.data.contactsByOwner[ownerId].push(contact);
+    return { ...contact };
+  }
+
+  updateContact(id: string, payload: Record<string, unknown>): MockContact {
+    for (const ownerId of Object.keys(this.data.contactsByOwner)) {
+      const list = this.data.contactsByOwner[ownerId];
+      const index = list.findIndex((c) => c.id === id);
+      if (index >= 0) {
+        list[index] = {
+          ...list[index],
+          name: payload.name !== undefined ? String(payload.name) : list[index].name,
+          cpf: payload.cpf !== undefined ? String(payload.cpf) : list[index].cpf,
+          email: payload.email !== undefined ? String(payload.email) : list[index].email,
+          phone: payload.phone !== undefined ? String(payload.phone) : list[index].phone,
+          contactUserId:
+            payload.contactUserId !== undefined
+              ? payload.contactUserId
+                ? String(payload.contactUserId)
+                : null
+              : list[index].contactUserId,
+        };
+        return { ...list[index] };
+      }
+    }
+    throw new Error('Contato nao encontrado');
+  }
+
+  deleteContact(id: string): void {
+    for (const ownerId of Object.keys(this.data.contactsByOwner)) {
+      this.data.contactsByOwner[ownerId] = this.data.contactsByOwner[ownerId].filter((c) => c.id !== id);
+    }
+  }
+
+  private findUser(id: string): MockUser {
+    const user = this.data.users.find((u) => u.id === id);
+    if (!user) throw new Error('Usuario nao encontrado');
+    return user;
+  }
+
+  private syncPending(user: MockUser): void {
+    this.data.pendingUsers = this.data.pendingUsers.filter((u) => u.id !== user.id);
+    if (user.accountStatus === 'PENDING') {
+      this.data.pendingUsers.push(user);
+    }
+  }
+}
