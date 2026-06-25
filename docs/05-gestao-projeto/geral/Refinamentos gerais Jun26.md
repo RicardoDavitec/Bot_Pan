@@ -20,7 +20,7 @@ Criterios: **dependencias tecnicas** → **dados cadastrais** → **UX contato**
 | **6** | Web admin | **7.1** | Web | Concluido | — |
 | **7** | Push nativo | **2.1** | Mobile, Backend | Pausado | Tentativa vc35; retomar com plano data-only |
 | **8** | Escalonamento voz | **11.1–11.5** | Backend, Web, Mobile, Infra | Pendente | **10.1**, **2.3**, **4.1** — [plano voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md) |
-| **9** | Cuidador | **9.1**, **9.2** | Web, Mobile | Implementado Web (9.2 mobile pendente) | 7.1 ✅ |
+| **9** | Cuidador | **9.1**, **9.2** | Web, Mobile | Base concluida ✅ (9.3 refinamentos pendente) | 7.1 ✅ |
 | **10** | Operacao mapa | **8.1** | Web, Backend, Mobile | Pendente | 9.x desejavel |
 
 > Checkboxes interativos funcionam apenas em **listas** abaixo (sintaxe GFM `- [ ]` / `- [x]`). Na tabela, use os status em texto.
@@ -119,16 +119,23 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 - [ ] 11.5.a QA — E2E delay 120s, opt-in, readReceipt cancela ligacao
 - [ ] 11.5.b Docs — Registrar tentativas e custo operacional
 
-**Fase 8 — 9.x cuidador**
+**Fase 8 — 9.x cuidador (base)** ✅
 
 - [x] 9.1.a Backend — Role CUIDADOR + horarios semanais
 - [x] 9.1.b Web — CRUD cuidador
-- [ ] 9.1.d QA — Cadastro/login cuidador
+- [x] 9.1.d QA — Cadastro/login cuidador
 - [x] 9.1.e–g Extensao — Vinculo HEALTH + horarios 00:00 (ver doc regras)
 - [x] 9.1.h QA — Vinculos HEALTH + horarios opcionais + rejeicao PANIC
 - [x] 9.2.a Mobile — Fluxo modo cuidador
 - [x] 9.2.b Backend — APIs especificas se necessario
-- [ ] 9.x.c QA — Cadastro e uso modo cuidador E2E
+- [x] 9.2.c QA — Modo cuidador E2E no APK (vc40, 25/06/26)
+
+**Fase 8b — 9.3 refinamentos cuidador** *(futuro — ver secao 9.3 abaixo)*
+
+- [ ] 9.3.a–d Web — Edicao CRUD + busca HEALTH + QA admin
+- [ ] 9.3.e–h Mobile/backend — Vinculo titular self-service + QA
+- [ ] 9.3.i–m Horarios por titular + conflitos + QA
+- [ ] 9.3.n–r Modo pernoite + docs + QA cross-dia
 
 **Fase 9 — 8.1 estacoes**
 
@@ -445,14 +452,14 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 | **Backend** | Role `CUIDADOR`; cadastro; horarios semanais; **associacao HEALTH (proposta 9.1.e)** |
 | **Web** | CRUD cuidador; **vinculos HEALTH + horarios 00:00 (proposta 9.1.f–g)** |
 
-- [x] **9.1.** Criar tipo de usuario "Cuidador", cadastro independente, horarios de atendimento semanais. *(Web + backend 16/06/26; QA 9.1.d pendente)*
+- [x] **9.1.** Criar tipo de usuario "Cuidador", cadastro independente, horarios de atendimento semanais. *(Web + backend 16/06/26; QA 9.1.d ✅ 25/06/26)*
 
 #### Checklist 9.1
 
 - [x] **9.1.a** Backend — Role `CUIDADOR` e permissoes
 - [x] **9.1.b** Backend — Modelo horarios semanais de atendimento
 - [x] **9.1.c** Web — CRUD cadastro cuidador
-- [ ] **9.1.d** QA — Admin cadastra cuidador; login isolado funciona
+- [x] **9.1.d** QA — Admin cadastra cuidador; login isolado funciona
 - [x] **9.1.e** Backend — Associacao cuidador ↔ titulares HEALTH (N:N); bloquear PANIC
 - [x] **9.1.f** Web — UI vinculo usuarios HEALTH no CRUD cuidador
 - [x] **9.1.g** Horarios — defaults 00:00–00:00; dia marcado exige ≥1 periodo; horarios opcionais
@@ -473,7 +480,62 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 
 - [x] **9.2.a** Mobile — Fluxo login/navegacao dedicado modo cuidador
 - [x] **9.2.b** Backend — Endpoints especificos se necessario
-- [ ] **9.2.c** QA — Cuidador acessa funcoes previstas sem perfil titular/contato
+- [x] **9.2.c** QA — Cuidador acessa funcoes previstas sem perfil titular/contato
+
+#### Encerramento Fase 9.1 / 9.2 (25/06/26)
+
+- **APK QA:** `bot_pan_vitaguard_v2.09_vc40_25-06-26_10-10.apk`
+- **Commit base:** `149a1fa` — modo cuidador 9.2 + telefone obrigatorio
+- **Validado:** APK abre modo cuidador; titulares, escala, alertas HEALTH e perfil funcionais; sem fluxo titular/contato
+- **Pendencias conhecidas:** edicao/vinculo HEALTH no painel Web; autonomia cuidador no app → **9.3**
+
+### **9.3** — Refinamentos operacionais cuidador *(futuro)*
+
+Escopo ampliado apos QA vc40: corrigir gaps do admin Web, dar autonomia ao cuidador no mobile e evoluir modelo de horarios (por titular, conflitos, pernoite).
+
+| Modulo | Etapas |
+|--------|--------|
+| **Web** | Corrigir edicao CRUD; busca dinamica titular HEALTH; horarios por titular (admin) |
+| **Mobile** | Vincular titular HEALTH; horarios por titular; pernoite |
+| **Backend** | APIs self-service; slots por titular; validacao conflitos; pernoite cross-dia |
+
+- [ ] **9.3.** Refinar operacao cuidador: admin Web + autonomia mobile + horarios avancados.
+
+#### Checklist 9.3.1 — Web: CRUD e vinculo HEALTH
+
+Problema reportado: edicao inline de cuidadores cadastrados falha; vinculo titular HEALTH sem busca acessivel (apenas campo de nome, sem busca dinamica).
+
+- [ ] **9.3.a** Web — Corrigir fluxo **Salvar alteracoes** na tabela (PATCH dados + healthUserIds + horarios)
+- [ ] **9.3.b** Web — `UserSearchField` com **busca dinamica ao digitar** para titulares HEALTH (cadastro e edicao)
+- [ ] **9.3.c** Web — Garantir lista `healthUserOptions` carregada e filtrada (`role=USER`, `service=HEALTH`)
+- [ ] **9.3.d** Web — QA admin: editar nome/email/telefone; adicionar/remover titular HEALTH; persistir apos reload
+
+#### Checklist 9.3.2 — Mobile: titulares assistidos (self-service)
+
+- [ ] **9.3.e** Backend — `POST/DELETE /caregivers/me/health-users` (ou PATCH) com validacao HEALTH-only
+- [ ] **9.3.f** Mobile — Tela busca titular HEALTH (autocomplete ao digitar) e adicionar a lista assistidos
+- [ ] **9.3.g** Mobile — Remover titular da lista (com confirmacao)
+- [ ] **9.3.h** Mobile — QA cuidador vincula titular HEALTH sem passar pelo admin
+
+#### Checklist 9.3.3 — Horarios por titular e conflitos
+
+Regra: cuidador **nao** pode atender dois titulares HEALTH no **mesmo intervalo** (mesmo dia da semana + periodo/horario sobreposto).
+
+- [ ] **9.3.i** Backend — Modelo horarios **por titular** (`CaregiverHealthUser` + slots ou tabela dedicada)
+- [ ] **9.3.j** Backend — Validacao de **sobreposicao** entre titulares do mesmo cuidador
+- [ ] **9.3.k** Mobile — UI cadastro/edicao horarios **por titular** assistido
+- [ ] **9.3.l** Web — Admin visualizar/editar horarios por titular (opcional, alinhado ao mobile)
+- [ ] **9.3.m** QA — Tentativa de horario coincidente para 2 titulares → erro PT-BR
+
+#### Checklist 9.3.4 — Modo pernoite (noite → manha seguinte)
+
+Periodo noturno pode iniciar no dia N (ex. 22:00) e terminar no dia N+1 (ex. 07:00) — flag **pernoite**.
+
+- [ ] **9.3.n** Backend — Semantica pernoite: slot com `endDayOffset=1` ou equivalente; validacao conflitos cross-dia
+- [ ] **9.3.o** Web — UI periodo noite com toggle **Pernoite** e fim no dia seguinte
+- [ ] **9.3.p** Mobile — Mesma UX pernoite na edicao por titular
+- [ ] **9.3.q** Docs — Atualizar [Modo cuidador — regras](../../01-arquitetura/backend/MODO_CUIDADOR_REGRAS_NEGOCIO.md) (H8+ pernoite, conflitos)
+- [ ] **9.3.r** QA — Pernoite seg–ter 22:00–07:00 persiste e nao conflita erroneamente com terca manha
 
 ---
 
@@ -512,7 +574,7 @@ flowchart TD
   F5["Fase 5 — 7.1 web CRUD"]
   F6["Fase 6 — 2.1 push background<br/>pausado"]
   F7["Fase 7 — 11.x ligacao voz<br/>PLANO_ACAO"]
-  F8["Fase 8–9 — 9.x 8.1 cuidador/estacoes"]
+  F8["Fase 8–9 — 9.1–9.2 base ✅<br/>9.3 refinamentos<br/>8.1 estacoes"]
 
   DONE --> F1 --> F2 --> F3 --> F4 --> F5
   F5 --> F6

@@ -195,11 +195,31 @@ flowchart TD
 
 ## 6. Checklist de implementação (9.1 extensão)
 
-- [ ] **9.1.e** Prisma + migration `CaregiverHealthUser`
-- [ ] **9.1.f** Backend: validação HEALTH-only e CRUD de associações
-- [ ] **9.1.g** Web: UI vínculos HEALTH no cadastro/edição
-- [ ] **9.1.h** Horários: defaults `00:00`, validação H1–H7 front + back
-- [ ] **9.1.i** QA: cuidador com 0/1/N titulares HEALTH; rejeitar PANIC; horários opcionais
+- [x] **9.1.e** Prisma + migration `CaregiverHealthUser`
+- [x] **9.1.f** Backend: validação HEALTH-only e CRUD de associações
+- [x] **9.1.g** Web: UI vínculos HEALTH no cadastro/edição
+- [x] **9.1.h** Horários: defaults `00:00`, validação H1–H7 front + back
+- [x] **9.1.i** QA: cuidador com 0/1/N titulares HEALTH; rejeitar PANIC; horários opcionais
+
+### 9.2 — Mobile (concluído vc40)
+
+- [x] Modo cuidador `(caregiver)` — login, titulares, escala, alertas HEALTH, perfil
+- [x] `GET /caregivers/me`; alertas HEALTH via vínculo; bloqueio disparo próprio
+
+---
+
+## 6b. Roadmap 9.3 — refinamentos *(proposta)*
+
+| ID | Regra / escopo |
+|----|----------------|
+| **W1** | Admin Web deve permitir **editar** cuidador existente (PATCH completo) |
+| **W2** | Busca titular HEALTH **dinâmica ao digitar** (`UserSearchField`) no vínculo |
+| **M1** | Cuidador no app pode **buscar e vincular** titular HEALTH (self-service) |
+| **M2** | Horários de atendimento **por titular** assistido (não só escala global do perfil) |
+| **C1** | **Conflito:** mesmo cuidador não atende 2 titulares no mesmo intervalo (dia + hora sobreposta) |
+| **P1** | **Pernoite:** período noite pode terminar na **manhã do dia seguinte** (ex. 22:00 → 07:00) |
+
+Checklist detalhado: [Refinamentos gerais Jun26 — 9.3](../../05-gestao-projeto/geral/Refinamentos%20gerais%20Jun26.md#93--refinamentos-operacionais-cuidador-futuro)
 
 ---
 
