@@ -94,6 +94,22 @@ export interface CaregiverProfile {
   schedules: CaregiverScheduleSlot[];
 }
 
+export interface StationProfile {
+  id: string;
+  name: string;
+  kind: 'FIXED' | 'MOBILE';
+  description?: string | null;
+  contactName?: string | null;
+  contactPhone?: string | null;
+  contactEmail?: string | null;
+  scheduleNotes?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  accuracyM?: number | null;
+  active: boolean;
+  lastPositionAt?: string | null;
+}
+
 export interface RegisterResult {
   user?: User;
   message?: string;
@@ -261,6 +277,20 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 
 export const caregivers = {
   me: () => api<CaregiverProfile>('/caregivers/me'),
+};
+
+export const stations = {
+  me: () => api<StationProfile>('/stations/me'),
+  reportPosition: (payload: {
+    latitude: number;
+    longitude: number;
+    accuracyM?: number;
+    capturedAt?: string;
+  }) =>
+    api<StationProfile>('/stations/me/position', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };
 
 export const auth = {

@@ -622,6 +622,65 @@ textarea:focus { border-color: var(--accent); }
   width: 100%;
 }
 
+/* Estacoes (8.1) */
+.admin-stations-page {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-stations-page .station-form-card {
+  min-width: 0;
+}
+
+.admin-stations-page .station-form-grid {
+  grid-template-columns: 1fr;
+}
+
+.admin-stations-page .station-form-grid .crud-field-span-2 {
+  grid-column: 1 / -1;
+}
+
+.station-contact-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.88rem;
+}
+
+.station-active-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.station-map-picker {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.station-map-picker-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.station-map-picker-hint {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  background: var(--surface-2);
+}
+
+.station-map-picker-fallback {
+  padding: 1rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .caregiver-table {
   min-width: 1480px;
 }

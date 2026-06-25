@@ -53,6 +53,13 @@ export function AdminHomePage() {
             Cadastre cuidadores com horários semanais de atendimento.
           </span>
         </Link>
+        <Link to="/admin/estacoes" className="nav-card">
+          <span className="nav-card-icon">📍</span>
+          <span className="nav-card-title">Estações</span>
+          <span className="nav-card-desc">
+            Cadastre pontos fixos ou viaturas moveis para o mapa ao vivo.
+          </span>
+        </Link>
         <Link to="/admin/relatorios" className="nav-card">
           <span className="nav-card-icon">📊</span>
           <span className="nav-card-title">Relatórios Operacionais</span>

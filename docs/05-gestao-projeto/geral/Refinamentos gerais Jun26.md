@@ -566,11 +566,11 @@ Estado atual (`register.tsx`): switch "Sou apenas contato de apoio"; sem opcao c
 
 #### Checklist 8.1
 
-- [ ] **8.1.a** Backend — Modelo `Station` (fixa/movel, contato, horarios, lat/lng)
-- [ ] **8.1.b** Backend — API rastreio tempo real para estacao movel
-- [ ] **8.1.c** Web — CRUD estacao + selecao no mapa (clique ou manual)
-- [ ] **8.1.d** Web — Mapa eventos ao vivo com estacoes e movimentacao movel
-- [ ] **8.1.e** Mobile — App rastreador viatura/tablet (chip GPS) se aplicavel
+- [x] **8.1.a** Backend — Modelo `Station` (fixa/movel, contato, horarios, lat/lng)
+- [x] **8.1.b** Backend — API rastreio tempo real para estacao movel
+- [x] **8.1.c** Web — CRUD estacao + selecao no mapa (clique ou manual)
+- [x] **8.1.d** Web — Mapa eventos ao vivo com estacoes e movimentacao movel
+- [x] **8.1.e** Mobile — App rastreador viatura/tablet (chip GPS) se aplicavel
 - [ ] **8.1.f** QA — Estacao fixa no mapa; movel atualiza posicao em tempo real
 
 ---

@@ -3,7 +3,7 @@ import { useAuth } from '../../auth/auth-context';
 import { ensureEmergencyAlarmAudio, startEmergencyAlarm } from '../../admin/emergency-alarm';
 import { useLiveEventAlarm } from '../../admin/use-live-event-alarm';
 import { EmergencyAlarmBanner } from '../../components/admin/emergency-alarm-banner';
-import { EventsLiveMap } from '../../components/map/events-live-map';
+import { EventsLiveMap, type LiveMapStation } from '../../components/map/events-live-map';
 import { EventsLiveSidebar } from '../../components/sidebar/events-live-sidebar';
 import { groupLiveEvents } from '../../lib/group-live-events';
 import { normalizeLocationTrail } from '../../lib/location-trail';
@@ -224,6 +224,7 @@ export function EventsMapPage() {
   const [viewUserId, setViewUserId] = useState<string | null>(null);
   const [pendingRecognition, setPendingRecognition] = useState<LiveEvent | null>(null);
   const [isRecognizing, setIsRecognizing] = useState(false);
+  const [mapStations, setMapStations] = useState<LiveMapStation[]>([]);
 
   const reconnectCount = useRef(0);
   const esRef = useRef<EventSource | null>(null);
@@ -267,6 +268,31 @@ export function EventsMapPage() {
         // Mantem SSE/polling como fallback se a carga inicial falhar.
       });
   }, [accessToken, apiClient, historyFilter]);
+
+  useEffect(() => {
+    if (!accessToken) return;
+
+    let cancelled = false;
+
+    async function loadStations() {
+      try {
+        const data = await apiClient.request<LiveMapStation[]>('/stations/map');
+        if (!cancelled) setMapStations(data);
+      } catch {
+        // Mapa de eventos continua mesmo se estacoes falharem.
+      }
+    }
+
+    void loadStations();
+    const timer = setInterval(() => {
+      void loadStations();
+    }, 15000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [accessToken, apiClient]);
 
   useEffect(() => {
     if (!accessToken) return;
@@ -605,6 +631,7 @@ export function EventsMapPage() {
           <EventsLiveMap
             apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}
             events={filteredEvents}
+            stations={mapStations}
             selectedEventId={effectiveSelectedEventId}
             hoveredEventId={hoveredEventId}
             onSelectEvent={(id) => setSelectedEventId(id || null)}

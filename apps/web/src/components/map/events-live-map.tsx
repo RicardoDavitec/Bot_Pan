@@ -2,13 +2,29 @@ import { GoogleMap, InfoWindow, MarkerF, PolylineF, useJsApiLoader } from '@reac
 import { useEffect, useMemo, useRef } from 'react';
 import panicIcon from '../../assets/icons/panic-marker.svg';
 import healthIcon from '../../assets/icons/health-marker.svg';
+import stationHealthMobileIcon from '../../assets/icons/station-health-mobile.png';
+import stationPanicMobileIcon from '../../assets/icons/station-panic-mobile.png';
 import { normalizeLocationTrail } from '../../lib/location-trail';
 import { DisplayLiveEvent } from '../../lib/group-live-events';
 import { urgencyClass } from '../../pages/admin/live-events-types';
 
+export type LiveMapStation = {
+  id: string;
+  name: string;
+  kind: 'FIXED' | 'MOBILE';
+  service: 'PANIC' | 'HEALTH';
+  latitude: number;
+  longitude: number;
+  contactName?: string | null;
+  scheduleNotes?: string | null;
+  lastPositionAt?: string | null;
+  positionTrail?: { latitude: number; longitude: number }[];
+};
+
 type EventsLiveMapProps = {
   apiKey?: string;
   events: DisplayLiveEvent[];
+  stations?: LiveMapStation[];
   selectedEventId: string | null;
   hoveredEventId: string | null;
   onSelectEvent: (eventId: string) => void;
@@ -31,6 +47,36 @@ function iconByType(eventType: string) {
   return eventType === 'HEALTH' ? healthIcon : panicIcon;
 }
 
+function stationTrailColor(station: LiveMapStation) {
+  if (station.service === 'HEALTH') return '#f59e0b';
+  return '#1e40af';
+}
+
+function stationMarkerIcon(station: LiveMapStation): google.maps.Icon | google.maps.Symbol {
+  if (station.kind === 'MOBILE') {
+    return {
+      url: station.service === 'HEALTH' ? stationHealthMobileIcon : stationPanicMobileIcon,
+      scaledSize: new google.maps.Size(44, 44),
+      anchor: new google.maps.Point(22, 22),
+    };
+  }
+
+  return {
+    path: google.maps.SymbolPath.CIRCLE,
+    fillColor: station.service === 'HEALTH' ? '#0c4a6e' : '#1e3a8a',
+    fillOpacity: 1,
+    strokeColor: '#ffffff',
+    strokeWeight: 2,
+    scale: 8,
+  };
+}
+
+function stationMarkerTitle(station: LiveMapStation) {
+  const mobility = station.kind === 'MOBILE' ? 'movel' : 'fixa';
+  const service = station.service === 'HEALTH' ? 'saude' : 'panico';
+  return `Estacao ${mobility} de ${service}: ${station.name}`;
+}
+
 function getTrailPath(event: DisplayLiveEvent) {
   return normalizeLocationTrail(event.locationTrail).map((point) => ({
     lat: point.latitude,
@@ -41,6 +87,7 @@ function getTrailPath(event: DisplayLiveEvent) {
 export function EventsLiveMap({
   apiKey,
   events,
+  stations = [],
   selectedEventId,
   hoveredEventId,
   onSelectEvent,
@@ -55,19 +102,26 @@ export function EventsLiveMap({
   const lastBoundsSignature = useRef<string>('');
 
   const mappableEvents = events.filter(hasCoordinates);
+  const mappableStations = stations.filter(
+    (station) => Number.isFinite(station.latitude) && Number.isFinite(station.longitude),
+  );
   const selectedEvent = mappableEvents.find((ev) => ev.id === selectedEventId) ?? null;
   const hoveredEvent = mappableEvents.find((ev) => ev.id === hoveredEventId) ?? null;
   const infoEvent = selectedEvent ?? hoveredEvent;
 
   const boundsSignature = useMemo(() => {
-    return mappableEvents
+    const eventPart = mappableEvents
       .map((ev) => `${ev.id}:${ev.latitude}:${ev.longitude}:${ev.status}`)
       .join('|');
-  }, [mappableEvents]);
+    const stationPart = mappableStations
+      .map((station) => `${station.id}:${station.latitude}:${station.longitude}:${station.kind}:${station.service}`)
+      .join('|');
+    return `${eventPart}::${stationPart}`;
+  }, [mappableEvents, mappableStations]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || mappableEvents.length === 0) return;
+    if (!map) return;
 
     if (selectedEvent && hasCoordinates(selectedEvent)) {
       map.panTo({ lat: selectedEvent.latitude as number, lng: selectedEvent.longitude as number });
@@ -77,7 +131,10 @@ export function EventsLiveMap({
       return;
     }
 
-    if (mappableEvents.length === 1) {
+    const totalPoints = mappableEvents.length + mappableStations.length;
+    if (totalPoints === 0) return;
+
+    if (mappableEvents.length === 1 && mappableStations.length === 0) {
       const onlyEvent = mappableEvents[0];
       map.panTo({ lat: onlyEvent.latitude as number, lng: onlyEvent.longitude as number });
       map.setZoom(SINGLE_EVENT_ZOOM);
@@ -92,9 +149,12 @@ export function EventsLiveMap({
     mappableEvents.forEach((ev) => {
       bounds.extend({ lat: ev.latitude as number, lng: ev.longitude as number });
     });
+    mappableStations.forEach((station) => {
+      bounds.extend({ lat: station.latitude, lng: station.longitude });
+    });
     map.fitBounds(bounds, MULTI_EVENT_PADDING);
     lastBoundsSignature.current = boundsSignature;
-  }, [boundsSignature, mappableEvents, selectedEvent]);
+  }, [boundsSignature, mappableEvents, mappableStations, selectedEvent]);
 
   if (!apiKey) {
     return (
@@ -162,6 +222,38 @@ export function EventsLiveMap({
           />
         );
       })}
+
+      {mappableStations.map((station) => {
+        const trail = (station.positionTrail ?? []).map((point) => ({
+          lat: point.latitude,
+          lng: point.longitude,
+        }));
+        if (trail.length < 2) return null;
+
+        return (
+          <PolylineCompat
+            key={`${station.id}-trail`}
+            path={trail}
+            options={{
+              strokeColor: stationTrailColor(station),
+              strokeOpacity: 0.85,
+              strokeWeight: 3,
+              geodesic: true,
+              zIndex: 1,
+            }}
+          />
+        );
+      })}
+
+      {mappableStations.map((station) => (
+        <MarkerCompat
+          key={`station-${station.id}`}
+          position={{ lat: station.latitude, lng: station.longitude }}
+          zIndex={500}
+          icon={stationMarkerIcon(station)}
+          title={stationMarkerTitle(station)}
+        />
+      ))}
 
       {mappableEvents.map((event) => {
         const isSelected = event.id === selectedEventId;

@@ -129,6 +129,13 @@ const router = createBrowserRouter([
                   return { Component: AdminCaregiversPage };
                 },
               },
+              {
+                path: 'estacoes',
+                lazy: async () => {
+                  const { AdminStationsPage } = await import('./pages/admin/admin-stations-page');
+                  return { Component: AdminStationsPage };
+                },
+              },
               { path: 'dados', element: <Navigate to="/admin/usuarios" replace /> },
               {
                 path: 'relatorios',

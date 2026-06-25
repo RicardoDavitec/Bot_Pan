@@ -17,6 +17,7 @@ import { PanicEventsModule } from './panic-events/panic-events.module';
 import { UsersModule } from './users/users.module';
 import { AppReleasesModule } from './app-releases/app-releases.module';
 import { CaregiversModule } from './caregivers/caregivers.module';
+import { StationsModule } from './stations/stations.module';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { CaregiversModule } from './caregivers/caregivers.module';
     UsersModule,
     AppReleasesModule,
     CaregiversModule,
+    StationsModule,
   ],
   controllers: [AppController, HealthController, ConfigController],
   providers: [

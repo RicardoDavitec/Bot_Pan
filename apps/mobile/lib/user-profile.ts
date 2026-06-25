@@ -1,11 +1,26 @@
 import type { User } from '@/lib/api';
-import { panicEvents } from '@/lib/api';
+import { panicEvents, stations } from '@/lib/api';
 import { isContactOnlyUser } from '@/lib/alert-poll-policy';
 
-export type PostAuthRoute = '/(caregiver)' | '/(caregiver)/alerts' | '/(tabs)' | '/(tabs)/received';
+export type PostAuthRoute =
+  | '/(caregiver)'
+  | '/(caregiver)/alerts'
+  | '/(station-tracker)'
+  | '/(tabs)'
+  | '/(tabs)/received';
 
 export function isCaregiverUser(user: User | null | undefined): boolean {
   return user?.role === 'CUIDADOR';
+}
+
+export async function isStationTrackerUser(user: User | null | undefined): Promise<boolean> {
+  if (!user?.id || isCaregiverUser(user)) return false;
+  try {
+    await stations.me();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function resolvePostAuthRoute(user: User | null | undefined): Promise<PostAuthRoute> {
@@ -20,6 +35,10 @@ export async function resolvePostAuthRoute(user: User | null | undefined): Promi
       // Mantem rota padrao do cuidador se a lista falhar.
     }
     return '/(caregiver)';
+  }
+
+  if (await isStationTrackerUser(user)) {
+    return '/(station-tracker)';
   }
 
   try {

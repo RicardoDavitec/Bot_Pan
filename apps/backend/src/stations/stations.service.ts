@@ -1,0 +1,362 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { Prisma, StationKind } from '@prisma/client';
+import { PrismaService } from '../prisma/prisma.service';
+import { isValidBrazilPhone, normalizePhoneDigits } from '../common/phone.util';
+import { CreateStationDto, ReportStationPositionDto, UpdateStationDto } from './dto';
+
+const trackerUserSelect = {
+  id: true,
+  name: true,
+  email: true,
+  phone: true,
+  role: true,
+  active: true,
+} as const;
+
+const stationInclude = {
+  trackerUser: { select: trackerUserSelect },
+} as const;
+
+const POSITION_TRAIL_LIMIT = 30;
+const POSITION_HISTORY_RETENTION = 500;
+
+type StationRecord = Prisma.StationGetPayload<{ include: typeof stationInclude }>;
+
+function hasCoordinates(latitude: number | null | undefined, longitude: number | null | undefined) {
+  return Number.isFinite(latitude) && Number.isFinite(longitude);
+}
+
+function mapStation(station: StationRecord) {
+  return {
+    id: station.id,
+    name: station.name,
+    kind: station.kind,
+    service: station.service,
+    description: station.description,
+    contactName: station.contactName,
+    contactPhone: station.contactPhone,
+    contactEmail: station.contactEmail,
+    scheduleNotes: station.scheduleNotes,
+    latitude: station.latitude,
+    longitude: station.longitude,
+    accuracyM: station.accuracyM,
+    active: station.active,
+    trackerUserId: station.trackerUserId,
+    trackerUser: station.trackerUser,
+    lastPositionAt: station.lastPositionAt,
+    createdAt: station.createdAt,
+    updatedAt: station.updatedAt,
+  };
+}
+
+@Injectable()
+export class StationsService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findAll() {
+    const stations = await this.prisma.station.findMany({
+      include: stationInclude,
+      orderBy: [{ active: 'desc' }, { name: 'asc' }],
+    });
+    return stations.map(mapStation);
+  }
+
+  async findMap() {
+    const stations = await this.prisma.station.findMany({
+      where: {
+        active: true,
+        latitude: { not: null },
+        longitude: { not: null },
+      },
+      include: stationInclude,
+      orderBy: { name: 'asc' },
+    });
+
+    const mobileIds = stations.filter((s) => s.kind === StationKind.MOBILE).map((s) => s.id);
+    const trailsByStation = new Map<string, { latitude: number; longitude: number; capturedAt: Date }[]>();
+
+    if (mobileIds.length > 0) {
+      const positions = await this.prisma.stationPosition.findMany({
+        where: { stationId: { in: mobileIds } },
+        orderBy: { capturedAt: 'desc' },
+        take: mobileIds.length * POSITION_TRAIL_LIMIT,
+        select: {
+          stationId: true,
+          latitude: true,
+          longitude: true,
+          capturedAt: true,
+        },
+      });
+
+      for (const position of positions) {
+        const current = trailsByStation.get(position.stationId) ?? [];
+        if (current.length >= POSITION_TRAIL_LIMIT) continue;
+        current.push(position);
+        trailsByStation.set(position.stationId, current);
+      }
+    }
+
+    return stations.map((station) => ({
+      ...mapStation(station),
+      positionTrail: (trailsByStation.get(station.id) ?? [])
+        .slice()
+        .reverse()
+        .map((point) => ({
+          latitude: point.latitude,
+          longitude: point.longitude,
+          capturedAt: point.capturedAt,
+        })),
+    }));
+  }
+
+  async findTrackerStation(userId: string) {
+    const station = await this.prisma.station.findFirst({
+      where: {
+        trackerUserId: userId,
+        active: true,
+        kind: StationKind.MOBILE,
+      },
+      include: stationInclude,
+    });
+
+    if (!station) {
+      throw new NotFoundException('Nenhuma estacao movel vinculada a este usuario');
+    }
+
+    return mapStation(station);
+  }
+
+  async create(dto: CreateStationDto) {
+    await this.validateStationPayload(dto, dto.kind);
+
+    if (dto.trackerUserId) {
+      await this.assertTrackerAvailable(dto.trackerUserId);
+    }
+
+    const station = await this.prisma.station.create({
+      data: {
+        name: dto.name.trim(),
+        kind: dto.kind,
+        service: dto.service ?? 'PANIC',
+        description: dto.description?.trim() || null,
+        contactName: dto.contactName?.trim() || null,
+        contactPhone: this.normalizeOptionalPhone(dto.contactPhone),
+        contactEmail: dto.contactEmail?.trim().toLowerCase() || null,
+        scheduleNotes: dto.scheduleNotes?.trim() || null,
+        latitude: dto.latitude ?? null,
+        longitude: dto.longitude ?? null,
+        active: dto.active ?? true,
+        trackerUserId: dto.trackerUserId ?? null,
+      },
+      include: stationInclude,
+    });
+
+    return mapStation(station);
+  }
+
+  async update(id: string, dto: UpdateStationDto) {
+    const existing = await this.prisma.station.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException('Estacao nao encontrada');
+    }
+
+    const nextKind = dto.kind ?? existing.kind;
+    await this.validateStationPayload(
+      {
+        kind: nextKind,
+        latitude: dto.latitude ?? existing.latitude ?? undefined,
+        longitude: dto.longitude ?? existing.longitude ?? undefined,
+        trackerUserId:
+          dto.trackerUserId !== undefined ? dto.trackerUserId : existing.trackerUserId,
+      },
+      nextKind,
+      id,
+    );
+
+    if (dto.trackerUserId) {
+      await this.assertTrackerAvailable(dto.trackerUserId, id);
+    }
+
+    const station = await this.prisma.station.update({
+      where: { id },
+      data: {
+        ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
+        ...(dto.kind !== undefined ? { kind: dto.kind } : {}),
+        ...(dto.service !== undefined ? { service: dto.service } : {}),
+        ...(dto.description !== undefined ? { description: dto.description?.trim() || null } : {}),
+        ...(dto.contactName !== undefined ? { contactName: dto.contactName?.trim() || null } : {}),
+        ...(dto.contactPhone !== undefined
+          ? { contactPhone: this.normalizeOptionalPhone(dto.contactPhone) }
+          : {}),
+        ...(dto.contactEmail !== undefined
+          ? { contactEmail: dto.contactEmail?.trim().toLowerCase() || null }
+          : {}),
+        ...(dto.scheduleNotes !== undefined
+          ? { scheduleNotes: dto.scheduleNotes?.trim() || null }
+          : {}),
+        ...(dto.latitude !== undefined ? { latitude: dto.latitude } : {}),
+        ...(dto.longitude !== undefined ? { longitude: dto.longitude } : {}),
+        ...(dto.active !== undefined ? { active: dto.active } : {}),
+        ...(dto.trackerUserId !== undefined ? { trackerUserId: dto.trackerUserId } : {}),
+      },
+      include: stationInclude,
+    });
+
+    return mapStation(station);
+  }
+
+  async remove(id: string) {
+    const existing = await this.prisma.station.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException('Estacao nao encontrada');
+    }
+
+    await this.prisma.station.delete({ where: { id } });
+    return { ok: true };
+  }
+
+  async reportPositionForTracker(userId: string, dto: ReportStationPositionDto) {
+    const station = await this.prisma.station.findFirst({
+      where: {
+        trackerUserId: userId,
+        active: true,
+        kind: StationKind.MOBILE,
+      },
+    });
+
+    if (!station) {
+      throw new NotFoundException('Nenhuma estacao movel vinculada a este usuario');
+    }
+
+    return this.persistPosition(station.id, dto);
+  }
+
+  async reportPositionById(stationId: string, dto: ReportStationPositionDto) {
+    const station = await this.prisma.station.findUnique({ where: { id: stationId } });
+    if (!station) {
+      throw new NotFoundException('Estacao nao encontrada');
+    }
+    if (!station.active) {
+      throw new BadRequestException('Estacao inativa');
+    }
+    if (station.kind !== StationKind.MOBILE) {
+      throw new BadRequestException('Somente estacoes moveis aceitam rastreio em tempo real');
+    }
+
+    return this.persistPosition(station.id, dto);
+  }
+
+  private async persistPosition(stationId: string, dto: ReportStationPositionDto) {
+    const capturedAt = dto.capturedAt ? new Date(dto.capturedAt) : new Date();
+    if (Number.isNaN(capturedAt.getTime())) {
+      throw new BadRequestException('capturedAt invalido');
+    }
+
+    const [station] = await this.prisma.$transaction([
+      this.prisma.station.update({
+        where: { id: stationId },
+        data: {
+          latitude: dto.latitude,
+          longitude: dto.longitude,
+          accuracyM: dto.accuracyM ?? null,
+          lastPositionAt: capturedAt,
+        },
+        include: stationInclude,
+      }),
+      this.prisma.stationPosition.create({
+        data: {
+          stationId,
+          latitude: dto.latitude,
+          longitude: dto.longitude,
+          accuracyM: dto.accuracyM ?? null,
+          capturedAt,
+        },
+      }),
+    ]);
+
+    await this.prunePositionHistory(stationId);
+
+    return mapStation(station);
+  }
+
+  private async prunePositionHistory(stationId: string) {
+    const stale = await this.prisma.stationPosition.findMany({
+      where: { stationId },
+      orderBy: { capturedAt: 'desc' },
+      skip: POSITION_HISTORY_RETENTION,
+      select: { id: true },
+    });
+
+    if (stale.length === 0) return;
+
+    await this.prisma.stationPosition.deleteMany({
+      where: { id: { in: stale.map((row) => row.id) } },
+    });
+  }
+
+  private normalizeOptionalPhone(phone?: string | null) {
+    if (!phone) return null;
+    const digits = normalizePhoneDigits(phone);
+    if (!digits) return null;
+    if (!isValidBrazilPhone(digits)) {
+      throw new BadRequestException('Telefone de contato invalido (10 ou 11 digitos com DDD)');
+    }
+    return digits;
+  }
+
+  private async validateStationPayload(
+    payload: {
+      kind: StationKind;
+      latitude?: number | null;
+      longitude?: number | null;
+      trackerUserId?: string | null;
+    },
+    kind: StationKind,
+    stationId?: string,
+  ) {
+    const latitude = payload.latitude ?? null;
+    const longitude = payload.longitude ?? null;
+
+    if (kind === StationKind.FIXED && !hasCoordinates(latitude, longitude)) {
+      throw new BadRequestException('Estacao fixa exige latitude e longitude');
+    }
+
+    if (kind === StationKind.MOBILE && payload.trackerUserId) {
+      await this.assertTrackerAvailable(payload.trackerUserId, stationId);
+    }
+
+    if (kind === StationKind.FIXED && payload.trackerUserId) {
+      throw new BadRequestException('Estacao fixa nao aceita rastreador vinculado');
+    }
+  }
+
+  private async assertTrackerAvailable(trackerUserId: string, stationId?: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: trackerUserId },
+      select: { id: true, active: true, accountStatus: true },
+    });
+
+    if (!user || !user.active || user.accountStatus !== 'ACTIVE') {
+      throw new BadRequestException('Usuario rastreador invalido ou inativo');
+    }
+
+    const existing = await this.prisma.station.findFirst({
+      where: {
+        trackerUserId,
+        ...(stationId ? { id: { not: stationId } } : {}),
+      },
+      select: { id: true, name: true },
+    });
+
+    if (existing) {
+      throw new ConflictException(
+        `Usuario ja vinculado a estacao "${existing.name}". Remova o vinculo anterior primeiro.`,
+      );
+    }
+  }
+}

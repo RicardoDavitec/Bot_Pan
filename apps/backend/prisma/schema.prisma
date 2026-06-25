@@ -47,6 +47,53 @@ model User {
   uploadedAppReleases AppRelease[]
   caregiverProfile    CaregiverProfile?
   caregiverHealthAssignments CaregiverHealthUser[] @relation("CaregiverHealthAssignments")
+  trackedStations     Station[]             @relation("StationTracker")
+}
+
+enum StationKind {
+  FIXED
+  MOBILE
+}
+
+model Station {
+  id             String      @id @default(uuid())
+  name           String
+  kind           StationKind @default(FIXED)
+  service        String      @default("PANIC")
+  description    String?
+  contactName    String?     @map("contact_name")
+  contactPhone   String?     @map("contact_phone")
+  contactEmail   String?     @map("contact_email")
+  scheduleNotes  String?     @map("schedule_notes")
+  latitude       Float?
+  longitude      Float?
+  accuracyM      Float?      @map("accuracy_m")
+  active         Boolean     @default(true)
+  trackerUserId  String?     @map("tracker_user_id")
+  lastPositionAt DateTime?   @map("last_position_at")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  trackerUser User?             @relation("StationTracker", fields: [trackerUserId], references: [id], onDelete: SetNull)
+  positions   StationPosition[]
+
+  @@index([active, kind])
+  @@map("Station")
+}
+
+model StationPosition {
+  id         String   @id @default(uuid())
+  stationId  String   @map("station_id")
+  latitude   Float
+  longitude  Float
+  accuracyM  Float?   @map("accuracy_m")
+  capturedAt DateTime @map("captured_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  station Station @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@index([stationId, capturedAt])
+  @@map("StationPosition")
 }
 
 model CaregiverProfile {
