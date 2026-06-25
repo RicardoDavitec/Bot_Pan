@@ -29,6 +29,14 @@ import {
   type CaregiverScheduleRow,
   type CaregiverScheduleSlot,
 } from '../../lib/caregiver-schedule';
+
+function normalizeCaregiverPhoneDigits(phone: string): string | null {
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length !== 10 && digits.length !== 11) {
+    return null;
+  }
+  return digits;
+}
 import { selectWidthStyle } from '../../lib/select-fit-width';
 
 type CaregiverItem = {
@@ -407,13 +415,19 @@ export function AdminCaregiversPage() {
     setMessage(null);
 
     try {
+      const phoneDigits = normalizeCaregiverPhoneDigits(newCaregiver.phone);
+      if (!phoneDigits) {
+        setError('Telefone do cuidador é obrigatório (10 ou 11 dígitos com DDD).');
+        return;
+      }
+
       const schedules = rowsToSchedulePayload(newSchedules);
 
       await apiClient.request('/caregivers', {
         method: 'POST',
         body: JSON.stringify({
           ...newCaregiver,
-          phone: newCaregiver.phone || undefined,
+          phone: phoneDigits,
           notes: newCaregiver.notes || undefined,
           healthUserIds: newHealthUserIds,
           schedules,
@@ -441,6 +455,12 @@ export function AdminCaregiversPage() {
     setMessage(null);
 
     try {
+      const phoneDigits = normalizeCaregiverPhoneDigits(draft.phone);
+      if (!phoneDigits) {
+        setError('Telefone do cuidador é obrigatório (10 ou 11 dígitos com DDD).');
+        return;
+      }
+
       const schedules = rowsToSchedulePayload(draft.schedules);
 
       await apiClient.request(`/caregivers/${item.id}`, {
@@ -449,7 +469,7 @@ export function AdminCaregiversPage() {
           name: draft.name,
           email: draft.email,
           cpf: draft.cpf,
-          phone: draft.phone || undefined,
+          phone: phoneDigits,
           notes: draft.notes || undefined,
           active: draft.active,
           healthUserIds: draft.healthUserIds,
@@ -551,6 +571,8 @@ export function AdminCaregiversPage() {
                   <input
                     value={newCaregiver.phone}
                     onChange={(e) => setNewCaregiver((state) => ({ ...state, phone: e.target.value }))}
+                    required
+                    placeholder="(00) 00000-0000"
                   />
                 </label>
                 <label>
@@ -719,6 +741,8 @@ export function AdminCaregiversPage() {
                           value={draft?.phone ?? item.phone ?? ''}
                           onChange={(e) => updateDraft(item.id, { phone: e.target.value })}
                           disabled={disabled}
+                          required
+                          placeholder="(00) 00000-0000"
                         />
                       </td>
                       <td className="caregiver-health-users-cell">

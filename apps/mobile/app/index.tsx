@@ -1,18 +1,18 @@
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'expo-router';
 import { View, Text, ActivityIndicator } from 'react-native';
-import { auth, setToken } from '@/lib/api';
+import { auth, setToken, type User } from '@/lib/api';
 import { clearStorage, getStoredToken, setStoredRefreshToken, setStoredToken, setStoredUser } from '@/lib/storage';
 import { clearDeviceSigninToken, getDeviceSigninToken } from '@/lib/device-signin';
 import { registerPushTokenIfPossible } from '@/lib/push-notifications';
-import type { User } from '@/lib/api';
+import { resolvePostAuthRoute, type PostAuthRoute } from '@/lib/user-profile';
 
 export default function Index() {
   const router = useRouter();
   const hasNavigatedRef = useRef(false);
 
   useEffect(() => {
-    function safeReplace(path: '/login' | '/(tabs)') {
+    function safeReplace(path: PostAuthRoute | '/login') {
       if (hasNavigatedRef.current) return;
       hasNavigatedRef.current = true;
       router.replace(path);
@@ -25,6 +25,10 @@ export default function Index() {
     async function enterApp(user?: User) {
       if (user?.id) {
         registerPushTokenIfPossible(user.id).catch(() => {});
+      }
+      if (user) {
+        safeReplace(await resolvePostAuthRoute(user));
+        return;
       }
       safeReplace('/(tabs)');
     }

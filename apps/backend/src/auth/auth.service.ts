@@ -78,6 +78,17 @@ export class AuthService {
       throw new UnauthorizedException('Usuário inativo');
     }
 
+    if (user.role === 'CUIDADOR') {
+      const caregiverProfile = await this.prisma.caregiverProfile.findUnique({
+        where: { userId: user.id },
+        select: { active: true },
+      });
+
+      if (!caregiverProfile?.active) {
+        throw new UnauthorizedException('Perfil de cuidador inativo');
+      }
+    }
+
     const tokens = await this.generateTokens(user.id);
     return {
       ...tokens,

@@ -1,0 +1,169 @@
+import { useCallback, useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  ActivityIndicator,
+  RefreshControl,
+  TouchableOpacity,
+} from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { caregivers, type CaregiverProfile } from '@/lib/api';
+import { formatCaregiverScheduleSummary } from '@/lib/caregiver-schedule-display';
+import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
+
+export default function CaregiverHomeScreen() {
+  const router = useRouter();
+  const [profile, setProfile] = useState<CaregiverProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState('');
+
+  function load(background = false) {
+    if (!background) setLoading(true);
+    else setRefreshing(true);
+    setError('');
+
+    caregivers
+      .me()
+      .then(setProfile)
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : 'Falha ao carregar perfil de cuidador');
+      })
+      .finally(() => {
+        setLoading(false);
+        setRefreshing(false);
+      });
+  }
+
+  useFocusEffect(
+    useCallback(() => {
+      load(false);
+    }, []),
+  );
+
+  if (loading) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  if (error && !profile) {
+    return (
+      <View style={[styles.centered, styles.errorBox]}>
+        <Text style={styles.error}>{error}</Text>
+        <TouchableOpacity style={styles.retryButton} onPress={() => load(false)}>
+          <Text style={styles.retryButtonText}>Tentar novamente</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  const healthUsers = profile?.healthUsers ?? [];
+  const activeHealthUsers = healthUsers.filter((user) => user.active);
+  const scheduleSummary = formatCaregiverScheduleSummary(profile?.schedules ?? []);
+
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}
+    >
+      <View style={styles.heroCard}>
+        <Text style={styles.heroTitle}>Olá, {profile?.name?.split(' ')[0] ?? 'cuidador(a)'}</Text>
+        <Text style={styles.heroSubtitle}>
+          Acompanhe titulares HEALTH vinculados pela administração e consulte sua escala semanal.
+        </Text>
+      </View>
+
+      <View style={styles.statsRow}>
+        <View style={styles.statCard}>
+          <Ionicons name="people" size={22} color={colors.primary} />
+          <Text style={styles.statValue}>{activeHealthUsers.length}</Text>
+          <Text style={styles.statLabel}>Titulares ativos</Text>
+        </View>
+        <View style={styles.statCard}>
+          <Ionicons name="calendar" size={22} color={colors.primary} />
+          <Text style={styles.statValue}>{profile?.schedules?.length ?? 0}</Text>
+          <Text style={styles.statLabel}>Slots de escala</Text>
+        </View>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Titulares HEALTH</Text>
+        {healthUsers.length === 0 ? (
+          <Text style={styles.muted}>Nenhum titular vinculado no momento.</Text>
+        ) : (
+          healthUsers.slice(0, 3).map((user) => (
+            <Text key={user.id} style={styles.listItem}>
+              {user.name} {!user.active ? '(inativo)' : ''}
+            </Text>
+          ))
+        )}
+        <TouchableOpacity style={styles.linkButton} onPress={() => router.push('/(caregiver)/health-users')}>
+          <Text style={styles.linkButtonText}>Ver titulares</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Escala resumida</Text>
+        <Text style={styles.scheduleSummary}>{scheduleSummary}</Text>
+        <TouchableOpacity style={styles.linkButton} onPress={() => router.push('/(caregiver)/schedule')}>
+          <Text style={styles.linkButtonText}>Ver escala completa</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Alertas de saúde</Text>
+        <Text style={styles.muted}>
+          Receba e acompanhe eventos HEALTH dos titulares sob sua responsabilidade.
+        </Text>
+        <TouchableOpacity style={styles.linkButton} onPress={() => router.push('/(caregiver)/alerts')}>
+          <Text style={styles.linkButtonText}>Abrir alertas</Text>
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.lg, gap: spacing.md },
+  centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background },
+  errorBox: { padding: spacing.lg },
+  error: { ...typography.body, color: colors.error, textAlign: 'center', marginBottom: spacing.md },
+  retryButton: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.sm,
+  },
+  retryButtonText: { ...typography.button, color: colors.onPrimary },
+  heroCard: {
+    ...cardStyle,
+    backgroundColor: 'rgba(0, 91, 187, 0.08)',
+    borderColor: 'rgba(0, 91, 187, 0.18)',
+  },
+  heroTitle: { ...typography.titleSmall, color: colors.primary, marginBottom: spacing.xs },
+  heroSubtitle: { ...typography.bodySmall, color: colors.gray },
+  statsRow: { flexDirection: 'row', gap: spacing.md },
+  statCard: {
+    ...cardStyle,
+    flex: 1,
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  statValue: { ...typography.titleSmall, color: colors.text },
+  statLabel: { ...typography.caption, color: colors.gray, textAlign: 'center' },
+  card: { ...cardStyle, gap: spacing.sm },
+  cardTitle: { ...typography.body, fontWeight: '700', color: colors.text },
+  muted: { ...typography.bodySmall, color: colors.gray },
+  listItem: { ...typography.bodySmall, color: colors.text },
+  scheduleSummary: { ...typography.bodySmall, color: colors.text, lineHeight: 20 },
+  linkButton: { alignSelf: 'flex-start', marginTop: spacing.xs },
+  linkButtonText: { ...typography.bodySmall, color: colors.link, fontWeight: '600' },
+});

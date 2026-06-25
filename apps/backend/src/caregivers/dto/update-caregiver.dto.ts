@@ -2,14 +2,33 @@ import { Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
+  IsNotEmpty,
   IsOptional,
   IsString,
   IsUUID,
   MaxLength,
   MinLength,
+  Validate,
   ValidateNested,
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
 } from 'class-validator';
+import { isValidBrazilPhone } from '../../common/phone.util';
 import { CaregiverScheduleSlotDto } from './create-caregiver.dto';
+
+@ValidatorConstraint({ name: 'isBrazilPhoneRequiredWhenPresent', async: false })
+class IsBrazilPhoneRequiredWhenPresentConstraint implements ValidatorConstraintInterface {
+  validate(value: unknown) {
+    if (value === undefined || value === null) {
+      return true;
+    }
+    return typeof value === 'string' && value.trim().length > 0 && isValidBrazilPhone(value);
+  }
+
+  defaultMessage() {
+    return 'Telefone é obrigatório (10 ou 11 dígitos com DDD)';
+  }
+}
 
 export class UpdateCaregiverDto {
   @IsOptional()
@@ -36,8 +55,9 @@ export class UpdateCaregiverDto {
   password?: string;
 
   @IsOptional()
-  @IsString()
-  @MaxLength(20)
+  @IsString({ message: 'Telefone deve ser uma string' })
+  @IsNotEmpty({ message: 'Telefone é obrigatório' })
+  @Validate(IsBrazilPhoneRequiredWhenPresentConstraint)
   phone?: string;
 
   @IsOptional()

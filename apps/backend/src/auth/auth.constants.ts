@@ -1,4 +1,4 @@
-export const USER_ROLES = ['USER', 'ADMIN', 'ADMIN_MASTER'] as const;
+export const USER_ROLES = ['USER', 'ADMIN', 'ADMIN_MASTER', 'CUIDADOR'] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];
 

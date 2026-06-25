@@ -1,12 +1,14 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { normalizeEmail } from '../auth/auth-credentials.util';
+import { isValidBrazilPhone, normalizePhoneDigits } from '../common/phone.util';
 import { CreateCaregiverDto, UpdateCaregiverDto } from './dto';
 import type { CaregiverWorkPeriodDto } from './dto/create-caregiver.dto';
 
@@ -128,6 +130,27 @@ export class CaregiversService {
     return profiles.map(mapCaregiver);
   }
 
+  async findMe(userId: string) {
+    const profile = await this.prisma.caregiverProfile.findUnique({
+      where: { userId },
+      include: profileInclude,
+    });
+
+    if (!profile) {
+      throw new NotFoundException('Perfil de cuidador não encontrado');
+    }
+
+    if (!profile.active) {
+      throw new ForbiddenException('Perfil de cuidador inativo');
+    }
+
+    if (!profile.user.active) {
+      throw new ForbiddenException('Usuário cuidador inativo');
+    }
+
+    return mapCaregiver(profile);
+  }
+
   async create(dto: CreateCaregiverDto) {
     const schedules = this.normalizeSchedules(dto.schedules ?? []);
     this.validateSchedules(schedules);
@@ -135,6 +158,7 @@ export class CaregiversService {
     await this.validateHealthUserIds(healthUserIds);
     await this.ensureUniqueFields(dto.email, dto.cpf);
 
+    const phone = this.normalizeRequiredPhone(dto.phone);
     const passwordHash = await bcrypt.hash(dto.password, 10);
 
     const profile = await this.prisma.$transaction(async (tx) => {
@@ -143,7 +167,7 @@ export class CaregiversService {
           name: dto.name,
           email: normalizeEmail(dto.email),
           cpf: dto.cpf,
-          phone: dto.phone,
+          phone,
           passwordHash,
           role: 'CUIDADOR',
           accountStatus: 'ACTIVE',
@@ -220,12 +244,15 @@ export class CaregiversService {
       await this.ensureUniqueFields(undefined, dto.cpf, existing.userId);
     }
 
+    const normalizedPhone =
+      dto.phone !== undefined ? this.normalizeRequiredPhone(dto.phone) : undefined;
+
     const profile = await this.prisma.$transaction(async (tx) => {
       const userData: Record<string, unknown> = {
         name: dto.name,
         email: dto.email ? normalizeEmail(dto.email) : undefined,
         cpf: dto.cpf,
-        phone: dto.phone,
+        phone: normalizedPhone,
         active: dto.active,
       };
 
@@ -301,6 +328,14 @@ export class CaregiversService {
     await this.prisma.user.delete({ where: { id: existing.userId } });
 
     return { message: 'Cuidador removido com sucesso' };
+  }
+
+  private normalizeRequiredPhone(phone: string): string {
+    const digits = normalizePhoneDigits(phone);
+    if (!isValidBrazilPhone(digits)) {
+      throw new BadRequestException('Telefone é obrigatório (10 ou 11 dígitos com DDD)');
+    }
+    return digits;
   }
 
   private normalizeHealthUserIds(ids?: string[]): string[] {

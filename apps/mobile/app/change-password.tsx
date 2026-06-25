@@ -11,7 +11,9 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { auth } from '@/lib/api';
+import { auth, setToken, type User } from '@/lib/api';
+import { getStoredUser } from '@/lib/storage';
+import { resolvePostAuthRoute } from '@/lib/user-profile';
 import { colors, spacing, typography, inputStyle, primaryButtonStyle, radius } from '@/lib/theme';
 
 export default function ChangePasswordScreen() {
@@ -44,7 +46,13 @@ export default function ChangePasswordScreen() {
     setLoading(true);
     try {
       await auth.changePassword({ currentPassword, newPassword });
-      router.replace('/(tabs)');
+      const rawUser = await getStoredUser();
+      const user = rawUser ? (JSON.parse(rawUser) as User) : null;
+      if (user) {
+        router.replace(await resolvePostAuthRoute(user));
+      } else {
+        router.replace('/(tabs)');
+      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Erro ao alterar senha.');
     } finally {

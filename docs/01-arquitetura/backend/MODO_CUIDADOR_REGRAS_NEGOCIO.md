@@ -173,7 +173,7 @@ flowchart TD
 |---------|------------------------|----------|
 | Vínculo titular | Nenhum | `CaregiverHealthUser` N:N só HEALTH |
 | Bloqueio PANIC | — | Validação backend A2 |
-| Horários obrigatórios | ≥ 1 slot no POST | Opcional (H1) |
+| Telefone cuidador | Opcional | **Obrigatório** (10–11 dígitos BR) |
 | Padrão novo cadastro | Seg–Sex M+T ativos | Tudo `00:00–00:00`, dias off (H7) |
 | Período ausente | flag `enabled` + defaults 08–18 | `00:00–00:00` (H3) |
 | Dia desmarcado | `enabled: false` skip | Skip + zerar na gravação (H6) |
@@ -189,7 +189,7 @@ flowchart TD
 | **Backend** | DTO `healthUserIds`; validação A2; `validateSchedules` H1–H5; remover `@ArrayMinSize(1)` de schedules |
 | **Web** | Seção “Usuários HEALTH”; multi-vínculo; refatorar `caregiver-schedule.ts`; defaults 00:00 |
 | **Storybook** | Fixtures + mocks `/caregivers` com `healthUsers` |
-| **Mobile 9.2** | Consumir vínculos + escala (futuro) |
+| **Mobile 9.2** | Modo cuidador: `GET /caregivers/me`, alertas HEALTH dos titulares, tabs dedicadas `(caregiver)` |
 
 ---
 

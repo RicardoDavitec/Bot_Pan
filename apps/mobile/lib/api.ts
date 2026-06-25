@@ -52,6 +52,7 @@ export interface User {
   active?: boolean;
   mustChangePassword?: boolean;
   cpf?: string;
+  phone?: string;
   supportOnly?: boolean;
   cep?: string;
   street?: string;
@@ -60,6 +61,37 @@ export interface User {
   neighborhood?: string;
   city?: string;
   state?: string;
+}
+
+export interface CaregiverHealthUser {
+  id: string;
+  name: string;
+  email: string;
+  cpf: string;
+  phone?: string | null;
+  service?: string;
+  active: boolean;
+}
+
+export interface CaregiverScheduleSlot {
+  id?: string;
+  dayOfWeek: number;
+  period: string;
+  startMinutes: number;
+  endMinutes: number;
+}
+
+export interface CaregiverProfile {
+  id: string;
+  userId: string;
+  name: string;
+  email: string;
+  cpf: string;
+  phone?: string | null;
+  active: boolean;
+  notes?: string | null;
+  healthUsers: CaregiverHealthUser[];
+  schedules: CaregiverScheduleSlot[];
 }
 
 export interface RegisterResult {
@@ -226,6 +258,10 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   const text = await res.text();
   return (text ? JSON.parse(text) : {}) as T;
 }
+
+export const caregivers = {
+  me: () => api<CaregiverProfile>('/caregivers/me'),
+};
 
 export const auth = {
   login: async (email: string, password: string) => {

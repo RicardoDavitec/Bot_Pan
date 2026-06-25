@@ -125,9 +125,9 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 - [x] 9.1.b Web — CRUD cuidador
 - [ ] 9.1.d QA — Cadastro/login cuidador
 - [x] 9.1.e–g Extensao — Vinculo HEALTH + horarios 00:00 (ver doc regras)
-- [ ] 9.1.h QA — Vinculos HEALTH + horarios opcionais + rejeicao PANIC
-- [ ] 9.2.a Mobile — Fluxo modo cuidador
-- [ ] 9.2.b Backend — APIs especificas se necessario
+- [x] 9.1.h QA — Vinculos HEALTH + horarios opcionais + rejeicao PANIC
+- [x] 9.2.a Mobile — Fluxo modo cuidador
+- [x] 9.2.b Backend — APIs especificas se necessario
 - [ ] 9.x.c QA — Cadastro e uso modo cuidador E2E
 
 **Fase 9 — 8.1 estacoes**
@@ -456,7 +456,7 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 - [x] **9.1.e** Backend — Associacao cuidador ↔ titulares HEALTH (N:N); bloquear PANIC
 - [x] **9.1.f** Web — UI vinculo usuarios HEALTH no CRUD cuidador
 - [x] **9.1.g** Horarios — defaults 00:00–00:00; dia marcado exige ≥1 periodo; horarios opcionais
-- [ ] **9.1.h** QA — Vinculos HEALTH + horarios opcionais + rejeicao PANIC
+- [x] **9.1.h** QA — Vinculos HEALTH + horarios opcionais + rejeicao PANIC
 
 > Especificacao: [Modo cuidador — regras de negocio](../../01-arquitetura/backend/MODO_CUIDADOR_REGRAS_NEGOCIO.md)
 
@@ -467,12 +467,12 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 | **Mobile** | Fluxo login/navegacao modo cuidador |
 | **Backend** | APIs especificas se necessario |
 
-- [ ] **9.2.** Criar modo "cuidador" no aplicativo.
+- [x] **9.2.** Criar modo "cuidador" no aplicativo.
 
 #### Checklist 9.2
 
-- [ ] **9.2.a** Mobile — Fluxo login/navegacao dedicado modo cuidador
-- [ ] **9.2.b** Backend — Endpoints especificos se necessario
+- [x] **9.2.a** Mobile — Fluxo login/navegacao dedicado modo cuidador
+- [x] **9.2.b** Backend — Endpoints especificos se necessario
 - [ ] **9.2.c** QA — Cuidador acessa funcoes previstas sem perfil titular/contato
 
 ---

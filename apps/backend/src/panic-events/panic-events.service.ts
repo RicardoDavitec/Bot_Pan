@@ -63,8 +63,13 @@ export class PanicEventsService {
   async create(userId: string, dto: CreatePanicEventDto, audioUrl?: string) {
     const currentUser = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { supportOnly: true },
+      select: { supportOnly: true, role: true },
     });
+    if (currentUser?.role === 'CUIDADOR') {
+      throw new ForbiddenException(
+        'Perfil de cuidador nao pode acionar eventos de panico ou saude.',
+      );
+    }
     if (currentUser?.supportOnly) {
       throw new ForbiddenException(
         'Perfil de contato de apoio nao pode acionar eventos de panico ou saude.',
@@ -724,6 +729,15 @@ export class PanicEventsService {
   }
 
   async findReceived(contactUserId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: contactUserId },
+      select: { role: true },
+    });
+
+    if (user?.role === 'CUIDADOR') {
+      return this.findCaregiverReceived(contactUserId);
+    }
+
     const ownerContacts = await this.prisma.emergencyContact.findMany({
       where: { contactUserId, leftAt: null },
       select: { userId: true },
@@ -743,6 +757,34 @@ export class PanicEventsService {
     });
   }
 
+  private async findCaregiverReceived(caregiverUserId: string) {
+    const profile = await this.prisma.caregiverProfile.findUnique({
+      where: { userId: caregiverUserId },
+      select: {
+        active: true,
+        healthUsers: { select: { healthUserId: true } },
+      },
+    });
+
+    if (!profile?.active) {
+      return [];
+    }
+
+    const healthUserIds = profile.healthUsers.map((link) => link.healthUserId);
+    if (healthUserIds.length === 0) {
+      return [];
+    }
+
+    return this.prisma.panicEvent.findMany({
+      where: {
+        userId: { in: healthUserIds },
+        eventType: 'HEALTH',
+      },
+      orderBy: { createdAt: 'desc' },
+      select: panicEventSelectWithUser,
+    });
+  }
+
   async findReceivedOne(contactUserId: string, panicEventId: string) {
     const panicEvent = await this.prisma.panicEvent.findUnique({
       where: { id: panicEventId },
@@ -751,6 +793,30 @@ export class PanicEventsService {
 
     if (!panicEvent) {
       throw new NotFoundException('Evento de emergencia nao encontrado');
+    }
+
+    const viewer = await this.prisma.user.findUnique({
+      where: { id: contactUserId },
+      select: { role: true },
+    });
+
+    if (viewer?.role === 'CUIDADOR') {
+      const caregiverLink = await this.prisma.caregiverHealthUser.findFirst({
+        where: {
+          healthUserId: panicEvent.userId,
+          caregiverProfile: {
+            userId: contactUserId,
+            active: true,
+          },
+        },
+        select: { id: true },
+      });
+
+      if (!caregiverLink || panicEvent.eventType !== 'HEALTH') {
+        throw new NotFoundException('Evento de emergencia nao encontrado');
+      }
+
+      return panicEvent;
     }
 
     const isLinkedContact = await this.prisma.emergencyContact.findFirst({

@@ -14,7 +14,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { auth, setToken, panicEvents, devices } from '@/lib/api';
+import { auth, setToken, devices } from '@/lib/api';
 import { setStoredToken, setStoredRefreshToken, setStoredUser } from '@/lib/storage';
 import { registerPushTokenIfPossible } from '@/lib/push-notifications';
 import { bootstrapEmergencyNotifications } from '@/lib/panic-notification';
@@ -22,6 +22,7 @@ import {
   isContactOnlyUser,
   markUserAsAlertRecipient,
 } from '@/lib/alert-poll-policy';
+import { isCaregiverUser, resolvePostAuthRoute } from '@/lib/user-profile';
 import {
   buildDeviceIdentifier,
   getAppVersion,
@@ -123,20 +124,11 @@ export default function LoginScreen() {
       if (isContactOnlyUser(user)) {
         markUserAsAlertRecipient().catch(() => {});
       }
-      // Após login, se houver alertas abertos, abrir a lista de alertas (não o detalhe)
-      // para preservar navegação e evitar ficar preso em evento antigo sem botão de retorno.
-      try {
-        const received = await panicEvents.received();
-        const openAlerts = received.filter((ev) => ev.status === 'OPEN');
-        if (openAlerts.length > 0) {
-          markUserAsAlertRecipient().catch(() => {});
-          router.replace('/(tabs)/received');
-        } else {
-          router.replace('/(tabs)');
-        }
-      } catch {
-        router.replace('/(tabs)');
+      if (isCaregiverUser(user)) {
+        markUserAsAlertRecipient().catch(() => {});
       }
+      const nextRoute = await resolvePostAuthRoute(user);
+      router.replace(nextRoute);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Erro ao entrar');
     } finally {
