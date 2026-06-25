@@ -123,6 +123,9 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 
 - [x] 9.1.a Backend — Role CUIDADOR + horarios semanais
 - [x] 9.1.b Web — CRUD cuidador
+- [ ] 9.1.d QA — Cadastro/login cuidador
+- [x] 9.1.e–g Extensao — Vinculo HEALTH + horarios 00:00 (ver doc regras)
+- [ ] 9.1.h QA — Vinculos HEALTH + horarios opcionais + rejeicao PANIC
 - [ ] 9.2.a Mobile — Fluxo modo cuidador
 - [ ] 9.2.b Backend — APIs especificas se necessario
 - [ ] 9.x.c QA — Cadastro e uso modo cuidador E2E
@@ -439,8 +442,8 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 
 | Modulo | Etapas |
 |--------|--------|
-| **Backend** | Role `CUIDADOR`; cadastro; horarios semanais |
-| **Web** | CRUD cuidador |
+| **Backend** | Role `CUIDADOR`; cadastro; horarios semanais; **associacao HEALTH (proposta 9.1.e)** |
+| **Web** | CRUD cuidador; **vinculos HEALTH + horarios 00:00 (proposta 9.1.f–g)** |
 
 - [x] **9.1.** Criar tipo de usuario "Cuidador", cadastro independente, horarios de atendimento semanais. *(Web + backend 16/06/26; QA 9.1.d pendente)*
 
@@ -450,6 +453,12 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 - [x] **9.1.b** Backend — Modelo horarios semanais de atendimento
 - [x] **9.1.c** Web — CRUD cadastro cuidador
 - [ ] **9.1.d** QA — Admin cadastra cuidador; login isolado funciona
+- [x] **9.1.e** Backend — Associacao cuidador ↔ titulares HEALTH (N:N); bloquear PANIC
+- [x] **9.1.f** Web — UI vinculo usuarios HEALTH no CRUD cuidador
+- [x] **9.1.g** Horarios — defaults 00:00–00:00; dia marcado exige ≥1 periodo; horarios opcionais
+- [ ] **9.1.h** QA — Vinculos HEALTH + horarios opcionais + rejeicao PANIC
+
+> Especificacao: [Modo cuidador — regras de negocio](../../01-arquitetura/backend/MODO_CUIDADOR_REGRAS_NEGOCIO.md)
 
 ### **9.2** — Mobile: modo cuidador
 

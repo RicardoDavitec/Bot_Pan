@@ -1,14 +1,11 @@
 import { Type } from 'class-transformer';
 import {
-  ArrayMinSize,
   IsArray,
   IsBoolean,
-  IsInt,
   IsOptional,
   IsString,
-  Max,
+  IsUUID,
   MaxLength,
-  Min,
   MinLength,
   ValidateNested,
 } from 'class-validator';
@@ -54,7 +51,11 @@ export class UpdateCaregiverDto {
 
   @IsOptional()
   @IsArray()
-  @ArrayMinSize(1, { message: 'Informe ao menos um horário de atendimento' })
+  @IsUUID('4', { each: true, message: 'healthUserIds deve conter UUIDs válidos' })
+  healthUserIds?: string[];
+
+  @IsOptional()
+  @IsArray()
   @ValidateNested({ each: true })
   @Type(() => CaregiverScheduleSlotDto)
   schedules?: CaregiverScheduleSlotDto[];

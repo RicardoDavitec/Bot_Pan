@@ -14,6 +14,8 @@ export const CAREGIVER_WORK_PERIODS = [
   { key: 'evening' as const, value: 'EVENING' as const, label: 'Noite', shortLabel: 'N' },
 ] as const;
 
+export const CAREGIVER_ABSENT_TIME = '00:00';
+
 export type CaregiverWorkPeriodKey = (typeof CAREGIVER_WORK_PERIODS)[number]['key'];
 export type CaregiverWorkPeriodValue = (typeof CAREGIVER_WORK_PERIODS)[number]['value'];
 
@@ -25,7 +27,6 @@ export type CaregiverScheduleSlot = {
 };
 
 export type CaregiverSchedulePeriodFields = {
-  enabled: boolean;
   startTime: string;
   endTime: string;
 };
@@ -38,17 +39,8 @@ export type CaregiverScheduleRow = {
   evening: CaregiverSchedulePeriodFields;
 };
 
-const DEFAULT_PERIOD_TIMES: Record<CaregiverWorkPeriodKey, { startTime: string; endTime: string }> = {
-  morning: { startTime: '08:00', endTime: '12:00' },
-  afternoon: { startTime: '13:00', endTime: '18:00' },
-  evening: { startTime: '19:00', endTime: '22:00' },
-};
-
-function createDefaultPeriod(key: CaregiverWorkPeriodKey, enabled: boolean): CaregiverSchedulePeriodFields {
-  return {
-    enabled,
-    ...DEFAULT_PERIOD_TIMES[key],
-  };
+function createAbsentPeriod(): CaregiverSchedulePeriodFields {
+  return { startTime: CAREGIVER_ABSENT_TIME, endTime: CAREGIVER_ABSENT_TIME };
 }
 
 export function minutesToTime(minutes: number): string {
@@ -57,29 +49,103 @@ export function minutesToTime(minutes: number): string {
   return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
 }
 
-export function timeToMinutes(value: string): number {
+export function parseTimeToMinutes(value: string): number | null {
+  if (!value || !/^\d{2}:\d{2}$/.test(value)) return null;
+
   const [hours, mins] = value.split(':').map((part) => Number(part));
+  if (Number.isNaN(hours) || Number.isNaN(mins) || hours < 0 || hours > 23 || mins < 0 || mins > 59) {
+    return null;
+  }
+
   return hours * 60 + mins;
 }
 
+export function timeToMinutes(value: string): number {
+  return parseTimeToMinutes(value) ?? 0;
+}
+
+/** Período ausente: 00:00 – 00:00 */
+export function isPeriodAbsent(period: CaregiverSchedulePeriodFields): boolean {
+  return period.startTime === CAREGIVER_ABSENT_TIME && period.endTime === CAREGIVER_ABSENT_TIME;
+}
+
+export function isPeriodSpecified(period: CaregiverSchedulePeriodFields): boolean {
+  return !isPeriodAbsent(period);
+}
+
+/** Meia-noite (00:00) como fim do turno equivale a 1440 minutos quando início > 0. */
+export function normalizeEndMinutes(startMinutes: number, endMinutes: number): number {
+  if (endMinutes === 0 && startMinutes > 0) return 1440;
+  return endMinutes;
+}
+
 export function createDefaultScheduleRows(): CaregiverScheduleRow[] {
-  return CAREGIVER_WEEK_DAYS.map((day) => {
-    const weekday = day.value <= 5;
-    return {
-      dayOfWeek: day.value,
-      enabled: weekday,
-      morning: createDefaultPeriod('morning', weekday),
-      afternoon: createDefaultPeriod('afternoon', weekday),
-      evening: createDefaultPeriod('evening', false),
-    };
-  });
+  return CAREGIVER_WEEK_DAYS.map((day) => ({
+    dayOfWeek: day.value,
+    enabled: false,
+    morning: createAbsentPeriod(),
+    afternoon: createAbsentPeriod(),
+    evening: createAbsentPeriod(),
+  }));
 }
 
-function periodValueToKey(period: CaregiverWorkPeriodValue): CaregiverWorkPeriodKey {
-  return CAREGIVER_WORK_PERIODS.find((item) => item.value === period)?.key ?? 'morning';
+export function setScheduleDayEnabled(
+  rows: CaregiverScheduleRow[],
+  dayOfWeek: number,
+  enabled: boolean,
+): CaregiverScheduleRow[] {
+  return rows.map((row) => (row.dayOfWeek === dayOfWeek ? { ...row, enabled } : row));
 }
 
-export function rowsToSchedulePayload(rows: CaregiverScheduleRow[]): CaregiverScheduleSlot[] {
+export function updateScheduleRowPeriod(
+  rows: CaregiverScheduleRow[],
+  dayOfWeek: number,
+  periodKey: CaregiverWorkPeriodKey,
+  patch: Partial<CaregiverSchedulePeriodFields>,
+): CaregiverScheduleRow[] {
+  return rows.map((row) =>
+    row.dayOfWeek === dayOfWeek ? { ...row, [periodKey]: { ...row[periodKey], ...patch } } : row,
+  );
+}
+
+export function validateScheduleRows(rows: CaregiverScheduleRow[]): string | null {
+  for (const row of rows) {
+    if (!row.enabled) continue;
+
+    const dayLabel = CAREGIVER_WEEK_DAYS.find((day) => day.value === row.dayOfWeek)?.label ?? `Dia ${row.dayOfWeek}`;
+    let specifiedCount = 0;
+
+    for (const periodDef of CAREGIVER_WORK_PERIODS) {
+      const period = row[periodDef.key];
+      if (isPeriodAbsent(period)) continue;
+
+      specifiedCount += 1;
+      const startMinutes = parseTimeToMinutes(period.startTime);
+      const endRaw = parseTimeToMinutes(period.endTime);
+
+      if (startMinutes === null || endRaw === null) {
+        return `Horário inválido em ${dayLabel} (${periodDef.label}): informe início e fim válidos`;
+      }
+
+      if (startMinutes === 0 && endRaw === 0) {
+        return `Horário inválido em ${dayLabel} (${periodDef.label}): use 00:00–00:00 apenas para período ausente`;
+      }
+
+      const endMinutes = normalizeEndMinutes(startMinutes, endRaw);
+      if (endMinutes <= startMinutes) {
+        return `Horário inválido em ${dayLabel} (${periodDef.label}): fim deve ser após o início`;
+      }
+    }
+
+    if (specifiedCount === 0) {
+      return `Em ${dayLabel}, informe ao menos um período com horário de trabalho ou desmarque o dia`;
+    }
+  }
+
+  return null;
+}
+
+function collectScheduleSlots(rows: CaregiverScheduleRow[]): CaregiverScheduleSlot[] {
   const slots: CaregiverScheduleSlot[] = [];
 
   for (const row of rows) {
@@ -87,13 +153,21 @@ export function rowsToSchedulePayload(rows: CaregiverScheduleRow[]): CaregiverSc
 
     for (const periodDef of CAREGIVER_WORK_PERIODS) {
       const period = row[periodDef.key];
-      if (!period.enabled) continue;
+      if (isPeriodAbsent(period)) continue;
+
+      const startMinutes = parseTimeToMinutes(period.startTime);
+      const endRaw = parseTimeToMinutes(period.endTime);
+      if (startMinutes === null || endRaw === null) continue;
+      if (startMinutes === 0 && endRaw === 0) continue;
+
+      const endMinutes = normalizeEndMinutes(startMinutes, endRaw);
+      if (endMinutes <= startMinutes) continue;
 
       slots.push({
         dayOfWeek: row.dayOfWeek,
         period: periodDef.value,
-        startMinutes: timeToMinutes(period.startTime),
-        endMinutes: timeToMinutes(period.endTime),
+        startMinutes,
+        endMinutes,
       });
     }
   }
@@ -101,27 +175,49 @@ export function rowsToSchedulePayload(rows: CaregiverScheduleRow[]): CaregiverSc
   return slots;
 }
 
+export function rowsToSchedulePayload(rows: CaregiverScheduleRow[]): CaregiverScheduleSlot[] {
+  const validationError = validateScheduleRows(rows);
+  if (validationError) {
+    throw new Error(validationError);
+  }
+
+  return collectScheduleSlots(rows);
+}
+
+export function rowsToSchedulePayloadSafe(rows: CaregiverScheduleRow[]): CaregiverScheduleSlot[] {
+  return collectScheduleSlots(rows);
+}
+
+/** Após gravação bem-sucedida: dias desmarcados voltam com períodos 00:00–00:00. */
+export function normalizeScheduleRowsAfterSave(rows: CaregiverScheduleRow[]): CaregiverScheduleRow[] {
+  return rows.map((row) => {
+    if (row.enabled) return row;
+
+    return {
+      ...row,
+      morning: createAbsentPeriod(),
+      afternoon: createAbsentPeriod(),
+      evening: createAbsentPeriod(),
+    };
+  });
+}
+
 export function slotsToScheduleRows(
   slots: CaregiverScheduleSlot[],
   fallback: CaregiverScheduleRow[] = createDefaultScheduleRows(),
 ): CaregiverScheduleRow[] {
-  const normalized = slots.map((slot) => ({
-    ...slot,
-    period: slot.period ?? 'MORNING',
-  }));
-
   const byDayPeriod = new Map<string, CaregiverScheduleSlot>();
-  for (const slot of normalized) {
-    byDayPeriod.set(`${slot.dayOfWeek}-${slot.period}`, slot);
+  for (const slot of slots) {
+    byDayPeriod.set(`${slot.dayOfWeek}-${slot.period ?? 'MORNING'}`, slot);
   }
 
   return fallback.map((row) => {
     const nextRow: CaregiverScheduleRow = {
-      ...row,
+      dayOfWeek: row.dayOfWeek,
       enabled: false,
-      morning: createDefaultPeriod('morning', false),
-      afternoon: createDefaultPeriod('afternoon', false),
-      evening: createDefaultPeriod('evening', false),
+      morning: createAbsentPeriod(),
+      afternoon: createAbsentPeriod(),
+      evening: createAbsentPeriod(),
     };
 
     let hasAnyPeriod = false;
@@ -132,9 +228,8 @@ export function slotsToScheduleRows(
 
       hasAnyPeriod = true;
       nextRow[periodDef.key] = {
-        enabled: true,
         startTime: minutesToTime(slot.startMinutes),
-        endTime: minutesToTime(slot.endMinutes),
+        endTime: minutesToTime(slot.endMinutes === 1440 ? 0 : slot.endMinutes),
       };
     }
 
@@ -170,7 +265,8 @@ export function formatScheduleSummary(slots: CaregiverScheduleSlot[]): string {
         .map((slot) => {
           const short =
             CAREGIVER_WORK_PERIODS.find((item) => item.value === (slot.period ?? 'MORNING'))?.shortLabel ?? 'M';
-          return `${short}${minutesToTime(slot.startMinutes)}-${minutesToTime(slot.endMinutes)}`;
+          const endDisplay = slot.endMinutes === 1440 ? CAREGIVER_ABSENT_TIME : minutesToTime(slot.endMinutes);
+          return `${short}${minutesToTime(slot.startMinutes)}-${endDisplay === CAREGIVER_ABSENT_TIME ? '24:00' : endDisplay}`;
         })
         .join(',');
       return `${label.slice(0, 3)} ${periods}`;
@@ -232,20 +328,11 @@ export function formatSchedulePreviewLines(slots: CaregiverScheduleSlot[]): stri
         .map((slot) => {
           const periodLabel =
             CAREGIVER_WORK_PERIODS.find((item) => item.value === (slot.period ?? 'MORNING'))?.label ?? 'Manhã';
-          return `${periodLabel} ${minutesToTime(slot.startMinutes)}–${minutesToTime(slot.endMinutes)}`;
+          const endLabel =
+            slot.endMinutes === 1440 ? '24:00' : minutesToTime(slot.endMinutes);
+          return `${periodLabel} ${minutesToTime(slot.startMinutes)}–${endLabel}`;
         })
         .join(' · ');
       return `${dayLabel}: ${periods}`;
     });
-}
-
-export function updateScheduleRowPeriod(
-  rows: CaregiverScheduleRow[],
-  dayOfWeek: number,
-  periodKey: CaregiverWorkPeriodKey,
-  patch: Partial<CaregiverSchedulePeriodFields>,
-): CaregiverScheduleRow[] {
-  return rows.map((row) =>
-    row.dayOfWeek === dayOfWeek ? { ...row, [periodKey]: { ...row[periodKey], ...patch } } : row,
-  );
 }

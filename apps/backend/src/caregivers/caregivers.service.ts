@@ -8,6 +8,7 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { normalizeEmail } from '../auth/auth-credentials.util';
 import { CreateCaregiverDto, UpdateCaregiverDto } from './dto';
+import type { CaregiverWorkPeriodDto } from './dto/create-caregiver.dto';
 
 const userSelect = {
   id: true,
@@ -16,10 +17,28 @@ const userSelect = {
   cpf: true,
   phone: true,
   role: true,
+  service: true,
   accountStatus: true,
   active: true,
   createdAt: true,
 } as const;
+
+const profileInclude = {
+  user: { select: userSelect },
+  schedules: true,
+  healthUsers: {
+    include: {
+      healthUser: { select: userSelect },
+    },
+  },
+} as const;
+
+type ScheduleSlotInput = {
+  dayOfWeek: number;
+  period: CaregiverWorkPeriodDto;
+  startMinutes: number;
+  endMinutes: number;
+};
 
 function mapCaregiver(profile: {
   id: string;
@@ -46,6 +65,19 @@ function mapCaregiver(profile: {
     startMinutes: number;
     endMinutes: number;
   }[];
+  healthUsers: {
+    healthUser: {
+      id: string;
+      name: string;
+      email: string;
+      cpf: string;
+      phone: string | null;
+      role: string;
+      service: string;
+      accountStatus: string;
+      active: boolean;
+    };
+  }[];
 }) {
   return {
     id: profile.id,
@@ -59,6 +91,15 @@ function mapCaregiver(profile: {
     userActive: profile.user.active,
     active: profile.active,
     notes: profile.notes,
+    healthUsers: profile.healthUsers.map((link) => ({
+      id: link.healthUser.id,
+      name: link.healthUser.name,
+      email: link.healthUser.email,
+      cpf: link.healthUser.cpf,
+      phone: link.healthUser.phone,
+      service: link.healthUser.service,
+      active: link.healthUser.active,
+    })),
     schedules: profile.schedules
       .slice()
       .sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.period.localeCompare(b.period))
@@ -80,10 +121,7 @@ export class CaregiversService {
 
   async findAll() {
     const profiles = await this.prisma.caregiverProfile.findMany({
-      include: {
-        user: { select: userSelect },
-        schedules: true,
-      },
+      include: profileInclude,
       orderBy: { createdAt: 'desc' },
     });
 
@@ -91,7 +129,10 @@ export class CaregiversService {
   }
 
   async create(dto: CreateCaregiverDto) {
-    this.validateSchedules(dto.schedules);
+    const schedules = this.normalizeSchedules(dto.schedules ?? []);
+    this.validateSchedules(schedules);
+    const healthUserIds = this.normalizeHealthUserIds(dto.healthUserIds);
+    await this.validateHealthUserIds(healthUserIds);
     await this.ensureUniqueFields(dto.email, dto.cpf);
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
@@ -120,22 +161,30 @@ export class CaregiversService {
         },
       });
 
-      await tx.caregiverScheduleSlot.createMany({
-        data: dto.schedules.map((slot) => ({
-          caregiverProfileId: createdProfile.id,
-          dayOfWeek: slot.dayOfWeek,
-          period: slot.period,
-          startMinutes: slot.startMinutes,
-          endMinutes: slot.endMinutes,
-        })),
-      });
+      if (schedules.length > 0) {
+        await tx.caregiverScheduleSlot.createMany({
+          data: schedules.map((slot) => ({
+            caregiverProfileId: createdProfile.id,
+            dayOfWeek: slot.dayOfWeek,
+            period: slot.period,
+            startMinutes: slot.startMinutes,
+            endMinutes: slot.endMinutes,
+          })),
+        });
+      }
+
+      if (healthUserIds.length > 0) {
+        await tx.caregiverHealthUser.createMany({
+          data: healthUserIds.map((healthUserId) => ({
+            caregiverProfileId: createdProfile.id,
+            healthUserId,
+          })),
+        });
+      }
 
       return tx.caregiverProfile.findUniqueOrThrow({
         where: { id: createdProfile.id },
-        include: {
-          user: { select: userSelect },
-          schedules: true,
-        },
+        include: profileInclude,
       });
     });
 
@@ -152,8 +201,15 @@ export class CaregiversService {
       throw new NotFoundException('Cuidador não encontrado');
     }
 
-    if (dto.schedules) {
-      this.validateSchedules(dto.schedules);
+    const schedules = dto.schedules !== undefined ? this.normalizeSchedules(dto.schedules) : undefined;
+    if (schedules !== undefined) {
+      this.validateSchedules(schedules);
+    }
+
+    const healthUserIds =
+      dto.healthUserIds !== undefined ? this.normalizeHealthUserIds(dto.healthUserIds) : undefined;
+    if (healthUserIds !== undefined) {
+      await this.validateHealthUserIds(healthUserIds);
     }
 
     if (dto.email) {
@@ -190,28 +246,42 @@ export class CaregiversService {
         },
       });
 
-      if (dto.schedules) {
+      if (schedules !== undefined) {
         await tx.caregiverScheduleSlot.deleteMany({
           where: { caregiverProfileId: id },
         });
 
-        await tx.caregiverScheduleSlot.createMany({
-          data: dto.schedules.map((slot) => ({
-            caregiverProfileId: id,
-            dayOfWeek: slot.dayOfWeek,
-            period: slot.period,
-            startMinutes: slot.startMinutes,
-            endMinutes: slot.endMinutes,
-          })),
+        if (schedules.length > 0) {
+          await tx.caregiverScheduleSlot.createMany({
+            data: schedules.map((slot) => ({
+              caregiverProfileId: id,
+              dayOfWeek: slot.dayOfWeek,
+              period: slot.period,
+              startMinutes: slot.startMinutes,
+              endMinutes: slot.endMinutes,
+            })),
+          });
+        }
+      }
+
+      if (healthUserIds !== undefined) {
+        await tx.caregiverHealthUser.deleteMany({
+          where: { caregiverProfileId: id },
         });
+
+        if (healthUserIds.length > 0) {
+          await tx.caregiverHealthUser.createMany({
+            data: healthUserIds.map((healthUserId) => ({
+              caregiverProfileId: id,
+              healthUserId,
+            })),
+          });
+        }
       }
 
       return tx.caregiverProfile.findUniqueOrThrow({
         where: { id },
-        include: {
-          user: { select: userSelect },
-          schedules: true,
-        },
+        include: profileInclude,
       });
     });
 
@@ -233,15 +303,58 @@ export class CaregiversService {
     return { message: 'Cuidador removido com sucesso' };
   }
 
-  private validateSchedules(
-    schedules: {
-      dayOfWeek: number;
-      period: string;
-      startMinutes: number;
-      endMinutes: number;
-    }[],
-  ) {
+  private normalizeHealthUserIds(ids?: string[]): string[] {
+    if (!ids?.length) return [];
+    return [...new Set(ids.map((id) => id.trim()).filter(Boolean))];
+  }
+
+  private async validateHealthUserIds(healthUserIds: string[]) {
+    if (healthUserIds.length === 0) return;
+
+    const users = await this.prisma.user.findMany({
+      where: { id: { in: healthUserIds } },
+      select: { id: true, role: true, service: true, name: true },
+    });
+
+    if (users.length !== healthUserIds.length) {
+      throw new BadRequestException('Um ou mais usuários HEALTH informados não existem');
+    }
+
+    for (const user of users) {
+      if (user.role !== 'USER') {
+        throw new BadRequestException(
+          `Usuário "${user.name}" não é titular (role USER) e não pode ser associado ao cuidador`,
+        );
+      }
+
+      if (user.service !== 'HEALTH') {
+        throw new BadRequestException(
+          `Usuário "${user.name}" é do serviço ${user.service}; cuidadores só atendem titulares HEALTH`,
+        );
+      }
+    }
+  }
+
+  private normalizeSchedules(schedules: ScheduleSlotInput[]) {
+    return schedules
+      .filter((slot) => !(slot.startMinutes === 0 && slot.endMinutes === 0))
+      .map((slot) => {
+        let endMinutes = slot.endMinutes;
+        if (endMinutes === 0 && slot.startMinutes > 0) {
+          endMinutes = 1440;
+        }
+        return { ...slot, endMinutes };
+      });
+  }
+
+  private validateSchedules(schedules: ScheduleSlotInput[]) {
     for (const slot of schedules) {
+      if (slot.startMinutes === 0 && slot.endMinutes === 0) {
+        throw new BadRequestException(
+          `Horário inválido no dia ${slot.dayOfWeek} (${slot.period}): use intervalo real ou omita o período`,
+        );
+      }
+
       if (slot.endMinutes <= slot.startMinutes) {
         throw new BadRequestException(
           `Horário inválido no dia ${slot.dayOfWeek} (${slot.period}): fim deve ser maior que início`,

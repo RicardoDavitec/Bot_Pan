@@ -623,7 +623,47 @@ textarea:focus { border-color: var(--accent); }
 }
 
 .caregiver-table {
-  min-width: 1280px;
+  min-width: 1480px;
+}
+
+.caregiver-health-users {
+  gap: 8px;
+}
+
+.caregiver-health-users-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.caregiver-health-users-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--border, #d1d5db);
+  border-radius: 6px;
+  background: var(--bg2, #f8fafc);
+  font-size: 0.78rem;
+}
+
+.caregiver-health-users-cell {
+  min-width: 12rem;
+  vertical-align: top;
+}
+
+.caregiver-health-users-search {
+  width: 100%;
+}
+
+.caregiver-health-users-empty {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--muted);
 }
 
 .caregiver-manage-card .crud-table-scroll-shell {
@@ -716,6 +756,7 @@ textarea:focus { border-color: var(--accent); }
 
 .caregiver-period-group--inactive {
   opacity: 0.72;
+  cursor: pointer;
 }
 
 .caregiver-period-sep {

@@ -187,6 +187,21 @@ export class MockStore {
     const schedules = Array.isArray(payload.schedules)
       ? (payload.schedules as MockCaregiver['schedules'])
       : [];
+    const healthUserIds = Array.isArray(payload.healthUserIds)
+      ? (payload.healthUserIds as string[])
+      : [];
+    const healthUsers = healthUserIds
+      .map((id) => this.data.users.find((u) => u.id === id))
+      .filter((user): user is MockUser => Boolean(user))
+      .map((user) => ({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        cpf: user.cpf,
+        phone: user.phone ?? null,
+        service: user.service,
+        active: user.active,
+      }));
     const caregiver: MockCaregiver = {
       id: `caregiver-${Date.now()}`,
       userId: `user-caregiver-${Date.now()}`,
@@ -198,6 +213,7 @@ export class MockStore {
       userActive: true,
       accountStatus: 'ACTIVE',
       notes: payload.notes ? String(payload.notes) : null,
+      healthUsers,
       schedules,
       createdAt: new Date().toISOString(),
     };
@@ -215,6 +231,20 @@ export class MockStore {
     if (payload.active !== undefined) caregiver.active = Boolean(payload.active);
     if (Array.isArray(payload.schedules)) {
       caregiver.schedules = payload.schedules as MockCaregiver['schedules'];
+    }
+    if (Array.isArray(payload.healthUserIds)) {
+      caregiver.healthUsers = (payload.healthUserIds as string[])
+        .map((userId) => this.data.users.find((u) => u.id === userId))
+        .filter((user): user is MockUser => Boolean(user))
+        .map((user) => ({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          cpf: user.cpf,
+          phone: user.phone ?? null,
+          service: user.service,
+          active: user.active,
+        }));
     }
     return { ...caregiver };
   }

@@ -1,12 +1,12 @@
 import { Type } from 'class-transformer';
 import {
-  ArrayMinSize,
   IsArray,
   IsBoolean,
   IsIn,
   IsInt,
   IsOptional,
   IsString,
+  IsUUID,
   Max,
   MaxLength,
   Min,
@@ -32,7 +32,7 @@ export class CaregiverScheduleSlotDto {
   startMinutes!: number;
 
   @IsInt({ message: 'Fim deve ser minutos desde meia-noite' })
-  @Min(1)
+  @Min(0)
   @Max(1440)
   endMinutes!: number;
 }
@@ -71,9 +71,14 @@ export class CreateCaregiverDto {
   @IsBoolean()
   active?: boolean;
 
+  @IsOptional()
   @IsArray()
-  @ArrayMinSize(1, { message: 'Informe ao menos um horário de atendimento' })
+  @IsUUID('4', { each: true, message: 'healthUserIds deve conter UUIDs válidos' })
+  healthUserIds?: string[];
+
+  @IsOptional()
+  @IsArray()
   @ValidateNested({ each: true })
   @Type(() => CaregiverScheduleSlotDto)
-  schedules!: CaregiverScheduleSlotDto[];
+  schedules?: CaregiverScheduleSlotDto[];
 }

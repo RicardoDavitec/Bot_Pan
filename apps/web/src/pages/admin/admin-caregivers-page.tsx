@@ -1,6 +1,11 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
 import {
+  CaregiverHealthUsersField,
+  healthUsersToIds,
+  type CaregiverHealthUserSummary,
+} from '../../components/admin/caregiver-health-users-field';
+import {
   CompositeFilterFields,
   EMPTY_COMPOSITE_FILTER,
   matchesCompositeFilter,
@@ -8,6 +13,7 @@ import {
 } from '../../components/admin/composite-filter-fields';
 import { CrudFilterBox, CrudFilterField, FitWidthSelect } from '../../components/admin/crud-filter-box';
 import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
+import type { UserSearchOption } from '../../components/admin/user-search-field';
 import {
   CAREGIVER_WEEK_DAYS,
   CAREGIVER_WORK_PERIODS,
@@ -16,6 +22,8 @@ import {
   formatSchedulePeriodTags,
   formatSchedulePreviewLines,
   rowsToSchedulePayload,
+  rowsToSchedulePayloadSafe,
+  setScheduleDayEnabled,
   slotsToScheduleRows,
   updateScheduleRowPeriod,
   type CaregiverScheduleRow,
@@ -34,8 +42,17 @@ type CaregiverItem = {
   userActive: boolean;
   accountStatus: string;
   notes?: string | null;
+  healthUsers: CaregiverHealthUserSummary[];
   schedules: CaregiverScheduleSlot[];
   createdAt: string;
+};
+
+type HealthUserListItem = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  service?: string;
 };
 
 type NewCaregiverForm = {
@@ -54,6 +71,7 @@ type CaregiverDraft = {
   phone: string;
   notes: string;
   active: boolean;
+  healthUserIds: string[];
   schedules: CaregiverScheduleRow[];
 };
 
@@ -92,6 +110,10 @@ function CaregiverScheduleEditor({
 }) {
   return (
     <div className="caregiver-schedule-scroll">
+      <p className="muted small caregiver-schedule-help">
+        Marque o dia e informe horários reais. Período ausente = 00:00–00:00. Dia marcado exige ao menos um período
+        preenchido ao salvar.
+      </p>
       <div className="caregiver-schedule-head" aria-hidden="true">
         <span className="caregiver-schedule-head-day" />
         {CAREGIVER_WORK_PERIODS.map((period) => (
@@ -112,22 +134,9 @@ function CaregiverScheduleEditor({
                   className="caregiver-schedule-day-check"
                   checked={row.enabled}
                   disabled={disabled}
-                  onChange={(event) => {
-                    const enabled = event.target.checked;
-                    onChange(
-                      rows.map((item) =>
-                        item.dayOfWeek === row.dayOfWeek
-                          ? {
-                              ...item,
-                              enabled,
-                              morning: { ...item.morning, enabled },
-                              afternoon: { ...item.afternoon, enabled },
-                              evening: { ...item.evening, enabled: enabled ? item.evening.enabled : false },
-                            }
-                          : item,
-                      ),
-                    );
-                  }}
+                  onChange={(event) =>
+                    onChange(setScheduleDayEnabled(rows, row.dayOfWeek, event.target.checked))
+                  }
                 />
                 <span>{dayLabel}</span>
               </label>
@@ -135,14 +144,9 @@ function CaregiverScheduleEditor({
               {CAREGIVER_WORK_PERIODS.map((periodDef) => {
                 const period = row[periodDef.key];
                 const periodDisabled = disabled || !row.enabled;
-                const periodInactive = row.enabled && !period.enabled;
 
                 return (
-                  <div
-                    key={periodDef.key}
-                    className={`caregiver-period-group${periodInactive ? ' caregiver-period-group--inactive' : ''}`}
-                    title={periodDef.label}
-                  >
+                  <div key={periodDef.key} className="caregiver-period-group" title={periodDef.label}>
                     <input
                       type="time"
                       className="caregiver-time-input"
@@ -153,7 +157,6 @@ function CaregiverScheduleEditor({
                         onChange(
                           updateScheduleRowPeriod(rows, row.dayOfWeek, periodDef.key, {
                             startTime: event.target.value,
-                            enabled: true,
                           }),
                         )
                       }
@@ -171,7 +174,6 @@ function CaregiverScheduleEditor({
                         onChange(
                           updateScheduleRowPeriod(rows, row.dayOfWeek, periodDef.key, {
                             endTime: event.target.value,
-                            enabled: true,
                           }),
                         )
                       }
@@ -215,7 +217,7 @@ function CaregiverScheduleModal({
 
   if (!open) return null;
 
-  const previewLines = formatSchedulePreviewLines(rowsToSchedulePayload(rows));
+  const previewLines = formatSchedulePreviewLines(rowsToSchedulePayloadSafe(rows));
 
   return (
     <div className="caregiver-schedule-overlay" onClick={onClose} role="presentation">
@@ -257,7 +259,7 @@ function CaregiverScheduleCell({
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const slots = rowsToSchedulePayload(rows);
+  const slots = rowsToSchedulePayloadSafe(rows);
   const dayCount = new Set(slots.map((slot) => slot.dayOfWeek)).size;
   const dayRange = formatScheduleDayRange(slots);
   const periodTags = formatSchedulePeriodTags(slots);
@@ -301,11 +303,13 @@ function CaregiverScheduleCell({
 export function AdminCaregiversPage() {
   const { apiClient } = useAuth();
   const [caregivers, setCaregivers] = useState<CaregiverItem[]>([]);
+  const [healthUserOptions, setHealthUserOptions] = useState<UserSearchOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const [newCaregiver, setNewCaregiver] = useState<NewCaregiverForm>(INITIAL_FORM);
+  const [newHealthUserIds, setNewHealthUserIds] = useState<string[]>([]);
   const [newSchedules, setNewSchedules] = useState<CaregiverScheduleRow[]>(createDefaultScheduleRows);
   const [draftById, setDraftById] = useState<Record<string, CaregiverDraft>>({});
   const [filterDraft, setFilterDraft] = useState<CompositeFilterValues>(EMPTY_COMPOSITE_FILTER);
@@ -313,6 +317,19 @@ export function AdminCaregiversPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
   const [sortDir, setSortDir] = useState<SortDir>('asc');
   const [actionResetKey, setActionResetKey] = useState(0);
+
+  async function loadHealthUserOptions() {
+    try {
+      const users = await apiClient.request<HealthUserListItem[]>('/users');
+      setHealthUserOptions(
+        users
+          .filter((user) => user.role === 'USER' && user.service === 'HEALTH')
+          .map((user) => ({ id: user.id, name: user.name, email: user.email })),
+      );
+    } catch {
+      setHealthUserOptions([]);
+    }
+  }
 
   async function load() {
     setLoading(true);
@@ -331,6 +348,7 @@ export function AdminCaregiversPage() {
               phone: item.phone ?? '',
               notes: item.notes ?? '',
               active: item.active,
+              healthUserIds: healthUsersToIds(item.healthUsers ?? []),
               schedules: slotsToScheduleRows(item.schedules),
             },
           ]),
@@ -344,6 +362,7 @@ export function AdminCaregiversPage() {
   }
 
   useEffect(() => {
+    void loadHealthUserOptions();
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -389,9 +408,6 @@ export function AdminCaregiversPage() {
 
     try {
       const schedules = rowsToSchedulePayload(newSchedules);
-      if (schedules.length === 0) {
-        throw new Error('Selecione ao menos um dia com horário de atendimento');
-      }
 
       await apiClient.request('/caregivers', {
         method: 'POST',
@@ -399,11 +415,13 @@ export function AdminCaregiversPage() {
           ...newCaregiver,
           phone: newCaregiver.phone || undefined,
           notes: newCaregiver.notes || undefined,
+          healthUserIds: newHealthUserIds,
           schedules,
         }),
       });
 
       setNewCaregiver(INITIAL_FORM);
+      setNewHealthUserIds([]);
       setNewSchedules(createDefaultScheduleRows());
       setMessage('Cuidador cadastrado com sucesso.');
       await load();
@@ -424,9 +442,6 @@ export function AdminCaregiversPage() {
 
     try {
       const schedules = rowsToSchedulePayload(draft.schedules);
-      if (schedules.length === 0) {
-        throw new Error('Selecione ao menos um dia com horário de atendimento');
-      }
 
       await apiClient.request(`/caregivers/${item.id}`, {
         method: 'PATCH',
@@ -437,6 +452,7 @@ export function AdminCaregiversPage() {
           phone: draft.phone || undefined,
           notes: draft.notes || undefined,
           active: draft.active,
+          healthUserIds: draft.healthUserIds,
           schedules,
         }),
       });
@@ -570,6 +586,16 @@ export function AdminCaregiversPage() {
           </fieldset>
 
           <fieldset className="crud-form-section">
+            <legend>Titulares HEALTH</legend>
+            <CaregiverHealthUsersField
+              users={healthUserOptions}
+              selectedIds={newHealthUserIds}
+              onChange={setNewHealthUserIds}
+              disabled={saving === 'create'}
+            />
+          </fieldset>
+
+          <fieldset className="crud-form-section">
             <legend>Horários semanais</legend>
             <CaregiverScheduleEditor rows={newSchedules} onChange={setNewSchedules} disabled={saving === 'create'} />
           </fieldset>
@@ -636,6 +662,7 @@ export function AdminCaregiversPage() {
                   <th>E-mail</th>
                   <th>CPF</th>
                   <th>Telefone</th>
+                  <th>Titulares HEALTH</th>
                   <th>Horários</th>
                   <th>Status</th>
                   <th className="acoes-col">Ações</th>
@@ -644,7 +671,7 @@ export function AdminCaregiversPage() {
               <tbody>
                 {filteredCaregivers.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="muted">
+                    <td colSpan={8} className="muted">
                       Nenhum cuidador encontrado para os filtros aplicados.
                     </td>
                   </tr>
@@ -693,6 +720,16 @@ export function AdminCaregiversPage() {
                           onChange={(e) => updateDraft(item.id, { phone: e.target.value })}
                           disabled={disabled}
                         />
+                      </td>
+                      <td className="caregiver-health-users-cell">
+                        {draft && (
+                          <CaregiverHealthUsersField
+                            users={healthUserOptions}
+                            selectedIds={draft.healthUserIds}
+                            onChange={(healthUserIds) => updateDraft(item.id, { healthUserIds })}
+                            disabled={disabled}
+                          />
+                        )}
                       </td>
                       <td className="caregiver-schedule-cell">
                         {draft && (

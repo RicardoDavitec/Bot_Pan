@@ -46,6 +46,7 @@ model User {
   auditLogs           AuditLog[]
   uploadedAppReleases AppRelease[]
   caregiverProfile    CaregiverProfile?
+  caregiverHealthAssignments CaregiverHealthUser[] @relation("CaregiverHealthAssignments")
 }
 
 model CaregiverProfile {
@@ -56,8 +57,23 @@ model CaregiverProfile {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  user      User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  schedules CaregiverScheduleSlot[]
+  user         User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  schedules    CaregiverScheduleSlot[]
+  healthUsers  CaregiverHealthUser[]
+}
+
+model CaregiverHealthUser {
+  id                 String   @id @default(uuid())
+  caregiverProfileId String   @map("caregiver_profile_id")
+  healthUserId       String   @map("health_user_id")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  caregiverProfile CaregiverProfile @relation(fields: [caregiverProfileId], references: [id], onDelete: Cascade)
+  healthUser       User             @relation("CaregiverHealthAssignments", fields: [healthUserId], references: [id], onDelete: Cascade)
+
+  @@unique([caregiverProfileId, healthUserId])
+  @@index([healthUserId])
+  @@map("CaregiverHealthUser")
 }
 
 enum CaregiverWorkPeriod {

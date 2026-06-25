@@ -75,6 +75,16 @@ export type MockContact = {
   } | null;
 };
 
+export type MockCaregiverHealthUser = {
+  id: string;
+  name: string;
+  email: string;
+  cpf: string;
+  phone?: string | null;
+  service?: 'PANIC' | 'HEALTH';
+  active: boolean;
+};
+
 export type MockCaregiver = {
   id: string;
   userId: string;
@@ -86,6 +96,7 @@ export type MockCaregiver = {
   userActive: boolean;
   accountStatus: string;
   notes?: string | null;
+  healthUsers: MockCaregiverHealthUser[];
   schedules: { dayOfWeek: number; period: string; startMinutes: number; endMinutes: number }[];
   createdAt: string;
 };
@@ -259,6 +270,17 @@ export function createDefaultMockStore(): MockStoreData {
       userActive: true,
       accountStatus: 'ACTIVE',
       notes: 'Plantão diurno seg–sex.',
+      healthUsers: [
+        {
+          id: titular2.id,
+          name: titular2.name,
+          email: titular2.email,
+          cpf: titular2.cpf,
+          phone: titular2.phone,
+          service: 'HEALTH',
+          active: true,
+        },
+      ],
       schedules: weekdaySchedules,
       createdAt: '2026-05-01T09:00:00.000Z',
     },
@@ -272,6 +294,7 @@ export function createDefaultMockStore(): MockStoreData {
       active: false,
       userActive: true,
       accountStatus: 'ACTIVE',
+      healthUsers: [],
       schedules: [
         { dayOfWeek: 6, period: 'MORNING', startMinutes: 9 * 60, endMinutes: 12 * 60 },
         { dayOfWeek: 6, period: 'AFTERNOON', startMinutes: 13 * 60, endMinutes: 15 * 60 },
@@ -528,6 +551,7 @@ export function createLongScrollMockStore(): MockStoreData {
     active: index % 4 !== 0,
     userActive: true,
     accountStatus: 'ACTIVE',
+    healthUsers: [],
     schedules: [
       {
         dayOfWeek: (index % 7) + 1,
