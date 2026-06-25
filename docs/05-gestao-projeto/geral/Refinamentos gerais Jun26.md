@@ -136,6 +136,7 @@ Legenda: `- [x]` concluido | `- [ ]` pendente | sufixo *(pausado)* = adiado, ain
 - [ ] 9.3.e–h Mobile/backend — Vinculo titular self-service + QA
 - [ ] 9.3.i–m Horarios por titular + conflitos + QA
 - [ ] 9.3.n–r Modo pernoite + docs + QA cross-dia
+- [ ] 9.3.s–w Mobile/backend — Cadastro publico cuidador na tela Login → Cadastrar-se + QA
 
 **Fase 9 — 8.1 estacoes**
 
@@ -496,8 +497,8 @@ Escopo ampliado apos QA vc40: corrigir gaps do admin Web, dar autonomia ao cuida
 | Modulo | Etapas |
 |--------|--------|
 | **Web** | Corrigir edicao CRUD; busca dinamica titular HEALTH; horarios por titular (admin) |
-| **Mobile** | Vincular titular HEALTH; horarios por titular; pernoite |
-| **Backend** | APIs self-service; slots por titular; validacao conflitos; pernoite cross-dia |
+| **Mobile** | Vincular titular HEALTH; horarios por titular; pernoite; **cadastro publico cuidador** |
+| **Backend** | APIs self-service; slots por titular; validacao conflitos; pernoite; registro `CUIDADOR` |
 
 - [ ] **9.3.** Refinar operacao cuidador: admin Web + autonomia mobile + horarios avancados.
 
@@ -536,6 +537,18 @@ Periodo noturno pode iniciar no dia N (ex. 22:00) e terminar no dia N+1 (ex. 07:
 - [ ] **9.3.p** Mobile — Mesma UX pernoite na edicao por titular
 - [ ] **9.3.q** Docs — Atualizar [Modo cuidador — regras](../../01-arquitetura/backend/MODO_CUIDADOR_REGRAS_NEGOCIO.md) (H8+ pernoite, conflitos)
 - [ ] **9.3.r** QA — Pernoite seg–ter 22:00–07:00 persiste e nao conflita erroneamente com terca manha
+
+#### Checklist 9.3.5 — Mobile: cadastro publico cuidador (Login → Cadastrar-se)
+
+Hoje o link **"Não tem conta? Cadastrar-se"** na tela de login abre registro apenas para titular (com toggle contato de apoio). Deve incluir **Cuidador** como perfil, junto com usuario saude, panico e contato.
+
+Estado atual (`register.tsx`): switch "Sou apenas contato de apoio"; sem opcao cuidador; cuidadores so via admin (`ASSISTED_PANEL`).
+
+- [ ] **9.3.s** Produto — Politica cadastro cuidador pelo app (ex.: `PENDING` + aprovacao admin vs `ACTIVE` imediato; titulares HEALTH na hora ou depois)
+- [ ] **9.3.t** Backend — Registro self-service `CUIDADOR` (extensao `/auth/register` ou rota dedicada); telefone obrigatorio; criar `User` + `CaregiverProfile`
+- [ ] **9.3.u** Mobile — Seletor **Tipo de perfil** no cadastro: titular panico, titular saude (HEALTH), contato de apoio, **cuidador**
+- [ ] **9.3.v** Mobile — Formulario cuidador: telefone obrigatorio; sem CPFs de contatos emergencia; termos/fluxo adequados ao perfil
+- [ ] **9.3.w** QA — Login → Cadastrar-se como cuidador → login → redireciona para `(caregiver)`; nao exibe fluxo titular/contato
 
 ---
 

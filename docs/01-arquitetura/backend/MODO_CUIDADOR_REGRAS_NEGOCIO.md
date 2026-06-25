@@ -218,6 +218,7 @@ flowchart TD
 | **M2** | Horários de atendimento **por titular** assistido (não só escala global do perfil) |
 | **C1** | **Conflito:** mesmo cuidador não atende 2 titulares no mesmo intervalo (dia + hora sobreposta) |
 | **P1** | **Pernoite:** período noite pode terminar na **manhã do dia seguinte** (ex. 22:00 → 07:00) |
+| **R1** | **Cadastro público:** link Login → Cadastrar-se deve oferecer perfil **Cuidador**, além de titular (panico/saude), contato de apoio |
 
 Checklist detalhado: [Refinamentos gerais Jun26 — 9.3](../../05-gestao-projeto/geral/Refinamentos%20gerais%20Jun26.md#93--refinamentos-operacionais-cuidador-futuro)
 
