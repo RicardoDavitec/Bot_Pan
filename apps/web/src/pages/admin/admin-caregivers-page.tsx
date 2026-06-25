@@ -501,9 +501,6 @@ export function AdminCaregiversPage() {
     <section className="stack admin-caregivers-page">
       <header className="page-header">
         <h2>Cuidadores</h2>
-        <p className="muted">
-          Cadastro independente com horários semanais de atendimento (modo cuidador no app — fase 9.2).
-        </p>
       </header>
 
       {error && <div className="alert alert-error">{error}</div>}
@@ -514,7 +511,7 @@ export function AdminCaregiversPage() {
         <form className="form crud-form" onSubmit={(e) => void createCaregiver(e)}>
           <fieldset className="crud-form-section">
             <legend>Dados cadastrais</legend>
-            <div className="crud-form-grid">
+            <div className="crud-form-grid caregiver-form-grid">
               <label className="crud-field-span-2">
                 Nome
                 <input
@@ -532,33 +529,35 @@ export function AdminCaregiversPage() {
                   required
                 />
               </label>
-              <label>
-                CPF
-                <input
-                  value={newCaregiver.cpf}
-                  onChange={(e) => setNewCaregiver((state) => ({ ...state, cpf: e.target.value }))}
-                  maxLength={11}
-                  inputMode="numeric"
-                  required
-                />
-              </label>
-              <label>
-                Telefone
-                <input
-                  value={newCaregiver.phone}
-                  onChange={(e) => setNewCaregiver((state) => ({ ...state, phone: e.target.value }))}
-                />
-              </label>
-              <label>
-                Senha inicial
-                <input
-                  type="password"
-                  value={newCaregiver.password}
-                  onChange={(e) => setNewCaregiver((state) => ({ ...state, password: e.target.value }))}
-                  minLength={8}
-                  required
-                />
-              </label>
+              <div className="caregiver-fields-compact crud-field-span-2">
+                <label>
+                  Telefone
+                  <input
+                    value={newCaregiver.phone}
+                    onChange={(e) => setNewCaregiver((state) => ({ ...state, phone: e.target.value }))}
+                  />
+                </label>
+                <label>
+                  CPF
+                  <input
+                    value={newCaregiver.cpf}
+                    onChange={(e) => setNewCaregiver((state) => ({ ...state, cpf: e.target.value }))}
+                    maxLength={11}
+                    inputMode="numeric"
+                    required
+                  />
+                </label>
+                <label>
+                  Senha inicial
+                  <input
+                    type="password"
+                    value={newCaregiver.password}
+                    onChange={(e) => setNewCaregiver((state) => ({ ...state, password: e.target.value }))}
+                    minLength={8}
+                    required
+                  />
+                </label>
+              </div>
               <label className="crud-field-span-2">
                 Observações
                 <textarea
@@ -572,13 +571,10 @@ export function AdminCaregiversPage() {
 
           <fieldset className="crud-form-section">
             <legend>Horários semanais</legend>
-            <p className="muted caregiver-schedule-hint">
-              Três períodos por dia (manhã, tarde e noite) permitem inferir pausas de almoço e jantar.
-            </p>
             <CaregiverScheduleEditor rows={newSchedules} onChange={setNewSchedules} disabled={saving === 'create'} />
           </fieldset>
 
-          <div className="row end">
+          <div className="row caregiver-form-actions">
             <button className="btn btn-primary" type="submit" disabled={saving === 'create'}>
               {saving === 'create' ? 'Salvando...' : 'Cadastrar cuidador'}
             </button>
@@ -592,6 +588,8 @@ export function AdminCaregiversPage() {
         <CrudFilterBox title="Filtros">
           <div className="crud-filter-field-full">
             <CompositeFilterFields
+              className="caregiver-composite-filter"
+              twoRowLayout
               draft={filterDraft}
               onDraftChange={(patch) => setFilterDraft((prev) => ({ ...prev, ...patch }))}
               onApply={applyCaregiverFilters}

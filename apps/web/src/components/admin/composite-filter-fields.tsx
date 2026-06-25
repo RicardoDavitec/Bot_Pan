@@ -20,6 +20,9 @@ type CompositeFilterFieldsProps = {
   onDraftChange: (patch: Partial<CompositeFilterValues>) => void;
   onApply: () => void;
   onClear: () => void;
+  /** Nome/e-mail na 1ª linha; CPF/telefone na 2ª (ex.: painel cuidadores). */
+  twoRowLayout?: boolean;
+  className?: string;
 };
 
 export function CompositeFilterFields({
@@ -27,6 +30,8 @@ export function CompositeFilterFields({
   onDraftChange,
   onApply,
   onClear,
+  twoRowLayout = false,
+  className,
 }: CompositeFilterFieldsProps) {
   function handleEnter(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'Enter') {
@@ -41,53 +46,83 @@ export function CompositeFilterFields({
   }
 
   const hasDraft = Object.values(draft).some((value) => value.trim().length > 0);
+  const formClassName = ['crud-composite-filter', className].filter(Boolean).join(' ');
+
+  const nameField = (
+    <CrudFilterField label="Nome">
+      <input
+        type="search"
+        value={draft.name}
+        placeholder="Filtrar por nome"
+        autoComplete="off"
+        onChange={(event) => onDraftChange({ name: event.target.value })}
+        onKeyDown={handleEnter}
+      />
+    </CrudFilterField>
+  );
+
+  const emailField = (
+    <CrudFilterField label="Email">
+      <input
+        type="search"
+        value={draft.email}
+        placeholder="Filtrar por email"
+        autoComplete="off"
+        onChange={(event) => onDraftChange({ email: event.target.value })}
+        onKeyDown={handleEnter}
+      />
+    </CrudFilterField>
+  );
+
+  const cpfField = (
+    <CrudFilterField label="CPF">
+      <input
+        type="search"
+        value={draft.cpf}
+        placeholder="Filtrar por CPF"
+        autoComplete="off"
+        inputMode="numeric"
+        maxLength={11}
+        onChange={(event) => onDraftChange({ cpf: event.target.value })}
+        onKeyDown={handleEnter}
+      />
+    </CrudFilterField>
+  );
+
+  const phoneField = (
+    <CrudFilterField label="Telefone">
+      <input
+        type="search"
+        value={draft.phone}
+        placeholder="Filtrar por telefone"
+        autoComplete="off"
+        onChange={(event) => onDraftChange({ phone: event.target.value })}
+        onKeyDown={handleEnter}
+      />
+    </CrudFilterField>
+  );
 
   return (
-    <form className="crud-composite-filter" onSubmit={handleSubmit}>
-      <div className="crud-composite-filter-row">
-        <CrudFilterField label="Nome">
-          <input
-            type="search"
-            value={draft.name}
-            placeholder="Filtrar por nome"
-            autoComplete="off"
-            onChange={(event) => onDraftChange({ name: event.target.value })}
-            onKeyDown={handleEnter}
-          />
-        </CrudFilterField>
-        <CrudFilterField label="Email">
-          <input
-            type="search"
-            value={draft.email}
-            placeholder="Filtrar por email"
-            autoComplete="off"
-            onChange={(event) => onDraftChange({ email: event.target.value })}
-            onKeyDown={handleEnter}
-          />
-        </CrudFilterField>
-        <CrudFilterField label="CPF">
-          <input
-            type="search"
-            value={draft.cpf}
-            placeholder="Filtrar por CPF"
-            autoComplete="off"
-            inputMode="numeric"
-            maxLength={11}
-            onChange={(event) => onDraftChange({ cpf: event.target.value })}
-            onKeyDown={handleEnter}
-          />
-        </CrudFilterField>
-        <CrudFilterField label="Telefone">
-          <input
-            type="search"
-            value={draft.phone}
-            placeholder="Filtrar por telefone"
-            autoComplete="off"
-            onChange={(event) => onDraftChange({ phone: event.target.value })}
-            onKeyDown={handleEnter}
-          />
-        </CrudFilterField>
-      </div>
+    <form className={formClassName} onSubmit={handleSubmit}>
+      {twoRowLayout ? (
+        <>
+          <div className="crud-composite-filter-row crud-composite-filter-row-primary">
+            {nameField}
+            {emailField}
+          </div>
+          <div className="crud-composite-filter-row crud-composite-filter-row-secondary">
+            {phoneField}
+            {cpfField}
+          </div>
+        </>
+      ) : (
+        <div className="crud-composite-filter-row">
+          {nameField}
+          {emailField}
+          {cpfField}
+          {phoneField}
+        </div>
+      )}
       <div className="crud-composite-filter-actions row">
         <button className="btn btn-sm btn-primary" type="submit">
           Buscar
