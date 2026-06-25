@@ -573,6 +573,31 @@ Estado atual (`register.tsx`): switch "Sou apenas contato de apoio"; sem opcao c
 - [x] **8.1.e** Mobile — App rastreador viatura/tablet (chip GPS) se aplicavel
 - [ ] **8.1.f** QA — Estacao fixa no mapa; movel atualiza posicao em tempo real
 
+#### 8.1 — Operacao: rastreio movel e icones
+
+**Como funciona hoje (implementado):**
+
+| Pergunta | Resposta |
+|----------|----------|
+| Precisa de ID do dispositivo? | **Nao.** O rastreio vincula **usuario** (`trackerUserId`), nao celular/tablet especifico. |
+| APK separado? | **Nao.** Mesmo APK VitaGuard; tela `(station-tracker)` abre se o usuario logado for rastreador de estacao movel. |
+| Novo tipo de usuario? | **Nao.** Qualquer `User` ativo pode ser rastreador; admin associa no CRUD `/admin/estacoes`. |
+| Prioridade no login | Cuidador → Rastreador de estacao → Titular/contato. |
+| Envio GPS | App a cada **30s** via `POST /stations/me/position` (perm. localizacao foreground). |
+| Estacao fixa | Lat/lng definidos no admin; **nao** enviam GPS. |
+| Painel web no celular? | **So visualizacao** (mapa ao vivo). **Nao** envia GPS hoje; rastreio exige app nativo. |
+
+**Servicos da estacao (`service`):** `PANIC` | `HEALTH` | `ADMINISTRATIVE`
+
+| Tipo | Servico | Icone no mapa |
+|------|---------|---------------|
+| Movel | Saude | Ambulancia (Flaticon) |
+| Movel | Panico | Viatura policial (Flaticon) |
+| Movel | Administrativo | Van/servico (SVG) |
+| Fixa | Saude | Hospital (SVG) |
+| Fixa | Panico | Delegacia (SVG) |
+| Fixa | Administrativo | Prefeitura/colunas (SVG) |
+
 ---
 
 ## Diagrama — visao da sequencia

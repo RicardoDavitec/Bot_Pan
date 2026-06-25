@@ -13,7 +13,7 @@ import { StationMapPicker } from '../../components/map/station-map-picker';
 import { selectWidthStyle } from '../../lib/select-fit-width';
 
 type StationKind = 'FIXED' | 'MOBILE';
-type StationService = 'PANIC' | 'HEALTH';
+type StationService = 'PANIC' | 'HEALTH' | 'ADMINISTRATIVE';
 
 type StationItem = {
   id: string;
@@ -77,6 +77,7 @@ const KIND_OPTIONS = [
 const SERVICE_OPTIONS = [
   { value: 'PANIC', label: 'Panico' },
   { value: 'HEALTH', label: 'Saude' },
+  { value: 'ADMINISTRATIVE', label: 'Administrativo' },
 ] as const;
 
 function parseCoord(value: string): number | undefined {
@@ -509,7 +510,7 @@ export function AdminStationsPage() {
                 <tr key={station.id}>
                   <td>{station.name}</td>
                   <td>{station.kind === 'FIXED' ? 'Fixa' : 'Movel'}</td>
-                  <td>{station.service === 'HEALTH' ? 'Saude' : 'Panico'}</td>
+                  <td>{station.service === 'HEALTH' ? 'Saude' : station.service === 'ADMINISTRATIVE' ? 'Administrativo' : 'Panico'}</td>
                   <td>
                     {station.contactName || station.contactPhone || station.contactEmail ? (
                       <div className="station-contact-cell">

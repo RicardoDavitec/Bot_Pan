@@ -15,7 +15,7 @@ import {
 export const STATION_KINDS = ['FIXED', 'MOBILE'] as const;
 export type StationKindDto = (typeof STATION_KINDS)[number];
 
-export const STATION_SERVICES = ['PANIC', 'HEALTH'] as const;
+export const STATION_SERVICES = ['PANIC', 'HEALTH', 'ADMINISTRATIVE'] as const;
 export type StationServiceDto = (typeof STATION_SERVICES)[number];
 
 export class CreateStationDto {
@@ -28,7 +28,7 @@ export class CreateStationDto {
   kind!: StationKindDto;
 
   @IsOptional()
-  @IsIn(STATION_SERVICES, { message: 'Servico deve ser PANIC ou HEALTH' })
+  @IsIn(STATION_SERVICES, { message: 'Servico deve ser PANIC, HEALTH ou ADMINISTRATIVE' })
   service?: StationServiceDto;
 
   @IsOptional()

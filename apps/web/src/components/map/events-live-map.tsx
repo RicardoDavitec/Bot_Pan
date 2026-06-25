@@ -1,25 +1,17 @@
 import { GoogleMap, InfoWindow, MarkerF, PolylineF, useJsApiLoader } from '@react-google-maps/api';
 import { useEffect, useMemo, useRef } from 'react';
-import panicIcon from '../../assets/icons/panic-marker.svg';
-import healthIcon from '../../assets/icons/health-marker.svg';
-import stationHealthMobileIcon from '../../assets/icons/station-health-mobile.png';
-import stationPanicMobileIcon from '../../assets/icons/station-panic-mobile.png';
 import { normalizeLocationTrail } from '../../lib/location-trail';
 import { DisplayLiveEvent } from '../../lib/group-live-events';
+import {
+  iconByEventType,
+  stationMarkerIcon,
+  stationMarkerTitle,
+  stationTrailColor,
+  type LiveMapStation,
+} from '../../lib/station-map-icons';
 import { urgencyClass } from '../../pages/admin/live-events-types';
 
-export type LiveMapStation = {
-  id: string;
-  name: string;
-  kind: 'FIXED' | 'MOBILE';
-  service: 'PANIC' | 'HEALTH';
-  latitude: number;
-  longitude: number;
-  contactName?: string | null;
-  scheduleNotes?: string | null;
-  lastPositionAt?: string | null;
-  positionTrail?: { latitude: number; longitude: number }[];
-};
+export type { LiveMapStation } from '../../lib/station-map-icons';
 
 type EventsLiveMapProps = {
   apiKey?: string;
@@ -41,40 +33,6 @@ const PolylineCompat = PolylineF as unknown as React.ComponentType<any>;
 
 function hasCoordinates(event: DisplayLiveEvent) {
   return Number.isFinite(event.latitude) && Number.isFinite(event.longitude);
-}
-
-function iconByType(eventType: string) {
-  return eventType === 'HEALTH' ? healthIcon : panicIcon;
-}
-
-function stationTrailColor(station: LiveMapStation) {
-  if (station.service === 'HEALTH') return '#f59e0b';
-  return '#1e40af';
-}
-
-function stationMarkerIcon(station: LiveMapStation): google.maps.Icon | google.maps.Symbol {
-  if (station.kind === 'MOBILE') {
-    return {
-      url: station.service === 'HEALTH' ? stationHealthMobileIcon : stationPanicMobileIcon,
-      scaledSize: new google.maps.Size(44, 44),
-      anchor: new google.maps.Point(22, 22),
-    };
-  }
-
-  return {
-    path: google.maps.SymbolPath.CIRCLE,
-    fillColor: station.service === 'HEALTH' ? '#0c4a6e' : '#1e3a8a',
-    fillOpacity: 1,
-    strokeColor: '#ffffff',
-    strokeWeight: 2,
-    scale: 8,
-  };
-}
-
-function stationMarkerTitle(station: LiveMapStation) {
-  const mobility = station.kind === 'MOBILE' ? 'movel' : 'fixa';
-  const service = station.service === 'HEALTH' ? 'saude' : 'panico';
-  return `Estacao ${mobility} de ${service}: ${station.name}`;
 }
 
 function getTrailPath(event: DisplayLiveEvent) {
@@ -264,7 +222,7 @@ export function EventsLiveMap({
           <MarkerCompat
             key={event.id}
             position={{ lat: event.latitude as number, lng: event.longitude as number }}
-            icon={iconByType(event.eventType)}
+            icon={iconByEventType(event.eventType)}
             opacity={event.status === 'RESOLVED' ? 0.55 : 1}
             zIndex={isSelected ? 1000 : isHovered ? 900 : 1}
             onClick={() => onSelectEvent(event.id)}
