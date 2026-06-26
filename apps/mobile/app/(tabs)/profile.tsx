@@ -16,7 +16,7 @@ import {
   Modal,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { auth, contacts, devices, setToken, type SupportLink, type UserDevice } from '@/lib/api';
+import { auth, contacts, devices, setToken, stations, type StationProfile, type SupportLink, type UserDevice } from '@/lib/api';
 import { fetchAddressByCep } from '@/lib/viacep';
 import { clearStorage } from '@/lib/storage';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
@@ -97,6 +97,7 @@ export default function ProfileScreen() {
     latest: LatestAppRelease;
     localBuildNumber: number;
   } | null>(null);
+  const [linkedStation, setLinkedStation] = useState<StationProfile | null>(null);
 
   const appVersion = getAppVersion() ?? '-';
   const appBuildNumber = getAppBuildNumber();
@@ -157,6 +158,10 @@ export default function ProfileScreen() {
   useFocusEffect(
     useCallback(() => {
       load();
+      stations
+        .me()
+        .then(setLinkedStation)
+        .catch(() => setLinkedStation(null));
     }, []),
   );
 
@@ -377,6 +382,25 @@ export default function ProfileScreen() {
           <Text style={styles.logoutButtonText}>Sair da conta</Text>
         </TouchableOpacity>
       </View>
+
+      {linkedStation ? (
+        <View style={styles.card}>
+          <Text style={styles.section}>Estacao movel vinculada</Text>
+          <Text style={styles.value}>{linkedStation.name}</Text>
+          <Text style={styles.hint}>
+            Voce esta cadastrado como rastreador GPS desta estacao. Abra o rastreador e toque em Iniciar rastreio.
+          </Text>
+          <TouchableOpacity
+            style={[primaryButtonStyle, { marginTop: spacing.sm }]}
+            onPress={() => router.push('/(station-tracker)')}
+          >
+            <Text style={{ color: colors.onPrimary, fontWeight: '700', textAlign: 'center' }}>
+              Abrir rastreador GPS
+            </Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
+
       {/* Preferências */}
       <View style={styles.card}>
         <Text style={styles.section}>Permissoes de alerta</Text>

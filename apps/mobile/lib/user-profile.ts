@@ -14,7 +14,7 @@ export function isCaregiverUser(user: User | null | undefined): boolean {
 }
 
 export async function isStationTrackerUser(user: User | null | undefined): Promise<boolean> {
-  if (!user?.id || isCaregiverUser(user)) return false;
+  if (isCaregiverUser(user)) return false;
   try {
     await stations.me();
     return true;

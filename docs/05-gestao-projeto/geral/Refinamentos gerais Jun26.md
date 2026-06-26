@@ -15,7 +15,8 @@
 | [P1 — Operacao/QA](#p1--operacao-e-qa) | Throttle bootstrap 10.3.c |
 | [P2 — Cuidador 9.3](#p2--cuidador-93) | Refinamentos pos-base |
 | [P3 — Pos-MVP](#p3--pos-mvp) | Voz, push, endereco |
-| [Referencia — estacoes](#referencia--operacao-estacoes) | Rastreio movel |
+| [P4 — Rastreio GPS 8.2](#p4--rastreio-gps-82) | Bases, metricas, estabilidade |
+| [Referencia — estacoes](#referencia--operacao-estacoes) | Rastreio movel (8.1) |
 | [Referencias](#referencias) | Planos e sessoes |
 
 ---
@@ -110,14 +111,41 @@ Detalhes: [Plano voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md)
 
 ---
 
-## Referencia — operacao estacoes
+## P4 — Rastreio GPS 8.2
+
+**Objetivo:** evoluir rastreio movel pos-vc41 — bases, filtros, background, metricas e estabilidade.
+
+| Bloco | Escopo | Status |
+|-------|--------|--------|
+| **8.2.a** Estabilidade | FGS, background location, estado persistente | ✅ Codigo (QA + vc42 pendente) |
+| **8.2.b** Config admin | Secao "Rastreio por GPS" em `/admin/config` | ⏳ |
+| **8.2.c** Filtros | Distancia minima + acuracia maxima | ⏳ |
+| **8.2.d** Offline | Fila local + reenvio | ⏳ |
+| **8.2.e** Bases | Garagem + base operacional no CRUD estacao | ⏳ |
+| **8.2.f** Tempo real | SSE estacoes (fallback polling 15s) | ⏳ |
+| **8.2.g** Percurso | Geofence saida/retorno + `StationTrip` | ⏳ |
+| **8.2.h** Atendimento | Parada >= N min → `StationServiceStop` | ⏳ |
+
+**Problema reportado:** APK fecha e pausa rastreio erraticamente — causa raiz: sem foreground service + timer JS-only.
+
+Plano detalhado: [PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md](./PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md)
+
+### Checklist P4 (proximo)
+
+- [x] **8.2.a** FGS + background + persistencia tracking (codigo)
+- [ ] **8.2.a** Build APK vc42 + QA 30 min tela bloqueada
+- [ ] **8.2.b** Variaveis editaveis no painel Web
+
+---
+
+## Referencia — operacao estacoes (8.1)
 
 | Pergunta | Resposta |
 |----------|----------|
 | ID dispositivo? | Nao — vincula **usuario** (`trackerUserId`) |
 | APK separado? | Nao — rota `(station-tracker)` |
 | GPS | A cada **30s**; operador toca **Iniciar rastreio** |
-| Mapa web | Polling **15s** |
+| Mapa web | Polling **15s** *(SSE previsto em 8.2.f)* |
 
 **Servicos:** `PANIC` · `HEALTH` · `ADMINISTRATIVE`
 
@@ -131,8 +159,10 @@ flowchart LR
   P1["P1 QA 10.3.c"]
   P2["P2 9.3 UI horarios"]
   P3["P3 Voz E2E + push"]
+  P4["P4 Rastreio GPS 8.2"]
 
   P0 --> P1 --> P2 --> P3
+  P0 --> P4
 ```
 
 ---
@@ -143,3 +173,4 @@ flowchart LR
 - [Plano escalonamento voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md)
 - [Modo cuidador — regras](../../01-arquitetura/backend/MODO_CUIDADOR_REGRAS_NEGOCIO.md)
 - [Guia deploy servidor](../infra/GUIA_DEPLOY_SERVIDOR_172_21_31_167.md)
+- [Plano rastreio GPS 8.2](./PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md)

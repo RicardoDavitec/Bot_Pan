@@ -1,48 +1,35 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, AppState, StyleSheet, Text, View } from 'react-native';
-import * as Location from 'expo-location';
+import { useFocusEffect } from 'expo-router';
 import { stations, type StationProfile } from '@/lib/api';
+import {
+  getTrackingState,
+  isStationTrackingRunning,
+  reconcileStationTracking,
+  sendImmediateStationPosition,
+  startStationTracking,
+  stopStationTracking,
+} from '@/lib/station-tracking/task';
+import type { StationTrackingState } from '@/lib/station-tracking/state';
 import { colors } from '@/lib/theme';
 
-const SEND_INTERVAL_MS = 30_000;
+const UI_REFRESH_MS = 5_000;
 
 export default function StationTrackerScreen() {
   const [station, setStation] = useState<StationProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tracking, setTracking] = useState(false);
-  const [lastSentAt, setLastSentAt] = useState<string | null>(null);
-  const [lastCoords, setLastCoords] = useState<{ lat: number; lng: number; accuracy?: number | null } | null>(
-    null,
-  );
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [trackingState, setTrackingState] = useState<StationTrackingState>({ active: false });
+  const [toggleLoading, setToggleLoading] = useState(false);
 
-  const sendPosition = useCallback(async () => {
-    const permission = await Location.requestForegroundPermissionsAsync();
-    if (permission.status !== 'granted') {
-      setError('Permissao de localizacao negada.');
-      setTracking(false);
-      return;
+  const refreshTrackingUi = useCallback(async () => {
+    const [state, running] = await Promise.all([getTrackingState(), isStationTrackingRunning()]);
+    setTrackingState(state);
+    setTracking(state.active && running);
+    if (state.lastError) {
+      setError(state.lastError);
     }
-
-    const position = await Location.getCurrentPositionAsync({
-      accuracy: Location.Accuracy.High,
-    });
-
-    await stations.reportPosition({
-      latitude: position.coords.latitude,
-      longitude: position.coords.longitude,
-      accuracyM: position.coords.accuracy ?? undefined,
-      capturedAt: new Date(position.timestamp).toISOString(),
-    });
-
-    setLastCoords({
-      lat: position.coords.latitude,
-      lng: position.coords.longitude,
-      accuracy: position.coords.accuracy,
-    });
-    setLastSentAt(new Date().toISOString());
-    setError(null);
   }, []);
 
   useEffect(() => {
@@ -53,9 +40,10 @@ export default function StationTrackerScreen() {
       setError(null);
       try {
         const profile = await stations.me();
-        if (!cancelled) {
-          setStation(profile);
-        }
+        if (cancelled) return;
+        setStation(profile);
+        await reconcileStationTracking();
+        await refreshTrackingUi();
       } catch (e) {
         if (!cancelled) {
           setError(e instanceof Error ? e.message : 'Falha ao carregar estacao vinculada');
@@ -69,41 +57,60 @@ export default function StationTrackerScreen() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshTrackingUi]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void refreshTrackingUi();
+    }, [refreshTrackingUi]),
+  );
 
   useEffect(() => {
-    if (!station || !tracking) {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
-      }
-      return;
-    }
-
-    void sendPosition().catch((e) => {
-      setError(e instanceof Error ? e.message : 'Falha ao enviar posicao');
-    });
-
-    timerRef.current = setInterval(() => {
-      void sendPosition().catch((e) => {
-        setError(e instanceof Error ? e.message : 'Falha ao enviar posicao');
-      });
-    }, SEND_INTERVAL_MS);
+    const interval = setInterval(() => {
+      void refreshTrackingUi();
+    }, UI_REFRESH_MS);
 
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        void sendPosition().catch(() => {});
+        void reconcileStationTracking().then(() => refreshTrackingUi());
       }
     });
 
     return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
-      }
+      clearInterval(interval);
       subscription.remove();
     };
-  }, [station, tracking, sendPosition]);
+  }, [refreshTrackingUi]);
+
+  async function handleToggleTracking() {
+    if (!station || toggleLoading) return;
+
+    setToggleLoading(true);
+    setError(null);
+
+    try {
+      if (tracking) {
+        await stopStationTracking();
+        setTracking(false);
+      } else {
+        await startStationTracking(station.name);
+        try {
+          await sendImmediateStationPosition();
+        } catch (immediateError) {
+          const message =
+            immediateError instanceof Error ? immediateError.message : 'Falha no envio inicial';
+          setError(message);
+        }
+        setTracking(true);
+      }
+      await refreshTrackingUi();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao alterar rastreio');
+      await refreshTrackingUi();
+    } finally {
+      setToggleLoading(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -122,11 +129,16 @@ export default function StationTrackerScreen() {
     );
   }
 
+  const lastSentAt = trackingState.lastSentAt;
+  const lastCoords = trackingState.lastCoords;
+
   return (
     <View style={styles.container}>
       <View style={styles.card}>
         <Text style={styles.title}>{station.name}</Text>
-        <Text style={styles.subtitle}>Estacao movel — envio automatico de GPS a cada 30s</Text>
+        <Text style={styles.subtitle}>
+          Estacao movel — rastreio continuo com servico em primeiro plano (GPS ~30s)
+        </Text>
         <Text style={styles.meta}>Contato: {station.contactName ?? '—'}</Text>
         <Text style={styles.meta}>Horarios: {station.scheduleNotes ?? '—'}</Text>
       </View>
@@ -134,8 +146,13 @@ export default function StationTrackerScreen() {
       <View style={styles.card}>
         <Text style={styles.label}>Status do rastreio</Text>
         <Text style={tracking ? styles.statusOn : styles.statusOff}>
-          {tracking ? 'Ativo — enviando posicao' : 'Pausado'}
+          {tracking ? 'Ativo — enviando posicao (background OK)' : 'Pausado'}
         </Text>
+        {tracking && (
+          <Text style={styles.meta}>
+            Mantenha a notificacao &quot;VitaGuard — Rastreador&quot; visivel ao usar outro app.
+          </Text>
+        )}
         {lastSentAt && (
           <Text style={styles.meta}>Ultimo envio: {new Date(lastSentAt).toLocaleTimeString('pt-BR')}</Text>
         )}
@@ -149,11 +166,11 @@ export default function StationTrackerScreen() {
       </View>
 
       <Text
-        style={styles.action}
-        onPress={() => setTracking((prev) => !prev)}
+        style={[styles.action, toggleLoading && styles.actionDisabled]}
+        onPress={() => void handleToggleTracking()}
         accessibilityRole="button"
       >
-        {tracking ? 'Pausar rastreio' : 'Iniciar rastreio'}
+        {toggleLoading ? 'Aguarde...' : tracking ? 'Pausar rastreio' : 'Iniciar rastreio'}
       </Text>
     </View>
   );
@@ -213,6 +230,9 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 10,
     overflow: 'hidden',
+  },
+  actionDisabled: {
+    opacity: 0.6,
   },
   muted: {
     color: colors.gray,
