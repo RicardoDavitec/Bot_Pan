@@ -47,6 +47,7 @@ model User {
   uploadedAppReleases AppRelease[]
   caregiverProfile    CaregiverProfile?
   caregiverHealthAssignments CaregiverHealthUser[] @relation("CaregiverHealthAssignments")
+  caregiverScheduleSlots     CaregiverScheduleSlot[] @relation("CaregiverScheduleHealthUser")
   trackedStations     Station[]             @relation("StationTracker")
 }
 
@@ -132,15 +133,19 @@ enum CaregiverWorkPeriod {
 model CaregiverScheduleSlot {
   id                 String              @id @default(uuid())
   caregiverProfileId String              @map("caregiver_profile_id")
+  healthUserId       String?             @map("health_user_id")
   dayOfWeek          Int                 @map("day_of_week")
   period             CaregiverWorkPeriod @default(MORNING)
   startMinutes       Int                 @map("start_minutes")
   endMinutes         Int                 @map("end_minutes")
+  isOvernight        Boolean             @default(false) @map("is_overnight")
 
   caregiverProfile CaregiverProfile @relation(fields: [caregiverProfileId], references: [id], onDelete: Cascade)
+  healthUser       User?            @relation("CaregiverScheduleHealthUser", fields: [healthUserId], references: [id], onDelete: Cascade)
 
-  @@unique([caregiverProfileId, dayOfWeek, period])
+  @@unique([caregiverProfileId, healthUserId, dayOfWeek, period])
   @@index([caregiverProfileId, dayOfWeek])
+  @@index([healthUserId])
 }
 
 model AppRelease {
@@ -221,6 +226,7 @@ model EmergencyContact {
   email              String
   contactUserId      String?   @map("contact_user_id")
   leaveJustification String?   @map("leave_justification")
+  voiceAlertOptIn    Boolean   @default(false) @map("voice_alert_opt_in")
   leftAt             DateTime? @map("left_at")
   createdAt          DateTime  @default(now()) @map("created_at")
 

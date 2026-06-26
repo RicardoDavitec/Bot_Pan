@@ -328,15 +328,24 @@ export function AdminCaregiversPage() {
 
   async function loadHealthUserOptions() {
     try {
-      const users = await apiClient.request<HealthUserListItem[]>('/users');
-      setHealthUserOptions(
-        users
-          .filter((user) => user.role === 'USER' && user.service === 'HEALTH')
-          .map((user) => ({ id: user.id, name: user.name, email: user.email })),
+      const users = await apiClient.request<HealthUserListItem[]>(
+        '/users/search?role=USER&service=HEALTH&limit=50',
       );
+      setHealthUserOptions(users.map((user) => ({ id: user.id, name: user.name, email: user.email })));
     } catch {
       setHealthUserOptions([]);
     }
+  }
+
+  async function searchHealthUsers(query: string): Promise<UserSearchOption[]> {
+    const params = new URLSearchParams({
+      q: query,
+      role: 'USER',
+      service: 'HEALTH',
+      limit: '20',
+    });
+    const users = await apiClient.request<HealthUserListItem[]>(`/users/search?${params.toString()}`);
+    return users.map((user) => ({ id: user.id, name: user.name, email: user.email }));
   }
 
   async function load() {
@@ -611,8 +620,10 @@ export function AdminCaregiversPage() {
             <legend>Titulares HEALTH</legend>
             <CaregiverHealthUsersField
               users={healthUserOptions}
+              linkedUsers={[]}
               selectedIds={newHealthUserIds}
               onChange={setNewHealthUserIds}
+              onSearchUsers={searchHealthUsers}
               disabled={saving === 'create'}
             />
           </fieldset>
@@ -749,8 +760,10 @@ export function AdminCaregiversPage() {
                         {draft && (
                           <CaregiverHealthUsersField
                             users={healthUserOptions}
+                            linkedUsers={item.healthUsers ?? []}
                             selectedIds={draft.healthUserIds}
                             onChange={(healthUserIds) => updateDraft(item.id, { healthUserIds })}
+                            onSearchUsers={searchHealthUsers}
                             disabled={disabled}
                           />
                         )}

@@ -4,10 +4,14 @@ import { resolveEmergencyContactPhone } from '../common/phone.util';
 import { SETTINGS_PATH } from '../admin/config-path';
 import { PrismaService } from '../prisma/prisma.service';
 import { SmsNotificationService } from './sms-notification.service';
+import { VoiceNotificationService } from './voice-notification.service';
 
 type AppSettings = {
   panicEscalationSlaSeconds?: number;
   healthEscalationSlaSeconds?: number;
+  panicVoiceEscalationEnabled?: boolean;
+  panicVoiceDelaySeconds?: number;
+  panicVoiceMaxAttempts?: number;
 };
 
 @Injectable()
@@ -19,6 +23,7 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
   constructor(
     private readonly prisma: PrismaService,
     private readonly smsNotificationService: SmsNotificationService,
+    private readonly voiceNotificationService: VoiceNotificationService,
   ) {}
 
   onModuleInit() {
@@ -105,6 +110,7 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
         });
 
         await this.processSmsFallback(event.id, event.eventType, slaSeconds, event.user.name, event.userId);
+        await this.processVoiceEscalation(event.id, event.eventType, event.createdAt, event.user.name, event.userId, settings);
 
         this.logger.warn(
           `Evento ${event.id} sem leitura no SLA (${event.eventType}); fallback SMS executado`,
@@ -272,5 +278,128 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
     const kind = eventType === 'HEALTH' ? 'saude' : 'panico';
     const linkPart = panicEventId ? ` Acesse: botaodopanico://received/${panicEventId}` : '';
     return `${subject}: ${ownerName ?? 'Uma pessoa'} acionou um evento de ${kind}. Sem resp. em ${slaSeconds}s.${linkPart} Abra o app.`;
+  }
+
+  private async processVoiceEscalation(
+    panicEventId: string,
+    eventType: string,
+    createdAt: Date,
+    ownerName: string | null,
+    ownerUserId: string,
+    settings: AppSettings,
+  ) {
+    if (eventType !== 'PANIC') return;
+    if (!settings.panicVoiceEscalationEnabled) return;
+
+    const voiceDelaySeconds = this.normalizeSla(settings.panicVoiceDelaySeconds, 120);
+    const voiceDueAt = new Date(createdAt.getTime() + voiceDelaySeconds * 1000);
+    if (Date.now() < voiceDueAt.getTime()) return;
+
+    const escalationLogs = (this.prisma as any).panicEscalationLog;
+    const alreadyAttempted = await escalationLogs.findFirst({
+      where: { panicEventId, channel: 'VOICE' },
+      select: { id: true },
+    });
+    if (alreadyAttempted) return;
+
+    const voiceStatus = this.voiceNotificationService.getConfigurationStatus();
+    if (!voiceStatus.enabled || !voiceStatus.configured) {
+      await escalationLogs.create({
+        data: {
+          panicEventId,
+          eventType,
+          channel: 'VOICE',
+          stage: 'VOICE_NOT_CONFIGURED',
+          slaSeconds: voiceDelaySeconds,
+          scheduledFor: voiceDueAt,
+          executedAt: new Date(),
+          status: 'SKIPPED',
+          details: { reason: 'voice_gateway_not_configured' },
+          error: 'voice_gateway_not_configured',
+        },
+      });
+      return;
+    }
+
+    const maxAttempts = Math.max(1, Number(settings.panicVoiceMaxAttempts ?? 1));
+    const contacts = await this.prisma.emergencyContact.findMany({
+      where: { userId: ownerUserId, leftAt: null, voiceAlertOptIn: true },
+      select: {
+        id: true,
+        name: true,
+        phone: true,
+        contactUser: { select: { phone: true } },
+      },
+      orderBy: { createdAt: 'asc' },
+      take: maxAttempts,
+    });
+
+    if (contacts.length === 0) {
+      await escalationLogs.create({
+        data: {
+          panicEventId,
+          eventType,
+          channel: 'VOICE',
+          stage: 'NO_VOICE_RECIPIENT',
+          slaSeconds: voiceDelaySeconds,
+          scheduledFor: voiceDueAt,
+          executedAt: new Date(),
+          status: 'SKIPPED',
+          details: { reason: 'no_opt_in_contacts_with_phone' },
+        },
+      });
+      return;
+    }
+
+    let attemptedCount = 0;
+    for (const contact of contacts) {
+      const candidatePhone = resolveEmergencyContactPhone(contact.phone, contact.contactUser?.phone ?? null);
+      if (!candidatePhone) continue;
+      attemptedCount += 1;
+
+      const result = await this.voiceNotificationService.placeEmergencyCall({
+        to: candidatePhone,
+        panicEventId,
+        eventType,
+        ownerName,
+        contactId: contact.id,
+      });
+
+      await escalationLogs.create({
+        data: {
+          panicEventId,
+          eventType,
+          channel: 'VOICE',
+          stage: 'VOICE_ATTEMPT',
+          targetContactId: contact.id,
+          targetPhone: candidatePhone,
+          slaSeconds: voiceDelaySeconds,
+          scheduledFor: voiceDueAt,
+          executedAt: new Date(),
+          status: result.ok ? 'SENT' : 'FAILED',
+          details: {
+            contactName: contact.name,
+            providerCallSid: result.providerCallSid ?? '',
+          },
+          error: result.ok ? null : result.error ?? 'voice_call_failed',
+        },
+      });
+    }
+
+    if (attemptedCount === 0) {
+      await escalationLogs.create({
+        data: {
+          panicEventId,
+          eventType,
+          channel: 'VOICE',
+          stage: 'NO_VOICE_RECIPIENT',
+          slaSeconds: voiceDelaySeconds,
+          scheduledFor: voiceDueAt,
+          executedAt: new Date(),
+          status: 'SKIPPED',
+          details: { reason: 'no_contacts_with_phone' },
+        },
+      });
+    }
   }
 }

@@ -10,6 +10,7 @@ type UserSearchFieldProps = {
   users: UserSearchOption[];
   selectedUserId: string;
   onSelect: (userId: string) => void;
+  onSearchUsers?: (query: string) => Promise<UserSearchOption[]>;
   disabled?: boolean;
   placeholder?: string;
   hint?: string | null;
@@ -24,6 +25,7 @@ export function UserSearchField({
   users,
   selectedUserId,
   onSelect,
+  onSearchUsers,
   disabled = false,
   placeholder = 'Digite nome ou email do titular...',
   hint = 'Enter ou Tab confirma a primeira correspondencia e carrega os contatos.',
@@ -33,8 +35,10 @@ export function UserSearchField({
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [remoteUsers, setRemoteUsers] = useState<UserSearchOption[]>([]);
+  const [searching, setSearching] = useState(false);
 
-  const selectedUser = users.find((user) => user.id === selectedUserId) ?? null;
+  const selectedUser = users.find((user) => user.id === selectedUserId) ?? remoteUsers.find((user) => user.id === selectedUserId) ?? null;
 
   useEffect(() => {
     if (selectedUser) {
@@ -46,20 +50,45 @@ export function UserSearchField({
     }
   }, [selectedUser, selectedUserId]);
 
+  useEffect(() => {
+    if (!onSearchUsers) {
+      setRemoteUsers([]);
+      return;
+    }
+
+    const normalized = query.trim();
+    if (normalized.length < 2) {
+      setRemoteUsers([]);
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setSearching(true);
+      void onSearchUsers(normalized)
+        .then(setRemoteUsers)
+        .catch(() => setRemoteUsers([]))
+        .finally(() => setSearching(false));
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+  }, [query, onSearchUsers]);
+
+  const sourceUsers = onSearchUsers ? remoteUsers : users;
+
   const suggestions = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     if (!normalized) {
-      return users.slice(0, 12);
+      return sourceUsers.slice(0, 12);
     }
 
-    return users
+    return sourceUsers
       .filter(
         (user) =>
           user.name.toLowerCase().includes(normalized) ||
           user.email.toLowerCase().includes(normalized),
       )
       .slice(0, 15);
-  }, [query, users]);
+  }, [query, sourceUsers]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -131,6 +160,8 @@ export function UserSearchField({
             }
           }}
         />
+
+        {searching && <span className="user-search-loading muted small">Buscando...</span>}
 
         {open && suggestions.length > 0 && (
           <ul className="user-search-suggestions" role="listbox">

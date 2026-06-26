@@ -7,15 +7,21 @@ import {
   ActivityIndicator,
   RefreshControl,
   TouchableOpacity,
+  TextInput,
+  Alert,
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { caregivers, type CaregiverHealthUser } from '@/lib/api';
-import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
+import { colors, spacing, radius, typography, cardStyle, inputStyle } from '@/lib/theme';
 
 export default function CaregiverHealthUsersScreen() {
   const [users, setUsers] = useState<CaregiverHealthUser[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<CaregiverHealthUser[]>([]);
+  const [searching, setSearching] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [linkingId, setLinkingId] = useState<string | null>(null);
   const [error, setError] = useState('');
 
   function load(background = false) {
@@ -41,6 +47,63 @@ export default function CaregiverHealthUsersScreen() {
     }, []),
   );
 
+  async function runSearch(query: string) {
+    setSearchQuery(query);
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      setSearchResults([]);
+      return;
+    }
+
+    setSearching(true);
+    try {
+      const results = await caregivers.searchHealthUsers(trimmed);
+      setSearchResults(results);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Falha na busca');
+      setSearchResults([]);
+    } finally {
+      setSearching(false);
+    }
+  }
+
+  async function linkUser(healthUserId: string) {
+    setLinkingId(healthUserId);
+    setError('');
+    try {
+      const profile = await caregivers.linkHealthUser(healthUserId);
+      setUsers(profile.healthUsers ?? []);
+      setSearchResults((current) => current.filter((item) => item.id !== healthUserId));
+      setSearchQuery('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Falha ao vincular titular');
+    } finally {
+      setLinkingId(null);
+    }
+  }
+
+  function confirmUnlink(user: CaregiverHealthUser) {
+    Alert.alert('Remover titular', `Desvincular ${user.name}?`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Remover',
+        style: 'destructive',
+        onPress: () => {
+          setLinkingId(user.id);
+          void caregivers
+            .unlinkHealthUser(user.id)
+            .then((profile) => {
+              setUsers(profile.healthUsers ?? []);
+            })
+            .catch((err) => {
+              setError(err instanceof Error ? err.message : 'Falha ao remover titular');
+            })
+            .finally(() => setLinkingId(null));
+        },
+      },
+    ]);
+  }
+
   if (loading) {
     return (
       <View style={styles.centered}>
@@ -49,27 +112,51 @@ export default function CaregiverHealthUsersScreen() {
     );
   }
 
-  if (error && users.length === 0) {
-    return (
-      <View style={[styles.centered, styles.errorBox]}>
-        <Text style={styles.error}>{error}</Text>
-        <TouchableOpacity style={styles.retryButton} onPress={() => load(false)}>
-          <Text style={styles.retryButtonText}>Tentar novamente</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.container}>
       <Text style={styles.subtitle}>
-        Titulares do serviço Saúde (HEALTH) associados a você pela administração.
+        Busque e vincule titulares HEALTH que voce assiste. Tambem e possivel vincular pelo painel admin.
       </Text>
+
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+
+      <View style={styles.searchBox}>
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Buscar por nome, e-mail ou CPF..."
+          placeholderTextColor={colors.gray}
+          value={searchQuery}
+          onChangeText={(value) => void runSearch(value)}
+        />
+        {searching ? <ActivityIndicator size="small" color={colors.primary} /> : null}
+      </View>
+
+      {searchResults.length > 0 && (
+        <View style={styles.resultsBox}>
+          {searchResults.map((item) => (
+            <View key={item.id} style={styles.resultRow}>
+              <View style={styles.resultText}>
+                <Text style={styles.name}>{item.name}</Text>
+                <Text style={styles.meta}>{item.email}</Text>
+              </View>
+              <TouchableOpacity
+                style={styles.linkButton}
+                disabled={linkingId === item.id}
+                onPress={() => void linkUser(item.id)}
+              >
+                <Text style={styles.linkButtonText}>{linkingId === item.id ? '...' : 'Vincular'}</Text>
+              </TouchableOpacity>
+            </View>
+          ))}
+        </View>
+      )}
+
       <FlatList
         data={users}
         keyExtractor={(item) => item.id}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}
         contentContainerStyle={users.length === 0 ? styles.emptyContainer : styles.listContent}
+        ListHeaderComponent={<Text style={styles.listTitle}>Titulares vinculados</Text>}
         ListEmptyComponent={
           <Text style={styles.emptyText}>Nenhum titular HEALTH vinculado no momento.</Text>
         }
@@ -79,9 +166,18 @@ export default function CaregiverHealthUsersScreen() {
             <Text style={styles.meta}>{item.email}</Text>
             {item.phone ? <Text style={styles.meta}>Tel: {item.phone}</Text> : null}
             <Text style={styles.meta}>CPF: {item.cpf}</Text>
-            <Text style={[styles.badge, item.active ? styles.badgeActive : styles.badgeInactive]}>
-              {item.active ? 'Ativo' : 'Inativo'}
-            </Text>
+            <View style={styles.cardFooter}>
+              <Text style={[styles.badge, item.active ? styles.badgeActive : styles.badgeInactive]}>
+                {item.active ? 'Ativo' : 'Inativo'}
+              </Text>
+              <TouchableOpacity
+                style={styles.unlinkButton}
+                disabled={linkingId === item.id}
+                onPress={() => confirmUnlink(item)}
+              >
+                <Text style={styles.unlinkButtonText}>Remover</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         )}
       />
@@ -92,15 +188,7 @@ export default function CaregiverHealthUsersScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background },
-  errorBox: { padding: spacing.lg },
-  error: { ...typography.body, color: colors.error, textAlign: 'center', marginBottom: spacing.md },
-  retryButton: {
-    backgroundColor: colors.primary,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.sm,
-  },
-  retryButtonText: { ...typography.button, color: colors.onPrimary },
+  error: { ...typography.bodySmall, color: colors.error, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
   subtitle: {
     ...typography.bodySmall,
     color: colors.gray,
@@ -108,15 +196,51 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     paddingBottom: spacing.sm,
   },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.sm,
+  },
+  searchInput: { ...inputStyle, flex: 1 },
+  resultsBox: {
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.sm,
+    ...cardStyle,
+    gap: spacing.sm,
+  },
+  resultRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  resultText: { flex: 1 },
+  linkButton: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.sm,
+  },
+  linkButtonText: { ...typography.button, color: colors.onPrimary, fontSize: 13 },
+  listTitle: {
+    ...typography.body,
+    fontWeight: '700',
+    color: colors.text,
+    marginBottom: spacing.sm,
+  },
   listContent: { padding: spacing.lg, gap: spacing.md },
   emptyContainer: { flexGrow: 1, justifyContent: 'center', padding: spacing.lg },
   emptyText: { ...typography.body, color: colors.gray, textAlign: 'center' },
   card: { ...cardStyle, gap: spacing.xs },
   name: { ...typography.body, fontWeight: '700', color: colors.text },
   meta: { ...typography.bodySmall, color: colors.gray },
+  cardFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.xs },
+  unlinkButton: {
+    borderWidth: 1,
+    borderColor: colors.error,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.sm,
+  },
+  unlinkButtonText: { ...typography.caption, color: colors.error, fontWeight: '700' },
   badge: {
-    alignSelf: 'flex-start',
-    marginTop: spacing.xs,
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
     borderRadius: radius.full,

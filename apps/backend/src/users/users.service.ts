@@ -2,6 +2,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  BadRequestException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
@@ -44,6 +45,12 @@ export class UsersService {
   async create(dto: CreateUserDto) {
     await this.ensureUniqueFields(dto.email, dto.cpf);
 
+    if ((dto.registrationSource ?? 'ASSISTED_PANEL') === 'ASSISTED_PANEL') {
+      if (!dto.cep?.trim() || !dto.street?.trim() || !dto.number?.trim() || !dto.city?.trim() || !dto.state?.trim()) {
+        throw new BadRequestException('Endereco completo e obrigatorio no cadastro assistido Web');
+      }
+    }
+
     const passwordHash = await bcrypt.hash(dto.password, 10);
 
     return this.prisma.user.create({
@@ -75,6 +82,32 @@ export class UsersService {
     return this.prisma.user.findMany({
       where: { role: { not: 'CUIDADOR' } },
       orderBy: { createdAt: 'desc' },
+      select: userSelect,
+    });
+  }
+
+  async search(params: { q?: string; service?: string; role?: string; limit?: number }) {
+    const q = params.q?.trim();
+    const cpfDigits = q?.replace(/\D/g, '') ?? '';
+    const take = Math.min(Math.max(params.limit ?? 20, 1), 50);
+
+    return this.prisma.user.findMany({
+      where: {
+        ...(params.role ? { role: params.role } : {}),
+        ...(params.service ? { service: params.service } : {}),
+        ...(q
+          ? {
+              OR: [
+                { name: { contains: q, mode: 'insensitive' } },
+                { email: { contains: q, mode: 'insensitive' } },
+                ...(cpfDigits.length >= 3 ? [{ cpf: { contains: cpfDigits } }] : []),
+              ],
+            }
+          : {}),
+        active: true,
+      },
+      orderBy: { name: 'asc' },
+      take,
       select: userSelect,
     });
   }

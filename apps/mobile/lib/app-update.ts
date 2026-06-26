@@ -5,7 +5,7 @@ import { getAppBuildNumber, getAppVariant } from '@/lib/device-signin';
 import { APP_DOWNLOAD_URL } from '@/lib/settings';
 
 const LAST_CHECK_KEY = '@panico_app_update_last_check';
-const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+const CHECK_INTERVAL_MS = __DEV__ ? 60 * 1000 : 6 * 60 * 60 * 1000;
 
 export type LatestAppRelease = {
   id: string;

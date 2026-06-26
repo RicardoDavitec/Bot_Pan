@@ -25,7 +25,7 @@ export type LiveMapStation = {
 
 const STATION_ICON_SIZE = 44;
 
-function stationTrailColor(station: LiveMapStation) {
+export function stationTrailColor(station: LiveMapStation) {
   if (station.service === 'HEALTH') return '#f59e0b';
   if (station.service === 'ADMINISTRATIVE') return '#64748b';
   return '#1e40af';

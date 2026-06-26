@@ -49,8 +49,16 @@ export class CaregiverScheduleSlotDto {
 
   @IsInt({ message: 'Fim deve ser minutos desde meia-noite' })
   @Min(0)
-  @Max(1440)
+  @Max(2880)
   endMinutes!: number;
+
+  @IsOptional()
+  @IsUUID('4', { message: 'healthUserId deve ser UUID valido' })
+  healthUserId?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  isOvernight?: boolean;
 }
 
 export class CreateCaregiverDto {

@@ -218,6 +218,50 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(dto.password, 10);
     const isPublicSignup = (dto.registrationSource ?? 'SELF_REGISTERED') === 'SELF_REGISTERED';
 
+    if (dto.profileType === 'CUIDADOR') {
+      if (!dto.phone || !isValidBrazilPhone(dto.phone)) {
+        throw new BadRequestException('Telefone e obrigatorio para cadastro de cuidador');
+      }
+
+      const phone = normalizePhoneDigits(dto.phone);
+
+      try {
+        const user = await this.prisma.user.create({
+          data: {
+            name: dto.name,
+            email,
+            cpf,
+            passwordHash,
+            role: 'CUIDADOR',
+            phone,
+            accountStatus: isPublicSignup ? 'PENDING' : 'ACTIVE',
+            active: true,
+            supportOnly: false,
+            service: 'HEALTH',
+            registrationSource: dto.registrationSource ?? 'SELF_REGISTERED',
+            mustChangePassword: false,
+          },
+        });
+
+        await this.prisma.caregiverProfile.create({
+          data: { userId: user.id, active: true },
+        });
+
+        if (isPublicSignup) {
+          return {
+            message: 'Cadastro de cuidador recebido. Conta pendente de aprovacao.',
+            accountStatus: 'PENDING',
+          };
+        }
+
+        return await this.generateTokens(user.id);
+      } catch (error) {
+        if (error instanceof HttpException) throw error;
+        this.logger.error('Falha ao registrar cuidador', error instanceof Error ? error.stack : String(error));
+        throw new BadRequestException('Erro ao registrar cuidador');
+      }
+    }
+
     try {
       const user = await this.prisma.user.create({
         data: {

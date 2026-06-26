@@ -277,6 +277,15 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 
 export const caregivers = {
   me: () => api<CaregiverProfile>('/caregivers/me'),
+  searchHealthUsers: (q: string) =>
+    api<CaregiverHealthUser[]>(`/caregivers/me/health-users/search?q=${encodeURIComponent(q)}`),
+  linkHealthUser: (healthUserId: string) =>
+    api<CaregiverProfile>('/caregivers/me/health-users', {
+      method: 'POST',
+      body: JSON.stringify({ healthUserId }),
+    }),
+  unlinkHealthUser: (healthUserId: string) =>
+    api<CaregiverProfile>(`/caregivers/me/health-users/${healthUserId}`, { method: 'DELETE' }),
 };
 
 export const stations = {
@@ -335,6 +344,8 @@ export const auth = {
     city?: string;
     state?: string;
     phone?: string;
+    profileType?: 'USER' | 'CUIDADOR';
+    service?: 'PANIC' | 'HEALTH';
   }) =>
     api<RegisterResult>('/auth/register', {
       method: 'POST',

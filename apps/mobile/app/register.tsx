@@ -11,7 +11,6 @@ import {
   ActivityIndicator,
   Image,
   Alert,
-  Switch,
   Keyboard,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,6 +19,7 @@ import { useRouter } from 'expo-router';
 import { auth, setToken, devices } from '@/lib/api';
 import { setStoredToken, setStoredRefreshToken, setStoredUser } from '@/lib/storage';
 import { registerPushTokenIfPossible } from '@/lib/push-notifications';
+import { resolvePostAuthRoute } from '@/lib/user-profile';
 import {
   buildDeviceIdentifier,
   getAppVersion,
@@ -43,6 +43,8 @@ function formatCpfDisplay(digits: string): string {
   return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9, 11)}`;
 }
 
+type RegisterProfile = 'titular_panic' | 'titular_health' | 'contact' | 'caregiver';
+
 export default function RegisterScreen() {
   const router = useRouter();
   const [firstName, setFirstName] = useState('');
@@ -51,7 +53,7 @@ export default function RegisterScreen() {
   const [phone, setPhone] = useState('');
   const [cpf, setCpf] = useState('');
   const [password, setPassword] = useState('');
-  const [supportOnly, setSupportOnly] = useState(false);
+  const [profileType, setProfileType] = useState<RegisterProfile>('titular_panic');
   const [contactCpfs, setContactCpfs] = useState<string[]>(['', '', '']);
   const [cep, setCep] = useState('');
   const [street, setStreet] = useState('');
@@ -149,7 +151,9 @@ export default function RegisterScreen() {
       setError('Senha deve ter no mínimo 6 caracteres.');
       return;
     }
-    if (!supportOnly) {
+    const isCaregiver = profileType === 'caregiver';
+    const supportOnly = profileType === 'contact';
+    if (!isCaregiver && !supportOnly) {
       const list = [...new Set(contactCpfs.map((s) => stripDigits(s)).filter((s) => s.length === 11))];
       const selfCpf = cpfDigits;
       if (list.some((c) => c === selfCpf)) {
@@ -167,7 +171,9 @@ export default function RegisterScreen() {
         email: email.trim(),
         cpf: cpfDigits,
         password,
-        supportOnly,
+        supportOnly: isCaregiver ? false : supportOnly,
+        profileType: isCaregiver ? 'CUIDADOR' : 'USER',
+        service: profileType === 'titular_health' ? 'HEALTH' : 'PANIC',
         contactCpfs: contactCpfsDigits?.length ? contactCpfsDigits : undefined,
         cep: cep || undefined,
         street: street || undefined,
@@ -253,7 +259,8 @@ export default function RegisterScreen() {
     }
 
     registerPushTokenIfPossible(user?.id).catch(() => {});
-    router.replace('/(tabs)');
+    const route = await resolvePostAuthRoute(user);
+    router.replace(route);
   }
 
   if (!ENABLE_REGISTRATION) {
@@ -362,21 +369,34 @@ export default function RegisterScreen() {
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.section}>Tipo de uso</Text>
-        <View style={styles.switchRow}>
-          <Text style={styles.switchLabel}>Sou apenas contato de apoio</Text>
-          <Switch
-            value={supportOnly}
-            onValueChange={setSupportOnly}
-            trackColor={{ false: colors.border, true: colors.primary }}
-            thumbColor={colors.background}
-          />
+        <Text style={styles.section}>Tipo de perfil</Text>
+        <View style={styles.profileTypeRow}>
+          {([
+            ['titular_panic', 'Titular panico'],
+            ['titular_health', 'Titular saude'],
+            ['contact', 'Contato de apoio'],
+            ['caregiver', 'Cuidador'],
+          ] as const).map(([value, label]) => (
+            <TouchableOpacity
+              key={value}
+              style={[styles.profileTypeChip, profileType === value && styles.profileTypeChipActive]}
+              onPress={() => setProfileType(value)}
+            >
+              <Text style={[styles.profileTypeChipText, profileType === value && styles.profileTypeChipTextActive]}>
+                {label}
+              </Text>
+            </TouchableOpacity>
+          ))}
         </View>
         <Text style={styles.hint}>
-          Se você só vai receber alertas de alguém (não vai cadastrar seus próprios contatos de emergência), marque esta opção.
+          {profileType === 'caregiver'
+            ? 'Cuidadores atendem titulares do servico Saude. Cadastro pode ficar pendente de aprovacao.'
+            : profileType === 'contact'
+              ? 'Voce recebera alertas de titulares que o vinculem como contato de apoio.'
+              : 'Titulares podem cadastrar contatos de emergencia e acionar alertas.'}
         </Text>
 
-        {!supportOnly && (
+        {profileType !== 'caregiver' && profileType !== 'contact' && (
           <>
             <Text style={styles.section}>Contatos de emergência (até 3)</Text>
             <Text style={styles.hint}>
@@ -585,6 +605,17 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   switchLabel: { ...typography.body, color: colors.text },
+  profileTypeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.sm },
+  profileTypeChip: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  profileTypeChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  profileTypeChipText: { ...typography.caption, color: colors.text },
+  profileTypeChipTextActive: { color: colors.onPrimary, fontWeight: '700' },
   input: { ...inputStyle, marginBottom: spacing.md },
   passwordRow: {
     ...inputStyle,

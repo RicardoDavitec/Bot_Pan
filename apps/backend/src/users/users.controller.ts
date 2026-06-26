@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Request,
   UseGuards,
 } from '@nestjs/common';
@@ -42,6 +43,22 @@ export class UsersController {
   @ApiResponse({ status: 200, description: 'Lista de usuários' })
   findAll() {
     return this.usersService.findAll();
+  }
+
+  @Get('search')
+  @ApiOperation({ summary: 'Busca usuarios por nome, email ou CPF' })
+  search(
+    @Query('q') q?: string,
+    @Query('service') service?: string,
+    @Query('role') role?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.usersService.search({
+      q,
+      service,
+      role,
+      limit: limit ? Number(limit) : undefined,
+    });
   }
 
   @Get('pending')

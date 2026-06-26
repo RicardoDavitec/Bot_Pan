@@ -9,19 +9,31 @@ export type CaregiverHealthUserSummary = {
 
 type CaregiverHealthUsersFieldProps = {
   users: UserSearchOption[];
+  linkedUsers: CaregiverHealthUserSummary[];
   selectedIds: string[];
   onChange: (ids: string[]) => void;
+  onSearchUsers?: (query: string) => Promise<UserSearchOption[]>;
   disabled?: boolean;
 };
 
+function toSearchOption(user: CaregiverHealthUserSummary): UserSearchOption {
+  return { id: user.id, name: user.name, email: user.email };
+}
+
 export function CaregiverHealthUsersField({
   users,
+  linkedUsers,
   selectedIds,
   onChange,
+  onSearchUsers,
   disabled = false,
 }: CaregiverHealthUsersFieldProps) {
+  const optionById = new Map<string, UserSearchOption>();
+  for (const user of users) optionById.set(user.id, user);
+  for (const user of linkedUsers) optionById.set(user.id, toSearchOption(user));
+
   const selectedUsers = selectedIds
-    .map((id) => users.find((user) => user.id === id))
+    .map((id) => optionById.get(id))
     .filter((user): user is UserSearchOption => Boolean(user));
 
   function addUser(userId: string) {
@@ -39,8 +51,9 @@ export function CaregiverHealthUsersField({
         users={users.filter((user) => !selectedIds.includes(user.id))}
         selectedUserId=""
         onSelect={addUser}
+        onSearchUsers={onSearchUsers}
         disabled={disabled}
-        placeholder="Buscar titular HEALTH por nome ou e-mail..."
+        placeholder="Buscar titular HEALTH por nome, e-mail ou CPF..."
         hint="Somente usuários titulares do serviço Saúde (HEALTH). Pânico não é permitido."
         compact
       />

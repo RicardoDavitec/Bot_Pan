@@ -40,6 +40,8 @@ type ScheduleSlotInput = {
   period: CaregiverWorkPeriodDto;
   startMinutes: number;
   endMinutes: number;
+  healthUserId?: string | null;
+  isOvernight?: boolean;
 };
 
 function mapCaregiver(profile: {
@@ -66,6 +68,8 @@ function mapCaregiver(profile: {
     period: string;
     startMinutes: number;
     endMinutes: number;
+    healthUserId: string | null;
+    isOvernight: boolean;
   }[];
   healthUsers: {
     healthUser: {
@@ -111,6 +115,8 @@ function mapCaregiver(profile: {
         period: slot.period,
         startMinutes: slot.startMinutes,
         endMinutes: slot.endMinutes,
+        healthUserId: slot.healthUserId,
+        isOvernight: slot.isOvernight,
       })),
     createdAt: profile.createdAt,
     updatedAt: profile.updatedAt,
@@ -193,6 +199,8 @@ export class CaregiversService {
             period: slot.period,
             startMinutes: slot.startMinutes,
             endMinutes: slot.endMinutes,
+            healthUserId: slot.healthUserId ?? null,
+            isOvernight: slot.isOvernight ?? false,
           })),
         });
       }
@@ -286,6 +294,8 @@ export class CaregiversService {
               period: slot.period,
               startMinutes: slot.startMinutes,
               endMinutes: slot.endMinutes,
+              healthUserId: slot.healthUserId ?? null,
+              isOvernight: slot.isOvernight ?? false,
             })),
           });
         }
@@ -313,6 +323,113 @@ export class CaregiversService {
     });
 
     return mapCaregiver(profile);
+  }
+
+  async searchHealthUsersForMe(userId: string, q?: string) {
+    const profile = await this.prisma.caregiverProfile.findUnique({
+      where: { userId },
+      select: { id: true, active: true },
+    });
+
+    if (!profile?.active) {
+      throw new ForbiddenException('Perfil de cuidador inativo');
+    }
+
+    const query = q?.trim();
+    const cpfDigits = query?.replace(/\D/g, '') ?? '';
+
+    const linked = await this.prisma.caregiverHealthUser.findMany({
+      where: { caregiverProfileId: profile.id },
+      select: { healthUserId: true },
+    });
+    const linkedIds = linked.map((item) => item.healthUserId);
+
+    return this.prisma.user.findMany({
+      where: {
+        role: 'USER',
+        service: 'HEALTH',
+        active: true,
+        id: { notIn: linkedIds },
+        ...(query
+          ? {
+              OR: [
+                { name: { contains: query, mode: 'insensitive' } },
+                { email: { contains: query, mode: 'insensitive' } },
+                ...(cpfDigits.length >= 3 ? [{ cpf: { contains: cpfDigits } }] : []),
+              ],
+            }
+          : {}),
+      },
+      orderBy: { name: 'asc' },
+      take: 20,
+      select: { id: true, name: true, email: true, cpf: true, phone: true, service: true, active: true },
+    });
+  }
+
+  async linkHealthUserMe(userId: string, healthUserId: string) {
+    const profile = await this.prisma.caregiverProfile.findUnique({
+      where: { userId },
+      select: { id: true, active: true },
+    });
+
+    if (!profile?.active) {
+      throw new ForbiddenException('Perfil de cuidador inativo');
+    }
+
+    await this.validateHealthUserIds([healthUserId]);
+
+    const existing = await this.prisma.caregiverHealthUser.findUnique({
+      where: {
+        caregiverProfileId_healthUserId: {
+          caregiverProfileId: profile.id,
+          healthUserId,
+        },
+      },
+    });
+
+    if (existing) {
+      throw new ConflictException('Titular HEALTH ja vinculado a este cuidador');
+    }
+
+    await this.prisma.caregiverHealthUser.create({
+      data: {
+        caregiverProfileId: profile.id,
+        healthUserId,
+      },
+    });
+
+    return this.findMe(userId);
+  }
+
+  async unlinkHealthUserMe(userId: string, healthUserId: string) {
+    const profile = await this.prisma.caregiverProfile.findUnique({
+      where: { userId },
+      select: { id: true, active: true },
+    });
+
+    if (!profile?.active) {
+      throw new ForbiddenException('Perfil de cuidador inativo');
+    }
+
+    const deleted = await this.prisma.caregiverHealthUser.deleteMany({
+      where: {
+        caregiverProfileId: profile.id,
+        healthUserId,
+      },
+    });
+
+    if (deleted.count === 0) {
+      throw new NotFoundException('Vinculo com titular HEALTH nao encontrado');
+    }
+
+    await this.prisma.caregiverScheduleSlot.deleteMany({
+      where: {
+        caregiverProfileId: profile.id,
+        healthUserId,
+      },
+    });
+
+    return this.findMe(userId);
   }
 
   async remove(id: string) {
@@ -374,11 +491,21 @@ export class CaregiversService {
     return schedules
       .filter((slot) => !(slot.startMinutes === 0 && slot.endMinutes === 0))
       .map((slot) => {
+        const isOvernight = slot.isOvernight ?? false;
         let endMinutes = slot.endMinutes;
-        if (endMinutes === 0 && slot.startMinutes > 0) {
+
+        if (isOvernight && endMinutes <= slot.startMinutes) {
+          endMinutes += 1440;
+        } else if (!isOvernight && endMinutes === 0 && slot.startMinutes > 0) {
           endMinutes = 1440;
         }
-        return { ...slot, endMinutes };
+
+        return {
+          ...slot,
+          healthUserId: slot.healthUserId ?? null,
+          isOvernight,
+          endMinutes,
+        };
       });
   }
 
@@ -390,17 +517,63 @@ export class CaregiversService {
         );
       }
 
-      if (slot.endMinutes <= slot.startMinutes) {
+      const isOvernight = slot.isOvernight ?? false;
+      if (!isOvernight && slot.endMinutes <= slot.startMinutes) {
         throw new BadRequestException(
           `Horário inválido no dia ${slot.dayOfWeek} (${slot.period}): fim deve ser maior que início`,
         );
       }
+
+      if (isOvernight && slot.endMinutes <= slot.startMinutes) {
+        throw new BadRequestException(
+          `Horário inválido no dia ${slot.dayOfWeek} (${slot.period}): turno pernoite exige fim após início`,
+        );
+      }
     }
 
-    const keys = schedules.map((slot) => `${slot.dayOfWeek}-${slot.period}`);
+    const keys = schedules.map(
+      (slot) => `${slot.healthUserId ?? 'global'}-${slot.dayOfWeek}-${slot.period}`,
+    );
     if (new Set(keys).size !== keys.length) {
       throw new BadRequestException('Não repita o mesmo dia e período nos horários');
     }
+
+    this.validateScheduleOverlap(schedules);
+  }
+
+  private validateScheduleOverlap(schedules: ScheduleSlotInput[]) {
+    const byDay = new Map<number, ScheduleSlotInput[]>();
+    for (const slot of schedules) {
+      const list = byDay.get(slot.dayOfWeek) ?? [];
+      list.push(slot);
+      byDay.set(slot.dayOfWeek, list);
+    }
+
+    for (const [dayOfWeek, daySlots] of byDay.entries()) {
+      for (let i = 0; i < daySlots.length; i += 1) {
+        for (let j = i + 1; j < daySlots.length; j += 1) {
+          const a = daySlots[i];
+          const b = daySlots[j];
+          const aOwner = a.healthUserId ?? 'global';
+          const bOwner = b.healthUserId ?? 'global';
+          if (aOwner === bOwner) continue;
+
+          if (this.scheduleIntervalsOverlap(a, b)) {
+            throw new BadRequestException(
+              `Conflito de horario: titulares diferentes no dia ${dayOfWeek} (${a.period}/${b.period})`,
+            );
+          }
+        }
+      }
+    }
+  }
+
+  private scheduleIntervalsOverlap(a: ScheduleSlotInput, b: ScheduleSlotInput): boolean {
+    const aStart = a.startMinutes;
+    const aEnd = a.endMinutes;
+    const bStart = b.startMinutes;
+    const bEnd = b.endMinutes;
+    return aStart < bEnd && bStart < aEnd;
   }
 
   private async ensureUniqueFields(

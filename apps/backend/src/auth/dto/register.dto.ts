@@ -93,4 +93,8 @@ export class RegisterDto {
   @IsOptional()
   @IsString({ message: 'phone deve ser string' })
   phone?: string;
+
+  @IsOptional()
+  @IsIn(['USER', 'CUIDADOR'], { message: 'profileType deve ser USER ou CUIDADOR' })
+  profileType?: 'USER' | 'CUIDADOR';
 }

@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Request,
   UseGuards,
 } from '@nestjs/common';
@@ -28,6 +29,36 @@ export class CaregiversController {
   @ApiOperation({ summary: 'Perfil do cuidador autenticado (mobile)' })
   findMe(@Request() req: { user: { id: string } }) {
     return this.caregiversService.findMe(req.user.id);
+  }
+
+  @Get('me/health-users/search')
+  @Roles('CUIDADOR')
+  @ApiOperation({ summary: 'Busca titulares HEALTH para vinculo self-service' })
+  searchHealthUsers(
+    @Request() req: { user: { id: string } },
+    @Query('q') q?: string,
+  ) {
+    return this.caregiversService.searchHealthUsersForMe(req.user.id, q);
+  }
+
+  @Post('me/health-users')
+  @Roles('CUIDADOR')
+  @ApiOperation({ summary: 'Vincula titular HEALTH ao cuidador autenticado' })
+  linkHealthUser(
+    @Request() req: { user: { id: string } },
+    @Body() body: { healthUserId: string },
+  ) {
+    return this.caregiversService.linkHealthUserMe(req.user.id, body.healthUserId);
+  }
+
+  @Delete('me/health-users/:healthUserId')
+  @Roles('CUIDADOR')
+  @ApiOperation({ summary: 'Remove titular HEALTH do cuidador autenticado' })
+  unlinkHealthUser(
+    @Request() req: { user: { id: string } },
+    @Param('healthUserId') healthUserId: string,
+  ) {
+    return this.caregiversService.unlinkHealthUserMe(req.user.id, healthUserId);
   }
 
   @Get()

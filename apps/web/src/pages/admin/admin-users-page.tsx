@@ -268,6 +268,11 @@ export function AdminUsersPage() {
     setError(null);
     setMessage(null);
     try {
+      if (!newUser.cep.trim() || !newUser.street.trim() || !newUser.number.trim() || !newUser.city.trim() || !newUser.state.trim()) {
+        setError('Endereco completo e obrigatorio no cadastro Web (CEP, logradouro, numero, cidade e UF).');
+        return;
+      }
+
       const profilePayload = profileToPayload(newUser.profile);
       await apiClient.request('/users', {
         method: 'POST',
@@ -497,7 +502,7 @@ export function AdminUsersPage() {
           </fieldset>
 
           <fieldset className="crud-form-section">
-            <legend>Endereço (opcional)</legend>
+            <legend>Endereço (obrigatório)</legend>
             <div className="crud-form-grid">
               <label className="crud-field-narrow">
                 CEP
