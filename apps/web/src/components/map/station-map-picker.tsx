@@ -1,5 +1,6 @@
 import { GoogleMap, MarkerF, useJsApiLoader } from '@react-google-maps/api';
 import { useEffect, useRef } from 'react';
+import { googleMapsLoaderOptions } from '../../lib/google-maps-loader';
 
 type StationMapPickerProps = {
   apiKey?: string;
@@ -20,10 +21,7 @@ export function StationMapPicker({
   onChange,
   height = 280,
 }: StationMapPickerProps) {
-  const { isLoaded, loadError } = useJsApiLoader({
-    id: 'station-map-picker-loader',
-    googleMapsApiKey: apiKey ?? '',
-  });
+  const { isLoaded, loadError } = useJsApiLoader(googleMapsLoaderOptions(apiKey ?? ''));
   const mapRef = useRef<google.maps.Map | null>(null);
 
   const hasCoords = Number.isFinite(latitude) && Number.isFinite(longitude);

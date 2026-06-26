@@ -10,6 +10,7 @@ import {
   type LiveMapStation,
 } from '../../lib/station-map-icons';
 import { urgencyClass } from '../../pages/admin/live-events-types';
+import { googleMapsLoaderOptions } from '../../lib/google-maps-loader';
 
 export type { LiveMapStation } from '../../lib/station-map-icons';
 
@@ -51,10 +52,7 @@ export function EventsLiveMap({
   onSelectEvent,
   onHoverEvent,
 }: EventsLiveMapProps) {
-  const { isLoaded, loadError } = useJsApiLoader({
-    id: 'events-live-map-loader',
-    googleMapsApiKey: apiKey ?? '',
-  });
+  const { isLoaded, loadError } = useJsApiLoader(googleMapsLoaderOptions(apiKey ?? ''));
 
   const mapRef = useRef<google.maps.Map | null>(null);
   const lastBoundsSignature = useRef<string>('');
