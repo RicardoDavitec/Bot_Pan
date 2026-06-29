@@ -166,8 +166,9 @@ export function EventsLiveMap({
           <code>https://panico.franca.sp.gov.br/*</code>.
         </p>
         <p className="small">
-          No console do navegador, confira erros como <code>RefererNotAllowedMapError</code> ou{' '}
-          <code>ApiNotActivatedMapError</code>. Veja{' '}
+          Erro tipico: <code>ApiTargetBlockedMapError</code> — a chave permite so APIs Firebase e bloqueia{' '}
+          <strong>Maps JavaScript API</strong>. Adicione essa API nas restricoes da Browser Key (ou crie chave
+          dedicada para o mapa web). Veja{' '}
           <code>docs/05-gestao-projeto/infra/GCP_VITAGUARD_FRANCA_CHAVES.md</code>.
         </p>
       </div>

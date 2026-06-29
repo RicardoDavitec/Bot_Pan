@@ -67,6 +67,7 @@ Projeto **vitaguard-franca** → APIs e servicos → Credenciais → Browser Key
 
 1. Abrir `/admin/eventos` → F12 → Console.
 2. Erros comuns:
+   - **`ApiTargetBlockedMapError`** → restricao de API da chave **nao inclui Maps JavaScript API** (tipico em Browser Key Firebase). Corrigir em Credenciais → editar chave → Restricoes de API → adicionar **Maps JavaScript API** (ou criar chave nova so para o mapa web).
    - `RefererNotAllowedMapError` → referrer HTTP nao autorizado na chave.
    - `ApiNotActivatedMapError` → Maps JavaScript API nao ativada no projeto.
    - `InvalidKeyMapError` → chave errada ou revogada.

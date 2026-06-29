@@ -2,7 +2,9 @@
 
 > **Fonte de direcao:** este arquivo define o que falta fazer. Detalhes de sessao ficam nos links de referencia.
 
-**Ultima execucao:** 26/06/26 — sequencia P0→P3 (implementacao codigo + script deploy).
+**Ultima execucao:** 29/06/26 — sync git, APK vc44, fixes mapa eventos ao vivo, diagnostico GCP Maps.
+
+**Bloqueio atual:** mapa em producao com `ApiTargetBlockedMapError` — ajustar Browser Key no vitaguard-franca (ver [sessao 29/06](SESSAO_2026-06-29_MAPA_EVENTOS_GCP.md)).
 
 ---
 
@@ -125,8 +127,9 @@ Detalhes: [Plano voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md)
 | **8.2.f** Tempo real | SSE estacoes (fallback polling 15s) | ✅ Codigo *(deploy)* |
 | **8.2.g** Percurso | Geofence saida/retorno + `StationTrip` | ✅ Codigo *(deploy + migrate)* |
 | **8.2.h** Atendimento | Parada >= N min → `StationServiceStop` | ✅ Codigo *(deploy + migrate)* |
+| **Mapa ao vivo** | Fix polyline + auth GCP | ⏳ Codigo ✅; GCP Browser Key pendente |
 
-**Problema reportado:** APK fecha e pausa rastreio erraticamente — causa raiz: sem foreground service + timer JS-only.
+**Problema reportado (29/06):** mapa `/admin/eventos` — `ApiTargetBlockedMapError` (Browser Key sem Maps JavaScript API nas restricoes). Ver [SESSAO_2026-06-29](SESSAO_2026-06-29_MAPA_EVENTOS_GCP.md).
 
 Plano detalhado: [PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md](./PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md)
 
@@ -136,7 +139,11 @@ Plano detalhado: [PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md](./PLANO_RASTREIO_GP
 - [x] **8.2.a** Build APK vc42 + QA 30 min tela bloqueada
 - [x] **8.2.b** Variaveis editaveis no painel Web + Snap to Roads
 - [x] **8.2.b** Deploy servidor (backend + frontend Docker)
-- [ ] **8.2.c–h** Deploy servidor + migrate + APK vc44
+- [x] **8.2.d** Build APK vc44 (fila offline)
+- [x] **Mapa** Fix crash polyline + polylines nativas (commits web)
+- [ ] **GCP** Browser Key: incluir Maps JavaScript API (`ApiTargetBlockedMapError`)
+- [ ] **Mapa** QA producao apos GCP + rebuild frontend
+- [ ] **8.2.c–h** Deploy servidor + migrate completo (se pendente)
 
 ---
 
@@ -147,7 +154,7 @@ Plano detalhado: [PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md](./PLANO_RASTREIO_GP
 | ID dispositivo? | Nao — vincula **usuario** (`trackerUserId`) |
 | APK separado? | Nao — rota `(station-tracker)` |
 | GPS | A cada **30s**; operador toca **Iniciar rastreio** |
-| Mapa web | Polling **15s** *(SSE previsto em 8.2.f)* |
+| Mapa web | Polling **15s** + SSE estacoes (fallback polling) |
 
 **Servicos:** `PANIC` · `HEALTH` · `ADMINISTRATIVE`
 
@@ -171,6 +178,7 @@ flowchart LR
 
 ## Referencias
 
+- [Sessao 29/06 — mapa eventos e GCP](SESSAO_2026-06-29_MAPA_EVENTOS_GCP.md)
 - [Sessao 25/06 — Fase 8.1 estacoes](SESSAO_2026-06-25_FASE_8_1_ESTACOES.md)
 - [Plano escalonamento voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md)
 - [Modo cuidador — regras](../../01-arquitetura/backend/MODO_CUIDADOR_REGRAS_NEGOCIO.md)
