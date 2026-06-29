@@ -118,6 +118,16 @@ export type MockAppSettings = {
   panicPushReminderEnabled?: boolean;
   panicPushReminderIntervalSeconds?: number;
   panicPushReminderMaxCount?: number;
+  gpsTrackingEnabled?: boolean;
+  gpsSendIntervalSeconds?: number;
+  gpsMinDistanceMeters?: number;
+  gpsMaxAccuracyMeters?: number;
+  gpsGeofenceRadiusMeters?: number;
+  gpsStopMinDurationSeconds?: number;
+  gpsStopMaxSpeedKmh?: number;
+  gpsOfflineQueueMaxItems?: number;
+  gpsBackgroundTrackingEnabled?: boolean;
+  gpsSnapToRoadsEnabled?: boolean;
 };
 
 export type MockAppRelease = {
@@ -337,6 +347,16 @@ export function createDefaultMockStore(): MockStoreData {
       panicPushReminderEnabled: true,
       panicPushReminderIntervalSeconds: 45,
       panicPushReminderMaxCount: 3,
+      gpsTrackingEnabled: true,
+      gpsSendIntervalSeconds: 30,
+      gpsMinDistanceMeters: 15,
+      gpsMaxAccuracyMeters: 80,
+      gpsGeofenceRadiusMeters: 120,
+      gpsStopMinDurationSeconds: 120,
+      gpsStopMaxSpeedKmh: 8,
+      gpsOfflineQueueMaxItems: 200,
+      gpsBackgroundTrackingEnabled: true,
+      gpsSnapToRoadsEnabled: true,
     },
     appReleases: createDefaultAppReleases(),
   };

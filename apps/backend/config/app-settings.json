@@ -7,5 +7,15 @@
   "healthEscalationSlaSeconds": 180,
   "panicPushReminderEnabled": true,
   "panicPushReminderIntervalSeconds": 30,
-  "panicPushReminderMaxCount": 6
+  "panicPushReminderMaxCount": 6,
+  "gpsTrackingEnabled": true,
+  "gpsSendIntervalSeconds": 30,
+  "gpsMinDistanceMeters": 15,
+  "gpsMaxAccuracyMeters": 80,
+  "gpsGeofenceRadiusMeters": 120,
+  "gpsStopMinDurationSeconds": 120,
+  "gpsStopMaxSpeedKmh": 8,
+  "gpsOfflineQueueMaxItems": 200,
+  "gpsBackgroundTrackingEnabled": true,
+  "gpsSnapToRoadsEnabled": true
 }
