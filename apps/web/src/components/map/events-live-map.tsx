@@ -1,6 +1,7 @@
-import { GoogleMap, InfoWindow, MarkerF, PolylineF, useJsApiLoader } from '@react-google-maps/api';
-import { useEffect, useMemo, useRef } from 'react';
-import { isValidGoogleMapsPath, toGoogleMapsPath } from '../../lib/location-trail';
+import { GoogleMap, InfoWindow, MarkerF, useJsApiLoader } from '@react-google-maps/api';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { toGoogleMapsPath } from '../../lib/location-trail';
+import { type MapTrailOverlay, useMapPolylines } from './use-map-polylines';
 import { DisplayLiveEvent } from '../../lib/group-live-events';
 import {
   iconByEventType,
@@ -30,7 +31,6 @@ const MULTI_EVENT_PADDING = 76;
 const GoogleMapCompat = GoogleMap as unknown as React.ComponentType<any>;
 const InfoWindowCompat = InfoWindow as unknown as React.ComponentType<any>;
 const MarkerCompat = MarkerF as unknown as React.ComponentType<any>;
-const PolylineCompat = PolylineF as unknown as React.ComponentType<any>;
 
 function hasCoordinates(latitude: unknown, longitude: unknown) {
   return Number.isFinite(Number(latitude)) && Number.isFinite(Number(longitude));
@@ -52,6 +52,7 @@ export function EventsLiveMap({
   const { isLoaded, loadError } = useJsApiLoader(googleMapsLoaderOptions(apiKey ?? ''));
 
   const mapRef = useRef<google.maps.Map | null>(null);
+  const [mapInstance, setMapInstance] = useState<google.maps.Map | null>(null);
   const lastBoundsSignature = useRef<string>('');
 
   const mappableEvents = events.filter(hasEventCoordinates);
@@ -61,6 +62,35 @@ export function EventsLiveMap({
   const selectedEvent = mappableEvents.find((ev) => ev.id === selectedEventId) ?? null;
   const hoveredEvent = mappableEvents.find((ev) => ev.id === hoveredEventId) ?? null;
   const infoEvent = selectedEvent ?? hoveredEvent;
+
+  const trailOverlays = useMemo(() => {
+    const overlays: MapTrailOverlay[] = [];
+
+    for (const event of mappableEvents) {
+      const path = toGoogleMapsPath(event.locationTrail);
+      overlays.push({
+        id: `event-${event.id}`,
+        path,
+        strokeColor: event.eventType === 'HEALTH' ? '#f59e0b' : '#ef4444',
+        strokeOpacity: 0.9,
+        zIndex: 2,
+      });
+    }
+
+    for (const station of mappableStations) {
+      overlays.push({
+        id: `station-${station.id}`,
+        path: toGoogleMapsPath(station.positionTrail),
+        strokeColor: stationTrailColor(station),
+        strokeOpacity: 0.85,
+        zIndex: 1,
+      });
+    }
+
+    return overlays;
+  }, [mappableEvents, mappableStations]);
+
+  useMapPolylines(mapInstance, trailOverlays);
 
   const boundsSignature = useMemo(() => {
     const eventPart = mappableEvents
@@ -138,9 +168,11 @@ export function EventsLiveMap({
       zoom={4}
       onLoad={(map: google.maps.Map) => {
         mapRef.current = map;
+        setMapInstance(map);
       }}
       onUnmount={() => {
         mapRef.current = null;
+        setMapInstance(null);
       }}
       options={{
         disableDefaultUI: true,
@@ -157,44 +189,6 @@ export function EventsLiveMap({
         ],
       }}
     >
-      {mappableEvents.map((event) => {
-        const path = toGoogleMapsPath(event.locationTrail);
-        if (!isValidGoogleMapsPath(path)) return null;
-
-        return (
-          <PolylineCompat
-            key={`${event.id}-trail-${path.length}-${path[0].lat}-${path[path.length - 1].lat}`}
-            path={path}
-            options={{
-              strokeColor: event.eventType === 'HEALTH' ? '#f59e0b' : '#ef4444',
-              strokeOpacity: 0.9,
-              strokeWeight: 3,
-              geodesic: true,
-              zIndex: 2,
-            }}
-          />
-        );
-      })}
-
-      {mappableStations.map((station) => {
-        const trail = toGoogleMapsPath(station.positionTrail);
-        if (!isValidGoogleMapsPath(trail)) return null;
-
-        return (
-          <PolylineCompat
-            key={`${station.id}-trail-${trail.length}-${trail[0].lat}-${trail[trail.length - 1].lat}`}
-            path={trail}
-            options={{
-              strokeColor: stationTrailColor(station),
-              strokeOpacity: 0.85,
-              strokeWeight: 3,
-              geodesic: true,
-              zIndex: 1,
-            }}
-          />
-        );
-      })}
-
       {mappableStations.map((station) => (
         <MarkerCompat
           key={`station-${station.id}`}
