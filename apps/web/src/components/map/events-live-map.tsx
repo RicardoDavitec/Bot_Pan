@@ -1,5 +1,6 @@
 import { GoogleMap, InfoWindow, MarkerF, useJsApiLoader } from '@react-google-maps/api';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { GM_AUTH_FAILURE_EVENT, hasGoogleMapsAuthFailure } from '../../lib/google-maps-auth';
 import { toGoogleMapsPath } from '../../lib/location-trail';
 import { type MapTrailOverlay, useMapPolylines } from './use-map-polylines';
 import { DisplayLiveEvent } from '../../lib/group-live-events';
@@ -50,6 +51,13 @@ export function EventsLiveMap({
   onHoverEvent,
 }: EventsLiveMapProps) {
   const { isLoaded, loadError } = useJsApiLoader(googleMapsLoaderOptions(apiKey ?? ''));
+  const [authFailure, setAuthFailure] = useState(() => hasGoogleMapsAuthFailure());
+
+  useEffect(() => {
+    const onAuthFailure = () => setAuthFailure(true);
+    window.addEventListener(GM_AUTH_FAILURE_EVENT, onAuthFailure);
+    return () => window.removeEventListener(GM_AUTH_FAILURE_EVENT, onAuthFailure);
+  }, []);
 
   const mapRef = useRef<google.maps.Map | null>(null);
   const [mapInstance, setMapInstance] = useState<google.maps.Map | null>(null);
@@ -144,6 +152,24 @@ export function EventsLiveMap({
       <div className="events-map-fallback">
         <h3>Mapa indisponivel</h3>
         <p>Defina <code>VITE_GOOGLE_MAPS_API_KEY</code> para habilitar o mapa ao vivo.</p>
+      </div>
+    );
+  }
+
+  if (authFailure) {
+    return (
+      <div className="events-map-fallback">
+        <h3>Google Maps recusou a chave de API</h3>
+        <p>
+          A Browser Key do projeto <strong>vitaguard-franca</strong> precisa permitir{' '}
+          <strong>Maps JavaScript API</strong> e o referrer{' '}
+          <code>https://panico.franca.sp.gov.br/*</code>.
+        </p>
+        <p className="small">
+          No console do navegador, confira erros como <code>RefererNotAllowedMapError</code> ou{' '}
+          <code>ApiNotActivatedMapError</code>. Veja{' '}
+          <code>docs/05-gestao-projeto/infra/GCP_VITAGUARD_FRANCA_CHAVES.md</code>.
+        </p>
       </div>
     );
   }

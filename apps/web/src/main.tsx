@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
+import { registerGoogleMapsAuthFailure } from './lib/google-maps-auth';
 import { AuthProvider } from './auth/auth-context';
 import { RequireAuth, RequireCapability, RequireRole } from './components/route-guards';
 import './styles.css';
@@ -221,6 +222,8 @@ const router = createBrowserRouter([
     },
   },
 ]);
+
+registerGoogleMapsAuthFailure();
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

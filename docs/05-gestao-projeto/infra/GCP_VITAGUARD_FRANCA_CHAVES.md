@@ -35,6 +35,52 @@ bash scripts/deploy-fase8-estacoes.sh
 
 O frontend precisa rebuild para injetar `VITE_GOOGLE_MAPS_API_KEY`. O backend recarrega `GOOGLE_MAPS_API_KEY` no `docker compose up`.
 
+## Troubleshooting — "Oops! Something went wrong"
+
+Mensagem cinza do Google no mapa = **rejeicao da chave no navegador** (nao e bug de polyline).
+
+### Checklist na Browser Key (`VITE_GOOGLE_MAPS_API_KEY`)
+
+Projeto **vitaguard-franca** → APIs e servicos → Credenciais → Browser Key (Firebase).
+
+1. **APIs habilitadas no projeto**
+   - Maps JavaScript API → status **Ativada**
+   - Faturamento ativo no projeto (obrigatorio para Maps)
+
+2. **Restricoes de API da chave**
+   - Se a chave estiver restrita, incluir **Maps JavaScript API** na lista.
+   - Chaves Firebase costumam vir so com APIs Firebase — e preciso **adicionar Maps JavaScript API** manualmente.
+   - Nao usar a chave Roads (`GOOGLE_MAPS_API_KEY`) no frontend.
+
+3. **Restricoes de aplicativo (HTTP referrers)**
+   - `https://panico.franca.sp.gov.br/*`
+   - `http://localhost:3691/*` (dev local)
+   - Evitar typo (`http` vs `https`, barra final, dominio sem `www` se o acesso for sem `www`).
+
+4. **Rebuild obrigatorio apos trocar `.env`**
+   ```bash
+   docker compose build --no-cache frontend
+   docker compose up -d frontend
+   ```
+
+### Como confirmar no navegador
+
+1. Abrir `/admin/eventos` → F12 → Console.
+2. Erros comuns:
+   - `RefererNotAllowedMapError` → referrer HTTP nao autorizado na chave.
+   - `ApiNotActivatedMapError` → Maps JavaScript API nao ativada no projeto.
+   - `InvalidKeyMapError` → chave errada ou revogada.
+
+### Chave embutida no build
+
+A chave e injetada em **tempo de build** (Vite). Conferir no servidor:
+
+```bash
+grep '^VITE_GOOGLE_MAPS_API_KEY=' .env
+# deve ser a Browser Key (prefixo tipico AIzaSyAR1... do vitaguard-franca)
+# NAO copiar GOOGLE_MAPS_API_KEY (Roads/backend) para VITE_
+```
+
 ## Referencias
 
 - [GUIA_INTEGRACAO_FIREBASE_EXPO_FCM_PUSH.md](../../06-guias-rapidos/GUIA_INTEGRACAO_FIREBASE_EXPO_FCM_PUSH.md)
