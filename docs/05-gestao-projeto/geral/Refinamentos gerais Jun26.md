@@ -48,15 +48,15 @@
 |------|--------|
 | Script deploy | ✅ `scripts/deploy-fase8-estacoes.sh` |
 | Build backend local | ✅ |
-| Deploy servidor | ⏳ SSH `172.21.31.167` indisponivel nesta sessao |
-| QA 8.1.f fixa/movel | ⏳ Apos deploy |
+| Deploy servidor | ✅ Mapa ao vivo operacional |
+| QA 8.1.f fixa/movel | ✅ Validado em campo |
 
 ### Checklist P0
 
-- [ ] Executar no servidor: `bash scripts/deploy-fase8-estacoes.sh`
-- [ ] **8.1.f** Estacao fixa visivel no mapa (3 servicos)
-- [ ] **8.1.f** Estacao movel atualiza posicao (~30s GPS + 15s polling)
-- [ ] **8.1.f** Icones corretos por tipo/servico
+- [x] Executar no servidor: `bash scripts/deploy-fase8-estacoes.sh`
+- [x] **8.1.f** Estacao fixa visivel no mapa (3 servicos)
+- [x] **8.1.f** Estacao movel atualiza posicao (~30s GPS + 15s polling)
+- [x] **8.1.f** Icones corretos por tipo/servico
 
 > Roteiro QA: [SESSAO_2026-06-25_FASE_8_1_ESTACOES.md](SESSAO_2026-06-25_FASE_8_1_ESTACOES.md)
 
@@ -117,8 +117,8 @@ Detalhes: [Plano voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md)
 
 | Bloco | Escopo | Status |
 |-------|--------|--------|
-| **8.2.a** Estabilidade | FGS, background location, estado persistente | ✅ Codigo (QA + vc42 pendente) |
-| **8.2.b** Config admin | Secao "Rastreio por GPS" em `/admin/config` | ⏳ |
+| **8.2.a** Estabilidade | FGS, background location, estado persistente | ✅ Codigo + QA vc42 |
+| **8.2.b** Config admin | Secao "Rastreio por GPS" em `/admin/config` | ✅ Codigo *(deploy pendente)* |
 | **8.2.c** Filtros | Distancia minima + acuracia maxima | ⏳ |
 | **8.2.d** Offline | Fila local + reenvio | ⏳ |
 | **8.2.e** Bases | Garagem + base operacional no CRUD estacao | ⏳ |
@@ -133,8 +133,9 @@ Plano detalhado: [PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md](./PLANO_RASTREIO_GP
 ### Checklist P4 (proximo)
 
 - [x] **8.2.a** FGS + background + persistencia tracking (codigo)
-- [ ] **8.2.a** Build APK vc42 + QA 30 min tela bloqueada
-- [ ] **8.2.b** Variaveis editaveis no painel Web
+- [x] **8.2.a** Build APK vc42 + QA 30 min tela bloqueada
+- [x] **8.2.b** Variaveis editaveis no painel Web + Snap to Roads
+- [ ] **8.2.b** Deploy servidor (backend + frontend Docker)
 
 ---
 

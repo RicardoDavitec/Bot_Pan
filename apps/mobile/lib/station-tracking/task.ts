@@ -1,9 +1,14 @@
 import type * as Location from 'expo-location';
 import * as ExpoLocation from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
-import { SEND_INTERVAL_MS, STATION_TRACKING_TASK } from './constants';
+import { STATION_TRACKING_TASK } from './constants';
 import { sendStationPosition } from './send-position';
 import { getTrackingState, setTrackingState } from './state';
+import {
+  fetchGpsTrackingConfig,
+  getSendIntervalMs,
+  shouldAcceptGpsSample,
+} from './tracking-config';
 
 function pickLatestLocation(locations: Location.LocationObject[]): Location.LocationObject | null {
   if (!locations.length) return null;
@@ -17,16 +22,29 @@ async function handleLocations(locations: Location.LocationObject[]): Promise<vo
   const latest = pickLatestLocation(locations);
   if (!latest) return;
 
+  const config = await fetchGpsTrackingConfig();
+  const sendIntervalMs = getSendIntervalMs(config);
+
   if (state.lastSentAt) {
     const elapsed = Date.now() - new Date(state.lastSentAt).getTime();
-    if (elapsed < SEND_INTERVAL_MS - 2_000) return;
+    if (elapsed < sendIntervalMs - 2_000) return;
+  }
+
+  const sample = {
+    latitude: latest.coords.latitude,
+    longitude: latest.coords.longitude,
+    accuracyM: latest.coords.accuracy ?? undefined,
+  };
+  const gate = shouldAcceptGpsSample(config, sample, state.lastCoords ?? null);
+  if (!gate.accept) {
+    return;
   }
 
   try {
     await sendStationPosition({
-      latitude: latest.coords.latitude,
-      longitude: latest.coords.longitude,
-      accuracyM: latest.coords.accuracy ?? undefined,
+      latitude: sample.latitude,
+      longitude: sample.longitude,
+      accuracyM: sample.accuracyM,
       capturedAt: new Date(latest.timestamp).toISOString(),
     });
 
@@ -86,6 +104,13 @@ export async function isStationTrackingRunning(): Promise<boolean> {
 export async function startStationTracking(stationName: string): Promise<void> {
   await ensureLocationPermissions();
 
+  const config = await fetchGpsTrackingConfig(true);
+  if (!config.gpsBackgroundTrackingEnabled) {
+    throw new Error('Rastreio em segundo plano desabilitado pelo administrador.');
+  }
+
+  const sendIntervalMs = getSendIntervalMs(config);
+
   const running = await isStationTrackingRunning();
   if (running) {
     await ExpoLocation.stopLocationUpdatesAsync(STATION_TRACKING_TASK);
@@ -100,8 +125,8 @@ export async function startStationTracking(stationName: string): Promise<void> {
 
   await ExpoLocation.startLocationUpdatesAsync(STATION_TRACKING_TASK, {
     accuracy: ExpoLocation.Accuracy.High,
-    timeInterval: SEND_INTERVAL_MS,
-    distanceInterval: 0,
+    timeInterval: sendIntervalMs,
+    distanceInterval: config.gpsMinDistanceMeters > 0 ? config.gpsMinDistanceMeters : 0,
     showsBackgroundLocationIndicator: true,
     pausesUpdatesAutomatically: false,
     foregroundService: {
@@ -145,13 +170,24 @@ export async function reconcileStationTracking(): Promise<boolean> {
 
 export async function sendImmediateStationPosition(): Promise<void> {
   await ensureLocationPermissions();
+  const config = await fetchGpsTrackingConfig();
   const position = await ExpoLocation.getCurrentPositionAsync({
     accuracy: ExpoLocation.Accuracy.High,
   });
-  await sendStationPosition({
+  const sample = {
     latitude: position.coords.latitude,
     longitude: position.coords.longitude,
     accuracyM: position.coords.accuracy ?? undefined,
+  };
+  const state = await getTrackingState();
+  const gate = shouldAcceptGpsSample(config, sample, state.lastCoords ?? null);
+  if (!gate.accept) {
+    throw new Error(gate.reason ?? 'Amostra GPS rejeitada pela configuracao');
+  }
+  await sendStationPosition({
+    latitude: sample.latitude,
+    longitude: sample.longitude,
+    accuracyM: sample.accuracyM,
     capturedAt: new Date(position.timestamp).toISOString(),
   });
   await setTrackingState({

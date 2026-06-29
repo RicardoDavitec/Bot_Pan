@@ -5,9 +5,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, StationKind } from '@prisma/client';
+import { extractGpsTrackingConfig } from '../admin/app-settings.types';
+import { ConfigAdminService } from '../admin/config.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { isValidBrazilPhone, normalizePhoneDigits } from '../common/phone.util';
 import { CreateStationDto, ReportStationPositionDto, UpdateStationDto } from './dto';
+import { GoogleRoadsService } from './google-roads.service';
+import { haversineDistanceMeters } from './gps-tracking.util';
 
 const trackerUserSelect = {
   id: true,
@@ -56,7 +60,15 @@ function mapStation(station: StationRecord) {
 
 @Injectable()
 export class StationsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly configService: ConfigAdminService,
+    private readonly googleRoadsService: GoogleRoadsService,
+  ) {}
+
+  getTrackingConfig() {
+    return extractGpsTrackingConfig(this.configService.read());
+  }
 
   async findAll() {
     const stations = await this.prisma.station.findMany({
@@ -101,17 +113,81 @@ export class StationsService {
       }
     }
 
-    return stations.map((station) => ({
-      ...mapStation(station),
-      positionTrail: (trailsByStation.get(station.id) ?? [])
+    const mapped = stations.map((station) => {
+      const rawTrail = (trailsByStation.get(station.id) ?? [])
         .slice()
         .reverse()
         .map((point) => ({
           latitude: point.latitude,
           longitude: point.longitude,
           capturedAt: point.capturedAt,
-        })),
+        }));
+
+      return {
+        ...mapStation(station),
+        positionTrail: rawTrail,
+      };
+    });
+
+    const snapped = await this.applySnapToRoadsForMap(
+      mapped.map((station) => ({
+        kind: station.kind as StationKind,
+        latitude: station.latitude,
+        longitude: station.longitude,
+        positionTrail: station.positionTrail ?? [],
+      })),
+    );
+
+    return mapped.map((station, index) => ({
+      ...station,
+      latitude: snapped[index]?.latitude ?? station.latitude,
+      longitude: snapped[index]?.longitude ?? station.longitude,
+      positionTrail: snapped[index]?.positionTrail ?? station.positionTrail,
     }));
+  }
+
+  private async applySnapToRoadsForMap(
+    stations: Array<{
+      kind: StationKind;
+      latitude: number | null;
+      longitude: number | null;
+      positionTrail: Array<{ latitude: number; longitude: number; capturedAt: Date }>;
+    }>,
+  ) {
+    const gpsConfig = this.getTrackingConfig();
+    if (!gpsConfig.gpsSnapToRoadsEnabled || !this.googleRoadsService.isConfigured()) {
+      return stations;
+    }
+
+    return Promise.all(
+      stations.map(async (station) => {
+        if (station.kind !== StationKind.MOBILE || station.positionTrail.length === 0) {
+          return station;
+        }
+
+        const snappedTrail = await this.googleRoadsService.snapToRoads(
+          station.positionTrail.map((point) => ({
+            latitude: point.latitude,
+            longitude: point.longitude,
+          })),
+          { interpolate: true },
+        );
+
+        const lastSnapped = snappedTrail[snappedTrail.length - 1];
+        return {
+          ...station,
+          latitude: lastSnapped?.latitude ?? station.latitude,
+          longitude: lastSnapped?.longitude ?? station.longitude,
+          positionTrail: snappedTrail.map((point, index) => ({
+            latitude: point.latitude,
+            longitude: point.longitude,
+            capturedAt:
+              station.positionTrail[Math.min(index, station.positionTrail.length - 1)]?.capturedAt ??
+              new Date(),
+          })),
+        };
+      }),
+    );
   }
 
   async findTrackerStation(userId: string) {
@@ -252,6 +328,39 @@ export class StationsService {
   }
 
   private async persistPosition(stationId: string, dto: ReportStationPositionDto) {
+    const gpsConfig = this.getTrackingConfig();
+    if (!gpsConfig.gpsTrackingEnabled) {
+      throw new BadRequestException('Rastreio GPS desabilitado pelo administrador');
+    }
+
+    if (
+      dto.accuracyM != null &&
+      Number.isFinite(dto.accuracyM) &&
+      dto.accuracyM > gpsConfig.gpsMaxAccuracyMeters
+    ) {
+      throw new BadRequestException(
+        `Acuracia GPS (${Math.round(dto.accuracyM)}m) acima do limite (${gpsConfig.gpsMaxAccuracyMeters}m)`,
+      );
+    }
+
+    const lastPosition = await this.prisma.stationPosition.findFirst({
+      where: { stationId },
+      orderBy: { capturedAt: 'desc' },
+      select: { latitude: true, longitude: true },
+    });
+
+    if (lastPosition && gpsConfig.gpsMinDistanceMeters > 0) {
+      const distance = haversineDistanceMeters(
+        { latitude: lastPosition.latitude, longitude: lastPosition.longitude },
+        { latitude: dto.latitude, longitude: dto.longitude },
+      );
+      if (distance < gpsConfig.gpsMinDistanceMeters) {
+        throw new BadRequestException(
+          `Deslocamento (${Math.round(distance)}m) abaixo do minimo (${gpsConfig.gpsMinDistanceMeters}m)`,
+        );
+      }
+    }
+
     const capturedAt = dto.capturedAt ? new Date(dto.capturedAt) : new Date();
     if (Number.isNaN(capturedAt.getTime())) {
       throw new BadRequestException('capturedAt invalido');

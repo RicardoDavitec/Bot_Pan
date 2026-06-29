@@ -16,6 +16,16 @@ type AppSettings = {
   panicPushReminderEnabled?: boolean;
   panicPushReminderIntervalSeconds?: number;
   panicPushReminderMaxCount?: number;
+  gpsTrackingEnabled?: boolean;
+  gpsSendIntervalSeconds?: number;
+  gpsMinDistanceMeters?: number;
+  gpsMaxAccuracyMeters?: number;
+  gpsGeofenceRadiusMeters?: number;
+  gpsStopMinDurationSeconds?: number;
+  gpsStopMaxSpeedKmh?: number;
+  gpsOfflineQueueMaxItems?: number;
+  gpsBackgroundTrackingEnabled?: boolean;
+  gpsSnapToRoadsEnabled?: boolean;
 };
 
 export default function AdminConfig({ accessToken }: { accessToken: string | null }) {
@@ -249,6 +259,167 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
               onChange={(e) => updateField('panicPushReminderMaxCount', Number(e.target.value))}
             />
           </label>
+
+          <div>
+            <button className="btn btn-primary" onClick={save} disabled={saving}>
+              {saving ? 'Salvando...' : '💾 Salvar configurações'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="card" style={{ maxWidth: 640, marginTop: 16 }}>
+        <p className="card-title">Rastreio por GPS (estações móveis)</p>
+        <p className="muted small" style={{ marginTop: -8, marginBottom: 12 }}>
+          Parâmetros do rastreador SAMU/ambulância e alinhamento da trilha ao eixo viário (Google Roads API).
+        </p>
+        <div className="form">
+          <label>
+            Rastreio GPS habilitado:
+            <div className="row">
+              <button
+                className={`btn btn-sm ${settings.gpsTrackingEnabled !== false ? 'btn-primary' : 'btn-ghost'}`}
+                type="button"
+                onClick={() => updateField('gpsTrackingEnabled', true)}
+              >
+                Ligado
+              </button>
+              <button
+                className={`btn btn-sm ${settings.gpsTrackingEnabled === false ? 'btn-danger' : 'btn-ghost'}`}
+                type="button"
+                onClick={() => updateField('gpsTrackingEnabled', false)}
+              >
+                Desligado
+              </button>
+            </div>
+          </label>
+
+          <label>
+            Intervalo de envio (segundos):
+            <input
+              type="number"
+              className="input-numeric-5"
+              min={10}
+              max={300}
+              value={settings.gpsSendIntervalSeconds ?? ''}
+              onChange={(e) => updateField('gpsSendIntervalSeconds', Number(e.target.value))}
+            />
+          </label>
+
+          <label>
+            Distância mínima entre pontos (metros):
+            <input
+              type="number"
+              className="input-numeric-5"
+              min={0}
+              max={500}
+              value={settings.gpsMinDistanceMeters ?? ''}
+              onChange={(e) => updateField('gpsMinDistanceMeters', Number(e.target.value))}
+            />
+          </label>
+
+          <label>
+            Acurácia máxima aceita (metros):
+            <input
+              type="number"
+              className="input-numeric-5"
+              min={5}
+              max={500}
+              value={settings.gpsMaxAccuracyMeters ?? ''}
+              onChange={(e) => updateField('gpsMaxAccuracyMeters', Number(e.target.value))}
+            />
+          </label>
+
+          <label>
+            Raio geocerca garagem/base (metros):
+            <input
+              type="number"
+              className="input-numeric-5"
+              min={20}
+              max={1000}
+              value={settings.gpsGeofenceRadiusMeters ?? ''}
+              onChange={(e) => updateField('gpsGeofenceRadiusMeters', Number(e.target.value))}
+            />
+          </label>
+
+          <label>
+            Parada mínima para atendimento (segundos):
+            <input
+              type="number"
+              className="input-numeric-5"
+              min={30}
+              max={3600}
+              value={settings.gpsStopMinDurationSeconds ?? ''}
+              onChange={(e) => updateField('gpsStopMinDurationSeconds', Number(e.target.value))}
+            />
+          </label>
+
+          <label>
+            Velocidade máxima considerada parado (km/h):
+            <input
+              type="number"
+              className="input-numeric-5"
+              min={1}
+              max={60}
+              value={settings.gpsStopMaxSpeedKmh ?? ''}
+              onChange={(e) => updateField('gpsStopMaxSpeedKmh', Number(e.target.value))}
+            />
+          </label>
+
+          <label>
+            Limite fila offline no APK:
+            <input
+              type="number"
+              className="input-numeric-5"
+              min={10}
+              max={1000}
+              value={settings.gpsOfflineQueueMaxItems ?? ''}
+              onChange={(e) => updateField('gpsOfflineQueueMaxItems', Number(e.target.value))}
+            />
+          </label>
+
+          <label>
+            Rastreio em segundo plano (FGS):
+            <div className="row">
+              <button
+                className={`btn btn-sm ${settings.gpsBackgroundTrackingEnabled !== false ? 'btn-primary' : 'btn-ghost'}`}
+                type="button"
+                onClick={() => updateField('gpsBackgroundTrackingEnabled', true)}
+              >
+                Ligado
+              </button>
+              <button
+                className={`btn btn-sm ${settings.gpsBackgroundTrackingEnabled === false ? 'btn-danger' : 'btn-ghost'}`}
+                type="button"
+                onClick={() => updateField('gpsBackgroundTrackingEnabled', false)}
+              >
+                Desligado
+              </button>
+            </div>
+          </label>
+
+          <label>
+            Snap to Roads (Google Roads API):
+            <div className="row">
+              <button
+                className={`btn btn-sm ${settings.gpsSnapToRoadsEnabled !== false ? 'btn-primary' : 'btn-ghost'}`}
+                type="button"
+                onClick={() => updateField('gpsSnapToRoadsEnabled', true)}
+              >
+                Ligado
+              </button>
+              <button
+                className={`btn btn-sm ${settings.gpsSnapToRoadsEnabled === false ? 'btn-danger' : 'btn-ghost'}`}
+                type="button"
+                onClick={() => updateField('gpsSnapToRoadsEnabled', false)}
+              >
+                Desligado
+              </button>
+            </div>
+          </label>
+          <p className="muted small">
+            Requer <code>GOOGLE_MAPS_API_KEY</code> no backend com Roads API habilitada. Alinha trilhas das estações móveis às ruas no mapa ao vivo.
+          </p>
 
           <div>
             <button className="btn btn-primary" onClick={save} disabled={saving}>

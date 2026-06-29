@@ -38,6 +38,12 @@ export class StationsController {
     return this.stationsService.reportPositionForTracker(req.user.id, dto);
   }
 
+  @Get('tracking-config')
+  @ApiOperation({ summary: 'Configuracoes de rastreio GPS para o app mobile' })
+  getTrackingConfig() {
+    return this.stationsService.getTrackingConfig();
+  }
+
   @Get('map')
   @Roles('ADMIN', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Estacoes ativas com coordenadas para mapa ao vivo' })

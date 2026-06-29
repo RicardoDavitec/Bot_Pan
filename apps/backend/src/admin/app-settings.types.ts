@@ -9,7 +9,35 @@ export type AppSettings = {
   panicPushReminderEnabled?: boolean;
   panicPushReminderIntervalSeconds?: number;
   panicPushReminderMaxCount?: number;
+  /** Fase 8.2 — rastreio GPS estacoes moveis. */
+  gpsTrackingEnabled?: boolean;
+  gpsSendIntervalSeconds?: number;
+  gpsMinDistanceMeters?: number;
+  gpsMaxAccuracyMeters?: number;
+  gpsGeofenceRadiusMeters?: number;
+  gpsStopMinDurationSeconds?: number;
+  gpsStopMaxSpeedKmh?: number;
+  gpsOfflineQueueMaxItems?: number;
+  gpsBackgroundTrackingEnabled?: boolean;
+  /** Google Roads API — alinha trilha ao eixo viario no mapa ao vivo. */
+  gpsSnapToRoadsEnabled?: boolean;
 };
+
+export type GpsTrackingConfig = Required<
+  Pick<
+    AppSettings,
+    | 'gpsTrackingEnabled'
+    | 'gpsSendIntervalSeconds'
+    | 'gpsMinDistanceMeters'
+    | 'gpsMaxAccuracyMeters'
+    | 'gpsGeofenceRadiusMeters'
+    | 'gpsStopMinDurationSeconds'
+    | 'gpsStopMaxSpeedKmh'
+    | 'gpsOfflineQueueMaxItems'
+    | 'gpsBackgroundTrackingEnabled'
+    | 'gpsSnapToRoadsEnabled'
+  >
+>;
 
 export const DEFAULT_APP_SETTINGS: Required<
   Pick<
@@ -23,6 +51,16 @@ export const DEFAULT_APP_SETTINGS: Required<
     | 'panicPushReminderEnabled'
     | 'panicPushReminderIntervalSeconds'
     | 'panicPushReminderMaxCount'
+    | 'gpsTrackingEnabled'
+    | 'gpsSendIntervalSeconds'
+    | 'gpsMinDistanceMeters'
+    | 'gpsMaxAccuracyMeters'
+    | 'gpsGeofenceRadiusMeters'
+    | 'gpsStopMinDurationSeconds'
+    | 'gpsStopMaxSpeedKmh'
+    | 'gpsOfflineQueueMaxItems'
+    | 'gpsBackgroundTrackingEnabled'
+    | 'gpsSnapToRoadsEnabled'
   >
 > = {
   deviceSigninTokenExpirationDays: 270,
@@ -34,6 +72,16 @@ export const DEFAULT_APP_SETTINGS: Required<
   panicPushReminderEnabled: true,
   panicPushReminderIntervalSeconds: 30,
   panicPushReminderMaxCount: 6,
+  gpsTrackingEnabled: true,
+  gpsSendIntervalSeconds: 30,
+  gpsMinDistanceMeters: 15,
+  gpsMaxAccuracyMeters: 80,
+  gpsGeofenceRadiusMeters: 120,
+  gpsStopMinDurationSeconds: 120,
+  gpsStopMaxSpeedKmh: 8,
+  gpsOfflineQueueMaxItems: 200,
+  gpsBackgroundTrackingEnabled: true,
+  gpsSnapToRoadsEnabled: true,
 };
 
 export function mergeAppSettings(partial?: AppSettings | null): AppSettings {
@@ -50,4 +98,64 @@ export function normalizePushReminderMaxCount(value: number | undefined): number
   const candidate = Number(value);
   if (!Number.isFinite(candidate)) return DEFAULT_APP_SETTINGS.panicPushReminderMaxCount;
   return Math.min(20, Math.max(1, Math.floor(candidate)));
+}
+
+export function extractGpsTrackingConfig(settings: AppSettings): GpsTrackingConfig {
+  const merged = mergeAppSettings(settings);
+  return {
+    gpsTrackingEnabled: merged.gpsTrackingEnabled ?? DEFAULT_APP_SETTINGS.gpsTrackingEnabled,
+    gpsSendIntervalSeconds: normalizeGpsSendIntervalSeconds(merged.gpsSendIntervalSeconds),
+    gpsMinDistanceMeters: normalizeGpsMinDistanceMeters(merged.gpsMinDistanceMeters),
+    gpsMaxAccuracyMeters: normalizeGpsMaxAccuracyMeters(merged.gpsMaxAccuracyMeters),
+    gpsGeofenceRadiusMeters: normalizeGpsGeofenceRadiusMeters(merged.gpsGeofenceRadiusMeters),
+    gpsStopMinDurationSeconds: normalizeGpsStopMinDurationSeconds(merged.gpsStopMinDurationSeconds),
+    gpsStopMaxSpeedKmh: normalizeGpsStopMaxSpeedKmh(merged.gpsStopMaxSpeedKmh),
+    gpsOfflineQueueMaxItems: normalizeGpsOfflineQueueMaxItems(merged.gpsOfflineQueueMaxItems),
+    gpsBackgroundTrackingEnabled:
+      merged.gpsBackgroundTrackingEnabled ?? DEFAULT_APP_SETTINGS.gpsBackgroundTrackingEnabled,
+    gpsSnapToRoadsEnabled:
+      merged.gpsSnapToRoadsEnabled ?? DEFAULT_APP_SETTINGS.gpsSnapToRoadsEnabled,
+  };
+}
+
+export function normalizeGpsSendIntervalSeconds(value: number | undefined): number {
+  const candidate = Number(value);
+  if (!Number.isFinite(candidate)) return DEFAULT_APP_SETTINGS.gpsSendIntervalSeconds;
+  return Math.min(300, Math.max(10, Math.floor(candidate)));
+}
+
+export function normalizeGpsMinDistanceMeters(value: number | undefined): number {
+  const candidate = Number(value);
+  if (!Number.isFinite(candidate)) return DEFAULT_APP_SETTINGS.gpsMinDistanceMeters;
+  return Math.min(500, Math.max(0, Math.floor(candidate)));
+}
+
+export function normalizeGpsMaxAccuracyMeters(value: number | undefined): number {
+  const candidate = Number(value);
+  if (!Number.isFinite(candidate)) return DEFAULT_APP_SETTINGS.gpsMaxAccuracyMeters;
+  return Math.min(500, Math.max(5, Math.floor(candidate)));
+}
+
+export function normalizeGpsGeofenceRadiusMeters(value: number | undefined): number {
+  const candidate = Number(value);
+  if (!Number.isFinite(candidate)) return DEFAULT_APP_SETTINGS.gpsGeofenceRadiusMeters;
+  return Math.min(1000, Math.max(20, Math.floor(candidate)));
+}
+
+export function normalizeGpsStopMinDurationSeconds(value: number | undefined): number {
+  const candidate = Number(value);
+  if (!Number.isFinite(candidate)) return DEFAULT_APP_SETTINGS.gpsStopMinDurationSeconds;
+  return Math.min(3600, Math.max(30, Math.floor(candidate)));
+}
+
+export function normalizeGpsStopMaxSpeedKmh(value: number | undefined): number {
+  const candidate = Number(value);
+  if (!Number.isFinite(candidate)) return DEFAULT_APP_SETTINGS.gpsStopMaxSpeedKmh;
+  return Math.min(60, Math.max(1, Math.floor(candidate)));
+}
+
+export function normalizeGpsOfflineQueueMaxItems(value: number | undefined): number {
+  const candidate = Number(value);
+  if (!Number.isFinite(candidate)) return DEFAULT_APP_SETTINGS.gpsOfflineQueueMaxItems;
+  return Math.min(1000, Math.max(10, Math.floor(candidate)));
 }

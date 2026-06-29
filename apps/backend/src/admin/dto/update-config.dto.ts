@@ -45,4 +45,58 @@ export class UpdateConfigDto {
   @Min(1)
   @Max(20)
   panicPushReminderMaxCount?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  gpsTrackingEnabled?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(10)
+  @Max(300)
+  gpsSendIntervalSeconds?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(500)
+  gpsMinDistanceMeters?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(5)
+  @Max(500)
+  gpsMaxAccuracyMeters?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(20)
+  @Max(1000)
+  gpsGeofenceRadiusMeters?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(30)
+  @Max(3600)
+  gpsStopMinDurationSeconds?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(60)
+  gpsStopMaxSpeedKmh?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(10)
+  @Max(1000)
+  gpsOfflineQueueMaxItems?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  gpsBackgroundTrackingEnabled?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  gpsSnapToRoadsEnabled?: boolean;
 }
