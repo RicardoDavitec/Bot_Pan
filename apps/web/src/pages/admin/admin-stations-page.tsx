@@ -27,6 +27,11 @@ type StationItem = {
   scheduleNotes?: string | null;
   latitude?: number | null;
   longitude?: number | null;
+  garageLatitude?: number | null;
+  garageLongitude?: number | null;
+  operationalLatitude?: number | null;
+  operationalLongitude?: number | null;
+  mobilityState?: string | null;
   active: boolean;
   trackerUserId?: string | null;
   trackerUser?: UserSearchOption | null;
@@ -45,6 +50,10 @@ type StationDraft = {
   scheduleNotes: string;
   latitude: string;
   longitude: string;
+  garageLatitude: string;
+  garageLongitude: string;
+  operationalLatitude: string;
+  operationalLongitude: string;
   active: boolean;
   trackerUserId: string;
 };
@@ -65,6 +74,10 @@ const INITIAL_DRAFT: StationDraft = {
   scheduleNotes: '',
   latitude: '',
   longitude: '',
+  garageLatitude: '',
+  garageLongitude: '',
+  operationalLatitude: '',
+  operationalLongitude: '',
   active: true,
   trackerUserId: '',
 };
@@ -103,6 +116,10 @@ function draftFromStation(station: StationItem): StationDraft {
     scheduleNotes: station.scheduleNotes ?? '',
     latitude: formatCoord(station.latitude),
     longitude: formatCoord(station.longitude),
+    garageLatitude: formatCoord(station.garageLatitude),
+    garageLongitude: formatCoord(station.garageLongitude),
+    operationalLatitude: formatCoord(station.operationalLatitude),
+    operationalLongitude: formatCoord(station.operationalLongitude),
     active: station.active,
     trackerUserId: station.trackerUserId ?? '',
   };
@@ -123,6 +140,10 @@ function payloadFromDraft(draft: StationDraft) {
     scheduleNotes: draft.scheduleNotes.trim() || undefined,
     latitude,
     longitude,
+    garageLatitude: draft.kind === 'MOBILE' ? parseCoord(draft.garageLatitude) : undefined,
+    garageLongitude: draft.kind === 'MOBILE' ? parseCoord(draft.garageLongitude) : undefined,
+    operationalLatitude: draft.kind === 'MOBILE' ? parseCoord(draft.operationalLatitude) : undefined,
+    operationalLongitude: draft.kind === 'MOBILE' ? parseCoord(draft.operationalLongitude) : undefined,
     active: draft.active,
     trackerUserId: draft.kind === 'MOBILE' ? draft.trackerUserId || null : null,
   };
@@ -361,16 +382,81 @@ export function AdminStationsPage() {
             />
           </label>
           {draft.kind === 'MOBILE' && (
-            <label className="crud-field-span-2">
-              Rastreador (usuario do app)
-              <UserSearchField
-                users={users}
-                selectedUserId={draft.trackerUserId}
-                onSelect={(userId) => setDraft({ ...draft, trackerUserId: userId })}
-                placeholder="Busque usuario que enviara GPS da viatura/tablet..."
-                hint="Um usuario so pode rastrear uma estacao movel por vez."
-              />
-            </label>
+            <>
+              <label className="crud-field-span-2">
+                Rastreador (usuario do app)
+                <UserSearchField
+                  users={users}
+                  selectedUserId={draft.trackerUserId}
+                  onSelect={(userId) => setDraft({ ...draft, trackerUserId: userId })}
+                  placeholder="Busque usuario que enviara GPS da viatura/tablet..."
+                  hint="Um usuario so pode rastrear uma estacao movel por vez."
+                />
+              </label>
+              <p className="crud-field-span-2 card-title" style={{ marginTop: 8 }}>
+                Bases da unidade movel
+              </p>
+              <label>
+                Garagem (latitude)
+                <input
+                  value={draft.garageLatitude}
+                  onChange={(e) => setDraft({ ...draft, garageLatitude: e.target.value })}
+                  placeholder="-20.5386"
+                />
+              </label>
+              <label>
+                Garagem (longitude)
+                <input
+                  value={draft.garageLongitude}
+                  onChange={(e) => setDraft({ ...draft, garageLongitude: e.target.value })}
+                  placeholder="-47.4008"
+                />
+              </label>
+              <label>
+                Base operacional (latitude)
+                <input
+                  value={draft.operationalLatitude}
+                  onChange={(e) => setDraft({ ...draft, operationalLatitude: e.target.value })}
+                />
+              </label>
+              <label>
+                Base operacional (longitude)
+                <input
+                  value={draft.operationalLongitude}
+                  onChange={(e) => setDraft({ ...draft, operationalLongitude: e.target.value })}
+                />
+              </label>
+              <div className="crud-field-span-2">
+                <StationMapPicker
+                  apiKey={mapsApiKey}
+                  latitude={parseCoord(draft.garageLatitude)}
+                  longitude={parseCoord(draft.garageLongitude)}
+                  onChange={({ latitude: lat, longitude: lng }) =>
+                    setDraft({
+                      ...draft,
+                      garageLatitude: String(lat),
+                      garageLongitude: String(lng),
+                    })
+                  }
+                />
+                <p className="muted small">Picker da garagem (ponto de saida/retorno).</p>
+              </div>
+              <div className="crud-field-span-2">
+                <StationMapPicker
+                  apiKey={mapsApiKey}
+                  latitude={parseCoord(draft.operationalLatitude)}
+                  longitude={parseCoord(draft.operationalLongitude)}
+                  onChange={({ latitude: lat, longitude: lng }) =>
+                    setDraft({
+                      ...draft,
+                      operationalLatitude: String(lat),
+                      operationalLongitude: String(lng),
+                    })
+                  }
+                />
+                <p className="muted small">Picker da base operacional (QRV / posto avancado).</p>
+              </div>
+            </>
           )}
           <label className="station-active-field">
             <input

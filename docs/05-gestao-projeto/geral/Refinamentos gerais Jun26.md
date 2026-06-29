@@ -118,13 +118,13 @@ Detalhes: [Plano voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md)
 | Bloco | Escopo | Status |
 |-------|--------|--------|
 | **8.2.a** Estabilidade | FGS, background location, estado persistente | ✅ Codigo + QA vc42 |
-| **8.2.b** Config admin | Secao "Rastreio por GPS" em `/admin/config` | ✅ Codigo *(deploy pendente)* |
-| **8.2.c** Filtros | Distancia minima + acuracia maxima | ⏳ |
-| **8.2.d** Offline | Fila local + reenvio | ⏳ |
-| **8.2.e** Bases | Garagem + base operacional no CRUD estacao | ⏳ |
-| **8.2.f** Tempo real | SSE estacoes (fallback polling 15s) | ⏳ |
-| **8.2.g** Percurso | Geofence saida/retorno + `StationTrip` | ⏳ |
-| **8.2.h** Atendimento | Parada >= N min → `StationServiceStop` | ⏳ |
+| **8.2.b** Config admin | Secao "Rastreio por GPS" em `/admin/config` | ✅ Codigo + deploy |
+| **8.2.c** Filtros | Distancia minima + acuracia maxima | ✅ Client + server |
+| **8.2.d** Offline | Fila local + reenvio | ✅ Mobile vc44 |
+| **8.2.e** Bases | Garagem + base operacional no CRUD estacao | ✅ Codigo *(deploy + migrate)* |
+| **8.2.f** Tempo real | SSE estacoes (fallback polling 15s) | ✅ Codigo *(deploy)* |
+| **8.2.g** Percurso | Geofence saida/retorno + `StationTrip` | ✅ Codigo *(deploy + migrate)* |
+| **8.2.h** Atendimento | Parada >= N min → `StationServiceStop` | ✅ Codigo *(deploy + migrate)* |
 
 **Problema reportado:** APK fecha e pausa rastreio erraticamente — causa raiz: sem foreground service + timer JS-only.
 
@@ -135,7 +135,8 @@ Plano detalhado: [PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md](./PLANO_RASTREIO_GP
 - [x] **8.2.a** FGS + background + persistencia tracking (codigo)
 - [x] **8.2.a** Build APK vc42 + QA 30 min tela bloqueada
 - [x] **8.2.b** Variaveis editaveis no painel Web + Snap to Roads
-- [ ] **8.2.b** Deploy servidor (backend + frontend Docker)
+- [x] **8.2.b** Deploy servidor (backend + frontend Docker)
+- [ ] **8.2.c–h** Deploy servidor + migrate + APK vc44
 
 ---
 

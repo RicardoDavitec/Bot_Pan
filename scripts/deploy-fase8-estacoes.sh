@@ -26,4 +26,4 @@ echo "==> health check"
 curl -fsS http://localhost:3690/health | head -c 500
 echo ""
 
-echo "Deploy 8.1+8.2.b concluido. Verifique /admin/config (Rastreio GPS) e GOOGLE_MAPS_API_KEY no backend (Roads API)."
+echo "Deploy 8.2 concluido. Verifique migrate, /admin/config, SSE estacoes e GOOGLE_MAPS_API_KEY."

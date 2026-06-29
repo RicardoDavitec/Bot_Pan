@@ -3,25 +3,33 @@ import {
   Controller,
   Delete,
   Get,
+  MessageEvent,
   Param,
   Patch,
   Post,
   Request,
+  Sse,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
-import { CreateStationDto, ReportStationPositionDto, UpdateStationDto } from './dto';
+import { CreateStationDto, ReportStationPositionDto, ReportStationPositionsBatchDto, UpdateStationDto } from './dto';
 import { StationsService } from './stations.service';
+import { StationsStreamService } from './stations-stream.service';
 
 @ApiTags('stations')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('stations')
 export class StationsController {
-  constructor(private readonly stationsService: StationsService) {}
+  constructor(
+    private readonly stationsService: StationsService,
+    private readonly stationsStream: StationsStreamService,
+  ) {}
 
   @Get('me')
   @ApiOperation({ summary: 'Estacao movel vinculada ao usuario autenticado (mobile rastreador)' })
@@ -38,6 +46,15 @@ export class StationsController {
     return this.stationsService.reportPositionForTracker(req.user.id, dto);
   }
 
+  @Post('me/positions/batch')
+  @ApiOperation({ summary: 'Envia lote de posicoes GPS (fila offline do rastreador)' })
+  reportMyPositionsBatch(
+    @Request() req: { user: { id: string } },
+    @Body() dto: ReportStationPositionsBatchDto,
+  ) {
+    return this.stationsService.reportPositionsBatchForTracker(req.user.id, dto);
+  }
+
   @Get('tracking-config')
   @ApiOperation({ summary: 'Configuracoes de rastreio GPS para o app mobile' })
   getTrackingConfig() {
@@ -49,6 +66,15 @@ export class StationsController {
   @ApiOperation({ summary: 'Estacoes ativas com coordenadas para mapa ao vivo' })
   findMap() {
     return this.stationsService.findMap();
+  }
+
+  @Sse('stream')
+  @Roles('ADMIN', 'ADMIN_MASTER')
+  @ApiOperation({ summary: 'Stream SSE de atualizacoes de estacoes moveis no mapa' })
+  stream(): Observable<MessageEvent> {
+    return this.stationsStream.updates$.pipe(
+      map((event) => ({ data: event }) as MessageEvent),
+    );
   }
 
   @Get()

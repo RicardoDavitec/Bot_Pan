@@ -228,6 +228,8 @@ export function EventsMapPage() {
 
   const reconnectCount = useRef(0);
   const esRef = useRef<EventSource | null>(null);
+  const stationsEsRef = useRef<EventSource | null>(null);
+  const [stationsSseConnected, setStationsSseConnected] = useState(false);
   const knownEventIdsRef = useRef<Set<string>>(new Set());
 
   function ingestEvent(rawEvent: LiveEvent) {
@@ -273,6 +275,7 @@ export function EventsMapPage() {
     if (!accessToken) return;
 
     let cancelled = false;
+    let pollTimer: ReturnType<typeof setInterval> | null = null;
 
     async function loadStations() {
       try {
@@ -283,14 +286,62 @@ export function EventsMapPage() {
       }
     }
 
+    function startPollingFallback() {
+      if (pollTimer) return;
+      pollTimer = setInterval(() => {
+        void loadStations();
+      }, 15000);
+    }
+
+    function stopPollingFallback() {
+      if (!pollTimer) return;
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+
     void loadStations();
-    const timer = setInterval(() => {
-      void loadStations();
-    }, 15000);
+
+    const token = accessToken;
+    if (token) {
+      const url = `/api/stations/stream?token=${encodeURIComponent(token)}`;
+      const es = new EventSource(url);
+      stationsEsRef.current = es;
+
+      es.onopen = () => {
+        setStationsSseConnected(true);
+        stopPollingFallback();
+      };
+
+      es.onmessage = (event) => {
+        try {
+          const update = JSON.parse(event.data as string) as LiveMapStation;
+          setMapStations((current) => {
+            const index = current.findIndex((row) => row.id === update.id);
+            if (index === -1) return [...current, update];
+            const next = current.slice();
+            next[index] = { ...next[index], ...update };
+            return next;
+          });
+        } catch {
+          // Ignora payload invalido.
+        }
+      };
+
+      es.onerror = () => {
+        setStationsSseConnected(false);
+        es.close();
+        stationsEsRef.current = null;
+        startPollingFallback();
+      };
+    } else {
+      startPollingFallback();
+    }
 
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      stopPollingFallback();
+      stationsEsRef.current?.close();
+      stationsEsRef.current = null;
     };
   }, [accessToken, apiClient]);
 

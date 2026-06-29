@@ -75,4 +75,28 @@ export class CreateStationDto {
   @IsOptional()
   @IsUUID('4', { message: 'trackerUserId deve ser UUID valido' })
   trackerUserId?: string | null;
+
+  @IsOptional()
+  @IsNumber({}, { message: 'garageLatitude deve ser numerica' })
+  @Min(-90)
+  @Max(90)
+  garageLatitude?: number | null;
+
+  @IsOptional()
+  @IsNumber({}, { message: 'garageLongitude deve ser numerica' })
+  @Min(-180)
+  @Max(180)
+  garageLongitude?: number | null;
+
+  @IsOptional()
+  @IsNumber({}, { message: 'operationalLatitude deve ser numerica' })
+  @Min(-90)
+  @Max(90)
+  operationalLatitude?: number | null;
+
+  @IsOptional()
+  @IsNumber({}, { message: 'operationalLongitude deve ser numerica' })
+  @Min(-180)
+  @Max(180)
+  operationalLongitude?: number | null;
 }

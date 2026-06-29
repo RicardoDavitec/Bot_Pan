@@ -2,7 +2,7 @@ import type * as Location from 'expo-location';
 import * as ExpoLocation from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import { STATION_TRACKING_TASK } from './constants';
-import { sendStationPosition } from './send-position';
+import { sendStationPosition, warmStationTrackingTransport } from './send-position';
 import { getTrackingState, setTrackingState } from './state';
 import {
   fetchGpsTrackingConfig,
@@ -103,6 +103,7 @@ export async function isStationTrackingRunning(): Promise<boolean> {
 
 export async function startStationTracking(stationName: string): Promise<void> {
   await ensureLocationPermissions();
+  await warmStationTrackingTransport();
 
   const config = await fetchGpsTrackingConfig(true);
   if (!config.gpsBackgroundTrackingEnabled) {

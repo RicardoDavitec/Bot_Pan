@@ -56,30 +56,103 @@ enum StationKind {
   MOBILE
 }
 
-model Station {
-  id             String      @id @default(uuid())
-  name           String
-  kind           StationKind @default(FIXED)
-  service        String      @default("PANIC")
-  description    String?
-  contactName    String?     @map("contact_name")
-  contactPhone   String?     @map("contact_phone")
-  contactEmail   String?     @map("contact_email")
-  scheduleNotes  String?     @map("schedule_notes")
-  latitude       Float?
-  longitude      Float?
-  accuracyM      Float?      @map("accuracy_m")
-  active         Boolean     @default(true)
-  trackerUserId  String?     @map("tracker_user_id")
-  lastPositionAt DateTime?   @map("last_position_at")
-  createdAt      DateTime    @default(now()) @map("created_at")
-  updatedAt      DateTime    @updatedAt @map("updated_at")
+enum StationMobilityState {
+  IN_GARAGE
+  OUTBOUND
+  AT_OPERATIONAL_BASE
+  ON_MISSION
+  RETURNING
+}
 
-  trackerUser User?             @relation("StationTracker", fields: [trackerUserId], references: [id], onDelete: SetNull)
-  positions   StationPosition[]
+enum StationGeofenceKind {
+  EXIT_GARAGE
+  ENTER_GARAGE
+  EXIT_OPERATIONAL
+  ENTER_OPERATIONAL
+}
+
+model Station {
+  id                   String                @id @default(uuid())
+  name                 String
+  kind                 StationKind           @default(FIXED)
+  service              String                @default("PANIC")
+  description          String?
+  contactName          String?               @map("contact_name")
+  contactPhone         String?               @map("contact_phone")
+  contactEmail         String?               @map("contact_email")
+  scheduleNotes        String?               @map("schedule_notes")
+  latitude             Float?
+  longitude            Float?
+  accuracyM            Float?                @map("accuracy_m")
+  garageLatitude       Float?                @map("garage_latitude")
+  garageLongitude      Float?                @map("garage_longitude")
+  operationalLatitude  Float?                @map("operational_latitude")
+  operationalLongitude Float?                @map("operational_longitude")
+  mobilityState        StationMobilityState? @map("mobility_state")
+  active               Boolean               @default(true)
+  trackerUserId        String?               @map("tracker_user_id")
+  lastPositionAt       DateTime?             @map("last_position_at")
+  createdAt            DateTime              @default(now()) @map("created_at")
+  updatedAt            DateTime              @updatedAt @map("updated_at")
+
+  trackerUser    User?                  @relation("StationTracker", fields: [trackerUserId], references: [id], onDelete: SetNull)
+  positions      StationPosition[]
+  geofenceEvents StationGeofenceEvent[]
+  trips          StationTrip[]
+  serviceStops   StationServiceStop[]
 
   @@index([active, kind])
   @@map("Station")
+}
+
+model StationGeofenceEvent {
+  id         String              @id @default(uuid())
+  stationId  String              @map("station_id")
+  kind       StationGeofenceKind
+  latitude   Float
+  longitude  Float
+  occurredAt DateTime            @map("occurred_at")
+  createdAt  DateTime            @default(now()) @map("created_at")
+
+  station Station @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@index([stationId, occurredAt])
+  @@map("StationGeofenceEvent")
+}
+
+model StationTrip {
+  id              String    @id @default(uuid())
+  stationId       String    @map("station_id")
+  startedAt       DateTime  @map("started_at")
+  endedAt         DateTime? @map("ended_at")
+  distanceMeters  Float?    @map("distance_meters")
+  durationSeconds Int?      @map("duration_seconds")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  station      Station              @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  serviceStops StationServiceStop[]
+
+  @@index([stationId, startedAt])
+  @@map("StationTrip")
+}
+
+model StationServiceStop {
+  id              String   @id @default(uuid())
+  stationId       String   @map("station_id")
+  tripId          String?  @map("trip_id")
+  startedAt       DateTime @map("started_at")
+  endedAt         DateTime @map("ended_at")
+  latitude        Float
+  longitude       Float
+  durationSeconds Int      @map("duration_seconds")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  station Station      @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  trip    StationTrip? @relation(fields: [tripId], references: [id], onDelete: SetNull)
+
+  @@index([stationId, startedAt])
+  @@map("StationServiceStop")
 }
 
 model StationPosition {

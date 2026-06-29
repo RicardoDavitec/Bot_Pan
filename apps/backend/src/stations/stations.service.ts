@@ -9,9 +9,11 @@ import { extractGpsTrackingConfig } from '../admin/app-settings.types';
 import { ConfigAdminService } from '../admin/config.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { isValidBrazilPhone, normalizePhoneDigits } from '../common/phone.util';
-import { CreateStationDto, ReportStationPositionDto, UpdateStationDto } from './dto';
+import { CreateStationDto, ReportStationPositionDto, ReportStationPositionsBatchDto, UpdateStationDto } from './dto';
 import { GoogleRoadsService } from './google-roads.service';
 import { haversineDistanceMeters } from './gps-tracking.util';
+import { StationGpsMetricsService } from './station-gps-metrics.service';
+import { StationsStreamService } from './stations-stream.service';
 
 const trackerUserSelect = {
   id: true,
@@ -49,6 +51,11 @@ function mapStation(station: StationRecord) {
     latitude: station.latitude,
     longitude: station.longitude,
     accuracyM: station.accuracyM,
+    garageLatitude: station.garageLatitude,
+    garageLongitude: station.garageLongitude,
+    operationalLatitude: station.operationalLatitude,
+    operationalLongitude: station.operationalLongitude,
+    mobilityState: station.mobilityState,
     active: station.active,
     trackerUserId: station.trackerUserId,
     trackerUser: station.trackerUser,
@@ -64,6 +71,8 @@ export class StationsService {
     private readonly prisma: PrismaService,
     private readonly configService: ConfigAdminService,
     private readonly googleRoadsService: GoogleRoadsService,
+    private readonly gpsMetricsService: StationGpsMetricsService,
+    private readonly stationsStream: StationsStreamService,
   ) {}
 
   getTrackingConfig() {
@@ -226,6 +235,10 @@ export class StationsService {
         scheduleNotes: dto.scheduleNotes?.trim() || null,
         latitude: dto.latitude ?? null,
         longitude: dto.longitude ?? null,
+        garageLatitude: dto.garageLatitude ?? null,
+        garageLongitude: dto.garageLongitude ?? null,
+        operationalLatitude: dto.operationalLatitude ?? null,
+        operationalLongitude: dto.operationalLongitude ?? null,
         active: dto.active ?? true,
         trackerUserId: dto.trackerUserId ?? null,
       },
@@ -277,6 +290,10 @@ export class StationsService {
           : {}),
         ...(dto.latitude !== undefined ? { latitude: dto.latitude } : {}),
         ...(dto.longitude !== undefined ? { longitude: dto.longitude } : {}),
+        ...(dto.garageLatitude !== undefined ? { garageLatitude: dto.garageLatitude } : {}),
+        ...(dto.garageLongitude !== undefined ? { garageLongitude: dto.garageLongitude } : {}),
+        ...(dto.operationalLatitude !== undefined ? { operationalLatitude: dto.operationalLatitude } : {}),
+        ...(dto.operationalLongitude !== undefined ? { operationalLongitude: dto.operationalLongitude } : {}),
         ...(dto.active !== undefined ? { active: dto.active } : {}),
         ...(dto.trackerUserId !== undefined ? { trackerUserId: dto.trackerUserId } : {}),
       },
@@ -312,6 +329,37 @@ export class StationsService {
     return this.persistPosition(station.id, dto);
   }
 
+  async reportPositionsBatchForTracker(userId: string, dto: ReportStationPositionsBatchDto) {
+    const station = await this.prisma.station.findFirst({
+      where: {
+        trackerUserId: userId,
+        active: true,
+        kind: StationKind.MOBILE,
+      },
+    });
+
+    if (!station) {
+      throw new NotFoundException('Nenhuma estacao movel vinculada a este usuario');
+    }
+
+    const sorted = [...dto.positions].sort((a, b) => {
+      const aTime = a.capturedAt ? new Date(a.capturedAt).getTime() : 0;
+      const bTime = b.capturedAt ? new Date(b.capturedAt).getTime() : 0;
+      return aTime - bTime;
+    });
+
+    let last: ReturnType<typeof mapStation> | null = null;
+    for (const position of sorted) {
+      last = await this.persistPosition(station.id, position, { skipStream: true });
+    }
+
+    if (last) {
+      await this.emitStationMapUpdate(station.id);
+    }
+
+    return last ?? mapStation(await this.prisma.station.findUniqueOrThrow({ where: { id: station.id }, include: stationInclude }));
+  }
+
   async reportPositionById(stationId: string, dto: ReportStationPositionDto) {
     const station = await this.prisma.station.findUnique({ where: { id: stationId } });
     if (!station) {
@@ -327,7 +375,11 @@ export class StationsService {
     return this.persistPosition(station.id, dto);
   }
 
-  private async persistPosition(stationId: string, dto: ReportStationPositionDto) {
+  private async persistPosition(
+    stationId: string,
+    dto: ReportStationPositionDto,
+    options?: { skipStream?: boolean },
+  ) {
     const gpsConfig = this.getTrackingConfig();
     if (!gpsConfig.gpsTrackingEnabled) {
       throw new BadRequestException('Rastreio GPS desabilitado pelo administrador');
@@ -390,7 +442,42 @@ export class StationsService {
 
     await this.prunePositionHistory(stationId);
 
+    await this.gpsMetricsService.processPosition(stationId, {
+      latitude: dto.latitude,
+      longitude: dto.longitude,
+      capturedAt,
+    });
+
+    if (!options?.skipStream) {
+      await this.emitStationMapUpdate(stationId);
+    }
+
     return mapStation(station);
+  }
+
+  private async emitStationMapUpdate(stationId: string) {
+    const mapItems = await this.findMap();
+    const item = mapItems.find((row) => row.id === stationId);
+    if (!item || item.latitude == null || item.longitude == null) return;
+
+    this.stationsStream.emit({
+      id: item.id,
+      name: item.name,
+      kind: item.kind,
+      service: item.service,
+      latitude: item.latitude,
+      longitude: item.longitude,
+      accuracyM: item.accuracyM,
+      lastPositionAt: item.lastPositionAt?.toISOString?.() ?? String(item.lastPositionAt ?? ''),
+      positionTrail: (item.positionTrail ?? []).map((point) => ({
+        latitude: point.latitude,
+        longitude: point.longitude,
+        capturedAt:
+          point.capturedAt instanceof Date
+            ? point.capturedAt.toISOString()
+            : String(point.capturedAt),
+      })),
+    });
   }
 
   private async prunePositionHistory(stationId: string) {

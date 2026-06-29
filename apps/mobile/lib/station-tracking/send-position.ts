@@ -1,7 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
+import { AppState, type AppStateStatus } from 'react-native';
 import { getStoredRefreshToken, setStoredRefreshToken, setStoredToken } from '@/lib/storage';
 import { getDeviceSigninToken } from '@/lib/device-signin';
+import {
+  drainOfflineQueue,
+  enqueueOfflinePosition,
+  flushOfflineQueueBatch,
+} from './offline-queue';
+import { getCachedGpsTrackingConfig, fetchGpsTrackingConfig } from './tracking-config';
 
 const TOKEN_KEY = '@panico_token';
 const PROD_API_URL = 'https://api-panico.franca.sp.gov.br';
@@ -18,6 +25,8 @@ export type StationPositionPayload = {
   accuracyM?: number;
   capturedAt: string;
 };
+
+let drainScheduled = false;
 
 async function readAccessToken(): Promise<string | null> {
   try {
@@ -68,6 +77,13 @@ async function refreshAccessToken(): Promise<string | null> {
   return null;
 }
 
+async function resolveToken(): Promise<string> {
+  let token = await readAccessToken();
+  if (!token) token = await refreshAccessToken();
+  if (!token) throw new Error('Sessao expirada. Abra o app e faca login.');
+  return token;
+}
+
 async function postPosition(token: string, payload: StationPositionPayload): Promise<Response> {
   return fetch(`${API_URL}/stations/me/position`, {
     method: 'POST',
@@ -79,26 +95,103 @@ async function postPosition(token: string, payload: StationPositionPayload): Pro
   });
 }
 
-/** Envio de posicao utilizavel em background task (sem redirect de sessao). */
-export async function sendStationPosition(payload: StationPositionPayload): Promise<void> {
-  let token = await readAccessToken();
-  if (!token) {
-    token = await refreshAccessToken();
-  }
-  if (!token) {
-    throw new Error('Sessao expirada. Abra o app e faca login.');
-  }
+async function postPositionsBatch(token: string, positions: StationPositionPayload[]): Promise<Response> {
+  return fetch(`${API_URL}/stations/me/positions/batch`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ positions }),
+  });
+}
 
-  let res = await postPosition(token, payload);
-  if (res.status === 401) {
-    const renewed = await refreshAccessToken();
-    if (renewed) {
-      res = await postPosition(renewed, payload);
+function isNetworkError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const message = error.message.toLowerCase();
+  return (
+    message.includes('network') ||
+    message.includes('fetch') ||
+    message.includes('timeout') ||
+    message.includes('failed')
+  );
+}
+
+export async function drainStationOfflineQueue(): Promise<void> {
+  const config = getCachedGpsTrackingConfig();
+  const maxItems = config.gpsOfflineQueueMaxItems;
+
+  const batchSent = await flushOfflineQueueBatch(async (positions) => {
+    let token = await resolveToken();
+    let res = await postPositionsBatch(token, positions);
+    if (res.status === 401) {
+      const renewed = await refreshAccessToken();
+      if (!renewed) throw new Error('Sessao expirada');
+      token = renewed;
+      res = await postPositionsBatch(token, positions);
     }
-  }
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({ message: res.statusText }))) as { message?: string };
+      throw new Error(err.message || `Erro HTTP ${res.status}`);
+    }
+  }, maxItems);
 
-  if (!res.ok) {
-    const err = (await res.json().catch(() => ({ message: res.statusText }))) as { message?: string };
-    throw new Error(err.message || `Erro HTTP ${res.status}`);
+  if (batchSent > 0) return;
+
+  await drainOfflineQueue(async (payload) => {
+    await sendStationPosition(payload, { fromDrain: true });
+  }, maxItems);
+}
+
+function scheduleOfflineDrain() {
+  if (drainScheduled) return;
+  drainScheduled = true;
+  setTimeout(() => {
+    drainScheduled = false;
+    void drainStationOfflineQueue();
+  }, 1_500);
+}
+
+if (typeof AppState?.addEventListener === 'function') {
+  AppState.addEventListener('change', (state: AppStateStatus) => {
+    if (state === 'active') scheduleOfflineDrain();
+  });
+}
+
+/** Envio de posicao utilizavel em background task (sem redirect de sessao). */
+export async function sendStationPosition(
+  payload: StationPositionPayload,
+  options?: { fromDrain?: boolean },
+): Promise<void> {
+  const config = getCachedGpsTrackingConfig();
+
+  try {
+    let token = await resolveToken();
+    let res = await postPosition(token, payload);
+    if (res.status === 401) {
+      const renewed = await refreshAccessToken();
+      if (renewed) {
+        res = await postPosition(renewed, payload);
+      }
+    }
+
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({ message: res.statusText }))) as { message?: string };
+      throw new Error(err.message || `Erro HTTP ${res.status}`);
+    }
+
+    if (!options?.fromDrain) {
+      scheduleOfflineDrain();
+    }
+  } catch (error) {
+    if (!options?.fromDrain && isNetworkError(error)) {
+      await enqueueOfflinePosition(payload, config.gpsOfflineQueueMaxItems);
+    }
+    throw error instanceof Error ? error : new Error(String(error));
   }
+}
+
+export async function warmStationTrackingTransport(): Promise<void> {
+  await fetchGpsTrackingConfig(true);
+  scheduleOfflineDrain();
 }
