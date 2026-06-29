@@ -13,8 +13,8 @@ set -euo pipefail
 API="${BOT_PAN_API:-https://api-panico.franca.sp.gov.br}"
 EMAIL="${BOT_PAN_ADMIN_EMAIL:-}"
 PASSWORD="${BOT_PAN_ADMIN_PASSWORD:-}"
-POINTS="${BOT_PAN_SIM_POINTS:-5}"
-INTERVAL="${BOT_PAN_SIM_INTERVAL_SEC:-12}"
+POINTS="${BOT_PAN_SIM_POINTS:-15}"
+INTERVAL="${BOT_PAN_SIM_INTERVAL_SEC:-6}"
 
 if [[ "${1:-}" == "--list" || "${1:-}" == "-l" ]]; then
   if [[ -z "$EMAIL" || -z "$PASSWORD" ]]; then
@@ -67,20 +67,43 @@ echo "Token OK (${#TOKEN} chars)"
 
 BASE_LAT="-20.5386"
 BASE_LNG="-47.4008"
+STEP_DIST="${BOT_PAN_SIM_STEP_DEG:-0.0015}"
 
 echo "==> Enviando $POINTS posicoes a cada ${INTERVAL}s (estacao $STATION_ID)"
 echo "    Abra Eventos ao Vivo no painel — polling do mapa ~15s"
+echo "    Cada passo altera lat e lng com novo vetor de direcao (passo=${STEP_DIST}°)"
+
+CURRENT_LAT="$BASE_LAT"
+CURRENT_LNG="$BASE_LNG"
 
 for i in $(seq 0 $((POINTS - 1))); do
-  LNG=$(awk -v base="$BASE_LNG" -v step="$i" 'BEGIN { printf "%.6f", base + (step * 0.0015) }')
-  BODY=$(jq -nc --argjson lat "$BASE_LAT" --argjson lng "$LNG" '{latitude: $lat, longitude: $lng}')
+  if [[ "$i" -gt 0 ]]; then
+    read -r CURRENT_LAT CURRENT_LNG <<< "$(awk -v lat="$CURRENT_LAT" -v lng="$CURRENT_LNG" \
+      -v step_idx="$i" -v dist="$STEP_DIST" '
+      BEGIN {
+        # angulo diferente a cada movimento (espiral pelo angulo dourado)
+        angle_deg = (step_idx * 137.508) % 360
+        rad = angle_deg * 3.141592653589793 / 180
+        dlat = dist * sin(rad)
+        dlng = dist * cos(rad)
+        lat += dlat
+        lng += dlng
+        printf "%.6f %.6f", lat, lng
+      }')"
+  fi
+
+  BODY=$(jq -nc --argjson lat "$CURRENT_LAT" --argjson lng "$CURRENT_LNG" '{latitude: $lat, longitude: $lng}')
   RESP=$(curl -sS -w "\nHTTP:%{http_code}" -X POST "$API/stations/$STATION_ID/position" \
     -H "Authorization: Bearer $TOKEN" \
     -H "Content-Type: application/json" \
     -d "$BODY")
   HTTP=$(echo "$RESP" | tail -1 | sed 's/HTTP://')
   JSON=$(echo "$RESP" | sed '$d')
-  echo "Ponto $((i + 1))/$POINTS lat=$BASE_LAT lng=$LNG → HTTP $HTTP"
+  if [[ "$i" -eq 0 ]]; then
+    echo "Ponto $((i + 1))/$POINTS lat=$CURRENT_LAT lng=$CURRENT_LNG (origem) → HTTP $HTTP"
+  else
+    echo "Ponto $((i + 1))/$POINTS lat=$CURRENT_LAT lng=$CURRENT_LNG → HTTP $HTTP"
+  fi
   if [[ "$HTTP" != "201" && "$HTTP" != "200" ]]; then
     echo "$JSON" | jq . >&2
     exit 1

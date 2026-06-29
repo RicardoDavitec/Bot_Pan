@@ -2,7 +2,7 @@
 # Deploy Fase 8.1 (estacoes) — executar NO SERVIDOR em ~/Bot_Pan ou ~/deploys/Bot_Pan
 set -euo pipefail
 
-cd "${1:-$HOME/Bot_Pan}"
+# cd "${1:-$HOME/Bot_Pan}"
 
 echo "==> git pull"
 git pull origin main

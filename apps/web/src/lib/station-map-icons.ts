@@ -1,11 +1,11 @@
-import panicIcon from '../../assets/icons/panic-marker.svg';
-import healthIcon from '../../assets/icons/health-marker.svg';
-import stationHealthMobileIcon from '../../assets/icons/station-health-mobile.png';
-import stationPanicMobileIcon from '../../assets/icons/station-panic-mobile.png';
-import stationFixedHealthIcon from '../../assets/icons/station-fixed-health.svg';
-import stationFixedPanicIcon from '../../assets/icons/station-fixed-panic.svg';
-import stationFixedAdminIcon from '../../assets/icons/station-fixed-admin.svg';
-import stationMobileAdminIcon from '../../assets/icons/station-mobile-admin.svg';
+import panicIcon from '../assets/icons/panic-marker.svg';
+import healthIcon from '../assets/icons/health-marker.svg';
+import stationHealthMobileIcon from '../assets/icons/station-health-mobile.png';
+import stationPanicMobileIcon from '../assets/icons/station-panic-mobile.png';
+import stationFixedHealthIcon from '../assets/icons/station-fixed-health.svg';
+import stationFixedPanicIcon from '../assets/icons/station-fixed-panic.svg';
+import stationFixedAdminIcon from '../assets/icons/station-fixed-admin.svg';
+import stationMobileAdminIcon from '../assets/icons/station-mobile-admin.svg';
 
 export type StationService = 'PANIC' | 'HEALTH' | 'ADMINISTRATIVE';
 export type StationKind = 'FIXED' | 'MOBILE';
