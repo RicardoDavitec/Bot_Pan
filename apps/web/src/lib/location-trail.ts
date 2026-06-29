@@ -46,3 +46,20 @@ export function normalizeLocationTrail(value: unknown): LocationTrailPoint[] {
 
   return [];
 }
+
+export type GoogleMapsPathPoint = { lat: number; lng: number };
+
+/** Converte trilha bruta (evento ou estacao) em path seguro para Polyline do Google Maps. */
+export function toGoogleMapsPath(value: unknown): GoogleMapsPathPoint[] {
+  return normalizeLocationTrail(value).map((point) => ({
+    lat: point.latitude,
+    lng: point.longitude,
+  }));
+}
+
+export function isValidGoogleMapsPath(path: GoogleMapsPathPoint[]): boolean {
+  return (
+    path.length >= 2 &&
+    path.every((point) => Number.isFinite(point.lat) && Number.isFinite(point.lng))
+  );
+}

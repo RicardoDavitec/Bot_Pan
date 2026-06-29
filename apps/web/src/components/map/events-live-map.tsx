@@ -1,6 +1,6 @@
 import { GoogleMap, InfoWindow, MarkerF, PolylineF, useJsApiLoader } from '@react-google-maps/api';
 import { useEffect, useMemo, useRef } from 'react';
-import { normalizeLocationTrail } from '../../lib/location-trail';
+import { isValidGoogleMapsPath, toGoogleMapsPath } from '../../lib/location-trail';
 import { DisplayLiveEvent } from '../../lib/group-live-events';
 import {
   iconByEventType,
@@ -32,15 +32,12 @@ const InfoWindowCompat = InfoWindow as unknown as React.ComponentType<any>;
 const MarkerCompat = MarkerF as unknown as React.ComponentType<any>;
 const PolylineCompat = PolylineF as unknown as React.ComponentType<any>;
 
-function hasCoordinates(event: DisplayLiveEvent) {
-  return Number.isFinite(event.latitude) && Number.isFinite(event.longitude);
+function hasCoordinates(latitude: unknown, longitude: unknown) {
+  return Number.isFinite(Number(latitude)) && Number.isFinite(Number(longitude));
 }
 
-function getTrailPath(event: DisplayLiveEvent) {
-  return normalizeLocationTrail(event.locationTrail).map((point) => ({
-    lat: point.latitude,
-    lng: point.longitude,
-  }));
+function hasEventCoordinates(event: DisplayLiveEvent) {
+  return hasCoordinates(event.latitude, event.longitude);
 }
 
 export function EventsLiveMap({
@@ -57,9 +54,9 @@ export function EventsLiveMap({
   const mapRef = useRef<google.maps.Map | null>(null);
   const lastBoundsSignature = useRef<string>('');
 
-  const mappableEvents = events.filter(hasCoordinates);
-  const mappableStations = stations.filter(
-    (station) => Number.isFinite(station.latitude) && Number.isFinite(station.longitude),
+  const mappableEvents = events.filter(hasEventCoordinates);
+  const mappableStations = stations.filter((station) =>
+    hasCoordinates(station.latitude, station.longitude),
   );
   const selectedEvent = mappableEvents.find((ev) => ev.id === selectedEventId) ?? null;
   const hoveredEvent = mappableEvents.find((ev) => ev.id === hoveredEventId) ?? null;
@@ -79,8 +76,8 @@ export function EventsLiveMap({
     const map = mapRef.current;
     if (!map) return;
 
-    if (selectedEvent && hasCoordinates(selectedEvent)) {
-      map.panTo({ lat: selectedEvent.latitude as number, lng: selectedEvent.longitude as number });
+    if (selectedEvent && hasEventCoordinates(selectedEvent)) {
+      map.panTo({ lat: Number(selectedEvent.latitude), lng: Number(selectedEvent.longitude) });
       if ((map.getZoom() ?? 0) < SINGLE_EVENT_ZOOM) {
         map.setZoom(SINGLE_EVENT_ZOOM);
       }
@@ -161,12 +158,12 @@ export function EventsLiveMap({
       }}
     >
       {mappableEvents.map((event) => {
-        const path = getTrailPath(event);
-        if (path.length < 2) return null;
+        const path = toGoogleMapsPath(event.locationTrail);
+        if (!isValidGoogleMapsPath(path)) return null;
 
         return (
           <PolylineCompat
-            key={`${event.id}-trail`}
+            key={`${event.id}-trail-${path.length}-${path[0].lat}-${path[path.length - 1].lat}`}
             path={path}
             options={{
               strokeColor: event.eventType === 'HEALTH' ? '#f59e0b' : '#ef4444',
@@ -180,15 +177,12 @@ export function EventsLiveMap({
       })}
 
       {mappableStations.map((station) => {
-        const trail = (station.positionTrail ?? []).map((point) => ({
-          lat: point.latitude,
-          lng: point.longitude,
-        }));
-        if (trail.length < 2) return null;
+        const trail = toGoogleMapsPath(station.positionTrail);
+        if (!isValidGoogleMapsPath(trail)) return null;
 
         return (
           <PolylineCompat
-            key={`${station.id}-trail`}
+            key={`${station.id}-trail-${trail.length}-${trail[0].lat}-${trail[trail.length - 1].lat}`}
             path={trail}
             options={{
               strokeColor: stationTrailColor(station),
@@ -204,7 +198,7 @@ export function EventsLiveMap({
       {mappableStations.map((station) => (
         <MarkerCompat
           key={`station-${station.id}`}
-          position={{ lat: station.latitude, lng: station.longitude }}
+          position={{ lat: Number(station.latitude), lng: Number(station.longitude) }}
           zIndex={500}
           icon={stationMarkerIcon(station)}
           title={stationMarkerTitle(station)}
@@ -245,7 +239,7 @@ export function EventsLiveMap({
         );
       })}
 
-      {infoEvent && hasCoordinates(infoEvent) && (
+      {infoEvent && hasEventCoordinates(infoEvent) && (
         <InfoWindowCompat
           position={{
             lat: infoEvent.latitude as number,
