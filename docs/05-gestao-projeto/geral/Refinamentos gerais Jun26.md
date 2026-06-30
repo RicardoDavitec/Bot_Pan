@@ -2,9 +2,9 @@
 
 > **Fonte de direcao:** este arquivo define o que falta fazer. Detalhes de sessao ficam nos links de referencia.
 
-**Ultima execucao:** 29/06/26 — sync git, APK vc44, fixes mapa eventos ao vivo, diagnostico GCP Maps.
+**Ultima execucao:** 30/06/26 — plano UX multi-dispositivo (P5–P8) documentado; mapa + Snap to Roads OK.
 
-**Bloqueio atual:** mapa em producao com `ApiTargetBlockedMapError` — ajustar Browser Key no vitaguard-franca (ver [sessao 29/06](SESSAO_2026-06-29_MAPA_EVENTOS_GCP.md)).
+**Bloqueio atual:** nenhum em mapa/GPS 8.2. **Proximo:** P5 QA bookmark + R1 web responsivo; P1 **10.3.c**.
 
 ---
 
@@ -18,6 +18,10 @@
 | [P2 — Cuidador 9.3](#p2--cuidador-93) | Refinamentos pos-base |
 | [P3 — Pos-MVP](#p3--pos-mvp) | Voz, push, endereco |
 | [P4 — Rastreio GPS 8.2](#p4--rastreio-gps-82) | Bases, metricas, estabilidade |
+| [P5 — Web limpeza](#p5--web-limpeza) | Remover tabela legada |
+| [P6 — Rastreio APK config](#p6--rastreio-apk-config) | Permissoes + logout |
+| [P7 — Launcher Android](#p7--launcher-android) | Bolha flutuante (APK) |
+| [P8 — Web responsivo](#p8--web-responsivo) | Desktop + tablet + smartphone |
 | [Referencia — estacoes](#referencia--operacao-estacoes) | Rastreio movel (8.1) |
 | [Referencias](#referencias) | Planos e sessoes |
 
@@ -39,6 +43,8 @@
 | **9.3 parcial** | a–d, e–h, s–w (codigo) | Busca dinamica Web; self-service mobile; cadastro cuidador |
 | **P3 parcial** | 11.x backend base | VoiceNotificationService + worker + TwiML |
 | **10.4 parcial** | Web admin | Endereco obrigatorio no cadastro assistido |
+| **Mapa ao vivo** | GCP Browser Key + rebuild | `/admin/eventos` operacional em producao (30/06) |
+| **Snap to Roads** | Roads API + trilha mapa | QA simulacao OK — trilha segue eixo viario (30/06) |
 
 ---
 
@@ -127,9 +133,10 @@ Detalhes: [Plano voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md)
 | **8.2.f** Tempo real | SSE estacoes (fallback polling 15s) | ✅ Codigo *(deploy)* |
 | **8.2.g** Percurso | Geofence saida/retorno + `StationTrip` | ✅ Codigo *(deploy + migrate)* |
 | **8.2.h** Atendimento | Parada >= N min → `StationServiceStop` | ✅ Codigo *(deploy + migrate)* |
-| **Mapa ao vivo** | Fix polyline + auth GCP | ⏳ Codigo ✅; GCP Browser Key pendente |
+| **Mapa ao vivo** | Fix polyline + auth GCP | ✅ Producao (30/06) — Browser Key `…loS4`, rebuild frontend |
+| **Snap to Roads** | Trilha alinhada ao eixo viario | ✅ QA simulacao + mapa (30/06) — chave Roads `…xaAo` |
 
-**Problema reportado (29/06):** mapa `/admin/eventos` — `ApiTargetBlockedMapError` (Browser Key sem Maps JavaScript API nas restricoes). Ver [SESSAO_2026-06-29](SESSAO_2026-06-29_MAPA_EVENTOS_GCP.md).
+**Resolvido (30/06):** `ApiTargetBlockedMapError` — bundle legado `…vs2i4` substituido por `VITE_GOOGLE_MAPS_API_KEY=…loS4` + Maps JavaScript API na Browser Key. Ver [SESSAO_2026-06-29](SESSAO_2026-06-29_MAPA_EVENTOS_GCP.md) e [GCP chaves](../infra/GCP_VITAGUARD_FRANCA_CHAVES.md).
 
 Plano detalhado: [PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md](./PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md)
 
@@ -141,9 +148,71 @@ Plano detalhado: [PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md](./PLANO_RASTREIO_GP
 - [x] **8.2.b** Deploy servidor (backend + frontend Docker)
 - [x] **8.2.d** Build APK vc44 (fila offline)
 - [x] **Mapa** Fix crash polyline + polylines nativas (commits web)
-- [ ] **GCP** Browser Key: incluir Maps JavaScript API (`ApiTargetBlockedMapError`)
-- [ ] **Mapa** QA producao apos GCP + rebuild frontend
+- [x] **GCP** Browser Key `…loS4`: Maps JavaScript API + referrer producao
+- [x] **Mapa** QA producao `/admin/eventos` apos rebuild frontend (`docker-compose build --no-cache frontend`)
+- [x] **Roads** QA Snap to Roads — `simulate-station-movement.sh` + trilha no mapa + DBeaver `StationPosition`
 - [ ] **8.2.c–h** Deploy servidor + migrate completo (se pendente)
+
+---
+
+## P5 — Web limpeza
+
+**Objetivo:** remover tabela legada de eventos do menu e rotas publicas.
+
+| Item | Status |
+|------|--------|
+| **5.1** Remover link "Eventos (Tabela Legada)" do menu | ✅ |
+| **5.1.b** Redirect `/admin/eventos-legado` → `/admin` | ✅ |
+| **5.1.c** Manter `admin-events-page.tsx` apenas como referencia (sem rota) | ✅ |
+
+### Checklist P5
+
+- [x] Remover `NavLink` em `admin-layout.tsx`
+- [x] Trocar rota lazy por `Navigate` em `main.tsx`
+- [ ] QA: bookmark legado redireciona para mapa ao vivo
+
+---
+
+## P6 — Rastreio APK config
+
+**Objetivo:** menu Configuracoes no modo `(station-tracker)` com permissoes e logout.
+
+| Item | Status |
+|------|--------|
+| **6.1** Tela `(station-tracker)/settings.tsx` | ⏳ |
+| **6.2** Permissoes GPS background + notificacoes | ⏳ |
+| **6.3** Logout (para rastreio antes de sair) | ⏳ |
+| **6.4** Icone config no header do stack rastreio | ⏳ |
+
+Plano: [PLANO_LAUNCHER_FLUTUANTE_ANDROID.md](../mobile/PLANO_LAUNCHER_FLUTUANTE_ANDROID.md) (secao P6)
+
+---
+
+## P7 — Launcher Android
+
+**Escopo 1ª fase:** bolha flutuante **so Android** — modo Rastreio enquanto GPS ativo. iOS: backlog.
+
+| Fase | Escopo | Status |
+|------|--------|--------|
+| **7.1** Bolha rastreio | Overlay + abrir `/(station-tracker)` | ⏳ |
+| **7.2** Bolha Usuario/Contato | PoC panico rapido | ⏳ backlog |
+
+Plano: [PLANO_LAUNCHER_FLUTUANTE_ANDROID.md](../mobile/PLANO_LAUNCHER_FLUTUANTE_ANDROID.md)
+
+---
+
+## P8 — Web responsivo
+
+**Escopo 1ª fase:** Eventos ao Vivo + Estacoes (tablet + smartphone).
+
+| Fase | Escopo | Status |
+|------|--------|--------|
+| **R1** | Eventos: drawer + bottom sheet + touch | ⏳ |
+| **R2** | Shell: bottom nav mobile | ⏳ |
+| **R3** | Estacoes: cards + form 1 coluna | ⏳ |
+| **R4** | QA multi-dispositivo | ⏳ |
+
+Plano: [PLANO_WEB_RESPONSIVO_2026-06-30.md](../frontend/PLANO_WEB_RESPONSIVO_2026-06-30.md)
 
 ---
 
@@ -169,16 +238,26 @@ flowchart LR
   P2["P2 9.3 UI horarios"]
   P3["P3 Voz E2E + push"]
   P4["P4 Rastreio GPS 8.2"]
+  P5["P5 Web legado"]
+  P8["P8 Web responsivo"]
+  P6["P6 Rastreio config"]
+  P7["P7 Launcher Android"]
 
   P0 --> P1 --> P2 --> P3
   P0 --> P4
+  P4 --> P5 --> P8
+  P4 --> P6 --> P7
 ```
 
 ---
 
 ## Referencias
 
+- [Plano web responsivo 30/06](../frontend/PLANO_WEB_RESPONSIVO_2026-06-30.md)
+- [Plano launcher Android](../mobile/PLANO_LAUNCHER_FLUTUANTE_ANDROID.md)
 - [Sessao 29/06 — mapa eventos e GCP](SESSAO_2026-06-29_MAPA_EVENTOS_GCP.md)
+- [GCP vitaguard-franca — chaves Maps/Roads](../infra/GCP_VITAGUARD_FRANCA_CHAVES.md)
+- Simulacao trilha estacao: `scripts/simulate-station-movement.sh`
 - [Sessao 25/06 — Fase 8.1 estacoes](SESSAO_2026-06-25_FASE_8_1_ESTACOES.md)
 - [Plano escalonamento voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md)
 - [Modo cuidador — regras](../../01-arquitetura/backend/MODO_CUIDADOR_REGRAS_NEGOCIO.md)

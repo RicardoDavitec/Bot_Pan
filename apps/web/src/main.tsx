@@ -151,10 +151,7 @@ const router = createBrowserRouter([
               },
               {
                 path: 'eventos-legado',
-                lazy: async () => {
-                  const { AdminEventsPage } = await import('./pages/admin/admin-events-page');
-                  return { Component: AdminEventsPage };
-                },
+                element: <Navigate to="/admin" replace />,
               },
               {
                 path: 'distribuicao',

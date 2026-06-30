@@ -4,6 +4,7 @@
 Concentrar o planejamento e a execucao da evolucao do frontend web (admin + publico), com rastreabilidade por fase e por item concluido.
 
 ## Documentos
+- [Plano web responsivo Desktop/Tablet/Smartphone (30/06/26)](./PLANO_WEB_RESPONSIVO_2026-06-30.md)
 - [Plano de Refatoracao Frontend Profissional](./PLANO_REFATORACAO_FRONTEND_PROFISSIONAL.md)
 - [**CRUD Admin 7.1 — desenvolvimento**](./CRUD_ADMIN_7_1_DESENVOLVIMENTO.md)
 - [Decisao Fase 0.1 - Modelagem de Autorizacao](./DECISAO_2026-05-12_FASE_0_1_MODELAGEM_AUTORIZACAO_ADMIN_MASTER.md)
@@ -18,7 +19,6 @@ Concentrar o planejamento e a execucao da evolucao do frontend web (admin + publ
 5. Commitar ao final de cada fase completa.
 
 ## Status atual
-- Fase em andamento: **Fase 8 — item 9.1** (Refinamentos Jun/2026)
-- Ultimo item implementado: **9.1.a–c** Web CRUD cuidador + backend (16/06/2026)
-- Proximo item: **9.1.d** QA cadastro cuidador no admin; depois **9.2.a** mobile modo cuidador
-- Fase 7.1 concluida (QA 7.1.d aprovado)
+- Fase em andamento: **P8 Web responsivo** + **P6/P7 Mobile rastreio** (Refinamentos Jun/2026)
+- Ultimo item entregue: **P5** remocao tabela legada eventos + planos UX (30/06/2026)
+- Proximo item: **R1** Eventos ao Vivo responsivo; **P5 QA** pos-deploy frontend

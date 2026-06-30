@@ -87,10 +87,6 @@ export function AdminLayout() {
                 </NavLink>
               </NavGroup>
 
-              <NavLink to="/admin/eventos-legado" className={navClass}>
-                Eventos (Tabela Legada)
-              </NavLink>
-
               <NavGroup label="Relatórios">
                 <NavLink to="/admin/relatorios" className={navClass}>
                   Relatórios
