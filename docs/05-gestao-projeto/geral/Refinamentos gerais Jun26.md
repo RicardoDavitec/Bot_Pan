@@ -253,6 +253,7 @@ flowchart LR
 
 ## Referencias
 
+- [Sessao 30/06 — encerramento](SESSAO_2026-06-30_ENCERRAMENTO.md)
 - [Plano web responsivo 30/06](../frontend/PLANO_WEB_RESPONSIVO_2026-06-30.md)
 - [Plano launcher Android](../mobile/PLANO_LAUNCHER_FLUTUANTE_ANDROID.md)
 - [Sessao 29/06 — mapa eventos e GCP](SESSAO_2026-06-29_MAPA_EVENTOS_GCP.md)
