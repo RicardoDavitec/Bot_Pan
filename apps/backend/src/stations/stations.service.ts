@@ -102,23 +102,28 @@ export class StationsService {
     const trailsByStation = new Map<string, { latitude: number; longitude: number; capturedAt: Date }[]>();
 
     if (mobileIds.length > 0) {
-      const positions = await this.prisma.stationPosition.findMany({
-        where: { stationId: { in: mobileIds } },
-        orderBy: { capturedAt: 'desc' },
-        take: mobileIds.length * POSITION_TRAIL_LIMIT,
-        select: {
-          stationId: true,
-          latitude: true,
-          longitude: true,
-          capturedAt: true,
-        },
-      });
+      const trailResults = await Promise.all(
+        mobileIds.map((stationId) =>
+          this.prisma.stationPosition.findMany({
+            where: { stationId },
+            orderBy: { capturedAt: 'desc' },
+            take: POSITION_TRAIL_LIMIT,
+            select: {
+              stationId: true,
+              latitude: true,
+              longitude: true,
+              capturedAt: true,
+            },
+          }),
+        ),
+      );
 
-      for (const position of positions) {
-        const current = trailsByStation.get(position.stationId) ?? [];
-        if (current.length >= POSITION_TRAIL_LIMIT) continue;
-        current.push(position);
-        trailsByStation.set(position.stationId, current);
+      for (const positions of trailResults) {
+        for (const position of positions) {
+          const current = trailsByStation.get(position.stationId) ?? [];
+          current.push(position);
+          trailsByStation.set(position.stationId, current);
+        }
       }
     }
 
@@ -350,7 +355,13 @@ export class StationsService {
 
     let last: ReturnType<typeof mapStation> | null = null;
     for (const position of sorted) {
-      last = await this.persistPosition(station.id, position, { skipStream: true });
+      try {
+        last = await this.persistPosition(station.id, position, { skipStream: true });
+      } catch (error) {
+        if (!(error instanceof BadRequestException)) {
+          throw error;
+        }
+      }
     }
 
     if (last) {

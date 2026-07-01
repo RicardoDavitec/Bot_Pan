@@ -310,6 +310,7 @@ export function EventsMapPage() {
     }
 
     void loadStations();
+    startPollingFallback();
 
     const token = accessToken;
     if (token) {
@@ -319,7 +320,6 @@ export function EventsMapPage() {
 
       es.onopen = () => {
         setStationsSseConnected(true);
-        stopPollingFallback();
       };
 
       es.onmessage = (event) => {
