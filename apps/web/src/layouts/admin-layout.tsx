@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
 import { getAdminBranch } from '../admin/permissions';
 import { setupEmergencyAlarmUnlock } from '../admin/emergency-alarm';
+import { useBreakpoint } from '../hooks/use-breakpoint';
+import { AdminMobileNav } from './admin-mobile-nav';
 
 function NavGroup({
   label,
@@ -33,15 +35,24 @@ function NavGroup({
 export function AdminLayout() {
   const { user, signOut } = useAuth();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const breakpoint = useBreakpoint();
+  const isMobileShell = breakpoint === 'mobile';
+  const location = useLocation();
 
   useEffect(() => setupEmergencyAlarmUnlock(), []);
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [location.pathname]);
+
   const isMaster = user?.role === 'ADMIN_MASTER';
   const branch = getAdminBranch(user);
   const navClass = ({ isActive }: { isActive: boolean }) =>
     (isActive ? 'sidebar-link active' : 'sidebar-link');
 
   return (
-    <div className="admin-shell">
+    <div className={`admin-shell ${isMobileShell ? 'admin-shell--mobile-nav' : ''}`}>
+      {!isMobileShell && (
       <aside className={`admin-sidebar ${sidebarCollapsed ? 'collapsed' : ''}`}>
         <button
           type="button"
@@ -145,10 +156,19 @@ export function AdminLayout() {
           </>
         )}
       </aside>
+      )}
 
       <main className="admin-main">
         <Outlet />
       </main>
+
+      {isMobileShell && (
+        <AdminMobileNav
+          moreOpen={moreOpen}
+          onToggleMore={() => setMoreOpen((prev) => !prev)}
+          onCloseMore={() => setMoreOpen(false)}
+        />
+      )}
     </div>
   );
 }

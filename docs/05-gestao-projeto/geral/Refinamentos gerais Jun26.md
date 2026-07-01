@@ -243,7 +243,7 @@ Plano: [PLANO_LAUNCHER_FLUTUANTE_ANDROID.md](../mobile/PLANO_LAUNCHER_FLUTUANTE_
 |------|--------|--------|
 | **R1** | Eventos: drawer + bottom sheet + touch | ✅ codigo |
 | **R1 QA** | Aceite portrait 390px / tablet / desktop | ⏳ R4 |
-| **R2** | Shell: bottom nav mobile | ⏳ |
+| **R2** | Shell: bottom nav mobile | ✅ codigo |
 | **R3** | Estacoes: cards + form 1 coluna | ⏳ |
 | **R4** | QA multi-dispositivo | ⏳ |
 

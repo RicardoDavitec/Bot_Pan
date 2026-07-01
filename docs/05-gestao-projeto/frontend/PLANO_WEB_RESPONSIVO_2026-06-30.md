@@ -46,9 +46,9 @@ Base CSS existente: `@media (max-width: 768px)` em `apps/web/src/styles.css` (em
 
 | Item | Entrega |
 |------|---------|
-| R2.1 | Bottom nav (< 768px): Eventos, Estacoes, Config, Mais |
-| R2.2 | Drawer "Mais" para rotas secundarias |
-| R2.3 | Alvos de toque >= 44px |
+| R2.1 | Bottom nav (< 768px): Eventos, Estacoes, Config, Mais | ✅ |
+| R2.2 | Drawer "Mais" para rotas secundarias | ✅ |
+| R2.3 | Alvos de toque >= 44px | ✅ |
 
 ---
 
