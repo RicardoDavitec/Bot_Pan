@@ -24,6 +24,9 @@ type EventsLiveMapProps = {
   hoveredEventId: string | null;
   onSelectEvent: (eventId: string) => void;
   onHoverEvent: (eventId: string | null) => void;
+  /** Mapa dominante em tablet/mobile — gestos nao passam para a pagina. */
+  greedyGestures?: boolean;
+  enableHover?: boolean;
 };
 
 const DEFAULT_CENTER = { lat: -14.235, lng: -51.9253 };
@@ -49,6 +52,8 @@ export function EventsLiveMap({
   hoveredEventId,
   onSelectEvent,
   onHoverEvent,
+  greedyGestures = false,
+  enableHover = true,
 }: EventsLiveMapProps) {
   const { isLoaded, loadError } = useJsApiLoader(googleMapsLoaderOptions(apiKey ?? ''));
   const [authFailure, setAuthFailure] = useState(() => hasGoogleMapsAuthFailure());
@@ -208,6 +213,7 @@ export function EventsLiveMap({
         fullscreenControl: true,
         streetViewControl: false,
         mapTypeControl: false,
+        gestureHandling: greedyGestures ? 'greedy' : 'auto',
         styles: [
           { featureType: 'poi', stylers: [{ visibility: 'off' }] },
           { featureType: 'poi.business', stylers: [{ visibility: 'off' }] },
@@ -239,8 +245,8 @@ export function EventsLiveMap({
             opacity={event.status === 'RESOLVED' ? 0.55 : 1}
             zIndex={isSelected ? 1000 : isHovered ? 900 : 1}
             onClick={() => onSelectEvent(event.id)}
-            onMouseOver={() => onHoverEvent(event.id)}
-            onMouseOut={() => onHoverEvent(null)}
+            onMouseOver={enableHover ? () => onHoverEvent(event.id) : undefined}
+            onMouseOut={enableHover ? () => onHoverEvent(null) : undefined}
             animation={isSelected ? ((window as any).google?.maps?.Animation?.BOUNCE as any) : undefined}
             title={`${event.eventType} - ${new Date(event.createdAt).toLocaleTimeString('pt-BR')}`}
             label={{

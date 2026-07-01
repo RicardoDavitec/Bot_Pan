@@ -5,6 +5,7 @@ import { useLiveEventAlarm } from '../../admin/use-live-event-alarm';
 import { EmergencyAlarmBanner } from '../../components/admin/emergency-alarm-banner';
 import { EventsLiveMap, type LiveMapStation } from '../../components/map/events-live-map';
 import { EventsLiveSidebar } from '../../components/sidebar/events-live-sidebar';
+import { useBreakpoint, useFinePointerHover } from '../../hooks/use-breakpoint';
 import { groupLiveEvents } from '../../lib/group-live-events';
 import { normalizeLocationTrail } from '../../lib/location-trail';
 import { LiveEvent, canAdminAcknowledgeStatus, statusLabel } from './live-events-types';
@@ -132,13 +133,15 @@ const MAX_RECONNECTS = 3;
 const REF_CENTER = { lat: -20.5386, lng: -47.4008 };
 const UI_STATE_SESSION_KEY = 'events_live_ui_state_v1';
 
-function loadPersistedUiState(): PersistedLiveEventsUiState {
+type SheetSnap = 'half' | 'full';
+
+function loadPersistedUiState(isDesktop: boolean): PersistedLiveEventsUiState {
   if (typeof window === 'undefined') {
     return {
       filter: 'ALL',
       onlyUnanswered: false,
       selectedEventId: null,
-      collapsed: false,
+      collapsed: isDesktop ? false : true,
       historyFilter: 'live',
       radiusFilter: 'ANY',
       listScrollTop: 0,
@@ -153,7 +156,7 @@ function loadPersistedUiState(): PersistedLiveEventsUiState {
       filter: parsed.filter === 'PANIC' || parsed.filter === 'HEALTH' ? parsed.filter : 'ALL',
       onlyUnanswered: Boolean(parsed.onlyUnanswered),
       selectedEventId: typeof parsed.selectedEventId === 'string' ? parsed.selectedEventId : null,
-      collapsed: Boolean(parsed.collapsed),
+      collapsed: isDesktop ? Boolean(parsed.collapsed) : true,
       radiusFilter:
         parsed.radiusFilter === '10' ||
         parsed.radiusFilter === '25' ||
@@ -176,7 +179,7 @@ function loadPersistedUiState(): PersistedLiveEventsUiState {
       filter: 'ALL',
       onlyUnanswered: false,
       selectedEventId: null,
-      collapsed: false,
+      collapsed: isDesktop ? false : true,
       historyFilter: 'live',
       radiusFilter: 'ANY',
       listScrollTop: 0,
@@ -199,7 +202,12 @@ function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: num
 
 export function EventsMapPage() {
   const { accessToken, apiClient } = useAuth();
-  const persistedUiState = useMemo(() => loadPersistedUiState(), []);
+  const breakpoint = useBreakpoint();
+  const enableHover = useFinePointerHover();
+  const isDesktop = breakpoint === 'desktop';
+  const isMobile = breakpoint === 'mobile';
+  const isTablet = breakpoint === 'tablet';
+  const persistedUiState = useMemo(() => loadPersistedUiState(isDesktop), [isDesktop]);
   const [events, setEvents] = useState<LiveEvent[]>([]);
   const [connected, setConnected] = useState(false);
   const [fallbackPolling, setFallbackPolling] = useState(false);
@@ -225,6 +233,8 @@ export function EventsMapPage() {
   const [pendingRecognition, setPendingRecognition] = useState<LiveEvent | null>(null);
   const [isRecognizing, setIsRecognizing] = useState(false);
   const [mapStations, setMapStations] = useState<LiveMapStation[]>([]);
+  const [overlayPanelOpen, setOverlayPanelOpen] = useState(false);
+  const [sheetSnap, setSheetSnap] = useState<SheetSnap>('half');
 
   const reconnectCount = useRef(0);
   const esRef = useRef<EventSource | null>(null);
@@ -471,8 +481,61 @@ export function EventsMapPage() {
     return groupLiveEvents(filtered);
   }, [events, filter, onlyUnanswered, radiusFilter]);
 
+  const openEventsCount = useMemo(
+    () => filteredEvents.filter((event) => event.status === 'OPEN').length,
+    [filteredEvents],
+  );
+
+  useEffect(() => {
+    if (isDesktop) return;
+    setOverlayPanelOpen(false);
+    setSheetSnap('half');
+  }, [isDesktop, isMobile, isTablet]);
+
+  const handleSelectEvent = useCallback(
+    (eventId: string) => {
+      setSelectedEventId(eventId || null);
+      if (!isDesktop) {
+        setOverlayPanelOpen(false);
+      }
+    },
+    [isDesktop],
+  );
+
+  const closeOverlayPanel = useCallback(() => {
+    setOverlayPanelOpen(false);
+    setSheetSnap('half');
+  }, []);
+
+  const openOverlayPanel = useCallback(() => {
+    setOverlayPanelOpen(true);
+    setSheetSnap('half');
+  }, []);
+
+  const toggleSheetSnap = useCallback(() => {
+    setSheetSnap((prev) => (prev === 'half' ? 'full' : 'half'));
+  }, []);
+
   const selectedEventExists = selectedEventId && filteredEvents.some((event) => event.id === selectedEventId);
   const effectiveSelectedEventId = selectedEventExists ? selectedEventId : filteredEvents[0]?.id ?? null;
+
+  const sidebarCommonProps = {
+    collapsed: isDesktop ? collapsed : false,
+    selectedEventId: effectiveSelectedEventId,
+    hoveredEventId,
+    events: filteredEvents,
+    filter,
+    onlyUnanswered,
+    onSelectEvent: handleSelectEvent,
+    onHoverEvent: setHoveredEventId,
+    onFilterChange: setFilter,
+    onToggleOnlyUnanswered: () => setOnlyUnanswered((prev) => !prev),
+    onViewUser: (userId: string) => setViewUserId(userId),
+    listScrollTop,
+    onListScroll: setListScrollTop,
+    enableHover,
+  };
+
   const selectedEvent = effectiveSelectedEventId
     ? events.find((event) => event.id === effectiveSelectedEventId) ?? null
     : null;
@@ -559,9 +622,9 @@ export function EventsMapPage() {
   const recognitionStatus = recognitionPreview ? statusLabel(recognitionPreview.status) : null;
 
   return (
-    <div className="events-live-page">
-      <div className="events-live-topbar">
-        <div>
+    <div className={`events-live-page ${isDesktop ? '' : 'events-live-page--overlay'}`}>
+      <div className={`events-live-topbar ${isDesktop ? '' : 'events-live-topbar--compact'}`}>
+        <div className="events-live-topbar-title">
           <h2>Eventos ao Vivo</h2>
           <p>
             {fallbackPolling ? (
@@ -574,7 +637,7 @@ export function EventsMapPage() {
           </p>
         </div>
 
-        <div className="row">
+        <div className="events-live-topbar-actions row">
           <button
             className={`btn btn-sm ${alarmSettings.soundEnabled ? 'btn-primary' : 'btn-ghost'}`}
             type="button"
@@ -660,23 +723,13 @@ export function EventsMapPage() {
         />
       )}
 
-      <div className="events-live-layout">
-        <EventsLiveSidebar
-          collapsed={collapsed}
-          selectedEventId={effectiveSelectedEventId}
-          hoveredEventId={hoveredEventId}
-          events={filteredEvents}
-          filter={filter}
-          onlyUnanswered={onlyUnanswered}
-          onToggleCollapsed={() => setCollapsed((prev) => !prev)}
-          onSelectEvent={(id) => setSelectedEventId(id || null)}
-          onHoverEvent={setHoveredEventId}
-          onFilterChange={setFilter}
-          onToggleOnlyUnanswered={() => setOnlyUnanswered((prev) => !prev)}
-          onViewUser={(userId) => setViewUserId(userId)}
-          listScrollTop={listScrollTop}
-          onListScroll={setListScrollTop}
-        />
+      <div className={`events-live-layout ${isDesktop ? '' : 'events-live-layout--map-first'}`}>
+        {isDesktop && (
+          <EventsLiveSidebar
+            {...sidebarCommonProps}
+            onToggleCollapsed={() => setCollapsed((prev) => !prev)}
+          />
+        )}
 
         <section className="events-live-map-wrapper">
           <EventsLiveMap
@@ -685,10 +738,67 @@ export function EventsMapPage() {
             stations={mapStations}
             selectedEventId={effectiveSelectedEventId}
             hoveredEventId={hoveredEventId}
-            onSelectEvent={(id) => setSelectedEventId(id || null)}
+            onSelectEvent={handleSelectEvent}
             onHoverEvent={setHoveredEventId}
+            greedyGestures={!isDesktop}
+            enableHover={enableHover}
           />
         </section>
+
+        {!isDesktop && overlayPanelOpen && (
+          <button
+            type="button"
+            className="events-live-backdrop"
+            aria-label="Fechar lista de eventos"
+            onClick={closeOverlayPanel}
+          />
+        )}
+
+        {isTablet && overlayPanelOpen && (
+          <div className="events-live-drawer" role="dialog" aria-label="Lista de eventos">
+            <EventsLiveSidebar
+              {...sidebarCommonProps}
+              overlayMode
+              onRequestClose={closeOverlayPanel}
+              onToggleCollapsed={() => undefined}
+            />
+          </div>
+        )}
+
+        {isMobile && overlayPanelOpen && (
+          <div
+            className={`events-live-bottom-sheet ${sheetSnap === 'full' ? 'snap-full' : 'snap-half'}`}
+            role="dialog"
+            aria-label="Lista de eventos"
+          >
+            <button
+              type="button"
+              className="events-live-sheet-handle"
+              aria-label={sheetSnap === 'full' ? 'Recolher lista' : 'Expandir lista'}
+              onClick={toggleSheetSnap}
+            >
+              <span />
+            </button>
+            <EventsLiveSidebar
+              {...sidebarCommonProps}
+              overlayMode
+              onRequestClose={closeOverlayPanel}
+              onToggleCollapsed={() => undefined}
+            />
+          </div>
+        )}
+
+        {!isDesktop && (
+          <button
+            type="button"
+            className="events-live-fab"
+            onClick={() => (overlayPanelOpen ? closeOverlayPanel() : openOverlayPanel())}
+            aria-expanded={overlayPanelOpen}
+            aria-label="Abrir lista de eventos"
+          >
+            Eventos ({openEventsCount})
+          </button>
+        )}
       </div>
       {viewUserId && (
         <UserDetailModal

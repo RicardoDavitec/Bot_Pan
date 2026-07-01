@@ -24,12 +24,12 @@ Base CSS existente: `@media (max-width: 768px)` em `apps/web/src/styles.css` (em
 
 | Item | Entrega |
 |------|---------|
-| R1.1 | Hook `useBreakpoint()` — default sidebar recolhida em tablet/mobile |
-| R1.2 | Tablet: drawer lateral com backdrop |
-| R1.3 | Smartphone: bottom sheet (snap ~40% / ~85%) + FAB "Eventos (N)" |
-| R1.4 | Touch: selecao por clique (nao depender de hover) |
-| R1.5 | Mapa: `gestureHandling: 'greedy'`; altura `100dvh` + `safe-area-inset` |
-| R1.6 | Modais fullscreen em < 768px |
+| R1.1 | Hook `useBreakpoint()` — default sidebar recolhida em tablet/mobile | ✅ |
+| R1.2 | Tablet: drawer lateral com backdrop | ✅ |
+| R1.3 | Smartphone: bottom sheet (snap ~40% / ~85%) + FAB "Eventos (N)" | ✅ |
+| R1.4 | Touch: selecao por clique (nao depender de hover) | ✅ |
+| R1.5 | Mapa: `gestureHandling: 'greedy'`; altura `100dvh` + `safe-area-inset` | ✅ |
+| R1.6 | Modais fullscreen em < 768px | ✅ |
 
 ### Criterios de aceite R1
 

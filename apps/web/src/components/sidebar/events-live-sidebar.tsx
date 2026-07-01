@@ -19,6 +19,10 @@ type EventsLiveSidebarProps = {
   onViewUser?: (userId: string) => void;
   listScrollTop: number;
   onListScroll: (top: number) => void;
+  /** Drawer / bottom sheet: oculta toggle lateral e exibe botao fechar. */
+  overlayMode?: boolean;
+  onRequestClose?: () => void;
+  enableHover?: boolean;
 };
 
 export function EventsLiveSidebar({
@@ -36,6 +40,9 @@ export function EventsLiveSidebar({
   onViewUser,
   listScrollTop,
   onListScroll,
+  overlayMode = false,
+  onRequestClose,
+  enableHover = true,
 }: EventsLiveSidebarProps) {
   const listRef = useRef<HTMLDivElement | null>(null);
 
@@ -58,18 +65,32 @@ export function EventsLiveSidebar({
   const healthCount = events.filter((event) => event.eventType === 'HEALTH').length;
 
   return (
-    <aside className={`events-live-sidebar ${collapsed ? 'collapsed' : ''}`}>
-      <button
-        type="button"
-        className="events-live-sidebar-toggle"
-        onClick={onToggleCollapsed}
-        title={collapsed ? 'Expandir painel' : 'Recolher painel'}
-        aria-label={collapsed ? 'Expandir painel de eventos' : 'Recolher painel de eventos'}
-      >
-        <span aria-hidden>{collapsed ? '▶' : '◀'}</span>
-      </button>
+    <aside
+      className={`events-live-sidebar ${collapsed && !overlayMode ? 'collapsed' : ''} ${overlayMode ? 'overlay-panel' : ''}`}
+    >
+      {overlayMode ? (
+        <button
+          type="button"
+          className="events-live-sidebar-close"
+          onClick={onRequestClose}
+          title="Fechar lista"
+          aria-label="Fechar lista de eventos"
+        >
+          ✕
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="events-live-sidebar-toggle"
+          onClick={onToggleCollapsed}
+          title={collapsed ? 'Expandir painel' : 'Recolher painel'}
+          aria-label={collapsed ? 'Expandir painel de eventos' : 'Recolher painel de eventos'}
+        >
+          <span aria-hidden>{collapsed ? '▶' : '◀'}</span>
+        </button>
+      )}
 
-      {collapsed && (
+      {collapsed && !overlayMode && (
         <div className="events-live-sidebar-collapsed">
           <div className="events-live-sidebar-collapsed-item" title="Eventos em aberto">
             <span className="events-live-mini-dot urgency-high" />
@@ -86,7 +107,7 @@ export function EventsLiveSidebar({
         </div>
       )}
 
-      {!collapsed && (
+      {(!collapsed || overlayMode) && (
         <>
           <div className="events-live-sidebar-header">
             <h3>Eventos ao Vivo</h3>
@@ -146,8 +167,8 @@ export function EventsLiveSidebar({
                   type="button"
                   className={`events-live-item ${selected ? 'selected' : ''} ${hovered ? 'hovered' : ''} ${urgency}`}
                   onClick={() => onSelectEvent(event.id)}
-                  onMouseEnter={() => onHoverEvent(event.id)}
-                  onMouseLeave={() => onHoverEvent(null)}
+                  onMouseEnter={enableHover ? () => onHoverEvent(event.id) : undefined}
+                  onMouseLeave={enableHover ? () => onHoverEvent(null) : undefined}
                 >
                   <div className="events-live-item-time">{new Date(event.createdAt).toLocaleTimeString('pt-BR')}</div>
                   <div className="events-live-item-main">
