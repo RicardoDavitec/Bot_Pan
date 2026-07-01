@@ -9,8 +9,10 @@ git pull origin main
 
 echo "==> build backend + frontend (use --network=host se ECONNRESET)"
 if ! docker compose build backend frontend; then
-  echo "Retry com network=host..."
-  docker compose build --network=host backend frontend
+  echo "Retry com network=host usando docker build direto..."
+  # docker compose build does not accept --network; fallback to docker build per service
+  docker build --network=host -f Dockerfile.backend -t bot_pan-backend:latest .
+  docker build --network=host -f Dockerfile.frontend -t bot_pan-frontend:latest .
 fi
 
 echo "==> up backend (recarrega .env)"

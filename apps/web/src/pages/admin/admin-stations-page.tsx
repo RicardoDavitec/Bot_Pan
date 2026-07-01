@@ -93,11 +93,11 @@ const SERVICE_OPTIONS = [
   { value: 'ADMINISTRATIVE', label: 'Administrativo' },
 ] as const;
 
-function parseCoord(value: string): number | undefined {
+function parseCoord(value: string): number | null {
   const trimmed = value.trim().replace(',', '.');
-  if (!trimmed) return undefined;
+  if (!trimmed) return null;
   const parsed = Number(trimmed);
-  return Number.isFinite(parsed) ? parsed : undefined;
+  return Number.isFinite(parsed) ? parsed : null;
 }
 
 function formatCoord(value: number | null | undefined) {
