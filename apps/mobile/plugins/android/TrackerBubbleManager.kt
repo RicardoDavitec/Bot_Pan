@@ -9,6 +9,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
@@ -24,6 +26,8 @@ object TrackerBubbleManager {
     private const val KEY_BUBBLE_STYLE = "bubble_style"
     private const val KEY_DEEP_LINK_PATH = "deep_link_path"
 
+    private const val STYLE_TRACKER = "tracker"
+
     private var bubbleView: View? = null
     private var layoutParams: WindowManager.LayoutParams? = null
     private var windowManager: WindowManager? = null
@@ -37,7 +41,7 @@ object TrackerBubbleManager {
     }
 
     private fun storedStyle(context: Context): String {
-        return prefs(context).getString(KEY_BUBBLE_STYLE, "tracker") ?: "tracker"
+        return prefs(context).getString(KEY_BUBBLE_STYLE, STYLE_TRACKER) ?: STYLE_TRACKER
     }
 
     private fun storedDeepLinkPath(context: Context): String {
@@ -46,7 +50,7 @@ object TrackerBubbleManager {
 
     fun isShowing(): Boolean = bubbleView?.isAttachedToWindow == true
 
-    fun show(context: Context, style: String = "tracker", deepLinkPath: String = "station-tracker") {
+    fun show(context: Context, style: String = STYLE_TRACKER, deepLinkPath: String = "station-tracker") {
         val appContext = context.applicationContext
         prefs(appContext).edit()
             .putBoolean(KEY_SHOULD_SHOW, true)
@@ -59,7 +63,49 @@ object TrackerBubbleManager {
         }
 
         removeStaleView(appContext)
+        syncKeepAliveService(appContext, style, true)
+        addBubbleView(appContext, style)
+    }
 
+    fun restoreIfNeeded(context: Context) {
+        val appContext = context.applicationContext
+        if (!shouldShow(appContext)) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(appContext)) {
+            return
+        }
+
+        val style = storedStyle(appContext)
+        syncKeepAliveService(appContext, style, true)
+
+        if (isShowing()) return
+
+        removeStaleView(appContext)
+        addBubbleView(appContext, style)
+    }
+
+    fun onScreenOff(context: Context) {
+        if (!shouldShow(context.applicationContext)) return
+        removeStaleView(context.applicationContext)
+    }
+
+    fun hide(context: Context) {
+        val appContext = context.applicationContext
+        val style = storedStyle(appContext)
+        prefs(appContext).edit().putBoolean(KEY_SHOULD_SHOW, false).apply()
+        syncKeepAliveService(appContext, style, false)
+        removeStaleView(appContext)
+    }
+
+    private fun syncKeepAliveService(context: Context, style: String, enabled: Boolean) {
+        if (style == STYLE_TRACKER) return
+        if (enabled) {
+            FloatingBubbleForegroundService.start(context, style)
+        } else {
+            FloatingBubbleForegroundService.stop(context)
+        }
+    }
+
+    private fun addBubbleView(appContext: Context, style: String) {
         val wm = appContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         windowManager = wm
 
@@ -95,22 +141,6 @@ object TrackerBubbleManager {
         wm.addView(contentView, params)
     }
 
-    fun restoreIfNeeded(context: Context) {
-        val appContext = context.applicationContext
-        if (!shouldShow(appContext)) return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(appContext)) {
-            return
-        }
-        if (isShowing()) return
-        show(appContext, storedStyle(appContext), storedDeepLinkPath(appContext))
-    }
-
-    fun hide(context: Context) {
-        val appContext = context.applicationContext
-        prefs(appContext).edit().putBoolean(KEY_SHOULD_SHOW, false).apply()
-        removeStaleView(appContext)
-    }
-
     private fun createBubbleContent(context: Context, style: String, density: Float): View {
         val padding = (8 * density).toInt()
         val elevation = TypedValue.applyDimension(
@@ -120,7 +150,7 @@ object TrackerBubbleManager {
         )
 
         return when (style) {
-            "disguised" -> TextView(context).apply {
+            FloatingBubbleForegroundService.STYLE_DISGUISED -> TextView(context).apply {
                 text = "kcal"
                 textSize = 11f
                 setTextColor(Color.WHITE)
@@ -134,7 +164,7 @@ object TrackerBubbleManager {
                 this.elevation = elevation
                 contentDescription = "Calorias Facil"
             }
-            "contact" -> TextView(context).apply {
+            FloatingBubbleForegroundService.STYLE_CONTACT -> TextView(context).apply {
                 text = "🔔"
                 textSize = 22f
                 gravity = Gravity.CENTER
@@ -156,7 +186,7 @@ object TrackerBubbleManager {
                     setColor(0xFF005BBB.toInt())
                 }
                 this.elevation = elevation
-                contentDescription = if (style == "tracker") "Abrir rastreador" else "VitaGuard"
+                contentDescription = if (style == STYLE_TRACKER) "Abrir rastreador" else "VitaGuard"
             }
         }
     }
@@ -232,5 +262,11 @@ object TrackerBubbleManager {
             data = Uri.parse("$scheme://$path")
         }
         context.startActivity(intent)
+    }
+
+    fun restoreIfNeededOnMainThread(context: Context) {
+        Handler(Looper.getMainLooper()).post {
+            restoreIfNeeded(context)
+        }
     }
 }

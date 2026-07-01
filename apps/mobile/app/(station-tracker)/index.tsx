@@ -62,7 +62,9 @@ export default function StationTrackerScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      void refreshTrackingUi();
+      void reconcileStationTracking()
+        .then(() => refreshTrackingUi())
+        .catch(() => refreshTrackingUi());
     }, [refreshTrackingUi]),
   );
 
@@ -157,8 +159,16 @@ export default function StationTrackerScreen() {
 
       <View style={styles.card}>
         <Text style={styles.label}>Status do rastreio</Text>
-        <Text style={tracking ? styles.statusOn : styles.statusOff}>
-          {tracking ? 'Ativo — enviando posicao (background OK)' : 'Pausado'}
+        <Text
+          style={
+            tracking ? styles.statusOn : trackingState.active ? styles.statusInterrupted : styles.statusOff
+          }
+        >
+          {tracking
+            ? 'Ativo — enviando posicao (background OK)'
+            : trackingState.active
+              ? 'Interrompido — abra o app em primeiro plano para retomar'
+              : 'Pausado'}
         </Text>
         {tracking && (
           <Text style={styles.meta}>
@@ -233,6 +243,10 @@ const styles = StyleSheet.create({
   statusOff: {
     color: colors.gray,
     fontWeight: '600',
+  },
+  statusInterrupted: {
+    color: '#b45309',
+    fontWeight: '700',
   },
   action: {
     textAlign: 'center',

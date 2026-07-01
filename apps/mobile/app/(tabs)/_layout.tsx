@@ -1,10 +1,12 @@
-import { Tabs, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Tabs, useRouter, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { Linking, View, Image, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '@/lib/theme';
 import { CAMOUFLAGE_APP_NAME, camouflageCopy } from '@/lib/camouflage-copy';
 import { getDisguiseMode, subscribeDisguiseMode } from '@/lib/settings';
+import { bootstrapUserFloatingBubble } from '@/lib/user-floating-lifecycle';
+import { restoreUserFloatingBubble } from '@/lib/user-floating-bubble';
 
 function handleFloatingDeepLink(url: string, router: ReturnType<typeof useRouter>) {
   if (/panic-home/i.test(url)) {
@@ -24,6 +26,16 @@ export default function TabsLayout() {
     getDisguiseMode().then(setDisguiseMode).catch(() => {});
     return subscribeDisguiseMode(setDisguiseMode);
   }, []);
+
+  useEffect(() => {
+    void bootstrapUserFloatingBubble();
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      void restoreUserFloatingBubble();
+    }, []),
+  );
 
   useEffect(() => {
     const onUrl = (url: string) => handleFloatingDeepLink(url, router);

@@ -17,7 +17,8 @@ Icone/bolha sobre outras apps para abrir rapidamente funcoes criticas (rastreio 
 - Permissao `SYSTEM_ALERT_WINDOW` em `apps/mobile/app.config.js`
 - Modulo nativo `TrackerBubble` (`TrackerBubbleManager.kt`) — estilos: `tracker`, `vitaguard`, `disguised`, `contact`
 - FGS de GPS em `station-tracking/task.ts` — **nao substituir**; bolha e atalho de UX
-- Restauracao em `SCREEN_ON` / `USER_PRESENT` (`TrackerBubbleLifecycle.kt`)
+- Restauracao em `SCREEN_ON` / `USER_PRESENT` / `SCREEN_OFF` (`TrackerBubbleLifecycle.kt`)
+- **FGS atalho** (`FloatingBubbleForegroundService.kt`) — usuario/contato (sem GPS FGS); mantem processo vivo com tela bloqueada
 
 ---
 
@@ -81,7 +82,8 @@ Tela `(station-tracker)/settings.tsx` — permissoes, toggle flutuante, logout.
 |--------|-----|-----------|
 | Bolha rastreio + tela bloqueada | vc46+ | ✅ |
 | Bolha usuario/contato + camuflagem | vc47 | ✅ |
-| GPS rastreio tela bloqueada / deslocamento | vc46+ | ⏳ Q1–Q5 |
+| GPS rastreio tela bloqueada / deslocamento | vc49 | ⏳ Q1–Q5 |
+| Fix FGS location so inicia em foreground (Android 12+) | vc49 | ✅ |
 
 Matriz P7.2:
 
@@ -93,3 +95,22 @@ Matriz P7.2:
 | **U4** | Ambos | ON | — | ✅ desbloqueio |
 
 Matriz P7.1 GPS (pendente): Q1–Q5 — registro e deslocamento com tela bloqueada / app recentes.
+
+---
+
+## Procedimento operacional — rastreio + bolha (SAMU)
+
+Documento canonico: [Refinamentos gerais P7](../geral/Refinamentos%20gerais%20Jun26.md#procedimento-operacional--rastreio--bolha-samu).
+
+Resumo:
+
+1. **Iniciar rastreio** com app em primeiro plano; confirmar notificacao **"VitaGuard — Rastreador"**.
+2. Bolha + minimizar = OK para envio continuo; **nao** fechar nos recentes durante a viagem.
+3. **Apos reboot ou kill:** abrir o app → GPS religa (vc49) → bolha reaparece se toggle ON.
+
+| Cenario | GPS ativo? |
+|---------|------------|
+| Minimizar + bolha | Sim (se FGS ja iniciado) |
+| Kill nos recentes | Nao — ate reabrir app |
+| Reboot sem abrir app | Nao |
+| Reboot + abrir app | Sim apos reconcile |

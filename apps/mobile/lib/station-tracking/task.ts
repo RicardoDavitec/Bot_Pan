@@ -1,6 +1,7 @@
 import type * as Location from 'expo-location';
 import * as ExpoLocation from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
+import { AppState } from 'react-native';
 import { STATION_TRACKING_TASK } from './constants';
 import { sendStationPosition, warmStationTrackingTransport } from './send-position';
 import { getTrackingState, setTrackingState } from './state';
@@ -10,6 +11,25 @@ import {
   shouldAcceptGpsSample,
 } from './tracking-config';
 import { syncTrackerBubble, acquireStationTrackingWakeLock, releaseStationTrackingWakeLock } from '@/lib/station-tracker-bubble';
+
+/** Android 12+: FGS de localizacao so pode ser iniciado com app em primeiro plano. */
+export const STATION_TRACKING_RESTART_HINT =
+  'Rastreio interrompido pelo Android. Abra o VitaGuard em primeiro plano para retomar.';
+
+function isAppForeground(): boolean {
+  return AppState.currentState === 'active';
+}
+
+function isForegroundServiceBackgroundBlock(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  const lower = message.toLowerCase();
+  return (
+    lower.includes('foreground service cannot be started') ||
+    lower.includes("couldn't start the foreground service") ||
+    lower.includes('application is in the background') ||
+    lower.includes('startlocationupdatesasync')
+  );
+}
 
 function pickLatestLocation(locations: Location.LocationObject[]): Location.LocationObject | null {
   if (!locations.length) return null;
@@ -68,8 +88,9 @@ async function handleLocations(locations: Location.LocationObject[]): Promise<vo
 TaskManager.defineTask(STATION_TRACKING_TASK, async ({ data, error }) => {
   if (error) {
     console.error('[StationTracking] Erro na task:', error);
+    const raw = error.message ?? 'Erro no rastreio em segundo plano';
     await setTrackingState({
-      lastError: error.message ?? 'Erro no rastreio em segundo plano',
+      lastError: isForegroundServiceBackgroundBlock(error) ? STATION_TRACKING_RESTART_HINT : raw,
     });
     return;
   }
@@ -118,6 +139,10 @@ export async function startStationTracking(stationName: string): Promise<void> {
     await ExpoLocation.stopLocationUpdatesAsync(STATION_TRACKING_TASK);
   }
 
+  if (!isAppForeground()) {
+    throw new Error(STATION_TRACKING_RESTART_HINT);
+  }
+
   await setTrackingState({
     active: true,
     stationName,
@@ -125,7 +150,8 @@ export async function startStationTracking(stationName: string): Promise<void> {
     lastError: null,
   });
 
-  await ExpoLocation.startLocationUpdatesAsync(STATION_TRACKING_TASK, {
+  try {
+    await ExpoLocation.startLocationUpdatesAsync(STATION_TRACKING_TASK, {
     accuracy: ExpoLocation.Accuracy.BestForNavigation,
     timeInterval: sendIntervalMs,
     distanceInterval: config.gpsMinDistanceMeters > 0 ? config.gpsMinDistanceMeters : 0,
@@ -139,7 +165,14 @@ export async function startStationTracking(stationName: string): Promise<void> {
       notificationColor: '#005BBB',
       killServiceOnDestroy: false,
     },
-  });
+    });
+  } catch (error) {
+    if (isForegroundServiceBackgroundBlock(error)) {
+      throw new Error(STATION_TRACKING_RESTART_HINT);
+    }
+    await setTrackingState({ active: false });
+    throw error;
+  }
 
   await acquireStationTrackingWakeLock();
   await syncTrackerBubble(true);
@@ -160,10 +193,19 @@ export async function reconcileStationTracking(): Promise<boolean> {
   const running = await isStationTrackingRunning();
 
   if (state.active && !running && state.stationName) {
+    if (!isAppForeground()) {
+      await setTrackingState({ lastError: STATION_TRACKING_RESTART_HINT });
+      return false;
+    }
     try {
       await startStationTracking(state.stationName);
+      await setTrackingState({ lastError: null });
       return true;
     } catch (error) {
+      if (isForegroundServiceBackgroundBlock(error)) {
+        await setTrackingState({ lastError: STATION_TRACKING_RESTART_HINT });
+        return false;
+      }
       const message = error instanceof Error ? error.message : 'Falha ao restaurar rastreio';
       await setTrackingState({ active: false, lastError: message });
       return false;

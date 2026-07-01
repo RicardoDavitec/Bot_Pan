@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { withMainApplication, withDangerousMod } = require('@expo/config-plugins');
+const { withMainApplication, withAndroidManifest, withDangerousMod } = require('@expo/config-plugins');
 
 const BUBBLE_KOTLIN_FILES = [
   'TrackerBubbleManager.kt',
@@ -8,6 +8,7 @@ const BUBBLE_KOTLIN_FILES = [
   'TrackerBubblePackage.kt',
   'TrackerBubbleLifecycle.kt',
   'StationTrackingWakeLock.kt',
+  'FloatingBubbleForegroundService.kt',
 ];
 
 function withTrackerBubbleKotlinFiles(config) {
@@ -31,6 +32,47 @@ function withTrackerBubbleKotlinFiles(config) {
   ]);
 }
 
+function withFloatingBubbleServiceManifest(config) {
+  return withAndroidManifest(config, (modConfig) => {
+    const manifest = modConfig.modResults;
+    const app = manifest.manifest.application?.[0];
+    if (!app) return modConfig;
+
+    const packageName = modConfig.android?.package ?? 'br.gov.sp.franca.vitaguard';
+    const serviceName = '.FloatingBubbleForegroundService';
+
+    app.service = app.service ?? [];
+    const exists = app.service.some((entry) => entry.$?.['android:name'] === serviceName);
+    if (!exists) {
+      app.service.push({
+        $: {
+          'android:name': serviceName,
+          'android:exported': 'false',
+          'android:foregroundServiceType': 'specialUse',
+        },
+        property: [
+          {
+            $: {
+              'android:name': 'android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE',
+              'android:value': 'Atalho flutuante VitaGuard com tela bloqueada',
+            },
+          },
+        ],
+      });
+    }
+
+    const usesPermission = manifest.manifest['uses-permission'] ?? [];
+    const specialUsePerm = 'android.permission.FOREGROUND_SERVICE_SPECIAL_USE';
+    if (!usesPermission.some((p) => p.$?.['android:name'] === specialUsePerm)) {
+      usesPermission.push({ $: { 'android:name': specialUsePerm } });
+      manifest.manifest['uses-permission'] = usesPermission;
+    }
+
+    modConfig.modResults = manifest;
+    return modConfig;
+  });
+}
+
 function withMainApplicationTrackerBubblePackage(config) {
   return withMainApplication(config, (modConfig) => {
     let src = modConfig.modResults.contents;
@@ -43,8 +85,6 @@ function withMainApplicationTrackerBubblePackage(config) {
           target,
           `${target}\n              add(${packageName}.TrackerBubblePackage())`,
         );
-      } else {
-        console.warn('[with-station-tracker-bubble] Nao foi possivel encontrar getPackages() em MainApplication.kt');
       }
     }
 
@@ -55,8 +95,6 @@ function withMainApplicationTrackerBubblePackage(config) {
           onCreateMarker,
           `${onCreateMarker}\n    ${packageName}.TrackerBubbleLifecycle.register(this)`,
         );
-      } else {
-        console.warn('[with-station-tracker-bubble] Nao foi possivel registrar TrackerBubbleLifecycle em onCreate');
       }
     }
 
@@ -67,6 +105,7 @@ function withMainApplicationTrackerBubblePackage(config) {
 
 module.exports = function withStationTrackerBubble(config) {
   config = withTrackerBubbleKotlinFiles(config);
+  config = withFloatingBubbleServiceManifest(config);
   config = withMainApplicationTrackerBubblePackage(config);
   return config;
 };

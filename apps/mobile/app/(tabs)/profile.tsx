@@ -479,10 +479,10 @@ export default function ProfileScreen() {
               <Text style={styles.label}>Modo flutuante</Text>
               <Text style={styles.hint}>
                 {user.supportOnly
-                  ? 'Bolha para abrir alertas recebidos com o app em segundo plano.'
+                  ? 'Bolha para abrir alertas recebidos. Com o atalho ligado, uma notificacao discreta mantem o servico ativo com a tela bloqueada.'
                   : disguiseMode
-                    ? `Bolha camuflada (${CAMOUFLAGE_APP_NAME}, icone kcal) para acionar emergencia com discrição.`
-                    : 'Bolha para abrir a tela de emergencia com o app em segundo plano.'}
+                    ? `Bolha camuflada (${CAMOUFLAGE_APP_NAME}, icone kcal). Notificacao discreta mantem o atalho com tela bloqueada.`
+                    : 'Bolha para abrir a tela de emergencia. Notificacao discreta mantem o atalho com tela bloqueada.'}
               </Text>
             </View>
             <Switch

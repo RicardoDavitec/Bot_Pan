@@ -2,7 +2,7 @@
 
 > **Fonte de direcao:** este arquivo define o que falta fazer. Detalhes de sessao ficam nos links de referencia.
 
-**Ultima execucao:** 30/06/26 — plano UX multi-dispositivo (P5–P8) documentado; mapa + Snap to Roads OK.
+**Ultima execucao:** 01/07/26 — fix FGS GPS vc49 (Android 12+); procedimento operacional rastreio + bolha documentado.
 
 **Bloqueio atual:** nenhum em mapa/GPS 8.2. **Proximo:** R1 web responsivo; P1 **10.3.c**.
 
@@ -196,10 +196,42 @@ Plano: [PLANO_LAUNCHER_FLUTUANTE_ANDROID.md](../mobile/PLANO_LAUNCHER_FLUTUANTE_
 | Fase | Escopo | Status |
 |------|--------|--------|
 | **7.1** Bolha rastreio | Overlay + abrir `/(station-tracker)` | ✅ vc46 · QA bolha OK |
+| **7.1 fix FGS** | Nao iniciar GPS FGS em background (Android 12+) | ✅ vc49 |
 | **7.1 QA GPS** | Registro + deslocamento tela bloqueada | ⏳ Q1–Q5 |
 | **7.2** Bolha Usuario/Contato + camuflagem kcal | Perfil + deep link + bolha disguised | ✅ vc47 · QA device OK |
 
 Plano: [PLANO_LAUNCHER_FLUTUANTE_ANDROID.md](../mobile/PLANO_LAUNCHER_FLUTUANTE_ANDROID.md)
+
+### Procedimento operacional — rastreio + bolha (SAMU)
+
+**Regra Android 12+:** o Foreground Service de localizacao (**notificacao "VitaGuard — Rastreador"**) so pode ser **iniciado** com o app em **primeiro plano**. Depois de iniciado, GPS e envio continuam em background (bolha visivel, tela bloqueada, outro app aberto).
+
+**Rotina obrigatoria (3 passos):**
+
+1. Abrir o VitaGuard → tocar **Iniciar rastreio** (sempre com app visivel).
+2. Confirmar a notificacao persistente **"VitaGuard — Rastreador"** antes de minimizar.
+3. **Nao** remover o VitaGuard dos apps recentes durante a viagem; **apos reboot**, abrir o app e confirmar a notificacao antes de sair.
+
+**Indicadores de rastreio realmente ativo** (bolha sozinha nao basta):
+
+| Indicador | Rastreio OK | Rastreio parado |
+|-----------|-------------|-----------------|
+| Notificacao "Rastreador" | Visivel | Ausente |
+| Tela Rastreador | "Ativo — enviando posicao" | "Interrompido" ou "Pausado" |
+| DBeaver `StationPosition` | `created_at` ≈ `captured_at` (~30s) | Buracos ou lote atrasado |
+
+**Cenarios operacionais:**
+
+| Cenario | Bolha | GPS enviando | Acao do operador |
+|---------|-------|--------------|------------------|
+| Minimizar (Home / outro app) | ✅ | ✅ se FGS ativo | Nenhuma |
+| Remover dos recentes (kill) | ❌ ate reabrir | ❌ ate reabrir | Abrir VitaGuard em primeiro plano |
+| Reboot (celular ligado de novo) | ❌ ate abrir app | ❌ ate abrir app | Abrir VitaGuard → confirmar notificacao |
+| Reboot + abrir app | ✅ (toggle persistido) | ✅ apos reconcile (vc49) | Confirmar status "Ativo" |
+
+**Erro conhecido (vc48 e anteriores):** `startLocationUpdatesAsync` rejeitado em background — causa fila offline e trilha atrasada no mapa. **vc49** adia o restart do FGS para quando o app volta ao foreground.
+
+**Limitacoes:** bolha rastreio e atalho visual (overlay); nao substitui o FGS de GPS. Apos kill ou reboot ha **buraco no percurso** ate o operador reabrir o app.
 
 ---
 
@@ -224,7 +256,8 @@ Plano: [PLANO_WEB_RESPONSIVO_2026-06-30.md](../frontend/PLANO_WEB_RESPONSIVO_202
 |----------|----------|
 | ID dispositivo? | Nao — vincula **usuario** (`trackerUserId`) |
 | APK separado? | Nao — rota `(station-tracker)` |
-| GPS | A cada **30s**; operador toca **Iniciar rastreio** |
+| GPS | A cada **30s**; operador toca **Iniciar rastreio** (app em primeiro plano) |
+| Bolha / flutuante | Atalho UX; **nao** inicia GPS — ver [P7 procedimento SAMU](#procedimento-operacional--rastreio--bolha-samu) |
 | Mapa web | Polling **15s** + SSE estacoes (fallback polling) |
 
 **Servicos:** `PANIC` · `HEALTH` · `ADMINISTRATIVE`
