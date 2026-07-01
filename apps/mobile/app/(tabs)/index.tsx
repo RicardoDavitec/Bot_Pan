@@ -25,6 +25,7 @@ import {
   subscribeHealthMode,
   subscribeHealthRiskProfile,
 } from '@/lib/settings';
+import { camouflageCopy } from '@/lib/camouflage-copy';
 
 const COUNTDOWN_SECONDS = 3;
 const RECORD_SECONDS = 30;
@@ -571,14 +572,14 @@ export default function PanicScreen() {
         {healthModeEnabled
           ? 'Emergencia de Saude'
           : disguiseMode
-            ? 'Pedidos rapidos'
+            ? camouflageCopy.screenTitle
             : 'VitaGuard'}
       </Text>
       <Text style={styles.subtitle}>
         {healthModeEnabled
           ? `Alerta assistencial ativo para perfil ${HEALTH_RISK_LABEL[healthRiskProfile]}. Em caso de crise, acione imediatamente.`
           : disguiseMode
-          ? 'Faça um pedido rápido. Se precisar cancelar, você terá 3 segundos após confirmar.'
+          ? camouflageCopy.screenSubtitle
           : 'Em caso de emergência, pressione o botão. Você terá 3 segundos para cancelar.'}
       </Text>
 
@@ -603,23 +604,32 @@ export default function PanicScreen() {
           </View>
         ) : disguiseMode ? (
           <View style={styles.fakeCard}>
-            <Text style={styles.fakeTitle}>Pizzaria Express</Text>
-            <Text style={styles.fakeHint}>Escolha uma opção e confirme seu pedido.</Text>
+            <Text style={styles.fakeTitle}>{camouflageCopy.cardTitle}</Text>
+            <Text style={styles.fakeHint}>{camouflageCopy.cardHint}</Text>
             <View style={styles.fakeRow}>
-              <View style={styles.fakeChip}><Text style={styles.fakeChipText}>🍕 Calabresa</Text></View>
-              <View style={styles.fakeChip}><Text style={styles.fakeChipText}>🍕 Mussarela</Text></View>
-              <View style={styles.fakeChip}><Text style={styles.fakeChipText}>🥤 Refrigerante</Text></View>
+              {camouflageCopy.foods.map((food) => (
+                <View key={food} style={styles.fakeChip}>
+                  <Text style={styles.fakeChipText}>{food}</Text>
+                </View>
+              ))}
             </View>
             <TouchableOpacity
               style={[styles.fakeButton, panicSwitchOn && styles.fakeButtonActive]}
               onPress={handleMainButtonPress}
               activeOpacity={0.85}
-              accessibilityLabel={panicSwitchOn ? 'Encerrar pedido (encerrar alerta)' : 'Confirmar pedido (acionar pânico)'}
+              accessibilityLabel={
+                panicSwitchOn ? camouflageCopy.actionActiveA11y : camouflageCopy.actionIdleA11y
+              }
               accessibilityRole="button"
             >
-              <Ionicons name={panicSwitchOn ? 'stop-circle' : 'cart'} size={20} color={colors.onPrimary} style={{ marginRight: 8 }} />
+              <Ionicons
+                name={panicSwitchOn ? 'stop-circle' : 'nutrition'}
+                size={20}
+                color={colors.onPrimary}
+                style={{ marginRight: 8 }}
+              />
               <Text style={styles.fakeButtonText}>
-                {panicSwitchOn ? 'Encerrar pedido' : 'Confirmar pedido'}
+                {panicSwitchOn ? camouflageCopy.actionActive : camouflageCopy.actionIdle}
               </Text>
             </TouchableOpacity>
             <Text style={styles.cycleStatusText}>{subCycleStatus}</Text>
@@ -645,12 +655,12 @@ export default function PanicScreen() {
       {phase === 'confirm' && (
         <View style={styles.confirmBox}>
           <Text style={styles.confirmTitle}>
-            {healthModeEnabled ? 'Cancelar envio de emergencia?' : disguiseMode ? 'Cancelar pedido?' : 'Cancelar?'}
+            {healthModeEnabled ? 'Cancelar envio de emergencia?' : disguiseMode ? camouflageCopy.confirmTitle : 'Cancelar?'}
           </Text>
           <Text style={styles.countdown}>{countdown}</Text>
           <TouchableOpacity style={styles.cancelButton} onPress={cancelConfirm}>
             <Text style={styles.cancelButtonText}>
-              {healthModeEnabled ? 'CANCELAR EMERGENCIA' : disguiseMode ? 'CANCELAR PEDIDO' : 'CANCELAR'}
+              {healthModeEnabled ? 'CANCELAR EMERGENCIA' : disguiseMode ? camouflageCopy.confirmButton : 'CANCELAR'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -659,10 +669,10 @@ export default function PanicScreen() {
       {phase === 'recording' && (
         <View style={styles.recordingBox}>
           <Text style={styles.recordingTitle}>
-            {healthModeEnabled ? 'Gravando relato de saude...' : disguiseMode ? 'Preparando seu pedido...' : 'Gravando áudio...'}
+            {healthModeEnabled ? 'Gravando relato de saude...' : disguiseMode ? camouflageCopy.recordingTitle : 'Gravando áudio...'}
           </Text>
           <Text style={styles.recordCountdown}>
-            {disguiseMode ? `Aguardando: ${recordSecondsLeft}s` : `${recordSecondsLeft}s`}
+            {disguiseMode ? camouflageCopy.recordingCountdown(recordSecondsLeft) : `${recordSecondsLeft}s`}
           </Text>
         </View>
       )}
@@ -671,51 +681,53 @@ export default function PanicScreen() {
         <View style={styles.sendingBox}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.sendingText}>
-            {healthModeEnabled ? 'Enviando emergencia de saude...' : disguiseMode ? 'Enviando pedido...' : 'Enviando...'}
+            {healthModeEnabled ? 'Enviando emergencia de saude...' : disguiseMode ? camouflageCopy.sendingTitle : 'Enviando...'}
           </Text>
         </View>
       )}
 
       {phase === 'status' && (
         <View style={styles.statusBox}>
-          <Text style={styles.statusTitle}>{disguiseMode ? 'Status do pedido' : 'Status dos contatos'}</Text>
+          <Text style={styles.statusTitle}>{disguiseMode ? camouflageCopy.statusTitle : 'Status dos contatos'}</Text>
           <Text style={styles.statusSubtitle}>
-            {disguiseMode ? 'Acompanhe as atualizações do seu pedido' : 'Quem recebeu e quem leu o alerta'}
+            {disguiseMode ? camouflageCopy.statusSubtitle : 'Quem recebeu e quem leu o alerta'}
           </Text>
           {eventStatus === 'CLOSED' && (
             <View style={styles.eventClosedBadge}>
               <Ionicons name="checkmark-done-circle" size={20} color={colors.success} style={{ marginRight: 6 }} />
-              <Text style={styles.eventClosedText}>{disguiseMode ? 'Pedido finalizado' : 'Evento encerrado'}</Text>
+              <Text style={styles.eventClosedText}>{disguiseMode ? camouflageCopy.eventClosed : 'Evento encerrado'}</Text>
             </View>
           )}
           {lastEvent && (lastEvent.addressStreet || lastEvent.addressNeighborhood || lastEvent.addressCity) ? (
             <Text style={styles.statusAddress}>
-              {disguiseMode ? '📍 Endereço confirmado' : '📍 '}
+              {disguiseMode ? camouflageCopy.addressLine : '📍 '}
               {!disguiseMode
                 ? [lastEvent.addressStreet, lastEvent.addressNeighborhood, lastEvent.addressCity].filter(Boolean).join(', ')
                 : ''}
             </Text>
           ) : null}
-          <Text style={styles.statusPollHint}>
-            {disguiseMode ? 'Atualização automática a cada 5 segundos' : 'Atualização automática a cada 5 segundos'}
-          </Text>
+          <Text style={styles.statusPollHint}>{camouflageCopy.autoRefresh}</Text>
           {statusLoading ? (
             <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 16 }} />
           ) : (
             <ScrollView style={styles.statusScroll} showsVerticalScrollIndicator={false}>
               {statusList.length === 0 ? (
-                <Text style={styles.statusEmpty}>{disguiseMode ? 'Aguardando atualizações...' : 'Nenhum contato cadastrado.'}</Text>
+                <Text style={styles.statusEmpty}>
+                  {disguiseMode ? camouflageCopy.statusEmpty : 'Nenhum contato cadastrado.'}
+                </Text>
               ) : (
                 statusList.map((s, idx) => (
                   <View key={s.contactId} style={styles.statusCard}>
-                    <Text style={styles.statusCardName}>{disguiseMode ? `Atualização ${idx + 1}` : s.contactName}</Text>
+                    <Text style={styles.statusCardName}>
+                      {disguiseMode ? camouflageCopy.statusItem(idx + 1) : s.contactName}
+                    </Text>
                     <Text style={styles.statusRow}>
                       {s.received
                         ? disguiseMode
-                          ? '✓ Pedido recebido'
+                          ? camouflageCopy.statusReceived
                           : '✓ Notificação recebida'
                         : disguiseMode
-                          ? '⏳ Aguardando confirmação'
+                          ? camouflageCopy.statusPending
                           : '✗ Notificação não recebida'}
                     </Text>
                     <Text style={styles.statusRow}>
@@ -724,7 +736,7 @@ export default function PanicScreen() {
                           ? `✓ Atualizado às ${new Date(s.readAt).toLocaleTimeString('pt-BR')}`
                           : `✓ Leu o alerta às ${new Date(s.readAt).toLocaleTimeString('pt-BR')}`
                         : disguiseMode
-                          ? 'Em preparação'
+                          ? 'Em calculo'
                           : 'Aguardando leitura'}
                     </Text>
                   </View>
@@ -734,11 +746,13 @@ export default function PanicScreen() {
           )}
           <TouchableOpacity style={styles.statusRefresh} onPress={refreshStatus} disabled={statusLoading}>
             <Ionicons name="refresh" size={20} color={colors.link} style={{ marginRight: 6 }} />
-            <Text style={styles.statusRefreshText}>{disguiseMode ? 'Atualizar status' : 'Atualizar'}</Text>
+            <Text style={styles.statusRefreshText}>
+              {disguiseMode ? camouflageCopy.statusRefresh : 'Atualizar'}
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.statusDone} onPress={closeStatus}>
             <Ionicons name="checkmark-done" size={22} color={colors.onPrimary} style={{ marginRight: 8 }} />
-            <Text style={styles.statusDoneText}>{disguiseMode ? 'Fechar' : 'Concluído'}</Text>
+            <Text style={styles.statusDoneText}>{disguiseMode ? camouflageCopy.statusDone : 'Concluído'}</Text>
           </TouchableOpacity>
         </View>
       )}

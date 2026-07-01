@@ -1,11 +1,23 @@
-import { Tabs } from 'expo-router';
-import { View, Image, Text } from 'react-native';
+import { Tabs, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Linking, View, Image, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '@/lib/theme';
-import { useEffect, useState } from 'react';
+import { CAMOUFLAGE_APP_NAME, camouflageCopy } from '@/lib/camouflage-copy';
 import { getDisguiseMode, subscribeDisguiseMode } from '@/lib/settings';
 
+function handleFloatingDeepLink(url: string, router: ReturnType<typeof useRouter>) {
+  if (/panic-home/i.test(url)) {
+    router.replace('/(tabs)');
+    return;
+  }
+  if (/alert-received/i.test(url)) {
+    router.replace('/(tabs)/received');
+  }
+}
+
 export default function TabsLayout() {
+  const router = useRouter();
   const [disguiseMode, setDisguiseMode] = useState(false);
 
   useEffect(() => {
@@ -13,13 +25,34 @@ export default function TabsLayout() {
     return subscribeDisguiseMode(setDisguiseMode);
   }, []);
 
+  useEffect(() => {
+    const onUrl = (url: string) => handleFloatingDeepLink(url, router);
+
+    void Linking.getInitialURL().then((url) => {
+      if (url) onUrl(url);
+    });
+
+    const subscription = Linking.addEventListener('url', (event) => {
+      onUrl(event.url);
+    });
+
+    return () => subscription.remove();
+  }, [router]);
+
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: colors.primary },
+        headerStyle: { backgroundColor: disguiseMode ? '#43A047' : colors.primary },
         headerTintColor: colors.onPrimary,
         headerTitle: disguiseMode
-          ? undefined
+          ? () => (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text style={{ fontSize: 20 }}>🥗</Text>
+                <Text style={{ color: colors.onPrimary, fontSize: 18, fontWeight: '700' }}>
+                  {CAMOUFLAGE_APP_NAME}
+                </Text>
+              </View>
+            )
           : () => (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Image
@@ -31,7 +64,10 @@ export default function TabsLayout() {
                 <Text style={{ color: colors.onPrimary, fontSize: 18, fontWeight: '700' }}>VitaGuard</Text>
               </View>
             ),
-        tabBarStyle: { backgroundColor: colors.primary, borderTopColor: 'rgba(255,255,255,0.25)' },
+        tabBarStyle: {
+          backgroundColor: disguiseMode ? '#43A047' : colors.primary,
+          borderTopColor: 'rgba(255,255,255,0.25)',
+        },
         tabBarActiveTintColor: colors.onPrimary,
         tabBarInactiveTintColor: 'rgba(255,255,255,0.75)',
         tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
@@ -40,10 +76,14 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: disguiseMode ? 'Pedidos' : 'Saude',
-          tabBarLabel: disguiseMode ? 'Pedidos' : 'Saude',
+          title: disguiseMode ? camouflageCopy.tabTitle : 'Saude',
+          tabBarLabel: disguiseMode ? camouflageCopy.tabLabel : 'Saude',
           tabBarIcon: ({ color, size }) =>
-            disguiseMode ? <Ionicons name="pizza" size={size} color={color} /> : <Ionicons name="medical" size={size} color={color} />,
+            disguiseMode ? (
+              <Ionicons name="nutrition" size={size} color={color} />
+            ) : (
+              <Ionicons name="medical" size={size} color={color} />
+            ),
         }}
       />
       <Tabs.Screen

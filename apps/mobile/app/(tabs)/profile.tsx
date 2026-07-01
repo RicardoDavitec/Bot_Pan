@@ -14,6 +14,7 @@ import {
   Linking,
   Alert,
   Modal,
+  Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { auth, contacts, devices, setToken, stations, type StationProfile, type SupportLink, type UserDevice } from '@/lib/api';
@@ -41,6 +42,19 @@ import {
 } from '@/lib/device-signin';
 import { AppUpdateModal } from '@/components/AppUpdateModal';
 import { checkAppUpdate, type LatestAppRelease } from '@/lib/app-update';
+import { checkOverlayPermission, requestOverlayPermission } from '@/lib/permissions';
+import {
+  getUserFloatingBubbleEnabled,
+  setUserFloatingBubbleEnabled,
+  type UserFloatingProfile,
+} from '@/lib/user-floating-bubble-settings';
+import {
+  hideUserFloatingBubble,
+  isUserFloatingBubbleSupported,
+  refreshUserFloatingBubbleAppearance,
+  syncUserFloatingBubble,
+} from '@/lib/user-floating-bubble';
+import { CAMOUFLAGE_APP_NAME } from '@/lib/camouflage-copy';
 
 function stripDigits(s: string) {
   return s.replace(/\D/g, '');
@@ -93,6 +107,8 @@ export default function ProfileScreen() {
   const [leaveJustification, setLeaveJustification] = useState('');
   const [leavingContact, setLeavingContact] = useState(false);
   const [checkingUpdates, setCheckingUpdates] = useState(false);
+  const [floatingEnabled, setFloatingEnabled] = useState(false);
+  const [floatingLoading, setFloatingLoading] = useState(false);
   const [updatePrompt, setUpdatePrompt] = useState<{
     latest: LatestAppRelease;
     localBuildNumber: number;
@@ -122,6 +138,8 @@ export default function ProfileScreen() {
         setNeighborhood(u.neighborhood ?? '');
         setCity(u.city ?? '');
         setState(u.state ?? '');
+        const floatingProfile: UserFloatingProfile = u.supportOnly ? 'contact' : 'emitter';
+        void getUserFloatingBubbleEnabled(floatingProfile).then(setFloatingEnabled).catch(() => {});
         const localIdentifier = await buildDeviceIdentifier(u.id);
         setDeviceIdentifierLocal(localIdentifier);
       })
@@ -337,11 +355,44 @@ export default function ProfileScreen() {
 
   async function handleLogout() {
     setError('');
+    await hideUserFloatingBubble().catch(() => {});
     await auth.logout().catch(() => {});
     setToken(null);
     await clearStorage().catch(() => {});
     await clearDeviceSigninToken().catch(() => {});
     router.replace('/login');
+  }
+
+  function floatingProfileForUser(): UserFloatingProfile {
+    return user?.supportOnly ? 'contact' : 'emitter';
+  }
+
+  async function handleFloatingToggle(next: boolean) {
+    if (floatingLoading || !user) return;
+    setFloatingLoading(true);
+    try {
+      const profile = floatingProfileForUser();
+      if (next && Platform.OS === 'android') {
+        const overlayOk = await checkOverlayPermission();
+        if (!overlayOk) {
+          Alert.alert(
+            'Permissao de overlay',
+            'Para usar o atalho flutuante, conceda "Exibir sobre outros apps".',
+            [
+              { text: 'Cancelar', style: 'cancel' },
+              { text: 'Abrir configuracoes', onPress: () => void requestOverlayPermission() },
+            ],
+          );
+          return;
+        }
+      }
+
+      await setUserFloatingBubbleEnabled(profile, next);
+      setFloatingEnabled(next);
+      await syncUserFloatingBubble(profile, next);
+    } finally {
+      setFloatingLoading(false);
+    }
   }
 
   if (loading) {
@@ -419,6 +470,30 @@ export default function ProfileScreen() {
           </View>
         </TouchableOpacity>
       </View>
+
+      {Platform.OS === 'android' && isUserFloatingBubbleSupported() && !linkedStation ? (
+        <View style={styles.card}>
+          <Text style={styles.section}>Atalho flutuante</Text>
+          <View style={styles.row}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.label}>Modo flutuante</Text>
+              <Text style={styles.hint}>
+                {user.supportOnly
+                  ? 'Bolha para abrir alertas recebidos com o app em segundo plano.'
+                  : disguiseMode
+                    ? `Bolha camuflada (${CAMOUFLAGE_APP_NAME}, icone kcal) para acionar emergencia com discrição.`
+                    : 'Bolha para abrir a tela de emergencia com o app em segundo plano.'}
+              </Text>
+            </View>
+            <Switch
+              value={floatingEnabled}
+              onValueChange={(value) => void handleFloatingToggle(value)}
+              disabled={floatingLoading}
+            />
+          </View>
+        </View>
+      ) : null}
+
       {/* Preferências app */}
       <View style={styles.card}>
         <Text style={styles.section}>Preferências</Text>
@@ -426,7 +501,8 @@ export default function ProfileScreen() {
           <View style={{ flex: 1 }}>
             <Text style={styles.label}>Modo discreto</Text>
             <Text style={styles.hint}>
-              Camufla a tela de alerta de emergencia como uma interface comum.
+              Simula o app {CAMOUFLAGE_APP_NAME} (calorias de alimentos comuns). A bolha flutuante usa
+              icone kcal quando este modo estiver ativo.
             </Text>
           </View>
           <Switch
@@ -439,6 +515,9 @@ export default function ProfileScreen() {
                 healthModeEnabled,
                 healthRiskProfile,
               });
+              if (floatingEnabled) {
+                await refreshUserFloatingBubbleAppearance(floatingProfileForUser()).catch(() => {});
+              }
             }}
           />
         </View>

@@ -3,7 +3,9 @@ package br.gov.sp.franca.vitaguard
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
@@ -14,10 +16,13 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.ImageView
+import android.widget.TextView
 
 object TrackerBubbleManager {
     private const val PREFS_NAME = "tracker_bubble_prefs"
     private const val KEY_SHOULD_SHOW = "should_show"
+    private const val KEY_BUBBLE_STYLE = "bubble_style"
+    private const val KEY_DEEP_LINK_PATH = "deep_link_path"
 
     private var bubbleView: View? = null
     private var layoutParams: WindowManager.LayoutParams? = null
@@ -27,25 +32,31 @@ object TrackerBubbleManager {
         return context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     }
 
-    fun setShouldShow(context: Context, shouldShow: Boolean) {
-        prefs(context).edit().putBoolean(KEY_SHOULD_SHOW, shouldShow).apply()
-    }
-
     private fun shouldShow(context: Context): Boolean {
         return prefs(context).getBoolean(KEY_SHOULD_SHOW, false)
     }
 
+    private fun storedStyle(context: Context): String {
+        return prefs(context).getString(KEY_BUBBLE_STYLE, "tracker") ?: "tracker"
+    }
+
+    private fun storedDeepLinkPath(context: Context): String {
+        return prefs(context).getString(KEY_DEEP_LINK_PATH, "station-tracker") ?: "station-tracker"
+    }
+
     fun isShowing(): Boolean = bubbleView?.isAttachedToWindow == true
 
-    fun show(context: Context) {
+    fun show(context: Context, style: String = "tracker", deepLinkPath: String = "station-tracker") {
         val appContext = context.applicationContext
-        setShouldShow(appContext, true)
+        prefs(appContext).edit()
+            .putBoolean(KEY_SHOULD_SHOW, true)
+            .putString(KEY_BUBBLE_STYLE, style)
+            .putString(KEY_DEEP_LINK_PATH, deepLinkPath)
+            .apply()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(appContext)) {
             return
         }
-
-        if (isShowing()) return
 
         removeStaleView(appContext)
 
@@ -77,31 +88,87 @@ object TrackerBubbleManager {
         }
         layoutParams = params
 
-        val imageView = ImageView(appContext).apply {
-            val icon = appContext.packageManager.getApplicationIcon(appContext.packageName)
-            setImageDrawable(icon)
-            scaleType = ImageView.ScaleType.CENTER_INSIDE
-            val padding = (8 * density).toInt()
-            setPadding(padding, padding, padding, padding)
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(0xFF005BBB.toInt())
-            }
-            elevation = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP,
-                6f,
-                appContext.resources.displayMetrics,
-            )
-            contentDescription = "Abrir rastreador VitaGuard"
-        }
+        val contentView = createBubbleContent(appContext, style, density)
+        attachDragAndTap(contentView, appContext)
 
+        bubbleView = contentView
+        wm.addView(contentView, params)
+    }
+
+    fun restoreIfNeeded(context: Context) {
+        val appContext = context.applicationContext
+        if (!shouldShow(appContext)) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(appContext)) {
+            return
+        }
+        if (isShowing()) return
+        show(appContext, storedStyle(appContext), storedDeepLinkPath(appContext))
+    }
+
+    fun hide(context: Context) {
+        val appContext = context.applicationContext
+        prefs(appContext).edit().putBoolean(KEY_SHOULD_SHOW, false).apply()
+        removeStaleView(appContext)
+    }
+
+    private fun createBubbleContent(context: Context, style: String, density: Float): View {
+        val padding = (8 * density).toInt()
+        val elevation = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP,
+            6f,
+            context.resources.displayMetrics,
+        )
+
+        return when (style) {
+            "disguised" -> TextView(context).apply {
+                text = "kcal"
+                textSize = 11f
+                setTextColor(Color.WHITE)
+                typeface = Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER
+                setPadding(padding, padding, padding, padding)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(0xFF43A047.toInt())
+                }
+                this.elevation = elevation
+                contentDescription = "Calorias Facil"
+            }
+            "contact" -> TextView(context).apply {
+                text = "🔔"
+                textSize = 22f
+                gravity = Gravity.CENTER
+                setPadding(padding, padding, padding, padding)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(0xFFEF6C00.toInt())
+                }
+                this.elevation = elevation
+                contentDescription = "Alertas recebidos"
+            }
+            else -> ImageView(context).apply {
+                val icon = context.packageManager.getApplicationIcon(context.packageName)
+                setImageDrawable(icon)
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                setPadding(padding, padding, padding, padding)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(0xFF005BBB.toInt())
+                }
+                this.elevation = elevation
+                contentDescription = if (style == "tracker") "Abrir rastreador" else "VitaGuard"
+            }
+        }
+    }
+
+    private fun attachDragAndTap(view: View, context: Context) {
         var dragStartX = 0
         var dragStartY = 0
         var touchStartX = 0f
         var touchStartY = 0f
         var moved = false
 
-        imageView.setOnTouchListener { _, event ->
+        view.setOnTouchListener { _, event ->
             val lp = layoutParams ?: return@setOnTouchListener false
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
@@ -125,33 +192,13 @@ object TrackerBubbleManager {
                 }
                 MotionEvent.ACTION_UP -> {
                     if (!moved) {
-                        openTracker(appContext)
+                        openDeepLink(context, storedDeepLinkPath(context))
                     }
                     true
                 }
                 else -> false
             }
         }
-
-        bubbleView = imageView
-        wm.addView(imageView, params)
-    }
-
-    fun restoreIfNeeded(context: Context) {
-        val appContext = context.applicationContext
-        if (!shouldShow(appContext)) return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(appContext)) {
-            return
-        }
-        if (isShowing()) return
-        removeStaleView(appContext)
-        show(appContext)
-    }
-
-    fun hide(context: Context) {
-        val appContext = context.applicationContext
-        setShouldShow(appContext, false)
-        removeStaleView(appContext)
     }
 
     private fun removeStaleView(context: Context) {
@@ -161,7 +208,7 @@ object TrackerBubbleManager {
                 ?: context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
             wm.removeView(view)
         } catch (_: Exception) {
-            // View ja removida pelo sistema (ex.: tela bloqueada).
+            // View ja removida pelo sistema.
         } finally {
             bubbleView = null
             layoutParams = null
@@ -169,7 +216,7 @@ object TrackerBubbleManager {
         }
     }
 
-    private fun openTracker(context: Context) {
+    private fun openDeepLink(context: Context, path: String) {
         val scheme = context.packageName.let { pkg ->
             when {
                 pkg.contains("vitaguard") -> "vitaguard"
@@ -182,7 +229,7 @@ object TrackerBubbleManager {
                     Intent.FLAG_ACTIVITY_SINGLE_TOP or
                     Intent.FLAG_ACTIVITY_REORDER_TO_FRONT,
             )
-            data = Uri.parse("$scheme://station-tracker")
+            data = Uri.parse("$scheme://$path")
         }
         context.startActivity(intent)
     }

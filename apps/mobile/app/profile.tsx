@@ -203,7 +203,7 @@ export default function ProfileScreen() {
           <View style={{ flex: 1 }}>
             <Text style={styles.label}>Modo discreto</Text>
             <Text style={styles.hint}>
-              Camufla a tela de alerta de emergencia como uma interface comum.
+              Simula app Calorias Facil (registro de calorias de alimentos comuns).
             </Text>
           </View>
           <Switch

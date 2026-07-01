@@ -14,10 +14,19 @@ export async function isTrackerBubbleVisible(): Promise<boolean> {
 }
 
 export async function showTrackerBubble(): Promise<boolean> {
-  if (Platform.OS !== 'android' || !TrackerBubble?.show) return false;
+  if (Platform.OS !== 'android' || !TrackerBubble?.showWithOptions) {
+    if (Platform.OS === 'android' && TrackerBubble?.show) {
+      try {
+        return await TrackerBubble.show();
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  }
   if (!(await checkOverlayPermission())) return false;
   try {
-    return await TrackerBubble.show();
+    return await TrackerBubble.showWithOptions('tracker', 'station-tracker');
   } catch (error) {
     console.warn('[TrackerBubble] Falha ao exibir bolha:', error);
     return false;

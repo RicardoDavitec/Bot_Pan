@@ -1,65 +1,95 @@
 # Plano launcher flutuante — Android (APK)
 
-**Data:** 30/06/26  
-**Escopo 1ª fase:** modo Rastreio (estacao movel)  
+**Data:** 30/06/26 · atualizado 01/07/26  
+**Escopo:** Rastreio (P7.1) + Usuario/Contato (P7.2)  
 **iOS:** backlog (atalho/widget — sem overlay equivalente)
 
 ---
 
 ## Objetivo
 
-Icone/bolha sobre outras apps para abrir rapidamente o rastreador GPS enquanto o rastreio estiver ativo.
+Icone/bolha sobre outras apps para abrir rapidamente funcoes criticas (rastreio GPS, panico, alertas recebidos).
 
 ---
 
 ## Base existente
 
 - Permissao `SYSTEM_ALERT_WINDOW` em `apps/mobile/app.config.js`
-- Modulo nativo `OverlayPermissionModule.kt` (verifica overlay, abre settings) — hoje usado para panico/FSI
+- Modulo nativo `TrackerBubble` (`TrackerBubbleManager.kt`) — estilos: `tracker`, `vitaguard`, `disguised`, `contact`
 - FGS de GPS em `station-tracking/task.ts` — **nao substituir**; bolha e atalho de UX
+- Restauracao em `SCREEN_ON` / `USER_PRESENT` (`TrackerBubbleLifecycle.kt`)
 
 ---
 
-## P7.1 — Rastreio (1ª entrega)
+## P7.1 — Rastreio (estacao movel)
 
-| Item | Entrega |
-|------|---------|
-| 7.1.a | Servico Android overlay (`WindowManager`) ou extensao do plugin |
-| 7.1.b | Bolha visivel apenas com rastreio **ativo** |
-| 7.1.c | Toque abre `/(station-tracker)` |
-| 7.1.d | Toggle bolha em Configuracoes do rastreio (ver P6) |
-| 7.1.e | Guia fabricantes (Xiaomi/Samsung) para permissao overlay |
+| Item | Status |
+|------|--------|
+| 7.1.a–e | ✅ vc46 |
+| QA bolha tela bloqueada | ✅ device (01/07) |
+| QA GPS tela bloqueada | ⏳ Q1–Q5 |
 
-**Arquivos previstos:** plugin `with-station-tracker-bubble.js`, Kotlin `TrackerBubble*.kt`, tela `(station-tracker)/settings.tsx`
-
-**Implementado (30/06):** bolha arrastavel canto inferior direito; visivel com rastreio ativo + toggle ligado; padrao toggle desligado; APK vc45.
-
-**Correcao (01/07):** vc46 — restauracao da bolha em `SCREEN_ON`/`USER_PRESENT`; wake lock parcial durante rastreio; reconciliacao ao desbloquear; permissao otimizacao de bateria nas configuracoes.
+Configuracoes: `(station-tracker)/settings.tsx` · bolha estilo `tracker` · deep link `station-tracker`
 
 ---
 
-## P7.2 — Usuario/Contato (fase 2)
+## P7.2 — Usuario / Contato (tabs)
 
-Bolha na home para acionar panico — PoC separado (risco UX/regulatorio).
+| Item | Entrega | Status |
+|------|---------|--------|
+| 7.2.a | Toggle modo flutuante em Configuracoes (perfil) | ✅ codigo vc47 |
+| 7.2.b | Usuario emissor: bolha abre `/(tabs)` (panico) | ✅ |
+| 7.2.c | Contato: bolha abre `/(tabs)/received` | ✅ |
+| 7.2.d | Modo discreto: bolha **camuflada** (icone `kcal`, verde) | ✅ |
+| 7.2.e | Modo padrao: bolha VitaGuard (azul) | ✅ |
+| 7.2.f | QA device usuario + contato | ✅ device (01/07, vc47) |
+
+**Arquivos:** `lib/user-floating-bubble*.ts`, `lib/user-floating-lifecycle.ts`, `lib/camouflage-copy.ts`, `profile.tsx`
+
+---
+
+## Camuflagem — simulacro calorias (modo discreto)
+
+Substitui simulacro anterior de pizzaria por app **Calorias Facil**:
+
+| Antes (pizza) | Depois (calorias) |
+|---------------|-------------------|
+| Pizzaria Express | Calorias Facil |
+| Confirmar pedido | Registrar refeicao |
+| Status do pedido | Historico do dia |
+| Tab Pedidos / icone pizza | Tab Calorias / icone nutrition |
+
+Bolha flutuante no modo discreto: circulo verde com texto **kcal** (nao exibe marca VitaGuard).
+
+Textos centralizados em `lib/camouflage-copy.ts`.
 
 ---
 
 ## P6 — Pre-requisito (config rastreio)
 
-Tela `(station-tracker)/settings.tsx` — **implementada**:
-
-- Permissoes: localizacao foreground/background, notificacoes, overlay
-- Toggle modo flutuante (padrao desligado)
-- Logout (`auth.logout` + `stopStationTracking` + ocultar bolha)
+Tela `(station-tracker)/settings.tsx` — permissoes, toggle flutuante, logout.
 
 ---
 
 ## QA
 
-- Device Android real (nao emulador only)
-- Rastreio ativo + bolha + app em segundo plano
-- APK vc45+ apos implementacao nativa
+**Versao operacional:** vc47 (01/07/26) — **flutuantes OK** em device real (rastreio, usuario emissor, contato, camuflagem kcal, retorno apos desbloqueio).
 
-Ver: [Refinamentos gerais Jun26](../geral/Refinamentos%20gerais%20Jun26.md) secoes P6 e P7.
+### Resultados confirmados (01/07/26)
 
+| Escopo | APK | Resultado |
+|--------|-----|-----------|
+| Bolha rastreio + tela bloqueada | vc46+ | ✅ |
+| Bolha usuario/contato + camuflagem | vc47 | ✅ |
+| GPS rastreio tela bloqueada / deslocamento | vc46+ | ⏳ Q1–Q5 |
 
+Matriz P7.2:
+
+| # | Perfil | Flutuante | Camuflagem | Resultado |
+|---|--------|-----------|------------|-----------|
+| **U1** | Usuario emissor | ON | OFF | ✅ |
+| **U2** | Usuario emissor | ON | ON (kcal) | ✅ |
+| **U3** | Contato | ON | — | ✅ |
+| **U4** | Ambos | ON | — | ✅ desbloqueio |
+
+Matriz P7.1 GPS (pendente): Q1–Q5 — registro e deslocamento com tela bloqueada / app recentes.

@@ -1,5 +1,6 @@
 import '@/lib/register-panic-background';
 import '@/lib/register-station-tracking';
+import '@/lib/user-floating-lifecycle';
 import { useEffect, useState } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 import { Stack, useRouter } from 'expo-router';

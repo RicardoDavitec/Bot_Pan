@@ -29,6 +29,18 @@ class TrackerBubbleModule(reactContext: ReactApplicationContext) :
     }
 
     @ReactMethod
+    fun showWithOptions(style: String, deepLinkPath: String, promise: Promise) {
+        Handler(Looper.getMainLooper()).post {
+            try {
+                TrackerBubbleManager.show(reactApplicationContext, style, deepLinkPath)
+                promise.resolve(TrackerBubbleManager.isShowing())
+            } catch (e: Exception) {
+                promise.reject("TRACKER_BUBBLE_SHOW", e.message, e)
+            }
+        }
+    }
+
+    @ReactMethod
     fun hide(promise: Promise) {
         Handler(Looper.getMainLooper()).post {
             try {
