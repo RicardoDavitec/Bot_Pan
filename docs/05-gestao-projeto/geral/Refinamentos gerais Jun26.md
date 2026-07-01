@@ -2,9 +2,9 @@
 
 > **Fonte de direcao:** este arquivo define o que falta fazer. Detalhes de sessao ficam nos links de referencia.
 
-**Ultima execucao:** 01/07/26 — P8 R1 Eventos ao Vivo responsivo (drawer tablet, bottom sheet mobile, FAB).
+**Ultima execucao:** 01/07/26 — P8 R1+R2+R3 web responsivo (Eventos + Estacoes + bottom nav).
 
-**Bloqueio atual:** nenhum em mapa/GPS 8.2. **Proximo:** P8 R4 QA multi-dispositivo; P1 **10.3.c**.
+**Bloqueio atual:** nenhum em mapa/GPS 8.2. **Proximo:** deploy frontend P8 + R4 QA multi-dispositivo; P1 **10.3.c**.
 
 ---
 
@@ -244,8 +244,8 @@ Plano: [PLANO_LAUNCHER_FLUTUANTE_ANDROID.md](../mobile/PLANO_LAUNCHER_FLUTUANTE_
 | **R1** | Eventos: drawer + bottom sheet + touch | ✅ codigo |
 | **R1 QA** | Aceite portrait 390px / tablet / desktop | ⏳ R4 |
 | **R2** | Shell: bottom nav mobile | ✅ codigo |
-| **R3** | Estacoes: cards + form 1 coluna | ⏳ |
-| **R4** | QA multi-dispositivo | ⏳ |
+| **R3** | Estacoes: cards + form 1 coluna | ✅ codigo |
+| **R4** | QA multi-dispositivo + deploy | ⏳ |
 
 Plano: [PLANO_WEB_RESPONSIVO_2026-06-30.md](../frontend/PLANO_WEB_RESPONSIVO_2026-06-30.md)
 

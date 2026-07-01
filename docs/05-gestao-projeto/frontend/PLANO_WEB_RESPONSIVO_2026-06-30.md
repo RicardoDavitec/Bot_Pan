@@ -58,10 +58,10 @@ Base CSS existente: `@media (max-width: 768px)` em `apps/web/src/styles.css` (em
 
 | Item | Entrega |
 |------|---------|
-| R3.1 | Formulario 1 coluna em tablet/mobile |
-| R3.2 | Tabela → cards empilhados em < 768px |
-| R3.3 | Filtros em drawer/modal no mobile |
-| R3.4 | Map picker ~40vh em tablet |
+| R3.1 | Formulario 1 coluna em tablet/mobile | ✅ |
+| R3.2 | Tabela → cards empilhados em < 768px | ✅ |
+| R3.3 | Filtros em drawer/modal no mobile | ✅ |
+| R3.4 | Map picker ~40vh em tablet | ✅ |
 
 ### Criterios de aceite R3
 

@@ -1,5 +1,6 @@
 import { GoogleMap, MarkerF, useJsApiLoader } from '@react-google-maps/api';
 import { useEffect, useRef } from 'react';
+import { useBreakpoint } from '../../hooks/use-breakpoint';
 import { googleMapsLoaderOptions } from '../../lib/google-maps-loader';
 
 type StationMapPickerProps = {
@@ -19,10 +20,12 @@ export function StationMapPicker({
   latitude,
   longitude,
   onChange,
-  height = 280,
+  height,
 }: StationMapPickerProps) {
   const { isLoaded, loadError } = useJsApiLoader(googleMapsLoaderOptions(apiKey ?? ''));
   const mapRef = useRef<google.maps.Map | null>(null);
+  const breakpoint = useBreakpoint();
+  const greedyGestures = breakpoint !== 'desktop';
 
   const hasCoords = Number.isFinite(latitude) && Number.isFinite(longitude);
   const center = hasCoords
@@ -52,7 +55,7 @@ export function StationMapPicker({
   }
 
   return (
-    <div className="station-map-picker" style={{ height }}>
+    <div className="station-map-picker" style={height != null ? { height } : undefined}>
       <GoogleMapCompat
         mapContainerClassName="station-map-picker-canvas"
         center={center}
@@ -75,6 +78,7 @@ export function StationMapPicker({
           clickableIcons: false,
           streetViewControl: false,
           mapTypeControl: false,
+          gestureHandling: greedyGestures ? 'greedy' : 'auto',
         }}
       >
         {hasCoords && (
