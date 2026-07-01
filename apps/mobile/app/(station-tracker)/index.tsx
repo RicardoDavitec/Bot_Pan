@@ -10,6 +10,7 @@ import {
   startStationTracking,
   stopStationTracking,
 } from '@/lib/station-tracking/task';
+import { restoreTrackerBubble, syncTrackerBubble } from '@/lib/station-tracker-bubble';
 import type { StationTrackingState } from '@/lib/station-tracking/state';
 import { colors } from '@/lib/theme';
 
@@ -72,7 +73,18 @@ export default function StationTrackerScreen() {
 
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        void reconcileStationTracking().then(() => refreshTrackingUi());
+        void reconcileStationTracking()
+          .then(() => refreshTrackingUi())
+          .then(async () => {
+            const [trackingState, running] = await Promise.all([
+              getTrackingState(),
+              isStationTrackingRunning(),
+            ]);
+            if (trackingState.active && running) {
+              await restoreTrackerBubble();
+              await syncTrackerBubble(true);
+            }
+          });
       }
     });
 

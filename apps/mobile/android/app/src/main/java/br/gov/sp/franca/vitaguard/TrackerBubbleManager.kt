@@ -2,6 +2,7 @@ package br.gov.sp.franca.vitaguard
 
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -15,19 +16,38 @@ import android.view.WindowManager
 import android.widget.ImageView
 
 object TrackerBubbleManager {
+    private const val PREFS_NAME = "tracker_bubble_prefs"
+    private const val KEY_SHOULD_SHOW = "should_show"
+
     private var bubbleView: View? = null
     private var layoutParams: WindowManager.LayoutParams? = null
     private var windowManager: WindowManager? = null
 
-    fun isShowing(): Boolean = bubbleView != null
+    private fun prefs(context: Context): SharedPreferences {
+        return context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    }
+
+    fun setShouldShow(context: Context, shouldShow: Boolean) {
+        prefs(context).edit().putBoolean(KEY_SHOULD_SHOW, shouldShow).apply()
+    }
+
+    private fun shouldShow(context: Context): Boolean {
+        return prefs(context).getBoolean(KEY_SHOULD_SHOW, false)
+    }
+
+    fun isShowing(): Boolean = bubbleView?.isAttachedToWindow == true
 
     fun show(context: Context) {
-        if (bubbleView != null) return
-
         val appContext = context.applicationContext
+        setShouldShow(appContext, true)
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(appContext)) {
             return
         }
+
+        if (isShowing()) return
+
+        removeStaleView(appContext)
 
         val wm = appContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         windowManager = wm
@@ -117,14 +137,31 @@ object TrackerBubbleManager {
         wm.addView(imageView, params)
     }
 
+    fun restoreIfNeeded(context: Context) {
+        val appContext = context.applicationContext
+        if (!shouldShow(appContext)) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(appContext)) {
+            return
+        }
+        if (isShowing()) return
+        removeStaleView(appContext)
+        show(appContext)
+    }
+
     fun hide(context: Context) {
+        val appContext = context.applicationContext
+        setShouldShow(appContext, false)
+        removeStaleView(appContext)
+    }
+
+    private fun removeStaleView(context: Context) {
         val view = bubbleView ?: return
         try {
             val wm = windowManager
-                ?: context.applicationContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+                ?: context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
             wm.removeView(view)
         } catch (_: Exception) {
-            // View ja removida ou contexto invalido.
+            // View ja removida pelo sistema (ex.: tela bloqueada).
         } finally {
             bubbleView = null
             layoutParams = null

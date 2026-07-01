@@ -73,7 +73,7 @@ module.exports = {
         backgroundColor: '#ffffff',
       },
       package: androidPackage,
-      versionCode: 45,
+      versionCode: 46,
       googleServicesFile: './google-services.json',
       permissions: [
         'ACCESS_FINE_LOCATION',
@@ -88,6 +88,7 @@ module.exports = {
         'RECEIVE_BOOT_COMPLETED',
         'FOREGROUND_SERVICE',
         'FOREGROUND_SERVICE_LOCATION',
+        'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
         'SCHEDULE_EXACT_ALARM',
         'USE_EXACT_ALARM',
       ],

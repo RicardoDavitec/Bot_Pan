@@ -33,6 +33,34 @@ export async function hideTrackerBubble(): Promise<void> {
   }
 }
 
+export async function restoreTrackerBubble(): Promise<boolean> {
+  if (Platform.OS !== 'android' || !TrackerBubble?.restore) return false;
+  try {
+    return await TrackerBubble.restore();
+  } catch (error) {
+    console.warn('[TrackerBubble] Falha ao restaurar bolha:', error);
+    return false;
+  }
+}
+
+export async function acquireStationTrackingWakeLock(): Promise<void> {
+  if (Platform.OS !== 'android' || !TrackerBubble?.acquireWakeLock) return;
+  try {
+    await TrackerBubble.acquireWakeLock();
+  } catch (error) {
+    console.warn('[StationTracking] Falha ao adquirir wake lock:', error);
+  }
+}
+
+export async function releaseStationTrackingWakeLock(): Promise<void> {
+  if (Platform.OS !== 'android' || !TrackerBubble?.releaseWakeLock) return;
+  try {
+    await TrackerBubble.releaseWakeLock();
+  } catch (error) {
+    console.warn('[StationTracking] Falha ao liberar wake lock:', error);
+  }
+}
+
 /** Bolha so aparece com rastreio ativo E toggle ligado nas configuracoes. */
 export async function syncTrackerBubble(trackingActive: boolean): Promise<void> {
   if (Platform.OS !== 'android') return;
@@ -45,6 +73,12 @@ export async function syncTrackerBubble(trackingActive: boolean): Promise<void> 
   const enabled = await getFloatingBubbleEnabled();
   if (!enabled) {
     await hideTrackerBubble();
+    return;
+  }
+
+  const visible = await isTrackerBubbleVisible();
+  if (visible) {
+    await restoreTrackerBubble();
     return;
   }
 

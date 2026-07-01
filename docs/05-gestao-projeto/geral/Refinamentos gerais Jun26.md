@@ -195,7 +195,7 @@ Plano: [PLANO_LAUNCHER_FLUTUANTE_ANDROID.md](../mobile/PLANO_LAUNCHER_FLUTUANTE_
 
 | Fase | Escopo | Status |
 |------|--------|--------|
-| **7.1** Bolha rastreio | Overlay + abrir `/(station-tracker)` | ✅ codigo (QA device Android) |
+| **7.1** Bolha rastreio | Overlay + abrir `/(station-tracker)` | ✅ codigo (fix vc46 tela bloqueada — QA device) |
 | **7.2** Bolha Usuario/Contato | PoC panico rapido | ⏳ backlog |
 
 Plano: [PLANO_LAUNCHER_FLUTUANTE_ANDROID.md](../mobile/PLANO_LAUNCHER_FLUTUANTE_ANDROID.md)

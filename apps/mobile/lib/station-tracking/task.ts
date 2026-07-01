@@ -9,7 +9,7 @@ import {
   getSendIntervalMs,
   shouldAcceptGpsSample,
 } from './tracking-config';
-import { syncTrackerBubble } from '@/lib/station-tracker-bubble';
+import { syncTrackerBubble, acquireStationTrackingWakeLock, releaseStationTrackingWakeLock } from '@/lib/station-tracker-bubble';
 
 function pickLatestLocation(locations: Location.LocationObject[]): Location.LocationObject | null {
   if (!locations.length) return null;
@@ -126,9 +126,11 @@ export async function startStationTracking(stationName: string): Promise<void> {
   });
 
   await ExpoLocation.startLocationUpdatesAsync(STATION_TRACKING_TASK, {
-    accuracy: ExpoLocation.Accuracy.High,
+    accuracy: ExpoLocation.Accuracy.BestForNavigation,
     timeInterval: sendIntervalMs,
     distanceInterval: config.gpsMinDistanceMeters > 0 ? config.gpsMinDistanceMeters : 0,
+    deferredUpdatesInterval: 0,
+    deferredUpdatesDistance: 0,
     showsBackgroundLocationIndicator: true,
     pausesUpdatesAutomatically: false,
     foregroundService: {
@@ -139,6 +141,7 @@ export async function startStationTracking(stationName: string): Promise<void> {
     },
   });
 
+  await acquireStationTrackingWakeLock();
   await syncTrackerBubble(true);
 }
 
@@ -147,6 +150,7 @@ export async function stopStationTracking(): Promise<void> {
     await ExpoLocation.stopLocationUpdatesAsync(STATION_TRACKING_TASK);
   }
   await setTrackingState({ active: false, lastError: null });
+  await releaseStationTrackingWakeLock();
   await syncTrackerBubble(false);
 }
 
@@ -168,6 +172,7 @@ export async function reconcileStationTracking(): Promise<boolean> {
 
   if (!state.active && running) {
     await ExpoLocation.stopLocationUpdatesAsync(STATION_TRACKING_TASK);
+    await releaseStationTrackingWakeLock();
     await syncTrackerBubble(false);
   }
 

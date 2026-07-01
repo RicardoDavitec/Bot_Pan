@@ -3,7 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { Linking, NativeModules, Platform } from 'react-native';
 import { checkOverlayPermission, requestOverlayPermission } from '@/lib/permissions';
 
-const { OverlayPermission } = NativeModules;
+const { OverlayPermission, TrackerBubble } = NativeModules;
 
 export type TrackerPermissionStatus = 'granted' | 'denied' | 'unavailable';
 
@@ -43,11 +43,12 @@ export function trackerPermissionStatusColor(status: TrackerPermissionStatus): s
 }
 
 export async function loadTrackerPermissionRows(): Promise<TrackerPermissionRow[]> {
-  const [foreground, background, notifications, overlayGranted] = await Promise.all([
+  const [foreground, background, notifications, overlayGranted, batteryIgnored] = await Promise.all([
     Location.getForegroundPermissionsAsync(),
     Location.getBackgroundPermissionsAsync(),
     Notifications.getPermissionsAsync(),
     checkOverlayPermission(),
+    checkBatteryOptimizationIgnored(),
   ]);
 
   const rows: TrackerPermissionRow[] = [
@@ -84,9 +85,27 @@ export async function loadTrackerPermissionRows(): Promise<TrackerPermissionRow[
       configureLabel: 'Configurar overlay',
       androidOnly: true,
     });
+    rows.push({
+      id: 'battery',
+      title: 'Otimizacao de bateria',
+      hint:
+        'Necessaria para manter GPS e bolha com tela bloqueada. Desative a otimizacao para o VitaGuard (sem restricao).',
+      status: statusFromGranted(batteryIgnored),
+      configureLabel: 'Configurar bateria',
+      androidOnly: true,
+    });
   }
 
   return rows;
+}
+
+async function checkBatteryOptimizationIgnored(): Promise<boolean> {
+  if (Platform.OS !== 'android' || !TrackerBubble?.isBatteryOptimizationIgnored) return true;
+  try {
+    return await TrackerBubble.isBatteryOptimizationIgnored();
+  } catch {
+    return false;
+  }
 }
 
 export async function configureTrackerPermission(id: string): Promise<void> {
@@ -115,6 +134,13 @@ export async function configureTrackerPermission(id: string): Promise<void> {
       break;
     case 'overlay':
       await requestOverlayPermission();
+      break;
+    case 'battery':
+      if (TrackerBubble?.requestBatteryOptimizationExemption) {
+        TrackerBubble.requestBatteryOptimizationExemption();
+      } else {
+        await Linking.openSettings();
+      }
       break;
     default:
       await Linking.openSettings();

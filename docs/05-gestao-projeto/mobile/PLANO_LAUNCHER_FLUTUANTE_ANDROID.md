@@ -34,6 +34,8 @@ Icone/bolha sobre outras apps para abrir rapidamente o rastreador GPS enquanto o
 
 **Implementado (30/06):** bolha arrastavel canto inferior direito; visivel com rastreio ativo + toggle ligado; padrao toggle desligado; APK vc45.
 
+**Correcao (01/07):** vc46 — restauracao da bolha em `SCREEN_ON`/`USER_PRESENT`; wake lock parcial durante rastreio; reconciliacao ao desbloquear; permissao otimizacao de bateria nas configuracoes.
+
 ---
 
 ## P7.2 — Usuario/Contato (fase 2)
