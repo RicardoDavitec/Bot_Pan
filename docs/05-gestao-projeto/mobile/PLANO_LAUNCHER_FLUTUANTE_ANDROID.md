@@ -30,7 +30,9 @@ Icone/bolha sobre outras apps para abrir rapidamente o rastreador GPS enquanto o
 | 7.1.d | Toggle bolha em Configuracoes do rastreio (ver P6) |
 | 7.1.e | Guia fabricantes (Xiaomi/Samsung) para permissao overlay |
 
-**Arquivos previstos:** novo plugin ou extensao em `apps/mobile/plugins/`, tela `(station-tracker)/settings.tsx`
+**Arquivos previstos:** plugin `with-station-tracker-bubble.js`, Kotlin `TrackerBubble*.kt`, tela `(station-tracker)/settings.tsx`
+
+**Implementado (30/06):** bolha arrastavel canto inferior direito; visivel com rastreio ativo + toggle ligado; padrao toggle desligado; APK vc45.
 
 ---
 
@@ -42,11 +44,11 @@ Bolha na home para acionar panico — PoC separado (risco UX/regulatorio).
 
 ## P6 — Pre-requisito (config rastreio)
 
-Tela `(station-tracker)/settings.tsx`:
+Tela `(station-tracker)/settings.tsx` — **implementada**:
 
-- Permissoes: localizacao foreground/background, notificacoes
-- Link overlay (reutilizar `alert-permissions` / `permissions.ts`)
-- Logout (`auth.logout` + `stopStationTracking`)
+- Permissoes: localizacao foreground/background, notificacoes, overlay
+- Toggle modo flutuante (padrao desligado)
+- Logout (`auth.logout` + `stopStationTracking` + ocultar bolha)
 
 ---
 
@@ -57,3 +59,5 @@ Tela `(station-tracker)/settings.tsx`:
 - APK vc45+ apos implementacao nativa
 
 Ver: [Refinamentos gerais Jun26](../geral/Refinamentos%20gerais%20Jun26.md) secoes P6 e P7.
+
+

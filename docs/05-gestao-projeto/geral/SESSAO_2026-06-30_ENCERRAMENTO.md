@@ -48,7 +48,7 @@ Sessao focada em desbloqueio do mapa **Eventos ao Vivo** (GCP + rebuild frontend
 
 ## Proximas acoes (prioridade)
 
-1. **P5 QA** — deploy frontend; confirmar redirect `/admin/eventos-legado` e menu sem legado.
+1. **P5 QA** — deploy frontend; confirmar redirect `/admin/eventos-legado` e menu sem legado. ✅
 2. **R1** — Eventos ao Vivo responsivo (drawer + bottom sheet) — [PLANO_WEB_RESPONSIVO_2026-06-30.md](../frontend/PLANO_WEB_RESPONSIVO_2026-06-30.md)
 3. **P1** — reteste manual **10.3.c** (modal versao bootstrap)
 4. **P6** — config + logout no modo `(station-tracker)`

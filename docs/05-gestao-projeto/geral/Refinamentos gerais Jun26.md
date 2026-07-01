@@ -4,7 +4,7 @@
 
 **Ultima execucao:** 30/06/26 — plano UX multi-dispositivo (P5–P8) documentado; mapa + Snap to Roads OK.
 
-**Bloqueio atual:** nenhum em mapa/GPS 8.2. **Proximo:** P5 QA bookmark + R1 web responsivo; P1 **10.3.c**.
+**Bloqueio atual:** nenhum em mapa/GPS 8.2. **Proximo:** R1 web responsivo; P1 **10.3.c**.
 
 ---
 
@@ -169,7 +169,7 @@ Plano detalhado: [PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md](./PLANO_RASTREIO_GP
 
 - [x] Remover `NavLink` em `admin-layout.tsx`
 - [x] Trocar rota lazy por `Navigate` em `main.tsx`
-- [ ] QA: bookmark legado redireciona para mapa ao vivo
+- [x] QA: bookmark legado redireciona para mapa ao vivo
 
 ---
 
@@ -179,10 +179,11 @@ Plano detalhado: [PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md](./PLANO_RASTREIO_GP
 
 | Item | Status |
 |------|--------|
-| **6.1** Tela `(station-tracker)/settings.tsx` | ⏳ |
-| **6.2** Permissoes GPS background + notificacoes | ⏳ |
-| **6.3** Logout (para rastreio antes de sair) | ⏳ |
-| **6.4** Icone config no header do stack rastreio | ⏳ |
+| **6.1** Tela `(station-tracker)/settings.tsx` | ✅ |
+| **6.2** Permissoes GPS background + notificacoes + overlay | ✅ |
+| **6.3** Logout (para rastreio antes de sair) | ✅ |
+| **6.4** Icone config no header do stack rastreio | ✅ |
+| **6.5** Toggle modo flutuante (padrao desligado) | ✅ |
 
 Plano: [PLANO_LAUNCHER_FLUTUANTE_ANDROID.md](../mobile/PLANO_LAUNCHER_FLUTUANTE_ANDROID.md) (secao P6)
 
@@ -194,7 +195,7 @@ Plano: [PLANO_LAUNCHER_FLUTUANTE_ANDROID.md](../mobile/PLANO_LAUNCHER_FLUTUANTE_
 
 | Fase | Escopo | Status |
 |------|--------|--------|
-| **7.1** Bolha rastreio | Overlay + abrir `/(station-tracker)` | ⏳ |
+| **7.1** Bolha rastreio | Overlay + abrir `/(station-tracker)` | ✅ codigo (QA device Android) |
 | **7.2** Bolha Usuario/Contato | PoC panico rapido | ⏳ backlog |
 
 Plano: [PLANO_LAUNCHER_FLUTUANTE_ANDROID.md](../mobile/PLANO_LAUNCHER_FLUTUANTE_ANDROID.md)

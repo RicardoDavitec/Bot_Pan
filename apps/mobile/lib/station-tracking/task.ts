@@ -9,6 +9,7 @@ import {
   getSendIntervalMs,
   shouldAcceptGpsSample,
 } from './tracking-config';
+import { syncTrackerBubble } from '@/lib/station-tracker-bubble';
 
 function pickLatestLocation(locations: Location.LocationObject[]): Location.LocationObject | null {
   if (!locations.length) return null;
@@ -137,6 +138,8 @@ export async function startStationTracking(stationName: string): Promise<void> {
       killServiceOnDestroy: false,
     },
   });
+
+  await syncTrackerBubble(true);
 }
 
 export async function stopStationTracking(): Promise<void> {
@@ -144,6 +147,7 @@ export async function stopStationTracking(): Promise<void> {
     await ExpoLocation.stopLocationUpdatesAsync(STATION_TRACKING_TASK);
   }
   await setTrackingState({ active: false, lastError: null });
+  await syncTrackerBubble(false);
 }
 
 /** Reconcilia estado persistido com o servico nativo (boot / kill do app). */
@@ -164,6 +168,7 @@ export async function reconcileStationTracking(): Promise<boolean> {
 
   if (!state.active && running) {
     await ExpoLocation.stopLocationUpdatesAsync(STATION_TRACKING_TASK);
+    await syncTrackerBubble(false);
   }
 
   return state.active && (await isStationTrackingRunning());
