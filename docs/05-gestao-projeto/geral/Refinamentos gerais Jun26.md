@@ -147,6 +147,8 @@ Plano detalhado: [PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md](./PLANO_RASTREIO_GP
 - [x] **8.2.b** Variaveis editaveis no painel Web + Snap to Roads
 - [x] **8.2.b** Deploy servidor (backend + frontend Docker)
 - [x] **8.2.d** Build APK vc44 (fila offline)
+- [x] **8.2.e** Resiliencia rede estacao: timeout/retry, NetInfo drain, log rejeicao GPS
+- [x] **8.2.f** Rastreio alerta usuario: background task + sub-eventos 30s/15m + trilha tracejada no mapa
 - [x] **Mapa** Fix crash polyline + polylines nativas (commits web)
 - [x] **GCP** Browser Key `…loS4`: Maps JavaScript API + referrer producao
 - [x] **Mapa** QA producao `/admin/eventos` apos rebuild frontend (`docker-compose build --no-cache frontend`)

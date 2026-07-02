@@ -58,6 +58,11 @@ async function handleLocations(locations: Location.LocationObject[]): Promise<vo
   };
   const gate = shouldAcceptGpsSample(config, sample, state.lastCoords ?? null);
   if (!gate.accept) {
+    console.warn('[StationTracking] Amostra rejeitada:', gate.reason);
+    await setTrackingState({
+      lastRejectReason: gate.reason ?? 'Amostra GPS rejeitada',
+      lastRejectAt: new Date().toISOString(),
+    });
     return;
   }
 
@@ -77,6 +82,7 @@ async function handleLocations(locations: Location.LocationObject[]): Promise<vo
         accuracy: latest.coords.accuracy,
       },
       lastError: null,
+      lastRejectReason: null,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Falha ao enviar posicao';

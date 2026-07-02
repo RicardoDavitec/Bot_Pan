@@ -8,6 +8,7 @@ import {
   Linking,
   ActivityIndicator,
   ScrollView,
+  AppState,
 } from 'react-native';
 import * as Location from 'expo-location';
 import { Audio } from 'expo-av';
@@ -26,14 +27,22 @@ import {
   subscribeHealthRiskProfile,
 } from '@/lib/settings';
 import { camouflageCopy } from '@/lib/camouflage-copy';
+import {
+  PANIC_ACTIVE_EVENT_ID_KEY,
+  PANIC_ACTIVE_KEY,
+} from '@/lib/panic-tracking/constants';
+import { getPendingSubEventCount } from '@/lib/panic-tracking/offline-queue';
+import { drainPanicSubEventQueue } from '@/lib/panic-tracking/send-sub-event';
+import { getPanicTrackingState } from '@/lib/panic-tracking/state';
+import {
+  reconcilePanicSubEventTracking,
+  startPanicSubEventTracking,
+  stopPanicSubEventTracking,
+} from '@/lib/panic-tracking/task';
 
 const COUNTDOWN_SECONDS = 3;
 const RECORD_SECONDS = 30;
-const SUB_EVENT_INTERVAL_MS = 5 * 60 * 1000;
-const SUB_EVENT_DISTANCE_M = 100;
-const PANIC_ACTIVE_KEY = '@panico_switch_active';
-const PANIC_ACTIVE_EVENT_ID_KEY = '@panico_switch_active_event_id';
-const SUB_EVENT_QUEUE_KEY = '@panico_sub_event_queue';
+const STATUS_REFRESH_MS = 5_000;
 const HEALTH_RISK_LABEL: Record<'LOW' | 'MEDIUM' | 'HIGH', string> = {
   LOW: 'Baixo',
   MEDIUM: 'Medio',
@@ -41,22 +50,6 @@ const HEALTH_RISK_LABEL: Record<'LOW' | 'MEDIUM' | 'HIGH', string> = {
 };
 
 export default function PanicScreen() {
-  type SubEventPayload = {
-    latitude: number;
-    longitude: number;
-    accuracyM: number;
-    capturedAt: string;
-    addressStreet?: string;
-    addressNeighborhood?: string;
-    addressCity?: string;
-    addressState?: string;
-  };
-
-  type QueuedSubEvent = {
-    eventId: string;
-    payload: SubEventPayload;
-  };
-
   const [supportOnly, setSupportOnly] = useState<boolean | null>(null);
   const [phase, setPhase] = useState<'idle' | 'confirm' | 'recording' | 'sending' | 'status'>('idle');
   const [countdown, setCountdown] = useState(COUNTDOWN_SECONDS);
@@ -70,9 +63,6 @@ export default function PanicScreen() {
   const recordRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const recordingRef = useRef<Audio.Recording | null>(null);
   const statusPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const subEventTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const lastSubEventSentAtRef = useRef<number>(0);
-  const lastSubEventCoordsRef = useRef<{ latitude: number; longitude: number } | null>(null);
   const submittingRef = useRef(false);
   const panicSwitchOnRef = useRef(false);
   const [panicSwitchOn, setPanicSwitchOn] = useState(false);
@@ -80,6 +70,34 @@ export default function PanicScreen() {
   const [disguiseMode, setDisguiseMode] = useState(false);
   const [healthModeEnabled, setHealthModeEnabled] = useState(false);
   const [healthRiskProfile, setHealthRiskProfile] = useState<'LOW' | 'MEDIUM' | 'HIGH'>('HIGH');
+
+  const refreshSubCycleStatus = useCallback(async (eventId?: string | null) => {
+    const tracking = await getPanicTrackingState();
+    const pending = await getPendingSubEventCount(eventId ?? tracking.eventId);
+
+    if (tracking.lastError) {
+      setSubCycleStatus(tracking.lastError);
+      return;
+    }
+    if (pending > 0) {
+      setSubCycleStatus(`Sem conexao. ${pending} sub-evento(s) em fila.`);
+      return;
+    }
+    if (tracking.lastRejectReason) {
+      setSubCycleStatus(`GPS: ${tracking.lastRejectReason}. Tentando novamente...`);
+      return;
+    }
+    if (tracking.active) {
+      const sent = tracking.subEventsSent ?? 0;
+      setSubCycleStatus(
+        sent > 0
+          ? `Rastreio ativo (${sent} atualizacao(oes) enviadas). Funciona em segundo plano.`
+          : 'Rastreio GPS ativo. Enviando localizacao a cada 30s ou 15m.',
+      );
+      return;
+    }
+    setSubCycleStatus('Interruptor desativado.');
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -98,10 +116,6 @@ export default function PanicScreen() {
           clearInterval(statusPollRef.current);
           statusPollRef.current = null;
         }
-        if (subEventTimerRef.current) {
-          clearInterval(subEventTimerRef.current);
-          subEventTimerRef.current = null;
-        }
       };
     }, []),
   );
@@ -110,126 +124,22 @@ export default function PanicScreen() {
     panicSwitchOnRef.current = panicSwitchOn;
   }, [panicSwitchOn]);
 
-  const isLikelyNetworkError = useCallback((msg: string) => {
-    return /rede|conexao|conexão|fetch|network|failed|timeout|internet|offline/i.test(msg);
-  }, []);
+  useEffect(() => {
+    const interval = setInterval(() => {
+      void refreshSubCycleStatus(lastEventId);
+    }, STATUS_REFRESH_MS);
 
-  const queueSubEvent = useCallback(async (eventId: string, payload: SubEventPayload) => {
-    try {
-      const raw = await AsyncStorage.getItem(SUB_EVENT_QUEUE_KEY);
-      const current = raw ? (JSON.parse(raw) as QueuedSubEvent[]) : [];
-      current.push({ eventId, payload });
-      await AsyncStorage.setItem(SUB_EVENT_QUEUE_KEY, JSON.stringify(current));
-      setSubCycleStatus(`Sem conexão. ${current.length} sub-evento(s) em fila.`);
-    } catch {
-      setSubCycleStatus('Sem conexão e falha ao salvar fila local de sub-eventos.');
-    }
-  }, []);
-
-  const flushQueuedSubEvents = useCallback(async (eventId?: string) => {
-    const raw = await AsyncStorage.getItem(SUB_EVENT_QUEUE_KEY);
-    if (!raw) return;
-
-    const queue = JSON.parse(raw) as QueuedSubEvent[];
-    if (!Array.isArray(queue) || queue.length === 0) return;
-
-    const pending: QueuedSubEvent[] = [];
-
-    for (const item of queue) {
-      if (eventId && item.eventId !== eventId) {
-        pending.push(item);
-        continue;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        void reconcilePanicSubEventTracking().then(() => refreshSubCycleStatus(lastEventId));
       }
-      try {
-        await panicEvents.createSubEvent(item.eventId, item.payload);
-      } catch (err) {
-        pending.push(item);
-        const msg = err instanceof Error ? err.message : String(err);
-        if (isLikelyNetworkError(msg)) {
-          const tail = queue.slice(queue.indexOf(item) + 1);
-          pending.push(...tail);
-          break;
-        }
-      }
-    }
+    });
 
-    if (pending.length === 0) {
-      await AsyncStorage.removeItem(SUB_EVENT_QUEUE_KEY);
-      setSubCycleStatus('Fila de sub-eventos sincronizada. Ciclo ativo.');
-      return;
-    }
-
-    await AsyncStorage.setItem(SUB_EVENT_QUEUE_KEY, JSON.stringify(pending));
-    setSubCycleStatus(`Fila pendente: ${pending.length} sub-evento(s).`);
-  }, [isLikelyNetworkError]);
-
-  function distanceMeters(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) {
-    const toRad = (deg: number) => (deg * Math.PI) / 180;
-    const r = 6371000;
-    const dLat = toRad(b.latitude - a.latitude);
-    const dLon = toRad(b.longitude - a.longitude);
-    const lat1 = toRad(a.latitude);
-    const lat2 = toRad(b.latitude);
-    const h =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    return 2 * r * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
-  }
-
-  const stopSubEventCycle = useCallback(() => {
-    if (subEventTimerRef.current) {
-      clearInterval(subEventTimerRef.current);
-      subEventTimerRef.current = null;
-    }
-  }, []);
-
-  const startSubEventCycle = useCallback((eventId: string, initialCoords: { latitude: number; longitude: number }) => {
-    lastSubEventCoordsRef.current = initialCoords;
-    lastSubEventSentAtRef.current = Date.now();
-
-    setSubCycleStatus('Ciclo ativo: enviando sub-eventos por tempo/distancia.');
-    stopSubEventCycle();
-
-    subEventTimerRef.current = setInterval(async () => {
-      if (!panicSwitchOnRef.current) return;
-      try {
-        await flushQueuedSubEvents(eventId);
-
-        const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-        const nowMs = Date.now();
-        const current = { latitude: location.coords.latitude, longitude: location.coords.longitude };
-        const last = lastSubEventCoordsRef.current;
-        const movedEnough = last ? distanceMeters(last, current) > SUB_EVENT_DISTANCE_M : true;
-        const elapsedEnough = nowMs - lastSubEventSentAtRef.current >= SUB_EVENT_INTERVAL_MS;
-
-        if (!movedEnough && !elapsedEnough) return;
-
-        const payload: SubEventPayload = {
-          latitude: current.latitude,
-          longitude: current.longitude,
-          accuracyM: location.coords.accuracy ?? 0,
-          capturedAt: new Date().toISOString(),
-        };
-
-        try {
-          await panicEvents.createSubEvent(eventId, payload);
-          setSubCycleStatus('Sub-evento enviado com sucesso. Ciclo ativo.');
-        } catch (err) {
-          const msg = err instanceof Error ? err.message : String(err);
-          if (isLikelyNetworkError(msg)) {
-            await queueSubEvent(eventId, payload);
-          } else {
-            setSubCycleStatus(`Falha ao enviar sub-evento: ${msg}`);
-          }
-        }
-
-        lastSubEventCoordsRef.current = current;
-        lastSubEventSentAtRef.current = nowMs;
-      } catch {
-        setSubCycleStatus('Falha ao obter localizacao. Nova tentativa automatica em andamento.');
-      }
-    }, 30_000);
-  }, [flushQueuedSubEvents, isLikelyNetworkError, queueSubEvent, stopSubEventCycle]);
+    return () => {
+      clearInterval(interval);
+      subscription.remove();
+    };
+  }, [lastEventId, refreshSubCycleStatus]);
 
   useEffect(() => {
     const restoreActiveSwitch = async () => {
@@ -243,12 +153,13 @@ export default function PanicScreen() {
 
         setPanicSwitchOn(true);
         setLastEventId(eventId);
-        setSubCycleStatus('Alerta ativo restaurado. Retomando ciclo.');
+        setSubCycleStatus('Alerta ativo restaurado. Retomando rastreio GPS.');
 
         const event = await panicEvents.get(eventId).catch(() => null);
         if (event?.status === 'CLOSED') {
           setPanicSwitchOn(false);
           setEventStatus('CLOSED');
+          await stopPanicSubEventTracking();
           await Promise.all([
             AsyncStorage.removeItem(PANIC_ACTIVE_KEY),
             AsyncStorage.removeItem(PANIC_ACTIVE_EVENT_ID_KEY),
@@ -262,15 +173,16 @@ export default function PanicScreen() {
           ? { latitude: location.coords.latitude, longitude: location.coords.longitude }
           : { latitude: event?.latitude ?? 0, longitude: event?.longitude ?? 0 };
 
-        startSubEventCycle(eventId, coords);
-        await flushQueuedSubEvents(eventId);
+        await startPanicSubEventTracking(eventId, coords);
+        await drainPanicSubEventQueue(eventId);
+        await refreshSubCycleStatus(eventId);
       } catch {
         setSubCycleStatus('Falha ao restaurar estado ativo do interruptor.');
       }
     };
 
     restoreActiveSwitch();
-  }, [flushQueuedSubEvents, startSubEventCycle]);
+  }, [refreshSubCycleStatus]);
 
   // Atualiza status dos contatos e do evento a cada 5s (reflete leitura/encerramento feitos na web)
   useEffect(() => {
@@ -315,7 +227,6 @@ export default function PanicScreen() {
 
   const startCountdown = useCallback(() => {
     if (submittingRef.current) return;
-    // Encerra qualquer gravação de background de um evento anterior
     if (recordingRef.current) {
       recordingRef.current.stopAndUnloadAsync().catch(() => {});
       recordingRef.current = null;
@@ -342,26 +253,26 @@ export default function PanicScreen() {
   const deactivatePanic = useCallback(async () => {
     if (lastEventId) {
       try {
-        await flushQueuedSubEvents(lastEventId);
+        await drainPanicSubEventQueue(lastEventId);
         await panicEvents.close(lastEventId);
         setEventStatus('CLOSED');
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        if (isLikelyNetworkError(msg)) {
-          setSubCycleStatus('Sem conexão. Alerta permanece ativo ate conseguir encerrar.');
+        if (/rede|conexao|conexão|fetch|network|failed|timeout|internet|offline/i.test(msg)) {
+          setSubCycleStatus('Sem conexao. Alerta permanece ativo ate conseguir encerrar.');
         }
         Alert.alert('Erro', msg || 'Nao foi possivel encerrar o evento ativo.');
         return;
       }
     }
-    stopSubEventCycle();
+    await stopPanicSubEventTracking();
     setPanicSwitchOn(false);
     setSubCycleStatus('Alerta encerrado.');
     await Promise.all([
       AsyncStorage.removeItem(PANIC_ACTIVE_KEY),
       AsyncStorage.removeItem(PANIC_ACTIVE_EVENT_ID_KEY),
     ]);
-  }, [flushQueuedSubEvents, isLikelyNetworkError, lastEventId, stopSubEventCycle]);
+  }, [lastEventId]);
 
   const handleMainButtonPress = useCallback(() => {
     if (panicSwitchOn) {
@@ -435,7 +346,6 @@ export default function PanicScreen() {
         }
       }, 1000);
 
-      // Envia o evento IMEDIATAMENTE (sem áudio) — contatos são notificados agora.
       setPhase('sending');
       const event = await sendPanicEvent({
         latitude,
@@ -449,8 +359,8 @@ export default function PanicScreen() {
       });
       setLastEventId(event.id);
       setPanicSwitchOn(true);
-      startSubEventCycle(event.id, { latitude, longitude });
-      setSubCycleStatus('Evento principal enviado. Ciclo de sub-eventos ativo.');
+      await startPanicSubEventTracking(event.id, { latitude, longitude });
+      setSubCycleStatus('Evento principal enviado. Rastreio GPS ativo em segundo plano.');
       AsyncStorage.setItem('@panico_last_event_id', event.id).catch(() => {});
       await Promise.all([
         AsyncStorage.setItem(PANIC_ACTIVE_KEY, '1'),
@@ -472,8 +382,6 @@ export default function PanicScreen() {
         setStatusLoading(false);
       }
 
-      // Continua gravando em background (UI já está em 'status').
-      // Aguarda o tempo restante e faz upload do áudio silenciosamente.
       await new Promise<void>((r) => setTimeout(r, RECORD_SECONDS * 1000));
       const activeRecording = recordingRef.current;
       if (activeRecording) {
@@ -491,12 +399,11 @@ export default function PanicScreen() {
             type: 'audio/m4a',
           }).catch((err: unknown) => {
             const msg = err instanceof Error ? err.message : String(err);
-            console.warn('Falha ao enviar áudio:', msg);
+            console.warn('Falha ao enviar audio:', msg);
           });
         }
       }
     } catch (err: unknown) {
-      // Encerra gravação ativa se o envio falhou
       if (recordingRef.current) {
         try { await recordingRef.current.stopAndUnloadAsync(); } catch {}
         recordingRef.current = null;

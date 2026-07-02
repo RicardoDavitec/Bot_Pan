@@ -52,7 +52,7 @@ module.exports = {
         NSLocationWhenInUseUsageDescription:
           'O app precisa da sua localizacao para enviar em caso de emergencia ao acionar um alerta.',
         NSLocationAlwaysAndWhenInUseUsageDescription:
-          'O rastreador de estacao movel envia GPS em segundo plano enquanto o rastreio estiver ativo.',
+          'O rastreador de estacao movel e alertas ativos enviam GPS em segundo plano enquanto o rastreio ou alerta estiver ligado.',
         NSMicrophoneUsageDescription:
           'O app grava audio por 30 segundos ao acionar um alerta para enviar como evidencia.',
         UIBackgroundModes: ['audio', 'remote-notification', 'location'],
@@ -73,7 +73,7 @@ module.exports = {
         backgroundColor: '#ffffff',
       },
       package: androidPackage,
-      versionCode: 49,
+      versionCode: 50,
       googleServicesFile: './google-services.json',
       permissions: [
         'ACCESS_FINE_LOCATION',
@@ -113,7 +113,7 @@ module.exports = {
           locationWhenInUsePermission:
             'O app precisa da sua localização para enviar em caso de emergência.',
           locationAlwaysAndWhenInUsePermission:
-            'O rastreador de estação móvel envia GPS em segundo plano enquanto o rastreio estiver ativo.',
+            'O rastreador de estacao movel e alertas ativos enviam GPS em segundo plano enquanto o rastreio ou alerta estiver ligado.',
           isAndroidBackgroundLocationEnabled: true,
           isAndroidForegroundServiceEnabled: true,
         },

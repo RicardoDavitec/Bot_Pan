@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { AppState, type AppStateStatus } from 'react-native';
+import { fetchWithRetry, isLikelyNetworkError } from '@/lib/fetch-with-timeout';
+import { registerOfflineDrainHandler } from '@/lib/network-connectivity';
 import { getStoredRefreshToken, setStoredRefreshToken, setStoredToken } from '@/lib/storage';
 import { getDeviceSigninToken } from '@/lib/device-signin';
 import {
@@ -12,6 +14,7 @@ import { getCachedGpsTrackingConfig, fetchGpsTrackingConfig } from './tracking-c
 
 const TOKEN_KEY = '@panico_token';
 const PROD_API_URL = 'https://api-panico.franca.sp.gov.br';
+const REQUEST_TIMEOUT_MS = 15_000;
 
 const configuredApiUrl =
   (Constants.expoConfig?.extra?.apiUrl as string | undefined) ?? PROD_API_URL;
@@ -40,11 +43,11 @@ async function refreshAccessToken(): Promise<string | null> {
   const storedRefresh = await getStoredRefreshToken();
   if (storedRefresh) {
     try {
-      const res = await fetch(`${API_URL}/auth/refresh`, {
+      const res = await fetchWithRetry(`${API_URL}/auth/refresh`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken: storedRefresh, refresh_token: storedRefresh }),
-      });
+      }, { timeoutMs: REQUEST_TIMEOUT_MS });
       const data = (await res.json().catch(() => ({}))) as Record<string, string | undefined>;
       const access = data.access_token ?? data.accessToken;
       const refresh = data.refresh_token ?? data.refreshToken;
@@ -59,11 +62,11 @@ async function refreshAccessToken(): Promise<string | null> {
   try {
     const deviceToken = await getDeviceSigninToken();
     if (!deviceToken) return null;
-    const res = await fetch(`${API_URL}/auth/device-signin`, {
+    const res = await fetchWithRetry(`${API_URL}/auth/device-signin`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ signinToken: deviceToken }),
-    });
+    }, { timeoutMs: REQUEST_TIMEOUT_MS });
     const data = (await res.json().catch(() => ({}))) as Record<string, string | undefined>;
     const access = data.access_token ?? data.accessToken;
     const refresh = data.refresh_token ?? data.refreshToken;
@@ -85,36 +88,25 @@ async function resolveToken(): Promise<string> {
 }
 
 async function postPosition(token: string, payload: StationPositionPayload): Promise<Response> {
-  return fetch(`${API_URL}/stations/me/position`, {
+  return fetchWithRetry(`${API_URL}/stations/me/position`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(payload),
-  });
+  }, { timeoutMs: REQUEST_TIMEOUT_MS });
 }
 
 async function postPositionsBatch(token: string, positions: StationPositionPayload[]): Promise<Response> {
-  return fetch(`${API_URL}/stations/me/positions/batch`, {
+  return fetchWithRetry(`${API_URL}/stations/me/positions/batch`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ positions }),
-  });
-}
-
-function isNetworkError(error: unknown): boolean {
-  if (!(error instanceof Error)) return false;
-  const message = error.message.toLowerCase();
-  return (
-    message.includes('network') ||
-    message.includes('fetch') ||
-    message.includes('timeout') ||
-    message.includes('failed')
-  );
+  }, { timeoutMs: REQUEST_TIMEOUT_MS });
 }
 
 export async function drainStationOfflineQueue(): Promise<void> {
@@ -158,6 +150,10 @@ if (typeof AppState?.addEventListener === 'function') {
   });
 }
 
+registerOfflineDrainHandler(() => {
+  scheduleOfflineDrain();
+});
+
 /** Envio de posicao utilizavel em background task (sem redirect de sessao). */
 export async function sendStationPosition(
   payload: StationPositionPayload,
@@ -184,7 +180,7 @@ export async function sendStationPosition(
       scheduleOfflineDrain();
     }
   } catch (error) {
-    if (!options?.fromDrain && isNetworkError(error)) {
+    if (!options?.fromDrain && isLikelyNetworkError(error)) {
       await enqueueOfflinePosition(payload, config.gpsOfflineQueueMaxItems);
     }
     throw error instanceof Error ? error : new Error(String(error));

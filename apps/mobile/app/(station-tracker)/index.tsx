@@ -184,6 +184,14 @@ export default function StationTrackerScreen() {
             {lastCoords.accuracy != null ? ` (±${Math.round(lastCoords.accuracy)} m)` : ''}
           </Text>
         )}
+        {trackingState.lastRejectReason && (
+          <Text style={styles.warn}>
+            GPS descartado: {trackingState.lastRejectReason}
+            {trackingState.lastRejectAt
+              ? ` (${new Date(trackingState.lastRejectAt).toLocaleTimeString('pt-BR')})`
+              : ''}
+          </Text>
+        )}
         {error && <Text style={styles.error}>{error}</Text>}
       </View>
 
@@ -265,5 +273,9 @@ const styles = StyleSheet.create({
   },
   error: {
     color: '#b91c1c',
+  },
+  warn: {
+    color: '#b45309',
+    fontSize: 13,
   },
 });

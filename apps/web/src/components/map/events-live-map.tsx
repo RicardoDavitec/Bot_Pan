@@ -2,6 +2,7 @@ import { GoogleMap, InfoWindow, MarkerF, useJsApiLoader } from '@react-google-ma
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GM_AUTH_FAILURE_EVENT, hasGoogleMapsAuthFailure } from '../../lib/google-maps-auth';
 import { toGoogleMapsPath } from '../../lib/location-trail';
+import { userAlertTrailStyle } from '../../lib/event-trail-styles';
 import { type MapTrailOverlay, useMapPolylines } from './use-map-polylines';
 import { DisplayLiveEvent } from '../../lib/group-live-events';
 import {
@@ -81,12 +82,11 @@ export function EventsLiveMap({
 
     for (const event of mappableEvents) {
       const path = toGoogleMapsPath(event.locationTrail);
+      const style = userAlertTrailStyle(event);
       overlays.push({
         id: `event-${event.id}`,
         path,
-        strokeColor: event.eventType === 'HEALTH' ? '#f59e0b' : '#ef4444',
-        strokeOpacity: 0.9,
-        zIndex: 2,
+        ...style,
       });
     }
 
@@ -96,6 +96,8 @@ export function EventsLiveMap({
         path: toGoogleMapsPath(station.positionTrail),
         strokeColor: stationTrailColor(station),
         strokeOpacity: 0.85,
+        strokeWeight: 3,
+        dashed: false,
         zIndex: 1,
       });
     }
@@ -283,6 +285,15 @@ export function EventsLiveMap({
               {infoEvent.occurrenceCount > 1 && (
                 <span className="badge badge-pending">{infoEvent.occurrenceCount} ocorrencias</span>
               )}
+            </div>
+            <div className="map-info-window-row">
+              <span className="map-info-window-label">Trilha</span>
+              <span>
+                {(infoEvent.locationTrail?.length ?? 0) >= 2
+                  ? `${infoEvent.locationTrail?.length ?? 0} pontos GPS`
+                  : 'Aguardando deslocamento'}
+                {infoEvent.occurrenceCount > 1 ? ` · ${infoEvent.occurrenceCount} atualizacoes` : ''}
+              </span>
             </div>
             <div className="map-info-window-row">
               <span className="map-info-window-label">Hora</span>

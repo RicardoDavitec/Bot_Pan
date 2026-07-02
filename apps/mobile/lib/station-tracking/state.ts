@@ -14,6 +14,9 @@ export type StationTrackingState = {
   lastSentAt?: string;
   lastCoords?: StationTrackingCoords;
   lastError?: string | null;
+  /** Ultima amostra GPS descartada (acuracia/distancia). */
+  lastRejectReason?: string | null;
+  lastRejectAt?: string | null;
 };
 
 const DEFAULT_STATE: StationTrackingState = { active: false };

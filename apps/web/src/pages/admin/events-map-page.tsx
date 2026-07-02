@@ -254,7 +254,9 @@ export function EventsMapPage() {
       const index = prev.findIndex((item) => item.id === event.id);
       if (index >= 0) {
         const next = [...prev];
-        const mergedTrail = normalizeLocationTrail(event.locationTrail ?? next[index].locationTrail);
+        const incomingTrail = normalizeLocationTrail(event.locationTrail);
+        const existingTrail = normalizeLocationTrail(next[index].locationTrail);
+        const mergedTrail = incomingTrail.length >= existingTrail.length ? incomingTrail : existingTrail;
         next[index] = { ...next[index], ...event, locationTrail: mergedTrail };
         return next;
       }
