@@ -4,7 +4,7 @@
 
 **Ultima execucao:** 01/07/26 — P8 R1+R2+R3 web responsivo (Eventos + Estacoes + bottom nav).
 
-**Bloqueio atual:** nenhum em mapa/GPS 8.2. **Próximo:** P9 mapa Eventos (filtros/trilhas) ou deploy frontend P8 R4 QA multi-dispositivo; P1 **10.3.c**.
+**Bloqueio atual:** nenhum em mapa/GPS 8.2. **Próximo:** deploy frontend P9 (filtros mapa) + QA; P9 **9.4–9.5** cadastro veículo e popups estação; P1 **10.3.c**.
 
 ---
 
@@ -268,9 +268,9 @@ Plano: [PLANO_WEB_RESPONSIVO_2026-06-30.md](../frontend/PLANO_WEB_RESPONSIVO_202
 
 | Item | Escopo | Status |
 |------|--------|--------|
-| **9.1** Filtro tipo no mapa | **Pânico** → somente viaturas policiais (estações móveis PANIC); **Saúde** → somente estações móveis HEALTH; **Todos** → pânico + saúde. Corrigir rótulos dos botões: **Pânico** e **Saúde** (acentuação) | ⏳ |
-| **9.2** Filtro trilhas de rastreio | Toggle de exibicao dos tracados individuais por modo: estacoes moveis saude, panic e usuarios (alerta ativo); opcao agregada **Todos** | ⏳ |
-| **9.3** Visibilidade base/garagem | Opcao de exibir ou ocultar estacoes moveis quando estiverem na **base operacional** ou na **garagem** | ⏳ |
+| **9.1** Filtro tipo no mapa | **Pânico** → somente viaturas policiais (estações móveis PANIC); **Saúde** → somente estações móveis HEALTH; **Todos** → pânico + saúde. Corrigir rótulos dos botões: **Pânico** e **Saúde** (acentuação) | ✅ Codigo |
+| **9.2** Filtro trilhas de rastreio | Toggle de exibicao dos tracados individuais por modo: estacoes moveis saude, panic e usuarios (alerta ativo); opcao agregada **Todos** | ✅ Codigo |
+| **9.3** Visibilidade base/garagem | Opcao de exibir ou ocultar estacoes moveis quando estiverem na **base operacional** ou na **garagem** | ✅ Codigo |
 | **9.4** Tabela unidades moveis | Enriquecer cadastro/admin com caracterizacao do veiculo (patrimonio, modelo, ano, placa, etc.), dados AVL do rastreador (ex.: Teltonika FMC130 — ~32 parametros) e metadados da estacao: tipo (unidade saude movel vs viatura policial), medico responsavel, horarios, area de atendimento, recursos (USA, USB, etc.) | ⏳ |
 | **9.5** Icones estacao — status e contato | Popups/tooltips nos icones de estacao movel com status operacional e facilitadores de contato: nome e telefone de motorista, medico, enfermeiro ou policial responsavel e parceiro em servico na unidade ativa | ⏳ |
 
@@ -278,16 +278,16 @@ Relacionado: [PLANO_INTEGRACAO_RASTREADOR_VEICULAR_TELTONIKA_FMC130.md](./PLANO_
 
 ### Checklist P9
 
-- [ ] **9.1** Filtro **Pânico** no mapa exibe apenas estações móveis PANIC (viaturas)
-- [ ] **9.1** Filtro **Saúde** exibe apenas estações móveis HEALTH
-- [ ] **9.1** Filtro **Todos** exibe pânico + saúde (sem misturar com trilhas de usuário fora do escopo do filtro de estação)
-- [ ] **9.1** Rótulos dos botões de visualização com acentuação: **Pânico**, **Saúde**, **Todos**
-- [ ] **9.2** Toggle trilha estacoes moveis saude (on/off)
-- [ ] **9.2** Toggle trilha estacoes moveis panic (on/off)
-- [ ] **9.2** Toggle trilha usuarios / alerta ativo (on/off)
-- [ ] **9.2** Toggle agregado **Todos** (trilhas)
-- [ ] **9.3** Toggle exibir estacoes em base operacional
-- [ ] **9.3** Toggle exibir estacoes em garagem
+- [x] **9.1** Filtro **Pânico** no mapa exibe apenas estações móveis PANIC (viaturas)
+- [x] **9.1** Filtro **Saúde** exibe apenas estações móveis HEALTH
+- [x] **9.1** Filtro **Todos** exibe pânico + saúde (sem misturar com trilhas de usuário fora do escopo do filtro de estação)
+- [x] **9.1** Rótulos dos botões de visualização com acentuação: **Pânico**, **Saúde**, **Todos**
+- [x] **9.2** Toggle trilha estações móveis saúde (on/off)
+- [x] **9.2** Toggle trilha estações móveis pânico (on/off)
+- [x] **9.2** Toggle trilha usuários / alerta ativo (on/off)
+- [x] **9.2** Toggle agregado **Todos** (trilhas)
+- [x] **9.3** Toggle exibir estações em base operacional
+- [x] **9.3** Toggle exibir estações em garagem
 - [ ] **9.4** Schema/backend: campos veiculo (patrimonio, modelo, ano, placa)
 - [ ] **9.4** Integracao ou mapeamento parametros AVL (FMC130 / futuro 8.3)
 - [ ] **9.4** Campos operacionais: tipo unidade, medico responsavel, horarios, area, recursos USA/USB

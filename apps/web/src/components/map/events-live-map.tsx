@@ -3,6 +3,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { GM_AUTH_FAILURE_EVENT, hasGoogleMapsAuthFailure } from '../../lib/google-maps-auth';
 import { toGoogleMapsPath } from '../../lib/location-trail';
 import { userAlertTrailStyle } from '../../lib/event-trail-styles';
+import {
+  shouldShowStationTrail,
+  shouldShowUserTrail,
+  type TrailVisibility,
+} from '../../lib/events-map-filters';
 import { type MapTrailOverlay, useMapPolylines } from './use-map-polylines';
 import { DisplayLiveEvent } from '../../lib/group-live-events';
 import {
@@ -28,6 +33,7 @@ type EventsLiveMapProps = {
   /** Mapa dominante em tablet/mobile — gestos nao passam para a pagina. */
   greedyGestures?: boolean;
   enableHover?: boolean;
+  trailVisibility?: TrailVisibility;
 };
 
 const DEFAULT_CENTER = { lat: -14.235, lng: -51.9253 };
@@ -55,6 +61,7 @@ export function EventsLiveMap({
   onHoverEvent,
   greedyGestures = false,
   enableHover = true,
+  trailVisibility = { healthStations: true, panicStations: true, users: true },
 }: EventsLiveMapProps) {
   const { isLoaded, loadError } = useJsApiLoader(googleMapsLoaderOptions(apiKey ?? ''));
   const [authFailure, setAuthFailure] = useState(() => hasGoogleMapsAuthFailure());
@@ -81,6 +88,7 @@ export function EventsLiveMap({
     const overlays: MapTrailOverlay[] = [];
 
     for (const event of mappableEvents) {
+      if (!shouldShowUserTrail(event.eventType, trailVisibility)) continue;
       const path = toGoogleMapsPath(event.locationTrail);
       const style = userAlertTrailStyle(event);
       overlays.push({
@@ -91,6 +99,7 @@ export function EventsLiveMap({
     }
 
     for (const station of mappableStations) {
+      if (!shouldShowStationTrail(station, trailVisibility)) continue;
       overlays.push({
         id: `station-${station.id}`,
         path: toGoogleMapsPath(station.positionTrail),
@@ -103,7 +112,7 @@ export function EventsLiveMap({
     }
 
     return overlays;
-  }, [mappableEvents, mappableStations]);
+  }, [mappableEvents, mappableStations, trailVisibility]);
 
   useMapPolylines(mapInstance, trailOverlays);
 

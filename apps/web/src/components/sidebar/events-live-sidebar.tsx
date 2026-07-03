@@ -127,14 +127,14 @@ export function EventsLiveSidebar({
               className={`btn btn-sm ${filter === 'PANIC' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => onFilterChange('PANIC')}
             >
-              Panico
+              Pânico
             </button>
             <button
               type="button"
               className={`btn btn-sm ${filter === 'HEALTH' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => onFilterChange('HEALTH')}
             >
-              Saude
+              Saúde
             </button>
           </div>
 

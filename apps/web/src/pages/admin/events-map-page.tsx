@@ -4,9 +4,17 @@ import { ensureEmergencyAlarmAudio, startEmergencyAlarm } from '../../admin/emer
 import { useLiveEventAlarm } from '../../admin/use-live-event-alarm';
 import { EmergencyAlarmBanner } from '../../components/admin/emergency-alarm-banner';
 import { EventsLiveMap, type LiveMapStation } from '../../components/map/events-live-map';
+import { EventsMapControls } from '../../components/map/events-map-controls';
 import { EventsLiveSidebar } from '../../components/sidebar/events-live-sidebar';
 import { useBreakpoint, useFinePointerHover } from '../../hooks/use-breakpoint';
 import { groupLiveEvents } from '../../lib/group-live-events';
+import {
+  DEFAULT_STATION_VISIBILITY,
+  DEFAULT_TRAIL_VISIBILITY,
+  filterMapStations,
+  type StationVisibility,
+  type TrailVisibility,
+} from '../../lib/events-map-filters';
 import { normalizeLocationTrail } from '../../lib/location-trail';
 import { LiveEvent, canAdminAcknowledgeStatus, statusLabel } from './live-events-types';
 
@@ -125,33 +133,41 @@ type PersistedLiveEventsUiState = {
   historyFilter: HistoryFilter;
   radiusFilter: RadiusFilter;
   listScrollTop: number;
+  trailVisibility: TrailVisibility;
+  stationVisibility: StationVisibility;
 };
 
 const MAX_EVENTS = 50;
 const RECONNECT_DELAY_MS = 5000;
 const MAX_RECONNECTS = 3;
 const REF_CENTER = { lat: -20.5386, lng: -47.4008 };
-const UI_STATE_SESSION_KEY = 'events_live_ui_state_v1';
+const UI_STATE_SESSION_KEY = 'events_live_ui_state_v2';
 
 type SheetSnap = 'half' | 'full';
 
 function loadPersistedUiState(isDesktop: boolean): PersistedLiveEventsUiState {
+  const defaults: PersistedLiveEventsUiState = {
+    filter: 'ALL',
+    onlyUnanswered: false,
+    selectedEventId: null,
+    collapsed: isDesktop ? false : true,
+    historyFilter: 'live',
+    radiusFilter: 'ANY',
+    listScrollTop: 0,
+    trailVisibility: { ...DEFAULT_TRAIL_VISIBILITY },
+    stationVisibility: { ...DEFAULT_STATION_VISIBILITY },
+  };
+
   if (typeof window === 'undefined') {
-    return {
-      filter: 'ALL',
-      onlyUnanswered: false,
-      selectedEventId: null,
-      collapsed: isDesktop ? false : true,
-      historyFilter: 'live',
-      radiusFilter: 'ANY',
-      listScrollTop: 0,
-    };
+    return defaults;
   }
 
   try {
     const raw = window.sessionStorage.getItem(UI_STATE_SESSION_KEY);
     if (!raw) throw new Error('no state');
     const parsed = JSON.parse(raw) as Partial<PersistedLiveEventsUiState>;
+    const trail = parsed.trailVisibility;
+    const stationVis = parsed.stationVisibility;
     return {
       filter: parsed.filter === 'PANIC' || parsed.filter === 'HEALTH' ? parsed.filter : 'ALL',
       onlyUnanswered: Boolean(parsed.onlyUnanswered),
@@ -173,17 +189,18 @@ function loadPersistedUiState(isDesktop: boolean): PersistedLiveEventsUiState {
           ? parsed.historyFilter
           : 'live',
       listScrollTop: typeof parsed.listScrollTop === 'number' ? parsed.listScrollTop : 0,
+      trailVisibility: {
+        healthStations: trail?.healthStations !== false,
+        panicStations: trail?.panicStations !== false,
+        users: trail?.users !== false,
+      },
+      stationVisibility: {
+        showAtOperationalBase: stationVis?.showAtOperationalBase !== false,
+        showInGarage: stationVis?.showInGarage !== false,
+      },
     };
   } catch {
-    return {
-      filter: 'ALL',
-      onlyUnanswered: false,
-      selectedEventId: null,
-      collapsed: isDesktop ? false : true,
-      historyFilter: 'live',
-      radiusFilter: 'ANY',
-      listScrollTop: 0,
-    };
+    return defaults;
   }
 }
 
@@ -233,6 +250,12 @@ export function EventsMapPage() {
   const [pendingRecognition, setPendingRecognition] = useState<LiveEvent | null>(null);
   const [isRecognizing, setIsRecognizing] = useState(false);
   const [mapStations, setMapStations] = useState<LiveMapStation[]>([]);
+  const [trailVisibility, setTrailVisibility] = useState<TrailVisibility>(
+    persistedUiState.trailVisibility,
+  );
+  const [stationVisibility, setStationVisibility] = useState<StationVisibility>(
+    persistedUiState.stationVisibility,
+  );
   const [overlayPanelOpen, setOverlayPanelOpen] = useState(false);
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>('half');
 
@@ -438,9 +461,21 @@ export function EventsMapPage() {
       historyFilter,
       radiusFilter,
       listScrollTop,
+      trailVisibility,
+      stationVisibility,
     };
     window.sessionStorage.setItem(UI_STATE_SESSION_KEY, JSON.stringify(payload));
-  }, [filter, onlyUnanswered, selectedEventId, collapsed, historyFilter, radiusFilter, listScrollTop]);
+  }, [
+    filter,
+    onlyUnanswered,
+    selectedEventId,
+    collapsed,
+    historyFilter,
+    radiusFilter,
+    listScrollTop,
+    trailVisibility,
+    stationVisibility,
+  ]);
 
   const loadHistory = useCallback(() => {
     if (historyFilter === 'live') return;
@@ -482,6 +517,11 @@ export function EventsMapPage() {
 
     return groupLiveEvents(filtered);
   }, [events, filter, onlyUnanswered, radiusFilter]);
+
+  const filteredMapStations = useMemo(
+    () => filterMapStations(mapStations, filter, stationVisibility),
+    [mapStations, filter, stationVisibility],
+  );
 
   const openEventsCount = useMemo(
     () => filteredEvents.filter((event) => event.status === 'OPEN').length,
@@ -734,16 +774,25 @@ export function EventsMapPage() {
         )}
 
         <section className="events-live-map-wrapper">
+          <EventsMapControls
+            trailVisibility={trailVisibility}
+            stationVisibility={stationVisibility}
+            eventFilter={filter}
+            onTrailVisibilityChange={setTrailVisibility}
+            onStationVisibilityChange={setStationVisibility}
+            compact={isMobile}
+          />
           <EventsLiveMap
             apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}
             events={filteredEvents}
-            stations={mapStations}
+            stations={filteredMapStations}
             selectedEventId={effectiveSelectedEventId}
             hoveredEventId={hoveredEventId}
             onSelectEvent={handleSelectEvent}
             onHoverEvent={setHoveredEventId}
             greedyGestures={!isDesktop}
             enableHover={enableHover}
+            trailVisibility={trailVisibility}
           />
         </section>
 

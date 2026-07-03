@@ -29,3 +29,10 @@ curl -fsS http://localhost:3690/health | head -c 500
 echo ""
 
 echo "Deploy 8.2 concluido. Verifique migrate, /admin/config, SSE estacoes e GOOGLE_MAPS_API_KEY."
+echo ""
+echo "=== Deploy P9 (filtros mapa Eventos ao Vivo) ==="
+echo "No servidor, apos git pull:"
+echo "  docker compose build --no-cache frontend"
+echo "  docker compose up -d frontend"
+echo "  curl -fsS http://localhost:3690/health"
+echo "QA: /admin/eventos — filtros Panico/Saude, trilhas e base/garagem"

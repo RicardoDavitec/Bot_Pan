@@ -9,6 +9,12 @@ import stationMobileAdminIcon from '../assets/icons/station-mobile-admin.svg';
 
 export type StationService = 'PANIC' | 'HEALTH' | 'ADMINISTRATIVE';
 export type StationKind = 'FIXED' | 'MOBILE';
+export type StationMobilityState =
+  | 'IN_GARAGE'
+  | 'OUTBOUND'
+  | 'AT_OPERATIONAL_BASE'
+  | 'ON_MISSION'
+  | 'RETURNING';
 
 export type LiveMapStation = {
   id: string;
@@ -20,6 +26,7 @@ export type LiveMapStation = {
   contactName?: string | null;
   scheduleNotes?: string | null;
   lastPositionAt?: string | null;
+  mobilityState?: StationMobilityState | null;
   positionTrail?: { latitude: number; longitude: number }[];
 };
 
