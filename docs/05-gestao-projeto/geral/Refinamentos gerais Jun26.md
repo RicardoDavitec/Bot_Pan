@@ -4,7 +4,7 @@
 
 **Ultima execucao:** 01/07/26 — P8 R1+R2+R3 web responsivo (Eventos + Estacoes + bottom nav).
 
-**Bloqueio atual:** nenhum em mapa/GPS 8.2. **Proximo:** deploy frontend P8 + R4 QA multi-dispositivo; P1 **10.3.c**.
+**Bloqueio atual:** nenhum em mapa/GPS 8.2. **Próximo:** P9 mapa Eventos (filtros/trilhas) ou deploy frontend P8 R4 QA multi-dispositivo; P1 **10.3.c**.
 
 ---
 
@@ -22,6 +22,7 @@
 | [P6 — Rastreio APK config](#p6--rastreio-apk-config) | Permissoes + logout |
 | [P7 — Launcher Android](#p7--launcher-android) | Bolha flutuante (APK) |
 | [P8 — Web responsivo](#p8--web-responsivo) | Desktop + tablet + smartphone |
+| [P9 — Mapa eventos e unidades](#p9--mapa-eventos-e-unidades-moveis) | Filtros mapa, trilhas, cadastro veiculo |
 | [Referencia — estacoes](#referencia--operacao-estacoes) | Rastreio movel (8.1) |
 | [Referencias](#referencias) | Planos e sessoes |
 
@@ -261,6 +262,40 @@ Plano: [PLANO_WEB_RESPONSIVO_2026-06-30.md](../frontend/PLANO_WEB_RESPONSIVO_202
 
 ---
 
+## P9 — Mapa eventos e unidades moveis
+
+**Objetivo:** refinar `/admin/eventos` (Eventos ao Vivo) e a base cadastral das unidades moveis — filtros de visualizacao no mapa, controle de trilhas, visibilidade em base/garagem, enriquecimento da tabela de estacoes e popups de status/contato nos icones.
+
+| Item | Escopo | Status |
+|------|--------|--------|
+| **9.1** Filtro tipo no mapa | **Pânico** → somente viaturas policiais (estações móveis PANIC); **Saúde** → somente estações móveis HEALTH; **Todos** → pânico + saúde. Corrigir rótulos dos botões: **Pânico** e **Saúde** (acentuação) | ⏳ |
+| **9.2** Filtro trilhas de rastreio | Toggle de exibicao dos tracados individuais por modo: estacoes moveis saude, panic e usuarios (alerta ativo); opcao agregada **Todos** | ⏳ |
+| **9.3** Visibilidade base/garagem | Opcao de exibir ou ocultar estacoes moveis quando estiverem na **base operacional** ou na **garagem** | ⏳ |
+| **9.4** Tabela unidades moveis | Enriquecer cadastro/admin com caracterizacao do veiculo (patrimonio, modelo, ano, placa, etc.), dados AVL do rastreador (ex.: Teltonika FMC130 — ~32 parametros) e metadados da estacao: tipo (unidade saude movel vs viatura policial), medico responsavel, horarios, area de atendimento, recursos (USA, USB, etc.) | ⏳ |
+| **9.5** Icones estacao — status e contato | Popups/tooltips nos icones de estacao movel com status operacional e facilitadores de contato: nome e telefone de motorista, medico, enfermeiro ou policial responsavel e parceiro em servico na unidade ativa | ⏳ |
+
+Relacionado: [PLANO_INTEGRACAO_RASTREADOR_VEICULAR_TELTONIKA_FMC130.md](./PLANO_INTEGRACAO_RASTREADOR_VEICULAR_TELTONIKA_FMC130.md) (item **9.4** — parametros AVL).
+
+### Checklist P9
+
+- [ ] **9.1** Filtro **Pânico** no mapa exibe apenas estações móveis PANIC (viaturas)
+- [ ] **9.1** Filtro **Saúde** exibe apenas estações móveis HEALTH
+- [ ] **9.1** Filtro **Todos** exibe pânico + saúde (sem misturar com trilhas de usuário fora do escopo do filtro de estação)
+- [ ] **9.1** Rótulos dos botões de visualização com acentuação: **Pânico**, **Saúde**, **Todos**
+- [ ] **9.2** Toggle trilha estacoes moveis saude (on/off)
+- [ ] **9.2** Toggle trilha estacoes moveis panic (on/off)
+- [ ] **9.2** Toggle trilha usuarios / alerta ativo (on/off)
+- [ ] **9.2** Toggle agregado **Todos** (trilhas)
+- [ ] **9.3** Toggle exibir estacoes em base operacional
+- [ ] **9.3** Toggle exibir estacoes em garagem
+- [ ] **9.4** Schema/backend: campos veiculo (patrimonio, modelo, ano, placa)
+- [ ] **9.4** Integracao ou mapeamento parametros AVL (FMC130 / futuro 8.3)
+- [ ] **9.4** Campos operacionais: tipo unidade, medico responsavel, horarios, area, recursos USA/USB
+- [ ] **9.4** UI admin — tabela/formulario unidades moveis atualizado
+- [ ] **9.5** Popup icone estacao: status + contatos (motorista, medico, enfermeiro, policial, parceiro em servico)
+
+---
+
 ## Referencia — operacao estacoes (8.1)
 
 | Pergunta | Resposta |
@@ -291,7 +326,7 @@ flowchart LR
 
   P0 --> P1 --> P2 --> P3
   P0 --> P4
-  P4 --> P5 --> P8
+  P4 --> P5 --> P8 --> P9["P9 Mapa eventos"]
   P4 --> P6 --> P7
 ```
 
