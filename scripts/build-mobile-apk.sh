@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Release APK build for Expo mobile app in Bot_Pan/apps/mobile.
+# Gera APK release assinado (Chave_Vitaguard) para instalacao via USB/adb.
 # Usage:
-#   ./scripts/build-mobile-apk.sh mainline
-#   APP_VARIANT=paralelo ./scripts/build-mobile-apk.sh paralelo
+#   ./scripts/build-mobile-apk.sh [mainline|paralelo|vitaguard]
 set -euo pipefail
 
 VARIANT="${1:-mainline}"
@@ -14,8 +13,18 @@ case "$VARIANT" in
     ;;
 esac
 
+JAVA_HOME_DEFAULT="/usr/lib/jvm/java-17-openjdk-amd64"
+export JAVA_HOME="${JAVA_HOME:-$JAVA_HOME_DEFAULT}"
+export APP_VARIANT="$VARIANT"
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MOBILE="$ROOT/apps/mobile"
+ANDROID="$MOBILE/android"
+SIGNING="$MOBILE/signing"
+APK_SRC="$MOBILE/android/app/build/outputs/apk/release/app-release.apk"
+DEST_DIR="$ROOT/releases/mobile/apk"
+KEYSTORE_PROPS="$SIGNING/keystore.properties"
+KEYSTORE_FILE="$SIGNING/Chave_Vitaguard.keystore"
 
 if [ ! -d "$MOBILE" ]; then
   echo "Mobile app not found at $MOBILE" >&2
@@ -31,7 +40,17 @@ if [ -f .env ]; then
   set +a
 fi
 
-export APP_VARIANT="$VARIANT"
+if [ ! -f "$KEYSTORE_PROPS" ]; then
+  echo "AVISO: $KEYSTORE_PROPS ausente — APK release usara assinatura debug." >&2
+  echo "Para APK assinado (mesma chave do Play): configure apps/mobile/signing/" >&2
+fi
+
+restore_signing_to_android() {
+  if [ -f "$KEYSTORE_FILE" ] && [ -f "$KEYSTORE_PROPS" ]; then
+    cp "$KEYSTORE_FILE" "$ANDROID/Chave_Vitaguard.keystore"
+    cp "$KEYSTORE_PROPS" "$ANDROID/keystore.properties"
+  fi
+}
 
 "$ROOT/scripts/verify-fcm-setup.sh"
 
@@ -41,13 +60,13 @@ command -v npx >/dev/null 2>&1 || {
 }
 
 npx expo prebuild --platform android --clean
+restore_signing_to_android
+
 cd android
 ./gradlew assembleRelease
 
-echo "APK generated at: $MOBILE/android/app/build/outputs/apk/release/app-release.apk"
+echo "APK generated at: $APK_SRC"
 
-APK_SRC="$MOBILE/android/app/build/outputs/apk/release/app-release.apk"
-DEST_DIR="$ROOT/releases/mobile/apk"
 mkdir -p "$DEST_DIR"
 
 VERSION=$(node -e "const c=require('$MOBILE/app.config.js'); console.log(c.expo?.version ?? '0.0.0')" 2>/dev/null || echo "0.0.0")
@@ -55,4 +74,6 @@ VC=$(node -e "const c=require('$MOBILE/app.config.js'); console.log(c.expo?.andr
 TIMESTAMP=$(date '+%d-%m-%y_%H-%M')
 DEST="$DEST_DIR/bot_pan_${VARIANT}_v${VERSION}_vc${VC}_${TIMESTAMP}.apk"
 cp -f "$APK_SRC" "$DEST"
+sha256sum "$DEST" > "${DEST}.sha256"
 echo "Copia versionada em: $DEST"
+echo "SHA256 em: ${DEST}.sha256"

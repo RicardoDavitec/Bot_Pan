@@ -140,6 +140,8 @@ Detalhes: [Plano voz](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md)
 
 Plano detalhado: [PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md](./PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md)
 
+**Evolucao proposta (8.3 — AVL veicular):** [PLANO_INTEGRACAO_RASTREADOR_VEICULAR_TELTONIKA_FMC130.md](./PLANO_INTEGRACAO_RASTREADOR_VEICULAR_TELTONIKA_FMC130.md) — modelo hibrido FMC130 + celular para SAMU/Prefeitura (justificativa tecnica e funcional).
+
 ### Checklist P4 (proximo)
 
 - [x] **8.2.a** FGS + background + persistencia tracking (codigo)
@@ -154,6 +156,12 @@ Plano detalhado: [PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md](./PLANO_RASTREIO_GP
 - [x] **Mapa** QA producao `/admin/eventos` apos rebuild frontend (`docker-compose build --no-cache frontend`)
 - [x] **Roads** QA Snap to Roads — `simulate-station-movement.sh` + trilha no mapa + DBeaver `StationPosition`
 - [ ] **8.2.c–h** Deploy servidor + migrate completo (se pendente)
+
+### Checklist P4.8.3 — Rastreador veicular (proposta)
+
+- [ ] **8.3.a** Cotacao FMC130 + instalacao + chip M2M
+- [ ] **8.3.b** PoC Traccar + dispositivo teste
+- [ ] **8.3.c–h** Backend AVL + admin + QA piloto 2 viaturas — ver [plano FMC130](./PLANO_INTEGRACAO_RASTREADOR_VEICULAR_TELTONIKA_FMC130.md)
 
 ---
 
@@ -302,3 +310,4 @@ flowchart LR
 - [Modo cuidador — regras](../../01-arquitetura/backend/MODO_CUIDADOR_REGRAS_NEGOCIO.md)
 - [Guia deploy servidor](../infra/GUIA_DEPLOY_SERVIDOR_172_21_31_167.md)
 - [Plano rastreio GPS 8.2](./PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md)
+- [Plano integracao rastreador veicular Teltonika FMC130 (proposta 8.3)](./PLANO_INTEGRACAO_RASTREADOR_VEICULAR_TELTONIKA_FMC130.md)

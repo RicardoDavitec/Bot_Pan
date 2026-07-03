@@ -5,6 +5,8 @@ Centralizar decisões, planos de execução e materiais de acompanhamento do pro
 
 ## Documentos
 - [Refinamentos gerais Jun/2026](Refinamentos%20gerais%20Jun26.md)
+- [Plano integracao rastreador veicular Teltonika FMC130 (proposta SAMU/Prefeitura)](PLANO_INTEGRACAO_RASTREADOR_VEICULAR_TELTONIKA_FMC130.md)
+- [Plano rastreio GPS estacoes 8.2](PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md)
 - [Sessao 2026-06-24 — Web CRUD 7.1 e Storybook](SESSAO_2026-06-24_WEB_CRUD_STORYBOOK.md)
 - [Plano de acao — escalonamento ligacao voz (Jun/2026)](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md)
 - [Sessao 2026-06-23 — Fases 3 e 4 mobile](SESSAO_2026-06-23_FASES_3_4_MOBILE.md)

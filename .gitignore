@@ -29,6 +29,11 @@ pnpm-debug.log*
 
 # Certificates and private material
 .cert/
+# Release signing (nao commitar — pasta persiste apos prebuild --clean)
+apps/mobile/signing/*.keystore
+apps/mobile/signing/keystore.properties
+**/keystore.properties
+Chave_*.keystore
 
 # OS / editor
 .DS_Store
@@ -42,3 +47,7 @@ fcm-service-account.json
 *.pid
 *.seed
 *.tmp
+
+# Binarios de release mobile (locais; registrar SHA256 e REGISTRO_VERSOES.md)
+releases/mobile/**/*.apk
+releases/mobile/**/*.aab

@@ -103,6 +103,7 @@ module.exports = {
     },
     plugins: [
       './plugins/with-google-services.js',
+      './plugins/with-android-release-signing.js',
       './plugins/with-emergency-notification-channel.js',
       './plugins/with-panic-lockscreen-fsi.js',
       './plugins/with-station-tracker-bubble.js',

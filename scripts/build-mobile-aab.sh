@@ -22,9 +22,12 @@ export APP_VARIANT="$VARIANT"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MOBILE="$ROOT/apps/mobile"
+ANDROID="$MOBILE/android"
+SIGNING="$MOBILE/signing"
 AAB_SRC="$MOBILE/android/app/build/outputs/bundle/release/app-release.aab"
 DEST_DIR="$ROOT/releases/mobile/aab"
-KEYSTORE_PROPS="$MOBILE/android/keystore.properties"
+KEYSTORE_PROPS="$SIGNING/keystore.properties"
+KEYSTORE_FILE="$SIGNING/Chave_Vitaguard.keystore"
 mkdir -p "$DEST_DIR"
 
 echo "=== Build AAB (Play Store) ==="
@@ -48,72 +51,37 @@ fi
 if [ ! -f "$KEYSTORE_PROPS" ]; then
   echo ""
   echo "ERRO: $KEYSTORE_PROPS nao encontrado."
-  echo "O bundle seria assinado com debug.keystore e o Play Console rejeitaria."
   echo ""
   echo "Para corrigir:"
-  echo "  1. Coloque vita-guard-release.keystore em apps/mobile/android/"
-  echo "     (SHA1 esperado: F5:A8:B2:C3:48:E0:01:BA:1B:80:64:93:ED:A4:1E:F9:A8:0B:42:B8)"
-  echo "  2. Copie: cp apps/mobile/android/keystore.properties.example apps/mobile/android/keystore.properties"
-  echo "  3. Preencha storePassword e keyPassword em keystore.properties"
+  echo "  1. Coloque Chave_Vitaguard.keystore em apps/mobile/signing/"
+  echo "  2. cp apps/mobile/signing/keystore.properties.example apps/mobile/signing/keystore.properties"
+  echo "  3. Preencha storePassword e keyPassword (alias: vitaguard)"
   echo ""
   exit 1
 fi
 
+if [ ! -f "$KEYSTORE_FILE" ]; then
+  if [ -f "$ROOT/Chave_vitaguard.keystore" ]; then
+    mkdir -p "$SIGNING"
+    cp "$ROOT/Chave_vitaguard.keystore" "$KEYSTORE_FILE"
+    echo "Keystore copiada para $KEYSTORE_FILE"
+  else
+    echo "ERRO: $KEYSTORE_FILE nao encontrado." >&2
+    exit 1
+  fi
+fi
+
+restore_signing_to_android() {
+  cp "$KEYSTORE_FILE" "$ANDROID/Chave_Vitaguard.keystore"
+  cp "$KEYSTORE_PROPS" "$ANDROID/keystore.properties"
+}
+
+"$ROOT/scripts/verify-fcm-setup.sh"
+
 echo "=== expo prebuild (android) ==="
 npx expo prebuild --platform android --clean
 
-echo "=== Aplicando configuracao de assinatura release ==="
-GRADLE_APP="$MOBILE/android/app/build.gradle"
-python3 - "$GRADLE_APP" << 'PYEOF'
-import sys, re
-
-path = sys.argv[1]
-with open(path) as f:
-    content = f.read()
-
-release_block = '''
-        release {
-            def propsFile = rootProject.file('../keystore.properties')
-            if (propsFile.exists()) {
-                def props = new Properties()
-                props.load(new FileInputStream(propsFile))
-                storeFile file(props['storeFile'])
-                storePassword props['storePassword']
-                keyAlias props['keyAlias']
-                keyPassword props['keyPassword']
-            } else {
-                storeFile file('debug.keystore')
-                storePassword 'android'
-                keyAlias 'androiddebugkey'
-                keyPassword 'android'
-            }
-        }'''
-
-# Adiciona bloco release apos o bloco debug em signingConfigs
-content = re.sub(
-    r'(signingConfigs \{(\s+debug \{[^}]*\})\s*\})',
-    lambda m: m.group(0).replace(
-        '\n    }',
-        release_block + '\n    }',
-        1
-    ),
-    content,
-    count=1
-)
-
-# Troca signingConfig do buildType release para usar release em vez de debug
-content = re.sub(
-    r'(buildTypes \{.*?release \{.*?)signingConfig signingConfigs\.debug',
-    r'\1signingConfig signingConfigs.release',
-    content,
-    count=1,
-    flags=re.DOTALL
-)
-
-with open(path, 'w') as f:
-    f.write(content)
-print("build.gradle: assinatura release configurada via keystore.properties")
-PYEOF
+restore_signing_to_android
 
 cd android
 ./gradlew bundleRelease
@@ -129,14 +97,16 @@ TIMESTAMP=$(date '+%d-%m-%y_%H-%M')
 
 DEST="$DEST_DIR/bot_pan_${VARIANT}_v${VERSION}_vc${VC}_${TIMESTAMP}.aab"
 cp "$AAB_SRC" "$DEST"
+sha256sum "$DEST" > "${DEST}.sha256"
 
 echo ""
 echo "=== AAB pronto para Google Play Store ==="
 echo "Arquivo : $DEST"
+echo "SHA256  : ${DEST}.sha256"
 echo "Tamanho : $(du -sh "$DEST" | cut -f1)"
 echo ""
-echo "Proximo passo: upload manual no Play Console (Producao ou teste interno)"
+echo "Upload: Play Console > Teste > Teste interno > Criar nova versao"
 echo "  https://play.google.com/console"
 echo ""
-echo "Ou via EAS (requer eas login):"
-echo "  cd apps/mobile && npx eas-cli submit --platform android --path \"$DEST\""
+echo "SHA1 upload key (Chave_Vitaguard / alias vitaguard):"
+echo "  71:F3:7F:38:F9:53:91:22:DA:AF:6C:5F:98:96:8D:49:C5:AB:E4:99"

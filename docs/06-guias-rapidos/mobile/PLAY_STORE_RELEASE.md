@@ -10,8 +10,10 @@
 
 Conferir em `apps/mobile/app.config.js`:
 
-- `version` — versionName exibido ao usuario (ex.: `1.04`)
-- `android.versionCode` — inteiro monotonico exigido pelo Play (ex.: `11`)
+- `version` — versionName exibido ao usuario (atual: `2.09`)
+- `android.versionCode` — inteiro monotonico exigido pelo Play (atual: `50`)
+
+Historico de builds: `releases/mobile/REGISTRO_VERSOES.md`
 
 **Regra:** cada envio ao Play deve ter `versionCode` maior que o anterior publicado.
 
@@ -21,10 +23,10 @@ Conferir em `apps/mobile/app.config.js`:
 
 | Item | Onde |
 |------|------|
-| Upload key (keystore) | `apps/mobile/android/vita-guard-release.keystore` (local, nao commitar) |
-| Config de assinatura | `apps/mobile/android/keystore.properties` (copiar de `keystore.properties.example`) |
-| SHA1 da upload key | Play Console > Configuracao > Integridade do app |
-| Conta Play Console | Acesso ao app VitaGuard |
+| Upload key (keystore) | `apps/mobile/signing/Chave_Vitaguard.keystore` (local, nao commitar) |
+| Config de assinatura | `apps/mobile/signing/keystore.properties` (copiar de `keystore.properties.example`) |
+| SHA1 upload key (vitaguard) | `71:F3:7F:38:F9:53:91:22:DA:AF:6C:5F:98:96:8D:49:C5:AB:E4:99` |
+| Conta Play Console | Acesso ao app VitaGuard (`br.gov.sp.franca.vitaguard`) |
 
 Historico de assinatura: `docs/03-compilacao/problemas-e-solucoes/TENTATIVA_2026-05-11_PLAYSTORE_SHA1_ASSINATURA_INVALIDA.md`
 
@@ -52,8 +54,8 @@ O script executa `expo prebuild` + `gradlew bundleRelease`.
 
 1. Abrir [Google Play Console](https://play.google.com/console)
 2. Selecionar app **VitaGuard** (`br.gov.sp.franca.vitaguard`)
-3. **Teste** > Teste interno (ou Producao, conforme estrategia)
-4. **Criar nova versao**
+3. **Teste** > **Teste interno** (recomendado para primeira subida)
+4. **Criar nova versao** (ou novo release)
 5. Fazer upload do `.aab` gerado em `releases/mobile/aab/`
 6. Preencher notas da versao (o que mudou nesta release)
 7. Revisar e **enviar para analise**
@@ -93,3 +95,5 @@ Perfil `production` em `eas.json` ja define `APP_VARIANT=vitaguard` e `buildType
 | App instalado sem mudancas novas | Verificar se o AAB correto foi enviado (nome com vc certo) |
 | versionCode ja usado | Incrementar em `app.config.js` e rebuild |
 | AAB assinado com debug | Configurar `keystore.properties` antes do build |
+| Aviso R8/desofuscacao no upload | Seguro ignorar enquanto `minifyEnabled=false` no `build.gradle` |
+| `android/` apagado apos prebuild | Script copia keystore de `apps/mobile/signing/` automaticamente |
