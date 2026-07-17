@@ -1,0 +1,293 @@
+#!/usr/bin/env bash
+# CLI MVP GLPI — gestão de chamados/tarefas (fora do domínio SAMU 195)
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/common.sh
+source "${SCRIPT_DIR}/lib/common.sh"
+
+usage() {
+  cat <<'EOF'
+Uso: glpi <comando> [args]
+
+Comandos:
+  auth                     Inicia sessao e imprime session_token (teste)
+  ticket get [id]          Obtem chamado (default: .glpi/project.yaml)
+  ticket followup [id] <texto|->
+                           Envia ITILFollowup (texto ou stdin com -)
+  project get [id]         Obtem projeto GLPI
+  project tasks [id]       Lista ProjectTasks do projeto
+  seed-phases [project_id] [--apply] [--template=botpan-phases]
+                           Seed ProjectTasks a partir do template Bot_Pan
+                           (dry-run por padrao)
+
+Variaveis:
+  GLPI_USER_TOKEN          Token de usuario (senao le ~/.secrets/GLPI-tokens.txt)
+  GLPI_API_URL             Default: URL do arquivo de secrets
+  GLPI_APP_TOKEN           Opcional
+  GLPI_TOKEN_PREFERENCE    group|personal
+
+Exemplos:
+  tools/glpi/glpi ticket get
+  tools/glpi/glpi ticket followup - "Checkpoint S1.1 concluido"
+  echo "texto" | tools/glpi/glpi ticket followup 10554 -
+  tools/glpi/glpi project tasks
+  tools/glpi/glpi seed-phases
+  tools/glpi/glpi seed-phases --apply
+EOF
+}
+
+cmd_auth() {
+  glpi_init_session
+  trap 'glpi_kill_session' EXIT
+  jq -n --arg t "$GLPI_SESSION_TOKEN" --arg u "$GLPI_API_URL" \
+    '{session_token:$t, api:$u}'
+}
+
+cmd_ticket_get() {
+  local tid
+  tid="$(resolve_ticket_id "${1:-}")"
+  glpi_init_session
+  trap 'glpi_kill_session' EXIT
+  glpi_curl GET "/Ticket/${tid}?expand_dropdowns=true" | jq .
+}
+
+cmd_ticket_followup() {
+  local tid="${1:-}"
+  shift || true
+  local text is_private payload resp
+
+  if [[ "${1:-}" == "-" ]]; then
+    text="$(cat)"
+  else
+    text="$*"
+  fi
+  [[ -n "$text" ]] || die "texto do follow-up vazio"
+
+  tid="$(resolve_ticket_id "$tid")"
+  load_project_config
+  is_private=0
+  if [[ "$(yaml_get "${GLPI_PROJECT_FILE}" followup_private 2>/dev/null || echo false)" == "true" ]]; then
+    is_private=1
+  fi
+
+  payload="$(jq -n \
+    --arg content "$text" \
+    --argjson tid "$tid" \
+    --argjson priv "$is_private" \
+    '{input: {
+      itemtype: "Ticket",
+      items_id: $tid,
+      content: $content,
+      is_private: $priv
+    }}')"
+
+  glpi_init_session
+  trap 'glpi_kill_session' EXIT
+  resp="$(echo "$payload" | glpi_curl POST "/ITILFollowup/")"
+  echo "$resp" | jq .
+}
+
+cmd_project_get() {
+  local pid
+  pid="$(resolve_project_id "${1:-}")"
+  glpi_init_session
+  trap 'glpi_kill_session' EXIT
+  glpi_curl GET "/Project/${pid}?expand_dropdowns=true" | jq .
+}
+
+cmd_project_tasks() {
+  local pid state_file resp
+  pid="$(resolve_project_id "${1:-}")"
+  state_file="${REPO_ROOT}/.glpi/state-project-${pid}.json"
+  glpi_init_session
+  trap 'glpi_kill_session' EXIT
+
+  # 1) Sub-itens (pode retornar [] em algumas instancias GLPI)
+  resp="$(glpi_curl GET "/Project/${pid}/ProjectTask?range=0-999" || true)"
+  if echo "$resp" | jq -e 'type=="array" and length>0' >/dev/null 2>&1; then
+    echo "$resp" | jq '[.[] | {id, name, percent_done, projects_id, date_mod}]'
+    return 0
+  fi
+
+  # 2) Estado local gravado pelo seed-phases
+  if [[ -f "$state_file" ]]; then
+    local ids out item tid
+    ids="$(jq -r '.tasks[].id' "$state_file")"
+    out='[]'
+    while IFS= read -r tid; do
+      [[ -z "$tid" ]] && continue
+      item="$(glpi_curl GET "/ProjectTask/${tid}" || true)"
+      if echo "$item" | jq -e --argjson p "$pid" 'type=="object" and .id and (.projects_id==$p or .projects_id==($p|tostring))' >/dev/null 2>&1; then
+        out="$(echo "$out" "$item" | jq -s '.[0] + [.[1] | {id, name, percent_done, projects_id, date_mod}]')"
+      fi
+    done <<<"$ids"
+    if echo "$out" | jq -e 'length>0' >/dev/null; then
+      echo "$out" | jq .
+      return 0
+    fi
+  fi
+
+  # 3) Fallback: pagina GET /ProjectTask filtrando projects_id (limitado)
+  local start=0 end=49 page=50 matched='[]' body code total
+  while [[ "$start" -lt 2000 ]]; do
+    end=$((start + page - 1))
+    body="$(curl -sS -D /tmp/glpi-headers.$$ -X GET \
+      -H "Content-Type: application/json" \
+      -H "Session-Token: ${GLPI_SESSION_TOKEN}" \
+      -H "App-Token: ${GLPI_APP_TOKEN}" \
+      "${GLPI_API_URL}/ProjectTask/?range=${start}-${end}")" || true
+    if ! echo "$body" | jq -e 'type=="array"' >/dev/null 2>&1; then
+      break
+    fi
+    matched="$(echo "$matched" "$body" | jq -s --argjson p "$pid" \
+      '.[0] + [.[1][] | select(.projects_id==$p) | {id, name, percent_done, projects_id, date_mod}]')"
+    total="$(grep -i '^Content-Range:' /tmp/glpi-headers.$$ | awk '{print $2}' | awk -F/ '{print $2}' | tr -d '\r' || true)"
+    rm -f /tmp/glpi-headers.$$
+    if [[ -n "$total" && "$end" -ge $((total - 1)) ]]; then
+      break
+    fi
+    # se ja achou as do seed tipicas, pode parar cedo quando pagina vazia de match e start alto
+    start=$((start + page))
+  done
+  rm -f /tmp/glpi-headers.$$ 2>/dev/null || true
+  echo "$matched" | jq .
+}
+
+cmd_seed_phases() {
+  local pid="" apply=0 template="" arg
+  for arg in "$@"; do
+    case "$arg" in
+      --apply) apply=1 ;;
+      --template=*) template="${arg#--template=}" ;;
+      -h|--help)
+        echo "Uso: glpi seed-phases [project_id] [--apply] [--template=botpan-phases]"
+        return 0
+        ;;
+      *)
+        if [[ "$arg" =~ ^[0-9]+$ ]]; then
+          pid="$arg"
+        else
+          die "argumento desconhecido: $arg"
+        fi
+        ;;
+    esac
+  done
+
+  pid="$(resolve_project_id "${pid:-}")"
+  load_project_config
+  template="${template:-${GLPI_CFG_PHASE_TEMPLATE:-botpan-phases}}"
+
+  local tpl_file="${REPO_ROOT}/.glpi/templates/${template}.json"
+  [[ -f "$tpl_file" ]] || die "template nao encontrado: $tpl_file"
+
+  need_cmd jq
+  glpi_init_session
+  trap 'glpi_kill_session' EXIT
+
+  local state_file names_json
+  state_file="${REPO_ROOT}/.glpi/state-project-${pid}.json"
+  names_json='[]'
+  if [[ -f "$state_file" ]]; then
+    names_json="$(jq -c '[.tasks[].name]' "$state_file")"
+  fi
+
+  echo "Projeto alvo: ${pid}"
+  echo "Template: ${template} (ver .glpi/hierarchy.yaml)"
+  echo "Modo: $([[ "$apply" -eq 1 ]] && echo APPLY || echo DRY-RUN)"
+  echo
+
+  local phase name content percent code payload resp new_id
+  local created='[]'
+  if [[ -f "$state_file" ]]; then
+    created="$(jq -c '.tasks' "$state_file")"
+  fi
+
+  while IFS= read -r phase; do
+    name="$(echo "$phase" | jq -r '.name')"
+    content="$(echo "$phase" | jq -r '.content')"
+    percent="$(echo "$phase" | jq -r '.percent_done // 0')"
+    code="$(echo "$phase" | jq -r '.code')"
+
+    if echo "$names_json" | jq -e --arg n "$name" 'index($n) != null' >/dev/null; then
+      echo "SKIP  [${code}] ${name} (ja existe no state local)"
+      continue
+    fi
+
+    # Confirma por nome via GET pontual se id conhecido nao existe: tenta descobrir 800+ range
+    # (estado vazio apos clone): verifica se task com mesmo nome ja esta no GLPI pelos ids tipicos nao e confiavel.
+    if [[ "$apply" -eq 0 ]]; then
+      echo "NEW   [${code}] ${name}"
+      continue
+    fi
+
+    payload="$(jq -n \
+      --arg name "$name" \
+      --arg content "$content" \
+      --argjson pid "$pid" \
+      --argjson pct "$percent" \
+      '{input: {
+        name: $name,
+        content: $content,
+        projects_id: $pid,
+        percent_done: $pct
+      }}')"
+
+    resp="$(echo "$payload" | glpi_curl POST "/ProjectTask/")"
+    new_id="$(echo "$resp" | jq -r 'if type=="object" then .id // empty elif type=="array" then .[0].id // empty else empty end')"
+    if [[ -n "$new_id" && "$new_id" != "null" && "$new_id" != "false" ]]; then
+      echo "OK    [${code}] ${name} -> ProjectTask id=${new_id}"
+      created="$(echo "$created" | jq -c --argjson id "$new_id" --arg name "$name" --arg code "$code" \
+        '. + [{id:$id, name:$name, code:$code}]')"
+      names_json="$(echo "$names_json" | jq -c --arg n "$name" '. + [$n]')"
+    else
+      echo "FAIL  [${code}] ${name}: $resp" >&2
+    fi
+  done < <(jq -c '.phases[]' "$tpl_file")
+
+  if [[ "$apply" -eq 1 ]]; then
+    jq -n --argjson pid "$pid" --arg tpl "$template" --argjson tasks "$created" \
+      --arg at "$(date -Iseconds)" \
+      '{project_id:$pid, template:$tpl, updated_at:$at, tasks:$tasks}' >"$state_file"
+    echo
+    echo "Estado gravado em ${state_file}"
+  else
+    echo
+    echo "Dry-run concluido. Use --apply apenas se houver itens NEW."
+  fi
+}
+
+main() {
+  local cmd="${1:-}"
+  shift || true
+  case "$cmd" in
+    ""|-h|--help|help) usage ;;
+    auth) cmd_auth "$@" ;;
+    ticket)
+      local sub="${1:-}"
+      shift || true
+      case "$sub" in
+        get) cmd_ticket_get "$@" ;;
+        followup)
+          local tid="${1:-}"
+          shift || true
+          cmd_ticket_followup "$tid" "$@"
+          ;;
+        *) die "subcomando ticket invalido. Use: get | followup" ;;
+      esac
+      ;;
+    project)
+      local sub="${1:-}"
+      shift || true
+      case "$sub" in
+        get) cmd_project_get "$@" ;;
+        tasks) cmd_project_tasks "$@" ;;
+        *) die "subcomando project invalido. Use: get | tasks" ;;
+      esac
+      ;;
+    seed-phases) cmd_seed_phases "$@" ;;
+    *) die "comando desconhecido: $cmd (use --help)" ;;
+  esac
+}
+
+main "$@"

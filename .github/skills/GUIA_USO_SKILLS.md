@@ -9,6 +9,9 @@
 - `revisar-docs`: auditoria de estrutura, nomes e links em `docs/`.
 - `encerrar-sessao`: resumo do dia e fechamento de trabalho.
 - `backup`: cópia de segurança antes de mudanças relevantes.
+- `glpi-followup`: ITILFollowup no chamado GLPI do projeto (CLI `tools/glpi/glpi`).
+
+CLI GLPI: `tools/glpi/README.md` · hierarquia: `.glpi/hierarchy.yaml` · docs: `docs/00-GLPI/`.
 
 ## Frases recomendadas
 - Build mobile / APK: "gere o apk release e me passe o comando adb para o powershell"
@@ -18,6 +21,7 @@
 - Revisar docs: "audite a documentação do projeto"
 - Encerrar sessão: "encerre a sessão de hoje"
 - Backup: "faça backup do projeto"
+- GLPI: "envie follow-up no GLPI com o resumo da sessao"
 
 ## Regras
 - Use o skill que mais combina com o objetivo principal.

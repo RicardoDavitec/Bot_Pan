@@ -52,6 +52,7 @@ Bot_Pan é um projeto monorepo unificado com backend, web, mobile e documentaç�
 ## Skills recomendados
 - `commit` para mensagem de commit com gitmoji, conventional commits e timestamp.
 - `documentar` para planos, guias, progresso e decisões.
+- `glpi-followup` para ITILFollowup no chamado GLPI do projeto.
 - `registrar-tentativa` para falhas, builds, deploys e configurações.
 - `revisar-docs` para auditoria de estrutura e links.
 - `encerrar-sessao` para resumo formal do dia.
@@ -61,6 +62,11 @@ Bot_Pan é um projeto monorepo unificado com backend, web, mobile e documentaç�
   - `build-web`
   - `build-mobile`
   - `empacotar-apk`
+
+## GLPI (gestao de projeto)
+- CLI local: `tools/glpi/glpi` (tokens em `~/.secrets/`, config em `.glpi/`)
+- Hierarquia canônica Bot_Pan (IDs 12–30): `.glpi/hierarchy.yaml` e `docs/00-GLPI/`
+- Ferramentas duplicadas por repositório; não depender do clone de outro projeto
 
 ## Padrão de commit rígido
 ### Formato obrigatório

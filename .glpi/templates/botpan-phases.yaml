@@ -1,0 +1,62 @@
+# Template corporativo de fases Discovery → Evolução
+# Origem: hierarquia GLPI Botão de Pânico (projetos 12, 27, 28, 29, 24, 25, 30)
+# Uso: seed de ProjectTasks sob um Project alvo (ex.: SAMU id 72)
+
+template_id: botpan-phases
+source:
+  parent_project_id: 12
+  label: "GEP - Botão de Pânico"
+phases:
+  - code: "1"
+    name: "1. Discovery"
+    source_project_id: 27
+    percent_done: 0
+    content: |
+      Fase Discovery (template Bot_Pan / ID GLPI 27).
+      Levantamento de necessidades, escopo e riscos iniciais.
+    samu_map: "S0 / início S1"
+
+  - code: "2"
+    name: "2. Análise"
+    source_project_id: 28
+    percent_done: 0
+    content: |
+      Fase Análise (template Bot_Pan / ID GLPI 28).
+      Requisitos, regras de negócio e decisões arquiteturais.
+    samu_map: "S1–S2 (requisitos e SIGS)"
+
+  - code: "3"
+    name: "3. Projeto"
+    source_project_id: 29
+    percent_done: 0
+    content: |
+      Fase Projeto (template Bot_Pan / ID GLPI 29).
+      Desenho de solução, interfaces e planos de implementação.
+    samu_map: "S1–S3 (TARM, monitor, RO)"
+
+  - code: "4.1"
+    name: "4.1 Implementação Front-end"
+    source_project_id: 24
+    percent_done: 0
+    content: |
+      Implementação Front-end (template Bot_Pan / ID GLPI 24).
+      Painéis web, UX operacional e monitores.
+    samu_map: "apps/web (S1, S3, S7)"
+
+  - code: "4.2"
+    name: "4.2 Implementação Back-end"
+    source_project_id: 25
+    percent_done: 0
+    content: |
+      Implementação Back-end (template Bot_Pan / ID GLPI 25).
+      API, domínio, integrações e persistência.
+    samu_map: "apps/backend (S1–S6)"
+
+  - code: "5"
+    name: "5. Evolução"
+    source_project_id: 30
+    percent_done: 0
+    content: |
+      Fase Evolução (template Bot_Pan / ID GLPI 30).
+      Melhorias, telemetria avançada, estatísticas e estabilização.
+    samu_map: "S4–S7 (GPS/AVL, frota, estatísticas)"

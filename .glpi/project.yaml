@@ -1,0 +1,12 @@
+# Config GLPI do repositorio Bot_Pan (sem secrets)
+key: bot-pan
+# Projeto PAI no GLPI (hierarquia Discovery→Evolução)
+project_id: 12
+# ticket_id: preencher quando houver chamado institucional ativo do Bot_Pan
+ticket_id:
+entity_hint: "Prefeitura de Franca"
+phase_template: botpan-phases
+# Secrets em ~/.secrets/GLPI-tokens.txt:
+#   Pessoal API-GLPI → user_token
+#   Grupo   API-GLPI → App-Token
+followup_private: false

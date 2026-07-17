@@ -1,0 +1,36 @@
+# Bundle multi-repo — linhagem temporal do Botão de Pânico
+# Usado por glpi-retro-scan (futuro) e inventário local
+bundle: botpan
+glpi:
+  project_id: 12
+  hierarchy_file: hierarchy.yaml
+repos:
+  - id: Bot_Pan
+    path: /home/wsl/projetos/Bot_Pan
+    role: primary
+    weight: 1.0
+  - id: Bot_Pan_Cursor
+    path: /home/wsl/projetos/Bot_Pan_Cursor
+    role: variant
+    weight: 0.7
+  - id: simp_bot_pan
+    path: /home/wsl/projetos/simp_bot_pan
+    role: historical
+    weight: 0.6
+  - id: simp_bot_pan_baseline
+    path: /home/wsl/projetos/simp_bot_pan_baseline_76e9eaa
+    role: baseline
+    weight: 0.3
+  - id: simp_bot_pan_recovery
+    path: /home/wsl/projetos/simp_bot_pan_recovery_wireless
+    role: recovery
+    weight: 0.4
+  - id: Botao_Do_Panico
+    path: /home/wsl/projetos/Botao_Do_Panico
+    role: legacy
+    weight: 0.5
+  - id: BotPanLea
+    path: /home/wsl/projetos/BotPanLea
+    role: experiment
+    weight: 0.4
+scanners: [plan, checklist, todolist, commit, branch]

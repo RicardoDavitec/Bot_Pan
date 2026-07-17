@@ -1,0 +1,33 @@
+# Hierarquia oficial de projetos GLPI — Botão de Pânico / GEP
+# Fonte de verdade deste repositório (não duplicar como doc canônico em outros repos)
+
+parent:
+  id: 12
+  name: "GEP - Botão de Pânico - 0. [PAI]"
+  url: "https://suporte.franca.sp.gov.br/front/project.form.php?id=12"
+
+phases:
+  - id: 27
+    code: "1"
+    name: "1. Discovery"
+    url: "https://suporte.franca.sp.gov.br/front/project.form.php?id=27"
+  - id: 28
+    code: "2"
+    name: "2. Análise"
+    url: "https://suporte.franca.sp.gov.br/front/project.form.php?id=28"
+  - id: 29
+    code: "3"
+    name: "3. Projeto"
+    url: "https://suporte.franca.sp.gov.br/front/project.form.php?id=29"
+  - id: 24
+    code: "4.1"
+    name: "4.1 Implementação Front-end"
+    url: "https://suporte.franca.sp.gov.br/front/project.form.php?id=24"
+  - id: 25
+    code: "4.2"
+    name: "4.2 Implementação Back-end"
+    url: "https://suporte.franca.sp.gov.br/front/project.form.php?id=25"
+  - id: 30
+    code: "5"
+    name: "5. Evolução"
+    url: "https://suporte.franca.sp.gov.br/front/project.form.php?id=30"

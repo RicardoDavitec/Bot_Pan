@@ -1,0 +1,57 @@
+{
+  "template_id": "botpan-phases",
+  "source": {
+    "parent_project_id": 12,
+    "label": "GEP - Botão de Pânico"
+  },
+  "phases": [
+    {
+      "code": "1",
+      "name": "1. Discovery",
+      "source_project_id": 27,
+      "percent_done": 0,
+      "content": "Fase Discovery (template Bot_Pan / ID GLPI 27).\nLevantamento de necessidades, escopo e riscos iniciais.\nMapa SAMU: S0 / início S1",
+      "samu_map": "S0 / início S1"
+    },
+    {
+      "code": "2",
+      "name": "2. Análise",
+      "source_project_id": 28,
+      "percent_done": 0,
+      "content": "Fase Análise (template Bot_Pan / ID GLPI 28).\nRequisitos, regras de negócio e decisões arquiteturais.\nMapa SAMU: S1–S2 (requisitos e SIGS)",
+      "samu_map": "S1–S2 (requisitos e SIGS)"
+    },
+    {
+      "code": "3",
+      "name": "3. Projeto",
+      "source_project_id": 29,
+      "percent_done": 0,
+      "content": "Fase Projeto (template Bot_Pan / ID GLPI 29).\nDesenho de solução, interfaces e planos de implementação.\nMapa SAMU: S1–S3 (TARM, monitor, RO)",
+      "samu_map": "S1–S3 (TARM, monitor, RO)"
+    },
+    {
+      "code": "4.1",
+      "name": "4.1 Implementação Front-end",
+      "source_project_id": 24,
+      "percent_done": 0,
+      "content": "Implementação Front-end (template Bot_Pan / ID GLPI 24).\nPainéis web, UX operacional e monitores.\nMapa SAMU: apps/web (S1, S3, S7)",
+      "samu_map": "apps/web (S1, S3, S7)"
+    },
+    {
+      "code": "4.2",
+      "name": "4.2 Implementação Back-end",
+      "source_project_id": 25,
+      "percent_done": 0,
+      "content": "Implementação Back-end (template Bot_Pan / ID GLPI 25).\nAPI, domínio, integrações e persistência.\nMapa SAMU: apps/backend (S1–S6)",
+      "samu_map": "apps/backend (S1–S6)"
+    },
+    {
+      "code": "5",
+      "name": "5. Evolução",
+      "source_project_id": 30,
+      "percent_done": 0,
+      "content": "Fase Evolução (template Bot_Pan / ID GLPI 30).\nMelhorias, telemetria avançada, estatísticas e estabilização.\nMapa SAMU: S4–S7 (GPS/AVL, frota, estatísticas)",
+      "samu_map": "S4–S7 (GPS/AVL, frota, estatísticas)"
+    }
+  ]
+}

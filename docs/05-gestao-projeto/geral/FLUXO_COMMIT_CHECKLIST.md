@@ -36,6 +36,15 @@ Padronizar a rotina de alteração, validação e registro no repositório com u
 - [ ] Nenhuma alteração desnecessária ficou junto
 - [ ] Mensagem do commit segue o formato com emoji, conventional commit e data/hora
 - [ ] Data e hora estão corretas
+- [ ] follow-up GLPI enviado?
+
+O follow-up fecha o ciclo auditoria local ↔ suporte institucional.
+
+```bash
+./tools/glpi/glpi ticket followup - "[fase] resumo + commit/sha + proximo passo"
+```
+
+Skill: `.github/skills/glpi-followup/SKILL.md` (exige `ticket_id` em `.glpi/project.yaml`).
 
 ## Checklist por tipo de mudança
 
