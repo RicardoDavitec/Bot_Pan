@@ -1,0 +1,25 @@
+-- P9 9.4: perfil veiculo, equipe em servico e telemetria AVL (Teltonika FMC130)
+
+ALTER TABLE "Station"
+  ADD COLUMN "vehicle_patrimony" TEXT,
+  ADD COLUMN "vehicle_model" TEXT,
+  ADD COLUMN "vehicle_year" INTEGER,
+  ADD COLUMN "vehicle_plate" TEXT,
+  ADD COLUMN "mobile_unit_type" TEXT,
+  ADD COLUMN "service_area_notes" TEXT,
+  ADD COLUMN "available_resources" TEXT,
+  ADD COLUMN "driver_name" TEXT,
+  ADD COLUMN "driver_phone" TEXT,
+  ADD COLUMN "doctor_name" TEXT,
+  ADD COLUMN "doctor_phone" TEXT,
+  ADD COLUMN "nurse_name" TEXT,
+  ADD COLUMN "nurse_phone" TEXT,
+  ADD COLUMN "officer_name" TEXT,
+  ADD COLUMN "officer_phone" TEXT,
+  ADD COLUMN "partner_name" TEXT,
+  ADD COLUMN "partner_phone" TEXT,
+  ADD COLUMN "tracker_avl_enabled" BOOLEAN NOT NULL DEFAULT false,
+  ADD COLUMN "tracker_avl_imei" TEXT,
+  ADD COLUMN "tracker_avl_model" TEXT,
+  ADD COLUMN "avl_telemetry_snapshot" JSONB,
+  ADD COLUMN "avl_last_at" TIMESTAMP(3);

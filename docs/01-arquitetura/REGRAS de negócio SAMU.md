@@ -1,0 +1,42 @@
+## Regras de Negócios
+## 5. MÓDULO DE SAMU
+
+| Nº | Descrição do Requisito | Tipo |
+| :---: | :--- | :---: |
+| **1** | Permitir cadastro de unidades de transporte de urgência/emergência nos moldes do CNES. | **Obrigatório** |
+| **2** | Permitir cadastrar tipo de plantão definindo:<br>• Tipo de escala<br>• Data de início<br>• Data fim<br>• Hora início<br>• Hora fim<br>• Escolher os dias da semana válidos para o tipo de plantão. | **Obrigatório** |
+| **3** | Permitir cadastrar fichas de saúde. | **Obrigatório** |
+| **4** | Permitir cadastro dos campos para fichas de saúde. | **Obrigatório** |
+| **5** | Permitir cadastro de equipes de saúde definindo: Nome da Equipe, Escolha do tipo de equipe, informar INE e Carga horária dos profissionais. | **Obrigatório** |
+| **6** | Permitir cadastrar plantão de saúde definindo: Tipo de plantão, Profissionais e Equipes (se necessário). | **Obrigatório** |
+| **7** | Permitir registro de atendimentos com informações:<br>• Usuário que registrou/solicitou atendimento<br>• Data e hora<br>• Tipo de prestador do atendimento<br>• Solicitante / Paciente (sem obrigação de ser os dados do paciente completos)<br>• Telefone para contato<br>• Endereço da ocorrência e Ponto de referência<br>• Plantão / Equipe / Frota<br>• Motivo / Nível de Urgência<br>• Tipo e Local de embarque<br>• Tipo e Dados do destino. | **Obrigatório** |
+| **8** | Permitir visualização do endereço de embarque no mapa. | **Obrigatório** |
+| **9** | Permitir acesso à localização por via SMS com envio de link e acesso à localização. | *Desejável* |
+| **10** | Permitir registros de dados clínicos do paciente no ato da viagem, preenchendo fichas de saúde definidas pela gestão. | *Desejável* |
+| **11** | Permitir procedimentos dos atendimentos em trânsito e vínculo aos profissionais atendentes. | **Obrigatório** |
+| **12** | Permitir visualização das situações do atendimento. | *Desejável* |
+| **13** | Permitir encerramento do atendimento. | **Obrigatório** |
+| **14** | Permitir solicitar agendamento de transporte vinculando procedimentos à necessidade daquele transporte. | **Obrigatório** |
+| **15** | Permitir visualizar por monitor os atendimentos em andamento, aguardando equipe, equipe definida, iniciado, finalizado. | **Obrigatório** |
+| **16** | Permitir no monitor o acompanhamento da duração dos atendimentos por classificação, podendo no monitor editar atendimento, definição de equipe, start do atendimento, cancelamento de atendimento e encerramento do atendimento com possibilidade de impressão dos atendimentos. | **Obrigatório** |
+| **17** | Permitir visualizar no monitor as solicitações de transporte eletivo e dar direcionamento para as solicitações. | **Obrigatório** |
+| **18** | Permitir visualizar em mapa os atendimentos em tempo real, e possibilidade de ver em tempo real a situação do trânsito no ato da solicitação. Possibilitando a projeção contínua dessas informações em televisores ou painéis instalados na Central de Regulação, contendo, no mínimo, identificação da viatura, status operacional e recursos configuráveis de visualização, de forma a apoiar a regulação médica, o despacho das equipes e a gestão operacional do serviço. | *Desejável* |
+| **19** | Permitir cadastro de pacientes com dados validados pelas obrigações municipais de cadastro de cidadão. | **Obrigatório** |
+| **20** | Permitir disponibilização obrigatória de aplicativo móvel (mobile), compatível com tablets e smartphones embarcados nas ambulâncias do SAMU, integrado ao sistema principal, para utilização pelas equipes em atendimento pré-hospitalar. Funcionamento do aplicativo móvel em modo off-line, garantindo o registro integral das informações durante ausência de conectividade, com posterior sincronização automática dos dados ao sistema central assim que restabelecida a conexão. | *Desejável* |
+| **21** | Permitir o preenchimento da ficha de atendimento pré-hospitalar eletrônica por todos os profissionais da equipe (médica, enfermagem e condutores), respeitando perfis de acesso, rastreabilidade e integridade das informações registradas. | *Desejável* |
+| **22** | Permitir o registro dos seguintes tempos operacionais mínimos no aplicativo móvel com simples toque: tempo de chamada, tempo de saída da base, tempo de chegada ao local da ocorrência, tempo de saída do local, tempo de chegada à unidade de referência e tempo de retorno à base. | *Desejável* |
+| **23** | Permitir a realização de checklist eletrônico das ambulâncias por meio do aplicativo móvel, contemplando itens assistenciais e operacionais, com registro por profissional responsável, data, hora e identificação do veículo. | *Desejável* |
+| **24** | Permitir que o médico regulador visualize, em tempo real, a disponibilidade e ocupação de leitos das unidades de saúde do município, por meio de painel integrado ao sistema, com identificação da unidade, tipo de leito e status de ocupação, de forma a apoiar a tomada de decisão na regulação e no direcionamento dos pacientes. | **Obrigatório** |
+| **25** | Permitir que o médico regulador decida por orientação médica ou despacho de ambulância. Realize a classificação inicial da ocorrência, incluindo classificação de risco pré-definida no sistema (cores), definição do tipo e natureza do chamado (clínico, traumático, obstétrico, pediátrico, psiquiátrico, entre outros), CID, bem como a definição do tipo de veículo/ambulância a ser enviado, conforme Portarias que regulamentam o SAMU, por meio de campos estruturados e seleção obrigatória em formato de checkbox, garantindo rastreabilidade e geração automática de estatísticas. | **Obrigatório** |
+| **26** | Permitir que, no encerramento do atendimento, o médico regulador realize a reclassificação do paciente após retorno da equipe assistencial no local, redefinindo obrigatoriamente a classificação de risco final, o desfecho do atendimento e o local de destino do paciente, selecionado a partir das unidades de saúde previamente cadastradas no sistema e organizadas por tipo de estabelecimento, por meio de campos estruturados em formato de checkbox, assegurando a geração automática de indicadores e estatísticas operacionais que permitam a análise do número absoluto e percentual de pacientes referenciados aos diferentes componentes da rede assistencial. | **Obrigatório** |
+| **27** | Permitir o registro de todos os chamados recebidos pelo SAMU, possibilitando sua classificação quanto ao desfecho do atendimento, incluindo, no mínimo: chamadas interrompidas, trotes, chamadas reguladas pelo médico, orientações médicas e despachos de ambulância, bem como a geração automática de estatísticas consolidadas contendo o quantitativo total de chamadas recebidas e o detalhamento por tipo de desfecho, assegurando apoio à gestão, auditoria e avaliação do desempenho do serviço. | **Obrigatório** |
+| **28** | Permitir a geração de estatísticas e relatórios gerenciais dos atendimentos realizados pelo SAMU, contemplando, no mínimo, a identificação dos períodos de maior pico de atendimento por dia, semana e faixa horária, bem como a identificação dos dias da semana e horários de maior demanda, além da análise do perfil dos pacientes atendidos por idade e sexo e da distribuição geográfica das ocorrências, assegurando apoio ao planejamento operacional, dimensionamento de equipes e tomada de decisão da gestão. | **Obrigatório** |
+| **29** | Permitir que a Central de Regulação de Urgência acompanhe, em tempo real, todos os tempos operacionais obrigatórios do atendimento pré-hospitalar, conforme normativas vigentes do SAMU, de forma integrada ao sistema, possibilitando o monitoramento contínuo das ocorrências, apoio ao despacho das equipes e controle operacional do serviço. | **Obrigatório** |
+| **30** | Permitir o registro eletrônico do Processo de Enfermagem pelo enfermeiro do SAMU que tripula a Unidade de Suporte Avançado de Vida, durante o atendimento pré-hospitalar, contemplando as etapas de histórico, diagnóstico, planejamento, implementação e avaliação de enfermagem, com identificação do profissional, data, hora e vinculação à ocorrência, assegurando continuidade do cuidado, geração de informações assistenciais e atendimento às exigências do COFEN/COREN. | *Desejável* |
+
+---
+
+### Resumo dos Requisitos em 07/07/2026 09:07:
+* **Total de Requisitos:** 30
+* **Obrigatórios:** 21
+* **Desejáveis:** 9
