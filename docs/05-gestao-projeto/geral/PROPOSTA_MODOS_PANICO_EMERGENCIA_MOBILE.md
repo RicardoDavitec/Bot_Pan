@@ -161,8 +161,11 @@ O app deve operar em modo modal, com suporte a:
   - usuário e senha pré-cadastrados
 - seleção de funções:
   - [ ] Pânico
+  <!-- glpi: plan_start="2026-04-13 09:55:32" plan_end="2026-04-13 10:26:17" real_start="2026-04-13 09:55:32" real_end="2026-04-13 10:26:17" temporal_source="estimated" -->
   - [ ] Emergência
+  <!-- glpi: plan_start="2026-04-13 10:26:17" plan_end="2026-04-13 10:57:02" real_start="2026-04-13 10:26:17" real_end="2026-04-13 10:57:02" temporal_source="estimated" -->
   - [ ] Ambos
+  <!-- glpi: plan_start="2026-04-13 10:57:02" plan_end="2026-04-13 11:27:47" real_start="2026-04-13 10:57:02" real_end="2026-04-13 11:27:47" temporal_source="estimated" -->
 - prioridade padrão:
   - Pânico
   - Emergência

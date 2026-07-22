@@ -1,41 +1,46 @@
 ---
-name: oncoto_oncovo
-description: "Skill para situar onde estamos (oncoto) e onde vamos (oncovo). Levanta estado atual do projeto a partir de documentação e sugere próximos passos e interpretação de agente."
-keywords:
-  - oncoto
-  - oncovo
-  - situar
-  - levantar estatus
-  - próximos passos
-  - continuar
-  - checklist
-applyWhen:
-  - "quando pedir 'onde estou' ou 'onde vou' ou usar palavras-chave: oncoto, oncovo, situar, levantar, estatus"
-assets:
-  - scripts/oncoto_oncovo.sh
-sources:
-  - docs/
-  - docs/05-gestao-projeto/
-  - docs/01-arquitetura/
-  - docs/09-visao-e-escopo/
-behavior:
-  - Summary: coleta e resume o estado atual baseado em `docs/RESUMO_EXECUTIVO.md`, `docs/CHECKLIST*.md`, e documentos de gestão de projeto.
-  - Output: lista com as duas últimas tarefas realizadas, reavaliação das próximas etapas planeadas e sugestão de uma etapa extra de interpretação pelo agente.
-  - Automation: pode rodar `scripts/oncoto_oncovo.sh` para gerar o relatório automático (últimos checks, próximos passos detectados, commits recentes).
-examples:
-  - "/oncoto_oncovo — mostrar onde estou, próximas etapas e sugerir interpretação extra"
+name: oncoto-oncovo
+description: "Levantar situacao do desenvolvimento SAMU Operacional — onde estou, onde vou, proximo passo. Use no inicio de sessao, apos milestone ou antes de deploy."
 ---
 
-Descrição:
-Este Skill ajuda a situar o time sobre o estado atual do projeto (oncoto) e os próximos passos (oncovo). Ele procura por checklists, sessões de gestão e cronograma nas pastas `docs/` e, quando disponível, sumariza também informações dos commits locais e remotos.
+# Skill: oncoto-oncovo
 
-Uso:
-- Execute o script `scripts/oncoto_oncovo.sh` no repositório para um relatório rápido.
-- Pergunte ao agente: "Onde estou e onde vou?" ou use as palavras-chave listadas no frontmatter.
+Responda sempre nesta estrutura (4 blocos):
 
-Observações de implementação:
-- Prioriza `docs/CHECKLIST.md`, `docs/CHECKLIST_DIA_A_DIA.md`, `docs/RESUMO_EXECUTIVO.md`, `docs/CRONOGRAMA.md` e `docs/05-gestao-projeto/`.
-- Recomenda rodar o script em um clone com histórico de git para incluir commits recentes e remotos (o script tentará `git fetch --all`).
+## 1. Onde estou
 
-Autores:
-- Gerado automaticamente via agente (parceiro de IA)
+- Fase atual do `docs/05_progresso/geral/PLANO_IMPLEMENTACAO.md` (S0–S7)
+- Branch ativa e sync com remoto (`git status -sb`)
+- Ambiente de teste (local dev / servidor intranet / URL publica)
+- Ultimo checkpoint validado
+
+## 2. Onde vou
+
+- Proximo item ativo do plano
+- Sequencia recomendada (S1 → S4 → S3 → S2…)
+- Dependencias bloqueantes (Infra, SIGS, credenciais)
+
+## 3. Estado do checklist
+
+- Tabela resumida: item | status | criterio de teste
+- Marcar [x] / [~] / [ ] conforme codigo + testes reais
+
+## 4. Acao imediata
+
+- Um unico proximo passo executavel (comando ou tarefa de codigo)
+- Maximo 2 ideias extras se alinhadas ao plano
+
+## Fontes obrigatorias
+
+1. `docs/05_progresso/geral/PLANO_IMPLEMENTACAO.md`
+2. `docs/05_progresso/geral/FLUXO_BRANCHES_AMBIENTES.md`
+3. `git log -5 --oneline` e `git status -sb`
+
+## Deploy / ambiente
+
+| Perfil | Onde | Comando |
+|--------|------|---------|
+| dev | WSL local | `npm run docker:dev` |
+| prod | Servidor 172.21.31.167 | `npm run deploy:server` ou Harness |
+
+URL teste intranet/producao inicial: `https://samu.franca.sp.gov.br`

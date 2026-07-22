@@ -354,13 +354,21 @@ R: **4–6 semanas** apos entrega hardware: instalacao + gateway + cadastro + QA
 ## 11. Proximos passos tecnicos (checklist implementacao)
 
 - [ ] **8.3.a** Cotacao FMC130 + instalacao + chip M2M (gestao / compras)
+  <!-- glpi: plan_start="2026-06-30 15:09:56" plan_end="2026-06-30 15:24:56" real_start="2026-06-30 15:09:56" real_end="2026-06-30 15:24:56" temporal_source="correlated" -->
 - [ ] **8.3.b** PoC Traccar docker + 1 dispositivo de teste
+  <!-- glpi: plan_start="2026-06-30 15:24:56" plan_end="2026-06-30 15:39:56" real_start="2026-06-30 15:24:56" real_end="2026-06-30 15:39:56" temporal_source="correlated" -->
 - [ ] **8.3.c** Migration Prisma (`source`, `trackerDeviceImei`, campos AVL)
+  <!-- glpi: plan_start="2026-06-30 15:39:56" plan_end="2026-06-30 15:54:56" real_start="2026-06-30 15:39:56" real_end="2026-06-30 15:54:56" temporal_source="correlated" -->
 - [ ] **8.3.d** Endpoint `POST /stations/avl/position` + API Key
+  <!-- glpi: plan_start="2026-06-30 15:54:56" plan_end="2026-06-30 16:09:56" real_start="2026-06-30 15:54:56" real_end="2026-06-30 16:09:56" temporal_source="correlated" -->
 - [ ] **8.3.e** Forwarder Traccar → Bot_Pan
+  <!-- glpi: plan_start="2026-06-30 16:09:56" plan_end="2026-07-02 16:02:26" real_start="2026-06-30 16:09:56" real_end="2026-07-02 16:02:26" temporal_source="interpolated" -->
 - [ ] **8.3.f** Admin Web — cadastro IMEI e status AVL
+  <!-- glpi: plan_start="2026-07-02 16:02:26" plan_end="2026-07-04 15:54:56" real_start="2026-07-02 16:02:26" real_end="2026-07-04 15:54:56" temporal_source="interpolated" -->
 - [ ] **8.3.g** Mapa — prioridade AVL + legenda visual
+  <!-- glpi: plan_start="2026-07-04 15:54:56" plan_end="2026-07-04 16:09:56" real_start="2026-07-04 15:54:56" real_end="2026-07-04 16:09:56" temporal_source="correlated" -->
 - [ ] **8.3.h** QA piloto 2 viaturas SAMU (relatorio comparativo mobile vs AVL)
+  <!-- glpi: plan_start="2026-07-04 16:09:56" plan_end="2026-07-04 16:24:56" real_start="2026-07-04 16:09:56" real_end="2026-07-04 16:24:56" temporal_source="correlated" -->
 
 ---
 

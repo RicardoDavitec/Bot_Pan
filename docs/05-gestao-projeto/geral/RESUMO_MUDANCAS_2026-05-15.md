@@ -128,8 +128,14 @@ apps/web/src/styles.css
 ## 6. Próximos Passos
 
 - [ ] Aplicar migration no servidor de produção: `prisma migrate deploy`
+  <!-- glpi: plan_start="2026-05-06 07:45:00" plan_end="2026-05-06 08:00:00" real_start="2026-05-06 07:45:00" real_end="2026-05-06 08:00:00" temporal_source="correlated" -->
 - [ ] Testar endpoint SSE com EventSource no painel web
+  <!-- glpi: plan_start="2026-05-14 07:45:00" plan_end="2026-05-14 08:00:00" real_start="2026-05-14 07:45:00" real_end="2026-05-14 08:00:00" temporal_source="correlated" -->
 - [ ] Adicionar campo `service` no formulário de cadastro do app mobile
+  <!-- glpi: plan_start="2026-05-14 08:00:00" plan_end="2026-05-14 08:15:00" real_start="2026-05-14 08:00:00" real_end="2026-05-14 08:15:00" temporal_source="correlated" -->
 - [ ] Adicionar campo `service` nos formulários CRUD do painel web
+  <!-- glpi: plan_start="2026-05-14 08:15:00" plan_end="2026-05-14 08:30:00" real_start="2026-05-14 08:15:00" real_end="2026-05-14 08:30:00" temporal_source="correlated" -->
 - [ ] Avaliar exibir `service` na tela de Acessos do painel
+  <!-- glpi: plan_start="2026-05-14 08:30:00" plan_end="2026-05-14 08:45:00" real_start="2026-05-14 08:30:00" real_end="2026-05-14 08:45:00" temporal_source="correlated" -->
 - [ ] Adicionar `/alert.mp3` nos assets públicos do web se desejado
+  <!-- glpi: plan_start="2026-05-14 08:45:00" plan_end="2026-05-15 13:45:05" real_start="2026-05-14 08:45:00" real_end="2026-05-15 13:45:05" temporal_source="interpolated" -->

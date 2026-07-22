@@ -51,8 +51,11 @@ Sessao focada em **entender por que o alarme background falhou** apos varias cor
 ## Checklist Refinamentos Jun26
 
 - [x] 1.1–1.4, 2.2
+  <!-- glpi: plan_start="2026-06-17 08:00:00" plan_end="2026-06-19 08:00:00" real_start="2026-06-17 08:00:00" real_end="2026-06-19 08:00:00" temporal_source="interpolated" -->
 - [ ] **2.1** — H1 FCM (JSON + Expo + rebuild + teste app morto)
+  <!-- glpi: plan_start="2026-06-19 08:00:00" plan_end="2026-06-19 08:15:00" real_start="2026-06-19 08:00:00" real_end="2026-06-19 08:15:00" temporal_source="correlated" -->
 - [ ] 10.1+ (apos 2.1)
+  <!-- glpi: plan_start="2026-06-19 08:15:00" plan_end="2026-06-19 08:30:00" real_start="2026-06-19 08:15:00" real_end="2026-06-19 08:30:00" temporal_source="correlated" -->
 
 ---
 

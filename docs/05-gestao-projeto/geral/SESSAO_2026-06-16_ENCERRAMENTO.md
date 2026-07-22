@@ -14,9 +14,13 @@ Sessao focada nos itens **2.1** e **2.2** do checklist Refinamentos Jun26 (execu
 
 ## Entregas
 - [x] Item 2.2 — otimizacao bateria (poll 60s, sem pulsos locais repetidos).
+  <!-- glpi: plan_start="2026-06-16 07:45:00" plan_end="2026-06-16 08:00:00" real_start="2026-06-16 07:45:00" real_end="2026-06-16 08:00:00" temporal_source="correlated" -->
 - [~] Item 2.1 — **parcial**: deep link, task JS, poll; **background com app morto pendente**.
+  <!-- glpi: plan_start="2026-06-16 08:00:00" plan_end="2026-06-16 08:15:00" real_start="2026-06-16 08:00:00" real_end="2026-06-16 08:15:00" temporal_source="correlated" -->
 - [x] APKs versionados: vc13, vc14, vc15 em `releases/mobile/apk/`.
+  <!-- glpi: plan_start="2026-06-23 07:45:00" plan_end="2026-06-23 08:00:00" real_start="2026-06-23 07:45:00" real_end="2026-06-23 08:00:00" temporal_source="correlated" -->
 - [x] Correcao alarme repetido apos reconhecimento (foreground) na v2.03.
+  <!-- glpi: plan_start="2026-06-23 08:00:00" plan_end="2026-06-23 08:15:00" real_start="2026-06-23 08:00:00" real_end="2026-06-23 08:15:00" temporal_source="correlated" -->
 
 ## Problemas em aberto
 1. **Alarme em background nao funciona** — ver `docs/05-gestao-projeto/mobile/RASTREIO_ALARM_BACKGROUND_2026-06-16.md`.

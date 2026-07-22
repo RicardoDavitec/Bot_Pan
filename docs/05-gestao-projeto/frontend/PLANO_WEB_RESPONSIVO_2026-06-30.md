@@ -34,9 +34,13 @@ Base CSS existente: `@media (max-width: 768px)` em `apps/web/src/styles.css` (em
 ### Criterios de aceite R1
 
 - [ ] Portrait 390px: mapa visivel sem scroll horizontal
+  <!-- glpi: plan_start="2026-06-29 07:45:00" plan_end="2026-06-29 08:00:00" real_start="2026-06-29 07:45:00" real_end="2026-06-29 08:00:00" temporal_source="correlated" -->
 - [ ] Toque em evento centraliza mapa
+  <!-- glpi: plan_start="2026-06-29 08:00:00" plan_end="2026-06-29 08:15:00" real_start="2026-06-29 08:00:00" real_end="2026-06-29 08:15:00" temporal_source="correlated" -->
 - [ ] Alarme + reconhecimento OK em tablet
+  <!-- glpi: plan_start="2026-06-29 08:15:00" plan_end="2026-06-29 08:20:00" real_start="2026-06-29 08:15:00" real_end="2026-06-29 08:20:00" temporal_source="interpolated" -->
 - [ ] Desktop >= 1200px sem regressao
+  <!-- glpi: plan_start="2026-06-29 08:20:00" plan_end="2026-06-29 08:25:00" real_start="2026-06-29 08:20:00" real_end="2026-06-29 08:25:00" temporal_source="interpolated" -->
 
 ---
 
@@ -66,7 +70,9 @@ Base CSS existente: `@media (max-width: 768px)` em `apps/web/src/styles.css` (em
 ### Criterios de aceite R3
 
 - [ ] Criar/editar estacao movel + map picker em tablet
+  <!-- glpi: plan_start="2026-06-29 08:25:00" plan_end="2026-06-29 08:40:00" real_start="2026-06-29 08:25:00" real_end="2026-06-29 08:40:00" temporal_source="correlated" -->
 - [ ] Listar/filtrar estacoes em smartphone
+  <!-- glpi: plan_start="2026-06-29 08:40:00" plan_end="2026-06-30 17:40:00" real_start="2026-06-29 08:40:00" real_end="2026-06-30 17:40:00" temporal_source="interpolated" -->
 
 ---
 

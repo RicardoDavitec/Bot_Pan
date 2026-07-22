@@ -1,0 +1,10 @@
+bundle: botpan-mono
+glpi:
+  project_id: 12
+  hierarchy_file: hierarchy.yaml
+repos:
+  - id: Bot_Pan
+    path: /home/wsl/projetos/Bot_Pan
+    role: primary
+    weight: 1.0
+scanners: [plan, checklist, todolist, commit, branch]

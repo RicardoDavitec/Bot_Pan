@@ -63,9 +63,13 @@
 ### Checklist P0
 
 - [x] Executar no servidor: `bash scripts/deploy-fase8-estacoes.sh`
+  <!-- glpi: plan_start="2026-06-25 07:45:00" plan_end="2026-06-25 08:00:00" real_start="2026-06-25 07:45:00" real_end="2026-06-25 08:00:00" temporal_source="correlated" -->
 - [x] **8.1.f** Estacao fixa visivel no mapa (3 servicos)
+  <!-- glpi: plan_start="2026-06-29 07:45:00" plan_end="2026-06-29 08:00:00" real_start="2026-06-29 07:45:00" real_end="2026-06-29 08:00:00" temporal_source="correlated" -->
 - [x] **8.1.f** Estacao movel atualiza posicao (~30s GPS + 15s polling)
+  <!-- glpi: plan_start="2026-06-29 08:00:00" plan_end="2026-06-29 08:15:00" real_start="2026-06-29 08:00:00" real_end="2026-06-29 08:15:00" temporal_source="correlated" -->
 - [x] **8.1.f** Icones corretos por tipo/servico
+  <!-- glpi: plan_start="2026-06-29 08:15:00" plan_end="2026-06-29 08:30:00" real_start="2026-06-29 08:15:00" real_end="2026-06-29 08:30:00" temporal_source="correlated" -->
 
 > Roteiro QA: [SESSAO_2026-06-25_FASE_8_1_ESTACOES.md](SESSAO_2026-06-25_FASE_8_1_ESTACOES.md)
 
@@ -82,7 +86,9 @@
 ### Checklist P1
 
 - [ ] **10.3.c** App desatualizado: modal no bootstrap apos janela
+  <!-- glpi: plan_start="2026-06-29 08:30:00" plan_end="2026-06-29 08:45:00" real_start="2026-06-29 08:30:00" real_end="2026-06-29 08:45:00" temporal_source="correlated" -->
 - [ ] **10.3.c** App atualizado: sem aviso indevido
+  <!-- glpi: plan_start="2026-06-29 08:45:00" plan_end="2026-06-29 08:50:00" real_start="2026-06-29 08:45:00" real_end="2026-06-29 08:50:00" temporal_source="interpolated" -->
 
 ---
 
@@ -99,10 +105,15 @@
 ### Checklist P2
 
 - [x] **9.3.a–d** `GET /users/search`; `UserSearchField` dinamico; titulares vinculados visiveis na edicao
+  <!-- glpi: plan_start="2026-06-29 08:50:00" plan_end="2026-06-29 08:55:00" real_start="2026-06-29 08:50:00" real_end="2026-06-29 08:55:00" temporal_source="interpolated" -->
 - [x] **9.3.e–h** `POST/DELETE /caregivers/me/health-users`; tela mobile busca/vincular
+  <!-- glpi: plan_start="2026-06-29 08:55:00" plan_end="2026-06-29 09:10:00" real_start="2026-06-29 08:55:00" real_end="2026-06-29 09:10:00" temporal_source="correlated" -->
 - [ ] **9.3.i–m** Editor horarios por titular Web/Mobile + QA overlap
+  <!-- glpi: plan_start="2026-06-29 09:10:00" plan_end="2026-06-29 09:25:00" real_start="2026-06-29 09:10:00" real_end="2026-06-29 09:25:00" temporal_source="correlated" -->
 - [ ] **9.3.n–r** Toggle pernoite + QA 22:00→07:00
+  <!-- glpi: plan_start="2026-06-29 09:25:00" plan_end="2026-08-30 09:10:00" real_start="2026-06-29 09:25:00" real_end="2026-08-30 09:10:00" temporal_source="interpolated" -->
 - [x] **9.3.s–w** Seletor perfil no cadastro; `profileType=CUIDADOR`; redirect `(caregiver)`
+  <!-- glpi: plan_start="2026-08-30 09:10:00" plan_end="2026-08-30 09:25:00" real_start="2026-08-30 09:10:00" real_end="2026-08-30 09:25:00" temporal_source="correlated" -->
 
 ---
 
@@ -146,23 +157,38 @@ Plano detalhado: [PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md](./PLANO_RASTREIO_GP
 ### Checklist P4 (proximo)
 
 - [x] **8.2.a** FGS + background + persistencia tracking (codigo)
+  <!-- glpi: plan_start="2026-08-30 09:25:00" plan_end="2026-08-30 09:40:00" real_start="2026-08-30 09:25:00" real_end="2026-08-30 09:40:00" temporal_source="correlated" -->
 - [x] **8.2.a** Build APK vc42 + QA 30 min tela bloqueada
+  <!-- glpi: plan_start="2026-08-30 09:40:00" plan_end="2026-08-30 09:55:00" real_start="2026-08-30 09:40:00" real_end="2026-08-30 09:55:00" temporal_source="correlated" -->
 - [x] **8.2.b** Variaveis editaveis no painel Web + Snap to Roads
+  <!-- glpi: plan_start="2026-08-30 09:55:00" plan_end="2026-08-30 10:10:00" real_start="2026-08-30 09:55:00" real_end="2026-08-30 10:10:00" temporal_source="correlated" -->
 - [x] **8.2.b** Deploy servidor (backend + frontend Docker)
+  <!-- glpi: plan_start="2026-08-30 10:10:00" plan_end="2026-08-30 10:25:00" real_start="2026-08-30 10:10:00" real_end="2026-08-30 10:25:00" temporal_source="correlated" -->
 - [x] **8.2.d** Build APK vc44 (fila offline)
+  <!-- glpi: plan_start="2026-08-30 10:25:00" plan_end="2026-08-30 10:40:00" real_start="2026-08-30 10:25:00" real_end="2026-08-30 10:40:00" temporal_source="correlated" -->
 - [x] **8.2.e** Resiliencia rede estacao: timeout/retry, NetInfo drain, log rejeicao GPS
+  <!-- glpi: plan_start="2026-08-30 10:40:00" plan_end="2026-08-30 10:55:00" real_start="2026-08-30 10:40:00" real_end="2026-08-30 10:55:00" temporal_source="correlated" -->
 - [x] **8.2.f** Rastreio alerta usuario: background task + sub-eventos 30s/15m + trilha tracejada no mapa
+  <!-- glpi: plan_start="2026-08-30 10:55:00" plan_end="2026-08-30 11:10:00" real_start="2026-08-30 10:55:00" real_end="2026-08-30 11:10:00" temporal_source="correlated" -->
 - [x] **Mapa** Fix crash polyline + polylines nativas (commits web)
+  <!-- glpi: plan_start="2026-08-30 11:10:00" plan_end="2026-08-30 11:25:00" real_start="2026-08-30 11:10:00" real_end="2026-08-30 11:25:00" temporal_source="correlated" -->
 - [x] **GCP** Browser Key `…loS4`: Maps JavaScript API + referrer producao
+  <!-- glpi: plan_start="2026-08-30 11:25:00" plan_end="2026-08-30 11:40:00" real_start="2026-08-30 11:25:00" real_end="2026-08-30 11:40:00" temporal_source="correlated" -->
 - [x] **Mapa** QA producao `/admin/eventos` apos rebuild frontend (`docker-compose build --no-cache frontend`)
+  <!-- glpi: plan_start="2026-08-30 11:40:00" plan_end="2026-08-30 11:55:00" real_start="2026-08-30 11:40:00" real_end="2026-08-30 11:55:00" temporal_source="correlated" -->
 - [x] **Roads** QA Snap to Roads — `simulate-station-movement.sh` + trilha no mapa + DBeaver `StationPosition`
+  <!-- glpi: plan_start="2026-08-30 11:55:00" plan_end="2026-08-30 12:10:00" real_start="2026-08-30 11:55:00" real_end="2026-08-30 12:10:00" temporal_source="correlated" -->
 - [ ] **8.2.c–h** Deploy servidor + migrate completo (se pendente)
+  <!-- glpi: plan_start="2026-08-30 12:10:00" plan_end="2026-08-30 12:25:00" real_start="2026-08-30 12:10:00" real_end="2026-08-30 12:25:00" temporal_source="correlated" -->
 
 ### Checklist P4.8.3 — Rastreador veicular (proposta)
 
 - [ ] **8.3.a** Cotacao FMC130 + instalacao + chip M2M
+  <!-- glpi: plan_start="2026-08-30 12:25:00" plan_end="2026-09-10 00:17:30" real_start="2026-08-30 12:25:00" real_end="2026-09-10 00:17:30" temporal_source="interpolated" -->
 - [ ] **8.3.b** PoC Traccar + dispositivo teste
+  <!-- glpi: plan_start="2026-09-10 00:17:30" plan_end="2026-09-20 12:10:00" real_start="2026-09-10 00:17:30" real_end="2026-09-20 12:10:00" temporal_source="interpolated" -->
 - [ ] **8.3.c–h** Backend AVL + admin + QA piloto 2 viaturas — ver [plano FMC130](./PLANO_INTEGRACAO_RASTREADOR_VEICULAR_TELTONIKA_FMC130.md)
+  <!-- glpi: plan_start="2026-09-20 12:10:00" plan_end="2026-09-20 12:25:00" real_start="2026-09-20 12:10:00" real_end="2026-09-20 12:25:00" temporal_source="correlated" -->
 
 ---
 
@@ -179,8 +205,11 @@ Plano detalhado: [PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md](./PLANO_RASTREIO_GP
 ### Checklist P5
 
 - [x] Remover `NavLink` em `admin-layout.tsx`
+  <!-- glpi: plan_start="2026-09-20 12:25:00" plan_end="2026-09-20 12:40:00" real_start="2026-09-20 12:25:00" real_end="2026-09-20 12:40:00" temporal_source="correlated" -->
 - [x] Trocar rota lazy por `Navigate` em `main.tsx`
+  <!-- glpi: plan_start="2026-09-20 12:40:00" plan_end="2026-11-04 12:25:00" real_start="2026-09-20 12:40:00" real_end="2026-11-04 12:25:00" temporal_source="interpolated" -->
 - [x] QA: bookmark legado redireciona para mapa ao vivo
+  <!-- glpi: plan_start="2026-11-04 12:25:00" plan_end="2026-11-04 12:40:00" real_start="2026-11-04 12:25:00" real_end="2026-11-04 12:40:00" temporal_source="correlated" -->
 
 ---
 
@@ -279,20 +308,35 @@ Relacionado: [PLANO_INTEGRACAO_RASTREADOR_VEICULAR_TELTONIKA_FMC130.md](./PLANO_
 ### Checklist P9
 
 - [x] **9.1** Filtro **Pânico** no mapa exibe apenas estações móveis PANIC (viaturas)
+  <!-- glpi: plan_start="2026-11-04 12:40:00" plan_end="2026-11-04 12:55:00" real_start="2026-11-04 12:40:00" real_end="2026-11-04 12:55:00" temporal_source="correlated" -->
 - [x] **9.1** Filtro **Saúde** exibe apenas estações móveis HEALTH
+  <!-- glpi: plan_start="2026-11-04 12:55:00" plan_end="2026-11-04 13:00:00" real_start="2026-11-04 12:55:00" real_end="2026-11-04 13:00:00" temporal_source="interpolated" -->
 - [x] **9.1** Filtro **Todos** exibe pânico + saúde (sem misturar com trilhas de usuário fora do escopo do filtro de estação)
+  <!-- glpi: plan_start="2026-11-04 13:00:00" plan_end="2026-11-04 13:15:00" real_start="2026-11-04 13:00:00" real_end="2026-11-04 13:15:00" temporal_source="correlated" -->
 - [x] **9.1** Rótulos dos botões de visualização com acentuação: **Pânico**, **Saúde**, **Todos**
+  <!-- glpi: plan_start="2026-11-04 13:15:00" plan_end="2026-11-10 13:12:51" real_start="2026-11-04 13:15:00" real_end="2026-11-10 13:12:51" temporal_source="interpolated" -->
 - [x] **9.2** Toggle trilha estações móveis saúde (on/off)
+  <!-- glpi: plan_start="2026-11-10 13:12:51" plan_end="2026-11-16 13:10:42" real_start="2026-11-10 13:12:51" real_end="2026-11-16 13:10:42" temporal_source="interpolated" -->
 - [x] **9.2** Toggle trilha estações móveis pânico (on/off)
+  <!-- glpi: plan_start="2026-11-16 13:10:42" plan_end="2026-11-22 13:08:34" real_start="2026-11-16 13:10:42" real_end="2026-11-22 13:08:34" temporal_source="interpolated" -->
 - [x] **9.2** Toggle trilha usuários / alerta ativo (on/off)
+  <!-- glpi: plan_start="2026-11-22 13:08:34" plan_end="2026-11-28 13:06:25" real_start="2026-11-22 13:08:34" real_end="2026-11-28 13:06:25" temporal_source="interpolated" -->
 - [x] **9.2** Toggle agregado **Todos** (trilhas)
+  <!-- glpi: plan_start="2026-11-28 13:06:25" plan_end="2026-12-04 13:04:17" real_start="2026-11-28 13:06:25" real_end="2026-12-04 13:04:17" temporal_source="interpolated" -->
 - [x] **9.3** Toggle exibir estações em base operacional
+  <!-- glpi: plan_start="2026-12-04 13:04:17" plan_end="2026-12-10 13:02:08" real_start="2026-12-04 13:04:17" real_end="2026-12-10 13:02:08" temporal_source="interpolated" -->
 - [x] **9.3** Toggle exibir estações em garagem
+  <!-- glpi: plan_start="2026-12-10 13:02:08" plan_end="2026-12-16 13:00:00" real_start="2026-12-10 13:02:08" real_end="2026-12-16 13:00:00" temporal_source="interpolated" -->
 - [ ] **9.4** Schema/backend: campos veiculo (patrimonio, modelo, ano, placa)
+  <!-- glpi: plan_start="2026-12-16 13:00:00" plan_end="2026-12-16 13:15:00" real_start="2026-12-16 13:00:00" real_end="2026-12-16 13:15:00" temporal_source="correlated" -->
 - [ ] **9.4** Integracao ou mapeamento parametros AVL (FMC130 / futuro 8.3)
+  <!-- glpi: plan_start="2026-12-16 13:15:00" plan_end="2027-01-07 01:07:30" real_start="2026-12-16 13:15:00" real_end="2027-01-07 01:07:30" temporal_source="interpolated" -->
 - [ ] **9.4** Campos operacionais: tipo unidade, medico responsavel, horarios, area, recursos USA/USB
+  <!-- glpi: plan_start="2027-01-07 01:07:30" plan_end="2027-01-28 13:00:00" real_start="2027-01-07 01:07:30" real_end="2027-01-28 13:00:00" temporal_source="interpolated" -->
 - [ ] **9.4** UI admin — tabela/formulario unidades moveis atualizado
+  <!-- glpi: plan_start="2027-01-28 13:00:00" plan_end="2027-01-28 13:15:00" real_start="2027-01-28 13:00:00" real_end="2027-01-28 13:15:00" temporal_source="correlated" -->
 - [ ] **9.5** Popup icone estacao: status + contatos (motorista, medico, enfermeiro, policial, parceiro em servico)
+  <!-- glpi: plan_start="2027-01-28 13:15:00" plan_end="2027-01-28 13:30:00" real_start="2027-01-28 13:15:00" real_end="2027-01-28 13:30:00" temporal_source="correlated" -->
 
 ---
 

@@ -75,28 +75,51 @@ Refatorar `apps/web` para uma SPA profissional com autenticacao robusta, separan
 
 **Execution Checklist (Sem PRs)**
 - [x] Fase 0.1: Confirmar modelagem de autorizacao (`ADMIN_MASTER` como role separada) e regras de aprovacao.
+  <!-- glpi: plan_start="2026-05-12 07:45:00" plan_end="2026-05-12 08:00:00" real_start="2026-05-12 07:45:00" real_end="2026-05-12 08:00:00" temporal_source="correlated" -->
 - [x] Fase 0.2: Definir estados de conta no banco (`PENDING`, `ACTIVE`, `REJECTED`) e transicoes permitidas.
+  <!-- glpi: plan_start="2026-05-12 08:00:00" plan_end="2026-05-12 08:15:00" real_start="2026-05-12 08:00:00" real_end="2026-05-12 08:15:00" temporal_source="correlated" -->
 - [x] Fase 0.3: Definir politica de sessao web (refresh token via cookie HttpOnly + access token curto).
+  <!-- glpi: plan_start="2026-05-12 08:15:00" plan_end="2026-05-12 08:30:00" real_start="2026-05-12 08:15:00" real_end="2026-05-12 08:30:00" temporal_source="correlated" -->
 - [x] Fase 1.1: Estruturar `apps/web` com scripts reais (`dev`, `build`, `preview`) e base SPA.
+  <!-- glpi: plan_start="2026-05-12 08:30:00" plan_end="2026-05-12 08:45:00" real_start="2026-05-12 08:30:00" real_end="2026-05-12 08:45:00" temporal_source="correlated" -->
 - [x] Fase 1.2: Implementar roteamento (`/login`, `/signup`, `/admin/*`, `/politicas/*`, `/termos/*`).
+  <!-- glpi: plan_start="2026-05-13 07:45:00" plan_end="2026-05-13 08:00:00" real_start="2026-05-13 07:45:00" real_end="2026-05-13 08:00:00" temporal_source="correlated" -->
 - [x] Fase 1.3: Implementar guardas de autenticacao/role e redirecionamento padrao 401/403.
+  <!-- glpi: plan_start="2026-05-13 08:00:00" plan_end="2026-05-13 08:05:00" real_start="2026-05-13 08:00:00" real_end="2026-05-13 08:05:00" temporal_source="interpolated" -->
 - [x] Fase 2.1: Implementar `SignIn` com tratamento de conta pendente/rejeitada.
+  <!-- glpi: plan_start="2026-05-13 08:05:00" plan_end="2026-05-13 08:20:00" real_start="2026-05-13 08:05:00" real_end="2026-05-13 08:20:00" temporal_source="correlated" -->
 - [x] Fase 2.2: Implementar `SignUp` publico com criacao de conta pendente.
+  <!-- glpi: plan_start="2026-05-13 08:20:00" plan_end="2026-05-13 08:35:00" real_start="2026-05-13 08:20:00" real_end="2026-05-13 08:35:00" temporal_source="correlated" -->
 - [x] Fase 2.3: Integrar `/auth/me`, `/auth/refresh`, `/auth/logout` no ciclo de sessao.
+  <!-- glpi: plan_start="2026-05-13 08:35:00" plan_end="2026-05-14 08:20:00" real_start="2026-05-13 08:35:00" real_end="2026-05-14 08:20:00" temporal_source="interpolated" -->
 - [x] Fase 3.1: Refatorar painel atual para `AdminConfigPage` protegido por role.
+  <!-- glpi: plan_start="2026-05-14 08:20:00" plan_end="2026-05-14 08:35:00" real_start="2026-05-14 08:20:00" real_end="2026-05-14 08:35:00" temporal_source="correlated" -->
 - [x] Fase 3.2: Criar tela de aprovacao de usuarios pendentes.
+  <!-- glpi: plan_start="2026-05-14 08:35:00" plan_end="2026-05-14 08:50:00" real_start="2026-05-14 08:35:00" real_end="2026-05-14 08:50:00" temporal_source="correlated" -->
 - [x] Fase 3.3: Restringir aprovacao/reprovacao para `ADMIN_MASTER`.
+  <!-- glpi: plan_start="2026-05-14 08:50:00" plan_end="2026-05-14 08:55:00" real_start="2026-05-14 08:50:00" real_end="2026-05-14 08:55:00" temporal_source="interpolated" -->
 - [x] Fase 3.4: Registrar auditoria de aprovacao (usuario alvo, aprovador, data/hora, acao).
+  <!-- glpi: plan_start="2026-05-14 08:55:00" plan_end="2026-05-14 09:10:00" real_start="2026-05-14 08:55:00" real_end="2026-05-14 09:10:00" temporal_source="correlated" -->
 - [x] Fase 4.1: Manter `public/politicas/*` e adicionar `public/termos/*` como rotas publicas estaticas.
+  <!-- glpi: plan_start="2026-05-14 09:10:00" plan_end="2026-05-14 09:25:00" real_start="2026-05-14 09:10:00" real_end="2026-05-14 09:25:00" temporal_source="correlated" -->
 - [x] Fase 4.2: Ajustar `docker/frontend/nginx.conf` para nao exigir login em politicas/termos.
+  <!-- glpi: plan_start="2026-05-14 09:25:00" plan_end="2026-05-14 09:30:00" real_start="2026-05-14 09:25:00" real_end="2026-05-14 09:30:00" temporal_source="interpolated" -->
 - [x] Fase 4.3: Inserir links de politicas/termos na pagina de login e telas publicas.
+  <!-- glpi: plan_start="2026-05-14 09:30:00" plan_end="2026-05-14 09:35:00" real_start="2026-05-14 09:30:00" real_end="2026-05-14 09:35:00" temporal_source="interpolated" -->
 - [x] Fase 5.1: Aplicar rate-limit em login/signup e revisar validacoes de DTO.
+  <!-- glpi: plan_start="2026-05-14 09:35:00" plan_end="2026-05-14 09:50:00" real_start="2026-05-14 09:35:00" real_end="2026-05-14 09:50:00" temporal_source="correlated" -->
 - [x] Fase 5.2: Endurecer CORS/cookies de sessao e headers de seguranca no Nginx.
+  <!-- glpi: plan_start="2026-05-14 09:50:00" plan_end="2026-05-14 09:55:00" real_start="2026-05-14 09:50:00" real_end="2026-05-14 09:55:00" temporal_source="interpolated" -->
 - [x] Fase 6.1: Validar fluxos E2E (signup pendente -> aprovacao master -> login -> acesso por role).
+  <!-- glpi: plan_start="2026-05-14 09:55:00" plan_end="2026-05-14 10:10:00" real_start="2026-05-14 09:55:00" real_end="2026-05-14 10:10:00" temporal_source="correlated" -->
 - [x] Fase 6.2: Validar regressao de rotas publicas sem autenticacao.
+  <!-- glpi: plan_start="2026-05-14 10:10:00" plan_end="2026-05-15 10:02:30" real_start="2026-05-14 10:10:00" real_end="2026-05-15 10:02:30" temporal_source="interpolated" -->
 - [x] Fase 6.3: Atualizar documentacao frontend e registro tecnico final de execucao.
+  <!-- glpi: plan_start="2026-05-15 10:02:30" plan_end="2026-05-16 09:55:00" real_start="2026-05-15 10:02:30" real_end="2026-05-16 09:55:00" temporal_source="interpolated" -->
 - [x] Fase 6.4: Bump de versao semantica (semver) nos `package.json` de `apps/backend`, `apps/web` e `apps/mobile`. O versionamento dos modulos e feito apenas aqui, ao final de todas as 6 fases.
+  <!-- glpi: plan_start="2026-05-16 09:55:00" plan_end="2026-05-16 10:10:00" real_start="2026-05-16 09:55:00" real_end="2026-05-16 10:10:00" temporal_source="correlated" -->
 - [x] Go-live: Build de producao + checklist de rollback.
+  <!-- glpi: plan_start="2026-05-16 10:10:00" plan_end="2026-05-16 10:25:00" real_start="2026-05-16 10:10:00" real_end="2026-05-16 10:25:00" temporal_source="correlated" -->
 
 **Registro de Execucao**
 - 2026-05-12: Fase 0.1 concluida com definicao formal de modelagem de autorizacao e regras de aprovacao no documento `DECISAO_2026-05-12_FASE_0_1_MODELAGEM_AUTORIZACAO_ADMIN_MASTER.md`.
@@ -112,10 +135,15 @@ Refatorar `apps/web` para uma SPA profissional com autenticacao robusta, separan
 
 **Checklist Diario de Progresso**
 - [ ] Definir objetivo do dia (1 frase)
+  <!-- glpi: plan_start="2026-05-16 10:25:00" plan_end="2026-05-16 15:21:39" real_start="2026-05-16 10:25:00" real_end="2026-05-16 15:21:39" temporal_source="interpolated" -->
 - [ ] Executar no maximo 2 itens da fase atual
+  <!-- glpi: plan_start="2026-05-16 15:21:39" plan_end="2026-05-16 20:18:18" real_start="2026-05-16 15:21:39" real_end="2026-05-16 20:18:18" temporal_source="interpolated" -->
 - [ ] Rodar validacao tecnica dos itens concluidos
+  <!-- glpi: plan_start="2026-05-16 20:18:18" plan_end="2026-05-17 01:14:57" real_start="2026-05-16 20:18:18" real_end="2026-05-17 01:14:57" temporal_source="interpolated" -->
 - [ ] Atualizar status (feito/em andamento/bloqueado)
+  <!-- glpi: plan_start="2026-05-17 01:14:57" plan_end="2026-05-17 06:11:36" real_start="2026-05-17 01:14:57" real_end="2026-05-17 06:11:36" temporal_source="interpolated" -->
 - [ ] Registrar proximo item unico para o dia seguinte
+  <!-- glpi: plan_start="2026-05-17 06:11:36" plan_end="2026-05-17 11:08:15" real_start="2026-05-17 06:11:36" real_end="2026-05-17 11:08:15" temporal_source="interpolated" -->
 
 **Encerramento da Sessao (2026-05-11)**
 - Resultado objetivo: plano de execucao consolidado para refatoracao do frontend profissional com autenticacao, aprovacao por `ADMIN_MASTER` e rotas publicas de politicas/termos.

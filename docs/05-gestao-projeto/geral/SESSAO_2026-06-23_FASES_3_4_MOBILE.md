@@ -37,8 +37,11 @@ Sessao focada em fechar a Fase 3 (UX contato + governanca), implementar Fase 4 (
 ## Pendencias
 
 - [ ] **10.3.c** Reteste bootstrap apos throttle 6h (consulta automatica no `_layout`)
+  <!-- glpi: plan_start="2026-06-18 07:45:00" plan_end="2026-06-18 08:00:00" real_start="2026-06-18 07:45:00" real_end="2026-06-18 08:00:00" temporal_source="correlated" -->
 - [ ] Publicar vc39 (ou build 40) no admin `AppRelease` para teste de divergencia em producao
+  <!-- glpi: plan_start="2026-06-24 16:47:40" plan_end="2026-06-24 17:02:40" real_start="2026-06-24 16:47:40" real_end="2026-06-24 17:02:40" temporal_source="correlated" -->
 - [x] **Fase 5 — 7.1** Web CRUD — implementado 24/06; ver [SESSAO_2026-06-24_WEB_CRUD_STORYBOOK.md](SESSAO_2026-06-24_WEB_CRUD_STORYBOOK.md)
+  <!-- glpi: plan_start="2026-06-24 17:02:40" plan_end="2026-06-24 17:17:40" real_start="2026-06-24 17:02:40" real_end="2026-06-24 17:17:40" temporal_source="correlated" -->
 
 ## Decisoes / notas
 

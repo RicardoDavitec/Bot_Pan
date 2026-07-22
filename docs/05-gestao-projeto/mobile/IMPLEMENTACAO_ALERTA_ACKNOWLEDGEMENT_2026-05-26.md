@@ -71,8 +71,11 @@
 
 ### Fase 1: Compilação & Build
 - [ ] Backend: `npm run build` (NestJS)
+  <!-- glpi: plan_start="2026-05-26 08:00:00" plan_end="2026-05-26 08:40:00" real_start="2026-05-26 08:00:00" real_end="2026-05-26 08:40:00" temporal_source="estimated" -->
 - [ ] Mobile: `npm run build` (React Native)
+  <!-- glpi: plan_start="2026-05-26 08:40:00" plan_end="2026-05-26 09:20:00" real_start="2026-05-26 08:40:00" real_end="2026-05-26 09:20:00" temporal_source="estimated" -->
 - [ ] APK release: `eas build --platform android --profile release` (ou local)
+  <!-- glpi: plan_start="2026-05-26 09:20:00" plan_end="2026-05-26 10:00:00" real_start="2026-05-26 09:20:00" real_end="2026-05-26 10:00:00" temporal_source="estimated" -->
 
 ### Fase 2: Teste E2E Manual
 1. **Setup:**
@@ -148,14 +151,23 @@ Se encontrar problemas, registrar em `docs/03-compilacao/`:
 ## 🚀 Checklist Before Release
 
 - [ ] Backend compila sem warnings
+  <!-- glpi: plan_start="2026-05-26 10:00:00" plan_end="2026-05-26 10:40:00" real_start="2026-05-26 10:00:00" real_end="2026-05-26 10:40:00" temporal_source="estimated" -->
 - [ ] Mobile compila (tsc + metro bundler)
+  <!-- glpi: plan_start="2026-05-26 10:40:00" plan_end="2026-05-26 11:20:00" real_start="2026-05-26 10:40:00" real_end="2026-05-26 11:20:00" temporal_source="estimated" -->
 - [ ] APK gerado sucesso (release mode)
+  <!-- glpi: plan_start="2026-05-26 11:20:00" plan_end="2026-05-26 12:00:00" real_start="2026-05-26 11:20:00" real_end="2026-05-26 12:00:00" temporal_source="estimated" -->
 - [ ] E2E teste positivo (4 cenários acima)
+  <!-- glpi: plan_start="2026-05-26 12:00:00" plan_end="2026-05-26 12:40:00" real_start="2026-05-26 12:00:00" real_end="2026-05-26 12:40:00" temporal_source="estimated" -->
 - [ ] Backend registra acknowledgements corretamente
+  <!-- glpi: plan_start="2026-05-26 12:40:00" plan_end="2026-05-26 13:20:00" real_start="2026-05-26 12:40:00" real_end="2026-05-26 13:20:00" temporal_source="estimated" -->
 - [ ] Owner vê status em tempo real
+  <!-- glpi: plan_start="2026-05-26 13:20:00" plan_end="2026-05-26 14:00:00" real_start="2026-05-26 13:20:00" real_end="2026-05-26 14:00:00" temporal_source="estimated" -->
 - [ ] Audio/Vibração com continuidade = OK
+  <!-- glpi: plan_start="2026-05-26 14:00:00" plan_end="2026-05-26 14:40:00" real_start="2026-05-26 14:00:00" real_end="2026-05-26 14:40:00" temporal_source="estimated" -->
 - [ ] Modal fecha ao reconhecer = OK
+  <!-- glpi: plan_start="2026-05-26 14:40:00" plan_end="2026-05-26 15:20:00" real_start="2026-05-26 14:40:00" real_end="2026-05-26 15:20:00" temporal_source="estimated" -->
 - [ ] Nenhum crash em foreground/background = OK
+  <!-- glpi: plan_start="2026-05-26 15:20:00" plan_end="2026-05-26 16:00:00" real_start="2026-05-26 15:20:00" real_end="2026-05-26 16:00:00" temporal_source="estimated" -->
 
 ---
 

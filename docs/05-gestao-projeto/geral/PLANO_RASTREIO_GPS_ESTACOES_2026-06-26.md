@@ -186,12 +186,19 @@ Processamento: worker backend apos cada ponto aceito (leve) ou job batch noturno
 ## Checklist 8.2.a (proximo passo imediato)
 
 - [x] Plugin/config `expo-location` com `isAndroidBackgroundLocationEnabled`
+  <!-- glpi: plan_start="2026-06-18 07:45:00" plan_end="2026-06-18 08:00:00" real_start="2026-06-18 07:45:00" real_end="2026-06-18 08:00:00" temporal_source="correlated" -->
 - [x] Task `station-tracking-task` (expo-task-manager + `STATION-GPS-TRACKING-TASK`)
+  <!-- glpi: plan_start="2026-06-26 07:45:00" plan_end="2026-06-26 08:00:00" real_start="2026-06-26 07:45:00" real_end="2026-06-26 08:00:00" temporal_source="correlated" -->
 - [x] Foreground service Android + notificacao ongoing
+  <!-- glpi: plan_start="2026-06-26 08:00:00" plan_end="2026-06-26 08:15:00" real_start="2026-06-26 08:00:00" real_end="2026-06-26 08:15:00" temporal_source="correlated" -->
 - [x] Persistir `trackingActive` em AsyncStorage (`@station_tracking_state`)
+  <!-- glpi: plan_start="2026-06-26 08:15:00" plan_end="2026-07-04 08:00:00" real_start="2026-06-26 08:15:00" real_end="2026-07-04 08:00:00" temporal_source="interpolated" -->
 - [x] Restaurar rastreio apos kill/reboot do app (`reconcileStationTracking`)
+  <!-- glpi: plan_start="2026-07-04 08:00:00" plan_end="2026-07-04 08:15:00" real_start="2026-07-04 08:00:00" real_end="2026-07-04 08:15:00" temporal_source="correlated" -->
 - [ ] QA: 30 min com tela bloqueada — sem fechar, sem pausar
+  <!-- glpi: plan_start="2026-07-04 08:15:00" plan_end="2026-07-04 11:57:50" real_start="2026-07-04 08:15:00" real_end="2026-07-04 11:57:50" temporal_source="interpolated" -->
 - [ ] APK vc42+ (build pendente)
+  <!-- glpi: plan_start="2026-07-04 11:57:50" plan_end="2026-07-04 15:40:40" real_start="2026-07-04 11:57:50" real_end="2026-07-04 15:40:40" temporal_source="interpolated" -->
 
 ---
 

@@ -90,10 +90,18 @@ Sessão intensa com foco em:
 ## Checklist de Validação Operacional
 
 - [x] Backend saudável com novo código publicado
+  <!-- glpi: plan_start="2026-05-14 07:45:00" plan_end="2026-05-14 08:00:00" real_start="2026-05-14 07:45:00" real_end="2026-05-14 08:00:00" temporal_source="correlated" -->
 - [x] Frontend reconstruído com versão atualizada do remoto
+  <!-- glpi: plan_start="2026-05-14 08:00:00" plan_end="2026-05-14 08:15:00" real_start="2026-05-14 08:00:00" real_end="2026-05-14 08:15:00" temporal_source="correlated" -->
 - [x] Migrations aplicadas (nenhuma pendente)
+  <!-- glpi: plan_start="2026-05-14 08:15:00" plan_end="2026-05-14 08:30:00" real_start="2026-05-14 08:15:00" real_end="2026-05-14 08:30:00" temporal_source="correlated" -->
 - [x] Rota `GET /panic-events/received/:id` publicada e protegida por JWT
+  <!-- glpi: plan_start="2026-05-14 08:30:00" plan_end="2026-05-14 08:45:00" real_start="2026-05-14 08:30:00" real_end="2026-05-14 08:45:00" temporal_source="correlated" -->
 - [x] Push Expo com `priority: high` e `channelId: emergency-alerts`
+  <!-- glpi: plan_start="2026-06-18 07:45:00" plan_end="2026-06-18 08:00:00" real_start="2026-06-18 07:45:00" real_end="2026-06-18 08:00:00" temporal_source="correlated" -->
 - [ ] APK novo validado em dispositivo real (contato recebendo evento)
+  <!-- glpi: plan_start="2026-06-19 07:45:00" plan_end="2026-06-19 08:00:00" real_start="2026-06-19 07:45:00" real_end="2026-06-19 08:00:00" temporal_source="correlated" -->
 - [ ] SMS gateway homologado com provedor externo
+  <!-- glpi: plan_start="2026-06-19 08:00:00" plan_end="2026-06-19 08:15:00" real_start="2026-06-19 08:00:00" real_end="2026-06-19 08:15:00" temporal_source="correlated" -->
 - [ ] Roadmap atualizado com novo replanejamento por fases
+  <!-- glpi: plan_start="2026-06-23 07:45:00" plan_end="2026-06-23 08:00:00" real_start="2026-06-23 07:45:00" real_end="2026-06-23 08:00:00" temporal_source="correlated" -->

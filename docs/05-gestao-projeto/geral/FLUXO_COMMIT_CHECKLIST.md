@@ -31,12 +31,19 @@ Padronizar a rotina de alteração, validação e registro no repositório com u
 
 ## Checklist antes do commit
 - [ ] Mudança tem objetivo único
+  <!-- glpi: plan_start="2026-06-22 07:50:00" plan_end="2026-06-22 07:55:00" real_start="2026-06-22 07:50:00" real_end="2026-06-22 07:55:00" temporal_source="interpolated" -->
 - [ ] Build ou validação rodou quando aplicável
+  <!-- glpi: plan_start="2026-06-22 07:55:00" plan_end="2026-06-22 08:00:00" real_start="2026-06-22 07:55:00" real_end="2026-06-22 08:00:00" temporal_source="interpolated" -->
 - [ ] Docs foram atualizadas se necessario (Refinamentos, `docs/05-gestao-projeto/frontend/`, sessao)
+  <!-- glpi: plan_start="2026-06-22 08:00:00" plan_end="2026-06-22 08:15:00" real_start="2026-06-22 08:00:00" real_end="2026-06-22 08:15:00" temporal_source="correlated" -->
 - [ ] Nenhuma alteração desnecessária ficou junto
+  <!-- glpi: plan_start="2026-06-22 08:15:00" plan_end="2026-06-22 08:20:00" real_start="2026-06-22 08:15:00" real_end="2026-06-22 08:20:00" temporal_source="interpolated" -->
 - [ ] Mensagem do commit segue o formato com emoji, conventional commit e data/hora
+  <!-- glpi: plan_start="2026-06-22 08:20:00" plan_end="2026-06-22 08:35:00" real_start="2026-06-22 08:20:00" real_end="2026-06-22 08:35:00" temporal_source="correlated" -->
 - [ ] Data e hora estão corretas
+  <!-- glpi: plan_start="2026-06-22 08:35:00" plan_end="2026-06-29 00:30:00" real_start="2026-06-22 08:35:00" real_end="2026-06-29 00:30:00" temporal_source="interpolated" -->
 - [ ] follow-up GLPI enviado?
+  <!-- glpi: plan_start="2026-06-29 00:30:00" plan_end="2026-07-05 16:25:00" real_start="2026-06-29 00:30:00" real_end="2026-07-05 16:25:00" temporal_source="interpolated" -->
 
 O follow-up fecha o ciclo auditoria local ↔ suporte institucional.
 
@@ -50,24 +57,37 @@ Skill: `.github/skills/glpi-followup/SKILL.md` (exige `ticket_id` em `.glpi/proj
 
 ### Backend
 - [ ] DTOs validados
+  <!-- glpi: plan_start="2026-07-05 16:25:00" plan_end="2026-07-12 08:20:00" real_start="2026-07-05 16:25:00" real_end="2026-07-12 08:20:00" temporal_source="interpolated" -->
 - [ ] Health check e logs revisados
+  <!-- glpi: plan_start="2026-07-12 08:20:00" plan_end="2026-07-12 08:35:00" real_start="2026-07-12 08:20:00" real_end="2026-07-12 08:35:00" temporal_source="correlated" -->
 - [ ] Migrations validadas
+  <!-- glpi: plan_start="2026-07-12 08:35:00" plan_end="2026-07-15 08:27:30" real_start="2026-07-12 08:35:00" real_end="2026-07-15 08:27:30" temporal_source="interpolated" -->
 - [ ] Testes mínimos executados
+  <!-- glpi: plan_start="2026-07-15 08:27:30" plan_end="2026-07-18 08:20:00" real_start="2026-07-15 08:27:30" real_end="2026-07-18 08:20:00" temporal_source="interpolated" -->
 
 ### Web
 - [ ] Build do frontend validado
+  <!-- glpi: plan_start="2026-07-18 08:20:00" plan_end="2026-07-18 08:35:00" real_start="2026-07-18 08:20:00" real_end="2026-07-18 08:35:00" temporal_source="correlated" -->
 - [ ] Variáveis públicas conferidas
+  <!-- glpi: plan_start="2026-07-18 08:35:00" plan_end="2026-07-20 08:20:00" real_start="2026-07-18 08:35:00" real_end="2026-07-20 08:20:00" temporal_source="interpolated" -->
 - [ ] Integração com backend verificada
+  <!-- glpi: plan_start="2026-07-20 08:20:00" plan_end="2026-07-20 08:35:00" real_start="2026-07-20 08:20:00" real_end="2026-07-20 08:35:00" temporal_source="correlated" -->
 
 ### Mobile
 - [ ] Build de release validado
+  <!-- glpi: plan_start="2026-07-20 08:35:00" plan_end="2026-07-20 08:50:00" real_start="2026-07-20 08:35:00" real_end="2026-07-20 08:50:00" temporal_source="correlated" -->
 - [ ] Permissões revisadas
+  <!-- glpi: plan_start="2026-07-20 08:50:00" plan_end="2026-07-22 08:35:00" real_start="2026-07-20 08:50:00" real_end="2026-07-22 08:35:00" temporal_source="interpolated" -->
 - [ ] Integração com backend validada
+  <!-- glpi: plan_start="2026-07-22 08:35:00" plan_end="2026-07-22 08:50:00" real_start="2026-07-22 08:35:00" real_end="2026-07-22 08:50:00" temporal_source="correlated" -->
 
 ### Documentação
 - [ ] Índices e README atualizados
+  <!-- glpi: plan_start="2026-07-22 08:50:00" plan_end="2026-08-12 19:50:00" real_start="2026-07-22 08:50:00" real_end="2026-08-12 19:50:00" temporal_source="interpolated" -->
 - [ ] Links internos conferidos
+  <!-- glpi: plan_start="2026-08-12 19:50:00" plan_end="2026-09-03 06:50:00" real_start="2026-08-12 19:50:00" real_end="2026-09-03 06:50:00" temporal_source="interpolated" -->
 - [ ] Checklist e cronograma ajustados se necessário
+  <!-- glpi: plan_start="2026-09-03 06:50:00" plan_end="2026-09-24 17:50:00" real_start="2026-09-03 06:50:00" real_end="2026-09-24 17:50:00" temporal_source="interpolated" -->
 
 ## Regra de controle
 Se a mudança for grande demais para um único commit, dividir em duas ou mais partes.

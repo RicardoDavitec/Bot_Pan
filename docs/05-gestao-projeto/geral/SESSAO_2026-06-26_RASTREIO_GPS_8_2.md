@@ -44,8 +44,11 @@ Sessao focada em **operacao e evolucao do rastreio movel** (Bulanca SAMU / SAMU)
 ## Validacao pendente
 
 - [ ] Instalar **vc42** no aparelho rastreador
+  <!-- glpi: plan_start="2026-06-26 08:00:00" plan_end="2026-06-29 08:00:00" real_start="2026-06-26 08:00:00" real_end="2026-06-29 08:00:00" temporal_source="interpolated" -->
 - [ ] QA **30 min** tela bloqueada — notificacao FGS ativa, mapa ao vivo atualizando
+  <!-- glpi: plan_start="2026-06-29 08:00:00" plan_end="2026-06-29 08:15:00" real_start="2026-06-29 08:00:00" real_end="2026-06-29 08:15:00" temporal_source="correlated" -->
 - [ ] Deploy servidor + QA **8.1.f** (independente do 8.2)
+  <!-- glpi: plan_start="2026-06-29 08:15:00" plan_end="2026-06-29 08:30:00" real_start="2026-06-29 08:15:00" real_end="2026-06-29 08:30:00" temporal_source="correlated" -->
 
 ## Proximo passo
 

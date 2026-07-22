@@ -72,11 +72,17 @@ GET /contacts/for-user/4c7627e3-5b7e-4786-a299-7850a0b5a474
 ## Estado do checklist
 
 - [x] Fix 1: email opcional em `CreateContactDto`
+  <!-- glpi: plan_start="2026-05-14 08:00:00" plan_end="2026-05-14 20:00:00" real_start="2026-05-14 08:00:00" real_end="2026-05-14 20:00:00" temporal_source="interpolated" -->
 - [x] Fix 2: `contacts.service` suporta email ausente
+  <!-- glpi: plan_start="2026-05-14 20:00:00" plan_end="2026-05-15 08:00:00" real_start="2026-05-14 20:00:00" real_end="2026-05-15 08:00:00" temporal_source="interpolated" -->
 - [x] Fix 3: Painel cria contatos por `userId` do owner (novos endpoints admin)
+  <!-- glpi: plan_start="2026-05-15 08:00:00" plan_end="2026-05-15 08:15:00" real_start="2026-05-15 08:00:00" real_end="2026-05-15 08:15:00" temporal_source="correlated" -->
 - [x] Fix 4: Alinhar minLength senha → 8 (register.dto + signup-page)
+  <!-- glpi: plan_start="2026-05-15 08:15:00" plan_end="2026-05-15 08:20:00" real_start="2026-05-15 08:15:00" real_end="2026-05-15 08:20:00" temporal_source="interpolated" -->
 - [x] Fix 5: `INVITED_INITIAL_PASSWORD` → `'Trocar123!'`
+  <!-- glpi: plan_start="2026-05-15 08:20:00" plan_end="2026-05-15 08:25:00" real_start="2026-05-15 08:20:00" real_end="2026-05-15 08:25:00" temporal_source="interpolated" -->
 - [x] Build Docker + validar novas rotas
+  <!-- glpi: plan_start="2026-05-15 08:25:00" plan_end="2026-05-15 08:40:00" real_start="2026-05-15 08:25:00" real_end="2026-05-15 08:40:00" temporal_source="correlated" -->
 
 ---
 
@@ -111,10 +117,15 @@ Com contatos agora corretamente vinculados ao owner:
 ## Checklist para amanhã
 
 - [ ] Implementar modal de edição de contato no app mobile (`contacts.tsx`)
+  <!-- glpi: plan_start="2026-06-23 07:45:00" plan_end="2026-06-23 08:00:00" real_start="2026-06-23 07:45:00" real_end="2026-06-23 08:00:00" temporal_source="correlated" -->
 - [ ] Testar ciclo de pânico completo (owner → disparo → contato recebe → login → leitura)
+  <!-- glpi: plan_start="2026-06-23 08:00:00" plan_end="2026-06-23 08:15:00" real_start="2026-06-23 08:00:00" real_end="2026-06-23 08:15:00" temporal_source="correlated" -->
 - [ ] Validar PATCH /contacts/:id funciona com campos opcionais
+  <!-- glpi: plan_start="2026-06-23 08:15:00" plan_end="2026-06-23 08:20:00" real_start="2026-06-23 08:15:00" real_end="2026-06-23 08:20:00" temporal_source="interpolated" -->
 - [ ] Verificar se `contato1@saude.com` aparece corretamente como contato no app do owner
+  <!-- glpi: plan_start="2026-06-23 08:20:00" plan_end="2026-06-23 08:35:00" real_start="2026-06-23 08:20:00" real_end="2026-06-23 08:35:00" temporal_source="correlated" -->
 - [ ] (Opcional) Adicionar tela de troca de senha para usuários INVITED ao primeiro login
+  <!-- glpi: plan_start="2026-06-23 08:35:00" plan_end="2026-06-23 08:50:00" real_start="2026-06-23 08:35:00" real_end="2026-06-23 08:50:00" temporal_source="correlated" -->
 
 ---
 

@@ -179,28 +179,42 @@ flowchart LR
 ### 5.1 Backend (`apps/backend`)
 
 - [ ] `VoiceNotificationService.sendCall({ to, panicEventId, eventType, contactId })`
+  <!-- glpi: plan_start="2026-06-22 08:00:00" plan_end="2026-06-22 16:08:57" real_start="2026-06-22 08:00:00" real_end="2026-06-22 16:08:57" temporal_source="interpolated" -->
 - [ ] POST Twilio `Calls.json` com `Url` TwiML dinamico
+  <!-- glpi: plan_start="2026-06-22 16:08:57" plan_end="2026-06-23 00:17:54" real_start="2026-06-22 16:08:57" real_end="2026-06-23 00:17:54" temporal_source="interpolated" -->
 - [ ] Webhook status: `ringing`, `answered`, `completed`, `no-answer`, `busy`, `failed`
+  <!-- glpi: plan_start="2026-06-23 00:17:54" plan_end="2026-06-23 08:26:51" real_start="2026-06-23 00:17:54" real_end="2026-06-23 08:26:51" temporal_source="interpolated" -->
 - [ ] Extensao `PanicEscalationWorkerService.processVoiceFallback()`
+  <!-- glpi: plan_start="2026-06-23 08:26:51" plan_end="2026-06-23 16:35:48" real_start="2026-06-23 08:26:51" real_end="2026-06-23 16:35:48" temporal_source="interpolated" -->
 - [ ] Settings: ler `panicVoiceEscalationEnabled`, `panicVoiceDelaySeconds`, `panicVoiceMaxAttempts`
+  <!-- glpi: plan_start="2026-06-23 16:35:48" plan_end="2026-06-24 00:44:45" real_start="2026-06-23 16:35:48" real_end="2026-06-24 00:44:45" temporal_source="interpolated" -->
 - [ ] Normalizacao telefone: reutilizar `SmsNotificationService.normalizePhoneNumber`
+  <!-- glpi: plan_start="2026-06-24 00:44:45" plan_end="2026-06-24 08:53:42" real_start="2026-06-24 00:44:45" real_end="2026-06-24 08:53:42" temporal_source="interpolated" -->
 - [ ] Testes unitarios mock Twilio
+  <!-- glpi: plan_start="2026-06-24 08:53:42" plan_end="2026-06-24 17:02:40" real_start="2026-06-24 08:53:42" real_end="2026-06-24 17:02:40" temporal_source="interpolated" -->
 
 ### 5.2 Web (`apps/web`)
 
 - [ ] Form Admin config (campos voz)
+  <!-- glpi: plan_start="2026-06-24 17:02:40" plan_end="2026-06-24 17:17:40" real_start="2026-06-24 17:02:40" real_end="2026-06-24 17:17:40" temporal_source="correlated" -->
 - [ ] Exibir logs VOICE no detalhe do evento
+  <!-- glpi: plan_start="2026-06-24 17:17:40" plan_end="2026-06-24 17:32:40" real_start="2026-06-24 17:17:40" real_end="2026-06-24 17:32:40" temporal_source="correlated" -->
 - [ ] Opt-in no cadastro convite contato (com **10.1**)
+  <!-- glpi: plan_start="2026-06-24 17:32:40" plan_end="2026-06-24 17:47:40" real_start="2026-06-24 17:32:40" real_end="2026-06-24 17:47:40" temporal_source="correlated" -->
 
 ### 5.3 Mobile (`apps/mobile`)
 
 - [ ] Opt-in UI + persistencia API
+  <!-- glpi: plan_start="2026-06-24 17:47:40" plan_end="2026-06-25 17:43:55" real_start="2026-06-24 17:47:40" real_end="2026-06-25 17:43:55" temporal_source="interpolated" -->
 - [ ] Sem codigo nativo especifico para **receber** voz (canal PSTN)
+  <!-- glpi: plan_start="2026-06-25 17:43:55" plan_end="2026-06-26 17:40:10" real_start="2026-06-25 17:43:55" real_end="2026-06-26 17:40:10" temporal_source="interpolated" -->
 - [ ] Item **4.1** antes do TwiML final
+  <!-- glpi: plan_start="2026-06-26 17:40:10" plan_end="2026-06-27 17:36:25" real_start="2026-06-26 17:40:10" real_end="2026-06-27 17:36:25" temporal_source="interpolated" -->
 
 ### 5.4 Infra / deploy
 
 - [ ] Variaveis no servidor:
+  <!-- glpi: plan_start="2026-06-27 17:36:25" plan_end="2026-06-28 17:32:40" real_start="2026-06-27 17:36:25" real_end="2026-06-28 17:32:40" temporal_source="interpolated" -->
 
 ```bash
 VOICE_ENABLED=true
@@ -212,12 +226,16 @@ SMS_MESSAGING_SERVICE_SID=...
 ```
 
 - [ ] URL publica HTTPS para webhooks Twilio (proxy nginx → backend)
+  <!-- glpi: plan_start="2026-06-28 17:32:40" plan_end="2026-06-28 17:47:40" real_start="2026-06-28 17:32:40" real_end="2026-06-28 17:47:40" temporal_source="correlated" -->
 - [ ] Twilio Console → Voice → webhook URLs apontando para producao
+  <!-- glpi: plan_start="2026-06-28 17:47:40" plan_end="2026-06-28 18:02:40" real_start="2026-06-28 17:47:40" real_end="2026-06-28 18:02:40" temporal_source="interpolated" -->
 
 ### 5.5 Banco de dados
 
 - [ ] `EmergencyContact.voiceAlertOptIn Boolean @default(false)`
+  <!-- glpi: plan_start="2026-06-28 18:02:40" plan_end="2026-06-28 18:17:40" real_start="2026-06-28 18:02:40" real_end="2026-06-28 18:17:40" temporal_source="interpolated" -->
 - [ ] `PanicEscalationLog` — valores `channel='VOICE'`, stages `VOICE_ATTEMPT`, `NO_VOICE_RECIPIENT`, `VOICE_ACK` (fase 2)
+  <!-- glpi: plan_start="2026-06-28 18:17:40" plan_end="2026-06-28 18:32:40" real_start="2026-06-28 18:17:40" real_end="2026-06-28 18:32:40" temporal_source="interpolated" -->
 
 ---
 

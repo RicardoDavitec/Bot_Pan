@@ -126,21 +126,33 @@ Buffer recomendado: +2h para refinamento visual/performance.
 
 ### Prioridade critica
 - [ ] Migrar painel de `/admin/eventos` para `/admin`.
+  <!-- glpi: plan_start="2026-05-14 07:45:00" plan_end="2026-05-14 08:00:00" real_start="2026-05-14 07:45:00" real_end="2026-05-14 08:00:00" temporal_source="correlated" -->
 - [ ] Implementar mapa como area principal da tela.
+  <!-- glpi: plan_start="2026-06-29 07:45:00" plan_end="2026-06-29 08:00:00" real_start="2026-06-29 07:45:00" real_end="2026-06-29 08:00:00" temporal_source="correlated" -->
 - [ ] Implementar EventSidebar recolhivel integrada ao layout atual.
+  <!-- glpi: plan_start="2026-06-29 08:00:00" plan_end="2026-06-29 08:15:00" real_start="2026-06-29 08:00:00" real_end="2026-06-29 08:15:00" temporal_source="correlated" -->
 - [ ] Reduzir tabela/lista para modo compacto sem competir com mapa.
+  <!-- glpi: plan_start="2026-06-29 08:15:00" plan_end="2026-06-29 08:30:00" real_start="2026-06-29 08:15:00" real_end="2026-06-29 08:30:00" temporal_source="correlated" -->
 - [ ] Habilitar interacao hover/clique do ponto do mapa para evidenciar evento.
+  <!-- glpi: plan_start="2026-06-29 08:30:00" plan_end="2026-06-29 08:45:00" real_start="2026-06-29 08:30:00" real_end="2026-06-29 08:45:00" temporal_source="correlated" -->
 - [ ] Aplicar urgencia por tempo sem resposta.
+  <!-- glpi: plan_start="2026-06-29 08:45:00" plan_end="2026-06-29 08:50:00" real_start="2026-06-29 08:45:00" real_end="2026-06-29 08:50:00" temporal_source="interpolated" -->
 
 ### Prioridade alta
 - [ ] Garantir acao de reconhecimento imediata no novo layout.
+  <!-- glpi: plan_start="2026-06-29 08:50:00" plan_end="2026-06-29 09:05:00" real_start="2026-06-29 08:50:00" real_end="2026-06-29 09:05:00" temporal_source="correlated" -->
 - [ ] Exibir nome e dados essenciais do usuario no popup/lista.
+  <!-- glpi: plan_start="2026-06-29 09:05:00" plan_end="2026-06-29 09:20:00" real_start="2026-06-29 09:05:00" real_end="2026-06-29 09:20:00" temporal_source="correlated" -->
 - [ ] Manter latencia e estabilidade da atualizacao SSE.
+  <!-- glpi: plan_start="2026-06-29 09:20:00" plan_end="2026-08-09 09:05:00" real_start="2026-06-29 09:20:00" real_end="2026-08-09 09:05:00" temporal_source="interpolated" -->
 
 ### Prioridade media
 - [ ] Clustering para agrupamento visual de eventos proximos.
+  <!-- glpi: plan_start="2026-08-09 09:05:00" plan_end="2026-08-09 09:20:00" real_start="2026-08-09 09:05:00" real_end="2026-08-09 09:20:00" temporal_source="correlated" -->
 - [ ] Melhorias de acessibilidade e contraste operacional.
+  <!-- glpi: plan_start="2026-08-09 09:20:00" plan_end="2026-08-09 09:35:00" real_start="2026-08-09 09:20:00" real_end="2026-08-09 09:35:00" temporal_source="correlated" -->
 - [ ] Ajustes finos de navegacao em tablet/mobile.
+  <!-- glpi: plan_start="2026-08-09 09:35:00" plan_end="2026-08-09 09:50:00" real_start="2026-08-09 09:35:00" real_end="2026-08-09 09:50:00" temporal_source="correlated" -->
 
 ## Dependencias Tecnicas
 - Backend: NestJS, Prisma, RxJS (SSE)
@@ -150,13 +162,21 @@ Buffer recomendado: +2h para refinamento visual/performance.
 
 ## Criterios de Aceitacao deste Ciclo
 - [ ] `/admin` abre diretamente no painel de mapa ao vivo.
+  <!-- glpi: plan_start="2026-08-09 09:50:00" plan_end="2026-08-09 10:05:00" real_start="2026-08-09 09:50:00" real_end="2026-08-09 10:05:00" temporal_source="correlated" -->
 - [ ] `/admin/dashboard` preserva o dashboard anterior.
+  <!-- glpi: plan_start="2026-08-09 10:05:00" plan_end="2026-08-09 10:20:00" real_start="2026-08-09 10:05:00" real_end="2026-08-09 10:20:00" temporal_source="correlated" -->
 - [ ] Pontos PANIC/HEALTH aparecem com icones intuitivos e distintos.
+  <!-- glpi: plan_start="2026-08-09 10:20:00" plan_end="2026-08-09 10:35:00" real_start="2026-08-09 10:20:00" real_end="2026-08-09 10:35:00" temporal_source="correlated" -->
 - [ ] Hover/clique no mapa evidencia evento no painel lateral e vice-versa.
+  <!-- glpi: plan_start="2026-08-09 10:35:00" plan_end="2026-08-09 10:50:00" real_start="2026-08-09 10:35:00" real_end="2026-08-09 10:50:00" temporal_source="correlated" -->
 - [ ] Botao de recolher/expandir sidebar funciona de forma clara no desktop.
+  <!-- glpi: plan_start="2026-08-09 10:50:00" plan_end="2026-08-09 11:05:00" real_start="2026-08-09 10:50:00" real_end="2026-08-09 11:05:00" temporal_source="correlated" -->
 - [ ] Em mobile, drawer lateral horizontal e usavel sem poluir o mapa.
+  <!-- glpi: plan_start="2026-08-09 11:05:00" plan_end="2026-08-09 11:20:00" real_start="2026-08-09 11:05:00" real_end="2026-08-09 11:20:00" temporal_source="correlated" -->
 - [ ] Acao "Reconhecer" atualiza backend e interface em tempo real.
+  <!-- glpi: plan_start="2026-08-09 11:20:00" plan_end="2026-08-09 11:35:00" real_start="2026-08-09 11:20:00" real_end="2026-08-09 11:35:00" temporal_source="correlated" -->
 - [ ] Documentacao operacional atualizada em `docs/`.
+  <!-- glpi: plan_start="2026-08-09 11:35:00" plan_end="2026-08-09 11:50:00" real_start="2026-08-09 11:35:00" real_end="2026-08-09 11:50:00" temporal_source="correlated" -->
 
 ## Proximos Passos Escolhiveis (Extras apos MVP)
 1. Trilha de localizacao por usuario (timeline visual no mapa).
@@ -170,10 +190,15 @@ Buffer recomendado: +2h para refinamento visual/performance.
 Esta trilha continua valida e paralela ao trabalho de UX do painel:
 
 - [x] Webhook de recibos push (Expo receipts) implementado.
+  <!-- glpi: plan_start="2026-08-09 11:50:00" plan_end="2026-08-09 12:05:00" real_start="2026-08-09 11:50:00" real_end="2026-08-09 12:05:00" temporal_source="correlated" -->
 - [ ] Orquestrador de escalonamento por SLA (evolucao para voz/WhatsApp).
+  <!-- glpi: plan_start="2026-08-09 12:05:00" plan_end="2026-08-11 11:50:00" real_start="2026-08-09 12:05:00" real_end="2026-08-11 11:50:00" temporal_source="interpolated" -->
 - [ ] Politica de prioridade de contatos.
+  <!-- glpi: plan_start="2026-08-11 11:50:00" plan_end="2026-08-11 12:05:00" real_start="2026-08-11 11:50:00" real_end="2026-08-11 12:05:00" temporal_source="correlated" -->
 - [ ] Link seguro fora do app para confirmacao.
+  <!-- glpi: plan_start="2026-08-11 12:05:00" plan_end="2026-08-11 12:32:04" real_start="2026-08-11 12:05:00" real_end="2026-08-11 12:32:04" temporal_source="interpolated" -->
 - [ ] Metricas de confiabilidade por canal e SLO.
+  <!-- glpi: plan_start="2026-08-11 12:32:04" plan_end="2026-08-11 12:59:08" real_start="2026-08-11 12:32:04" real_end="2026-08-11 12:59:08" temporal_source="interpolated" -->
 
 ## Riscos e Duvidas para Revisao Continua
 1. Definir limite operacional de marcadores simultaneos sem degradar UX.
