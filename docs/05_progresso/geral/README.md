@@ -1,10 +1,42 @@
-# Progresso — geral
+# Geral
 
-Plano de implementação, checklists de commit, sessões (`SESSAO_AAAA-MM-DD_*`).
+## Objetivo
+Centralizar decisões, planos de execução e materiais de acompanhamento do projeto.
 
-## Sessões recentes
-
-| Data | Arquivo |
-|------|---------|
-| 2026-07-22 | [`SESSAO_2026-07-22_timestamps-glpi-checklists-scanner.md`](SESSAO_2026-07-22_timestamps-glpi-checklists-scanner.md) |
-| 2026-07-21 | [`SESSAO_2026-07-21_integracao-glpi-kit-botpan.md`](SESSAO_2026-07-21_integracao-glpi-kit-botpan.md) |
+## Documentos
+- [Refinamentos gerais Jun/2026](Refinamentos%20gerais%20Jun26.md)
+- [Plano integracao rastreador veicular Teltonika FMC130 (proposta SAMU/Prefeitura)](PLANO_INTEGRACAO_RASTREADOR_VEICULAR_TELTONIKA_FMC130.md)
+- [Plano rastreio GPS estacoes 8.2](PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md)
+- [Sessao 2026-06-24 — Web CRUD 7.1 e Storybook](SESSAO_2026-06-24_WEB_CRUD_STORYBOOK.md)
+- [Plano de acao — escalonamento ligacao voz (Jun/2026)](PLANO_ACAO_ESCALONAMENTO_LIGACAO_VOZ_2026-06-22.md)
+- [Sessao 2026-06-23 — Fases 3 e 4 mobile](SESSAO_2026-06-23_FASES_3_4_MOBILE.md)
+- [Sessao 2026-06-22 — encerramento](SESSAO_2026-06-22_ENCERRAMENTO.md)
+- [Fluxo de commit e checklist](FLUXO_COMMIT_CHECKLIST.md)
+- [Estrutura documental humana + IA](ESTRUTURA_DOCUMENTAL_HUMANA_IA.md)
+- [Contrato da API do backend](CONTRATO_API_BACKEND.md)
+- [Plano da Semana 5 — Interfaces](PLANO_SEMANA_5_INTERFACES.md)
+- [Candidato de release 2026-04-09](CANDIDATO_RELEASE_2026-04-09.md)
+- [Lições aprendidas 2026-04-09](LICOES_APRENDIDAS_2026-04-09.md)
+- [Sessão 2026-04-23 — deploy, infra e conectividade mobile](SESSAO_2026-04-23_DEPLOY_INFRA_MOBILE_CONECTIVIDADE.md)
+- [Sessão 2026-04-16 — mobile React version fix](SESSAO_2026-04-16_MOBILE_REACT_VERSION_FIX.md)
+- [Sessão 2026-04-09 — release candidate](SESSAO_2026-04-09_RELEASE_CANDIDATE.md)
+- [Sessão 2026-04-02 — auth, users, contacts e backup](SESSAO_2026-04-02_SEMANA3_AUTH_USERS_CONTACTS_BACKUP.md)
+- [Sessão 2026-05-04 — mobile, pânico e notificações](SESSAO_2026-05-04_MOBILE_PANICO_NOTIFICACOES.md)
+- [Sessão 2026-05-05 — encerramento](SESSAO_2026-05-05_ENCERRAMENTO.md)
+- [Sessão 2026-05-06 — encerramento](SESSAO_2026-05-06_ENCERRAMENTO.md)
+- [Sessao 2026-05-12 — encerramento](SESSAO_2026-05-12_ENCERRAMENTO.md)
+- [Relatório 2026-05-06 — análise de regras de negócio e fluxos](RELATORIO_2026-05-06_ANALISE_REGRAS_NEGOCIO_FLUXOS_ADEQUACOES.md)
+- [Plano paralelo sem dependência da Infra](PLANO_PARALELO_SEM_INFRA.md)
+- [Mock de atendimento de emergência em saúde](PLANO_MOCK_ATENDIMENTO_EMERGENCIA_SAUDE.md)
+- [Proposta de interface — modos Pânico e Emergência no mobile](PROPOSTA_MODOS_PANICO_EMERGENCIA_MOBILE.md)
+- [Escopo consolidado da plataforma](ESCOPO_CONSOLIDADO_PLATAFORMA_EMERGENCIA_SAUDE.md)
+- [Políticas web VitaGuard](POLITICAS_WEB_VITAGUARD_2026-05-11.md)
+- [Sessao 2026-05-13 — encerramento](SESSAO_2026-05-13_ENCERRAMENTO.md)
+- [Sessao 2026-05-14 — correcao divergencias painel/app/backend](SESSAO_2026-05-14_ENCERRAMENTO.md)
+- [Resumo de mudancas 2026-05-15 — service PANIC/HEALTH, SSE, sidebar, FAB contatos](RESUMO_MUDANCAS_2026-05-15.md)
+- [Roadmap melhorias painel eventos ao vivo](ROADMAP_MELHORIAS_PAINEL_EVENTOS_AO_VIVO.md)
+- [Análise de custo operacional 2026-05-20 — projeção por usuários e cenários de equipe](ANALISE_CUSTO_OPERACIONAL_2026-05-20.md)
+- [Sequencia de testes 2026-05-20 - painel ao vivo e Android QA](SEQUENCIA_TESTES_2026-05-20_PAINEL_AO_VIVO_E_ANDROID_QA.md)
+- [Sessao 2026-05-15 — encerramento](SESSAO_2026-05-15_ENCERRAMENTO.md)
+- [Sessao 2026-05-19 — encerramento](SESSAO_2026-05-19_ENCERRAMENTO.md)
+- [Sessao 2026-06-15 — encerramento](SESSAO_2026-06-15_ENCERRAMENTO.md)
