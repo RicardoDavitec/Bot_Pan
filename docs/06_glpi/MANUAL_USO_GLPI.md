@@ -405,7 +405,9 @@ Skill: `.github/skills/glpi-project-create/SKILL.md`.
 
 #### `retro-scan` (P1)
 
-Lê `.glpi/workspace.yaml`, varre planos/checklists/**commits** e gera candidatos **S (pai)** / **P (filho)** em `docs/06_glpi/retro-scans/`.
+Lê `.glpi/workspace.yaml`, varre planos/checklists/**commits** e gera candidatos em `docs/06_glpi/retro-scans/`.
+
+**Três níveis (`--pack`, v5):** Fase **S** (pai) → Pacote **P** ~2h (filho ProjectTask) → **átomos** só no `content` (e em `atoms_detail` no JSON). Alvo default 120 min (`--pack-target-min` / `GLPI_RETRO_PACK_TARGET_MIN`); gap `--pack-gap-min` (45). Agrupa por módulo + pai + dia. Saída: `*_pack.json` (não sobrescreve scan sem pack).
 
 **Timestamps (v2):** commits no mesmo dia encadeiam `real_start`←commit anterior; 1º do dia usa estimativa (`GLPI_RETRO_ESTIMATE_MINUTES`, default 60). Checklists/planos sem code S/P: `git blame` na linha (`[x]`/`[~]`) + encadeamento no mesmo arquivo/dia; fallback por similaridade de título com commits (`GLPI_RETRO_COMMIT_MATCH_MIN`).
 
@@ -429,6 +431,7 @@ Campos: `plan_start`, `plan_end`, `real_start`, `real_end`, `temporal_source` (n
 ```bash
 ./tools/glpi/bin/glpi-retro-scan
 ./tools/glpi/glpi retro-scan --workspace=.glpi/workspace.yaml
+./tools/glpi/glpi retro-scan --pack --pack-target-min=120
 ```
 
 #### `document attach` (anexo)
@@ -629,6 +632,7 @@ UI (exemplo): `https://suporte.franca.sp.gov.br/front/project.form.php?id=72`
 | `corporate-phases` com state/% | Feito (P1) |
 | `project create` + skill `glpi-project-create` | Feito (P1) |
 | `retro-scan` dry-run + skill `glpi-retro-scan` | Feito (P1) |
+| `retro-scan --pack` (S→P~2h→átomos) | Feito (v5) |
 | `retro-apply` pai→filho + wrappers `bin/` | Feito (P1) |
 | `retro-scan --apply` auto-create tasks | Substituído por `retro-apply --apply` |
 | `--dry-run` no followup | Pendente |

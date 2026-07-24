@@ -4,6 +4,7 @@
 Centralizar decisões, planos de execução e materiais de acompanhamento do projeto.
 
 ## Documentos
+- [Sessao 2026-07-23 — retro-scan pack e apply homolog](SESSAO_2026-07-23_RETRO_SCAN_PACK_HOMOLOG.md)
 - [Refinamentos gerais Jun/2026](Refinamentos%20gerais%20Jun26.md)
 - [Plano integracao rastreador veicular Teltonika FMC130 (proposta SAMU/Prefeitura)](PLANO_INTEGRACAO_RASTREADOR_VEICULAR_TELTONIKA_FMC130.md)
 - [Plano rastreio GPS estacoes 8.2](PLANO_RASTREIO_GPS_ESTACOES_2026-06-26.md)
