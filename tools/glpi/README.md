@@ -51,7 +51,7 @@ Config: `.glpi/instance.yaml` + `.glpi/project.yaml`
 
 ## Wrappers (`tools/glpi/bin/`)
 
-`glpi-followup` · `glpi-seed-phases` · `glpi-task-upsert` · `glpi-retro-scan` · `glpi-retro-apply` · `glpi-project-create` · `glpi-document-attach`
+`acompanhar-chamado` (CLI `glpi-followup`) · `glpi-seed-phases` · `glpi-task-upsert` · `glpi-retro-scan` · `glpi-retro-apply` · `glpi-project-create` · `glpi-document-attach`
 
 ## Secrets
 

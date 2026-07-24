@@ -67,7 +67,7 @@ PLANO / checklist / commits
 | `glpi-project-create` | Cria o **Project** (quando novo) |
 | `glpi-retro-scan` | Gera candidatos **S** / **P** (com `--pack`: pacotes + átomos no content) |
 | `glpi-task-upsert` | Cria/atualiza pai (`--code=S4`) ou pacote (`--code=S4.P1 --parent-code=S4`) |
-| `glpi-followup` | Evidência no **Ticket** (não substitui pacote) |
+| `acompanhar-chamado` | Evidência no **Ticket** (não substitui pacote); alias legado `glpi-followup` |
 | `seed-phases` | Template `corporate-phases` **ou** fases S (exemplo `product-s-phases.example.json`) |
 
 ### Convenção de códigos
@@ -75,6 +75,18 @@ PLANO / checklist / commits
 - Pai: `S{n}` — `S0`, `S1`, … `Sn` (ou fase de módulo `M.BACKEND`, `M.WEB`, …)
 - Filho (pacote): `S{n}.P{m}` (átomo único com código estável) ou `S{n}.PKG{m}` (pacote multi-átomo)
 - Átomo: sem ProjectTask próprio; listado no `content`
+
+### Titulação (ProjectTask e cabeçalho de acompanhamento)
+
+```text
+{Modulo} - {Fase|esporadico} [- {Pacote}] - {Acao concreta}
+```
+
+Exemplos: `Web - F1 - P2 - Criacao CRUD Usuario` · `Geral - esporadico - Benchmark fluxo panico` · `Mobile - Build APK V2.09 R23 - GPS integrado`.
+
+Proibido: proximos passos, checklists, documentacao, fase de implementacao (genericos).
+
+No Ticket, a skill `acompanhar-chamado` usa esse padrao como **primeira linha** do `ITILFollowup` (sugere, pergunta edicao, default = sugestao).
 
 ### Empacotamento (`--pack`)
 

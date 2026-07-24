@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Wrapper local — delega ao pmf-dev-kit.
+set -euo pipefail
+KIT="/home/wsl/projetos/pmf-dev-kit"
+TARGET="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+exec python3 "$KIT/scripts/atualizar_kit.py" --kit="$KIT" --target="$TARGET" "$@"
