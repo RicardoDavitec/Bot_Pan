@@ -32,6 +32,7 @@ import { mkdirSync } from 'fs';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
+import { Scopes } from '../auth/scopes.decorator';
 import { CreatePanicEventDto, CreateSubEventDto, AcknowledgeAlertDto } from './dto';
 import { PanicEventsService } from './panic-events.service';
 
@@ -166,6 +167,7 @@ export class PanicEventsController {
   @Get('admin')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'ADMIN_MASTER')
+  @Scopes('events:read')
   @ApiOperation({ summary: '[Admin] Lista todos os eventos com filtros de periodo e quantidade' })
   @ApiResponse({ status: 200, description: 'Lista de eventos' })
   findAllForAdmin(

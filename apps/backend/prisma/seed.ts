@@ -79,6 +79,22 @@ async function main() {
   }
 
   console.log(`Seed concluido: usuario padrao ${adminEmail} criado/atualizado com role ${adminRole}.`);
+
+  const samuClientId = process.env.SERVICE_CLIENT_SAMU_OPERACIONAL_ID?.trim();
+  const samuClientSecret = process.env.SERVICE_CLIENT_SAMU_OPERACIONAL_SECRET?.trim();
+  if (samuClientId && samuClientSecret) {
+    const scopesRaw = process.env.SERVICE_CLIENT_SAMU_OPERACIONAL_SCOPES?.trim();
+    const scopes = scopesRaw
+      ? scopesRaw.split(',').map((s) => s.trim()).filter(Boolean)
+      : ['events:read', 'stations:read'];
+    const secretHash = await bcrypt.hash(samuClientSecret, 10);
+    await prisma.serviceClient.upsert({
+      where: { clientId: samuClientId },
+      create: { clientId: samuClientId, secretHash, scopes, active: true },
+      update: { secretHash, scopes, active: true },
+    });
+    console.log(`Seed concluido: cliente M2M ${samuClientId} criado/atualizado.`);
+  }
 }
 
 main()

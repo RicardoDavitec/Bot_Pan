@@ -11,6 +11,7 @@ import {
   RegisterDeviceSigninTokenDto,
   ChangePasswordDto,
   DeactivateAccountDto,
+  ServiceTokenDto,
 } from './dto';
 import { UsersService } from '../users/users.service';
 
@@ -48,6 +49,28 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'Email ou senha inválidos' })
   async login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
+  }
+
+  /**
+   * Token M2M (client_credentials) para integrações servidor-a-servidor.
+   */
+  @Post('service/token')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Emite JWT de serviço (client_credentials)' })
+  @ApiResponse({
+    status: 200,
+    description: 'Token emitido',
+    schema: {
+      example: {
+        accessToken: 'eyJhbGc...',
+        expiresIn: 3600,
+        tokenType: 'Bearer',
+      },
+    },
+  })
+  @ApiResponse({ status: 401, description: 'Credenciais de cliente inválidas' })
+  async serviceToken(@Body() dto: ServiceTokenDto) {
+    return this.authService.issueServiceToken(dto);
   }
 
   /**

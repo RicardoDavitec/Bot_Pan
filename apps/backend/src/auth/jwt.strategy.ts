@@ -28,7 +28,15 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   /**
    * Valida o payload do JWT e retorna o usuário
    */
-  async validate(payload: { sub: string }) {
+  async validate(payload: { sub: string; typ?: string; scopes?: string[] }) {
+    if (payload.typ === 'service') {
+      return {
+        id: payload.sub,
+        clientId: payload.sub,
+        typ: 'service' as const,
+        scopes: Array.isArray(payload.scopes) ? payload.scopes : [],
+      };
+    }
     return this.authService.validateJwt(payload);
   }
 }

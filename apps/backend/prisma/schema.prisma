@@ -470,3 +470,15 @@ model AuditLog {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
+
+model ServiceClient {
+  id         String   @id @default(uuid())
+  clientId   String   @unique @map("client_id")
+  secretHash String   @map("secret_hash")
+  scopes     String[]
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("ServiceClient")
+}

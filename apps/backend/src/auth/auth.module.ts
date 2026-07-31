@@ -6,6 +6,7 @@ import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { JwtStrategy } from './jwt.strategy';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { ServiceClientsBootstrap } from './service-clients.bootstrap';
 import { PrismaModule } from '../prisma/prisma.module';
 import { UsersModule } from '../users/users.module';
 import { ContactsModule } from '../contacts/contacts.module';
@@ -28,7 +29,7 @@ import { ContactsModule } from '../contacts/contacts.module';
       inject: [ConfigService],
     }),
   ],
-  providers: [AuthService, JwtStrategy, JwtAuthGuard],
+  providers: [AuthService, JwtStrategy, JwtAuthGuard, ServiceClientsBootstrap],
   controllers: [AuthController],
   exports: [JwtAuthGuard, JwtStrategy, AuthService],
 })

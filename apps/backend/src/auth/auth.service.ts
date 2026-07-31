@@ -13,6 +13,7 @@ import {
   DeviceSigninDto,
   RegisterDeviceSigninTokenDto,
   ChangePasswordDto,
+  ServiceTokenDto,
 } from './dto';
 import { normalizeCpf, normalizeEmail, isBcryptHash } from './auth-credentials.util';
 
@@ -402,6 +403,47 @@ export class AuthService {
     }
 
     return notFoundCpfs;
+  }
+
+  /**
+   * Emite access token M2M (client_credentials) para integrações servidor-a-servidor.
+   */
+  async issueServiceToken(dto: ServiceTokenDto) {
+    if (dto.grant_type !== 'client_credentials') {
+      throw new BadRequestException('grant_type deve ser client_credentials');
+    }
+
+    const client = await this.prisma.serviceClient.findUnique({
+      where: { clientId: dto.client_id.trim() },
+    });
+
+    if (!client?.active) {
+      throw new UnauthorizedException('Credenciais de cliente inválidas');
+    }
+
+    const secretValid = await bcrypt.compare(dto.client_secret, client.secretHash);
+    if (!secretValid) {
+      throw new UnauthorizedException('Credenciais de cliente inválidas');
+    }
+
+    const expiresIn = Number(this.configService.get('SERVICE_TOKEN_EXPIRES_IN') ?? 3600);
+    const accessToken = this.jwtService.sign(
+      {
+        sub: client.clientId,
+        typ: 'service',
+        scopes: client.scopes,
+      },
+      {
+        secret: this.configService.get('JWT_SECRET'),
+        expiresIn,
+      },
+    );
+
+    return {
+      accessToken,
+      expiresIn,
+      tokenType: 'Bearer' as const,
+    };
   }
 
   /**

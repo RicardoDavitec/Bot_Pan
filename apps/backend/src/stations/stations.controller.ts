@@ -17,6 +17,7 @@ import { map } from 'rxjs/operators';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
+import { Scopes } from '../auth/scopes.decorator';
 import { CreateStationDto, ReportStationPositionDto, ReportStationPositionsBatchDto, UpdateStationDto } from './dto';
 import { StationsService } from './stations.service';
 import { StationsStreamService } from './stations-stream.service';
@@ -63,6 +64,7 @@ export class StationsController {
 
   @Get('map')
   @Roles('ADMIN', 'ADMIN_MASTER')
+  @Scopes('stations:read')
   @ApiOperation({ summary: 'Estacoes ativas com coordenadas para mapa ao vivo' })
   findMap() {
     return this.stationsService.findMap();
