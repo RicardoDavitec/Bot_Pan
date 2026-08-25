@@ -311,6 +311,7 @@ export function EventsMapPage() {
 
     let cancelled = false;
     let pollTimer: ReturnType<typeof setInterval> | null = null;
+    let sseWatch: ReturnType<typeof setTimeout> | null = null;
 
     async function loadStations() {
       try {
@@ -335,7 +336,6 @@ export function EventsMapPage() {
     }
 
     void loadStations();
-    startPollingFallback();
 
     const token = accessToken;
     if (token) {
@@ -345,6 +345,11 @@ export function EventsMapPage() {
 
       es.onopen = () => {
         setStationsSseConnected(true);
+        if (sseWatch) {
+          clearTimeout(sseWatch);
+          sseWatch = null;
+        }
+        stopPollingFallback();
       };
 
       es.onmessage = (event) => {
@@ -368,12 +373,17 @@ export function EventsMapPage() {
         stationsEsRef.current = null;
         startPollingFallback();
       };
+
+      sseWatch = setTimeout(() => {
+        if (!cancelled) startPollingFallback();
+      }, 8000);
     } else {
       startPollingFallback();
     }
 
     return () => {
       cancelled = true;
+      if (sseWatch) clearTimeout(sseWatch);
       stopPollingFallback();
       stationsEsRef.current?.close();
       stationsEsRef.current = null;

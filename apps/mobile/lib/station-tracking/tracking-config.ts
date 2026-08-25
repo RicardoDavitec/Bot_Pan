@@ -36,7 +36,7 @@ const DEFAULT_CONFIG: GpsTrackingConfig = {
   gpsStopMaxSpeedKmh: 8,
   gpsOfflineQueueMaxItems: 200,
   gpsBackgroundTrackingEnabled: true,
-  gpsSnapToRoadsEnabled: true,
+  gpsSnapToRoadsEnabled: false,
 };
 
 let memoryCache: GpsTrackingConfig = DEFAULT_CONFIG;

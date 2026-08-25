@@ -26,6 +26,24 @@ export class ConfigAdminService {
     if (!fs.existsSync(SETTINGS_PATH)) {
       fs.writeFileSync(SETTINGS_PATH, JSON.stringify(DEFAULT_APP_SETTINGS, null, 2), 'utf-8');
     }
+    this.forceSnapOffUnlessEnv();
+  }
+
+  /** JSON no disco pode ter snap true de deploys antigos — não esperar o admin clicar Desligado. */
+  private forceSnapOffUnlessEnv() {
+    if (process.env.GOOGLE_ROADS_API_ENABLED === 'true') return;
+    try {
+      const raw = JSON.parse(fs.readFileSync(SETTINGS_PATH, 'utf-8')) as AppSettings;
+      if (raw.gpsSnapToRoadsEnabled) {
+        raw.gpsSnapToRoadsEnabled = false;
+        fs.writeFileSync(SETTINGS_PATH, JSON.stringify(mergeAppSettings(raw), null, 2), 'utf-8');
+        this.logger.warn(
+          'Snap to Roads forçado OFF (custo GCP). Para religar: GOOGLE_ROADS_API_ENABLED=true + toggle admin.',
+        );
+      }
+    } catch {
+      /* arquivo ilegível: read() já cai nos defaults */
+    }
   }
 
   read(): AppSettings {

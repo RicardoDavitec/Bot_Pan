@@ -356,7 +356,7 @@ export function createDefaultMockStore(): MockStoreData {
       gpsStopMaxSpeedKmh: 8,
       gpsOfflineQueueMaxItems: 200,
       gpsBackgroundTrackingEnabled: true,
-      gpsSnapToRoadsEnabled: true,
+      gpsSnapToRoadsEnabled: false,
     },
     appReleases: createDefaultAppReleases(),
   };

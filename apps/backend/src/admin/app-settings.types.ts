@@ -81,7 +81,7 @@ export const DEFAULT_APP_SETTINGS: Required<
   gpsStopMaxSpeedKmh: 8,
   gpsOfflineQueueMaxItems: 200,
   gpsBackgroundTrackingEnabled: true,
-  gpsSnapToRoadsEnabled: true,
+    gpsSnapToRoadsEnabled: false,
 };
 
 export function mergeAppSettings(partial?: AppSettings | null): AppSettings {
@@ -114,7 +114,9 @@ export function extractGpsTrackingConfig(settings: AppSettings): GpsTrackingConf
     gpsBackgroundTrackingEnabled:
       merged.gpsBackgroundTrackingEnabled ?? DEFAULT_APP_SETTINGS.gpsBackgroundTrackingEnabled,
     gpsSnapToRoadsEnabled:
-      merged.gpsSnapToRoadsEnabled ?? DEFAULT_APP_SETTINGS.gpsSnapToRoadsEnabled,
+      process.env.GOOGLE_ROADS_API_ENABLED === 'true'
+        ? (merged.gpsSnapToRoadsEnabled ?? DEFAULT_APP_SETTINGS.gpsSnapToRoadsEnabled)
+        : false,
   };
 }
 

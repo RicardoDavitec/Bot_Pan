@@ -10,7 +10,6 @@ import { ConfigAdminService } from '../admin/config.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { isValidBrazilPhone, normalizePhoneDigits } from '../common/phone.util';
 import { CreateStationDto, ReportStationPositionDto, ReportStationPositionsBatchDto, UpdateStationDto } from './dto';
-import { GoogleRoadsService } from './google-roads.service';
 import { haversineDistanceMeters } from './gps-tracking.util';
 import { StationGpsMetricsService } from './station-gps-metrics.service';
 import { StationsStreamService } from './stations-stream.service';
@@ -70,7 +69,6 @@ export class StationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly configService: ConfigAdminService,
-    private readonly googleRoadsService: GoogleRoadsService,
     private readonly gpsMetricsService: StationGpsMetricsService,
     private readonly stationsStream: StationsStreamService,
   ) {}
@@ -143,65 +141,8 @@ export class StationsService {
       };
     });
 
-    const snapped = await this.applySnapToRoadsForMap(
-      mapped.map((station) => ({
-        kind: station.kind as StationKind,
-        latitude: station.latitude,
-        longitude: station.longitude,
-        positionTrail: station.positionTrail ?? [],
-      })),
-    );
-
-    return mapped.map((station, index) => ({
-      ...station,
-      latitude: snapped[index]?.latitude ?? station.latitude,
-      longitude: snapped[index]?.longitude ?? station.longitude,
-      positionTrail: snapped[index]?.positionTrail ?? station.positionTrail,
-    }));
-  }
-
-  private async applySnapToRoadsForMap(
-    stations: Array<{
-      kind: StationKind;
-      latitude: number | null;
-      longitude: number | null;
-      positionTrail: Array<{ latitude: number; longitude: number; capturedAt: Date }>;
-    }>,
-  ) {
-    const gpsConfig = this.getTrackingConfig();
-    if (!gpsConfig.gpsSnapToRoadsEnabled || !this.googleRoadsService.isConfigured()) {
-      return stations;
-    }
-
-    return Promise.all(
-      stations.map(async (station) => {
-        if (station.kind !== StationKind.MOBILE || station.positionTrail.length === 0) {
-          return station;
-        }
-
-        const snappedTrail = await this.googleRoadsService.snapToRoads(
-          station.positionTrail.map((point) => ({
-            latitude: point.latitude,
-            longitude: point.longitude,
-          })),
-          { interpolate: true },
-        );
-
-        const lastSnapped = snappedTrail[snappedTrail.length - 1];
-        return {
-          ...station,
-          latitude: lastSnapped?.latitude ?? station.latitude,
-          longitude: lastSnapped?.longitude ?? station.longitude,
-          positionTrail: snappedTrail.map((point, index) => ({
-            latitude: point.latitude,
-            longitude: point.longitude,
-            capturedAt:
-              station.positionTrail[Math.min(index, station.positionTrail.length - 1)]?.capturedAt ??
-              new Date(),
-          })),
-        };
-      }),
-    );
+    // GPS cru: nunca snapar no GET /stations/map (poll/SSE). Roads API faturava a cada leitura.
+    return mapped;
   }
 
   async findTrackerStation(userId: string) {
@@ -467,26 +408,34 @@ export class StationsService {
   }
 
   private async emitStationMapUpdate(stationId: string) {
-    const mapItems = await this.findMap();
-    const item = mapItems.find((row) => row.id === stationId);
-    if (!item || item.latitude == null || item.longitude == null) return;
+    const station = await this.prisma.station.findUnique({
+      where: { id: stationId },
+      include: stationInclude,
+    });
+    if (!station || station.latitude == null || station.longitude == null) return;
+
+    const trailRows = await this.prisma.stationPosition.findMany({
+      where: { stationId },
+      orderBy: { capturedAt: 'desc' },
+      take: POSITION_TRAIL_LIMIT,
+      select: { latitude: true, longitude: true, capturedAt: true },
+    });
+    const mapped = mapStation(station);
+    const positionTrail = trailRows.slice().reverse();
 
     this.stationsStream.emit({
-      id: item.id,
-      name: item.name,
-      kind: item.kind,
-      service: item.service,
-      latitude: item.latitude,
-      longitude: item.longitude,
-      accuracyM: item.accuracyM,
-      lastPositionAt: item.lastPositionAt?.toISOString?.() ?? String(item.lastPositionAt ?? ''),
-      positionTrail: (item.positionTrail ?? []).map((point) => ({
+      id: mapped.id,
+      name: mapped.name,
+      kind: mapped.kind,
+      service: mapped.service,
+      latitude: mapped.latitude,
+      longitude: mapped.longitude,
+      accuracyM: mapped.accuracyM,
+      lastPositionAt: mapped.lastPositionAt?.toISOString?.() ?? String(mapped.lastPositionAt ?? ''),
+      positionTrail: positionTrail.map((point) => ({
         latitude: point.latitude,
         longitude: point.longitude,
-        capturedAt:
-          point.capturedAt instanceof Date
-            ? point.capturedAt.toISOString()
-            : String(point.capturedAt),
+        capturedAt: point.capturedAt.toISOString(),
       })),
     });
   }

@@ -1,18 +1,33 @@
 # GCP vitaguard-franca — chaves Google Maps
 
-> Projeto principal: **vitaguard-franca** (`838125757351`). Centralizar Maps, Roads e Firebase aqui.
+> Projeto principal: **vitaguard-franca** (`838125757351`). Maps JavaScript + (SAMU) Directions/Geocoding. **Não religar Roads API.**
 
 ## Variaveis no `.env` do servidor
 
 | Variavel | Uso | Origem no GCP |
 |----------|-----|----------------|
 | `VITE_GOOGLE_MAPS_API_KEY` | Build frontend — Maps JavaScript API | Credenciais → Browser Key (Firebase) |
-| `GOOGLE_MAPS_API_KEY` | Backend — Roads API (Snap to Roads) | Credenciais → chave com Roads API habilitada |
+| `GOOGLE_MAPS_API_KEY` | Backend SAMU — Directions/Geocoding. Bot_Pan **não** usa esta chave para snap | Credenciais → chave servidor (IP / sem referrer HTTP) |
+| `GOOGLE_ROADS_API_ENABLED` | Opt-in Snap to Roads. Default ausente/`false` | **Não definir `true`** — custo SKU Route Traveled |
 
-## APIs obrigatorias (vitaguard-franca)
+## APIs no projeto (vitaguard-franca)
 
-1. Maps JavaScript API
-2. Roads API
+| API | Status desejado | Quem usa |
+|-----|-----------------|----------|
+| Maps JavaScript API | Ativada | Painel pânico + CRU (Browser Key) |
+| Directions API (legado) | Ativada | Só SAMU (`maps/api/directions/json`) |
+| Geocoding API | Ativada (ou Nominatim no SAMU) | TARM |
+| **Roads API** | **Desativada** | Ninguém. Snap era o loop de faturamento do mapa ao vivo |
+
+### Religar depois de desligar tudo no console
+
+1. Ativar **Maps JavaScript API** → Browser Key com referrers `https://panico.franca.sp.gov.br/*` e `https://samu.franca.sp.gov.br/*`.
+2. Ativar **Directions API (legado)** só se a CRU precisar de rota planejada: `https://console.cloud.google.com/apis/library/directions-backend.googleapis.com?project=vitaguard-franca`
+3. Ativar **Geocoding API** só se o TARM não puder ficar no Nominatim.
+4. **Não** ativar Roads. No admin Bot_Pan: Snap to Roads = Desligado. Sem `GOOGLE_ROADS_API_ENABLED=true` no `.env` do pânico.
+5. Billing: alerta de orçamento; filtrar SKU `Roads - Route Traveled`.
+
+O mapa de eventos desenha **GPS cru** (sem snap). Suficiente operacionalmente.
 
 ## Chaves no APK (nao vao no `.env`)
 

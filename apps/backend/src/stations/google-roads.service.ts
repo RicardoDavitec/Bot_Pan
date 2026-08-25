@@ -10,14 +10,26 @@ type RoadsSnapResponse = {
   }>;
 };
 
+/** Opt-in explícito. Sem isso a chave servidor (Directions/Geocoding) NÃO chama Roads. */
+export const GOOGLE_ROADS_API_ENABLED_ENV = 'GOOGLE_ROADS_API_ENABLED';
+const ROADS_CIRCUIT_MS = 30 * 60_000;
+
 @Injectable()
 export class GoogleRoadsService {
   private readonly logger = new Logger(GoogleRoadsService.name);
+  private blockedUntil = 0;
 
   constructor(private readonly configService: ConfigService) {}
 
+  isEnabled(): boolean {
+    const flag =
+      this.configService.get<string>(GOOGLE_ROADS_API_ENABLED_ENV) ??
+      process.env[GOOGLE_ROADS_API_ENABLED_ENV];
+    return flag === 'true' && Boolean(this.resolveApiKey());
+  }
+
   isConfigured(): boolean {
-    return Boolean(this.resolveApiKey());
+    return this.isEnabled();
   }
 
   private resolveApiKey(): string | null {
@@ -32,6 +44,15 @@ export class GoogleRoadsService {
     options?: { interpolate?: boolean },
   ): Promise<GeoPoint[]> {
     if (points.length === 0) return [];
+
+    if (!this.isEnabled()) {
+      this.logger.debug('Roads API desligada (GOOGLE_ROADS_API_ENABLED != true) — trilha bruta');
+      return points;
+    }
+
+    if (Date.now() < this.blockedUntil) {
+      return points;
+    }
 
     const apiKey = this.resolveApiKey();
     if (!apiKey) {
@@ -68,7 +89,12 @@ export class GoogleRoadsService {
       const response = await fetch(url, { method: 'GET' });
       if (!response.ok) {
         const body = await response.text().catch(() => '');
-        this.logger.warn(`Snap to Roads falhou (${response.status}): ${body.slice(0, 200)}`);
+        if (response.status === 403 || response.status === 429) {
+          this.blockedUntil = Date.now() + ROADS_CIRCUIT_MS;
+          this.logger.warn(`Roads circuit 30 min (${response.status}): ${body.slice(0, 200)}`);
+        } else {
+          this.logger.warn(`Snap to Roads falhou (${response.status}): ${body.slice(0, 200)}`);
+        }
         return points;
       }
 

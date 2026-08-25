@@ -399,17 +399,17 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           </label>
 
           <label>
-            Snap to Roads (Google Roads API):
+            Snap to Roads (Google Roads API) — custo alto, desligado:
             <div className="row">
               <button
-                className={`btn btn-sm ${settings.gpsSnapToRoadsEnabled !== false ? 'btn-primary' : 'btn-ghost'}`}
+                className={`btn btn-sm ${settings.gpsSnapToRoadsEnabled === true ? 'btn-primary' : 'btn-ghost'}`}
                 type="button"
                 onClick={() => updateField('gpsSnapToRoadsEnabled', true)}
               >
                 Ligado
               </button>
               <button
-                className={`btn btn-sm ${settings.gpsSnapToRoadsEnabled === false ? 'btn-danger' : 'btn-ghost'}`}
+                className={`btn btn-sm ${settings.gpsSnapToRoadsEnabled !== true ? 'btn-danger' : 'btn-ghost'}`}
                 type="button"
                 onClick={() => updateField('gpsSnapToRoadsEnabled', false)}
               >
@@ -418,7 +418,9 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
             </div>
           </label>
           <p className="muted small">
-            Requer <code>GOOGLE_MAPS_API_KEY</code> no backend com Roads API habilitada. Alinha trilhas das estações móveis às ruas no mapa ao vivo.
+            Não chama Roads no mapa/poll. Só tem efeito se o servidor tiver{' '}
+            <code>GOOGLE_ROADS_API_ENABLED=true</code> e a Roads API ligada no GCP. Trilha = GPS cru
+            (como o SAMU). Não religar sem cota e cache.
           </p>
 
           <div>
