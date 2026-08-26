@@ -17,8 +17,8 @@ Reaplicar no Bot_Pan ideias melhores do SAMU Operacional (data de release, robus
 | Code | Titulo | Status | Plan ini | Plan fim |
 |------|--------|--------|----------|----------|
 | S0 | Registrar proposta e riscos | [x] | 2026-08-26 16:08 | 2026-08-26 16:38 |
-| S1 | Portal APK: data DD/MM/AAAA - hh:mm | [ ] | 2026-08-26 16:45 | 2026-08-26 18:00 |
-| S2 | Script APK WSL (SDK Linux + adb) | [ ] | 2026-08-26 16:45 | 2026-08-26 18:00 |
+| S1 | Portal APK: data DD/MM/AAAA - hh:mm | [x] | 2026-08-26 16:45 | 2026-08-26 16:43 |
+| S2 | Script APK WSL (SDK Linux + adb) | [x] | 2026-08-26 16:45 | 2026-08-26 16:43 |
 | S3 | Nominatim/circuit (condicional) | [ ] | 2026-09-01 09:00 | 2026-09-12 18:00 |
 
 ## Fases e tarefas
@@ -31,19 +31,19 @@ Reaplicar no Bot_Pan ideias melhores do SAMU Operacional (data de release, robus
 
 ### S1 — Data da release no portal
 
-- [ ] **S1** Funcao local `formatReleaseCreatedAt` (fuso America/Sao_Paulo) no portal e na distribuicao admin.
+- [x] **S1** Funcao local `formatReleaseCreatedAt` (fuso America/Sao_Paulo) no portal e na distribuicao admin.
   Criterio: UI mostra `DD/MM/AAAA - hh:mm`; sem migrate; rebuild so web.
-  <!-- glpi: plan_start="2026-08-26 16:45" plan_end="2026-08-26 18:00" -->
+  <!-- glpi: plan_start="2026-08-26 16:45" plan_end="2026-08-26 18:00" real_start="2026-08-26 16:40" real_end="2026-08-26 16:43" -->
 
-  - [ ] **S1.P1** Criar `apps/web/src/lib/release-date.ts` e usar em `app-download-page` + `admin-distribution-page`.
+  - [x] **S1.P1** Criar `apps/web/src/lib/release-date.ts` e usar em `app-download-page` + `admin-distribution-page`.
     Criterio: substituir `toLocaleString` nesses dois pontos.
-    <!-- glpi: plan_start="2026-08-26 16:45" plan_end="2026-08-26 18:00" -->
+    <!-- glpi: plan_start="2026-08-26 16:45" plan_end="2026-08-26 18:00" real_start="2026-08-26 16:40" real_end="2026-08-26 16:43" -->
 
 ### S2 — Script de APK
 
-- [ ] **S2** `build-mobile-apk.sh`: SDK Linux no WSL, build-tools 35 se 36 for so .exe, bloco `wslpath` + `adb` no stdout.
+- [x] **S2** `build-mobile-apk.sh`: SDK Linux no WSL, build-tools 35 se 36 for so .exe, bloco `wslpath` + `adb` no stdout.
   Criterio: **nao** copiar `usesCleartextTraffic` (VitaGuard e HTTPS). Manter `APP_VARIANT` e `verify-fcm-setup.sh`.
-  <!-- glpi: plan_start="2026-08-26 16:45" plan_end="2026-08-26 18:00" -->
+  <!-- glpi: plan_start="2026-08-26 16:45" plan_end="2026-08-26 18:00" real_start="2026-08-26 16:40" real_end="2026-08-26 16:43" -->
 
 ### S3 — Fora do recorte imediato
 

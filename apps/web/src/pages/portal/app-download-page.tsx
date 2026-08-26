@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
 import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
+import { formatReleaseCreatedAt } from '../../lib/release-date';
 
 type AppRelease = {
   id: string;
@@ -19,11 +20,6 @@ type AppRelease = {
 function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function formatDate(value?: string | null): string {
-  if (!value) return '-';
-  return new Date(value).toLocaleString('pt-BR');
 }
 
 export function AppDownloadPage() {
@@ -121,7 +117,7 @@ export function AppDownloadPage() {
             <div><dt>Número de build</dt><dd>{recommended.buildNumber}</dd></div>
             <div><dt>Variante</dt><dd>{recommended.variant}</dd></div>
             <div><dt>Tamanho</dt><dd>{formatBytes(recommended.fileSize)}</dd></div>
-            <div><dt>Publicado em</dt><dd>{formatDate(recommended.publishedAt ?? recommended.createdAt)}</dd></div>
+            <div><dt>Publicado em</dt><dd>{formatReleaseCreatedAt(recommended.publishedAt ?? recommended.createdAt)}</dd></div>
           </dl>
 
           {recommended.releaseNotes && (
@@ -182,7 +178,7 @@ export function AppDownloadPage() {
                     <td>{release.version}</td>
                     <td>{release.buildNumber}</td>
                     <td>{release.variant}</td>
-                    <td>{formatDate(release.publishedAt ?? release.createdAt)}</td>
+                    <td>{formatReleaseCreatedAt(release.publishedAt ?? release.createdAt)}</td>
                     <td>
                       <button
                         type="button"

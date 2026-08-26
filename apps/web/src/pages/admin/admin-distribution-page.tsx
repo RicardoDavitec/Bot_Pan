@@ -5,6 +5,7 @@ import { FitWidthSelect } from '../../components/admin/crud-filter-box';
 import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 import { hasCapability } from '../../lib/permissions';
 import { selectWidthStyle } from '../../lib/select-fit-width';
+import { formatReleaseCreatedAt } from '../../lib/release-date';
 
 type AppRelease = {
   id: string;
@@ -55,11 +56,6 @@ const STORE_STATUS_OPTIONS = [
 function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function formatDate(value?: string | null): string {
-  if (!value) return '-';
-  return new Date(value).toLocaleString('pt-BR');
 }
 
 function getApkReleaseActions(release: AppRelease, canDelete: boolean): { value: ApkReleaseAction; label: string }[] {
@@ -528,7 +524,7 @@ export function AdminDistributionPage() {
                           <option value="PUBLISHED">Publicado</option>
                         </FitWidthSelect>
                       </td>
-                      <td>{formatDate(release.createdAt)}</td>
+                      <td>{formatReleaseCreatedAt(release.createdAt)}</td>
                       <td className="acoes-col">
                         <select
                           key={`${release.id}-${actionResetKey}`}
