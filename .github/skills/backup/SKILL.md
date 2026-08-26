@@ -29,10 +29,17 @@ Objetivo: gerar backup completo com versionamento opcional, usando formato de co
 
 ## Paths de destino
 
-- Windows: `E:/VS-Win-Backup`
-- WSL: `/mnt/e/VS-WSL-Backup`
-- Outros hosts: `E:/VS-<host>-Backup`
-- Override suportado: `BACKUP_ROOT`
+Nesta maquina o disco de backup e **F:** (`/mnt/f`). **Nao** usar **E:** quando F: estiver montado.
+
+Prioridade: **F:** → fallback **E:** so se F: nao existir → `$HOME`.
+
+| Ambiente | Path padrao |
+|----------|-------------|
+| WSL | `/mnt/f/VS-WSL-Backup` |
+| Windows | `F:/VS-Win-Backup` |
+| Outros hosts | `/mnt/f/VS-<host>-Backup` ou `$HOME` |
+
+Override: `BACKUP_ROOT`
 
 ## Variaveis suportadas
 
@@ -45,12 +52,12 @@ Objetivo: gerar backup completo com versionamento opcional, usando formato de co
 ```bash
 ./scripts/backup.sh
 BACKUP_FORMAT=tar.xz ./scripts/backup.sh
-BACKUP_ROOT=/mnt/e/CustomBackup BACKUP_EXCLUDE=node_modules,.next ./scripts/backup.sh
+BACKUP_ROOT=/mnt/f/CustomBackup BACKUP_EXCLUDE=node_modules,.next ./scripts/backup.sh
 ```
 
 ```powershell
 .\scripts\backup.ps1
-$env:BACKUP_ROOT='E:\CustomBackup'; .\scripts\backup.ps1
+$env:BACKUP_ROOT='F:\CustomBackup'; .\scripts\backup.ps1
 ```
 
 ## Boas praticas para eficiencia

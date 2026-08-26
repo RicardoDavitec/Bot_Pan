@@ -1,13 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Backup Bot_Pan repository to Windows drive E: (WSL mount /mnt/e)
+# Backup Bot_Pan repository to Windows drive F: (WSL mount /mnt/f)
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-# Windows target path: E:\VS-WSL-Backup\Bot_Pan -> WSL mount: /mnt/e/VS-WSL-Backup/Bot_Pan
-WIN_BACKUP_DIR="/mnt/e/VS-WSL-Backup/Bot_Pan"
+# Windows target: F:\VS-WSL-Backup\Bot_Pan -> WSL: /mnt/f/VS-WSL-Backup/Bot_Pan
+if [ -d /mnt/f ]; then
+  WIN_BACKUP_DIR="/mnt/f/VS-WSL-Backup/Bot_Pan"
+elif [ -d /mnt/e ]; then
+  WIN_BACKUP_DIR="/mnt/e/VS-WSL-Backup/Bot_Pan"
+else
+  WIN_BACKUP_DIR=""
+fi
 
-if [ ! -d "$WIN_BACKUP_DIR" ]; then
-  echo "Warning: Windows backup path $WIN_BACKUP_DIR not found. Falling back to repo backups/"
+if [ -z "$WIN_BACKUP_DIR" ] || [ ! -d "$WIN_BACKUP_DIR" ]; then
+  if [ -n "$WIN_BACKUP_DIR" ]; then
+    mkdir -p "$WIN_BACKUP_DIR" 2>/dev/null || true
+  fi
+fi
+if [ -z "$WIN_BACKUP_DIR" ] || [ ! -d "$WIN_BACKUP_DIR" ]; then
+  echo "Warning: Windows backup path not found. Falling back to repo backups/"
   BACKUP_DIR="$ROOT_DIR/backups"
 else
   BACKUP_DIR="$WIN_BACKUP_DIR"

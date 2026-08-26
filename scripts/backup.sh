@@ -80,21 +80,49 @@ else
   echo "No GitHub remote detected (origin doesn't point to github.com). Skipping auto-commit/push.";
 fi
 
-# 2) Detect environment and set backup root
-BACKUP_ROOT_DEFAULT=""
+# 2) Detect environment and set backup root (esta maquina: F:, nao E:)
+detect_backup_root() {
+  if [ -n "${BACKUP_ROOT:-}" ]; then
+    echo "$BACKUP_ROOT"
+    return
+  fi
+  if grep -qi microsoft /proc/version 2>/dev/null || [ -n "${WSL_DISTRO_NAME:-}" ]; then
+    if [ -d /mnt/f ]; then
+      echo "/mnt/f/VS-WSL-Backup"
+    elif [ -d /mnt/e ]; then
+      echo "/mnt/e/VS-WSL-Backup"
+    else
+      echo "$HOME/VS-WSL-Backup"
+    fi
+    return
+  fi
+  if [[ "$OSTYPE" == msys* || "$OSTYPE" == cygwin* ]]; then
+    if [ -d /f ] || [ -d F:/ ]; then
+      echo "F:/VS-Win-Backup"
+    else
+      echo "E:/VS-Win-Backup"
+    fi
+    return
+  fi
+  HOSTNAME_SAFE=$(hostname | tr '[:upper:]' '[:lower:]' | tr -cd '[:alnum:]_-')
+  if [ -d /mnt/f ]; then
+    echo "/mnt/f/VS-${HOSTNAME_SAFE}-Backup"
+  elif [ -d /mnt/e ]; then
+    echo "/mnt/e/VS-${HOSTNAME_SAFE}-Backup"
+  else
+    echo "$HOME/VS-${HOSTNAME_SAFE}-Backup"
+  fi
+}
+
 if grep -qi microsoft /proc/version 2>/dev/null || [ -n "${WSL_DISTRO_NAME:-}" ]; then
   ENV_TYPE="wsl"
-  BACKUP_ROOT_DEFAULT="/mnt/e/VS-WSL-Backup"
 elif [[ "$OSTYPE" == msys* || "$OSTYPE" == cygwin* ]]; then
   ENV_TYPE="windows"
-  BACKUP_ROOT_DEFAULT="E:/VS-Win-Backup"
 else
   ENV_TYPE="host"
-  HOSTNAME_SAFE=$(hostname | tr '[:upper:]' '[:lower:]' | tr -cd '[:alnum:]_-')
-  BACKUP_ROOT_DEFAULT="E:/VS-${HOSTNAME_SAFE}-Backup"
 fi
 
-BACKUP_ROOT=${BACKUP_ROOT:-$BACKUP_ROOT_DEFAULT}
+BACKUP_ROOT=$(detect_backup_root)
 
 echo "Environment: $ENV_TYPE"
 echo "Backup root: $BACKUP_ROOT"
