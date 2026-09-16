@@ -104,4 +104,5 @@ volumes:
 networks:
   samu_operacional_net:
     external: true
-    name: samu_operacional_net
+    # Prod SAMU nesta VM: samu_operacional_net_prod (osrm + aliases)
+    name: samu_operacional_net_prod

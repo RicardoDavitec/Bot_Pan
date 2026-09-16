@@ -2,18 +2,20 @@
 
 ## Rede
 
-Bot_Pan backend entra na network externa `samu_operacional_net` (criada pelo Compose SAMU):
+Bot_Pan backend entra na network externa criada pelo Compose SAMU.
+
+Nesta VM (prod): `samu_operacional_net_prod` (servico `samu-osrm`, aliases `osrm` / `samu-osrm`).
 
 ```yaml
 networks:
   samu_operacional_net:
     external: true
-    name: samu_operacional_net
+    name: samu_operacional_net_prod
 ```
 
 `OSRM_BASE_URL=http://osrm:5000` (hostname Compose do servico `osrm` no SAMU).
 
-Porta host `127.0.0.1:5000` permanece so localhost (debug/smoke).
+Porta host `127.0.0.1:5000` permanece so localhost (debug/smoke), se publicada pelo Compose SAMU.
 
 ## M2M — payload enriquecido
 
