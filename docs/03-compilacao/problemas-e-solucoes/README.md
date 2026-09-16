@@ -26,3 +26,4 @@ Registrar tentativas, falhas, diagnósticos e correções do projeto.
 - [Web admin exibindo layout antigo apos build bem-sucedido](TENTATIVA_2026-05-20_WEB_ADMIN_LAYOUT_ANTIGO_APOS_BUILD_OK.md)
 - [Validacao pre-apresentacao de build, docker e APK](TENTATIVA_2026-05-21_VALIDACAO_PRE_APRESENTACAO_BUILD_DOCKER_APK.md)
 - [Mobile alarme background FSI — Planos A–I e permissoes vc35 (mal sucedido)](TENTATIVA_2026-06-22_MOBILE_ALARM_BACKGROUND_FSI_PLANOS_A_I_VC35.md)
+- [Docker backend apt 404 bullseye-slim → bookworm-slim](TENTATIVA_2026-09-16_DOCKER_BACKEND_BULLSEYE_APT_404.md)

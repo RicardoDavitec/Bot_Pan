@@ -13,7 +13,7 @@ RUN npm run build --workspace=@bot-pan/backend
 # Remove dev dependencies to keep final image small (prune affects node_modules)
 RUN npm prune --production
 
-FROM node:20-bullseye-slim
+FROM node:20-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production
 
