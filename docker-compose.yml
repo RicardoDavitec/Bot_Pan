@@ -44,6 +44,14 @@ services:
       SMS_MESSAGING_SERVICE_SID: ${SMS_MESSAGING_SERVICE_SID:-}
       RELEASE_UPLOAD_TOKEN: ${RELEASE_UPLOAD_TOKEN:-}
       GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+      GOOGLE_ROADS_API_ENABLED: ${GOOGLE_ROADS_API_ENABLED:-false}
+      SNAP_BACKEND: ${SNAP_BACKEND:-raw}
+      SNAP_CACHE: ${SNAP_CACHE:-memory}
+      OSRM_BASE_URL: ${OSRM_BASE_URL:-http://osrm:5000}
+      OSRM_TIMEOUT_MS: ${OSRM_TIMEOUT_MS:-500}
+      CIRCUIT_FAIL_MAX: ${CIRCUIT_FAIL_MAX:-5}
+      CIRCUIT_RESET_TIMEOUT: ${CIRCUIT_RESET_TIMEOUT:-60}
+      SNAP_ALERT_WEBHOOK_URL: ${SNAP_ALERT_WEBHOOK_URL:-}
       SERVICE_CLIENT_SAMU_OPERACIONAL_ID: ${SERVICE_CLIENT_SAMU_OPERACIONAL_ID:-}
       SERVICE_CLIENT_SAMU_OPERACIONAL_SECRET: ${SERVICE_CLIENT_SAMU_OPERACIONAL_SECRET:-}
       SERVICE_CLIENT_SAMU_OPERACIONAL_SCOPES: ${SERVICE_CLIENT_SAMU_OPERACIONAL_SCOPES:-events:read,stations:read}
@@ -59,6 +67,9 @@ services:
       retries: 10
     ports:
       - "3690:3690"
+    networks:
+      - default
+      - samu_operacional_net
     logging:
       driver: json-file
       options:
@@ -89,3 +100,8 @@ volumes:
   postgres_data:
   backend_uploads:
   backend_releases:
+
+networks:
+  samu_operacional_net:
+    external: true
+    name: samu_operacional_net

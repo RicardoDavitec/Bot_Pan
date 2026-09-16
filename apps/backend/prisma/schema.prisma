@@ -183,6 +183,8 @@ model StationPosition {
   latitude   Float
   longitude  Float
   accuracyM  Float?   @map("accuracy_m")
+  snapSource String   @default("raw_gps") @map("snap_source")
+  roadPath   Json?    @map("road_path")
   capturedAt DateTime @map("captured_at")
   createdAt  DateTime @default(now()) @map("created_at")
 

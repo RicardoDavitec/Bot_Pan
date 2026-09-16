@@ -19,8 +19,15 @@ export type AppSettings = {
   gpsStopMaxSpeedKmh?: number;
   gpsOfflineQueueMaxItems?: number;
   gpsBackgroundTrackingEnabled?: boolean;
-  /** Google Roads API — alinha trilha ao eixo viario no mapa ao vivo. */
+  /** Google Roads API — legado OFF. Snap operacional = OSRM. */
   gpsSnapToRoadsEnabled?: boolean;
+  /** POI Maps JS (gratis). Sem Places API. */
+  mapsPoiBusiness?: boolean;
+  mapsPoiGovernment?: boolean;
+  mapsPoiMedical?: boolean;
+  mapsPoiSchool?: boolean;
+  mapsPoiPark?: boolean;
+  mapsPoiTransit?: boolean;
 };
 
 export type GpsTrackingConfig = Required<
@@ -61,6 +68,12 @@ export const DEFAULT_APP_SETTINGS: Required<
     | 'gpsOfflineQueueMaxItems'
     | 'gpsBackgroundTrackingEnabled'
     | 'gpsSnapToRoadsEnabled'
+    | 'mapsPoiBusiness'
+    | 'mapsPoiGovernment'
+    | 'mapsPoiMedical'
+    | 'mapsPoiSchool'
+    | 'mapsPoiPark'
+    | 'mapsPoiTransit'
   >
 > = {
   deviceSigninTokenExpirationDays: 270,
@@ -81,7 +94,13 @@ export const DEFAULT_APP_SETTINGS: Required<
   gpsStopMaxSpeedKmh: 8,
   gpsOfflineQueueMaxItems: 200,
   gpsBackgroundTrackingEnabled: true,
-    gpsSnapToRoadsEnabled: false,
+  gpsSnapToRoadsEnabled: false,
+  mapsPoiBusiness: true,
+  mapsPoiGovernment: true,
+  mapsPoiMedical: true,
+  mapsPoiSchool: true,
+  mapsPoiPark: true,
+  mapsPoiTransit: true,
 };
 
 export function mergeAppSettings(partial?: AppSettings | null): AppSettings {

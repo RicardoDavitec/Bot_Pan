@@ -18,6 +18,7 @@ import { UsersModule } from './users/users.module';
 import { AppReleasesModule } from './app-releases/app-releases.module';
 import { CaregiversModule } from './caregivers/caregivers.module';
 import { StationsModule } from './stations/stations.module';
+import { SnapModule } from './snap/snap.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { StationsModule } from './stations/stations.module';
     AppReleasesModule,
     CaregiversModule,
     StationsModule,
+    SnapModule,
   ],
   controllers: [AppController, HealthController, ConfigController],
   providers: [

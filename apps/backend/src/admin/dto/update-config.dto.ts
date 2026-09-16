@@ -99,4 +99,28 @@ export class UpdateConfigDto {
   @IsOptional()
   @IsBoolean()
   gpsSnapToRoadsEnabled?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  mapsPoiBusiness?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  mapsPoiGovernment?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  mapsPoiMedical?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  mapsPoiSchool?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  mapsPoiPark?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  mapsPoiTransit?: boolean;
 }

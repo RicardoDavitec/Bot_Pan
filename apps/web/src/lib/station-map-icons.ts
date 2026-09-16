@@ -27,7 +27,9 @@ export type LiveMapStation = {
   scheduleNotes?: string | null;
   lastPositionAt?: string | null;
   mobilityState?: StationMobilityState | null;
-  positionTrail?: { latitude: number; longitude: number }[];
+  positionTrail?: { latitude: number; longitude: number; snapSource?: string }[];
+  /** Geometria de rua ja persistida (flatten). Preferir sobre cordas entre pings. */
+  path?: { latitude: number; longitude: number }[];
 };
 
 const STATION_ICON_SIZE = 44;

@@ -11,6 +11,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import { isValidBrazilPhone, normalizePhoneDigits } from '../common/phone.util';
 import { CreateStationDto, ReportStationPositionDto, ReportStationPositionsBatchDto, UpdateStationDto } from './dto';
 import { haversineDistanceMeters } from './gps-tracking.util';
+import { overlayTrackFromRows } from '../snap/road-path';
+import { SnapService } from '../snap/snap.service';
 import { StationGpsMetricsService } from './station-gps-metrics.service';
 import { StationsStreamService } from './stations-stream.service';
 
@@ -27,7 +29,8 @@ const stationInclude = {
   trackerUser: { select: trackerUserSelect },
 } as const;
 
-const POSITION_TRAIL_LIMIT = 30;
+/** Ate 200 pontos — rastro longo (ex. Franca–Ituverava). Sem OSRM no GET. */
+const POSITION_TRAIL_LIMIT = Number.parseInt(process.env.MAPS_TRACK_MAX_POINTS ?? '200', 10) || 200;
 const POSITION_HISTORY_RETENTION = 500;
 
 type StationRecord = Prisma.StationGetPayload<{ include: typeof stationInclude }>;
@@ -71,6 +74,7 @@ export class StationsService {
     private readonly configService: ConfigAdminService,
     private readonly gpsMetricsService: StationGpsMetricsService,
     private readonly stationsStream: StationsStreamService,
+    private readonly snap: SnapService,
   ) {}
 
   getTrackingConfig() {
@@ -97,7 +101,10 @@ export class StationsService {
     });
 
     const mobileIds = stations.filter((s) => s.kind === StationKind.MOBILE).map((s) => s.id);
-    const trailsByStation = new Map<string, { latitude: number; longitude: number; capturedAt: Date }[]>();
+    const trailsByStation = new Map<
+      string,
+      { latitude: number; longitude: number; capturedAt: Date; snapSource: string; roadPath: unknown }[]
+    >();
 
     if (mobileIds.length > 0) {
       const trailResults = await Promise.all(
@@ -111,6 +118,8 @@ export class StationsService {
               latitude: true,
               longitude: true,
               capturedAt: true,
+              snapSource: true,
+              roadPath: true,
             },
           }),
         ),
@@ -126,22 +135,17 @@ export class StationsService {
     }
 
     const mapped = stations.map((station) => {
-      const rawTrail = (trailsByStation.get(station.id) ?? [])
-        .slice()
-        .reverse()
-        .map((point) => ({
-          latitude: point.latitude,
-          longitude: point.longitude,
-          capturedAt: point.capturedAt,
-        }));
+      const chronological = (trailsByStation.get(station.id) ?? []).slice().reverse();
+      const { points, path } = overlayTrackFromRows(chronological);
 
       return {
         ...mapStation(station),
-        positionTrail: rawTrail,
+        positionTrail: points,
+        path,
       };
     });
 
-    // GPS cru: nunca snapar no GET /stations/map (poll/SSE). Roads API faturava a cada leitura.
+    // Path ja gravado: nunca OSRM/Roads no GET /stations/map (poll/SSE).
     return mapped;
   }
 
@@ -350,7 +354,7 @@ export class StationsService {
     const lastPosition = await this.prisma.stationPosition.findFirst({
       where: { stationId },
       orderBy: { capturedAt: 'desc' },
-      select: { latitude: true, longitude: true },
+      select: { id: true, latitude: true, longitude: true, capturedAt: true, roadPath: true },
     });
 
     if (lastPosition && gpsConfig.gpsMinDistanceMeters > 0) {
@@ -370,12 +374,26 @@ export class StationsService {
       throw new BadRequestException('capturedAt invalido');
     }
 
+    const { snap: snapped, segment: roadGeom } = await this.snap.resolveWithSegment(
+      {
+        lat: dto.latitude,
+        lng: dto.longitude,
+        at: capturedAt,
+        accuracyM: dto.accuracyM,
+      },
+      lastPosition
+        ? { lat: lastPosition.latitude, lng: lastPosition.longitude, at: lastPosition.capturedAt }
+        : null,
+      stationId,
+    );
+    const roadPath = roadGeom?.map((p) => ({ lat: p.lat, lng: p.lng })) ?? undefined;
+
     const [station] = await this.prisma.$transaction([
       this.prisma.station.update({
         where: { id: stationId },
         data: {
-          latitude: dto.latitude,
-          longitude: dto.longitude,
+          latitude: snapped.latitude,
+          longitude: snapped.longitude,
           accuracyM: dto.accuracyM ?? null,
           lastPositionAt: capturedAt,
         },
@@ -384,19 +402,29 @@ export class StationsService {
       this.prisma.stationPosition.create({
         data: {
           stationId,
-          latitude: dto.latitude,
-          longitude: dto.longitude,
+          latitude: snapped.latitude,
+          longitude: snapped.longitude,
           accuracyM: dto.accuracyM ?? null,
+          snapSource: snapped.source,
+          roadPath,
           capturedAt,
         },
       }),
     ]);
 
+    const startOnRoad = roadGeom?.[0];
+    if (lastPosition && startOnRoad && lastPosition.roadPath == null) {
+      await this.prisma.stationPosition.update({
+        where: { id: lastPosition.id },
+        data: { latitude: startOnRoad.lat, longitude: startOnRoad.lng },
+      });
+    }
+
     await this.prunePositionHistory(stationId);
 
     await this.gpsMetricsService.processPosition(stationId, {
-      latitude: dto.latitude,
-      longitude: dto.longitude,
+      latitude: snapped.latitude,
+      longitude: snapped.longitude,
       capturedAt,
     });
 
@@ -418,25 +446,34 @@ export class StationsService {
       where: { stationId },
       orderBy: { capturedAt: 'desc' },
       take: POSITION_TRAIL_LIMIT,
-      select: { latitude: true, longitude: true, capturedAt: true },
+      select: {
+        latitude: true,
+        longitude: true,
+        capturedAt: true,
+        snapSource: true,
+        roadPath: true,
+      },
     });
     const mapped = mapStation(station);
-    const positionTrail = trailRows.slice().reverse();
+    const chronological = trailRows.slice().reverse();
+    const { points, path } = overlayTrackFromRows(chronological);
 
     this.stationsStream.emit({
       id: mapped.id,
       name: mapped.name,
       kind: mapped.kind,
       service: mapped.service,
-      latitude: mapped.latitude,
-      longitude: mapped.longitude,
+      latitude: station.latitude,
+      longitude: station.longitude,
       accuracyM: mapped.accuracyM,
       lastPositionAt: mapped.lastPositionAt?.toISOString?.() ?? String(mapped.lastPositionAt ?? ''),
-      positionTrail: positionTrail.map((point) => ({
+      positionTrail: points.map((point) => ({
         latitude: point.latitude,
         longitude: point.longitude,
         capturedAt: point.capturedAt.toISOString(),
+        snapSource: point.snapSource,
       })),
+      path,
     });
   }
 

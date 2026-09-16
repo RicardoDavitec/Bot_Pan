@@ -27,7 +27,7 @@
 4. **Não** ativar Roads. No admin Bot_Pan: Snap to Roads = Desligado. Sem `GOOGLE_ROADS_API_ENABLED=true` no `.env` do pânico.
 5. Billing: alerta de orçamento; filtrar SKU `Roads - Route Traveled`.
 
-O mapa de eventos desenha **GPS cru** (sem snap). Suficiente operacionalmente.
+Snap operacional: **OSRM local** (compartilhado com SAMU) na gravação GPS — ver `RUNBOOK_OSRM_SNAP.md` e `INTEGRACAO_OSRM_SAMU.md`. Mapa GET/SSE **não** chama OSRM nem Roads. Sem `GOOGLE_ROADS_API_ENABLED=true`.
 
 ## Chaves no APK (nao vao no `.env`)
 

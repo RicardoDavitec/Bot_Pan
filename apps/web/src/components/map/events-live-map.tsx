@@ -19,6 +19,11 @@ import {
 } from '../../lib/station-map-icons';
 import { urgencyClass } from '../../pages/admin/live-events-types';
 import { googleMapsLoaderOptions } from '../../lib/google-maps-loader';
+import {
+  DEFAULT_MAP_POI_FLAGS,
+  googleMapPoiStyles,
+  type MapPoiFlags,
+} from '../../lib/google-map-poi-styles';
 
 export type { LiveMapStation } from '../../lib/station-map-icons';
 
@@ -34,9 +39,10 @@ type EventsLiveMapProps = {
   greedyGestures?: boolean;
   enableHover?: boolean;
   trailVisibility?: TrailVisibility;
+  mapPoiFlags?: MapPoiFlags;
 };
 
-const DEFAULT_CENTER = { lat: -14.235, lng: -51.9253 };
+const DEFAULT_CENTER = { lat: -20.5386, lng: -47.4008 };
 const SINGLE_EVENT_ZOOM = 14;
 const MULTI_EVENT_PADDING = 76;
 const GoogleMapCompat = GoogleMap as unknown as React.ComponentType<any>;
@@ -51,6 +57,13 @@ function hasEventCoordinates(event: DisplayLiveEvent) {
   return hasCoordinates(event.latitude, event.longitude);
 }
 
+function stationOverlayPath(station: LiveMapStation) {
+  if (station.path && station.path.length >= 2) {
+    return toGoogleMapsPath(station.path);
+  }
+  return toGoogleMapsPath(station.positionTrail);
+}
+
 export function EventsLiveMap({
   apiKey,
   events,
@@ -62,6 +75,7 @@ export function EventsLiveMap({
   greedyGestures = false,
   enableHover = true,
   trailVisibility = { healthStations: true, panicStations: true, users: true },
+  mapPoiFlags = DEFAULT_MAP_POI_FLAGS,
 }: EventsLiveMapProps) {
   const { isLoaded, loadError } = useJsApiLoader(googleMapsLoaderOptions(apiKey ?? ''));
   const [authFailure, setAuthFailure] = useState(() => hasGoogleMapsAuthFailure());
@@ -74,7 +88,9 @@ export function EventsLiveMap({
 
   const mapRef = useRef<google.maps.Map | null>(null);
   const [mapInstance, setMapInstance] = useState<google.maps.Map | null>(null);
-  const lastBoundsSignature = useRef<string>('');
+  const fittedOnce = useRef(false);
+  const userMoved = useRef(false);
+  const lastSelectedId = useRef<string | null>(null);
 
   const mappableEvents = events.filter(hasEventCoordinates);
   const mappableStations = stations.filter((station) =>
@@ -83,6 +99,8 @@ export function EventsLiveMap({
   const selectedEvent = mappableEvents.find((ev) => ev.id === selectedEventId) ?? null;
   const hoveredEvent = mappableEvents.find((ev) => ev.id === hoveredEventId) ?? null;
   const infoEvent = selectedEvent ?? hoveredEvent;
+
+  const mapStyles = useMemo(() => googleMapPoiStyles(mapPoiFlags), [mapPoiFlags]);
 
   const trailOverlays = useMemo(() => {
     const overlays: MapTrailOverlay[] = [];
@@ -102,7 +120,7 @@ export function EventsLiveMap({
       if (!shouldShowStationTrail(station, trailVisibility)) continue;
       overlays.push({
         id: `station-${station.id}`,
-        path: toGoogleMapsPath(station.positionTrail),
+        path: stationOverlayPath(station),
         strokeColor: stationTrailColor(station),
         strokeOpacity: 0.85,
         strokeWeight: 3,
@@ -116,28 +134,8 @@ export function EventsLiveMap({
 
   useMapPolylines(mapInstance, trailOverlays);
 
-  const boundsSignature = useMemo(() => {
-    const eventPart = mappableEvents
-      .map((ev) => `${ev.id}:${ev.latitude}:${ev.longitude}:${ev.status}`)
-      .join('|');
-    const stationPart = mappableStations
-      .map((station) => `${station.id}:${station.latitude}:${station.longitude}:${station.kind}:${station.service}`)
-      .join('|');
-    return `${eventPart}::${stationPart}`;
-  }, [mappableEvents, mappableStations]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-
-    if (selectedEvent && hasEventCoordinates(selectedEvent)) {
-      map.panTo({ lat: Number(selectedEvent.latitude), lng: Number(selectedEvent.longitude) });
-      if ((map.getZoom() ?? 0) < SINGLE_EVENT_ZOOM) {
-        map.setZoom(SINGLE_EVENT_ZOOM);
-      }
-      return;
-    }
-
+  const fitIfNeeded = (map: google.maps.Map) => {
+    if (fittedOnce.current || userMoved.current) return;
     const totalPoints = mappableEvents.length + mappableStations.length;
     if (totalPoints === 0) return;
 
@@ -145,10 +143,7 @@ export function EventsLiveMap({
       const onlyEvent = mappableEvents[0];
       map.panTo({ lat: onlyEvent.latitude as number, lng: onlyEvent.longitude as number });
       map.setZoom(SINGLE_EVENT_ZOOM);
-      return;
-    }
-
-    if (lastBoundsSignature.current === boundsSignature) {
+      fittedOnce.current = true;
       return;
     }
 
@@ -159,9 +154,33 @@ export function EventsLiveMap({
     mappableStations.forEach((station) => {
       bounds.extend({ lat: station.latitude, lng: station.longitude });
     });
+    fittedOnce.current = true;
     map.fitBounds(bounds, MULTI_EVENT_PADDING);
-    lastBoundsSignature.current = boundsSignature;
-  }, [boundsSignature, mappableEvents, mappableStations, selectedEvent]);
+  };
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    fitIfNeeded(map);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fitBounds so uma vez; GPS nao recentra
+  }, [mappableEvents.length, mappableStations.length]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !selectedEventId) {
+      lastSelectedId.current = selectedEventId;
+      return;
+    }
+    if (lastSelectedId.current === selectedEventId) return;
+    lastSelectedId.current = selectedEventId;
+    const ev = mappableEvents.find((e) => e.id === selectedEventId);
+    if (!ev) return;
+    userMoved.current = true;
+    map.panTo({ lat: Number(ev.latitude), lng: Number(ev.longitude) });
+    if ((map.getZoom() ?? 0) < SINGLE_EVENT_ZOOM) {
+      map.setZoom(SINGLE_EVENT_ZOOM);
+    }
+  }, [selectedEventId, mappableEvents]);
 
   if (!apiKey) {
     return (
@@ -185,7 +204,7 @@ export function EventsLiveMap({
           Erro tipico: <code>ApiTargetBlockedMapError</code> — a chave permite so APIs Firebase e bloqueia{' '}
           <strong>Maps JavaScript API</strong>. Adicione essa API nas restricoes da Browser Key (ou crie chave
           dedicada para o mapa web). Veja{' '}
-          <code>docs/05-gestao-projeto/infra/GCP_VITAGUARD_FRANCA_CHAVES.md</code>.
+          <code>docs/05_progresso/infra/GCP_VITAGUARD_FRANCA_CHAVES.md</code>.
         </p>
       </div>
     );
@@ -208,10 +227,14 @@ export function EventsLiveMap({
     <GoogleMapCompat
       mapContainerClassName="events-map-canvas"
       center={DEFAULT_CENTER}
-      zoom={4}
+      zoom={13}
       onLoad={(map: google.maps.Map) => {
         mapRef.current = map;
+        map.addListener('dragstart', () => {
+          userMoved.current = true;
+        });
         setMapInstance(map);
+        fitIfNeeded(map);
       }}
       onUnmount={() => {
         mapRef.current = null;
@@ -225,12 +248,7 @@ export function EventsLiveMap({
         streetViewControl: false,
         mapTypeControl: false,
         gestureHandling: greedyGestures ? 'greedy' : 'auto',
-        styles: [
-          { featureType: 'poi', stylers: [{ visibility: 'off' }] },
-          { featureType: 'poi.business', stylers: [{ visibility: 'off' }] },
-          { featureType: 'poi.medical', stylers: [{ visibility: 'off' }] },
-          { featureType: 'transit', stylers: [{ visibility: 'off' }] },
-        ],
+        styles: mapStyles,
       }}
     >
       {mappableStations.map((station) => (

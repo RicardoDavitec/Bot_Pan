@@ -26,6 +26,12 @@ type AppSettings = {
   gpsOfflineQueueMaxItems?: number;
   gpsBackgroundTrackingEnabled?: boolean;
   gpsSnapToRoadsEnabled?: boolean;
+  mapsPoiBusiness?: boolean;
+  mapsPoiGovernment?: boolean;
+  mapsPoiMedical?: boolean;
+  mapsPoiSchool?: boolean;
+  mapsPoiPark?: boolean;
+  mapsPoiTransit?: boolean;
 };
 
 export default function AdminConfig({ accessToken }: { accessToken: string | null }) {
@@ -399,7 +405,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           </label>
 
           <label>
-            Snap to Roads (Google Roads API) — custo alto, desligado:
+            Snap to Roads (Google) — LEGADO, mantenha desligado:
             <div className="row">
               <button
                 className={`btn btn-sm ${settings.gpsSnapToRoadsEnabled === true ? 'btn-primary' : 'btn-ghost'}`}
@@ -418,10 +424,33 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
             </div>
           </label>
           <p className="muted small">
-            Não chama Roads no mapa/poll. Só tem efeito se o servidor tiver{' '}
-            <code>GOOGLE_ROADS_API_ENABLED=true</code> e a Roads API ligada no GCP. Trilha = GPS cru
-            (como o SAMU). Não religar sem cota e cache.
+            Snap operacional = <strong>OSRM</strong> na gravacao GPS (<code>SNAP_BACKEND</code>).
+            Roads permanece OFF (<code>GOOGLE_ROADS_API_ENABLED</code>). Ver{' '}
+            <code>docs/05_progresso/infra/RUNBOOK_OSRM_SNAP.md</code>.
           </p>
+
+          <fieldset className="muted" style={{ border: '1px solid #ddd', padding: '0.75rem', marginTop: '0.5rem' }}>
+            <legend>POI no mapa (Maps JS — sem Places API)</legend>
+            {(
+              [
+                ['mapsPoiBusiness', 'Comercio'],
+                ['mapsPoiGovernment', 'Governo'],
+                ['mapsPoiMedical', 'Saude'],
+                ['mapsPoiSchool', 'Escolas'],
+                ['mapsPoiPark', 'Parques'],
+                ['mapsPoiTransit', 'Transito'],
+              ] as const
+            ).map(([key, label]) => (
+              <label key={key} className="row" style={{ gap: '0.5rem', alignItems: 'center' }}>
+                <input
+                  type="checkbox"
+                  checked={settings[key] !== false}
+                  onChange={(e) => updateField(key, e.target.checked)}
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
 
           <div>
             <button className="btn btn-primary" onClick={save} disabled={saving}>

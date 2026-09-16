@@ -14,7 +14,9 @@ export type StationMapStreamPayload = {
     latitude: number;
     longitude: number;
     capturedAt: string;
+    snapSource?: string;
   }>;
+  path?: Array<{ latitude: number; longitude: number }>;
 };
 
 @Injectable()

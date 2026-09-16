@@ -16,6 +16,11 @@ import {
   type TrailVisibility,
 } from '../../lib/events-map-filters';
 import { normalizeLocationTrail } from '../../lib/location-trail';
+import {
+  DEFAULT_MAP_POI_FLAGS,
+  mapPoiFlagsFromSettings,
+  type MapPoiFlags,
+} from '../../lib/google-map-poi-styles';
 import { LiveEvent, canAdminAcknowledgeStatus, statusLabel } from './live-events-types';
 
 // ── UserDetailModal ──────────────────────────────────────────────────────────
@@ -250,6 +255,7 @@ export function EventsMapPage() {
   const [pendingRecognition, setPendingRecognition] = useState<LiveEvent | null>(null);
   const [isRecognizing, setIsRecognizing] = useState(false);
   const [mapStations, setMapStations] = useState<LiveMapStation[]>([]);
+  const [mapPoiFlags, setMapPoiFlags] = useState<MapPoiFlags>(DEFAULT_MAP_POI_FLAGS);
   const [trailVisibility, setTrailVisibility] = useState<TrailVisibility>(
     persistedUiState.trailVisibility,
   );
@@ -305,6 +311,17 @@ export function EventsMapPage() {
         // Mantem SSE/polling como fallback se a carga inicial falhar.
       });
   }, [accessToken, apiClient, historyFilter]);
+
+  useEffect(() => {
+    if (!accessToken) return;
+    const headers: HeadersInit = { Authorization: `Bearer ${accessToken}` };
+    fetch('/api/admin/config', { credentials: 'include', headers })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((cfg) => {
+        if (cfg) setMapPoiFlags(mapPoiFlagsFromSettings(cfg));
+      })
+      .catch(() => undefined);
+  }, [accessToken]);
 
   useEffect(() => {
     if (!accessToken) return;
@@ -803,6 +820,7 @@ export function EventsMapPage() {
             greedyGestures={!isDesktop}
             enableHover={enableHover}
             trailVisibility={trailVisibility}
+            mapPoiFlags={mapPoiFlags}
           />
         </section>
 
