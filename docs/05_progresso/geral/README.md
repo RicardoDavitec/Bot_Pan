@@ -18,6 +18,7 @@ Modulo = `geral` | pasta monorepo | modulo externo. Hierarquia S/P + comentarios
 
 | Data | Arquivo |
 |------|---------|
+| 2026-09-16 | [`SESSAO_2026-09-16_osrm_config_mapa.md`](SESSAO_2026-09-16_osrm_config_mapa.md) |
 | 2026-09-16 | OSRM rastro Bot_Pan (PR1–PR5) — ver planos acima |
 | 2026-08-26 | [`SESSAO_2026-08-26_comparacao_samu_google_apk.md`](SESSAO_2026-08-26_comparacao_samu_google_apk.md) |
 | 2026-07-22 | [`SESSAO_2026-07-22_retro-homolog-glpi.md`](SESSAO_2026-07-22_retro-homolog-glpi.md) |
