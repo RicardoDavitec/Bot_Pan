@@ -17,6 +17,8 @@ export type StationMapStreamPayload = {
     snapSource?: string;
   }>;
   path?: Array<{ latitude: number; longitude: number }>;
+  /** Segmentos apos split por gap — preferir no mapa. */
+  paths?: Array<Array<{ latitude: number; longitude: number }>>;
 };
 
 @Injectable()

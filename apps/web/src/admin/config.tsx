@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, type ReactNode } from 'react';
 import { stopEmergencyAlarm, testEmergencyAlarm } from './emergency-alarm';
 import {
   loadAlarmLocalSettings,
@@ -32,7 +32,41 @@ type AppSettings = {
   mapsPoiSchool?: boolean;
   mapsPoiPark?: boolean;
   mapsPoiTransit?: boolean;
+  mapsTrailGapMinutes?: number;
+  mapsTrailMaxPoints?: number;
+  mapsTrailLimitRecentWindow?: boolean;
+  mapsTrailMaxMinutes?: number;
 };
+
+function BoolCheck({
+  label,
+  hint,
+  checked,
+  onChange,
+  disabled,
+}: {
+  label: string;
+  hint?: ReactNode;
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <label className="bool-check">
+      <input
+        type="checkbox"
+        className="bool-check-input"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span className="bool-check-text">
+        <span className="bool-check-label">{label}</span>
+        {hint ? <span className="bool-check-hint">{hint}</span> : null}
+      </span>
+    </label>
+  );
+}
 
 export default function AdminConfig({ accessToken }: { accessToken: string | null }) {
   const [settings, setSettings] = useState<AppSettings>({});
@@ -94,34 +128,18 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
       <div className="card" style={{ maxWidth: 640, marginBottom: 16 }}>
         <p className="card-title">Prioridade: Alarmes de Eventos ao Vivo</p>
         <div className="stack">
-          <label>
-            <span>Alarme sonoro de novo evento de pânico/saúde</span>
-            <div className="row">
-              <button
-                className={`btn btn-sm ${alarmSettings.soundEnabled ? 'btn-primary' : 'btn-ghost'}`}
-                type="button"
-                onClick={() => updateAlarmField('soundEnabled', !alarmSettings.soundEnabled)}
-              >
-                {alarmSettings.soundEnabled ? '🔊 Ligado' : '🔇 Desligado'}
-              </button>
-            </div>
-          </label>
-
-          <label>
-            <span>Alarme visual forte (banner de urgência)</span>
-            <div className="row">
-              <button
-                className={`btn btn-sm ${alarmSettings.visualEnabled ? 'btn-danger' : 'btn-ghost'}`}
-                type="button"
-                onClick={() => updateAlarmField('visualEnabled', !alarmSettings.visualEnabled)}
-              >
-                {alarmSettings.visualEnabled ? '🚨 Ligado' : '🚫 Desligado'}
-              </button>
-            </div>
-          </label>
-          <p className="muted small">
-            Essas preferências são locais do navegador do operador e têm prioridade no painel de Eventos ao Vivo.
-          </p>
+          <BoolCheck
+            label="Alarme sonoro de novo evento de panico/saude"
+            hint="Preferencia local do navegador do operador."
+            checked={alarmSettings.soundEnabled}
+            onChange={(on) => updateAlarmField('soundEnabled', on)}
+          />
+          <BoolCheck
+            label="Alarme visual forte (banner de urgencia)"
+            hint="Preferencia local do navegador do operador."
+            checked={alarmSettings.visualEnabled}
+            onChange={(on) => updateAlarmField('visualEnabled', on)}
+          />
           <div className="row">
             <button
               className="btn btn-sm btn-ghost"
@@ -138,24 +156,21 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
             >
               {testingAlarm ? 'Testando...' : 'Testar alarme sonoro'}
             </button>
-            <button
-              className="btn btn-sm btn-ghost"
-              type="button"
-              onClick={() => stopEmergencyAlarm()}
-            >
+            <button className="btn btn-sm btn-ghost" type="button" onClick={() => stopEmergencyAlarm()}>
               Parar teste
             </button>
           </div>
         </div>
       </div>
+
       <div className="card" style={{ maxWidth: 640 }}>
-        <p className="card-title">Parâmetros de Operação e Escalonamento</p>
+        <p className="card-title">Parametros de Operacao e Escalonamento</p>
         <p className="muted small" style={{ marginTop: -8, marginBottom: 12 }}>
-          Agrupa as variáveis técnicas que controlam expiração, senha e janelas de escalonamento dos alertas.
+          Agrupa as variaveis tecnicas que controlam expiracao, senha e janelas de escalonamento dos alertas.
         </p>
         <div className="form">
           <label>
-            Dias de expiração do token de dispositivo:
+            Dias de expiracao do token de dispositivo:
             <input
               type="number"
               className="input-numeric-7"
@@ -165,7 +180,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           </label>
 
           <label>
-            Dias de expiração do refresh token:
+            Dias de expiracao do refresh token:
             <input
               type="number"
               className="input-numeric-7"
@@ -175,7 +190,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           </label>
 
           <label>
-            Meses para expiração de senha:
+            Meses para expiracao de senha:
             <input
               type="number"
               className="input-numeric-7"
@@ -185,7 +200,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           </label>
 
           <label>
-            Tamanho mínimo da senha:
+            Tamanho minimo da senha:
             <input
               type="number"
               className="input-numeric-7"
@@ -195,7 +210,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           </label>
 
           <label>
-            SLA de escalonamento do evento de pânico (segundos):
+            SLA de escalonamento do evento de panico (segundos):
             <input
               type="number"
               className="input-numeric-7"
@@ -206,7 +221,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           </label>
 
           <label>
-            SLA de escalonamento da emergência médica (segundos):
+            SLA de escalonamento da emergencia medica (segundos):
             <input
               type="number"
               className="input-numeric-7"
@@ -220,28 +235,14 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
             Reenvio push ao contato (Plano H)
           </p>
           <p className="muted small" style={{ marginTop: -8, marginBottom: 8 }}>
-            Reenvia push hibrido enquanto o evento estiver OPEN e o contato nao reconhecer. Valores aplicam no proximo ciclo do worker (segundos), sem restart.
+            Reenvia push hibrido enquanto o evento estiver OPEN e o contato nao reconhecer.
           </p>
 
-          <label>
-            Reenvio push habilitado:
-            <div className="row">
-              <button
-                className={`btn btn-sm ${settings.panicPushReminderEnabled !== false ? 'btn-primary' : 'btn-ghost'}`}
-                type="button"
-                onClick={() => updateField('panicPushReminderEnabled', true)}
-              >
-                Ligado
-              </button>
-              <button
-                className={`btn btn-sm ${settings.panicPushReminderEnabled === false ? 'btn-danger' : 'btn-ghost'}`}
-                type="button"
-                onClick={() => updateField('panicPushReminderEnabled', false)}
-              >
-                Desligado
-              </button>
-            </div>
-          </label>
+          <BoolCheck
+            label="Reenvio push habilitado"
+            checked={settings.panicPushReminderEnabled !== false}
+            onChange={(on) => updateField('panicPushReminderEnabled', on)}
+          />
 
           <label>
             Intervalo entre reenvios (segundos):
@@ -268,37 +269,23 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
 
           <div>
             <button className="btn btn-primary" onClick={save} disabled={saving}>
-              {saving ? 'Salvando...' : '💾 Salvar configurações'}
+              {saving ? 'Salvando...' : 'Salvar configuracoes'}
             </button>
           </div>
         </div>
       </div>
 
       <div className="card" style={{ maxWidth: 640, marginTop: 16 }}>
-        <p className="card-title">Rastreio por GPS (estações móveis)</p>
+        <p className="card-title">Rastreio por GPS (estacoes moveis)</p>
         <p className="muted small" style={{ marginTop: -8, marginBottom: 12 }}>
-          Parâmetros do rastreador SAMU/ambulância e alinhamento da trilha ao eixo viário (Google Roads API).
+          Parametros do rastreador e overlay do mapa (split por gap / janela recente). Snap operacional = OSRM.
         </p>
         <div className="form">
-          <label>
-            Rastreio GPS habilitado:
-            <div className="row">
-              <button
-                className={`btn btn-sm ${settings.gpsTrackingEnabled !== false ? 'btn-primary' : 'btn-ghost'}`}
-                type="button"
-                onClick={() => updateField('gpsTrackingEnabled', true)}
-              >
-                Ligado
-              </button>
-              <button
-                className={`btn btn-sm ${settings.gpsTrackingEnabled === false ? 'btn-danger' : 'btn-ghost'}`}
-                type="button"
-                onClick={() => updateField('gpsTrackingEnabled', false)}
-              >
-                Desligado
-              </button>
-            </div>
-          </label>
+          <BoolCheck
+            label="Rastreio GPS habilitado"
+            checked={settings.gpsTrackingEnabled !== false}
+            onChange={(on) => updateField('gpsTrackingEnabled', on)}
+          />
 
           <label>
             Intervalo de envio (segundos):
@@ -313,7 +300,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           </label>
 
           <label>
-            Distância mínima entre pontos (metros):
+            Distancia minima entre pontos (metros):
             <input
               type="number"
               className="input-numeric-5"
@@ -325,7 +312,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           </label>
 
           <label>
-            Acurácia máxima aceita (metros):
+            Acuracia maxima aceita (metros):
             <input
               type="number"
               className="input-numeric-5"
@@ -349,7 +336,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           </label>
 
           <label>
-            Parada mínima para atendimento (segundos):
+            Parada minima para atendimento (segundos):
             <input
               type="number"
               className="input-numeric-5"
@@ -361,7 +348,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           </label>
 
           <label>
-            Velocidade máxima considerada parado (km/h):
+            Velocidade maxima considerada parado (km/h):
             <input
               type="number"
               className="input-numeric-5"
@@ -384,50 +371,70 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
             />
           </label>
 
+          <BoolCheck
+            label="Rastreio em segundo plano (FGS)"
+            checked={settings.gpsBackgroundTrackingEnabled !== false}
+            onChange={(on) => updateField('gpsBackgroundTrackingEnabled', on)}
+          />
+
+          <BoolCheck
+            label="Snap to Roads (Google) — legado"
+            hint="Mantenha desmarcado. Snap operacional = OSRM (SNAP_BACKEND)."
+            checked={settings.gpsSnapToRoadsEnabled === true}
+            onChange={(on) => updateField('gpsSnapToRoadsEnabled', on)}
+          />
+
+          <p className="card-title" style={{ marginTop: 16 }}>
+            Overlay do mapa (polyline)
+          </p>
+          <p className="muted small" style={{ marginTop: -8, marginBottom: 8 }}>
+            Controla cordas entre missoes antigas: gap, quantidade de pontos e janela recente.
+          </p>
+
           <label>
-            Rastreio em segundo plano (FGS):
-            <div className="row">
-              <button
-                className={`btn btn-sm ${settings.gpsBackgroundTrackingEnabled !== false ? 'btn-primary' : 'btn-ghost'}`}
-                type="button"
-                onClick={() => updateField('gpsBackgroundTrackingEnabled', true)}
-              >
-                Ligado
-              </button>
-              <button
-                className={`btn btn-sm ${settings.gpsBackgroundTrackingEnabled === false ? 'btn-danger' : 'btn-ghost'}`}
-                type="button"
-                onClick={() => updateField('gpsBackgroundTrackingEnabled', false)}
-              >
-                Desligado
-              </button>
-            </div>
+            Tempo de gap (minutos):
+            <input
+              type="number"
+              className="input-numeric-5"
+              min={1}
+              max={1440}
+              value={settings.mapsTrailGapMinutes ?? ''}
+              onChange={(e) => updateField('mapsTrailGapMinutes', Number(e.target.value))}
+            />
           </label>
 
           <label>
-            Snap to Roads (Google) — LEGADO, mantenha desligado:
-            <div className="row">
-              <button
-                className={`btn btn-sm ${settings.gpsSnapToRoadsEnabled === true ? 'btn-primary' : 'btn-ghost'}`}
-                type="button"
-                onClick={() => updateField('gpsSnapToRoadsEnabled', true)}
-              >
-                Ligado
-              </button>
-              <button
-                className={`btn btn-sm ${settings.gpsSnapToRoadsEnabled !== true ? 'btn-danger' : 'btn-ghost'}`}
-                type="button"
-                onClick={() => updateField('gpsSnapToRoadsEnabled', false)}
-              >
-                Desligado
-              </button>
-            </div>
+            Quantidade de pontos do polyline:
+            <input
+              type="number"
+              className="input-numeric-5"
+              min={2}
+              max={500}
+              value={settings.mapsTrailMaxPoints ?? ''}
+              onChange={(e) => updateField('mapsTrailMaxPoints', Number(e.target.value))}
+            />
           </label>
-          <p className="muted small">
-            Snap operacional = <strong>OSRM</strong> na gravacao GPS (<code>SNAP_BACKEND</code>).
-            Roads permanece OFF (<code>GOOGLE_ROADS_API_ENABLED</code>). Ver{' '}
-            <code>docs/05_progresso/infra/RUNBOOK_OSRM_SNAP.md</code>.
-          </p>
+
+          <BoolCheck
+            label="Limitar a janela recente"
+            hint="Quando marcado, so exibe posicoes dentro dos minutos abaixo."
+            checked={settings.mapsTrailLimitRecentWindow !== false}
+            onChange={(on) => updateField('mapsTrailLimitRecentWindow', on)}
+          />
+
+          {settings.mapsTrailLimitRecentWindow !== false && (
+            <label>
+              Janela recente (minutos):
+              <input
+                type="number"
+                className="input-numeric-5"
+                min={5}
+                max={10080}
+                value={settings.mapsTrailMaxMinutes ?? ''}
+                onChange={(e) => updateField('mapsTrailMaxMinutes', Number(e.target.value))}
+              />
+            </label>
+          )}
 
           <fieldset className="muted" style={{ border: '1px solid #ddd', padding: '0.75rem', marginTop: '0.5rem' }}>
             <legend>POI no mapa (Maps JS — sem Places API)</legend>
@@ -441,20 +448,18 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
                 ['mapsPoiTransit', 'Transito'],
               ] as const
             ).map(([key, label]) => (
-              <label key={key} className="row" style={{ gap: '0.5rem', alignItems: 'center' }}>
-                <input
-                  type="checkbox"
-                  checked={settings[key] !== false}
-                  onChange={(e) => updateField(key, e.target.checked)}
-                />
-                {label}
-              </label>
+              <BoolCheck
+                key={key}
+                label={label}
+                checked={settings[key] !== false}
+                onChange={(on) => updateField(key, on)}
+              />
             ))}
           </fieldset>
 
           <div>
             <button className="btn btn-primary" onClick={save} disabled={saving}>
-              {saving ? 'Salvando...' : '💾 Salvar configurações'}
+              {saving ? 'Salvando...' : 'Salvar configuracoes'}
             </button>
           </div>
         </div>

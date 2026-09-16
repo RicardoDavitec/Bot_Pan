@@ -28,6 +28,11 @@ export type AppSettings = {
   mapsPoiSchool?: boolean;
   mapsPoiPark?: boolean;
   mapsPoiTransit?: boolean;
+  /** Overlay do mapa — split por gap e janela recente (sem OSRM no GET). */
+  mapsTrailGapMinutes?: number;
+  mapsTrailMaxPoints?: number;
+  mapsTrailLimitRecentWindow?: boolean;
+  mapsTrailMaxMinutes?: number;
 };
 
 export type GpsTrackingConfig = Required<
@@ -74,6 +79,10 @@ export const DEFAULT_APP_SETTINGS: Required<
     | 'mapsPoiSchool'
     | 'mapsPoiPark'
     | 'mapsPoiTransit'
+    | 'mapsTrailGapMinutes'
+    | 'mapsTrailMaxPoints'
+    | 'mapsTrailLimitRecentWindow'
+    | 'mapsTrailMaxMinutes'
   >
 > = {
   deviceSigninTokenExpirationDays: 270,
@@ -101,6 +110,10 @@ export const DEFAULT_APP_SETTINGS: Required<
   mapsPoiSchool: true,
   mapsPoiPark: true,
   mapsPoiTransit: true,
+  mapsTrailGapMinutes: 10,
+  mapsTrailMaxPoints: 200,
+  mapsTrailLimitRecentWindow: true,
+  mapsTrailMaxMinutes: 120,
 };
 
 export function mergeAppSettings(partial?: AppSettings | null): AppSettings {
@@ -179,4 +192,40 @@ export function normalizeGpsOfflineQueueMaxItems(value: number | undefined): num
   const candidate = Number(value);
   if (!Number.isFinite(candidate)) return DEFAULT_APP_SETTINGS.gpsOfflineQueueMaxItems;
   return Math.min(1000, Math.max(10, Math.floor(candidate)));
+}
+
+export type MapsTrailDisplayConfig = {
+  mapsTrailGapMinutes: number;
+  mapsTrailMaxPoints: number;
+  mapsTrailLimitRecentWindow: boolean;
+  mapsTrailMaxMinutes: number;
+};
+
+export function extractMapsTrailDisplayConfig(settings: AppSettings): MapsTrailDisplayConfig {
+  const merged = mergeAppSettings(settings);
+  return {
+    mapsTrailGapMinutes: normalizeMapsTrailGapMinutes(merged.mapsTrailGapMinutes),
+    mapsTrailMaxPoints: normalizeMapsTrailMaxPoints(merged.mapsTrailMaxPoints),
+    mapsTrailLimitRecentWindow:
+      merged.mapsTrailLimitRecentWindow ?? DEFAULT_APP_SETTINGS.mapsTrailLimitRecentWindow,
+    mapsTrailMaxMinutes: normalizeMapsTrailMaxMinutes(merged.mapsTrailMaxMinutes),
+  };
+}
+
+export function normalizeMapsTrailGapMinutes(value: number | undefined): number {
+  const candidate = Number(value);
+  if (!Number.isFinite(candidate)) return DEFAULT_APP_SETTINGS.mapsTrailGapMinutes;
+  return Math.min(1440, Math.max(1, Math.floor(candidate)));
+}
+
+export function normalizeMapsTrailMaxPoints(value: number | undefined): number {
+  const candidate = Number(value);
+  if (!Number.isFinite(candidate)) return DEFAULT_APP_SETTINGS.mapsTrailMaxPoints;
+  return Math.min(500, Math.max(2, Math.floor(candidate)));
+}
+
+export function normalizeMapsTrailMaxMinutes(value: number | undefined): number {
+  const candidate = Number(value);
+  if (!Number.isFinite(candidate)) return DEFAULT_APP_SETTINGS.mapsTrailMaxMinutes;
+  return Math.min(10080, Math.max(5, Math.floor(candidate)));
 }

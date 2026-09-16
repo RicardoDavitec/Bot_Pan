@@ -1,4 +1,4 @@
-import { downsampleRoadPath, flattenTrackPath, isExcessiveDetour, parseRoadPath } from './road-path';
+import { downsampleRoadPath, flattenTrackPath, isExcessiveDetour, parseRoadPath, splitRowsByGap } from './road-path';
 
 describe('road-path', () => {
   it('parseRoadPath aceita lat/lng', () => {
@@ -48,5 +48,22 @@ describe('road-path', () => {
     ];
     expect(isExcessiveDetour(loop, from, to)).toBe(true);
     expect(isExcessiveDetour([from, to], from, to)).toBe(false);
+  });
+
+  it('splitRowsByGap parte missoes com intervalo acima do gap', () => {
+    const t0 = new Date('2026-07-01T10:00:00Z');
+    const t1 = new Date('2026-07-01T10:05:00Z');
+    const t2 = new Date('2026-07-01T12:00:00Z');
+    const segments = splitRowsByGap(
+      [
+        { capturedAt: t0, id: 'a' },
+        { capturedAt: t1, id: 'b' },
+        { capturedAt: t2, id: 'c' },
+      ],
+      10 * 60_000,
+    );
+    expect(segments).toHaveLength(2);
+    expect(segments[0].map((r) => r.id)).toEqual(['a', 'b']);
+    expect(segments[1].map((r) => r.id)).toEqual(['c']);
   });
 });

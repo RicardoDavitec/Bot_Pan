@@ -113,11 +113,9 @@ export function AdminLayout() {
                 </NavLink>
               </NavGroup>
 
-              <NavGroup label="Configurações">
-                <NavLink to="/admin/config" className={navClass}>
-                  Configurações
-                </NavLink>
-              </NavGroup>
+              <NavLink to="/admin/config" className={navClass}>
+                Configurações
+              </NavLink>
 
               <a
                 href="/politicas/"

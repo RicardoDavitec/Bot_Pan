@@ -23,5 +23,9 @@
   "mapsPoiMedical": true,
   "mapsPoiSchool": true,
   "mapsPoiPark": true,
-  "mapsPoiTransit": true
+  "mapsPoiTransit": true,
+  "mapsTrailGapMinutes": 10,
+  "mapsTrailMaxPoints": 200,
+  "mapsTrailLimitRecentWindow": true,
+  "mapsTrailMaxMinutes": 120
 }

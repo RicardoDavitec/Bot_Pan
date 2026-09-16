@@ -30,6 +30,8 @@ export type LiveMapStation = {
   positionTrail?: { latitude: number; longitude: number; snapSource?: string }[];
   /** Geometria de rua ja persistida (flatten). Preferir sobre cordas entre pings. */
   path?: { latitude: number; longitude: number }[];
+  /** Segmentos separados por gap temporal (evita cordas entre missoes). */
+  paths?: { latitude: number; longitude: number }[][];
 };
 
 const STATION_ICON_SIZE = 44;

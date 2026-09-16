@@ -57,11 +57,15 @@ function hasEventCoordinates(event: DisplayLiveEvent) {
   return hasCoordinates(event.latitude, event.longitude);
 }
 
-function stationOverlayPath(station: LiveMapStation) {
-  if (station.path && station.path.length >= 2) {
-    return toGoogleMapsPath(station.path);
+function stationOverlayPaths(station: LiveMapStation) {
+  if (station.paths && station.paths.length > 0) {
+    return station.paths.map((segment) => toGoogleMapsPath(segment)).filter((path) => path.length >= 2);
   }
-  return toGoogleMapsPath(station.positionTrail);
+  if (station.path && station.path.length >= 2) {
+    return [toGoogleMapsPath(station.path)];
+  }
+  const fallback = toGoogleMapsPath(station.positionTrail);
+  return fallback.length >= 2 ? [fallback] : [];
 }
 
 export function EventsLiveMap({
@@ -118,14 +122,17 @@ export function EventsLiveMap({
 
     for (const station of mappableStations) {
       if (!shouldShowStationTrail(station, trailVisibility)) continue;
-      overlays.push({
-        id: `station-${station.id}`,
-        path: stationOverlayPath(station),
-        strokeColor: stationTrailColor(station),
-        strokeOpacity: 0.85,
-        strokeWeight: 3,
-        dashed: false,
-        zIndex: 1,
+      const segments = stationOverlayPaths(station);
+      segments.forEach((path, index) => {
+        overlays.push({
+          id: `station-${station.id}-${index}`,
+          path,
+          strokeColor: stationTrailColor(station),
+          strokeOpacity: 0.85,
+          strokeWeight: 3,
+          dashed: false,
+          zIndex: 1,
+        });
       });
     }
 

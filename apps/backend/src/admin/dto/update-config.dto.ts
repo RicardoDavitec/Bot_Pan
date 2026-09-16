@@ -123,4 +123,26 @@ export class UpdateConfigDto {
   @IsOptional()
   @IsBoolean()
   mapsPoiTransit?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(1440)
+  mapsTrailGapMinutes?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(2)
+  @Max(500)
+  mapsTrailMaxPoints?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  mapsTrailLimitRecentWindow?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(5)
+  @Max(10080)
+  mapsTrailMaxMinutes?: number;
 }

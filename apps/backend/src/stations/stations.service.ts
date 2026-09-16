@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, StationKind } from '@prisma/client';
-import { extractGpsTrackingConfig } from '../admin/app-settings.types';
+import { extractGpsTrackingConfig, extractMapsTrailDisplayConfig } from '../admin/app-settings.types';
 import { ConfigAdminService } from '../admin/config.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { isValidBrazilPhone, normalizePhoneDigits } from '../common/phone.util';
@@ -29,8 +29,6 @@ const stationInclude = {
   trackerUser: { select: trackerUserSelect },
 } as const;
 
-/** Ate 200 pontos — rastro longo (ex. Franca–Ituverava). Sem OSRM no GET. */
-const POSITION_TRAIL_LIMIT = Number.parseInt(process.env.MAPS_TRACK_MAX_POINTS ?? '200', 10) || 200;
 const POSITION_HISTORY_RETENTION = 500;
 
 type StationRecord = Prisma.StationGetPayload<{ include: typeof stationInclude }>;
@@ -90,6 +88,16 @@ export class StationsService {
   }
 
   async findMap() {
+    const trailCfg = extractMapsTrailDisplayConfig(this.configService.read());
+    const envMax = Number.parseInt(process.env.MAPS_TRACK_MAX_POINTS ?? '', 10);
+    const trailLimit =
+      Number.isFinite(envMax) && envMax > 0 ? envMax : trailCfg.mapsTrailMaxPoints;
+    const gapMs = trailCfg.mapsTrailGapMinutes * 60_000;
+    const since =
+      trailCfg.mapsTrailLimitRecentWindow
+        ? new Date(Date.now() - trailCfg.mapsTrailMaxMinutes * 60_000)
+        : undefined;
+
     const stations = await this.prisma.station.findMany({
       where: {
         active: true,
@@ -110,9 +118,12 @@ export class StationsService {
       const trailResults = await Promise.all(
         mobileIds.map((stationId) =>
           this.prisma.stationPosition.findMany({
-            where: { stationId },
+            where: {
+              stationId,
+              ...(since ? { capturedAt: { gte: since } } : {}),
+            },
             orderBy: { capturedAt: 'desc' },
-            take: POSITION_TRAIL_LIMIT,
+            take: trailLimit,
             select: {
               stationId: true,
               latitude: true,
@@ -136,12 +147,13 @@ export class StationsService {
 
     const mapped = stations.map((station) => {
       const chronological = (trailsByStation.get(station.id) ?? []).slice().reverse();
-      const { points, path } = overlayTrackFromRows(chronological);
+      const { points, path, paths } = overlayTrackFromRows(chronological, { gapMs });
 
       return {
         ...mapStation(station),
         positionTrail: points,
         path,
+        paths,
       };
     });
 
@@ -442,10 +454,23 @@ export class StationsService {
     });
     if (!station || station.latitude == null || station.longitude == null) return;
 
+    const trailCfg = extractMapsTrailDisplayConfig(this.configService.read());
+    const envMax = Number.parseInt(process.env.MAPS_TRACK_MAX_POINTS ?? '', 10);
+    const trailLimit =
+      Number.isFinite(envMax) && envMax > 0 ? envMax : trailCfg.mapsTrailMaxPoints;
+    const gapMs = trailCfg.mapsTrailGapMinutes * 60_000;
+    const since =
+      trailCfg.mapsTrailLimitRecentWindow
+        ? new Date(Date.now() - trailCfg.mapsTrailMaxMinutes * 60_000)
+        : undefined;
+
     const trailRows = await this.prisma.stationPosition.findMany({
-      where: { stationId },
+      where: {
+        stationId,
+        ...(since ? { capturedAt: { gte: since } } : {}),
+      },
       orderBy: { capturedAt: 'desc' },
-      take: POSITION_TRAIL_LIMIT,
+      take: trailLimit,
       select: {
         latitude: true,
         longitude: true,
@@ -456,7 +481,7 @@ export class StationsService {
     });
     const mapped = mapStation(station);
     const chronological = trailRows.slice().reverse();
-    const { points, path } = overlayTrackFromRows(chronological);
+    const { points, path, paths } = overlayTrackFromRows(chronological, { gapMs });
 
     this.stationsStream.emit({
       id: mapped.id,
@@ -474,6 +499,7 @@ export class StationsService {
         snapSource: point.snapSource,
       })),
       path,
+      paths,
     });
   }
 

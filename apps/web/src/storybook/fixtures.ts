@@ -128,6 +128,16 @@ export type MockAppSettings = {
   gpsOfflineQueueMaxItems?: number;
   gpsBackgroundTrackingEnabled?: boolean;
   gpsSnapToRoadsEnabled?: boolean;
+  mapsPoiBusiness?: boolean;
+  mapsPoiGovernment?: boolean;
+  mapsPoiMedical?: boolean;
+  mapsPoiSchool?: boolean;
+  mapsPoiPark?: boolean;
+  mapsPoiTransit?: boolean;
+  mapsTrailGapMinutes?: number;
+  mapsTrailMaxPoints?: number;
+  mapsTrailLimitRecentWindow?: boolean;
+  mapsTrailMaxMinutes?: number;
 };
 
 export type MockAppRelease = {
@@ -357,6 +367,10 @@ export function createDefaultMockStore(): MockStoreData {
       gpsOfflineQueueMaxItems: 200,
       gpsBackgroundTrackingEnabled: true,
       gpsSnapToRoadsEnabled: false,
+      mapsTrailGapMinutes: 10,
+      mapsTrailMaxPoints: 200,
+      mapsTrailLimitRecentWindow: true,
+      mapsTrailMaxMinutes: 120,
     },
     appReleases: createDefaultAppReleases(),
   };

@@ -104,11 +104,43 @@ export function flattenTrackPath(
   return out;
 }
 
-export function overlayTrackFromRows<T extends { latitude: number; longitude: number; roadPath?: unknown }>(
+/** Parte a serie cronologica quando o intervalo entre pings excede o gap (evita cordas entre missões). */
+export function splitRowsByGap<T extends { capturedAt: Date }>(rows: T[], gapMs: number): T[][] {
+  if (rows.length === 0) return [];
+  const segments: T[][] = [];
+  let current: T[] = [rows[0]];
+  for (let i = 1; i < rows.length; i += 1) {
+    const prev = rows[i - 1];
+    const next = rows[i];
+    const delta = next.capturedAt.getTime() - prev.capturedAt.getTime();
+    if (Number.isFinite(gapMs) && gapMs > 0 && delta > gapMs) {
+      segments.push(current);
+      current = [next];
+      continue;
+    }
+    current.push(next);
+  }
+  segments.push(current);
+  return segments;
+}
+
+export function overlayTrackFromRows<T extends {
+  latitude: number;
+  longitude: number;
+  capturedAt: Date;
+  roadPath?: unknown;
+}>(
   rows: T[],
-): { points: Array<Omit<T, 'roadPath'>>; path: RoadLatLng[] } {
-  const path = flattenTrackPath(rows);
+  options?: { gapMs?: number },
+): { points: Array<Omit<T, 'roadPath'>>; path: RoadLatLng[]; paths: RoadLatLng[][] } {
+  const gapMs = options?.gapMs;
+  const segments =
+    gapMs != null && gapMs > 0 ? splitRowsByGap(rows, gapMs) : rows.length ? [rows] : [];
+  const paths = segments
+    .map((segment) => flattenTrackPath(segment))
+    .filter((path) => path.length >= 2);
+  const path = paths[0] ?? [];
   const points = rows.map(({ roadPath: _ignored, ...rest }) => rest as Omit<T, 'roadPath'>);
-  return { points, path };
+  return { points, path, paths };
 }
 
