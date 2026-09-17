@@ -7,6 +7,7 @@ import { CAMOUFLAGE_APP_NAME, camouflageCopy } from '@/lib/camouflage-copy';
 import { getDisguiseMode, subscribeDisguiseMode } from '@/lib/settings';
 import { bootstrapUserFloatingBubble } from '@/lib/user-floating-lifecycle';
 import { restoreUserFloatingBubble } from '@/lib/user-floating-bubble';
+import { useSamuCapabilities } from '@/lib/use-samu-capabilities';
 
 function handleFloatingDeepLink(url: string, router: ReturnType<typeof useRouter>) {
   if (/panic-home/i.test(url)) {
@@ -21,6 +22,7 @@ function handleFloatingDeepLink(url: string, router: ReturnType<typeof useRouter
 export default function TabsLayout() {
   const router = useRouter();
   const [disguiseMode, setDisguiseMode] = useState(false);
+  const samuCaps = useSamuCapabilities();
 
   useEffect(() => {
     getDisguiseMode().then(setDisguiseMode).catch(() => {});
@@ -101,9 +103,18 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="received"
         options={{
-          title: 'Alertas recebidos',
-          tabBarLabel: 'Alertas',
+          title: 'Alerta',
+          tabBarLabel: 'Alerta',
           tabBarIcon: ({ color, size }) => <Ionicons name="notifications" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="samu"
+        options={{
+          title: 'SAMU 192',
+          tabBarLabel: '192',
+          href: samuCaps.integrationEnabled ? '/(tabs)/samu' : null,
+          tabBarIcon: ({ color, size }) => <Ionicons name="call" size={size} color={color} />,
         }}
       />
       <Tabs.Screen
@@ -117,9 +128,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="history"
         options={{
-          title: 'Histórico de envios',
-          tabBarLabel: 'Histórico',
-          tabBarIcon: ({ color, size }) => <Ionicons name="document-text-outline" size={size} color={color} />,
+          href: null,
         }}
       />
       <Tabs.Screen

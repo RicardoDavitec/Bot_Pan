@@ -55,7 +55,6 @@ import {
   syncUserFloatingBubble,
 } from '@/lib/user-floating-bubble';
 import { CAMOUFLAGE_APP_NAME } from '@/lib/camouflage-copy';
-import { SamuCruActions } from '@/components/SamuCruActions';
 
 function stripDigits(s: string) {
   return s.replace(/\D/g, '');
@@ -434,8 +433,6 @@ export default function ProfileScreen() {
           <Text style={styles.logoutButtonText}>Sair da conta</Text>
         </TouchableOpacity>
       </View>
-
-      <SamuCruActions />
 
       {linkedStation ? (
         <View style={styles.card}>

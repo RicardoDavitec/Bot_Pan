@@ -26,14 +26,19 @@ type ChatMsg = {
 };
 
 type Props = {
+  /** Ocultar em modo camuflado na aba principal. */
   hidden?: boolean;
+  /** `panel` = aba 192; `inline` legado (nao usar na home). */
+  variant?: 'panel' | 'inline';
 };
 
-/** I4.P3 — zero botoes se mestre/flags off. Nao substitui tel: dos contatos. */
-export function SamuCruActions({ hidden = false }: Props) {
+/**
+ * Integracao SAMU CRU (I4/I5) — separada do fluxo Safe Vida (panico/saude na aba principal).
+ */
+export function SamuCruActions({ hidden = false, variant = 'panel' }: Props) {
   const caps = useSamuCapabilities();
   const [busy, setBusy] = useState(false);
-  const [chatOpen, setChatOpen] = useState(Boolean(getSamuCruAttendanceId()));
+  const [chatOpen, setChatOpen] = useState(false);
   const [attendanceId, setAttendanceId] = useState<string | null>(getSamuCruAttendanceId());
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [body, setBody] = useState('');
@@ -49,16 +54,20 @@ export function SamuCruActions({ hidden = false }: Props) {
     return () => clearInterval(id);
   }, [attendanceId, caps, chatOpen]);
 
-  if (hidden || !hasAnySamuCruAction(caps)) return null;
+  if (hidden) return null;
+  if (variant === 'inline' && !hasAnySamuCruAction(caps)) return null;
+  if (variant === 'panel' && !caps.integrationEnabled) return null;
 
   const pstn = caps.emergencyPstn || '192';
+  const sosDone = Boolean(attendanceId);
+  const chatAllowed = sosDone && isSamuFeatureOn(caps, 'chat');
 
   async function requestSos() {
     setBusy(true);
     try {
       const perm = await Location.requestForegroundPermissionsAsync();
       if (perm.status !== 'granted') {
-        Alert.alert('GPS', 'Permita o GPS para pedir socorro.');
+        Alert.alert('GPS', 'Permita o GPS para pedir socorro ao SAMU.');
         return;
       }
       const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
@@ -68,10 +77,11 @@ export function SamuCruActions({ hidden = false }: Props) {
       });
       setSamuCruAttendanceId(result.attendanceId);
       setAttendanceId(result.attendanceId);
-      setChatOpen(true);
-      Alert.alert('Socorro', `Protocolo ${result.protocolCode}`);
+      setChatOpen(false);
+      Alert.alert('SAMU', `Pedido registrado. Protocolo ${result.protocolCode}`);
     } catch (err) {
-      Alert.alert('Socorro', err instanceof Error ? err.message : 'Falha no pedido');
+      const msg = err instanceof Error ? err.message : 'Falha no pedido';
+      Alert.alert('Socorro SAMU', msg);
     } finally {
       setBusy(false);
     }
@@ -79,20 +89,28 @@ export function SamuCruActions({ hidden = false }: Props) {
 
   async function sendChat() {
     if (!attendanceId || !body.trim()) return;
-    await api('/integrations/samu/chat', {
-      method: 'POST',
-      body: JSON.stringify({ attendanceId, body: body.trim() }),
-    });
-    setBody('');
-    const list = await api<ChatMsg[]>(
-      `/integrations/samu/chat?attendanceId=${encodeURIComponent(attendanceId)}`,
-    );
-    setMessages(list);
+    try {
+      await api('/integrations/samu/chat', {
+        method: 'POST',
+        body: JSON.stringify({ attendanceId, body: body.trim() }),
+      });
+      setBody('');
+      const list = await api<ChatMsg[]>(
+        `/integrations/samu/chat?attendanceId=${encodeURIComponent(attendanceId)}`,
+      );
+      setMessages(list);
+    } catch (err) {
+      Alert.alert('Chat', err instanceof Error ? err.message : 'Falha ao enviar');
+    }
   }
 
   return (
     <View style={styles.card} testID="samu-cru-actions">
-      <Text style={styles.title}>SAMU CRU</Text>
+      <Text style={styles.title}>Central SAMU (192)</Text>
+      <Text style={styles.hint}>
+        Complemento ao Safe Vida. Use a aba principal para alertar sua rede de contatos.
+      </Text>
+
       {isSamuFeatureOn(caps, 'sos') ? (
         <TouchableOpacity
           style={[styles.btn, styles.sos]}
@@ -103,15 +121,7 @@ export function SamuCruActions({ hidden = false }: Props) {
           <Text style={styles.btnText}>{busy ? 'Enviando…' : 'Pedir socorro SAMU'}</Text>
         </TouchableOpacity>
       ) : null}
-      {isSamuFeatureOn(caps, 'chat') ? (
-        <TouchableOpacity
-          style={[styles.btn, styles.chat]}
-          testID="samu-action-chat"
-          onPress={() => setChatOpen((open) => !open)}
-        >
-          <Text style={styles.btnText}>Chat com a CRU</Text>
-        </TouchableOpacity>
-      ) : null}
+
       {isSamuFeatureOn(caps, 'call192') ? (
         <TouchableOpacity
           style={[styles.btn, styles.call]}
@@ -121,36 +131,49 @@ export function SamuCruActions({ hidden = false }: Props) {
           <Text style={styles.btnText}>Ligar {pstn}</Text>
         </TouchableOpacity>
       ) : null}
-      {chatOpen && isSamuFeatureOn(caps, 'chat') ? (
+
+      {chatAllowed ? (
+        <TouchableOpacity
+          style={[styles.btn, styles.chat]}
+          testID="samu-action-chat-interactive"
+          onPress={() => setChatOpen((open) => !open)}
+        >
+          <Text style={styles.btnText}>{chatOpen ? 'Fechar chat interativo' : 'Chat interativo'}</Text>
+        </TouchableOpacity>
+      ) : null}
+
+      {chatOpen && chatAllowed ? (
         <View style={styles.chatBox}>
-          {!attendanceId ? (
-            <Text style={styles.hint}>Peca socorro primeiro para abrir o chat da CRU.</Text>
-          ) : (
-            <>
-              <ScrollView style={styles.list}>
-                {messages.map((m) => (
-                  <View key={m.id} style={styles.msg}>
-                    <Text style={styles.stamp}>
-                      {m.authorKind} · {m.authorLabel}
-                    </Text>
-                    <Text style={styles.body}>{m.body}</Text>
-                  </View>
-                ))}
-              </ScrollView>
-              <View style={styles.row}>
-                <TextInput
-                  style={styles.input}
-                  value={body}
-                  onChangeText={setBody}
-                  placeholder="Mensagem para a CRU"
-                  placeholderTextColor={colors.gray}
-                />
-                <TouchableOpacity style={[styles.btn, styles.chat, styles.send]} onPress={() => void sendChat()}>
-                  <Text style={styles.btnText}>OK</Text>
-                </TouchableOpacity>
-              </View>
-            </>
-          )}
+          <Text style={styles.chatSubtitle}>
+            Mensagens para o agente SAMU (CRU). Convidados e operador Safe Vida seguem pelo fluxo de
+            alerta VitaGuard.
+          </Text>
+          <ScrollView style={styles.list}>
+            {messages.length === 0 ? (
+              <Text style={styles.hint}>Nenhuma mensagem ainda. Escreva abaixo.</Text>
+            ) : (
+              messages.map((m) => (
+                <View key={m.id} style={styles.msg}>
+                  <Text style={styles.stamp}>
+                    {m.authorKind} · {m.authorLabel}
+                  </Text>
+                  <Text style={styles.body}>{m.body}</Text>
+                </View>
+              ))
+            )}
+          </ScrollView>
+          <View style={styles.row}>
+            <TextInput
+              style={styles.input}
+              value={body}
+              onChangeText={setBody}
+              placeholder="Chat com agente SAMU"
+              placeholderTextColor={colors.gray}
+            />
+            <TouchableOpacity style={[styles.btn, styles.chat, styles.send]} onPress={() => void sendChat()}>
+              <Text style={styles.btnText}>Enviar</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       ) : null}
     </View>
@@ -161,7 +184,8 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 360,
-    marginTop: spacing.lg,
+    alignSelf: 'center',
+    marginTop: spacing.sm,
     padding: spacing.md,
     borderRadius: radius.md,
     borderWidth: 1,
@@ -170,7 +194,15 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   title: {
-    ...typography.label,
+    ...typography.section,
+    color: colors.text,
+  },
+  hint: {
+    ...typography.bodySmall,
+    color: colors.gray,
+  },
+  chatSubtitle: {
+    ...typography.caption,
     color: colors.gray,
     marginBottom: spacing.xs,
   },
@@ -188,9 +220,8 @@ const styles = StyleSheet.create({
     ...typography.button,
     color: colors.onPrimary,
   },
-  chatBox: { gap: spacing.xs },
-  hint: { ...typography.label, color: colors.gray },
-  list: { maxHeight: 160 },
+  chatBox: { gap: spacing.xs, marginTop: spacing.xs },
+  list: { maxHeight: 200 },
   msg: { marginBottom: spacing.xs },
   stamp: { fontSize: 11, color: colors.gray },
   body: { color: colors.text },

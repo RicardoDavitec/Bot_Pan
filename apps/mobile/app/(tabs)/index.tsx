@@ -39,8 +39,6 @@ import {
   startPanicSubEventTracking,
   stopPanicSubEventTracking,
 } from '@/lib/panic-tracking/task';
-import { SamuCruActions } from '@/components/SamuCruActions';
-
 const COUNTDOWN_SECONDS = 3;
 const RECORD_SECONDS = 30;
 const STATUS_REFRESH_MS = 5_000;
@@ -469,7 +467,6 @@ export default function PanicScreen() {
           <Text style={styles.supportOnlyText}>
             A emissão de eventos de pânico ou saúde não está disponível para este perfil. Você receberá alertas das pessoas que te cadastraram como contato.
           </Text>
-          <SamuCruActions />
         </View>
       </View>
     );
@@ -560,8 +557,6 @@ export default function PanicScreen() {
           </View>
         )
       )}
-
-      <SamuCruActions hidden={disguiseMode} />
 
       {phase === 'confirm' && (
         <View style={styles.confirmBox}>

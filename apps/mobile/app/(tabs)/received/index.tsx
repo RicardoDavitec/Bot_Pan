@@ -1,5 +1,13 @@
 import { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+  RefreshControl,
+  ScrollView,
+} from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { panicEvents, type PanicEventReceived } from '@/lib/api';
@@ -13,12 +21,14 @@ import {
   receivedStatusColor,
   toAlertData,
 } from '@/lib/received-alert';
+import { CollapsibleListSection } from '@/components/CollapsibleListSection';
 import { colors, spacing, radius, typography, cardStyle, primaryButtonStyle } from '@/lib/theme';
 
 export default function ReceivedListScreen() {
   const router = useRouter();
   const { showAlert } = useAlert();
   const [list, setList] = useState<PanicEventReceived[]>([]);
+  const [history, setHistory] = useState<PanicEventReceived[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -27,9 +37,11 @@ export default function ReceivedListScreen() {
     if (!background) setLoading(true);
     else setRefreshing(true);
     setError('');
-    panicEvents
-      .received()
-      .then(setList)
+    Promise.all([panicEvents.received(), panicEvents.list()])
+      .then(([received, sent]) => {
+        setList(received);
+        setHistory(sent as PanicEventReceived[]);
+      })
       .catch((e) => {
         const msg = e?.message ?? String(e);
         const isNetwork = /rede|conexão|fetch|network|failed|timeout|internet/i.test(msg);
@@ -75,76 +87,100 @@ export default function ReceivedListScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.scrollContent}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[colors.primary]} />
+      }
+    >
       <Text style={styles.subtitle}>
-        Alertas de emergencia de pessoas que te cadastraram como contato de confianca. Toque em um alerta para ver o mapa e marcar como lido.
+        Alertas recebidos e historico dos seus envios Safe Vida (VitaGuard).
       </Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
-      <FlatList
-        data={list}
-        keyExtractor={(item) => item.id}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[colors.primary]} />
-        }
-        renderItem={({ item }) => {
-          const status = formatReceivedEventStatus(item.status);
-          const eventType = formatReceivedEventType(item.eventType);
-          return (
-          <TouchableOpacity
-            style={[styles.card, { borderLeftWidth: 4, borderLeftColor: eventType.color }]}
-            onPress={async () => {
-              if (isOpenReceivedEvent(item.status) && !(await isAlertHandled(item.id))) {
-                rememberAlertedEvent(item.id);
-                showAlert(toAlertData(item));
-                return;
-              }
-              router.push(`/received/${item.id}`);
-            }}
-            activeOpacity={0.8}
-          >
-            <View style={styles.cardHeader}>
-              <Ionicons name={eventType.icon} size={20} color={eventType.color} style={{ marginRight: 8 }} />
-              <Text style={styles.cardTitle}>{formatReceivedAlertTitle(item)}</Text>
-            </View>
-            <View style={[styles.typeBadge, { backgroundColor: `${eventType.color}1F` }]}>
-              <Text style={[styles.typeBadgeText, { color: eventType.color }]}>{eventType.shortLabel}</Text>
-            </View>
-            <Text style={styles.cardDetail}>
-              {new Date(item.capturedAt).toLocaleString('pt-BR')}
-            </Text>
-            {(item.addressStreet || item.addressNeighborhood || item.addressCity) ? (
-              <Text style={styles.cardDetail}>
-                📍 {[item.addressStreet, item.addressNeighborhood, item.addressCity].filter(Boolean).join(', ')}
-              </Text>
-            ) : null}
-            <View style={[styles.badge, { backgroundColor: `${receivedStatusColor(status.tone)}1F` }]}>
-              <Text style={[styles.badgeText, { color: receivedStatusColor(status.tone) }]}>
-                {status.label}
-              </Text>
-            </View>
-            <View style={styles.linkRow}>
-              <Ionicons name="map" size={18} color={colors.link} style={{ marginRight: 6 }} />
-              <Text style={styles.link}>Toque para ver mapa e marcar como lido</Text>
-            </View>
-            {item.audioUrl ? (
-              <Text style={styles.cardDetail}>Toque no alerta para ouvir o áudio.</Text>
-            ) : null}
-          </TouchableOpacity>
-        );}}
-        ListEmptyComponent={
+
+      <CollapsibleListSection
+        title="Alertas"
+        subtitle="De contatos que confiam em voce"
+        defaultOpen
+      >
+        {list.length === 0 ? (
           <View style={styles.empty}>
-            <Ionicons name="notifications-off-outline" size={48} color={colors.gray} style={{ marginBottom: spacing.md }} />
+            <Ionicons name="notifications-off-outline" size={40} color={colors.gray} />
             <Text style={styles.emptyText}>Nenhum alerta recebido ainda.</Text>
-            <Text style={styles.emptyHint}>Quem te adicionar como contato vera voce aqui quando acionar um alerta.</Text>
           </View>
-        }
-      />
-    </View>
+        ) : (
+          list.map((item) => {
+            const status = formatReceivedEventStatus(item.status);
+            const eventType = formatReceivedEventType(item.eventType);
+            return (
+              <TouchableOpacity
+                key={item.id}
+                style={[styles.card, { borderLeftWidth: 4, borderLeftColor: eventType.color }]}
+                onPress={async () => {
+                  if (isOpenReceivedEvent(item.status) && !(await isAlertHandled(item.id))) {
+                    rememberAlertedEvent(item.id);
+                    showAlert(toAlertData(item));
+                    return;
+                  }
+                  router.push(`/received/${item.id}`);
+                }}
+              >
+                <View style={styles.cardHeader}>
+                  <Ionicons name={eventType.icon} size={20} color={eventType.color} style={{ marginRight: 8 }} />
+                  <Text style={styles.cardTitle}>{formatReceivedAlertTitle(item)}</Text>
+                </View>
+                <Text style={styles.cardDetail}>{new Date(item.capturedAt).toLocaleString('pt-BR')}</Text>
+                <View style={[styles.badge, { backgroundColor: `${receivedStatusColor(status.tone)}1F` }]}>
+                  <Text style={[styles.badgeText, { color: receivedStatusColor(status.tone) }]}>
+                    {status.label}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            );
+          })
+        )}
+      </CollapsibleListSection>
+
+      <CollapsibleListSection title="Historico" subtitle="Seus pedidos de socorro enviados" defaultOpen={false}>
+        {history.length === 0 ? (
+          <View style={styles.empty}>
+            <Text style={styles.emptyText}>Voce ainda nao acionou nenhum alerta.</Text>
+          </View>
+        ) : (
+          history.map((item) => {
+            const hasAddress = item.addressNeighborhood || item.addressCity || item.addressStreet;
+            const address = hasAddress
+              ? [item.addressStreet, item.addressNeighborhood, item.addressCity].filter(Boolean).join(', ')
+              : `${item.latitude.toFixed(5)}, ${item.longitude.toFixed(5)}`;
+            return (
+              <TouchableOpacity
+                key={item.id}
+                style={styles.card}
+                onPress={() =>
+                  router.push({
+                    pathname: '/(tabs)/history/[id]',
+                    params: { id: item.id },
+                  })
+                }
+              >
+                <Text style={styles.cardTitle}>
+                  {item.status === 'OPEN' ? 'Chamado aberto' : 'Chamado encerrado'}
+                </Text>
+                <Text style={styles.cardDetail}>{new Date(item.capturedAt).toLocaleString('pt-BR')}</Text>
+                <Text style={styles.cardDetail}>📍 {address}</Text>
+              </TouchableOpacity>
+            );
+          })
+        )}
+      </CollapsibleListSection>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: spacing.lg, backgroundColor: colors.background },
+  container: { flex: 1, backgroundColor: colors.background },
+  scrollContent: { padding: spacing.lg, paddingBottom: spacing.xl * 2 },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background },
   subtitle: { ...typography.bodySmall, color: colors.gray, marginBottom: spacing.md },
   error: { ...typography.bodySmall, color: colors.error, marginBottom: spacing.md },

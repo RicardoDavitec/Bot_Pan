@@ -74,9 +74,13 @@ export class SamuSosService {
     const parsed = result.ok ? parseSamuSosResponse(result.data) : null;
     if (!parsed) {
       this.logger.warn(`SOS SAMU falhou: HTTP ${result.status}`);
+      const samuMsg =
+        result.data && typeof result.data === 'object' && 'message' in result.data
+          ? String((result.data as { message: unknown }).message)
+          : null;
       throw new ServiceUnavailableException({
         error: 'BOT_PAN_SOS_UNAVAILABLE',
-        message: 'SAMU nao confirmou o pedido de socorro',
+        message: samuMsg?.trim() || 'SAMU nao confirmou o pedido de socorro',
       });
     }
     return parsed;
