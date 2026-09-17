@@ -1,0 +1,33 @@
+export function resolveBotPanSosAuthorKind(input: {
+  role: string;
+  isContact?: boolean;
+}): 'USER' | 'CONTACT' | 'OPERATOR' {
+  if (input.role === 'ADMIN' || input.role === 'ADMIN_MASTER') return 'OPERATOR';
+  if (input.role === 'CUIDADOR') return 'CONTACT';
+  if (input.isContact && input.role !== 'USER') return 'CONTACT';
+  return 'USER';
+}
+
+export function resolveSosEventType(raw?: string | null): 'PANIC' | 'HEALTH' {
+  const t = (raw ?? '').toUpperCase();
+  if (t.includes('HEALTH') || t.includes('SAUDE')) return 'HEALTH';
+  return 'PANIC';
+}
+
+export type SamuSosResponse = {
+  attendanceId: string;
+  protocolCode: string;
+  reusedEventId?: string | null;
+};
+
+export function parseSamuSosResponse(input: unknown): SamuSosResponse | null {
+  if (!input || typeof input !== 'object') return null;
+  const row = input as Record<string, unknown>;
+  if (typeof row.attendanceId !== 'string' || !row.attendanceId.trim()) return null;
+  if (typeof row.protocolCode !== 'string' || !row.protocolCode.trim()) return null;
+  return {
+    attendanceId: row.attendanceId.trim(),
+    protocolCode: row.protocolCode.trim(),
+    reusedEventId: typeof row.reusedEventId === 'string' ? row.reusedEventId : null,
+  };
+}
