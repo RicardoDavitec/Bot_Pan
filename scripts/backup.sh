@@ -4,7 +4,7 @@ set -euo pipefail
 # Backup script for WSL / Linux / macOS
 # - Detects git repo and github remote
 # - Optionally stages, commits and pushes changes
-# - Writes archive to E: drive mapping depending on host
+# - Writes archive to F: (/mnt/f); never E: on this station
 # - Linux/WSL: prefers tar.gz (or tar.xz via BACKUP_FORMAT)
 
 print_install_hint() {
@@ -80,35 +80,31 @@ else
   echo "No GitHub remote detected (origin doesn't point to github.com). Skipping auto-commit/push.";
 fi
 
-# 2) Detect environment and set backup root (esta maquina: F:, nao E:)
+# 2) Detect environment and set backup root (esta maquina: so F:, nunca E:)
 detect_backup_root() {
   if [ -n "${BACKUP_ROOT:-}" ]; then
     echo "$BACKUP_ROOT"
-    return
+    return 0
   fi
   if grep -qi microsoft /proc/version 2>/dev/null || [ -n "${WSL_DISTRO_NAME:-}" ]; then
     if [ -d /mnt/f ]; then
       echo "/mnt/f/VS-WSL-Backup"
-    elif [ -d /mnt/e ]; then
-      echo "/mnt/e/VS-WSL-Backup"
-    else
-      echo "$HOME/VS-WSL-Backup"
+      return 0
     fi
-    return
+    echo "BACKUP_ROOT WSL exige F: montado em /mnt/f (nao usar /mnt/e). Monte o drive F: ou defina BACKUP_ROOT." >&2
+    return 1
   fi
   if [[ "$OSTYPE" == msys* || "$OSTYPE" == cygwin* ]]; then
     if [ -d /f ] || [ -d F:/ ]; then
-      echo "F:/VS-Win-Backup"
-    else
-      echo "E:/VS-Win-Backup"
+      echo "F:/VS-WSL-Backup"
+      return 0
     fi
-    return
+    echo "BACKUP_ROOT Windows exige F: (nao usar E:)." >&2
+    return 1
   fi
   HOSTNAME_SAFE=$(hostname | tr '[:upper:]' '[:lower:]' | tr -cd '[:alnum:]_-')
   if [ -d /mnt/f ]; then
     echo "/mnt/f/VS-${HOSTNAME_SAFE}-Backup"
-  elif [ -d /mnt/e ]; then
-    echo "/mnt/e/VS-${HOSTNAME_SAFE}-Backup"
   else
     echo "$HOME/VS-${HOSTNAME_SAFE}-Backup"
   fi
@@ -122,7 +118,7 @@ else
   ENV_TYPE="host"
 fi
 
-BACKUP_ROOT=$(detect_backup_root)
+BACKUP_ROOT="$(detect_backup_root)" || exit 1
 
 echo "Environment: $ENV_TYPE"
 echo "Backup root: $BACKUP_ROOT"
