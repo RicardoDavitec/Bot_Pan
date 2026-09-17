@@ -359,6 +359,9 @@ model PanicEvent {
   status              String   @default("OPEN")
   recognizedAt        DateTime? @map("recognized_at")
   closedAt            DateTime? @map("closed_at")
+  /// I3.P3 — protocolo SAMU após importação TARM
+  samuProtocol        String?  @map("samu_protocol")
+  samuAttendanceId    String?  @map("samu_attendance_id")
   eventType           String   @default("PANIC") @map("event_type")
   triggerMode         String?  @map("trigger_mode")
   healthRiskProfile   String?  @map("health_risk_profile")

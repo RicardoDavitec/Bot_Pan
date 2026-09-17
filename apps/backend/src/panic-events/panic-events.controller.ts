@@ -33,7 +33,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { Scopes } from '../auth/scopes.decorator';
-import { CreatePanicEventDto, CreateSubEventDto, AcknowledgeAlertDto } from './dto';
+import { CreatePanicEventDto, CreateSubEventDto, AcknowledgeAlertDto, SamuImportDto } from './dto';
 import { PanicEventsService } from './panic-events.service';
 
 const panicAudioUploadDir = join(process.cwd(), 'uploads', 'panic-audio');
@@ -180,6 +180,14 @@ export class PanicEventsController {
       since: since ? new Date(since) : undefined,
       until: until ? new Date(until) : undefined,
     });
+  }
+
+  @Patch(':id/samu-import')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Scopes('events:ack')
+  @ApiOperation({ summary: '[M2M SAMU] Marca evento importado na CRU' })
+  markImportedBySamu(@Param('id') id: string, @Body() dto: SamuImportDto) {
+    return this.panicEventsService.markImportedBySamu(id, dto);
   }
 
   @Get(':id')

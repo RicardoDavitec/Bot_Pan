@@ -34,18 +34,21 @@ const panicEventSelect = {
   addressCity: true,
   addressState: true,
   locationTrail: true,
+  samuProtocol: true,
+  samuAttendanceId: true,
 } as const;
 
 const panicEventSelectWithUser = {
   ...panicEventSelect,
-  user: {
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      cpf: true,
-    },
-  },
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          cpf: true,
+          phone: true,
+        },
+      },
 } as const;
 
 @Injectable()
@@ -1081,6 +1084,66 @@ export class PanicEventsService {
       acknowledgedAt: acknowledge.acknowledgedAt,
       responseTimeS: acknowledge.responseTimeS,
     };
+  }
+
+  async markImportedBySamu(
+    panicEventId: string,
+    dto: { samuProtocol: string; samuAttendanceId?: string },
+  ) {
+    const event = await this.prisma.panicEvent.findUnique({
+      where: { id: panicEventId },
+      select: { id: true, eventType: true, status: true, userId: true },
+    });
+    if (!event) {
+      throw new NotFoundException('Evento nao encontrado');
+    }
+
+    const updated = await this.prisma.panicEvent.update({
+      where: { id: panicEventId },
+      data: {
+        status: 'IMPORTADO',
+        samuProtocol: dto.samuProtocol.trim(),
+        samuAttendanceId: dto.samuAttendanceId?.trim() || undefined,
+      },
+      select: panicEventSelectWithUser,
+    });
+
+    const existingLog = await this.prisma.panicEscalationLog.findFirst({
+      where: { panicEventId, channel: 'SAMU', stage: 'TARM_IMPORT' },
+    });
+    const details = {
+      samuProtocol: dto.samuProtocol.trim(),
+      samuAttendanceId: dto.samuAttendanceId?.trim() || null,
+    };
+    if (existingLog) {
+      await this.prisma.panicEscalationLog.update({
+        where: { id: existingLog.id },
+        data: { status: 'DONE', executedAt: new Date(), details },
+      });
+    } else {
+      await this.prisma.panicEscalationLog.create({
+        data: {
+          panicEventId,
+          eventType: event.eventType,
+          channel: 'SAMU',
+          stage: 'TARM_IMPORT',
+          slaSeconds: 0,
+          scheduledFor: new Date(),
+          executedAt: new Date(),
+          status: 'DONE',
+          details,
+        },
+      });
+    }
+
+    await this.auditService.create(event.userId, {
+      action: 'SAMU_IMPORT',
+      entityType: 'PanicEvent',
+      entityId: panicEventId,
+      metadata: details,
+    });
+
+    return updated;
   }
 
   private normalizeLocationTrail(

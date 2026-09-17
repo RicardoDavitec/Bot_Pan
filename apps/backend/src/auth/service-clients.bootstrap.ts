@@ -3,8 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 
-const DEFAULT_SAMU_SCOPES = ['events:read', 'stations:read'];
-/** I0.P2: acrescentar `events:ack` só na fase I3 (espelho IMPORTADO). Não ligar agora. */
+const DEFAULT_SAMU_SCOPES = ['events:read', 'stations:read', 'events:ack'];
 
 /**
  * Garante clientes M2M definidos via env (secret nunca versionado).
