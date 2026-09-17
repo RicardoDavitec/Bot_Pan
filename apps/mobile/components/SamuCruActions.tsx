@@ -15,6 +15,7 @@ import { useSamuCapabilities } from '@/lib/use-samu-capabilities';
 import { hasAnySamuCruAction, isSamuFeatureOn } from '@/lib/samu-capabilities';
 import { api } from '@/lib/api';
 import { getSamuCruAttendanceId, setSamuCruAttendanceId } from '@/lib/samu-cru-session';
+import { buildSamuPstnHref } from '@/lib/samu-pstn';
 
 type ChatMsg = {
   id: string;
@@ -115,7 +116,7 @@ export function SamuCruActions({ hidden = false }: Props) {
         <TouchableOpacity
           style={[styles.btn, styles.call]}
           testID="samu-action-192"
-          onPress={() => void Linking.openURL(`tel:${pstn}`)}
+          onPress={() => void Linking.openURL(buildSamuPstnHref(pstn))}
         >
           <Text style={styles.btnText}>Ligar {pstn}</Text>
         </TouchableOpacity>

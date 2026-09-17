@@ -3,10 +3,11 @@ import { useAuth } from '../../auth/auth-context';
 import { hasAnySamuCruAction, isSamuFeatureOn, type SamuCapabilities } from '../../lib/samu-capabilities';
 import { useSamuCapabilities } from '../../hooks/use-samu-capabilities';
 import { getSamuCruAttendanceId, setSamuCruAttendanceId } from '../../lib/samu-cru-session';
+import { buildSamuPstnHref } from '../../lib/samu-pstn';
 import { SamuCruChat } from './samu-cru-chat';
 
 function openPstn(pstn: string) {
-  window.location.href = `tel:${pstn}`;
+  window.location.href = buildSamuPstnHref(pstn);
 }
 
 function currentGps(): Promise<{ latitude: number; longitude: number }> {
@@ -86,7 +87,7 @@ export function SamuCruActions({ caps }: { caps?: SamuCapabilities }) {
           <a
             className="btn btn-sm btn-success"
             data-testid="samu-action-192"
-            href={`tel:${pstn}`}
+            href={buildSamuPstnHref(pstn)}
             onClick={(e) => {
               e.preventDefault();
               openPstn(pstn);
