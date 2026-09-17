@@ -15,38 +15,54 @@ if (releaseKeystorePropsFile.exists()) {
 
 const RELEASE_SIGNING_BLOCK = `
         upload {
-            if (releaseKeystorePropsFile.exists()) {
-                storeFile rootProject.file(releaseKeystoreProps['storeFile'])
-                storePassword releaseKeystoreProps['storePassword']
-                keyAlias releaseKeystoreProps['keyAlias']
-                keyPassword releaseKeystoreProps['keyPassword']
+            // Recarrega props dentro do bloco: AGP Decorated nao herda vars do script.
+            def uploadPropsFile = rootProject.file('keystore.properties')
+            if (uploadPropsFile.exists()) {
+                def uploadProps = new Properties()
+                uploadProps.load(new FileInputStream(uploadPropsFile))
+                storeFile rootProject.file(uploadProps['storeFile'])
+                storePassword uploadProps['storePassword']
+                keyAlias uploadProps['keyAlias']
+                keyPassword uploadProps['keyPassword']
             }
         }`;
 
 function ensureKeystoreHelper(contents) {
-  if (contents.includes('releaseKeystorePropsFile')) {
+  if (contents.includes('def releaseKeystorePropsFile')) {
     return contents;
   }
-  const anchor = 'def jscFlavor =';
-  if (!contents.includes(anchor)) {
-    throw new Error('with-android-release-signing: anchor jscFlavor nao encontrado em app/build.gradle');
+  const lineAnchor = /^def jscFlavor =/m;
+  if (lineAnchor.test(contents)) {
+    return contents.replace(lineAnchor, `${KEYSTORE_HELPER}\ndef jscFlavor =`);
   }
-  return contents.replace(anchor, `${KEYSTORE_HELPER}\n${anchor}`);
+  if (contents.includes('android {')) {
+    return contents.replace('android {', `${KEYSTORE_HELPER}\nandroid {`);
+  }
+  throw new Error('with-android-release-signing: ancora Gradle nao encontrada em app/build.gradle');
 }
 
 function ensureReleaseSigningConfig(contents) {
-  if (contents.includes('signingConfigs.upload')) {
-    return contents;
-  }
-
-  return contents.replace(
-    /(signingConfigs\s*\{\s*debug\s*\{[\s\S]*?\}\s*)/,
-    `$1${RELEASE_SIGNING_BLOCK}\n`,
+  if (contents.includes('def uploadPropsFile = rootProject.file')) return contents;
+  let next = contents.replace(
+    /\n\s*upload\s*\{\s*if\s*\(releaseKeystorePropsFile\.exists\(\)\)\s*\{[\s\S]*?\}\s*\}/,
+    '\n',
   );
+  if (!next.includes('def uploadPropsFile = rootProject.file')) {
+    next = next.replace(
+      /(signingConfigs\s*\{\s*debug\s*\{[\s\S]*?\}\s*)/,
+      `$1${RELEASE_SIGNING_BLOCK}\n`,
+    );
+  }
+  return next;
 }
 
-function ensureReleaseBuildType(contents) {
-  if (contents.includes('signingConfigs.upload')) {
+function hasUploadKeystore(projectRoot) {
+  return fs.existsSync(path.join(projectRoot, SIGNING_DIR, 'keystore.properties'));
+}
+
+function ensureReleaseBuildType(contents, useUpload) {
+  if (!useUpload) return contents;
+  if (contents.includes('signingConfigs.upload') || contents.includes('def uploadPropsFile')) {
     return contents.replace(
       /(buildTypes\s*\{[\s\S]*?release\s*\{[\s\S]*?)signingConfig signingConfigs\.(debug|release)/,
       '$1signingConfig signingConfigs.upload',
@@ -60,7 +76,10 @@ function withReleaseSigningGradle(config) {
     let contents = modConfig.modResults.contents;
     contents = ensureKeystoreHelper(contents);
     contents = ensureReleaseSigningConfig(contents);
-    contents = ensureReleaseBuildType(contents);
+    contents = ensureReleaseBuildType(
+      contents,
+      hasUploadKeystore(modConfig.modRequest.projectRoot),
+    );
     modConfig.modResults.contents = contents;
     return modConfig;
   });

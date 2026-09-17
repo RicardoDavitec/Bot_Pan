@@ -18,6 +18,7 @@
 
 ## Teste funcional (canario)
 
+- [x] APK USB VitaGuard v2.09 vc50 instalado 17/09 (assinatura debug; nao substitui canario OSRM)
 - [ ] Unidade movel HEALTH envia >= 3 pings com deslocamento
 - [ ] `StationPosition.snap_source` = `osrm` (ou `raw_gps` se fora do raio/OSRM down)
 - [ ] `road_path` preenchido nos pings com segmento

@@ -7,9 +7,9 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 | Documento | Papel |
 |-----------|--------|
 | [`roteamento_osrm_rastro_botpan-16_09_26-10_40.md`](roteamento_osrm_rastro_botpan-16_09_26-10_40.md) | **Linha 1 (vigente)** — PR1–PR5 `[x]` (OSRM + rastro, espelho SAMU) |
-| [`tarefas_humanas_osrm_botpan-16_09_26-10_40.md`](tarefas_humanas_osrm_botpan-16_09_26-10_40.md) | Paridade humana da linha 1 — PH1/PH3–PH5 `[x]` · **PH2 `[~]`** (billing GCP) · **PH6 `[~]`** (APK + console) |
+| [`tarefas_humanas_osrm_botpan-16_09_26-10_40.md`](tarefas_humanas_osrm_botpan-16_09_26-10_40.md) | Paridade humana da linha 1 — PH1/PH3–PH5 `[x]` · **PH2 `[~]`** (billing GCP) · **PH6 `[~]`** (APK USB ok; falta console + canario) |
 | [`anexos/`](anexos/) | `PR1_rede_osrm.md` · `PH4_visto_runbook.md` |
 
-**Nesta sessao (17/09/2026):** linha 3 SAMU **I0–I5 `[x]`**. PH2/PH6 `[~]`. Docker up só no SSH (`db:push`).
+**Nesta sessao (17/09/2026):** linha 3 SAMU **I0–I5 `[x]`**. APK VitaGuard USB instalado. Docker up no servidor (operador). PH2/PH6 `[~]`.
 
 Arquivo: [`../legados/`](../legados/). Sessões: [`../geral/`](../geral/).

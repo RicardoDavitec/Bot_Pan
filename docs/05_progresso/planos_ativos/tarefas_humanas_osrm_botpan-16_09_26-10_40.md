@@ -14,7 +14,7 @@
 | PH5 | Comunicacao TI / plantao | [x] |
 | PH6 | Go-live teste e pos | [~] |
 
-Legenda: `[x]` feito nesta maquina · `[~]` feito parcialmente (resta acao humana no Console GCP / briefing presencial / teste com APK)
+Legenda: `[x]` feito nesta maquina · `[~]` feito parcialmente (resta acao humana no Console GCP / briefing presencial / canario OSRM no campo)
 
 ## Fases
 
@@ -52,6 +52,6 @@ Legenda: `[x]` feito nesta maquina · `[~]` feito parcialmente (resta acao human
 
 ### PH6 — Go-live
 
-- [~] **PH6** Checklist + evidencia Roads=0 local + retrospectiva; falta teste APK e billing console.
+- [~] **PH6** Checklist + evidencia Roads=0 local; APK USB VitaGuard v2.09 vc50 instalado 17/09 (assinatura debug). Falta billing console e canario OSRM no campo.
   Checklist: [`../infra/CHECKLIST_GOLIVE_OSRM_2026-09-16.md`](../infra/CHECKLIST_GOLIVE_OSRM_2026-09-16.md)
-  <!-- glpi: plan_start="2026-09-18 08:00" plan_end="2026-09-22 18:00" real_start="2026-09-16 15:55" real_end="2026-09-16 16:05" -->
+  <!-- glpi: plan_start="2026-09-18 08:00" plan_end="2026-09-22 18:00" real_start="2026-09-16 15:55" real_end="2026-09-17 13:25" -->
