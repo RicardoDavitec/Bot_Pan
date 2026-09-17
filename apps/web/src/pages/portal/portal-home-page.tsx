@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/auth-context';
+import { SamuCruActions } from '../../components/samu/samu-cru-actions';
 
 export function PortalHomePage() {
   const { user } = useAuth();
@@ -10,6 +11,8 @@ export function PortalHomePage() {
         <h1>Bem-vindo, {user?.name}</h1>
         <p className="muted">Área autenticada do Safe Vida.</p>
       </header>
+
+      <SamuCruActions />
 
       <div className="grid-cards">
         <Link to="/portal/app" className="nav-card">

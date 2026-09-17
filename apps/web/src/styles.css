@@ -2584,3 +2584,31 @@ tbody tr:last-child td { border-bottom: none; }
 .portal-shell .admin-sidebar {
   min-width: 240px;
 }
+
+.samu-cru-actions {
+  margin: 12px 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.samu-cru-actions-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted, #94a3b8);
+  margin: 0 0 8px;
+}
+
+.samu-cru-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.events-live-topbar-actions .samu-cru-actions {
+  margin: 0;
+  padding: 8px 10px;
+}

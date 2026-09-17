@@ -22,6 +22,7 @@ import {
   type MapPoiFlags,
 } from '../../lib/google-map-poi-styles';
 import { LiveEvent, canAdminAcknowledgeStatus, statusLabel } from './live-events-types';
+import { SamuCruActions } from '../../components/samu/samu-cru-actions';
 
 // ── UserDetailModal ──────────────────────────────────────────────────────────
 type UserInfo = { id: string; name: string; email: string; cpf: string; phone: string | null };
@@ -707,6 +708,7 @@ export function EventsMapPage() {
         </div>
 
         <div className="events-live-topbar-actions row">
+          <SamuCruActions />
           <button
             className={`btn btn-sm ${alarmSettings.soundEnabled ? 'btn-primary' : 'btn-ghost'}`}
             type="button"

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/auth-context';
+import { SamuCruActions } from '../../components/samu/samu-cru-actions';
 
 export function AdminHomePage() {
   const { user } = useAuth();
@@ -10,6 +11,7 @@ export function AdminHomePage() {
         <h2>Painel Administrativo Safe Vida</h2>
         <p>Bem-vindo, <strong>{user?.name}</strong>. Selecione uma área para continuar.</p>
       </div>
+      <SamuCruActions />
       <div className="grid-cards">
         <Link to="/admin/config" className="nav-card">
           <span className="nav-card-icon">⚙️</span>
