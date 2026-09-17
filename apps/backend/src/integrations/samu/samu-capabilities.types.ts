@@ -4,6 +4,7 @@ export const SAMU_CAPABILITIES_CACHE_MS = 60_000;
 export const SAMU_DEFAULT_TIMEOUT_MS = 3_000;
 export const SAMU_CAPABILITIES_PATH = '/integrations/bot-pan/capabilities';
 export const SAMU_SOS_PATH = '/integrations/bot-pan/sos';
+export const SAMU_CHAT_PATH = '/integrations/bot-pan/chat';
 export const SAMU_SERVICE_TOKEN_PATH = '/auth/service/token';
 
 export type SamuModeCapabilities = {
