@@ -2608,6 +2608,43 @@ tbody tr:last-child td { border-bottom: none; }
   gap: 8px;
 }
 
+.samu-cru-chat {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.samu-cru-chat-hint {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted, #94a3b8);
+}
+
+.samu-cru-chat-list {
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 0.85rem;
+}
+
+.samu-cru-chat-stamp {
+  font-size: 0.7rem;
+  color: var(--muted, #94a3b8);
+}
+
+.samu-cru-chat-form {
+  display: flex;
+  gap: 8px;
+}
+
+.samu-cru-chat-form input {
+  flex: 1;
+  min-width: 0;
+}
+
 .events-live-topbar-actions .samu-cru-actions {
   margin: 0;
   padding: 8px 10px;
