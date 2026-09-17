@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
 import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
+import { uiGlyph } from '../../lib/ui-glyphs';
 
 interface PendingUser {
   id: string;
@@ -63,11 +64,11 @@ export function PendingUsersPage() {
 
       {error && <div className="alert alert-error">{error}</div>}
 
-      {loading && <p className="loading-text">⏳ Carregando...</p>}
+      {loading && <p className="loading-text">{uiGlyph('loading')} Carregando...</p>}
 
       {!loading && users.length === 0 && (
         <div className="empty-state">
-          <div style={{ fontSize: '2.5rem', marginBottom: 12 }}>✅</div>
+          <div style={{ fontSize: '2.5rem', marginBottom: 12 }}>{uiGlyph('doneEmpty')}</div>
           <p>Nenhum usuário pendente no momento.</p>
         </div>
       )}
@@ -108,7 +109,7 @@ export function PendingUsersPage() {
                           onClick={() => void handleDecision(u.id, 'ACTIVE')}
                           type="button"
                         >
-                          ✓ Aprovar
+                          {uiGlyph('approve')} Aprovar
                         </button>
                         <button
                           className="btn btn-danger btn-sm"
@@ -116,7 +117,7 @@ export function PendingUsersPage() {
                           onClick={() => void handleDecision(u.id, 'REJECTED')}
                           type="button"
                         >
-                          ✕ Rejeitar
+                          {uiGlyph('fail')} Rejeitar
                         </button>
                       </div>
                     </td>

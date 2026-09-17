@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
 import { resolvePostLoginRedirect } from '../lib/permissions';
+import { uiGlyph } from '../lib/ui-glyphs';
 
 export function LoginPage() {
   const { signIn, loading } = useAuth();
@@ -81,7 +82,7 @@ export function LoginPage() {
               aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
               tabIndex={-1}
             >
-              {showPassword ? '🙈' : '👁️'}
+              {showPassword ? uiGlyph('passwordHide') : uiGlyph('passwordShow')}
             </button>
           </div>
         </label>

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { DisplayLiveEvent } from '../../lib/group-live-events';
+import { uiGlyph } from '../../lib/ui-glyphs';
 import { eventTypeLabel, statusLabel, urgencyClass } from '../../pages/admin/live-events-types';
 
 type EventFilter = 'ALL' | 'PANIC' | 'HEALTH';
@@ -76,7 +77,7 @@ export function EventsLiveSidebar({
           title="Fechar lista"
           aria-label="Fechar lista de eventos"
         >
-          ✕
+          {uiGlyph('close')}
         </button>
       ) : (
         <button
@@ -86,7 +87,7 @@ export function EventsLiveSidebar({
           title={collapsed ? 'Expandir painel' : 'Recolher painel'}
           aria-label={collapsed ? 'Expandir painel de eventos' : 'Recolher painel de eventos'}
         >
-          <span aria-hidden>{collapsed ? '▶' : '◀'}</span>
+          <span aria-hidden>{collapsed ? uiGlyph('panelExpand') : uiGlyph('panelCollapse')}</span>
         </button>
       )}
 
@@ -193,7 +194,7 @@ export function EventsLiveSidebar({
                           openAudio(event.audioUrl as string);
                         }}
                       >
-                        🔊
+                        {uiGlyph('audioOn')}
                       </button>
                     )}
                     {onViewUser && (
@@ -207,7 +208,7 @@ export function EventsLiveSidebar({
                           onViewUser(event.userId);
                         }}
                       >
-                        ℹ
+                        {uiGlyph('info')}
                       </button>
                     )}
                   </div>

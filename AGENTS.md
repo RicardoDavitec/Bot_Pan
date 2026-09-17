@@ -92,6 +92,7 @@ O Cursor deste usuario descobre os skills em `.cursor/skills/` (catalogo do proj
 ## Ordem recomendada de trabalho
 1. Entender o impacto.
 2. Executar a menor mudança possível.
-3. Validar localmente.
+3. Validar localmente (compile / testes). **Não** subir containers nesta estação (sem permissão).
 4. Registrar docs ou tentativa, se houver.
 5. Comitar com o padrão rígido convencional + emoji + PT-BR + data/hora.
+6. No servidor (`172.21.31.167`): `git pull` no clone + `docker compose up`. Skill `deploy-backend`.

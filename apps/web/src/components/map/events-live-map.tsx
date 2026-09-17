@@ -19,6 +19,7 @@ import {
 } from '../../lib/station-map-icons';
 import { urgencyClass } from '../../pages/admin/live-events-types';
 import { googleMapsLoaderOptions } from '../../lib/google-maps-loader';
+import { uiGlyph } from '../../lib/ui-glyphs';
 import {
   DEFAULT_MAP_POI_FLAGS,
   googleMapPoiStyles,
@@ -290,9 +291,9 @@ export function EventsLiveMap({
                 event.occurrenceCount > 1
                   ? String(event.occurrenceCount)
                   : urgency === 'urgency-high'
-                    ? '!'
+                    ? uiGlyph('urgencyHigh')
                     : urgency === 'urgency-medium'
-                      ? '•'
+                      ? uiGlyph('urgencyMed')
                       : '',
               color: '#ffffff',
               fontWeight: '700',

@@ -7,6 +7,7 @@ Concentrar a visão técnica e os critérios estruturais do projeto.
 - [Arquitetura geral](../ARQUITETURA.md)
 - [Estrutura do projeto](../ESTRUTURA_PROJETO.md)
 - [Backend — Modo cuidador (regras de negócio)](backend/MODO_CUIDADOR_REGRAS_NEGOCIO.md)
+- [Glifos UI (Unicode / Lucide / Ionicons)](UI_GLYPHS.md)
 
 ## Conteúdo esperado
 - arquitetura do monorepo

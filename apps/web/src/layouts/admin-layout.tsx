@@ -5,6 +5,7 @@ import { getAdminBranch } from '../admin/permissions';
 import { setupEmergencyAlarmUnlock } from '../admin/emergency-alarm';
 import { useBreakpoint } from '../hooks/use-breakpoint';
 import { AdminMobileNav } from './admin-mobile-nav';
+import { uiGlyph } from '../lib/ui-glyphs';
 import { SamuIntegrationBadge } from '../components/admin/samu-integration-badge';
 
 function NavGroup({
@@ -26,7 +27,7 @@ function NavGroup({
         aria-expanded={open}
       >
         <span>{label}</span>
-        <span className="sidebar-chevron">{open ? '▾' : '▸'}</span>
+        <span className="sidebar-chevron">{open ? uiGlyph('disclosureOpen') : uiGlyph('disclosureClosed')}</span>
       </button>
       {open && <div className="sidebar-group-items">{children}</div>}
     </div>
@@ -62,7 +63,7 @@ export function AdminLayout() {
           title={sidebarCollapsed ? 'Expandir menu' : 'Recolher menu'}
           aria-label={sidebarCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
         >
-          <span aria-hidden>{sidebarCollapsed ? '▶' : '◀'}</span>
+          <span aria-hidden>{sidebarCollapsed ? uiGlyph('panelExpand') : uiGlyph('panelCollapse')}</span>
         </button>
 
         <Link to="/admin" className="admin-brand">{sidebarCollapsed ? 'SV' : 'Safe Vida'}</Link>

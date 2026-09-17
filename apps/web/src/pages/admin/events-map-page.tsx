@@ -16,6 +16,7 @@ import {
   type TrailVisibility,
 } from '../../lib/events-map-filters';
 import { normalizeLocationTrail } from '../../lib/location-trail';
+import { uiGlyph } from '../../lib/ui-glyphs';
 import {
   DEFAULT_MAP_POI_FLAGS,
   mapPoiFlagsFromSettings,
@@ -79,7 +80,7 @@ function UserDetailModal({ userId, apiClient, onClose }: { userId: string; apiCl
       <div className="user-detail-modal" onClick={(e) => e.stopPropagation()}>
         <div className="user-detail-header">
           <h3>Detalhes do Usuário</h3>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>✕</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>{uiGlyph('close')}</button>
         </div>
         {loading && <div className="user-detail-loading">Carregando...</div>}
         {fetchError && <div className="alert alert-error">{fetchError}</div>}
@@ -700,7 +701,7 @@ export function EventsMapPage() {
             {fallbackPolling ? (
               <span className="badge badge-pending">Polling (SSE indisponivel)</span>
             ) : connected ? (
-              <span className="badge badge-active">● Conectado em tempo real</span>
+              <span className="badge badge-active">{uiGlyph('live')} Conectado em tempo real</span>
             ) : (
               <span className="badge badge-error">Reconectando stream...</span>
             )}
@@ -900,7 +901,7 @@ export function EventsMapPage() {
                 disabled={isRecognizing}
                 onClick={closeRecognitionModal}
               >
-                ✕
+                {uiGlyph('close')}
               </button>
             </div>
             <p>

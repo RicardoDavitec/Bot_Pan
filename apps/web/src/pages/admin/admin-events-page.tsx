@@ -4,6 +4,7 @@ import { ensureEmergencyAlarmAudio, startEmergencyAlarm } from '../../admin/emer
 import { useLiveEventAlarm } from '../../admin/use-live-event-alarm';
 import { EmergencyAlarmBanner } from '../../components/admin/emergency-alarm-banner';
 import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
+import { uiGlyph } from '../../lib/ui-glyphs';
 
 type LiveEvent = {
   id: string;
@@ -148,7 +149,7 @@ export function AdminEventsPage() {
             {fallbackPolling ? (
               <span className="badge badge-pending">Polling (SSE indisponível)</span>
             ) : connected ? (
-              <span className="badge badge-active">● Conectado</span>
+              <span className="badge badge-active">{uiGlyph('live')} Conectado</span>
             ) : (
               <span className="badge badge-error">Reconectando...</span>
             )}
@@ -160,7 +161,7 @@ export function AdminEventsPage() {
               onClick={() => updateAlarmSettings({ soundEnabled: !alarmSettings.soundEnabled })}
               title="Alarme sonoro"
             >
-              {alarmSettings.soundEnabled ? '🔊 Som ligado' : '🔇 Som desligado'}
+              {alarmSettings.soundEnabled ? `${uiGlyph('audioOn')} Som ligado` : `${uiGlyph('audioOff')} Som desligado`}
             </button>
             <button
               className={`btn btn-sm ${alarmSettings.visualEnabled ? 'btn-danger' : 'btn-ghost'}`}
@@ -168,7 +169,7 @@ export function AdminEventsPage() {
               onClick={() => updateAlarmSettings({ visualEnabled: !alarmSettings.visualEnabled })}
               title="Alarme visual"
             >
-              {alarmSettings.visualEnabled ? '🚨 Alerta visual ligado' : '🚫 Alerta visual desligado'}
+              {alarmSettings.visualEnabled ? `${uiGlyph('alarm')} Alerta visual ligado` : `${uiGlyph('alarmOff')} Alerta visual desligado`}
             </button>
           </div>
         </div>

@@ -10,6 +10,7 @@
 | oncoto-oncovo | Situação do plano vigente em `planos_ativos/` |
 | commit / documentar | gitmoji+timestamp; **gate S/P** se existir `planos_ativos/` |
 | **documente-o-plano** | Novo plano em `docs/05_progresso/planos_ativos/` + `anexos/` (encerrados → `legados/`) |
+| **deploy-backend** | SSH: `git pull` no clone remoto + compose **lá**. Sem permissão de Docker nesta estação |
 | **acompanhar-chamado** | ITILFollowup (anexo PDF se o CLI converter) |
 | glpi-followup | Alias **deprecated** → `acompanhar-chamado` |
 | glpi-task-upsert | ProjectTask S/P (`--attach` opcional) |
