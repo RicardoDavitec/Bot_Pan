@@ -32,5 +32,5 @@ Nenhum commit de codigo nesta data antes do encerramento. Sync local: `git reset
 
 ## Referencias
 
-- Plano: [`melhorias_google_apk_independentes-26_08_26-16_38.md`](melhorias_google_apk_independentes-26_08_26-16_38.md)
+- Plano (legado): [`../legados/melhorias_google_apk_independentes-26_08_26-16_38.md`](../legados/melhorias_google_apk_independentes-26_08_26-16_38.md)
 - GCP: [`../infra/GCP_VITAGUARD_FRANCA_CHAVES.md`](../infra/GCP_VITAGUARD_FRANCA_CHAVES.md)

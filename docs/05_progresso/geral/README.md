@@ -2,17 +2,16 @@
 
 Plano de implementação, checklists de commit, sessões (`SESSAO_AAAA-MM-DD_*`).
 
-**Planos novos (skill `documente-o-plano`):**
+**Planos da linha de produção** (skill `documente-o-plano`): [`../planos_ativos/`](../planos_ativos/) — vigentes e anexos. Encerrados: [`../legados/`](../legados/).
 
 ```text
-docs/05_progresso/<modulo>/<nome_do_plano>-DD_MM_AA-hh_mm.md
+docs/05_progresso/planos_ativos/<nome_do_plano>-DD_MM_AA-hh_mm.md
+docs/05_progresso/planos_ativos/anexos/S1_<slug>-DD_MM_AA.md
 ```
 
-Modulo = `geral` | pasta monorepo | modulo externo. Hierarquia S/P + comentarios `<!-- glpi: ... -->`.
+Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declarado → `legados/` no mesmo ciclo.
 
-**Plano ativo OSRM + rastro (espelho SAMU dea1c3b):** [`roteamento_osrm_rastro_botpan-16_09_26-10_40.md`](roteamento_osrm_rastro_botpan-16_09_26-10_40.md) · humano [`tarefas_humanas_osrm_botpan-16_09_26-10_40.md`](tarefas_humanas_osrm_botpan-16_09_26-10_40.md) · evidencia PH1–PH6 [`../infra/EVIDENCIA_PH1_PH6_OSRM_2026-09-16.md`](../infra/EVIDENCIA_PH1_PH6_OSRM_2026-09-16.md)
-
-**Plano anterior (Google APIs + APK, independente do SAMU):** [`melhorias_google_apk_independentes-26_08_26-16_38.md`](melhorias_google_apk_independentes-26_08_26-16_38.md)
+**Linha vigente (OSRM + rastro):** índice [`../planos_ativos/README.md`](../planos_ativos/README.md) · evidencia PH1–PH6 [`../infra/EVIDENCIA_PH1_PH6_OSRM_2026-09-16.md`](../infra/EVIDENCIA_PH1_PH6_OSRM_2026-09-16.md)
 
 ## Sessões recentes
 

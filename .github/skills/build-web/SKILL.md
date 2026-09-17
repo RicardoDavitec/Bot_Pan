@@ -1,39 +1,21 @@
 ---
 name: build-web
-description: "Use para build, validação, deploy e troubleshooting do app web do Bot_Pan."
-argument-hint: "Informe comando, ambiente e objetivo do web."
+description: >-
+  Build e validacao do app web do repositorio em foco. Use em build web, vite,
+  painel.
+argument-hint: "Ambiente e objetivo."
 ---
 
 # Skill: build-web
 
-Executa tarefas de build e deploy do frontend web do Bot_Pan com foco em previsibilidade e documentação.
+Git root em foco. Nao misturar com backend/mobile.
 
-## Quando usar
-- Rodar build do painel web
-- Validar env pública e integração com API
-- Preparar deploy do web
-- Registrar falhas de build do frontend
+## Fluxo
 
-## Fluxo recomendado
-1. Validar env e dependências.
-2. Rodar build do web.
-3. Conferir integração com backend.
-4. Registrar tentativa técnica se houver erro.
-5. Atualizar docs de operação quando necessário.
+1. Env publica (prefixos `VITE_` deste repo).
+2. `npm run build:web` se existir; senao o script de build do workspace web.
+3. Validar login/tela principal em dev se o usuario pedir (`npm run dev:web` ou equivalente).
+4. Proxy `/api` → backend: porta **deste** `AGENTS.md`.
+5. Falha: `registrar-tentativa` se o skill existir neste repo.
 
-## Regras
-- Não misturar com tarefas do backend ou mobile.
-- Manter comandos simples e reproduzíveis.
-- Se houver falha, usar `registrar-tentativa`.
-
-## Saida padrao esperada
-- Resultado objetivo da acao
-- Estado atual do plano/checklist
-- Proximo item do plano
-- Ideias extras apenas se nao desviarem do fluxo principal
-
-## Ordem fixa de saida
-1. Resultado objetivo
-2. Estado do plano/checklist
-3. Proximo passo
-4. Extras opcionais alinhados ao plano
+Saida: resultado, estado do plano vigente, proximo passo.

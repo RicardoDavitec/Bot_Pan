@@ -3,7 +3,7 @@
 Checklist antes de considerar a entrega fechada:
 
 - [ ] Rodar build/teste da app alterada
-- [ ] Atualizar checklist da fase em `PLANO_IMPLEMENTACAO.md` se aplicável
+- [ ] Atualizar checklist S/P no plano vigente em `docs/05_progresso/planos_ativos/` se aplicável
   (ID `Sn.Pm`, Status, `%`, Plan/Real ini/fim, GEP)
 - [ ] Commit no padrão AGENTS.md
 - [ ] Push para branch de trabalho → merge em `teste-sigs-samu-operacional` (ver `FLUXO_BRANCHES_AMBIENTES.md`)

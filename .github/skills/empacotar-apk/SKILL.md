@@ -1,15 +1,15 @@
 ---
 name: empacotar-apk
-description: "Alias do fluxo de APK release do mobile Bot_Pan. Use quando o usuario pedir empacotar APK; siga o skill build-mobile (build no WSL, adb install no PowerShell Windows)."
-argument-hint: "Informe variante (paralelo/mainline/vitaguard)."
+description: >-
+  Alias de build-mobile (APK no WSL, adb no PowerShell). Use em empacotar APK.
+argument-hint: "Variante se o repo tiver."
 ---
 
 # Skill: empacotar-apk
 
-Sinonimo operacional de **`build-mobile`** para geracao de APK release.
+Seguir integralmente `build-mobile`.
 
-Siga integralmente o skill [`build-mobile`](../build-mobile/SKILL.md):
-
-- Gerar APK no **WSL** com `./scripts/build-mobile-apk.sh`
-- Entregar comando **`adb install -r`** com caminho Windows completo para **PowerShell**
-- **Nao** instalar via adb no WSL
+- Gerar no WSL com o script/npm **deste** clone.
+- Entregar `adb install -r` com caminho Windows.
+- Nao instalar via adb no WSL.
+- Keystore: pasta `apps/mobile/signing/` (ou a que o `app.json` apontar) **deste** repo. Nao reusar `Chave_Vitaguard` em package SAMU nem o contrario.

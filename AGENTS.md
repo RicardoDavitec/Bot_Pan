@@ -46,11 +46,12 @@ Bot_Pan é um projeto monorepo unificado com backend, web, mobile e documentaç�
 - Toda documentação importante deve ir para `docs/`.
 - Atualizar índices e checklists sempre que houver alteração relevante.
 - Evitar arquivos soltos sem contexto.
-- Usar `docs/05-gestao-projeto/geral/FLUXO_COMMIT_CHECKLIST.md` como referência operacional para commits e validação.
-- Manter o plano, os checklists e os todo lists como fonte principal de direção para a execução.
+- Usar `docs/05_progresso/geral/FLUXO_COMMIT_CHECKLIST.md` como referência operacional para commits e validação.
+- Manter o plano vigente em `docs/05_progresso/planos_ativos/` (anexos na mesma pasta; encerrados em `legados/`) como fonte principal de direção.
 
 ## Skills recomendados
-- `commit` para mensagem de commit com gitmoji, conventional commits e timestamp.
+O Cursor deste usuario descobre os skills em `.cursor/skills/` (catalogo do projeto; espelho em `.github/skills/`). Pessoal: `~/.cursor/skills/` (`_pmf`). Pedido `sincronize` equaliza `local = origin` (so GitHub). Subagentes: `.cursor/agents/`.
+- `commit`, `sincronize`, `exporte`, `importe`, `documentar`, `documente-o-plano`, `glpi-followup`
 - `documentar` para planos, guias, progresso e decisões.
 - `glpi-followup` para ITILFollowup no chamado GLPI do projeto.
 - `registrar-tentativa` para falhas, builds, deploys e configurações.

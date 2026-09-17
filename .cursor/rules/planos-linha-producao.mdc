@@ -1,0 +1,24 @@
+---
+description: Planos ativos só a linha de produção vigente; o resto vai para legados no mesmo ciclo.
+alwaysApply: true
+---
+
+# Planos: linha de produção vs arquivo
+
+`docs/05_progresso/planos_ativos/` (e `anexos/`) contém **apenas** o plano vigente e os anexos das fases **desse** plano.
+
+## Obrigatório
+
+1. **Uma linha de produção.** Trabalho novo segue o plano no `README.md` de `planos_ativos/`. Hoje: OSRM + rastro Bot_Pan.
+2. **Anexos viajam com o plano.** `planos_ativos/anexos/` só detalha fases do vigente. Anexo de plano encerrado → `legados/` (ou `legados/anexos/`).
+3. **Encerrar = mover.** Plano `[x]`, substituído, paralelo ou de ideias → `git mv` para `docs/05_progresso/legados/` no mesmo ciclo da decisão. Atualizar índices e links.
+4. **Não reabrir legado como fonte.** Consultar histórico; checkbox novo só no vigente.
+5. **Novo plano** (skill `documente-o-plano`): entra em `planos_ativos/` só se for a linha vigente ou uma segunda linha **concorrente e explícita**. Rascunho/spike/ideia fechada não fica em ativos.
+
+## Proibido
+
+- Deixar em `planos_ativos/` plano encerrado, residual absorvido, ou anexo de outra trilha.
+- Criar plano “paralelo” em ativos sem o usuário declarar que é linha de produção.
+- Editar legado como checklist de entrega.
+
+Índice: `docs/05_progresso/planos_ativos/README.md`. Arquivo: `docs/05_progresso/legados/`.

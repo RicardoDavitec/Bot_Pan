@@ -1,39 +1,22 @@
 ---
 name: build-backend
-description: "Use para build, validação, deploy e troubleshooting do app backend do Bot_Pan."
-argument-hint: "Informe comando, ambiente e objetivo do backend."
+description: >-
+  Build, validacao e troubleshooting do backend NestJS/Prisma do repositorio
+  em foco. Use em build backend, nest, prisma, health da API.
+argument-hint: "Ambiente e objetivo."
 ---
 
 # Skill: build-backend
 
-Executa tarefas de build e deploy do backend do Bot_Pan com foco em rastreabilidade e segurança.
+Git root em foco. Nao misturar com web/mobile.
 
-## Quando usar
-- Rodar build do backend
-- Validar TypeScript, testes e migrações
-- Preparar deploy do backend
-- Registrar falhas de compilação ou integração
+## Fluxo
 
-## Fluxo recomendado
-1. Validar variáveis de ambiente.
-2. Executar build e testes do backend.
-3. Conferir health check e logs.
-4. Registrar tentativa técnica se houver erro.
-5. Atualizar docs de setup ou compilação quando necessário.
+1. Env do backend (`.env` / `.env.example` deste repo).
+2. Se `schema.prisma` mudou: `npm run db:generate` se o script existir.
+3. `npm run build:backend` (ou o script equivalente no `package.json` da raiz).
+4. Health: ler porta no `AGENTS.md` deste repo (SAMU 3700; Bot_Pan conforme o produto — **nao** assumir a porta do irmao).
+   `curl -fsS http://localhost:<porta>/health`
+5. Falha: se existir skill `registrar-tentativa`, usa-la; senao registrar em `docs/03-compilacao/` **ou** `docs/03_implementacao/compilacao/` (o que existir).
 
-## Regras
-- Preferir o build limpo e reprodutível.
-- Não misturar com tarefa de frontend ou mobile.
-- Se houver falha, usar `registrar-tentativa`.
-
-## Saida padrao esperada
-- Resultado objetivo da acao
-- Estado atual do plano/checklist
-- Proximo item do plano
-- Ideias extras apenas se nao desviarem do fluxo principal
-
-## Ordem fixa de saida
-1. Resultado objetivo
-2. Estado do plano/checklist
-3. Proximo passo
-4. Extras opcionais alinhados ao plano
+Saida: resultado, estado do plano vigente, proximo passo.
