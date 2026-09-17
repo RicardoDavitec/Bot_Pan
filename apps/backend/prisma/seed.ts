@@ -86,7 +86,7 @@ async function main() {
     const scopesRaw = process.env.SERVICE_CLIENT_SAMU_OPERACIONAL_SCOPES?.trim();
     const scopes = scopesRaw
       ? scopesRaw.split(',').map((s) => s.trim()).filter(Boolean)
-      : ['events:read', 'stations:read'];
+      : ['events:read', 'stations:read']; // I0.P2: events:ack só na I3
     const secretHash = await bcrypt.hash(samuClientSecret, 10);
     await prisma.serviceClient.upsert({
       where: { clientId: samuClientId },
