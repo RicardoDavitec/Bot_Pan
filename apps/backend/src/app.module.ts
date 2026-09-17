@@ -19,6 +19,7 @@ import { AppReleasesModule } from './app-releases/app-releases.module';
 import { CaregiversModule } from './caregivers/caregivers.module';
 import { StationsModule } from './stations/stations.module';
 import { SnapModule } from './snap/snap.module';
+import { SamuModule } from './integrations/samu/samu.module';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { SnapModule } from './snap/snap.module';
     CaregiversModule,
     StationsModule,
     SnapModule,
+    SamuModule,
   ],
   controllers: [AppController, HealthController, ConfigController],
   providers: [

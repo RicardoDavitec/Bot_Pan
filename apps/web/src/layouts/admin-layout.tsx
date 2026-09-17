@@ -5,6 +5,7 @@ import { getAdminBranch } from '../admin/permissions';
 import { setupEmergencyAlarmUnlock } from '../admin/emergency-alarm';
 import { useBreakpoint } from '../hooks/use-breakpoint';
 import { AdminMobileNav } from './admin-mobile-nav';
+import { SamuIntegrationBadge } from '../components/admin/samu-integration-badge';
 
 function NavGroup({
   label,
@@ -140,6 +141,7 @@ export function AdminLayout() {
                         {branch}
                       </span>
                     )}
+                    <SamuIntegrationBadge />
                   </div>
                 </div>
               )}

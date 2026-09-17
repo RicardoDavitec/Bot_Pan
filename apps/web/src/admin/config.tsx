@@ -5,6 +5,7 @@ import {
   saveAlarmLocalSettings,
   type AlarmLocalSettings,
 } from './local-settings';
+import { SamuIntegrationBadge } from '../components/admin/samu-integration-badge';
 
 type AppSettings = {
   deviceSigninTokenExpirationDays?: number;
@@ -125,6 +126,13 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
         <p>Configurações locais prioritárias de alarme e parâmetros técnicos do sistema.</p>
       </div>
       {error && <div className="alert alert-error">{error}</div>}
+      <div className="card" style={{ maxWidth: 640, marginBottom: 16 }}>
+        <p className="card-title">Integração SAMU</p>
+        <p className="muted small" style={{ marginTop: -8, marginBottom: 12 }}>
+          Fonte da verdade no SAMU. Sem resposta = off (fail-closed). Sem PII.
+        </p>
+        <SamuIntegrationBadge />
+      </div>
       <div className="card" style={{ maxWidth: 640, marginBottom: 16 }}>
         <p className="card-title">Prioridade: Alarmes de Eventos ao Vivo</p>
         <div className="stack">
