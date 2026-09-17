@@ -65,12 +65,12 @@ export const UI_GLYPHS = {
     products: ['samu'],
   },
   deskCollapse: {
-    char: '</>',
-    codepoint: 'U+003C U+002F U+003E',
-    role: 'Recolher coluna/bloco nas mesas CRU (REG/RO/monitor)',
-    lucide: null,
-    ion: null,
-    products: ['samu'],
+    char: '◀',
+    codepoint: 'U+25C0',
+    role: 'Deprecated: use panelCollapse. Retração horizontal de coluna/painel',
+    lucide: 'ChevronLeft',
+    ion: 'chevron-back',
+    products: ['botpan', 'samu'],
   },
   close: {
     char: '✕',
@@ -380,11 +380,11 @@ export const UI_GLYPH_CONFLICTS = [
   },
   {
     purpose: 'Recolher colunas CRU',
-    botpan: '◀ no sidebar (nao ha </> )',
-    samu: '</> ASCII nas mesas REG/RO/monitor',
-    canonical: 'deskCollapse',
+    botpan: '◀ no sidebar (panelCollapse)',
+    samu: 'legado ASCII de mesa; agora Lucide ChevronLeft/Right',
+    canonical: 'panelCollapse / panelExpand',
     question:
-      '</> e chrome de mesa (codigo), nao substitui chevron de mapa/APK. Manter so no CRU. Nao copiar para Bot_Pan.',
+      'E3 (17/09): retração horizontal unificada com chevron. deskCollapse fica alias deprecado de panelCollapse. Nao usar chrome ASCII de mesa.',
   },
   {
     purpose: 'Fechar vs remover chip',

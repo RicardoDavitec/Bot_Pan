@@ -53,11 +53,11 @@ RO agrupava com **▲ = aberto** e **▼ = fechado** — invertido em relação 
 
 **Por quê ▲?** Semântica “clique para recolher para cima”, comum em grids, mas oposta ao resto do CRU. Canonical do acordeão é **▼ aberto**. A mesa RO passou a `disclosureOpen`/`disclosureClosed`.
 
-### 4. `</>` nas mesas CRU
+### 4. Retração horizontal nas mesas CRU (E3, 17/09)
 
-Só SAMU (REG/RO/monitor). Não é chevron: é chrome de “código de mesa”.
+Antes o SAMU usava chrome ASCII de mesa no botão de coluna; a sidebar já era Lucide `ChevronLeft`/`ChevronRight`.
 
-**Por quê não copiar para o Bot_Pan?** Público e contexto diferentes. Canonical: `deskCollapse`. Não substituir Lucide/◀ do mapa.
+**Canonical:** `panelCollapse` / `panelExpand` (mesmo par da sidebar). `deskCollapse` fica **alias deprecado**. Não reintroduzir chrome ASCII.
 
 ### 5. Três “xis”
 
@@ -103,7 +103,7 @@ Não unificar. **🚨** (`alarm`) = sirene em loop. **⚠** (`warning`) = chamad
 ## Regras daqui pra frente
 
 1. JSX novo: `uiGlyph('id')` ou Lucide/Ionicons com o nome do catálogo.
-2. Painel horizontal ≠ acordeão vertical ≠ `</>` de mesa.
+2. Painel horizontal ≠ acordeão vertical. Horizontal = `panelCollapse`/`panelExpand`.
 3. Não ligar glifo em poll/SSE/GPS (custo Maps).
 4. Ao mudar um `char` canônico, editar os **dois** `ui-glyphs.ts` no mesmo ciclo.
 
