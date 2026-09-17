@@ -10,6 +10,6 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 | [`tarefas_humanas_osrm_botpan-16_09_26-10_40.md`](tarefas_humanas_osrm_botpan-16_09_26-10_40.md) | Paridade humana da linha 1 — PH1/PH3–PH5 `[x]` · **PH2 `[~]`** (billing GCP) · **PH6 `[~]`** (APK + console) |
 | [`anexos/`](anexos/) | `PR1_rede_osrm.md` · `PH4_visto_runbook.md` |
 
-**Nesta sessao (17/09/2026):** **I4 `[x]`**. **I5.P1** `tel:192`. PH2/PH6 `[~]`. Docker up só no SSH (`db:push`).
+**Nesta sessao (17/09/2026):** linha 3 SAMU **I0–I5 `[x]`**. PH2/PH6 `[~]`. Docker up só no SSH (`db:push`).
 
 Arquivo: [`../legados/`](../legados/). Sessões: [`../geral/`](../geral/).
