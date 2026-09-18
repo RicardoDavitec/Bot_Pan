@@ -8,6 +8,7 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import type { AccountStatus } from '../auth/auth.constants';
+import { normalizeSigsMatricula, serviceRequiresSigs } from '../auth/auth.constants';
 import { normalizeEmail } from '../auth/auth-credentials.util';
 import { buildWebProfile } from '../auth/web-profile';
 import { CreateUserDto, UpdateUserDto } from './dto';
@@ -32,6 +33,7 @@ const userSelect = {
   city: true,
   state: true,
   phone: true,
+  sigsMatricula: true,
   createdAt: true,
 } as const;
 
@@ -50,6 +52,8 @@ export class UsersService {
         throw new BadRequestException('Endereco completo e obrigatorio no cadastro assistido Web');
       }
     }
+
+    this.assertSigsForActivation(dto.service ?? 'PANIC', dto.sigsMatricula, dto.accountStatus ?? 'ACTIVE');
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
 
@@ -73,6 +77,7 @@ export class UsersService {
         city: dto.city,
         state: dto.state,
         phone: dto.phone,
+        sigsMatricula: normalizeSigsMatricula(dto.sigsMatricula) || null,
       },
       select: userSelect,
     });
@@ -120,12 +125,34 @@ export class UsersService {
     });
   }
 
-  async updateAccountStatus(id: string, status: AccountStatus, approverId: string) {
-    await this.ensureExists(id);
+  async updateAccountStatus(
+    id: string,
+    status: AccountStatus,
+    approverId: string,
+    extra?: { service?: 'PANIC' | 'HEALTH' | 'BOTH'; sigsMatricula?: string },
+  ) {
+    const current = await this.prisma.user.findUnique({
+      where: { id },
+      select: { service: true, sigsMatricula: true },
+    });
+    if (!current) {
+      throw new NotFoundException('Usuário não encontrado');
+    }
+
+    const nextService = extra?.service ?? current.service;
+    const nextMatricula =
+      extra?.sigsMatricula != null ? extra.sigsMatricula : current.sigsMatricula;
+    this.assertSigsForActivation(nextService, nextMatricula, status);
 
     const user = await this.prisma.user.update({
       where: { id },
-      data: { accountStatus: status },
+      data: {
+        accountStatus: status,
+        ...(extra?.service ? { service: extra.service } : {}),
+        ...(extra?.sigsMatricula != null
+          ? { sigsMatricula: normalizeSigsMatricula(extra.sigsMatricula) || null }
+          : {}),
+      },
       select: userSelect,
     });
 
@@ -165,6 +192,19 @@ export class UsersService {
       await this.ensureUniqueFields(undefined, dto.cpf, id);
     }
 
+    const existing = await this.prisma.user.findUnique({
+      where: { id },
+      select: { service: true, sigsMatricula: true, accountStatus: true },
+    });
+    if (!existing) {
+      throw new NotFoundException('Usuário não encontrado');
+    }
+    this.assertSigsForActivation(
+      dto.service ?? existing.service,
+      dto.sigsMatricula !== undefined ? dto.sigsMatricula : existing.sigsMatricula,
+      dto.accountStatus ?? existing.accountStatus,
+    );
+
     const data: Record<string, unknown> = {
       name: dto.name,
       email: dto.email ? normalizeEmail(dto.email) : undefined,
@@ -183,6 +223,8 @@ export class UsersService {
       city: dto.city,
       state: dto.state,
       phone: dto.phone,
+      sigsMatricula:
+        dto.sigsMatricula !== undefined ? normalizeSigsMatricula(dto.sigsMatricula) || null : undefined,
     };
 
     if (dto.password) {
@@ -202,6 +244,20 @@ export class UsersService {
     await this.prisma.user.delete({ where: { id } });
 
     return { message: 'Usuário removido com sucesso' };
+  }
+
+  private assertSigsForActivation(
+    service: string | null | undefined,
+    sigsMatricula: string | null | undefined,
+    accountStatus: string | null | undefined,
+  ) {
+    if (accountStatus !== 'ACTIVE') return;
+    if (!serviceRequiresSigs(service)) return;
+    if (normalizeSigsMatricula(sigsMatricula).length < 1) {
+      throw new BadRequestException(
+        'Titular saude ou panico & saude exige matricula SIGS antes de ativar',
+      );
+    }
   }
 
   private async ensureExists(id: string) {

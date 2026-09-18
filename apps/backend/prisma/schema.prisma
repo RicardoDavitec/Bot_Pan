@@ -36,6 +36,7 @@ model User {
   neighborhood       String?
   city               String?
   state              String?
+  sigsMatricula      String?            @map("sigs_matricula")
   createdAt          DateTime           @default(now()) @map("created_at")
 
   emergencyContacts   EmergencyContact[] @relation("OwnerContacts")

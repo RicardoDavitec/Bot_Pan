@@ -79,6 +79,7 @@ def enableMinifyInReleaseBuilds = (findProperty('android.enableMinifyInReleaseBu
  * give correct results when using with locales other than en-US. Note that
  * this variant is about 6MiB larger per architecture than default.
  */
+
 def releaseKeystorePropsFile = rootProject.file('keystore.properties')
 def releaseKeystoreProps = new Properties()
 if (releaseKeystorePropsFile.exists()) {
@@ -98,8 +99,8 @@ android {
         applicationId 'br.gov.sp.franca.vitaguard'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 50
-        versionName "2.09"
+        versionCode 51
+        versionName "2.10"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
@@ -110,21 +111,28 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+    
         upload {
-            if (releaseKeystorePropsFile.exists()) {
-                storeFile rootProject.file(releaseKeystoreProps['storeFile'])
-                storePassword releaseKeystoreProps['storePassword']
-                keyAlias releaseKeystoreProps['keyAlias']
-                keyPassword releaseKeystoreProps['keyPassword']
+            // Recarrega props dentro do bloco: AGP Decorated nao herda vars do script.
+            def uploadPropsFile = rootProject.file('keystore.properties')
+            if (uploadPropsFile.exists()) {
+                def uploadProps = new Properties()
+                uploadProps.load(new FileInputStream(uploadPropsFile))
+                storeFile rootProject.file(uploadProps['storeFile'])
+                storePassword uploadProps['storePassword']
+                keyAlias uploadProps['keyAlias']
+                keyPassword uploadProps['keyPassword']
             }
         }
-    }
+}
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            signingConfig signingConfigs.upload
+            // Caution! In production, you need to generate your own keystore file.
+            // see https://reactnative.dev/docs/signed-apk-android.
+            signingConfig signingConfigs.debug
             def enableShrinkResources = findProperty('android.enableShrinkResourcesInReleaseBuilds') ?: 'false'
             shrinkResources enableShrinkResources.toBoolean()
             minifyEnabled enableMinifyInReleaseBuilds

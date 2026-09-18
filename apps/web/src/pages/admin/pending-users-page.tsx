@@ -1,23 +1,38 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
 import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
+import { SigsPatientSearchModal } from '../../components/sigs/sigs-patient-search-modal';
 import { uiGlyph } from '../../lib/ui-glyphs';
+import {
+  profileToPayload,
+  serviceRequiresSigs,
+  TITULAR_PROFILE_OPTIONS,
+  userToProfileOption,
+  type UserProfileOption,
+} from '../../lib/titular-profile';
 
 interface PendingUser {
   id: string;
   name: string;
   email: string;
   role: string;
+  service?: string;
+  supportOnly?: boolean;
+  sigsMatricula?: string | null;
   registrationSource: string;
   createdAt: string;
 }
 
+type Draft = { profile: UserProfileOption; sigsMatricula: string };
+
 export function PendingUsersPage() {
   const { user, apiClient } = useAuth();
   const [users, setUsers] = useState<PendingUser[]>([]);
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [processing, setProcessing] = useState<string | null>(null);
+  const [sigsTarget, setSigsTarget] = useState<string | null>(null);
 
   const isAdminMaster = user?.role === 'ADMIN_MASTER';
 
@@ -27,6 +42,17 @@ export function PendingUsersPage() {
     try {
       const data = await apiClient.request<PendingUser[]>('/users/pending');
       setUsers(data);
+      setDrafts(
+        Object.fromEntries(
+          data.map((row) => [
+            row.id,
+            {
+              profile: userToProfileOption(row),
+              sigsMatricula: row.sigsMatricula ?? '',
+            },
+          ]),
+        ),
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Erro ao carregar usuarios');
     } finally {
@@ -40,12 +66,22 @@ export function PendingUsersPage() {
   }, []);
 
   async function handleDecision(userId: string, status: 'ACTIVE' | 'REJECTED') {
+    const draft = drafts[userId];
+    const payload = draft ? profileToPayload(draft.profile) : { service: 'PANIC' as const };
+    if (status === 'ACTIVE' && serviceRequiresSigs(payload.service) && !draft?.sigsMatricula.trim()) {
+      setError('Titular saúde / pânico & saúde exige matrícula SIGS antes de aprovar.');
+      return;
+    }
     setProcessing(userId);
     setError(null);
     try {
       await apiClient.request(`/users/${userId}/status`, {
         method: 'PATCH',
-        body: JSON.stringify({ accountStatus: status }),
+        body: JSON.stringify({
+          accountStatus: status,
+          service: payload.service,
+          sigsMatricula: draft?.sigsMatricula || undefined,
+        }),
       });
       await load();
     } catch (e) {
@@ -59,7 +95,7 @@ export function PendingUsersPage() {
     <>
       <div className="page-header">
         <h2>Usuários Pendentes de Aprovação</h2>
-        <p>Gerencie solicitações de acesso ao portal web (usuários e contatos).</p>
+        <p>Escolha o perfil titular e, se for saúde, vincule a matrícula SIGS antes de ativar.</p>
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
@@ -81,53 +117,111 @@ export function PendingUsersPage() {
                 <th>Nome</th>
                 <th>Email</th>
                 <th>Perfil</th>
+                <th>SIGS</th>
                 <th>Origem</th>
                 <th>Cadastrado em</th>
                 {isAdminMaster && <th>Ações</th>}
               </tr>
             </thead>
             <tbody>
-              {users.map((u) => (
-                <tr key={u.id}>
-                  <td><strong>{u.name}</strong></td>
-                  <td style={{ color: 'var(--muted)' }}>{u.email}</td>
-                  <td>
-                    <span className="badge badge-pending">{u.role}</span>
-                  </td>
-                  <td style={{ color: 'var(--muted)', fontSize: '0.82rem' }}>
-                    {u.registrationSource}
-                  </td>
-                  <td style={{ color: 'var(--muted)', fontSize: '0.82rem' }}>
-                    {new Date(u.createdAt).toLocaleDateString('pt-BR')}
-                  </td>
-                  {isAdminMaster && (
+              {users.map((u) => {
+                const draft = drafts[u.id] ?? {
+                  profile: userToProfileOption(u),
+                  sigsMatricula: u.sigsMatricula ?? '',
+                };
+                const needsSigs = serviceRequiresSigs(profileToPayload(draft.profile).service);
+                return (
+                  <tr key={u.id}>
+                    <td><strong>{u.name}</strong></td>
+                    <td style={{ color: 'var(--muted)' }}>{u.email}</td>
                     <td>
-                      <div className="row">
-                        <button
-                          className="btn btn-success btn-sm"
-                          disabled={processing === u.id}
-                          onClick={() => void handleDecision(u.id, 'ACTIVE')}
-                          type="button"
-                        >
-                          {uiGlyph('approve')} Aprovar
-                        </button>
-                        <button
-                          className="btn btn-danger btn-sm"
-                          disabled={processing === u.id}
-                          onClick={() => void handleDecision(u.id, 'REJECTED')}
-                          type="button"
-                        >
-                          {uiGlyph('fail')} Rejeitar
-                        </button>
-                      </div>
+                      <select
+                        value={draft.profile}
+                        onChange={(e) =>
+                          setDrafts((prev) => ({
+                            ...prev,
+                            [u.id]: { ...draft, profile: e.target.value as UserProfileOption },
+                          }))
+                        }
+                      >
+                        {TITULAR_PROFILE_OPTIONS.filter((opt) => opt.value.startsWith('USER_')).map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
                     </td>
-                  )}
-                </tr>
-              ))}
+                    <td>
+                      {needsSigs ? (
+                        <span className="row">
+                          <input
+                            value={draft.sigsMatricula}
+                            onChange={(e) =>
+                              setDrafts((prev) => ({
+                                ...prev,
+                                [u.id]: { ...draft, sigsMatricula: e.target.value.replace(/\D/g, '') },
+                              }))
+                            }
+                            placeholder="Matrícula"
+                          />
+                          <button type="button" className="btn btn-sm" onClick={() => setSigsTarget(u.id)}>
+                            Buscar
+                          </button>
+                        </span>
+                      ) : (
+                        <span className="muted">—</span>
+                      )}
+                    </td>
+                    <td style={{ color: 'var(--muted)', fontSize: '0.82rem' }}>
+                      {u.registrationSource}
+                    </td>
+                    <td style={{ color: 'var(--muted)', fontSize: '0.82rem' }}>
+                      {new Date(u.createdAt).toLocaleDateString('pt-BR')}
+                    </td>
+                    {isAdminMaster && (
+                      <td>
+                        <div className="row">
+                          <button
+                            className="btn btn-success btn-sm"
+                            disabled={processing === u.id}
+                            onClick={() => void handleDecision(u.id, 'ACTIVE')}
+                            type="button"
+                          >
+                            {uiGlyph('approve')} Aprovar
+                          </button>
+                          <button
+                            className="btn btn-danger btn-sm"
+                            disabled={processing === u.id}
+                            onClick={() => void handleDecision(u.id, 'REJECTED')}
+                            type="button"
+                          >
+                            {uiGlyph('fail')} Rejeitar
+                          </button>
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </CrudTableWrap>
       )}
+      <SigsPatientSearchModal
+        open={sigsTarget != null}
+        onClose={() => setSigsTarget(null)}
+        initialQuery={users.find((u) => u.id === sigsTarget)?.name ?? ''}
+        onSelect={(patient) => {
+          if (!sigsTarget) return;
+          setDrafts((prev) => ({
+            ...prev,
+            [sigsTarget]: {
+              ...(prev[sigsTarget] ?? { profile: 'USER_PANIC', sigsMatricula: '' }),
+              sigsMatricula: patient.matricula,
+            },
+          }));
+        }}
+      />
     </>
   );
 }

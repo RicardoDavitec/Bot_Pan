@@ -49,7 +49,7 @@ export function SamuCruActions({ caps }: { caps?: SamuCapabilities }) {
 
   const pstn = resolved.emergencyPstn || '192';
 
-  async function requestSos() {
+  async function requestSos(hinted: 'PANIC' | 'HEALTH' = 'PANIC') {
     setBusy(true);
     setNotice(null);
     try {
@@ -59,7 +59,12 @@ export function SamuCruActions({ caps }: { caps?: SamuCapabilities }) {
       if (required && !gps) {
         throw new Error('Permita o GPS nesta estação móvel para pedir socorro');
       }
-      const eventType = user?.service === 'HEALTH' ? 'HEALTH' : 'PANIC';
+      const eventType =
+        user?.service === 'BOTH'
+          ? hinted
+          : user?.service === 'HEALTH'
+            ? 'HEALTH'
+            : 'PANIC';
       const result = await apiClient.request<{ attendanceId: string; protocolCode: string }>(
         '/integrations/samu/sos',
         {
@@ -85,7 +90,28 @@ export function SamuCruActions({ caps }: { caps?: SamuCapabilities }) {
     <div className="samu-cru-actions" data-testid="samu-cru-actions">
       <p className="samu-cru-actions-title">SAMU CRU</p>
       <div className="samu-cru-actions-row">
-        {isSamuFeatureOn(resolved, 'sos') ? (
+        {isSamuFeatureOn(resolved, 'sos') && user?.service === 'BOTH' ? (
+          <>
+            <button
+              type="button"
+              className="btn btn-sm btn-danger"
+              data-testid="samu-action-sos-panic"
+              disabled={busy}
+              onClick={() => void requestSos('PANIC')}
+            >
+              {busy ? 'Enviando…' : 'Pedir socorro (Pânico)'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm btn-danger"
+              data-testid="samu-action-sos-health"
+              disabled={busy}
+              onClick={() => void requestSos('HEALTH')}
+            >
+              {busy ? 'Enviando…' : 'Pedir socorro (Saúde)'}
+            </button>
+          </>
+        ) : isSamuFeatureOn(resolved, 'sos') ? (
           <button
             type="button"
             className="btn btn-sm btn-danger"

@@ -1,4 +1,4 @@
-import { resolveBotPanSosAuthorKind, resolveSosEventType, parseSamuSosResponse } from './samu-sos';
+import { resolveBotPanSosAuthorKind, resolveSosEventType, parseSamuSosResponse, clampEventTypeToService } from './samu-sos';
 
 describe('samu-sos (I4.P1)', () => {
   it('mapeia papel Bot_Pan para autor do SOS', () => {
@@ -16,5 +16,12 @@ describe('samu-sos (I4.P1)', () => {
       reusedEventId: null,
     });
     expect(parseSamuSosResponse({})).toBeNull();
+  });
+
+  it('RF3/RF5: cadastro manda no eventType', () => {
+    expect(clampEventTypeToService('PANIC', 'HEALTH')).toBe('PANIC');
+    expect(clampEventTypeToService('HEALTH', 'PANIC')).toBe('HEALTH');
+    expect(clampEventTypeToService('BOTH', 'HEALTH')).toBe('HEALTH');
+    expect(clampEventTypeToService('BOTH', 'PANIC')).toBe('PANIC');
   });
 });

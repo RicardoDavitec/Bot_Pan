@@ -4,8 +4,10 @@ import { SamuApiClient } from './samu-api.client';
 import { SamuCapabilitiesService } from './samu-capabilities.service';
 import { SAMU_SOS_PATH } from './samu-capabilities.types';
 import {
+  clampEventTypeToService,
   formatUserAddress,
   parseSamuSosResponse,
+  patientServiceForSos,
   resolveBotPanSosAuthorKind,
   resolveSosEventType,
   type SamuSosResponse,
@@ -69,7 +71,7 @@ export class SamuSosService {
     const isContact = Boolean(contactLink);
     const authorKind = resolveBotPanSosAuthorKind({ role: user.role, isContact });
     const patient = authorKind === 'CONTACT' && contactLink?.user ? contactLink.user : user;
-    const eventType = resolveSosEventType(input.eventType ?? patient.service);
+    const eventType = clampEventTypeToService(patient.service, hintedType);
     const modeOn = eventType === 'HEALTH' ? caps.health.enabled : caps.panic.enabled;
     if (!modeOn) {
       throw new ForbiddenException({
@@ -93,7 +95,7 @@ export class SamuSosService {
       occurrenceCep: patient.cep ?? undefined,
       patientName: patient.name,
       patientCpf: patient.cpf,
-      patientService: patient.service === 'HEALTH' ? 'HEALTH' : 'PANIC',
+      patientService: patientServiceForSos(patient.service),
     };
 
     const result = await this.samuApi.fetchJson<unknown>(SAMU_SOS_PATH, {

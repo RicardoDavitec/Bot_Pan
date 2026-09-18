@@ -14,6 +14,20 @@ export function resolveSosEventType(raw?: string | null): 'PANIC' | 'HEALTH' {
   return 'PANIC';
 }
 
+export function clampEventTypeToService(
+  service: string | null | undefined,
+  hinted: 'PANIC' | 'HEALTH',
+): 'PANIC' | 'HEALTH' {
+  if (service === 'BOTH') return hinted;
+  if (service === 'HEALTH') return 'HEALTH';
+  return 'PANIC';
+}
+
+export function patientServiceForSos(service?: string | null): 'PANIC' | 'HEALTH' | 'BOTH' {
+  if (service === 'HEALTH' || service === 'BOTH') return service;
+  return 'PANIC';
+}
+
 export type SamuSosResponse = {
   attendanceId: string;
   protocolCode: string;

@@ -54,6 +54,7 @@ export interface User {
   cpf?: string;
   phone?: string;
   supportOnly?: boolean;
+  service?: 'PANIC' | 'HEALTH' | 'BOTH';
   cep?: string;
   street?: string;
   number?: string;

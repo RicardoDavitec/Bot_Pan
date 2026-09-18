@@ -6,7 +6,7 @@ export type ManagedUser = {
   id: string;
   role: 'USER' | 'ADMIN' | 'ADMIN_MASTER';
   supportOnly?: boolean;
-  service?: 'PANIC' | 'HEALTH';
+  service?: 'PANIC' | 'HEALTH' | 'BOTH';
 };
 
 export function getAdminBranch(user: { role: string; supportOnly?: boolean; service?: string } | null | undefined): AdminBranch | null {
@@ -47,7 +47,16 @@ export function canEditManagedUser(actor: AuthUser | null | undefined, target: M
   }
 
   const actorBranch = getAdminBranch(actor);
-  const targetBranch = target.service === 'HEALTH' ? 'HEALTH' : (target.service === 'PANIC' ? 'PANIC' : (target.supportOnly ? 'HEALTH' : 'PANIC'));
+  const targetBranch =
+    target.service === 'BOTH'
+      ? actorBranch
+      : target.service === 'HEALTH'
+        ? 'HEALTH'
+        : target.service === 'PANIC'
+          ? 'PANIC'
+          : target.supportOnly
+            ? 'HEALTH'
+            : 'PANIC';
 
   return actorBranch === targetBranch;
 }

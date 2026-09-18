@@ -94,7 +94,10 @@ export class UsersController {
     @Body() dto: UpdateAccountStatusDto,
     @Request() req: { user: { id: string } },
   ) {
-    return this.usersService.updateAccountStatus(id, dto.accountStatus, req.user.id);
+    return this.usersService.updateAccountStatus(id, dto.accountStatus, req.user.id, {
+      service: dto.service,
+      sigsMatricula: dto.sigsMatricula,
+    });
   }
 
   @Delete(':id')

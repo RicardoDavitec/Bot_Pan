@@ -4,6 +4,14 @@ import { canEditManagedUser, getAdminBranch } from '../../admin/permissions';
 import { CrudFilterBox, CrudFilterField, FitWidthSelect } from '../../components/admin/crud-filter-box';
 import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 import { UserSearchField } from '../../components/admin/user-search-field';
+import { SigsPatientSearchModal } from '../../components/sigs/sigs-patient-search-modal';
+import {
+  profileToPayload,
+  serviceRequiresSigs,
+  TITULAR_PROFILE_OPTIONS,
+  userToProfileOption,
+  type UserProfileOption,
+} from '../../lib/titular-profile';
 
 type UserItem = {
   id: string;
@@ -14,7 +22,8 @@ type UserItem = {
   role: 'USER' | 'ADMIN' | 'ADMIN_MASTER';
   accountStatus: 'PENDING' | 'ACTIVE' | 'REJECTED';
   supportOnly?: boolean;
-  service?: 'PANIC' | 'HEALTH';
+  service?: 'PANIC' | 'HEALTH' | 'BOTH';
+  sigsMatricula?: string | null;
   active: boolean;
   registrationSource?: string;
   createdAt: string;
@@ -27,9 +36,8 @@ type DeviceTokenItem = {
   platform?: string;
 };
 
-type UserProfileOption = 'USER' | 'ADMIN_PANICO' | 'ADMIN_HEALTH' | 'ADMIN_MASTER';
-type UserStatusFilter = 'ALL' | 'ACTIVE' | 'PENDING' | 'REJECTED';
 type UserProfileFilter = 'ALL' | UserProfileOption;
+type UserStatusFilter = 'ALL' | 'ACTIVE' | 'PENDING' | 'REJECTED';
 type UserSortBy = 'name' | 'email' | 'cpf' | 'createdAt';
 type SortDir = 'asc' | 'desc';
 
@@ -41,6 +49,7 @@ type NewUserForm = {
   password: string;
   profile: UserProfileOption;
   accountStatus: 'ACTIVE' | 'PENDING' | 'REJECTED';
+  sigsMatricula: string;
   cep: string;
   street: string;
   number: string;
@@ -57,8 +66,9 @@ type DraftEdit = {
   phone: string;
   profile: UserProfileOption;
   supportOnly: boolean;
-  service: 'PANIC' | 'HEALTH';
+  service: 'PANIC' | 'HEALTH' | 'BOTH';
   accountStatus: 'PENDING' | 'ACTIVE' | 'REJECTED';
+  sigsMatricula: string;
 };
 
 const INITIAL_USER_FORM: NewUserForm = {
@@ -67,8 +77,9 @@ const INITIAL_USER_FORM: NewUserForm = {
   cpf: '',
   phone: '',
   password: '',
-  profile: 'USER',
+  profile: 'USER_PANIC',
   accountStatus: 'ACTIVE',
+  sigsMatricula: '',
   cep: '',
   street: '',
   number: '',
@@ -77,31 +88,6 @@ const INITIAL_USER_FORM: NewUserForm = {
   city: '',
   state: '',
 };
-
-function userToProfileOption(user: UserItem): UserProfileOption {
-  if (user.role === 'ADMIN_MASTER') return 'ADMIN_MASTER';
-  if (user.role === 'ADMIN') {
-    if (user.service === 'HEALTH' || user.supportOnly) return 'ADMIN_HEALTH';
-    return 'ADMIN_PANICO';
-  }
-  return 'USER';
-}
-
-function profileToPayload(profile: UserProfileOption) {
-  if (profile === 'ADMIN_MASTER') {
-    return { role: 'ADMIN_MASTER' as const, supportOnly: false, service: 'PANIC' as const };
-  }
-
-  if (profile === 'ADMIN_HEALTH') {
-    return { role: 'ADMIN' as const, supportOnly: true, service: 'HEALTH' as const };
-  }
-
-  if (profile === 'ADMIN_PANICO') {
-    return { role: 'ADMIN' as const, supportOnly: false, service: 'PANIC' as const };
-  }
-
-  return { role: 'USER' as const, supportOnly: false, service: 'PANIC' as const };
-}
 
 function compareText(a: string, b: string, dir: SortDir) {
   return dir === 'asc' ? a.localeCompare(b, 'pt-BR') : b.localeCompare(a, 'pt-BR');
@@ -116,10 +102,7 @@ const USER_STATUS_OPTIONS = [
 
 const USER_PROFILE_OPTIONS = [
   { value: 'ALL', label: 'Todos' },
-  { value: 'USER', label: 'Usuário padrão' },
-  { value: 'ADMIN_PANICO', label: 'Admin Pânico' },
-  { value: 'ADMIN_HEALTH', label: 'Admin Saúde' },
-  { value: 'ADMIN_MASTER', label: 'Admin MASTER' },
+  ...TITULAR_PROFILE_OPTIONS,
 ] as const;
 
 const USER_SORT_OPTIONS = [
@@ -151,6 +134,7 @@ export function AdminUsersPage() {
   const [saving, setSaving] = useState<string | null>(null);
   const [newUser, setNewUser] = useState<NewUserForm>(INITIAL_USER_FORM);
   const [draftByUserId, setDraftByUserId] = useState<Record<string, DraftEdit>>({});
+  const [sigsTarget, setSigsTarget] = useState<'new' | string | null>(null);
 
   const isAdminMaster = user?.role === 'ADMIN_MASTER';
 
@@ -181,6 +165,7 @@ export function AdminUsersPage() {
               supportOnly: item.supportOnly ?? false,
               service: item.service ?? (item.supportOnly ? 'HEALTH' : 'PANIC'),
               accountStatus: item.accountStatus,
+              sigsMatricula: item.sigsMatricula ?? '',
             },
           ]),
         ),
@@ -252,10 +237,11 @@ export function AdminUsersPage() {
           email: '',
           cpf: '',
           phone: '',
-          profile: 'USER' as const,
+          profile: 'USER_PANIC' as const,
           supportOnly: false,
           service: 'PANIC' as const,
           accountStatus: 'ACTIVE' as const,
+          sigsMatricula: '',
         }),
         ...patch,
       },
@@ -286,6 +272,7 @@ export function AdminUsersPage() {
           supportOnly: profilePayload.supportOnly,
           service: profilePayload.service,
           accountStatus: newUser.accountStatus,
+          sigsMatricula: newUser.sigsMatricula || undefined,
           cep: newUser.cep || undefined,
           street: newUser.street || undefined,
           number: newUser.number || undefined,
@@ -325,6 +312,7 @@ export function AdminUsersPage() {
           supportOnly: profilePayload.supportOnly,
           service: profilePayload.service,
           accountStatus: draft.accountStatus,
+          sigsMatricula: draft.sigsMatricula || undefined,
         }),
       });
       setMessage('Cadastro do usuário atualizado com sucesso.');
@@ -479,12 +467,32 @@ export function AdminUsersPage() {
                   value={newUser.profile}
                   onChange={(e) => setNewUser((s) => ({ ...s, profile: e.target.value as UserProfileOption }))}
                 >
-                  <option value="USER">Usuário padrão</option>
-                  <option value="ADMIN_PANICO" disabled={!isAdminMaster}>Admin Pânico</option>
-                  <option value="ADMIN_HEALTH" disabled={!isAdminMaster}>Admin Saúde</option>
-                  <option value="ADMIN_MASTER" disabled={!isAdminMaster}>Admin MASTER</option>
+                  {TITULAR_PROFILE_OPTIONS.map((opt) => (
+                    <option
+                      key={opt.value}
+                      value={opt.value}
+                      disabled={opt.value.startsWith('ADMIN') && !isAdminMaster}
+                    >
+                      {opt.label}
+                    </option>
+                  ))}
                 </select>
               </label>
+              {serviceRequiresSigs(profileToPayload(newUser.profile).service) ? (
+                <label>
+                  Matrícula SIGS *
+                  <span className="row">
+                    <input
+                      value={newUser.sigsMatricula}
+                      onChange={(e) => setNewUser((s) => ({ ...s, sigsMatricula: e.target.value.replace(/\D/g, '') }))}
+                      required
+                    />
+                    <button type="button" className="btn btn-sm" onClick={() => setSigsTarget('new')}>
+                      Buscar SIGS
+                    </button>
+                  </span>
+                </label>
+              ) : null}
               <label>
                 Status da conta
                 <select
@@ -762,11 +770,29 @@ export function AdminUsersPage() {
                           onChange={(e) => updateDraft(item.id, { profile: e.target.value as UserProfileOption })}
                           disabled={disabled}
                         >
-                          <option value="USER">Usuário padrão</option>
-                          <option value="ADMIN_PANICO" disabled={!isAdminMaster}>Admin Pânico</option>
-                          <option value="ADMIN_HEALTH" disabled={!isAdminMaster}>Admin Saúde</option>
-                          <option value="ADMIN_MASTER" disabled={!isAdminMaster}>Admin MASTER</option>
+                          {TITULAR_PROFILE_OPTIONS.map((opt) => (
+                            <option
+                              key={opt.value}
+                              value={opt.value}
+                              disabled={opt.value.startsWith('ADMIN') && !isAdminMaster}
+                            >
+                              {opt.label}
+                            </option>
+                          ))}
                         </select>
+                        {serviceRequiresSigs(profileToPayload(selectedProfile).service) ? (
+                          <span className="row" style={{ marginTop: 6 }}>
+                            <input
+                              value={draft?.sigsMatricula ?? item.sigsMatricula ?? ''}
+                              onChange={(e) => updateDraft(item.id, { sigsMatricula: e.target.value.replace(/\D/g, '') })}
+                              placeholder="Matrícula SIGS"
+                              disabled={disabled}
+                            />
+                            <button type="button" className="btn btn-sm" disabled={disabled} onClick={() => setSigsTarget(item.id)}>
+                              SIGS
+                            </button>
+                          </span>
+                        ) : null}
                       </td>
                       <td className="cell-status">
                         <select
@@ -869,6 +895,20 @@ export function AdminUsersPage() {
           </>
         )}
       </div>
+      <SigsPatientSearchModal
+        open={sigsTarget != null}
+        onClose={() => setSigsTarget(null)}
+        initialQuery={
+          sigsTarget === 'new' ? newUser.name : users.find((u) => u.id === sigsTarget)?.name ?? ''
+        }
+        onSelect={(patient) => {
+          if (sigsTarget === 'new') {
+            setNewUser((s) => ({ ...s, sigsMatricula: patient.matricula }));
+          } else if (sigsTarget) {
+            updateDraft(sigsTarget, { sigsMatricula: patient.matricula });
+          }
+        }}
+      />
     </>
   );
 }

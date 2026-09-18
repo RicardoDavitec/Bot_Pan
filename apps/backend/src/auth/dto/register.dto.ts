@@ -42,8 +42,8 @@ export class RegisterDto {
 
   @IsOptional()
   @IsString({ message: 'service deve ser uma string' })
-  @IsIn(USER_SERVICES, { message: 'service deve ser PANIC ou HEALTH' })
-  service?: 'PANIC' | 'HEALTH';
+  @IsIn(USER_SERVICES, { message: 'service deve ser PANIC, HEALTH ou BOTH' })
+  service?: 'PANIC' | 'HEALTH' | 'BOTH';
 
   @IsOptional()
   @IsArray({ message: 'contactCpfs deve ser um array' })

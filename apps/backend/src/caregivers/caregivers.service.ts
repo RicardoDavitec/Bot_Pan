@@ -479,9 +479,9 @@ export class CaregiversService {
         );
       }
 
-      if (user.service !== 'HEALTH') {
+      if (user.service !== 'HEALTH' && user.service !== 'BOTH') {
         throw new BadRequestException(
-          `Usuário "${user.name}" é do serviço ${user.service}; cuidadores só atendem titulares HEALTH`,
+          `Usuário "${user.name}" é do serviço ${user.service}; cuidadores só atendem titulares HEALTH ou BOTH`,
         );
       }
     }

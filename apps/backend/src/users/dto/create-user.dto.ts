@@ -49,8 +49,8 @@ export class CreateUserDto {
 
   @IsOptional()
   @IsString({ message: 'service deve ser uma string' })
-  @IsIn(USER_SERVICES, { message: 'service deve ser PANIC ou HEALTH' })
-  service?: 'PANIC' | 'HEALTH';
+  @IsIn(USER_SERVICES, { message: 'service deve ser PANIC, HEALTH ou BOTH' })
+  service?: 'PANIC' | 'HEALTH' | 'BOTH';
 
   @IsOptional()
   @IsString({ message: 'registrationSource deve ser uma string' })
@@ -91,4 +91,9 @@ export class CreateUserDto {
   @IsOptional()
   @IsString({ message: 'Telefone deve ser uma string' })
   phone?: string;
+
+  @IsOptional()
+  @IsString({ message: 'sigsMatricula deve ser uma string' })
+  @Matches(/^\d{0,12}$/, { message: 'sigsMatricula deve conter so digitos' })
+  sigsMatricula?: string;
 }

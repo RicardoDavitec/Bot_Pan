@@ -48,7 +48,7 @@ export type MockUser = {
   role: 'USER' | 'ADMIN' | 'ADMIN_MASTER';
   accountStatus: 'PENDING' | 'ACTIVE' | 'REJECTED';
   supportOnly?: boolean;
-  service?: 'PANIC' | 'HEALTH';
+  service?: 'PANIC' | 'HEALTH' | 'BOTH';
   active: boolean;
   registrationSource?: string;
   createdAt: string;
@@ -81,7 +81,7 @@ export type MockCaregiverHealthUser = {
   email: string;
   cpf: string;
   phone?: string | null;
-  service?: 'PANIC' | 'HEALTH';
+  service?: 'PANIC' | 'HEALTH' | 'BOTH';
   active: boolean;
 };
 

@@ -69,6 +69,7 @@ export default function PanicScreen() {
   const [disguiseMode, setDisguiseMode] = useState(false);
   const [healthModeEnabled, setHealthModeEnabled] = useState(false);
   const [healthRiskProfile, setHealthRiskProfile] = useState<'LOW' | 'MEDIUM' | 'HIGH'>('HIGH');
+  const [titularService, setTitularService] = useState<'PANIC' | 'HEALTH' | 'BOTH'>('PANIC');
 
   const refreshSubCycleStatus = useCallback(async (eventId?: string | null) => {
     const tracking = await getPanicTrackingState();
@@ -100,7 +101,13 @@ export default function PanicScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      auth.me().then((u) => setSupportOnly(u.supportOnly ?? false)).catch(() => setSupportOnly(false));
+      auth.me()
+        .then((u) => {
+          setSupportOnly(u.supportOnly ?? false);
+          const service = u.service === 'HEALTH' || u.service === 'BOTH' ? u.service : 'PANIC';
+          setTitularService(service);
+        })
+        .catch(() => setSupportOnly(false));
       getDisguiseMode().then(setDisguiseMode).catch(() => {});
       getHealthModeEnabled().then(setHealthModeEnabled).catch(() => {});
       getHealthRiskProfile().then(setHealthRiskProfile).catch(() => {});
@@ -351,9 +358,22 @@ export default function PanicScreen() {
         longitude,
         accuracyM: accuracy,
         capturedAt,
-        eventType: healthModeEnabled ? 'HEALTH' : 'PANIC',
-        triggerMode: healthModeEnabled ? 'HEALTH' : disguiseMode ? 'CAMOUFLAGE' : 'DEFAULT',
-        healthRiskProfile: healthModeEnabled ? healthRiskProfile : undefined,
+        eventType:
+          titularService === 'HEALTH'
+            ? 'HEALTH'
+            : titularService === 'BOTH' && healthModeEnabled
+              ? 'HEALTH'
+              : 'PANIC',
+        triggerMode:
+          titularService === 'HEALTH' || (titularService === 'BOTH' && healthModeEnabled)
+            ? 'HEALTH'
+            : disguiseMode
+              ? 'CAMOUFLAGE'
+              : 'DEFAULT',
+        healthRiskProfile:
+          titularService === 'HEALTH' || (titularService === 'BOTH' && healthModeEnabled)
+            ? healthRiskProfile
+            : undefined,
         audioDurationS: RECORD_SECONDS,
       });
       setLastEventId(event.id);
@@ -450,6 +470,9 @@ export default function PanicScreen() {
     }
   }
 
+  const healthUi =
+    titularService === 'HEALTH' || (titularService === 'BOTH' && healthModeEnabled);
+
   if (supportOnly === null) {
     return (
       <View style={styles.container}>
@@ -475,14 +498,14 @@ export default function PanicScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>
-        {healthModeEnabled
+        {healthUi
           ? 'Emergencia de Saude'
           : disguiseMode
             ? camouflageCopy.screenTitle
             : 'VitaGuard'}
       </Text>
       <Text style={styles.subtitle}>
-        {healthModeEnabled
+        {healthUi
           ? `Alerta assistencial ativo para perfil ${HEALTH_RISK_LABEL[healthRiskProfile]}. Em caso de crise, acione imediatamente.`
           : disguiseMode
           ? camouflageCopy.screenSubtitle
@@ -490,7 +513,7 @@ export default function PanicScreen() {
       </Text>
 
       {phase === 'idle' && (
-        healthModeEnabled ? (
+        healthUi ? (
           <View style={styles.fakeCard}>
             <Text style={styles.fakeTitle}>Assistencia imediata</Text>
             <Text style={styles.fakeHint}>Perfil de risco: {HEALTH_RISK_LABEL[healthRiskProfile]}</Text>
@@ -561,12 +584,12 @@ export default function PanicScreen() {
       {phase === 'confirm' && (
         <View style={styles.confirmBox}>
           <Text style={styles.confirmTitle}>
-            {healthModeEnabled ? 'Cancelar envio de emergencia?' : disguiseMode ? camouflageCopy.confirmTitle : 'Cancelar?'}
+            {healthUi ? 'Cancelar envio de emergencia?' : disguiseMode ? camouflageCopy.confirmTitle : 'Cancelar?'}
           </Text>
           <Text style={styles.countdown}>{countdown}</Text>
           <TouchableOpacity style={styles.cancelButton} onPress={cancelConfirm}>
             <Text style={styles.cancelButtonText}>
-              {healthModeEnabled ? 'CANCELAR EMERGENCIA' : disguiseMode ? camouflageCopy.confirmButton : 'CANCELAR'}
+              {healthUi ? 'CANCELAR EMERGENCIA' : disguiseMode ? camouflageCopy.confirmButton : 'CANCELAR'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -575,7 +598,7 @@ export default function PanicScreen() {
       {phase === 'recording' && (
         <View style={styles.recordingBox}>
           <Text style={styles.recordingTitle}>
-            {healthModeEnabled ? 'Gravando relato de saude...' : disguiseMode ? camouflageCopy.recordingTitle : 'Gravando áudio...'}
+            {healthUi ? 'Gravando relato de saude...' : disguiseMode ? camouflageCopy.recordingTitle : 'Gravando áudio...'}
           </Text>
           <Text style={styles.recordCountdown}>
             {disguiseMode ? camouflageCopy.recordingCountdown(recordSecondsLeft) : `${recordSecondsLeft}s`}
@@ -587,7 +610,7 @@ export default function PanicScreen() {
         <View style={styles.sendingBox}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.sendingText}>
-            {healthModeEnabled ? 'Enviando emergencia de saude...' : disguiseMode ? camouflageCopy.sendingTitle : 'Enviando...'}
+            {healthUi ? 'Enviando emergencia de saude...' : disguiseMode ? camouflageCopy.sendingTitle : 'Enviando...'}
           </Text>
         </View>
       )}

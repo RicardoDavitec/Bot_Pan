@@ -66,7 +66,7 @@ export class PanicEventsService {
   async create(userId: string, dto: CreatePanicEventDto, audioUrl?: string) {
     const currentUser = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { supportOnly: true, role: true },
+      select: { supportOnly: true, role: true, service: true },
     });
     if (currentUser?.role === 'CUIDADOR') {
       throw new ForbiddenException(
@@ -112,7 +112,13 @@ export class PanicEventsService {
       !!normalizedRiskProfile ||
       !!deviceContext?.healthModeEnabled;
 
-    const eventType = isHealthEvent ? 'HEALTH' : 'PANIC';
+    const hintedType = isHealthEvent ? 'HEALTH' : 'PANIC';
+    const eventType =
+      currentUser?.service === 'HEALTH'
+        ? 'HEALTH'
+        : currentUser?.service === 'BOTH'
+          ? hintedType
+          : 'PANIC';
     const triggerMode = normalizedTriggerMode ?? (eventType === 'HEALTH' ? 'HEALTH' : 'DEFAULT');
     const healthRiskProfile =
       eventType === 'HEALTH'

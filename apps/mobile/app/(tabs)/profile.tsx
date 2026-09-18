@@ -74,6 +74,7 @@ export default function ProfileScreen() {
     email: string;
     cpf?: string;
     supportOnly?: boolean;
+    service?: 'PANIC' | 'HEALTH' | 'BOTH';
     cep?: string;
     street?: string;
     number?: string;
@@ -521,6 +522,7 @@ export default function ProfileScreen() {
             }}
           />
         </View>
+        {user?.service === 'BOTH' ? (
         <View style={[styles.row, { marginTop: spacing.md }]}> 
           <View style={{ flex: 1 }}>
             <Text style={styles.label}>Modo emergencia de saude</Text>
@@ -568,8 +570,12 @@ export default function ProfileScreen() {
             </View>
           </View>
         ) : null}
+        ) : user?.service === 'HEALTH' ? (
+          <Text style={[styles.hint, { marginTop: spacing.md }]}>
+            Modo saúde definido no cadastro. O interruptor local não se aplica a este perfil.
+          </Text>
+        ) : null}
       </View>
-      {/* Dados pessoais */}
       <View style={styles.card}>
         <Text style={styles.section}>Dados pessoais</Text>
         {error ? <Text style={styles.error}>{error}</Text> : null}

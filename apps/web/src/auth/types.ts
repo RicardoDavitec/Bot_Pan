@@ -17,7 +17,7 @@ export type AuthUser = {
   accountStatus?: AccountStatus;
   active: boolean;
   supportOnly?: boolean;
-  service?: 'PANIC' | 'HEALTH';
+  service?: 'PANIC' | 'HEALTH' | 'BOTH';
   mustChangePassword?: boolean;
   registrationSource?: 'ASSISTED_PANEL' | 'INVITED' | 'OPEN_APP' | 'SELF_REGISTERED';
   createdAt?: string;

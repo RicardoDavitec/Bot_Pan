@@ -1,21 +1,25 @@
-import { Body, Controller, Get, Post, Query, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query, Request, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
+import { RolesGuard } from '../../auth/roles.guard';
+import { Roles } from '../../auth/roles.decorator';
 import { SamuCapabilitiesService } from './samu-capabilities.service';
 import { SamuSosService } from './samu-sos.service';
 import { SamuChatService } from './samu-chat.service';
+import { SamuSigsProxyService } from './samu-sigs-proxy.service';
 import { RequestSamuSosDto } from './dto/request-samu-sos.dto';
 import { ListSamuChatQuery, PostSamuChatDto } from './dto/samu-chat.dto';
 
 @ApiTags('integrations')
 @Controller('integrations/samu')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
 export class SamuIntegrationsController {
   constructor(
     private readonly samuCapabilities: SamuCapabilitiesService,
     private readonly samuSos: SamuSosService,
     private readonly samuChat: SamuChatService,
+    private readonly samuSigs: SamuSigsProxyService,
   ) {}
 
   /** I2.P1 — JWT do usuário Bot_Pan. Sem secret. Timeout/erro = fail-closed. */
@@ -43,5 +47,31 @@ export class SamuIntegrationsController {
   @ApiOperation({ summary: 'Envia mensagem ao chat CRU' })
   postChat(@Request() req: { user: { id: string } }, @Body() dto: PostSamuChatDto) {
     return this.samuChat.post(req.user.id, dto);
+  }
+
+  @Get('sigs/patients/search-types')
+  @Roles('ADMIN', 'ADMIN_MASTER')
+  @ApiOperation({ summary: 'Tipos de busca SIGS (proxy M2M SAMU, RF4.P2)' })
+  sigsSearchTypes() {
+    return this.samuSigs.searchTypes();
+  }
+
+  @Get('sigs/patients/search')
+  @Roles('ADMIN', 'ADMIN_MASTER')
+  @ApiOperation({ summary: 'Busca paciente SIGS igual a TARM (proxy M2M)' })
+  sigsSearch(
+    @Query('type') type?: string,
+    @Query('q') q?: string,
+    @Query('op') op?: string,
+    @Query('birthDate') birthDate?: string,
+  ) {
+    return this.samuSigs.search({ type, q, op, birthDate });
+  }
+
+  @Get('sigs/patients/by-matricula/:matricula/profile')
+  @Roles('ADMIN', 'ADMIN_MASTER')
+  @ApiOperation({ summary: 'Perfil SIGS por matricula (proxy M2M)' })
+  sigsProfile(@Param('matricula') matricula: string) {
+    return this.samuSigs.profile(matricula);
   }
 }
