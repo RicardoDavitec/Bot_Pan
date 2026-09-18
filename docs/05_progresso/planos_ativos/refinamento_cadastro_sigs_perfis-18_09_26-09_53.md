@@ -43,9 +43,9 @@ UAT 10:28 — SOS (APK **ou** web Safe Vida / Eventos ao Vivo) com TARM on e Reg
 | RF4 | SIGS no cadastro Bot_Pan | [x] | 2026-09-22 08:00 | 2026-09-24 18:00 |
 | RF4.P1 | Matrícula obrigatória saúde/ambos (gate ativação) | [x] | 2026-09-22 08:00 | 2026-09-23 12:00 |
 | RF4.P2 | Busca SIGS tipo TARM via M2M SAMU (opção B) | [x] | 2026-09-23 08:00 | 2026-09-24 18:00 |
-| RF5 | APK VitaGuard alinhado ao cadastro | [~] | 2026-09-22 08:00 | 2026-09-25 18:00 |
+| RF5 | APK VitaGuard alinhado ao cadastro | [x] | 2026-09-22 08:00 | 2026-09-25 18:00 |
 | RF5.P1 | Remover contradição switch local vs perfil | [x] | 2026-09-22 08:00 | 2026-09-24 18:00 |
-| RF5.P2 | UI pânico / saúde / ambos + build APK | [~] | 2026-09-24 08:00 | 2026-09-25 18:00 |
+| RF5.P2 | UI pânico / saúde / ambos + build APK | [x] | 2026-09-24 08:00 | 2026-09-25 18:00 |
 
 ---
 
@@ -103,12 +103,12 @@ UAT 10:28 — SOS (APK **ou** web Safe Vida / Eventos ao Vivo) com TARM on e Reg
 
 ### RF5 — APK
 
-- [~] **RF5** VitaGuard obedece o perfil do cadastro.
+- [x] **RF5** VitaGuard obedece o perfil do cadastro.
   Detalhe: [`anexos/RF5_apk_vitaguard-18_09_26.md`](./anexos/RF5_apk_vitaguard-18_09_26.md)
-  <!-- glpi: plan_start="2026-09-22 08:00" plan_end="2026-09-25 18:00" real_start="2026-09-18 10:50" -->
+  <!-- glpi: plan_start="2026-09-22 08:00" plan_end="2026-09-25 18:00" real_start="2026-09-18 10:50" real_end="2026-09-18 10:52" -->
 
   - [x] **RF5.P1** `eventType` e UI conforme `service`; switch local não gera HEALTH em titular pânico.
-  - [~] **RF5.P2** Titular ambos: switch só se BOTH; web dois botões SOS; versionCode 51. **Falta build USB.**
+  - [x] **RF5.P2** Titular ambos: switch só se BOTH; web dois botões SOS; versionCode 51. APK `bot_pan_vitaguard_v2.10_vc51_18-09-26_10-52.apk` (USB no PowerShell).
 
 ## Ordem
 

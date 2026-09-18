@@ -12,7 +12,9 @@
 | Perfil ambos | Sim — dois acionamentos explícitos |
 | Matrícula SIGS | Não na UI do celular (gate no backend); mensagem de erro se SOS saúde recusado |
 
-`apps/mobile/app/(tabs)/index.tsx` hoje: `eventType: healthModeEnabled ? 'HEALTH' : 'PANIC'` (estado local).
+`apps/mobile/app/(tabs)/index.tsx`: `eventType` segue o `service` do cadastro (PANIC ignora switch local). Switch de saúde só em BOTH.
+
+Build 18/09: `releases/mobile/apk/bot_pan_vitaguard_v2.10_vc51_18-09-26_10-52.apk` (gitignored). Instalar no PowerShell: `adb install -r`.
 
 ## Entrega
 
