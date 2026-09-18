@@ -126,3 +126,7 @@ Rollback flags: mestre off. Rollback cadastro: não ativar `BOTH` até RF3.P1 mi
 | RF5 | — | APK |
 
 GLPI retro-scan: sugerido após aceite deste plano (não executado).
+
+## Concluído nesta sessão (hotfix UX)
+
+Eventos ao Vivo: quadro **Interação com SAMU** saiu do header e virou coluna direita recolhível (ao lado do mapa).

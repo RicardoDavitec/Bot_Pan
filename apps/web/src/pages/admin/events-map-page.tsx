@@ -23,7 +23,9 @@ import {
   type MapPoiFlags,
 } from '../../lib/google-map-poi-styles';
 import { LiveEvent, canAdminAcknowledgeStatus, statusLabel } from './live-events-types';
-import { SamuCruActions } from '../../components/samu/samu-cru-actions';
+import { EventsLiveSamuColumn } from '../../components/samu/events-live-samu-column';
+import { useSamuCapabilities } from '../../hooks/use-samu-capabilities';
+import { hasAnySamuCruAction } from '../../lib/samu-capabilities';
 
 // ── UserDetailModal ──────────────────────────────────────────────────────────
 type UserInfo = { id: string; name: string; email: string; cpf: string; phone: string | null };
@@ -137,6 +139,7 @@ type PersistedLiveEventsUiState = {
   onlyUnanswered: boolean;
   selectedEventId: string | null;
   collapsed: boolean;
+  samuColumnCollapsed: boolean;
   historyFilter: HistoryFilter;
   radiusFilter: RadiusFilter;
   listScrollTop: number;
@@ -148,7 +151,7 @@ const MAX_EVENTS = 50;
 const RECONNECT_DELAY_MS = 5000;
 const MAX_RECONNECTS = 3;
 const REF_CENTER = { lat: -20.5386, lng: -47.4008 };
-const UI_STATE_SESSION_KEY = 'events_live_ui_state_v2';
+const UI_STATE_SESSION_KEY = 'events_live_ui_state_v3';
 
 type SheetSnap = 'half' | 'full';
 
@@ -158,6 +161,7 @@ function loadPersistedUiState(isDesktop: boolean): PersistedLiveEventsUiState {
     onlyUnanswered: false,
     selectedEventId: null,
     collapsed: isDesktop ? false : true,
+    samuColumnCollapsed: isDesktop ? false : true,
     historyFilter: 'live',
     radiusFilter: 'ANY',
     listScrollTop: 0,
@@ -180,6 +184,7 @@ function loadPersistedUiState(isDesktop: boolean): PersistedLiveEventsUiState {
       onlyUnanswered: Boolean(parsed.onlyUnanswered),
       selectedEventId: typeof parsed.selectedEventId === 'string' ? parsed.selectedEventId : null,
       collapsed: isDesktop ? Boolean(parsed.collapsed) : true,
+      samuColumnCollapsed: isDesktop ? Boolean(parsed.samuColumnCollapsed) : true,
       radiusFilter:
         parsed.radiusFilter === '10' ||
         parsed.radiusFilter === '25' ||
@@ -240,6 +245,9 @@ export function EventsMapPage() {
   const [selectedEventId, setSelectedEventId] = useState<string | null>(persistedUiState.selectedEventId);
   const [hoveredEventId, setHoveredEventId] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(persistedUiState.collapsed);
+  const [samuColumnCollapsed, setSamuColumnCollapsed] = useState(persistedUiState.samuColumnCollapsed);
+  const samuCaps = useSamuCapabilities();
+  const showSamuColumn = hasAnySamuCruAction(samuCaps);
   const [error, setError] = useState<string | null>(null);
   const {
     alarmSettings,
@@ -265,6 +273,7 @@ export function EventsMapPage() {
     persistedUiState.stationVisibility,
   );
   const [overlayPanelOpen, setOverlayPanelOpen] = useState(false);
+  const [samuOverlayOpen, setSamuOverlayOpen] = useState(false);
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>('half');
 
   const reconnectCount = useRef(0);
@@ -487,6 +496,7 @@ export function EventsMapPage() {
       onlyUnanswered,
       selectedEventId,
       collapsed,
+      samuColumnCollapsed,
       historyFilter,
       radiusFilter,
       listScrollTop,
@@ -499,6 +509,7 @@ export function EventsMapPage() {
     onlyUnanswered,
     selectedEventId,
     collapsed,
+    samuColumnCollapsed,
     historyFilter,
     radiusFilter,
     listScrollTop,
@@ -560,6 +571,7 @@ export function EventsMapPage() {
   useEffect(() => {
     if (isDesktop) return;
     setOverlayPanelOpen(false);
+    setSamuOverlayOpen(false);
     setSheetSnap('half');
   }, [isDesktop, isMobile, isTablet]);
 
@@ -579,8 +591,18 @@ export function EventsMapPage() {
   }, []);
 
   const openOverlayPanel = useCallback(() => {
+    setSamuOverlayOpen(false);
     setOverlayPanelOpen(true);
     setSheetSnap('half');
+  }, []);
+
+  const openSamuOverlay = useCallback(() => {
+    setOverlayPanelOpen(false);
+    setSamuOverlayOpen(true);
+  }, []);
+
+  const closeSamuOverlay = useCallback(() => {
+    setSamuOverlayOpen(false);
   }, []);
 
   const toggleSheetSnap = useCallback(() => {
@@ -709,7 +731,6 @@ export function EventsMapPage() {
         </div>
 
         <div className="events-live-topbar-actions row">
-          <SamuCruActions />
           <button
             className={`btn btn-sm ${alarmSettings.soundEnabled ? 'btn-primary' : 'btn-ghost'}`}
             type="button"
@@ -827,12 +848,23 @@ export function EventsMapPage() {
           />
         </section>
 
-        {!isDesktop && overlayPanelOpen && (
+        {isDesktop && showSamuColumn && (
+          <EventsLiveSamuColumn
+            caps={samuCaps}
+            collapsed={samuColumnCollapsed}
+            onToggleCollapsed={() => setSamuColumnCollapsed((prev) => !prev)}
+          />
+        )}
+
+        {!isDesktop && (overlayPanelOpen || samuOverlayOpen) && (
           <button
             type="button"
             className="events-live-backdrop"
-            aria-label="Fechar lista de eventos"
-            onClick={closeOverlayPanel}
+            aria-label={samuOverlayOpen ? 'Fechar interação com SAMU' : 'Fechar lista de eventos'}
+            onClick={() => {
+              closeOverlayPanel();
+              closeSamuOverlay();
+            }}
           />
         )}
 
@@ -870,16 +902,65 @@ export function EventsMapPage() {
           </div>
         )}
 
-        {!isDesktop && (
-          <button
-            type="button"
-            className="events-live-fab"
-            onClick={() => (overlayPanelOpen ? closeOverlayPanel() : openOverlayPanel())}
-            aria-expanded={overlayPanelOpen}
-            aria-label="Abrir lista de eventos"
+        {isTablet && samuOverlayOpen && showSamuColumn && (
+          <div className="events-live-drawer events-live-drawer--end" role="dialog" aria-label="Interação com SAMU">
+            <EventsLiveSamuColumn
+              caps={samuCaps}
+              collapsed={false}
+              onToggleCollapsed={() => undefined}
+              overlayMode
+              onRequestClose={closeSamuOverlay}
+            />
+          </div>
+        )}
+
+        {isMobile && samuOverlayOpen && showSamuColumn && (
+          <div
+            className={`events-live-bottom-sheet ${sheetSnap === 'full' ? 'snap-full' : 'snap-half'}`}
+            role="dialog"
+            aria-label="Interação com SAMU"
           >
-            Eventos ({openEventsCount})
-          </button>
+            <button
+              type="button"
+              className="events-live-sheet-handle"
+              aria-label={sheetSnap === 'full' ? 'Recolher interação' : 'Expandir interação'}
+              onClick={toggleSheetSnap}
+            >
+              <span />
+            </button>
+            <EventsLiveSamuColumn
+              caps={samuCaps}
+              collapsed={false}
+              onToggleCollapsed={() => undefined}
+              overlayMode
+              onRequestClose={closeSamuOverlay}
+            />
+          </div>
+        )}
+
+        {!isDesktop && (
+          <div className="events-live-fabs">
+            {showSamuColumn ? (
+              <button
+                type="button"
+                className="events-live-fab events-live-fab--samu"
+                onClick={() => (samuOverlayOpen ? closeSamuOverlay() : openSamuOverlay())}
+                aria-expanded={samuOverlayOpen}
+                aria-label="Abrir interação com SAMU"
+              >
+                SAMU
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="events-live-fab"
+              onClick={() => (overlayPanelOpen ? closeOverlayPanel() : openOverlayPanel())}
+              aria-expanded={overlayPanelOpen}
+              aria-label="Abrir lista de eventos"
+            >
+              Eventos ({openEventsCount})
+            </button>
+          </div>
         )}
       </div>
       {viewUserId && (

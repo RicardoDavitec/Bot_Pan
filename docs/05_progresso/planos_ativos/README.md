@@ -11,6 +11,6 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 | [`refinamento_cadastro_sigs_perfis-18_09_26-09_53.md`](refinamento_cadastro_sigs_perfis-18_09_26-09_53.md) | **Linha 2 (concorrente explícita)** — **RF1–RF5 `[x]`** (opção B SIGS; APK vc51) |
 | [`anexos/`](anexos/) | `PR1_rede_osrm.md` · `PH4_visto_runbook.md` · `RF1` · `RF3`–`RF5` |
 
-**Nesta sessao (18/09/2026):** RF1–RF5 `[x]`. APK `bot_pan_vitaguard_v2.10_vc51_18-09-26_10-52.apk` gerado (USB no PowerShell).
+**Nesta sessao (18/09/2026):** RF1–RF5 `[x]`. UX: Eventos ao Vivo — coluna **Interação com SAMU** à direita do mapa.
 
 Arquivo: [`../legados/`](../legados/). Sessões: [`../geral/`](../geral/).

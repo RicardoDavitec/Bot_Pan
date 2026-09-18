@@ -35,14 +35,21 @@ async function loadStationKind(apiClient: { request: <T>(path: string) => Promis
   return null;
 }
 
+type Props = {
+  caps?: SamuCapabilities;
+  /** `column` = painel lateral (Eventos ao Vivo); `card` = bloco em páginas internas. */
+  variant?: 'card' | 'column';
+};
+
 /** I4.P3 / I6 — SOS/chat/192 so existem no DOM se capabilities disser sim. */
-export function SamuCruActions({ caps }: { caps?: SamuCapabilities }) {
+export function SamuCruActions({ caps, variant = 'card' }: Props) {
   const { apiClient, user } = useAuth();
   const fetched = useSamuCapabilities();
   const resolved = caps ?? fetched;
+  const isColumn = variant === 'column';
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [chatOpen, setChatOpen] = useState(Boolean(getSamuCruAttendanceId()));
+  const [chatOpen, setChatOpen] = useState(Boolean(getSamuCruAttendanceId()) || variant === 'column');
   const [attendanceId, setAttendanceId] = useState<string | null>(getSamuCruAttendanceId());
 
   if (!hasAnySamuCruAction(resolved)) return null;
@@ -86,9 +93,14 @@ export function SamuCruActions({ caps }: { caps?: SamuCapabilities }) {
     }
   }
 
+  const showChat = isSamuFeatureOn(resolved, 'chat') && (isColumn || chatOpen);
+
   return (
-    <div className="samu-cru-actions" data-testid="samu-cru-actions">
-      <p className="samu-cru-actions-title">SAMU CRU</p>
+    <div
+      className={`samu-cru-actions${isColumn ? ' samu-cru-actions--column' : ''}`}
+      data-testid="samu-cru-actions"
+    >
+      {!isColumn ? <p className="samu-cru-actions-title">Interação com SAMU</p> : null}
       <div className="samu-cru-actions-row">
         {isSamuFeatureOn(resolved, 'sos') && user?.service === 'BOTH' ? (
           <>
@@ -122,7 +134,7 @@ export function SamuCruActions({ caps }: { caps?: SamuCapabilities }) {
             {busy ? 'Enviando…' : 'Pedir socorro SAMU'}
           </button>
         ) : null}
-        {isSamuFeatureOn(resolved, 'chat') ? (
+        {!isColumn && isSamuFeatureOn(resolved, 'chat') ? (
           <button
             type="button"
             className="btn btn-sm btn-primary"
@@ -147,7 +159,7 @@ export function SamuCruActions({ caps }: { caps?: SamuCapabilities }) {
         ) : null}
       </div>
       {notice ? <p className="samu-cru-chat-hint">{notice}</p> : null}
-      {chatOpen && isSamuFeatureOn(resolved, 'chat') ? <SamuCruChat attendanceId={attendanceId} /> : null}
+      {showChat ? <SamuCruChat attendanceId={attendanceId} /> : null}
     </div>
   );
 }
