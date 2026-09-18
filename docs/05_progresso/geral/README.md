@@ -17,6 +17,7 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 
 | Data | Arquivo |
 |------|---------|
+| 2026-09-18 | [`SESSAO_2026-09-18_rf_sigs_apk.md`](SESSAO_2026-09-18_rf_sigs_apk.md) |
 | 2026-09-17 | [`SESSAO_2026-09-17_vitaguard_samu_ux.md`](SESSAO_2026-09-17_vitaguard_samu_ux.md) |
 | 2026-09-17 | [`SESSAO_2026-09-17_apk_docker.md`](SESSAO_2026-09-17_apk_docker.md) |
 | 2026-09-17 | [`SESSAO_2026-09-17_i5_tel192.md`](SESSAO_2026-09-17_i5_tel192.md) |
