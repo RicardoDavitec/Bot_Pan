@@ -523,53 +523,55 @@ export default function ProfileScreen() {
           />
         </View>
         {user?.service === 'BOTH' ? (
-        <View style={[styles.row, { marginTop: spacing.md }]}> 
-          <View style={{ flex: 1 }}>
-            <Text style={styles.label}>Modo emergencia de saude</Text>
-            <Text style={styles.hint}>
-              Ativa o disparo em modo assistencial para pacientes de alto risco.
-            </Text>
-          </View>
-          <Switch
-            value={healthModeEnabled}
-            onValueChange={async (v) => {
-              setHealthModeEnabledState(v);
-              await setHealthModeEnabled(v).catch(() => {});
-              await syncDeviceSettings({
-                camouflageEnabled: disguiseMode,
-                healthModeEnabled: v,
-                healthRiskProfile,
-              });
-            }}
-          />
-        </View>
-        {healthModeEnabled ? (
-          <View style={styles.riskGroup}>
-            <Text style={styles.label}>Perfil de risco</Text>
-            <View style={styles.riskRow}>
-              {(['LOW', 'MEDIUM', 'HIGH'] as const).map((risk) => {
-                const active = healthRiskProfile === risk;
-                return (
-                  <TouchableOpacity
-                    key={risk}
-                    style={[styles.riskChip, active && styles.riskChipActive]}
-                    onPress={async () => {
-                      setHealthRiskProfileState(risk);
-                      await setHealthRiskProfile(risk).catch(() => {});
-                      await syncDeviceSettings({
-                        camouflageEnabled: disguiseMode,
-                        healthModeEnabled,
-                        healthRiskProfile: risk,
-                      });
-                    }}
-                  >
-                    <Text style={[styles.riskChipText, active && styles.riskChipTextActive]}>{HEALTH_RISK_LABEL[risk]}</Text>
-                  </TouchableOpacity>
-                );
-              })}
+          <>
+            <View style={[styles.row, { marginTop: spacing.md }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.label}>Modo emergencia de saude</Text>
+                <Text style={styles.hint}>
+                  Ativa o disparo em modo assistencial para pacientes de alto risco.
+                </Text>
+              </View>
+              <Switch
+                value={healthModeEnabled}
+                onValueChange={async (v) => {
+                  setHealthModeEnabledState(v);
+                  await setHealthModeEnabled(v).catch(() => {});
+                  await syncDeviceSettings({
+                    camouflageEnabled: disguiseMode,
+                    healthModeEnabled: v,
+                    healthRiskProfile,
+                  });
+                }}
+              />
             </View>
-          </View>
-        ) : null}
+            {healthModeEnabled ? (
+              <View style={styles.riskGroup}>
+                <Text style={styles.label}>Perfil de risco</Text>
+                <View style={styles.riskRow}>
+                  {(['LOW', 'MEDIUM', 'HIGH'] as const).map((risk) => {
+                    const active = healthRiskProfile === risk;
+                    return (
+                      <TouchableOpacity
+                        key={risk}
+                        style={[styles.riskChip, active && styles.riskChipActive]}
+                        onPress={async () => {
+                          setHealthRiskProfileState(risk);
+                          await setHealthRiskProfile(risk).catch(() => {});
+                          await syncDeviceSettings({
+                            camouflageEnabled: disguiseMode,
+                            healthModeEnabled,
+                            healthRiskProfile: risk,
+                          });
+                        }}
+                      >
+                        <Text style={[styles.riskChipText, active && styles.riskChipTextActive]}>{HEALTH_RISK_LABEL[risk]}</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+            ) : null}
+          </>
         ) : user?.service === 'HEALTH' ? (
           <Text style={[styles.hint, { marginTop: spacing.md }]}>
             Modo saúde definido no cadastro. O interruptor local não se aplica a este perfil.
