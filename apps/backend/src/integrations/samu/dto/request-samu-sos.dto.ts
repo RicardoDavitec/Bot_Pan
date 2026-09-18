@@ -6,13 +6,15 @@ export class RequestSamuSosDto {
   @IsIn(['PANIC', 'HEALTH'])
   eventType?: 'PANIC' | 'HEALTH';
 
+  @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  latitude!: number;
+  latitude?: number;
 
+  @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  longitude!: number;
+  longitude?: number;
 
   @IsOptional()
   @IsString()

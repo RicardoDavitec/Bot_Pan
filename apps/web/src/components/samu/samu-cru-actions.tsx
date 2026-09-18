@@ -4,29 +4,40 @@ import { hasAnySamuCruAction, isSamuFeatureOn, type SamuCapabilities } from '../
 import { useSamuCapabilities } from '../../hooks/use-samu-capabilities';
 import { getSamuCruAttendanceId, setSamuCruAttendanceId } from '../../lib/samu-cru-session';
 import { buildSamuPstnHref } from '../../lib/samu-pstn';
+import { readBrowserViewport, sosRequiresGps, type SosStationKind } from '../../lib/sos-gps-policy';
 import { SamuCruChat } from './samu-cru-chat';
 
 function openPstn(pstn: string) {
   window.location.href = buildSamuPstnHref(pstn);
 }
 
-function currentGps(): Promise<{ latitude: number; longitude: number }> {
-  return new Promise((resolve, reject) => {
+function tryCurrentGps(timeoutMs: number): Promise<{ latitude: number; longitude: number } | null> {
+  return new Promise((resolve) => {
     if (!navigator.geolocation) {
-      reject(new Error('GPS indisponivel'));
+      resolve(null);
       return;
     }
     navigator.geolocation.getCurrentPosition(
       (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
-      () => reject(new Error('Permita o GPS para pedir socorro')),
-      { enableHighAccuracy: true, timeout: 8000 },
+      () => resolve(null),
+      { enableHighAccuracy: true, timeout: timeoutMs },
     );
   });
 }
 
-/** I4.P3 — SOS/chat/192 so existem no DOM se capabilities disser sim. */
+async function loadStationKind(apiClient: { request: <T>(path: string) => Promise<T> }): Promise<SosStationKind> {
+  try {
+    const station = await apiClient.request<{ kind?: string }>('/stations/me');
+    if (station.kind === 'MOBILE' || station.kind === 'FIXED') return station.kind;
+  } catch {
+    /* 404 = sem estação móvel vinculada */
+  }
+  return null;
+}
+
+/** I4.P3 / I6 — SOS/chat/192 so existem no DOM se capabilities disser sim. */
 export function SamuCruActions({ caps }: { caps?: SamuCapabilities }) {
-  const { apiClient } = useAuth();
+  const { apiClient, user } = useAuth();
   const fetched = useSamuCapabilities();
   const resolved = caps ?? fetched;
   const [busy, setBusy] = useState(false);
@@ -42,10 +53,22 @@ export function SamuCruActions({ caps }: { caps?: SamuCapabilities }) {
     setBusy(true);
     setNotice(null);
     try {
-      const gps = await currentGps();
+      const kind = await loadStationKind(apiClient);
+      const required = sosRequiresGps(kind, readBrowserViewport());
+      const gps = required ? await tryCurrentGps(8000) : await tryCurrentGps(4000);
+      if (required && !gps) {
+        throw new Error('Permita o GPS nesta estação móvel para pedir socorro');
+      }
+      const eventType = user?.service === 'HEALTH' ? 'HEALTH' : 'PANIC';
       const result = await apiClient.request<{ attendanceId: string; protocolCode: string }>(
         '/integrations/samu/sos',
-        { method: 'POST', body: JSON.stringify(gps) },
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            eventType,
+            ...(gps ?? {}),
+          }),
+        },
       );
       setSamuCruAttendanceId(result.attendanceId);
       setAttendanceId(result.attendanceId);

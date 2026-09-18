@@ -9,8 +9,6 @@ describe('SamuSosService (I4.P1)', () => {
       {} as never,
       { getCapabilities: async () => FAIL_CLOSED_SAMU_CAPABILITIES } as never,
     );
-    await expect(
-      svc.requestSos('u1', { latitude: -20.53, longitude: -47.4 }),
-    ).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(svc.requestSos('u1', {})).rejects.toBeInstanceOf(ForbiddenException);
   });
 });

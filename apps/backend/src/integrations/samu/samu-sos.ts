@@ -31,3 +31,16 @@ export function parseSamuSosResponse(input: unknown): SamuSosResponse | null {
     reusedEventId: typeof row.reusedEventId === 'string' ? row.reusedEventId : null,
   };
 }
+
+export function formatUserAddress(user: {
+  street?: string | null;
+  number?: string | null;
+  neighborhood?: string | null;
+  city?: string | null;
+  state?: string | null;
+}): string | undefined {
+  const line = [user.street, user.number].filter((p) => (p ?? '').trim()).join(', ');
+  const rest = [user.neighborhood, user.city, user.state].filter((p) => (p ?? '').trim()).join(' / ');
+  const out = [line, rest].filter(Boolean).join(' — ');
+  return out.trim() || undefined;
+}

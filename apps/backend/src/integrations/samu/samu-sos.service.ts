@@ -4,6 +4,7 @@ import { SamuApiClient } from './samu-api.client';
 import { SamuCapabilitiesService } from './samu-capabilities.service';
 import { SAMU_SOS_PATH } from './samu-capabilities.types';
 import {
+  formatUserAddress,
   parseSamuSosResponse,
   resolveBotPanSosAuthorKind,
   resolveSosEventType,
@@ -12,10 +13,25 @@ import {
 
 export type RequestSamuSosInput = {
   eventType?: string;
-  latitude: number;
-  longitude: number;
+  latitude?: number;
+  longitude?: number;
   occurrenceAddress?: string;
 };
+
+const userCadastroSelect = {
+  id: true,
+  name: true,
+  phone: true,
+  role: true,
+  cpf: true,
+  service: true,
+  street: true,
+  number: true,
+  neighborhood: true,
+  city: true,
+  state: true,
+  cep: true,
+} as const;
 
 @Injectable()
 export class SamuSosService {
@@ -28,10 +44,10 @@ export class SamuSosService {
   ) {}
 
   async requestSos(userId: string, input: RequestSamuSosInput): Promise<SamuSosResponse> {
-    const eventType = resolveSosEventType(input.eventType);
+    const hintedType = resolveSosEventType(input.eventType);
     const caps = await this.capabilities.getCapabilities();
-    const modeOn = eventType === 'HEALTH' ? caps.health.enabled : caps.panic.enabled;
-    if (!caps.features.sos || !modeOn) {
+    const hintedOn = hintedType === 'HEALTH' ? caps.health.enabled : caps.panic.enabled;
+    if (!caps.features.sos || (!hintedOn && !caps.health.enabled && !caps.panic.enabled)) {
       throw new ForbiddenException({
         error: 'BOT_PAN_SOS_OFF',
         message: 'Pedido de socorro indisponivel (SAMU off)',
@@ -40,22 +56,44 @@ export class SamuSosService {
 
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, name: true, phone: true, role: true },
+      select: userCadastroSelect,
     });
     if (!user) {
       throw new ForbiddenException('Usuario Bot_Pan nao encontrado');
     }
 
-    const isContact = (await this.prisma.emergencyContact.count({ where: { contactUserId: userId } })) > 0;
+    const contactLink = await this.prisma.emergencyContact.findFirst({
+      where: { contactUserId: userId, leftAt: null },
+      select: { user: { select: userCadastroSelect } },
+    });
+    const isContact = Boolean(contactLink);
+    const authorKind = resolveBotPanSosAuthorKind({ role: user.role, isContact });
+    const patient = authorKind === 'CONTACT' && contactLink?.user ? contactLink.user : user;
+    const eventType = resolveSosEventType(input.eventType ?? patient.service);
+    const modeOn = eventType === 'HEALTH' ? caps.health.enabled : caps.panic.enabled;
+    if (!modeOn) {
+      throw new ForbiddenException({
+        error: 'BOT_PAN_SOS_OFF',
+        message: 'Pedido de socorro indisponivel (SAMU off)',
+      });
+    }
+
+    const address = input.occurrenceAddress?.trim() || formatUserAddress(patient);
     const body = {
       botPanUserId: user.id,
-      authorKind: resolveBotPanSosAuthorKind({ role: user.role, isContact }),
+      authorKind,
       eventType,
-      latitude: input.latitude,
-      longitude: input.longitude,
+      latitude: Number.isFinite(input.latitude) ? input.latitude : undefined,
+      longitude: Number.isFinite(input.longitude) ? input.longitude : undefined,
       callerPhone: user.phone ?? undefined,
       callerName: user.name,
-      occurrenceAddress: input.occurrenceAddress?.trim() || undefined,
+      callerCpf: user.cpf,
+      occurrenceAddress: address,
+      occurrenceNeighborhood: patient.neighborhood ?? undefined,
+      occurrenceCep: patient.cep ?? undefined,
+      patientName: patient.name,
+      patientCpf: patient.cpf,
+      patientService: patient.service === 'HEALTH' ? 'HEALTH' : 'PANIC',
     };
 
     const result = await this.samuApi.fetchJson<unknown>(SAMU_SOS_PATH, {
