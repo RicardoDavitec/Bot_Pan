@@ -165,7 +165,7 @@ export function PendingUsersPage() {
                             placeholder="Matrícula"
                           />
                           <button type="button" className="btn btn-sm" onClick={() => setSigsTarget(u.id)}>
-                            Buscar
+                            Busca SIGS
                           </button>
                         </span>
                       ) : (

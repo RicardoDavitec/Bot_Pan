@@ -78,7 +78,7 @@ export function SigsPatientSearchModal({ open, onClose, onSelect, initialQuery =
     <div className="user-detail-overlay" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="user-detail-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 720 }}>
         <div className="recognize-modal-header">
-          <h3>Consulta de Pacientes — SIGS</h3>
+          <h3>Busca SIGS — Consulta de Pacientes</h3>
           <button type="button" className="btn btn-sm" onClick={onClose}>
             Fechar
           </button>

@@ -488,7 +488,7 @@ export function AdminUsersPage() {
                       required
                     />
                     <button type="button" className="btn btn-sm" onClick={() => setSigsTarget('new')}>
-                      Buscar SIGS
+                      Busca SIGS
                     </button>
                   </span>
                 </label>
@@ -789,7 +789,7 @@ export function AdminUsersPage() {
                               disabled={disabled}
                             />
                             <button type="button" className="btn btn-sm" disabled={disabled} onClick={() => setSigsTarget(item.id)}>
-                              SIGS
+                              Busca SIGS
                             </button>
                           </span>
                         ) : null}
