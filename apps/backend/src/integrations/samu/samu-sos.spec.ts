@@ -5,6 +5,7 @@ describe('samu-sos (I4.P1)', () => {
     expect(resolveBotPanSosAuthorKind({ role: 'USER' })).toBe('USER');
     expect(resolveBotPanSosAuthorKind({ role: 'CUIDADOR' })).toBe('CONTACT');
     expect(resolveBotPanSosAuthorKind({ role: 'ADMIN_MASTER' })).toBe('OPERATOR');
+    expect(resolveBotPanSosAuthorKind({ role: 'USER', isContact: true })).toBe('CONTACT');
   });
 
   it('normaliza tipo e payload SAMU', () => {
