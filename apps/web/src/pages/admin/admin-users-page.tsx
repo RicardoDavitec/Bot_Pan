@@ -718,7 +718,9 @@ export function AdminUsersPage() {
                   <th>Email</th>
                   <th>CPF</th>
                   <th>Telefone</th>
-                  <th>Perfil</th>
+                  <th title="No banco: role + service + support_only (ver scripts/postgresql/user_perfil_view.sql)">
+                    Perfil
+                  </th>
                   <th>Status</th>
                   <th>Origem</th>
                   <th className="acoes-col">Ações</th>

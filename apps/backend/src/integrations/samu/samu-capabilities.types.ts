@@ -2,6 +2,8 @@
 
 export const SAMU_CAPABILITIES_CACHE_MS = 60_000;
 export const SAMU_DEFAULT_TIMEOUT_MS = 3_000;
+/** Busca paciente SIGS no SAMU pode levar >3s (SQL Server Saude). */
+export const SAMU_SIGS_DEFAULT_TIMEOUT_MS = 20_000;
 export const SAMU_CAPABILITIES_PATH = '/integrations/bot-pan/capabilities';
 export const SAMU_SOS_PATH = '/integrations/bot-pan/sos';
 export const SAMU_CHAT_PATH = '/integrations/bot-pan/chat';

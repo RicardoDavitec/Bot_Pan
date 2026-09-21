@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Linking,
+  Platform,
   ScrollView,
   Text,
   TextInput,
@@ -42,6 +43,7 @@ export function SamuCruActions({ hidden = false, variant = 'panel' }: Props) {
   const [attendanceId, setAttendanceId] = useState<string | null>(getSamuCruAttendanceId());
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [body, setBody] = useState('');
+  const chatInputRef = useRef<TextInput>(null);
 
   useEffect(() => {
     if (!chatOpen || !attendanceId || !isSamuFeatureOn(caps, 'chat')) return;
@@ -53,6 +55,13 @@ export function SamuCruActions({ hidden = false, variant = 'panel' }: Props) {
     const id = setInterval(load, 4000);
     return () => clearInterval(id);
   }, [attendanceId, caps, chatOpen]);
+
+  useEffect(() => {
+    if (!chatOpen) return;
+    const delay = Platform.OS === 'android' ? 150 : 50;
+    const t = setTimeout(() => chatInputRef.current?.focus(), delay);
+    return () => clearTimeout(t);
+  }, [chatOpen]);
 
   if (hidden) return null;
   if (variant === 'inline' && !hasAnySamuCruAction(caps)) return null;
@@ -148,7 +157,11 @@ export function SamuCruActions({ hidden = false, variant = 'panel' }: Props) {
             Mensagens para o agente SAMU (CRU). Convidados e operador Safe Vida seguem pelo fluxo de
             alerta VitaGuard.
           </Text>
-          <ScrollView style={styles.list}>
+          <ScrollView
+            style={styles.list}
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled
+          >
             {messages.length === 0 ? (
               <Text style={styles.hint}>Nenhuma mensagem ainda. Escreva abaixo.</Text>
             ) : (
@@ -164,11 +177,17 @@ export function SamuCruActions({ hidden = false, variant = 'panel' }: Props) {
           </ScrollView>
           <View style={styles.row}>
             <TextInput
+              ref={chatInputRef}
               style={styles.input}
               value={body}
               onChangeText={setBody}
               placeholder="Chat com agente SAMU"
               placeholderTextColor={colors.gray}
+              editable
+              showSoftInputOnFocus
+              autoCorrect
+              returnKeyType="send"
+              onSubmitEditing={() => void sendChat()}
             />
             <TouchableOpacity style={[styles.btn, styles.chat, styles.send]} onPress={() => void sendChat()}>
               <Text style={styles.btnText}>Enviar</Text>

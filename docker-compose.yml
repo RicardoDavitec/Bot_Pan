@@ -60,6 +60,7 @@ services:
       SAMU_CLIENT_ID: ${SAMU_CLIENT_ID:-bot-pan}
       SAMU_CLIENT_SECRET: ${SAMU_CLIENT_SECRET:-}
       SAMU_TIMEOUT_MS: ${SAMU_TIMEOUT_MS:-3000}
+      SAMU_SIGS_TIMEOUT_MS: ${SAMU_SIGS_TIMEOUT_MS:-20000}
     command: ["node", "apps/backend/dist/src/main"]
     volumes:
       - backend_uploads:/app/uploads

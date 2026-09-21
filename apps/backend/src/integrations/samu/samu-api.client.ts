@@ -1,6 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { SAMU_DEFAULT_TIMEOUT_MS, SAMU_SERVICE_TOKEN_PATH } from './samu-capabilities.types';
+import {
+  SAMU_DEFAULT_TIMEOUT_MS,
+  SAMU_SERVICE_TOKEN_PATH,
+} from './samu-capabilities.types';
 
 type TokenCache = {
   token: string;
@@ -32,7 +35,11 @@ export class SamuApiClient {
     return raw.replace(/\/$/, '');
   }
 
-  async fetchJson<T>(path: string, init?: RequestInit): Promise<{ ok: boolean; status: number; data: T | null }> {
+  async fetchJson<T>(
+    path: string,
+    init?: RequestInit,
+    timeoutOverrideMs?: number,
+  ): Promise<{ ok: boolean; status: number; data: T | null }> {
     const baseUrl = this.getBaseUrl();
     if (!baseUrl) {
       return { ok: false, status: 0, data: null };
@@ -47,15 +54,19 @@ export class SamuApiClient {
         ...(init?.headers as Record<string, string> | undefined),
       };
       if (authorization) headers.Authorization = authorization;
-      return this.timedFetch(url, { ...init, headers });
+      return this.timedFetch(url, { ...init, headers }, timeoutOverrideMs);
     };
 
     let res: Response;
     try {
       res = await doFetch(auth);
     } catch (err) {
-      this.logger.warn(`Falha HTTP SAMU ${path}: ${err instanceof Error ? err.message : String(err)}`);
-      return { ok: false, status: 0, data: null };
+      const msg = err instanceof Error ? err.message : String(err);
+      const timedOut = err instanceof Error && err.name === 'AbortError';
+      this.logger.warn(
+        `Falha HTTP SAMU ${path}: ${timedOut ? 'timeout' : msg}`,
+      );
+      return { ok: false, status: timedOut ? 408 : 0, data: null };
     }
 
     if (res.status === 401 && auth && this.hasM2MCredentials()) {
@@ -63,8 +74,9 @@ export class SamuApiClient {
       try {
         res = await doFetch(auth);
       } catch (err) {
-        this.logger.warn(`Retry SAMU ${path}: ${err instanceof Error ? err.message : String(err)}`);
-        return { ok: false, status: 0, data: null };
+        const timedOut = err instanceof Error && err.name === 'AbortError';
+        this.logger.warn(`Retry SAMU ${path}: ${timedOut ? 'timeout' : String(err)}`);
+        return { ok: false, status: timedOut ? 408 : 0, data: null };
       }
     }
 
@@ -93,9 +105,13 @@ export class SamuApiClient {
     return Number.isFinite(raw) && raw > 0 ? raw : SAMU_DEFAULT_TIMEOUT_MS;
   }
 
-  private async timedFetch(url: string, init?: RequestInit): Promise<Response> {
+  private async timedFetch(url: string, init?: RequestInit, timeoutOverrideMs?: number): Promise<Response> {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), this.timeoutMs());
+    const ms =
+      timeoutOverrideMs != null && Number.isFinite(timeoutOverrideMs) && timeoutOverrideMs > 0
+        ? timeoutOverrideMs
+        : this.timeoutMs();
+    const timer = setTimeout(() => ctrl.abort(), ms);
     try {
       return await fetch(url, { ...init, signal: ctrl.signal });
     } finally {

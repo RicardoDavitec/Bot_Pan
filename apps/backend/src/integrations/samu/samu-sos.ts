@@ -4,7 +4,7 @@ export function resolveBotPanSosAuthorKind(input: {
 }): 'USER' | 'CONTACT' | 'OPERATOR' {
   if (input.role === 'ADMIN' || input.role === 'ADMIN_MASTER') return 'OPERATOR';
   if (input.role === 'CUIDADOR') return 'CONTACT';
-  if (input.isContact && input.role !== 'USER') return 'CONTACT';
+  if (input.isContact) return 'CONTACT';
   return 'USER';
 }
 

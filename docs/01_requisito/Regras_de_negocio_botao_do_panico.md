@@ -132,6 +132,25 @@ Mestre
 | **RN-BP-20** | GPS SOS: obrigatório no APK e estação móvel; opcional no web desktop/fixa (RN-INT-12). |
 | **RN-BP-21** | Paciente CRU = titular Bot_Pan; solicitante = quem autenticou o SOS. |
 
+### 6.1 Chat CRU vs contatos Safe Vida (estado 21/09/2026)
+
+| Ator | Safe Vida (pânico local) | Chat SAMU (aba 192 / I4) |
+|------|--------------------------|---------------------------|
+| Titular `User` | Alerta, push/SMS aos contatos | Sim, após SOS (`authorKind=USER`) |
+| Contato (`EmergencyContact.contactUserId`) | Push, mural, ações de contato | Sim, após SOS (`authorKind=CONTACT`; paciente = titular dono do vínculo) |
+| Admin web Bot_Pan | Painel mural/cadastro | M2M marca `OPERATOR` se logar no app; **sem** UI web de chat SAMU hoje |
+| Equipe SAMU (TARM, REG, RO, viatura) | Não usa VitaGuard | Chat nativo `AttendanceMessage` na mesa SAMU (fora do APK) |
+
+**Não integrado ainda (RN-INT-05 visão “chat único”):** sala única misturando operador Safe Vida, contatos convidados e CRU no mesmo thread do APK. Hoje são **dois canais**: alerta VitaGuard ↔ contatos; CRU ↔ SAMU após `attendanceId`.
+
+**EmergencyContact:** permanece cadastro do titular (`userId` dono); não duplica prontuário SIGS. Contato **não** substitui matrícula do titular em modo saúde.
+
+### 6.2 Operadores web Safe Vida (lacuna RF3+)
+
+Titulares usam `role=USER` + `service` (PANIC / HEALTH / BOTH). **Operação web** hoje usa `role=ADMIN` ou `ADMIN_MASTER` + `service` / `supportOnly` (Admin Pânico vs Admin Saúde).
+
+Perfis desejados **Operador pânico / Operador saúde / Operador pânico & saúde** (mural e cadastro, sem poderes de admin global) **não existem como enum próprio**. Proposta: estender `TITULAR_PROFILE`-style para `OPERADOR_*` persistindo `role=ADMIN` (ou `OPERADOR` futuro) + `service` + matriz `permissions.ts` / `canEditManagedUser` — fase posterior ao RF5.
+
 ---
 
 ## 7. GPS e estações

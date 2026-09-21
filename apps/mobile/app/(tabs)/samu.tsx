@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SamuCruActions } from '@/components/SamuCruActions';
 import { useSamuCapabilities } from '@/lib/use-samu-capabilities';
 import { colors, spacing, typography } from '@/lib/theme';
@@ -9,7 +9,17 @@ export default function SamuInterchangeScreen() {
   const active = caps.integrationEnabled;
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
+    >
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+    >
       <Text style={styles.title}>SAMU · 192</Text>
       <Text style={styles.subtitle}>
         Canal opcional com a Central de Regulacao de Urgencias quando a integracao esta ativa no servidor.
@@ -22,6 +32,7 @@ export default function SamuInterchangeScreen() {
       ) : null}
       <SamuCruActions variant="panel" />
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
