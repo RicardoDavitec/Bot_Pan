@@ -1,11 +1,14 @@
 export type TitularService = 'PANIC' | 'HEALTH' | 'BOTH';
 
+import { operatorProfilesEnabled } from './operator-profiles';
+
 export type UserProfileOption =
   | 'USER_PANIC'
   | 'USER_HEALTH'
   | 'USER_BOTH'
   | 'ADMIN_PANICO'
   | 'ADMIN_HEALTH'
+  | 'ADMIN_BOTH'
   | 'ADMIN_MASTER';
 
 export function serviceRequiresSigs(service?: string | null): boolean {
@@ -21,7 +24,10 @@ export function profileToPayload(profile: UserProfileOption): {
     return { role: 'ADMIN_MASTER', supportOnly: false, service: 'PANIC' };
   }
   if (profile === 'ADMIN_HEALTH') {
-    return { role: 'ADMIN', supportOnly: true, service: 'HEALTH' };
+    return { role: 'ADMIN', supportOnly: false, service: 'HEALTH' };
+  }
+  if (profile === 'ADMIN_BOTH') {
+    return { role: 'ADMIN', supportOnly: false, service: 'BOTH' };
   }
   if (profile === 'ADMIN_PANICO') {
     return { role: 'ADMIN', supportOnly: false, service: 'PANIC' };
@@ -42,6 +48,7 @@ export function userToProfileOption(user: {
 }): UserProfileOption {
   if (user.role === 'ADMIN_MASTER') return 'ADMIN_MASTER';
   if (user.role === 'ADMIN') {
+    if (user.service === 'BOTH') return 'ADMIN_BOTH';
     if (user.service === 'HEALTH' || user.supportOnly) return 'ADMIN_HEALTH';
     return 'ADMIN_PANICO';
   }
@@ -50,11 +57,49 @@ export function userToProfileOption(user: {
   return 'USER_PANIC';
 }
 
+function adminProfileLabel(base: 'panic' | 'health' | 'both' | 'master'): string {
+  if (base === 'master') return 'Admin MASTER';
+  if (!operatorProfilesEnabled()) {
+    if (base === 'panic') return 'Admin Pânico';
+    if (base === 'health') return 'Admin Saúde';
+    return 'Admin pânico & saúde';
+  }
+  if (base === 'panic') return 'Operador pânico';
+  if (base === 'health') return 'Operador saúde';
+  return 'Operador pânico & saúde';
+}
+
 export const TITULAR_PROFILE_OPTIONS: Array<{ value: UserProfileOption; label: string }> = [
   { value: 'USER_PANIC', label: 'Usuário pânico' },
   { value: 'USER_HEALTH', label: 'Usuário saúde' },
   { value: 'USER_BOTH', label: 'Usuário pânico & saúde' },
-  { value: 'ADMIN_PANICO', label: 'Admin Pânico' },
-  { value: 'ADMIN_HEALTH', label: 'Admin Saúde' },
-  { value: 'ADMIN_MASTER', label: 'Admin MASTER' },
+  { value: 'ADMIN_PANICO', label: adminProfileLabel('panic') },
+  { value: 'ADMIN_HEALTH', label: adminProfileLabel('health') },
+  { value: 'ADMIN_BOTH', label: adminProfileLabel('both') },
+  { value: 'ADMIN_MASTER', label: adminProfileLabel('master') },
 ];
+
+/** Perfis que o ator pode atribuir ao criar/editar usuário (CO1.P2). */
+export function profileOptionsForActor(actor: {
+  role: string;
+  supportOnly?: boolean;
+  service?: string;
+} | null): Array<{ value: UserProfileOption; label: string }> {
+  const all = TITULAR_PROFILE_OPTIONS;
+  if (!actor) return [];
+  if (actor.role === 'ADMIN_MASTER') return all;
+
+  const branch =
+    actor.service === 'BOTH'
+      ? 'BOTH'
+      : actor.service === 'HEALTH' || actor.supportOnly
+        ? 'HEALTH'
+        : 'PANIC';
+
+  const allowed = new Set<UserProfileOption>(['USER_PANIC', 'USER_HEALTH', 'USER_BOTH']);
+  if (branch === 'PANIC' || branch === 'BOTH') allowed.add('ADMIN_PANICO');
+  if (branch === 'HEALTH' || branch === 'BOTH') allowed.add('ADMIN_HEALTH');
+  if (branch === 'BOTH') allowed.add('ADMIN_BOTH');
+
+  return all.filter((opt) => allowed.has(opt.value));
+}

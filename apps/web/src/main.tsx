@@ -131,6 +131,13 @@ const router = createBrowserRouter([
                 },
               },
               {
+                path: 'samu-chat',
+                lazy: async () => {
+                  const { AdminSamuChatPage } = await import('./pages/admin/admin-samu-chat-page');
+                  return { Component: AdminSamuChatPage };
+                },
+              },
+              {
                 path: 'estacoes',
                 lazy: async () => {
                   const { AdminStationsPage } = await import('./pages/admin/admin-stations-page');

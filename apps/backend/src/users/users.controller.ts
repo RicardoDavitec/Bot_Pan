@@ -34,15 +34,15 @@ export class UsersController {
   @ApiOperation({ summary: 'Cria um usuário' })
   @ApiResponse({ status: 201, description: 'Usuário criado com sucesso' })
   @ApiResponse({ status: 409, description: 'Email ou CPF já registrado' })
-  create(@Body() dto: CreateUserDto) {
-    return this.usersService.create(dto);
+  create(@Body() dto: CreateUserDto, @Request() req: { user: { role: string; supportOnly?: boolean; service?: string } }) {
+    return this.usersService.create(dto, req.user);
   }
 
   @Get()
   @ApiOperation({ summary: 'Lista usuários' })
   @ApiResponse({ status: 200, description: 'Lista de usuários' })
-  findAll() {
-    return this.usersService.findAll();
+  findAll(@Request() req: { user: { role: string; supportOnly?: boolean; service?: string } }) {
+    return this.usersService.findAll(req.user);
   }
 
   @Get('search')
@@ -52,12 +52,14 @@ export class UsersController {
     @Query('service') service?: string,
     @Query('role') role?: string,
     @Query('limit') limit?: string,
+    @Query('eligibleHealthTitular') eligibleHealthTitular?: string,
   ) {
     return this.usersService.search({
       q,
       service,
       role,
       limit: limit ? Number(limit) : undefined,
+      eligibleHealthTitular: eligibleHealthTitular === '1' || eligibleHealthTitular === 'true',
     });
   }
 
@@ -80,8 +82,12 @@ export class UsersController {
   @ApiOperation({ summary: 'Atualiza um usuário' })
   @ApiResponse({ status: 200, description: 'Usuário atualizado com sucesso' })
   @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
-  update(@Param('id') id: string, @Body() dto: UpdateUserDto) {
-    return this.usersService.update(id, dto);
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateUserDto,
+    @Request() req: { user: { role: string; supportOnly?: boolean; service?: string } },
+  ) {
+    return this.usersService.update(id, dto, req.user);
   }
 
   @Patch(':id/status')
@@ -104,7 +110,7 @@ export class UsersController {
   @ApiOperation({ summary: 'Remove um usuário' })
   @ApiResponse({ status: 200, description: 'Usuário removido com sucesso' })
   @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
-  remove(@Param('id') id: string) {
-    return this.usersService.remove(id);
+  remove(@Param('id') id: string, @Request() req: { user: { role: string; supportOnly?: boolean; service?: string } }) {
+    return this.usersService.remove(id, req.user);
   }
 }

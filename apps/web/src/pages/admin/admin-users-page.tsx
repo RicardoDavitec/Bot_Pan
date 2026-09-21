@@ -8,6 +8,7 @@ import { SigsPatientSearchModal } from '../../components/sigs/sigs-patient-searc
 import {
   profileToPayload,
   serviceRequiresSigs,
+  profileOptionsForActor,
   TITULAR_PROFILE_OPTIONS,
   userToProfileOption,
   type UserProfileOption,
@@ -27,6 +28,7 @@ type UserItem = {
   active: boolean;
   registrationSource?: string;
   createdAt: string;
+  caregiverLinkCount?: number;
 };
 
 type DeviceTokenItem = {
@@ -400,6 +402,7 @@ export function AdminUsersPage() {
   }
 
   const currentBranch = getAdminBranch(user);
+  const assignableProfiles = useMemo(() => profileOptionsForActor(user), [user]);
 
   return (
     <>
@@ -467,7 +470,7 @@ export function AdminUsersPage() {
                   value={newUser.profile}
                   onChange={(e) => setNewUser((s) => ({ ...s, profile: e.target.value as UserProfileOption }))}
                 >
-                  {TITULAR_PROFILE_OPTIONS.map((opt) => (
+                  {assignableProfiles.map((opt) => (
                     <option
                       key={opt.value}
                       value={opt.value}
@@ -772,7 +775,7 @@ export function AdminUsersPage() {
                           onChange={(e) => updateDraft(item.id, { profile: e.target.value as UserProfileOption })}
                           disabled={disabled}
                         >
-                          {TITULAR_PROFILE_OPTIONS.map((opt) => (
+                          {assignableProfiles.map((opt) => (
                             <option
                               key={opt.value}
                               value={opt.value}
@@ -793,6 +796,13 @@ export function AdminUsersPage() {
                             <button type="button" className="btn btn-sm" disabled={disabled} onClick={() => setSigsTarget(item.id)}>
                               Busca SIGS
                             </button>
+                          </span>
+                        ) : null}
+                        {item.role === 'USER' &&
+                        (item.service === 'HEALTH' || item.service === 'BOTH') &&
+                        (item.caregiverLinkCount ?? 0) === 0 ? (
+                          <span className="badge badge-pending" style={{ marginTop: 6, display: 'inline-block' }}>
+                            Sem cuidador
                           </span>
                         ) : null}
                       </td>

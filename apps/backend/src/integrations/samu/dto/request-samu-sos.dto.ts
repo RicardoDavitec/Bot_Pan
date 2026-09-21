@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsIn, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsIn, IsNumber, IsOptional, IsString, IsUUID } from 'class-validator';
 
 export class RequestSamuSosDto {
   @IsOptional()
@@ -19,4 +19,8 @@ export class RequestSamuSosDto {
   @IsOptional()
   @IsString()
   occurrenceAddress?: string;
+
+  @IsOptional()
+  @IsUUID('4')
+  patientBotPanUserId?: string;
 }

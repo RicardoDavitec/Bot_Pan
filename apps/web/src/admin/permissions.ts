@@ -1,6 +1,6 @@
 import type { AuthUser } from '../auth/types';
 
-export type AdminBranch = 'MASTER' | 'PANIC' | 'HEALTH';
+export type AdminBranch = 'MASTER' | 'PANIC' | 'HEALTH' | 'BOTH';
 
 export type ManagedUser = {
   id: string;
@@ -13,12 +13,18 @@ export function getAdminBranch(user: { role: string; supportOnly?: boolean; serv
   if (!user) return null;
   if (user.role === 'ADMIN_MASTER') return 'MASTER';
   if (user.role === 'ADMIN') {
+    if (user.service === 'BOTH') return 'BOTH';
     if (user.service === 'HEALTH') return 'HEALTH';
     if (user.service === 'PANIC') return 'PANIC';
-    // fallback legado via supportOnly
     return user.supportOnly ? 'HEALTH' : 'PANIC';
   }
   return null;
+}
+
+function resolveTitularBucket(user: ManagedUser): 'PANIC' | 'HEALTH' | 'BOTH' {
+  if (user.service === 'BOTH') return 'BOTH';
+  if (user.service === 'HEALTH' || user.supportOnly) return 'HEALTH';
+  return 'PANIC';
 }
 
 export function getUserFunctionLabel(user: { supportOnly?: boolean; service?: string }): 'PANIC' | 'HEALTH' {
@@ -29,6 +35,21 @@ export function getUserFunctionLabel(user: { supportOnly?: boolean; service?: st
 
 export function canManageAdmins(actor: AuthUser | null | undefined): boolean {
   return actor?.role === 'ADMIN_MASTER';
+}
+
+export function canAccessGlobalConfig(actor: AuthUser | null | undefined): boolean {
+  return actor?.role === 'ADMIN_MASTER';
+}
+
+export function canAccessCaregiversAdmin(actor: AuthUser | null | undefined): boolean {
+  if (!actor) return false;
+  if (actor.role === 'ADMIN_MASTER') return true;
+  const branch = getAdminBranch(actor);
+  return branch === 'HEALTH' || branch === 'BOTH';
+}
+
+export function canAccessSamuChatWeb(actor: AuthUser | null | undefined): boolean {
+  return actor?.role === 'ADMIN' || actor?.role === 'ADMIN_MASTER';
 }
 
 export function canEditManagedUser(actor: AuthUser | null | undefined, target: ManagedUser): boolean {
@@ -46,17 +67,15 @@ export function canEditManagedUser(actor: AuthUser | null | undefined, target: M
     return false;
   }
 
-  const actorBranch = getAdminBranch(actor);
-  const targetBranch =
-    target.service === 'BOTH'
-      ? actorBranch
-      : target.service === 'HEALTH'
-        ? 'HEALTH'
-        : target.service === 'PANIC'
-          ? 'PANIC'
-          : target.supportOnly
-            ? 'HEALTH'
-            : 'PANIC';
+  if (target.role !== 'USER') {
+    return false;
+  }
 
-  return actorBranch === targetBranch;
+  const actorBranch = getAdminBranch(actor);
+  if (!actorBranch || actorBranch === 'MASTER') return true;
+
+  const bucket = resolveTitularBucket(target);
+  if (actorBranch === 'BOTH') return true;
+  if (bucket === 'BOTH') return false;
+  return actorBranch === bucket;
 }

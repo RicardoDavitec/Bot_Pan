@@ -20,10 +20,15 @@ export default function SamuInterchangeScreen() {
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="interactive"
     >
-      <Text style={styles.title}>SAMU · 192</Text>
+      <Text style={styles.title}>
+        {caps.client?.chatIntegratedUi === 'mvp' || caps.client?.chatIntegratedUi === 'full'
+          ? 'Atendimento SAMU'
+          : 'SAMU · 192'}
+      </Text>
       <Text style={styles.subtitle}>
-        Canal opcional com a Central de Regulacao de Urgencias quando a integracao esta ativa no servidor.
-        O pedido de socorro Safe Vida (VitaGuard) continua na aba principal.
+        {caps.client?.chatIntegratedUi === 'off'
+          ? 'Canal complementar à aba principal (dois fluxos separados).'
+          : 'Pedido de socorro e chat com a Central após SOS. Alerta aos contatos Safe Vida permanece na aba principal (pânico).'}
       </Text>
       {!active ? (
         <View style={styles.offCard}>

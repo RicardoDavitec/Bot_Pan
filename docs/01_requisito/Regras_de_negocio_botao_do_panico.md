@@ -145,11 +145,9 @@ Mestre
 
 **EmergencyContact:** permanece cadastro do titular (`userId` dono); não duplica prontuário SIGS. Contato **não** substitui matrícula do titular em modo saúde.
 
-### 6.2 Operadores web Safe Vida (lacuna RF3+)
+### 6.2 Operadores web Safe Vida (CO1 — 21/09/2026)
 
-Titulares usam `role=USER` + `service` (PANIC / HEALTH / BOTH). **Operação web** hoje usa `role=ADMIN` ou `ADMIN_MASTER` + `service` / `supportOnly` (Admin Pânico vs Admin Saúde).
-
-Perfis desejados **Operador pânico / Operador saúde / Operador pânico & saúde** (mural e cadastro, sem poderes de admin global) **não existem como enum próprio**. Proposta: estender `TITULAR_PROFILE`-style para `OPERADOR_*` persistindo `role=ADMIN` (ou `OPERADOR` futuro) + `service` + matriz `permissions.ts` / `canEditManagedUser` — fase posterior ao RF5.
+Titulares: `role=USER` + `service` (PANIC / HEALTH / BOTH). **Operação web:** `role=ADMIN` + `service` (`PANIC` | `HEALTH` | `BOTH`) — rótulos UI **Operador pânico / saúde / pânico & saúde**; master inalterado. Matriz em `apps/web/src/admin/permissions.ts` e espelho API `admin-scope.ts`. Flag rollback: `BOT_PAN_OPERATOR_PROFILES=false`.
 
 ---
 

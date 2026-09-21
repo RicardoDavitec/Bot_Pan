@@ -1,0 +1,99 @@
+import { useCallback, useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { SamuCruActions } from '@/components/SamuCruActions';
+import { caregivers, type CaregiverHealthUser } from '@/lib/api';
+import { useSamuCapabilities } from '@/lib/use-samu-capabilities';
+import { colors, spacing, typography, cardStyle } from '@/lib/theme';
+
+/** CO2.P3 — SOS saúde + chat CRU para titular vinculado. */
+export default function CaregiverSamuScreen() {
+  const caps = useSamuCapabilities();
+  const [healthUsers, setHealthUsers] = useState<CaregiverHealthUser[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      caregivers
+        .me()
+        .then((profile) => {
+          const list = profile.healthUsers.filter((u) => u.active);
+          setHealthUsers(list);
+          setSelectedId((prev) => prev ?? list[0]?.id ?? null);
+        })
+        .catch(() => {
+          setHealthUsers([]);
+          setSelectedId(null);
+        });
+    }, []),
+  );
+
+  const selected = healthUsers.find((u) => u.id === selectedId);
+
+  return (
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
+    >
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <Text style={styles.title}>Atendimento SAMU</Text>
+        <Text style={styles.subtitle}>
+          Pedido de socorro em nome do titular saúde vinculado. Pânico local não está disponível no modo cuidador.
+        </Text>
+
+        {!caps.integrationEnabled ? (
+          <View style={styles.offCard}>
+            <Text style={styles.offText}>Integração SAMU indisponível.</Text>
+          </View>
+        ) : null}
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Titular (paciente)</Text>
+          {healthUsers.length === 0 ? (
+            <Text style={styles.muted}>Vincule um titular HEALTH na administração ou em Titulares.</Text>
+          ) : (
+            healthUsers.map((user) => (
+              <TouchableOpacity
+                key={user.id}
+                style={[styles.option, selectedId === user.id && styles.optionSelected]}
+                onPress={() => setSelectedId(user.id)}
+              >
+                <Text style={styles.optionText}>{user.name}</Text>
+              </TouchableOpacity>
+            ))
+          )}
+        </View>
+
+        {selected ? (
+          <SamuCruActions
+            variant="panel"
+            patientBotPanUserId={selected.id}
+            sosEventType="HEALTH"
+            title={`SAMU · ${selected.name}`}
+          />
+        ) : null}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.lg, paddingBottom: spacing.xl * 2, gap: spacing.md },
+  title: { ...typography.section, fontSize: 22, color: colors.text },
+  subtitle: { ...typography.bodySmall, color: colors.gray },
+  offCard: { ...cardStyle, marginBottom: spacing.sm },
+  offText: { ...typography.bodySmall, color: colors.gray },
+  card: { ...cardStyle, gap: spacing.sm },
+  cardTitle: { ...typography.body, fontWeight: '700', color: colors.text },
+  muted: { ...typography.bodySmall, color: colors.gray },
+  option: {
+    padding: spacing.sm,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  optionSelected: { borderColor: colors.primary, backgroundColor: 'rgba(0, 91, 187, 0.08)' },
+  optionText: { ...typography.bodySmall, color: colors.text },
+});

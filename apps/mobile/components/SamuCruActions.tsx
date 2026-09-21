@@ -31,12 +31,24 @@ type Props = {
   hidden?: boolean;
   /** `panel` = aba 192; `inline` legado (nao usar na home). */
   variant?: 'panel' | 'inline';
+  /** CO2 — titular quando solicitante é cuidador. */
+  patientBotPanUserId?: string;
+  /** Força tipo de evento no SOS (ex.: saúde pelo cuidador). */
+  sosEventType?: 'PANIC' | 'HEALTH';
+  /** Título customizado (modo cuidador). */
+  title?: string;
 };
 
 /**
  * Integracao SAMU CRU (I4/I5) — separada do fluxo Safe Vida (panico/saude na aba principal).
  */
-export function SamuCruActions({ hidden = false, variant = 'panel' }: Props) {
+export function SamuCruActions({
+  hidden = false,
+  variant = 'panel',
+  patientBotPanUserId,
+  sosEventType,
+  title = 'Central SAMU (192)',
+}: Props) {
   const caps = useSamuCapabilities();
   const [busy, setBusy] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
@@ -82,7 +94,12 @@ export function SamuCruActions({ hidden = false, variant = 'panel' }: Props) {
       const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
       const result = await api<{ attendanceId: string; protocolCode: string }>('/integrations/samu/sos', {
         method: 'POST',
-        body: JSON.stringify({ latitude: loc.coords.latitude, longitude: loc.coords.longitude }),
+        body: JSON.stringify({
+          latitude: loc.coords.latitude,
+          longitude: loc.coords.longitude,
+          ...(sosEventType ? { eventType: sosEventType } : {}),
+          ...(patientBotPanUserId ? { patientBotPanUserId } : {}),
+        }),
       });
       setSamuCruAttendanceId(result.attendanceId);
       setAttendanceId(result.attendanceId);
@@ -115,7 +132,7 @@ export function SamuCruActions({ hidden = false, variant = 'panel' }: Props) {
 
   return (
     <View style={styles.card} testID="samu-cru-actions">
-      <Text style={styles.title}>Central SAMU (192)</Text>
+      <Text style={styles.title}>{title}</Text>
       <Text style={styles.hint}>
         Complemento ao Safe Vida. Use a aba principal para alertar sua rede de contatos.
       </Text>

@@ -329,7 +329,7 @@ export function AdminCaregiversPage() {
   async function loadHealthUserOptions() {
     try {
       const users = await apiClient.request<HealthUserListItem[]>(
-        '/users/search?role=USER&service=HEALTH&limit=50',
+        '/users/search?role=USER&eligibleHealthTitular=true&limit=50',
       );
       setHealthUserOptions(users.map((user) => ({ id: user.id, name: user.name, email: user.email })));
     } catch {

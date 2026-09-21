@@ -1,9 +1,11 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
+import { canActorManageTitular, type ScopedUser } from '../admin/admin-scope';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -44,7 +46,13 @@ export class UsersService {
     private readonly auditService: AuditService,
   ) {}
 
-  async create(dto: CreateUserDto) {
+  async create(dto: CreateUserDto, actor?: ScopedUser) {
+    if (actor && dto.role === 'USER' && !canActorManageTitular(actor, { role: 'USER', service: dto.service, supportOnly: dto.supportOnly })) {
+      throw new ForbiddenException('Sem permissao para cadastrar este perfil de titular');
+    }
+    if (actor && (dto.role === 'ADMIN' || dto.role === 'ADMIN_MASTER') && actor.role !== 'ADMIN_MASTER') {
+      throw new ForbiddenException('Somente master pode criar administradores');
+    }
     await this.ensureUniqueFields(dto.email, dto.cpf);
 
     if ((dto.registrationSource ?? 'ASSISTED_PANEL') === 'ASSISTED_PANEL') {
@@ -83,15 +91,28 @@ export class UsersService {
     });
   }
 
-  async findAll() {
-    return this.prisma.user.findMany({
+  async findAll(actor?: ScopedUser) {
+    const rows = await this.prisma.user.findMany({
       where: { role: { not: 'CUIDADOR' } },
       orderBy: { createdAt: 'desc' },
-      select: userSelect,
+      select: {
+        ...userSelect,
+        _count: { select: { caregiverHealthAssignments: true } },
+      },
     });
+    return rows.map(({ _count, ...user }) => ({
+      ...user,
+      caregiverLinkCount: _count.caregiverHealthAssignments,
+    }));
   }
 
-  async search(params: { q?: string; service?: string; role?: string; limit?: number }) {
+  async search(params: {
+    q?: string;
+    service?: string;
+    role?: string;
+    limit?: number;
+    eligibleHealthTitular?: boolean;
+  }) {
     const q = params.q?.trim();
     const cpfDigits = q?.replace(/\D/g, '') ?? '';
     const take = Math.min(Math.max(params.limit ?? 20, 1), 50);
@@ -99,7 +120,11 @@ export class UsersService {
     return this.prisma.user.findMany({
       where: {
         ...(params.role ? { role: params.role } : {}),
-        ...(params.service ? { service: params.service } : {}),
+        ...(params.eligibleHealthTitular
+          ? { service: { in: ['HEALTH', 'BOTH'] } }
+          : params.service
+            ? { service: params.service }
+            : {}),
         ...(q
           ? {
               OR: [
@@ -181,8 +206,25 @@ export class UsersService {
     return { ...user, webProfile };
   }
 
-  async update(id: string, dto: UpdateUserDto) {
+  async update(id: string, dto: UpdateUserDto, actor?: ScopedUser) {
     await this.ensureExists(id);
+
+    if (actor) {
+      const target = await this.prisma.user.findUnique({
+        where: { id },
+        select: { role: true, service: true, supportOnly: true },
+      });
+      if (!target) throw new NotFoundException('Usuário não encontrado');
+      if (target.role === 'USER' && !canActorManageTitular(actor, target)) {
+        throw new ForbiddenException('Sem permissao para editar este usuario');
+      }
+      if (
+        (target.role === 'ADMIN' || target.role === 'ADMIN_MASTER' || dto.role === 'ADMIN' || dto.role === 'ADMIN_MASTER') &&
+        actor.role !== 'ADMIN_MASTER'
+      ) {
+        throw new ForbiddenException('Somente master pode alterar administradores');
+      }
+    }
 
     if (dto.email) {
       await this.ensureUniqueFields(dto.email, undefined, id);
@@ -238,8 +280,21 @@ export class UsersService {
     });
   }
 
-  async remove(id: string) {
+  async remove(id: string, actor?: ScopedUser) {
     await this.ensureExists(id);
+    if (actor) {
+      const target = await this.prisma.user.findUnique({
+        where: { id },
+        select: { role: true, service: true, supportOnly: true },
+      });
+      if (!target) throw new NotFoundException('Usuário não encontrado');
+      if (target.role === 'USER' && !canActorManageTitular(actor, target)) {
+        throw new ForbiddenException('Sem permissao para remover este usuario');
+      }
+      if ((target.role === 'ADMIN' || target.role === 'ADMIN_MASTER') && actor.role !== 'ADMIN_MASTER') {
+        throw new ForbiddenException('Somente master pode remover administradores');
+      }
+    }
 
     await this.prisma.user.delete({ where: { id } });
 

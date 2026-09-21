@@ -1,4 +1,10 @@
-import { ForbiddenException, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SamuApiClient } from './samu-api.client';
 import { SamuCapabilitiesService } from './samu-capabilities.service';
@@ -18,6 +24,8 @@ export type RequestSamuSosInput = {
   latitude?: number;
   longitude?: number;
   occurrenceAddress?: string;
+  /** CO2/CO3 — titular quando solicitante é cuidador ou contato explícito. */
+  patientBotPanUserId?: string;
 };
 
 const userCadastroSelect = {
@@ -64,14 +72,42 @@ export class SamuSosService {
       throw new ForbiddenException('Usuario Bot_Pan nao encontrado');
     }
 
-    const contactLink = await this.prisma.emergencyContact.findFirst({
-      where: { contactUserId: userId, leftAt: null },
-      select: { user: { select: userCadastroSelect } },
-    });
-    const isContact = Boolean(contactLink);
-    const authorKind = resolveBotPanSosAuthorKind({ role: user.role, isContact });
-    const patient = authorKind === 'CONTACT' && contactLink?.user ? contactLink.user : user;
-    const eventType = clampEventTypeToService(patient.service, hintedType);
+    let patient = user;
+    let authorKind = resolveBotPanSosAuthorKind({ role: user.role, isContact: false });
+
+    if (user.role === 'CUIDADOR') {
+      const patientId = input.patientBotPanUserId?.trim();
+      if (!patientId) {
+        throw new BadRequestException('patientBotPanUserId obrigatorio para cuidador');
+      }
+      const link = await this.prisma.caregiverHealthUser.findFirst({
+        where: {
+          healthUserId: patientId,
+          caregiverProfile: { userId, active: true },
+        },
+        select: { healthUser: { select: userCadastroSelect } },
+      });
+      if (!link?.healthUser) {
+        throw new ForbiddenException('Titular nao vinculado a este cuidador');
+      }
+      patient = link.healthUser;
+      authorKind = 'CONTACT';
+    } else {
+      const contactLink = await this.prisma.emergencyContact.findFirst({
+        where: { contactUserId: userId, leftAt: null },
+        select: { user: { select: userCadastroSelect } },
+      });
+      const isContact = Boolean(contactLink);
+      authorKind = resolveBotPanSosAuthorKind({ role: user.role, isContact });
+      if (authorKind === 'CONTACT' && contactLink?.user) {
+        patient = contactLink.user;
+      }
+    }
+
+    const eventType =
+      user.role === 'CUIDADOR'
+        ? 'HEALTH'
+        : clampEventTypeToService(patient.service, hintedType);
     const modeOn = eventType === 'HEALTH' ? caps.health.enabled : caps.panic.enabled;
     if (!modeOn) {
       throw new ForbiddenException({

@@ -2,8 +2,10 @@ import { Tabs } from 'expo-router';
 import { View, Image, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '@/lib/theme';
+import { useSamuCapabilities } from '@/lib/use-samu-capabilities';
 
 export default function CaregiverTabsLayout() {
+  const samuCaps = useSamuCapabilities();
   return (
     <Tabs
       screenOptions={{
@@ -49,6 +51,15 @@ export default function CaregiverTabsLayout() {
           tabBarLabel: 'Alertas',
           headerShown: false,
           tabBarIcon: ({ color, size }) => <Ionicons name="notifications-outline" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="samu"
+        options={{
+          title: 'SAMU',
+          tabBarLabel: 'SAMU',
+          href: samuCaps.integrationEnabled ? undefined : null,
+          tabBarIcon: ({ color, size }) => <Ionicons name="medkit-outline" size={size} color={color} />,
         }}
       />
       <Tabs.Screen

@@ -7,6 +7,11 @@ import { SamuCapabilitiesService } from './samu-capabilities.service';
 import { SamuSosService } from './samu-sos.service';
 import { SamuChatService } from './samu-chat.service';
 import { SamuSigsProxyService } from './samu-sigs-proxy.service';
+import {
+  caregiverModeEnabled,
+  chatIntegratedUiMode,
+  operatorProfilesEnabled,
+} from '../../config/feature-flags';
 import { RequestSamuSosDto } from './dto/request-samu-sos.dto';
 import { ListSamuChatQuery, PostSamuChatDto } from './dto/samu-chat.dto';
 
@@ -25,8 +30,16 @@ export class SamuIntegrationsController {
   /** I2.P1 — JWT do usuário Bot_Pan. Sem secret. Timeout/erro = fail-closed. */
   @Get('capabilities')
   @ApiOperation({ summary: 'Flags SAMU (SOS/chat/192) sem PII' })
-  getCapabilities() {
-    return this.samuCapabilities.getCapabilities();
+  async getCapabilities() {
+    const caps = await this.samuCapabilities.getCapabilities();
+    return {
+      ...caps,
+      client: {
+        operatorProfilesEnabled: operatorProfilesEnabled(),
+        caregiverModeEnabled: caregiverModeEnabled(),
+        chatIntegratedUi: chatIntegratedUiMode(),
+      },
+    };
   }
 
   /** I4.P1 — JWT humano; backend assina identidade no M2M. */

@@ -11,6 +11,7 @@ import { normalizeEmail } from '../auth/auth-credentials.util';
 import { isValidBrazilPhone, normalizePhoneDigits } from '../common/phone.util';
 import { CreateCaregiverDto, UpdateCaregiverDto } from './dto';
 import type { CaregiverWorkPeriodDto } from './dto/create-caregiver.dto';
+import { caregiverModeEnabled } from '../config/feature-flags';
 
 const userSelect = {
   id: true,
@@ -137,6 +138,9 @@ export class CaregiversService {
   }
 
   async findMe(userId: string) {
+    if (!caregiverModeEnabled()) {
+      throw new NotFoundException('Modo cuidador indisponivel');
+    }
     const profile = await this.prisma.caregiverProfile.findUnique({
       where: { userId },
       include: profileInclude,
@@ -347,7 +351,7 @@ export class CaregiversService {
     return this.prisma.user.findMany({
       where: {
         role: 'USER',
-        service: 'HEALTH',
+        service: { in: ['HEALTH', 'BOTH'] },
         active: true,
         id: { notIn: linkedIds },
         ...(query

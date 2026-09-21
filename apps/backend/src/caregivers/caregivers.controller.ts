@@ -16,6 +16,8 @@ import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { CreateCaregiverDto, UpdateCaregiverDto } from './dto';
 import { CaregiversService } from './caregivers.service';
+import { ForbiddenException } from '@nestjs/common';
+import { canActorManageCaregivers } from '../admin/admin-scope';
 
 @ApiTags('caregivers')
 @ApiBearerAuth()
@@ -23,6 +25,12 @@ import { CaregiversService } from './caregivers.service';
 @Controller('caregivers')
 export class CaregiversController {
   constructor(private readonly caregiversService: CaregiversService) {}
+
+  private assertCaregiverAdmin(actor: { role: string; service?: string; supportOnly?: boolean }) {
+    if (!canActorManageCaregivers(actor)) {
+      throw new ForbiddenException('Sem permissao para gerir cuidadores');
+    }
+  }
 
   @Get('me')
   @Roles('CUIDADOR')
@@ -64,28 +72,39 @@ export class CaregiversController {
   @Get()
   @Roles('ADMIN', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Lista cuidadores cadastrados' })
-  findAll() {
+  findAll(@Request() req: { user: { role: string; service?: string; supportOnly?: boolean } }) {
+    this.assertCaregiverAdmin(req.user);
     return this.caregiversService.findAll();
   }
 
   @Post()
   @Roles('ADMIN', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Cadastra cuidador com horários semanais' })
-  create(@Body() dto: CreateCaregiverDto) {
+  create(
+    @Body() dto: CreateCaregiverDto,
+    @Request() req: { user: { role: string; service?: string; supportOnly?: boolean } },
+  ) {
+    this.assertCaregiverAdmin(req.user);
     return this.caregiversService.create(dto);
   }
 
   @Patch(':id')
   @Roles('ADMIN', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Atualiza cuidador e horários' })
-  update(@Param('id') id: string, @Body() dto: UpdateCaregiverDto) {
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateCaregiverDto,
+    @Request() req: { user: { role: string; service?: string; supportOnly?: boolean } },
+  ) {
+    this.assertCaregiverAdmin(req.user);
     return this.caregiversService.update(id, dto);
   }
 
   @Delete(':id')
   @Roles('ADMIN', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Remove cuidador' })
-  remove(@Param('id') id: string) {
+  remove(@Param('id') id: string, @Request() req: { user: { role: string; service?: string; supportOnly?: boolean } }) {
+    this.assertCaregiverAdmin(req.user);
     return this.caregiversService.remove(id);
   }
 }

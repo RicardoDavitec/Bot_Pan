@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
-import { getAdminBranch } from '../admin/permissions';
+import { canAccessCaregiversAdmin, canAccessGlobalConfig, getAdminBranch } from '../admin/permissions';
+import { adminBranchLabel } from '../lib/operator-profiles';
 import { setupEmergencyAlarmUnlock } from '../admin/emergency-alarm';
 import { useBreakpoint } from '../hooks/use-breakpoint';
 import { AdminMobileNav } from './admin-mobile-nav';
@@ -89,8 +90,13 @@ export function AdminLayout() {
                 <NavLink to="/admin/contatos" className={navClass}>
                   Contatos
                 </NavLink>
-                <NavLink to="/admin/cuidadores" className={navClass}>
-                  Cuidadores
+                {canAccessCaregiversAdmin(user) ? (
+                  <NavLink to="/admin/cuidadores" className={navClass}>
+                    Cuidadores
+                  </NavLink>
+                ) : null}
+                <NavLink to="/admin/samu-chat" className={navClass}>
+                  Chat SAMU
                 </NavLink>
                 <NavLink to="/admin/estacoes" className={navClass}>
                   Estações
@@ -115,9 +121,11 @@ export function AdminLayout() {
                 </NavLink>
               </NavGroup>
 
-              <NavLink to="/admin/config" className={navClass}>
-                Configurações
-              </NavLink>
+              {canAccessGlobalConfig(user) ? (
+                <NavLink to="/admin/config" className={navClass}>
+                  Configurações
+                </NavLink>
+              ) : null}
 
               <a
                 href="/politicas/"
@@ -135,13 +143,13 @@ export function AdminLayout() {
                   <strong className="sidebar-user-name">{user.name}</strong>
                   <div className="sidebar-badges">
                     <span className={`badge ${isMaster ? 'badge-admin' : 'badge-active'}`}>
-                      {isMaster ? 'Master' : 'Admin'}
+                      {isMaster ? 'Master' : adminBranchLabel(branch) || 'Admin'}
                     </span>
-                    {branch && (
+                    {branch && branch !== 'MASTER' ? (
                       <span className={`badge ${branch === 'HEALTH' ? 'badge-pending' : 'badge-active'}`}>
-                        {branch}
+                        {adminBranchLabel(branch)}
                       </span>
-                    )}
+                    ) : null}
                     <SamuIntegrationBadge />
                   </div>
                 </div>

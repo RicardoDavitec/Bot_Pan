@@ -1,0 +1,106 @@
+import { FormEvent, useState } from 'react';
+import { useAuth } from '../../auth/auth-context';
+import { canAccessSamuChatWeb } from '../../admin/permissions';
+type ChatMsg = {
+  id: string;
+  body: string;
+  createdAt: string;
+  authorKind: string;
+  authorLabel: string;
+};
+
+/** CO3.P2 — chat CRU para operadores web (M2M via backend JWT). */
+export function AdminSamuChatPage() {
+  const { user, apiClient } = useAuth();
+  const [attendanceId, setAttendanceId] = useState('');
+  const [messages, setMessages] = useState<ChatMsg[]>([]);
+  const [body, setBody] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  if (!canAccessSamuChatWeb(user)) {
+    return <p className="error-text">Sem permissão para o chat SAMU.</p>;
+  }
+
+  async function loadChat(id: string) {
+    const list = await apiClient.request<ChatMsg[]>(
+      `/integrations/samu/chat?attendanceId=${encodeURIComponent(id)}`,
+    );
+    setMessages(list);
+  }
+
+  async function onLoad(e: FormEvent) {
+    e.preventDefault();
+    const id = attendanceId.trim();
+    if (!id) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await loadChat(id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Falha ao carregar chat');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onSend(e: FormEvent) {
+    e.preventDefault();
+    const id = attendanceId.trim();
+    const text = body.trim();
+    if (!id || !text) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await apiClient.request('/integrations/samu/chat', {
+        method: 'POST',
+        body: JSON.stringify({ attendanceId: id, body: text }),
+      });
+      setBody('');
+      await loadChat(id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Falha ao enviar');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <div className="page-header">
+        <h2>Chat SAMU (CRU)</h2>
+      </div>
+      <div className="card stack">
+        <p className="muted">
+          Informe o <code>attendanceId</code> retornado no SOS. Mensagens vão para a mesa TARM (RN-INT-05).
+        </p>
+        <form className="form inline-form" onSubmit={onLoad}>
+          <label>
+            attendanceId
+            <input value={attendanceId} onChange={(e) => setAttendanceId(e.target.value)} required />
+          </label>
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            Carregar
+          </button>
+        </form>
+        {error ? <p className="error-text">{error}</p> : null}
+        <ul className="chat-log">
+          {messages.map((msg) => (
+            <li key={msg.id}>
+              <strong>{msg.authorLabel}</strong> ({msg.authorKind}): {msg.body}
+            </li>
+          ))}
+        </ul>
+        <form className="form" onSubmit={onSend}>
+          <label>
+            Mensagem
+            <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} />
+          </label>
+          <button type="submit" className="btn btn-primary" disabled={busy || !attendanceId.trim()}>
+            Enviar
+          </button>
+        </form>
+      </div>
+    </>
+  );
+}
