@@ -21,6 +21,7 @@ import { fetchAddressByCep } from '@/lib/viacep';
 import { missingAddressMessage, SKIP_ADDRESS_LABEL, SKIP_ADDRESS_WARNING, SUS_ADDRESS_NOTICE } from '@/lib/address-cadastro';
 import { clearStorage } from '@/lib/storage';
 import { AppTextInput } from '@/components/AppTextInput';
+import { AboutSystem } from '@/components/AboutSystem';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
 import {
   getDisguiseMode,
@@ -729,6 +730,8 @@ export default function ProfileScreen() {
           </View>
         </TouchableOpacity>
       </View>
+
+      <AboutSystem />
 
       <View style={styles.card}>
         <Text style={styles.section}>Sobre e privacidade</Text>

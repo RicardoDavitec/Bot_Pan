@@ -88,6 +88,9 @@ export function AdminMobileNav({ moreOpen, onToggleMore, onCloseMore }: AdminMob
             <NavLink to="/portal/app" className={drawerLinkClass} onClick={onCloseMore}>
               Portal APK
             </NavLink>
+            <NavLink to="/admin/sobre" className={drawerLinkClass} onClick={onCloseMore}>
+              Sobre
+            </NavLink>
             <a
               href="/politicas/"
               target="_blank"

@@ -12,6 +12,7 @@ import {
   Linking,
 } from 'react-native';
 import { AppTextInput } from '@/components/AppTextInput';
+import { AboutSystem } from '@/components/AboutSystem';
 import { auth } from '@/lib/api';
 import { devices } from '@/lib/api';
 import { fetchAddressByCep } from '@/lib/viacep';
@@ -290,6 +291,8 @@ export default function ProfileScreen() {
         <Text style={styles.label}>CPF</Text>
         <Text style={styles.value}>{user.cpf ? `***.***.***-${user.cpf.slice(-2)}` : '-'}</Text>
       </View>
+
+      <AboutSystem />
 
       <View style={styles.card}>
         <Text style={styles.section}>Sobre e privacidade</Text>

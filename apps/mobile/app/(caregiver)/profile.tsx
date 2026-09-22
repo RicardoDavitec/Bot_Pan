@@ -14,6 +14,7 @@ import { auth, caregivers, setToken, type CaregiverProfile } from '@/lib/api';
 import { clearStorage } from '@/lib/storage';
 import { clearDeviceSigninToken } from '@/lib/device-signin';
 import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
+import { AboutSystem } from '@/components/AboutSystem';
 
 export default function CaregiverProfileScreen() {
   const router = useRouter();
@@ -83,6 +84,8 @@ export default function CaregiverProfileScreen() {
           </>
         ) : null}
       </View>
+
+      <AboutSystem />
 
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>Conta</Text>

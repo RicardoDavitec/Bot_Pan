@@ -8,6 +8,7 @@ import { useBreakpoint } from '../hooks/use-breakpoint';
 import { AdminMobileNav } from './admin-mobile-nav';
 import { uiGlyph } from '../lib/ui-glyphs';
 import { SamuIntegrationBadge } from '../components/admin/samu-integration-badge';
+import { WEB_PANEL } from '../lib/about';
 
 function NavGroup({
   label,
@@ -68,6 +69,9 @@ export function AdminLayout() {
         </button>
 
         <Link to="/admin" className="admin-brand">{sidebarCollapsed ? 'SV' : 'Safe Vida'}</Link>
+        {!sidebarCollapsed && (
+          <div className="sidebar-panel-version">{WEB_PANEL.version}</div>
+        )}
 
         {!sidebarCollapsed && (
           <>
@@ -126,6 +130,10 @@ export function AdminLayout() {
                   Configurações
                 </NavLink>
               ) : null}
+
+              <NavLink to="/admin/sobre" className={navClass}>
+                Sobre
+              </NavLink>
 
               <a
                 href="/politicas/"

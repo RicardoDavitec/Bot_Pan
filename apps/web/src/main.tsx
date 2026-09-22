@@ -96,6 +96,13 @@ const router = createBrowserRouter([
                 },
               },
               {
+                path: 'sobre',
+                lazy: async () => {
+                  const { AdminAboutPage } = await import('./pages/admin/admin-about-page');
+                  return { Component: AdminAboutPage };
+                },
+              },
+              {
                 path: 'usuarios-pendentes',
                 lazy: async () => {
                   const { PendingUsersPage } = await import('./pages/admin/pending-users-page');
