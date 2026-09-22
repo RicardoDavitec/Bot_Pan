@@ -28,6 +28,7 @@ import {
 } from '@/lib/device-signin';
 import { fetchAddressByCep } from '@/lib/viacep';
 import { ENABLE_REGISTRATION } from '@/lib/feature-flags';
+import { missingAddressMessage, SKIP_ADDRESS_LABEL, SKIP_ADDRESS_WARNING, SUS_ADDRESS_NOTICE } from '@/lib/address-cadastro';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
 import { getDisguiseMode, getHealthModeEnabled, getHealthRiskProfile } from '@/lib/settings';
 
@@ -42,7 +43,7 @@ function formatCpfDisplay(digits: string): string {
   return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9, 11)}`;
 }
 
-type RegisterProfile = 'titular_panic' | 'titular_health' | 'contact' | 'caregiver';
+type RegisterProfile = 'titular_panic' | 'titular_health' | 'titular_both' | 'contact' | 'caregiver';
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -53,6 +54,7 @@ export default function RegisterScreen() {
   const [cpf, setCpf] = useState('');
   const [password, setPassword] = useState('');
   const [profileType, setProfileType] = useState<RegisterProfile>('titular_panic');
+  const [skipAddress, setSkipAddress] = useState(false);
   const [contactCpfs, setContactCpfs] = useState<string[]>(['', '', '']);
   const [cep, setCep] = useState('');
   const [street, setStreet] = useState('');
@@ -146,9 +148,16 @@ export default function RegisterScreen() {
       setError('Informe um telefone válido com DDD (10 ou 11 dígitos).');
       return;
     }
-    if (password.length < 6) {
-      setError('Senha deve ter no mínimo 6 caracteres.');
+    if (password.length < 8) {
+      setError('Senha deve ter no mínimo 8 caracteres.');
       return;
+    }
+    if (!skipAddress) {
+      const addressError = missingAddressMessage({ cep, street, number, neighborhood, city, state });
+      if (addressError) {
+        setError(addressError);
+        return;
+      }
     }
     const isCaregiver = profileType === 'caregiver';
     const supportOnly = profileType === 'contact';
@@ -172,7 +181,8 @@ export default function RegisterScreen() {
         password,
         supportOnly: isCaregiver ? false : supportOnly,
         profileType: isCaregiver ? 'CUIDADOR' : 'USER',
-        service: profileType === 'titular_health' ? 'HEALTH' : 'PANIC',
+        service:
+          profileType === 'titular_health' ? 'HEALTH' : profileType === 'titular_both' ? 'BOTH' : 'PANIC',
         contactCpfs: contactCpfsDigits?.length ? contactCpfsDigits : undefined,
         cep: cep || undefined,
         street: street || undefined,
@@ -345,7 +355,7 @@ export default function RegisterScreen() {
           keyboardType="number-pad"
           maxLength={14}
         />
-        <Text style={styles.label}>Senha * (mín. 6 caracteres)</Text>
+        <Text style={styles.label}>Senha * (mín. 8 caracteres)</Text>
         <View style={styles.passwordRow}>
           <AppTextInput
             style={styles.passwordInput}
@@ -372,8 +382,9 @@ export default function RegisterScreen() {
         <Text style={styles.section}>Tipo de perfil</Text>
         <View style={styles.profileTypeRow}>
           {([
-            ['titular_panic', 'Titular panico'],
-            ['titular_health', 'Titular saude'],
+            ['titular_panic', 'Titular pânico'],
+            ['titular_health', 'Titular saúde'],
+            ['titular_both', 'Pânico & saúde'],
             ['contact', 'Contato de apoio'],
             ['caregiver', 'Cuidador'],
           ] as const).map(([value, label]) => (
@@ -438,8 +449,21 @@ export default function RegisterScreen() {
           </Text>
         </TouchableOpacity>
 
-        <Text style={styles.section}>Endereço (opcional)</Text>
-        <Text style={styles.label}>CEP</Text>
+        <Text style={styles.section}>Endereço</Text>
+        {profileType === 'titular_health' || profileType === 'titular_both' ? (
+          <Text style={styles.susNotice}>{SUS_ADDRESS_NOTICE}</Text>
+        ) : null}
+        <TouchableOpacity style={styles.termsRow} onPress={() => setSkipAddress((current) => !current)}>
+          <View
+            style={[
+              styles.checkbox,
+              { backgroundColor: skipAddress ? colors.primary : 'transparent', borderColor: colors.primary },
+            ]}
+          />
+          <Text style={styles.termsText}>{SKIP_ADDRESS_LABEL}</Text>
+        </TouchableOpacity>
+        {skipAddress ? <Text style={styles.susNotice}>{SKIP_ADDRESS_WARNING}</Text> : null}
+        <Text style={styles.label}>{skipAddress ? 'CEP' : 'CEP *'}</Text>
         <View style={styles.row}>
           <AppTextInput
             style={[styles.input, styles.inputCep]}
@@ -454,7 +478,7 @@ export default function RegisterScreen() {
           {loadingCep ? <ActivityIndicator size="small" color={colors.primary} style={styles.cepLoader} /> : null}
         </View>
         {cepError ? <Text style={{ color: colors.error, fontSize: 12, marginTop: 4 }}>{cepError}</Text> : null}
-        <Text style={styles.label}>Rua</Text>
+        <Text style={styles.label}>{skipAddress ? 'Rua' : 'Rua *'}</Text>
         <AppTextInput
           style={styles.input}
           placeholder="Logradouro"
@@ -464,7 +488,7 @@ export default function RegisterScreen() {
         />
         <View style={styles.row2}>
           <View style={styles.half}>
-            <Text style={styles.label}>Número</Text>
+            <Text style={styles.label}>{skipAddress ? 'Número' : 'Número *'}</Text>
             <AppTextInput
               style={styles.input}
               placeholder="Nº"
@@ -484,7 +508,7 @@ export default function RegisterScreen() {
             />
           </View>
         </View>
-        <Text style={styles.label}>Bairro</Text>
+        <Text style={styles.label}>{skipAddress ? 'Bairro' : 'Bairro *'}</Text>
         <AppTextInput
           style={styles.input}
           placeholder="Bairro"
@@ -494,7 +518,7 @@ export default function RegisterScreen() {
         />
         <View style={styles.row2}>
           <View style={styles.half}>
-            <Text style={styles.label}>Cidade</Text>
+            <Text style={styles.label}>{skipAddress ? 'Cidade' : 'Cidade *'}</Text>
             <AppTextInput
               style={styles.input}
               placeholder="Cidade"
@@ -504,7 +528,7 @@ export default function RegisterScreen() {
             />
           </View>
           <View style={styles.halfSmall}>
-            <Text style={styles.label}>UF</Text>
+            <Text style={styles.label}>{skipAddress ? 'UF' : 'UF *'}</Text>
             <AppTextInput
               style={styles.input}
               placeholder="UF"
@@ -579,6 +603,14 @@ const styles = StyleSheet.create({
   label: { ...typography.label, color: colors.gray, marginBottom: spacing.xs },
   section: { ...typography.section, color: colors.primary, marginTop: spacing.lg, marginBottom: spacing.md },
   hint: { ...typography.bodySmall, color: colors.gray, marginBottom: spacing.md },
+  susNotice: {
+    ...typography.bodySmall,
+    color: '#8A5A00',
+    backgroundColor: '#FFF4D6',
+    borderRadius: radius.sm,
+    padding: spacing.sm,
+    marginBottom: spacing.sm,
+  },
   termsRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',

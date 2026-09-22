@@ -43,10 +43,19 @@ export default function LoginScreen() {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState('');
+  const [rememberEmail, setRememberEmail] = useState(false);
 
   useEffect(() => {
     AsyncStorage.getItem('@panico_terms_accepted')
       .then((v) => setTermsAccepted(v === '1'))
+      .catch(() => {});
+    AsyncStorage.getItem('@panico_remember_email')
+      .then((saved) => {
+        if (saved) {
+          setRememberEmail(true);
+          setEmail((current) => current || saved);
+        }
+      })
       .catch(() => {});
   }, []);
 
@@ -59,6 +68,8 @@ export default function LoginScreen() {
       setNotice('Cadastro recebido. Aguarde aprovação administrativa para entrar.');
     } else if (params.notice === 'resignup-required') {
       setNotice('Este dispositivo foi desvinculado. Faça um novo cadastro para voltar a usar neste aparelho.');
+    } else if (params.notice === 'password-reset') {
+      setNotice('Senha redefinida. Entre com a nova senha.');
     } else {
       setNotice('');
     }
@@ -81,6 +92,11 @@ export default function LoginScreen() {
         email.trim(),
         password,
       );
+      if (rememberEmail) {
+        await AsyncStorage.setItem('@panico_remember_email', email.trim());
+      } else {
+        await AsyncStorage.removeItem('@panico_remember_email');
+      }
       setToken(access_token);
       await setStoredToken(access_token);
       if (refresh_token) await setStoredRefreshToken(refresh_token);
@@ -193,6 +209,18 @@ export default function LoginScreen() {
             </TouchableOpacity>
           </View>
           <TouchableOpacity
+            style={styles.termsRow}
+            onPress={() => setRememberEmail((current) => !current)}
+          >
+            <View
+              style={[
+                styles.checkbox,
+                { backgroundColor: rememberEmail ? colors.primary : 'transparent', borderColor: colors.primary },
+              ]}
+            />
+            <Text style={styles.termsText}>Lembrar meu e-mail</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
             style={[styles.button, loading && styles.buttonDisabled]}
             onPress={handleLogin}
             disabled={loading}
@@ -219,6 +247,9 @@ export default function LoginScreen() {
           </TouchableOpacity>
         </View>
 
+        <TouchableOpacity style={styles.registerLink} onPress={() => router.push('/forgot-password')}>
+          <Text style={styles.registerLinkText}>Esqueci minha senha</Text>
+        </TouchableOpacity>
         {ENABLE_REGISTRATION ? (
           <TouchableOpacity style={styles.registerLink} onPress={() => router.push('/register')}>
             <Text style={styles.registerLinkText}>Não tem conta? Cadastre-se</Text>

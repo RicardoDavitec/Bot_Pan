@@ -114,6 +114,34 @@ export class CaregiversController {
     return this.marketplace.createHire(req.user, dto);
   }
 
+  @Get('assignments')
+  @Roles('USER')
+  @ApiOperation({ summary: 'Cuidadores já vinculados ao titular de saúde' })
+  listAssignments(@Request() req: { user: { id: string; name: string; role: string; service: string; supportOnly: boolean } }) {
+    return this.marketplace.listAssignments(req.user);
+  }
+
+  @Delete('assignments/:caregiverUserId')
+  @Roles('USER')
+  @ApiOperation({ summary: 'Remove o vínculo do cuidador com o titular' })
+  removeAssignment(
+    @Request() req: { user: { id: string; name: string; role: string; service: string; supportOnly: boolean } },
+    @Param('caregiverUserId') caregiverUserId: string,
+    @Query('titularUserId') titularUserId?: string,
+  ) {
+    return this.marketplace.removeAssignment(req.user, caregiverUserId, titularUserId);
+  }
+
+  @Delete('hire-requests/:id')
+  @Roles('USER')
+  @ApiOperation({ summary: 'Cancela um pedido de horário ainda pendente' })
+  cancelHire(
+    @Request() req: { user: { id: string; name: string; role: string; service: string; supportOnly: boolean } },
+    @Param('id') id: string,
+  ) {
+    return this.marketplace.cancelHire(req.user, id);
+  }
+
   @Get('hire-requests')
   @Roles('USER', 'CUIDADOR')
   @ApiOperation({ summary: 'Lista solicitações de horário visíveis ao usuário' })

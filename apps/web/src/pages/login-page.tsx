@@ -13,6 +13,11 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberEmail, setRememberEmail] = useState(() => !!localStorage.getItem('admin_remember_email'));
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [cpf, setCpf] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [forgotMessage, setForgotMessage] = useState<string | null>(null);
+  const [forgotLoading, setForgotLoading] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem('admin_remember_email');
@@ -47,6 +52,37 @@ export function LoginPage() {
       }
 
       setError(message);
+    }
+  }
+
+  async function handleForgot(event: FormEvent) {
+    event.preventDefault();
+    setError(null);
+    setForgotMessage(null);
+    setForgotLoading(true);
+    try {
+      const response = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          cpf: cpf.replace(/\D/g, ''),
+          password: newPassword,
+        }),
+      });
+      const body = (await response.json().catch(() => ({}))) as { message?: string | string[] };
+      if (!response.ok) {
+        const message = Array.isArray(body.message) ? body.message.join(', ') : body.message;
+        throw new Error(message || 'Não foi possível redefinir a senha');
+      }
+      setForgotMessage('Senha redefinida. Entre com a nova senha.');
+      setPassword('');
+      setNewPassword('');
+      setForgotOpen(false);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível redefinir a senha');
+    } finally {
+      setForgotLoading(false);
     }
   }
 
@@ -95,10 +131,37 @@ export function LoginPage() {
           <span>Lembrar meu email</span>
         </label>
         {error ? <div className="alert alert-error">{error}</div> : null}
+        {forgotMessage ? <div className="alert alert-success">{forgotMessage}</div> : null}
         <button className="btn btn-primary btn-full" disabled={loading} type="submit">
           {loading ? 'Entrando...' : 'Entrar'}
         </button>
+        <button className="btn btn-ghost btn-full" type="button" onClick={() => setForgotOpen((open) => !open)}>
+          Esqueci minha senha
+        </button>
       </form>
+      {forgotOpen ? (
+        <form className="form" onSubmit={handleForgot}>
+          <p className="muted small">Informe o e-mail, o CPF do cadastro e a nova senha (mínimo 8 caracteres).</p>
+          <label>
+            CPF
+            <input value={cpf} onChange={(e) => setCpf(e.target.value)} required inputMode="numeric" />
+          </label>
+          <label>
+            Nova senha
+            <input
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
+              minLength={8}
+              autoComplete="new-password"
+            />
+          </label>
+          <button className="btn btn-primary btn-full" disabled={forgotLoading} type="submit">
+            {forgotLoading ? 'Salvando...' : 'Criar nova senha'}
+          </button>
+        </form>
+      ) : null}
       <p className="public-nav">
         Não possui acesso? <Link to="/signup">Solicitar cadastro</Link>
       </p>

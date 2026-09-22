@@ -243,7 +243,10 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   // Para endpoints de autenticação (login/register), 401 significa credenciais inválidas.
   // Não tratar como sessão expirada — deixar cair no bloco !res.ok que mostra a mensagem real.
   const isPublicAuthEndpoint =
-    path === '/auth/login' || path === '/auth/register' || path === '/auth/device-signin';
+    path === '/auth/login' ||
+    path === '/auth/register' ||
+    path === '/auth/device-signin' ||
+    path === '/auth/forgot-password';
 
   if (res.status === 401 && !isPublicAuthEndpoint && path !== '/auth/refresh') {
     const newAccess = await attemptSilentReAuth();
@@ -324,6 +327,22 @@ export const caregivers = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  listAssignments: () =>
+    api<
+      {
+        titular: { id: string; name: string };
+        caregiverUserId: string;
+        name: string;
+        phone: string | null;
+        email: string;
+        slots: { dayOfWeek: number; startMinutes: number; endMinutes: number; period: string }[];
+      }[]
+    >('/caregivers/assignments'),
+  removeAssignment: (caregiverUserId: string, titularUserId?: string) => {
+    const query = titularUserId ? `?titularUserId=${encodeURIComponent(titularUserId)}` : '';
+    return api(`/caregivers/assignments/${caregiverUserId}${query}`, { method: 'DELETE' });
+  },
+  cancelHire: (id: string) => api(`/caregivers/hire-requests/${id}`, { method: 'DELETE' }),
   listHires: () =>
     api<
       {
@@ -403,6 +422,15 @@ export const auth = {
       user: User | null;
     };
   },
+  forgotPassword: (data: { email: string; cpf: string; password: string }) =>
+    api<{ message: string }>('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: data.email.trim().toLowerCase(),
+        cpf: data.cpf.replace(/\D/g, ''),
+        password: data.password,
+      }),
+    }),
   register: (data: {
     name: string;
     email: string;
@@ -419,7 +447,7 @@ export const auth = {
     state?: string;
     phone?: string;
     profileType?: 'USER' | 'CUIDADOR';
-    service?: 'PANIC' | 'HEALTH';
+    service?: 'PANIC' | 'HEALTH' | 'BOTH';
   }) =>
     api<RegisterResult>('/auth/register', {
       method: 'POST',
