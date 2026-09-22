@@ -13,6 +13,6 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 | [`sala_mensagens_evento_socorro-22_09_26-15_06.md`](sala_mensagens_evento_socorro-22_09_26-15_06.md) | **Linha 4 (concorrente explícita)** — **SL0–SL5 `[ ]`** sala do evento (manhã 23/09); sem código em 22/09 |
 | [`anexos/`](anexos/) | `PR1_rede_osrm.md` · `PH4_visto_runbook.md` · `RF1` · `RF3`–`RF5` · `CO1`–`CO4` · `SL1_sala_evento_socorro-22_09_26.md` |
 
-**Nesta sessao (22/09/2026):** Sobre, versão do painel e plano SL. CO permanece linha 3 — [`SESSAO_2026-09-22_sobre_sala_socorro.md`](../geral/SESSAO_2026-09-22_sobre_sala_socorro.md).
+**Nesta sessao (22/09/2026):** Sobre + plano SL — [`SESSAO_2026-09-22_sobre_sala_socorro.md`](../geral/SESSAO_2026-09-22_sobre_sala_socorro.md). APK USB 2.14 vc55 — [`SESSAO_2026-09-22_apk_usb_vitaguard.md`](../geral/SESSAO_2026-09-22_apk_usb_vitaguard.md).
 
 Arquivo: [`../legados/`](../legados/). Sessões: [`../geral/`](../geral/).
