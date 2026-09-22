@@ -37,6 +37,7 @@ type AppSettings = {
   mapsTrailMaxPoints?: number;
   mapsTrailLimitRecentWindow?: boolean;
   mapsTrailMaxMinutes?: number;
+  caregiverTransitGapMinutes?: number;
 };
 
 function BoolCheck({
@@ -204,6 +205,18 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
               className="input-numeric-7"
               value={settings.passwordExpirationMonths ?? ''}
               onChange={(e) => updateField('passwordExpirationMonths', Number(e.target.value))}
+            />
+          </label>
+
+          <label>
+            Intervalo minimo entre titulares na escala do cuidador (minutos):
+            <input
+              type="number"
+              className="input-numeric-5"
+              min={0}
+              max={180}
+              value={settings.caregiverTransitGapMinutes ?? 10}
+              onChange={(e) => updateField('caregiverTransitGapMinutes', Number(e.target.value))}
             />
           </label>
 

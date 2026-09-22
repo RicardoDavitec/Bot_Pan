@@ -3,7 +3,6 @@ import { useFocusEffect } from 'expo-router';
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   ScrollView,
@@ -12,6 +11,7 @@ import {
   Switch,
   Linking,
 } from 'react-native';
+import { AppTextInput } from '@/components/AppTextInput';
 import { auth } from '@/lib/api';
 import { devices } from '@/lib/api';
 import { fetchAddressByCep } from '@/lib/viacep';
@@ -270,7 +270,7 @@ export default function ProfileScreen() {
       <View style={styles.card}>
         <Text style={styles.section}>Dados pessoais</Text>
         <Text style={styles.label}>Nome</Text>
-        <TextInput
+        <AppTextInput
           style={styles.input}
           placeholder="Nome"
           placeholderTextColor={colors.gray}
@@ -278,7 +278,7 @@ export default function ProfileScreen() {
           onChangeText={setFirstName}
         />
         <Text style={styles.label}>Sobrenome</Text>
-        <TextInput
+        <AppTextInput
           style={styles.input}
           placeholder="Sobrenome"
           placeholderTextColor={colors.gray}
@@ -311,7 +311,7 @@ export default function ProfileScreen() {
         <Text style={styles.section}>Endereço</Text>
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <Text style={styles.label}>CEP</Text>
-      <TextInput
+      <AppTextInput
         style={styles.input}
         placeholder="00000-000"
         placeholderTextColor={colors.gray}
@@ -322,7 +322,7 @@ export default function ProfileScreen() {
         maxLength={9}
       />
       <Text style={styles.label}>Rua</Text>
-      <TextInput
+      <AppTextInput
         style={styles.input}
         placeholder="Logradouro"
         placeholderTextColor={colors.gray}
@@ -330,7 +330,7 @@ export default function ProfileScreen() {
         onChangeText={setStreet}
       />
       <Text style={styles.label}>Número</Text>
-      <TextInput
+      <AppTextInput
         style={styles.input}
         placeholder="Nº"
         placeholderTextColor={colors.gray}
@@ -338,7 +338,7 @@ export default function ProfileScreen() {
         onChangeText={setNumber}
       />
       <Text style={styles.label}>Complemento</Text>
-      <TextInput
+      <AppTextInput
         style={styles.input}
         placeholder="Apto, bloco..."
         placeholderTextColor={colors.gray}
@@ -346,7 +346,7 @@ export default function ProfileScreen() {
         onChangeText={setComplement}
       />
       <Text style={styles.label}>Bairro</Text>
-      <TextInput
+      <AppTextInput
         style={styles.input}
         placeholder="Bairro"
         placeholderTextColor={colors.gray}
@@ -354,7 +354,7 @@ export default function ProfileScreen() {
         onChangeText={setNeighborhood}
       />
       <Text style={styles.label}>Cidade</Text>
-      <TextInput
+      <AppTextInput
         style={styles.input}
         placeholder="Cidade"
         placeholderTextColor={colors.gray}
@@ -362,7 +362,7 @@ export default function ProfileScreen() {
         onChangeText={setCity}
       />
       <Text style={styles.label}>UF</Text>
-        <TextInput
+        <AppTextInput
           style={styles.input}
           placeholder="UF"
           placeholderTextColor={colors.gray}

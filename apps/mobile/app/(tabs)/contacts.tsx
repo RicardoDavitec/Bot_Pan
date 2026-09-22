@@ -5,7 +5,6 @@ import {
   StyleSheet,
   FlatList,
   TouchableOpacity,
-  TextInput,
   Modal,
   Alert,
   ActivityIndicator,
@@ -13,6 +12,7 @@ import {
   Linking,
   ScrollView,
 } from 'react-native';
+import { AppTextInput } from '@/components/AppTextInput';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -286,6 +286,8 @@ export default function ContactsScreen() {
       <ScrollView
         style={styles.container}
         contentContainerStyle={{ paddingBottom: spacing.xl }}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} colors={[colors.primary]} />
         }
@@ -430,6 +432,7 @@ export default function ContactsScreen() {
           <ScrollView
             contentContainerStyle={styles.modalScroll}
             keyboardShouldPersistTaps="handled"
+            automaticallyAdjustKeyboardInsets
           >
             <View style={styles.modalContent}>
               <Text style={styles.modalTitle}>Adicionar contato de emergência</Text>
@@ -437,7 +440,7 @@ export default function ContactsScreen() {
                 Informe CPF, nome, e-mail e telefone. Use Buscar para preencher dados de quem já está no app.
               </Text>
               <Text style={styles.fieldLabel}>CPF *</Text>
-              <TextInput
+              <AppTextInput
                 style={styles.input}
                 placeholder="000.000.000-00"
                 placeholderTextColor={colors.gray}
@@ -467,7 +470,7 @@ export default function ContactsScreen() {
                 </View>
               ) : null}
               <Text style={styles.fieldLabel}>Nome *</Text>
-              <TextInput
+              <AppTextInput
                 style={styles.input}
                 placeholder="Nome completo"
                 placeholderTextColor={colors.gray}
@@ -476,7 +479,7 @@ export default function ContactsScreen() {
                 maxLength={80}
               />
               <Text style={styles.fieldLabel}>E-mail *</Text>
-              <TextInput
+              <AppTextInput
                 style={styles.input}
                 placeholder="email@exemplo.com"
                 placeholderTextColor={colors.gray}
@@ -487,7 +490,7 @@ export default function ContactsScreen() {
                 maxLength={120}
               />
               <Text style={styles.fieldLabel}>Telefone *</Text>
-              <TextInput
+              <AppTextInput
                 style={styles.input}
                 placeholder="(00) 00000-0000"
                 placeholderTextColor={colors.gray}
@@ -523,7 +526,7 @@ export default function ContactsScreen() {
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>Editar contato</Text>
             <Text style={styles.modalHint}>Altere o nome, e-mail ou telefone do contato.</Text>
-            <TextInput
+            <AppTextInput
               style={styles.input}
               placeholder="Nome"
               placeholderTextColor={colors.gray}
@@ -531,7 +534,7 @@ export default function ContactsScreen() {
               onChangeText={setEditName}
               maxLength={80}
             />
-            <TextInput
+            <AppTextInput
               style={styles.input}
               placeholder="Telefone (opcional)"
               placeholderTextColor={colors.gray}

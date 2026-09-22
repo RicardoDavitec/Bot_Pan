@@ -80,6 +80,8 @@ export interface CaregiverScheduleSlot {
   period: string;
   startMinutes: number;
   endMinutes: number;
+  healthUserId?: string | null;
+  healthUserName?: string | null;
 }
 
 export interface CaregiverProfile {
@@ -287,6 +289,77 @@ export const caregivers = {
     }),
   unlinkHealthUser: (healthUserId: string) =>
     api<CaregiverProfile>(`/caregivers/me/health-users/${healthUserId}`, { method: 'DELETE' }),
+  transitGap: () => api<{ minutes: number }>('/caregivers/transit-gap'),
+  searchContext: () =>
+    api<{ titulars: { id: string; name: string; service: string }[]; transitGapMinutes: number }>(
+      '/caregivers/search-context',
+    ),
+  searchAvailable: (body: {
+    name?: string;
+    titularUserId?: string;
+    windows: { dayOfWeek: number; startMinutes?: number; endMinutes?: number }[];
+  }) =>
+    api<{
+      titular: { id: string; name: string };
+      days: {
+        dayOfWeek: number;
+        matches: {
+          caregiverUserId: string;
+          caregiverName: string;
+          phone: string | null;
+          startMinutes: number;
+          endMinutes: number;
+          slotId: string;
+        }[];
+      }[];
+    }>('/caregivers/available/search', { method: 'POST', body: JSON.stringify(body) }),
+  createHire: (body: {
+    caregiverUserId: string;
+    titularUserId?: string;
+    dayOfWeek: number;
+    startMinutes: number;
+    endMinutes: number;
+  }) =>
+    api<{ id: string; status: string }>('/caregivers/hire-requests', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  listHires: () =>
+    api<
+      {
+        id: string;
+        status: string;
+        dayOfWeek: number;
+        startMinutes: number;
+        endMinutes: number;
+        titular: { id: string; name: string };
+        caregiver: { id: string; name: string; phone: string | null };
+      }[]
+    >('/caregivers/hire-requests'),
+  acceptHire: (id: string) => api(`/caregivers/me/hire-requests/${id}/accept`, { method: 'POST' }),
+  rejectHire: (id: string) => api(`/caregivers/me/hire-requests/${id}/reject`, { method: 'POST' }),
+  replaceDay: (body: {
+    dayOfWeek: number;
+    slots: { healthUserId: string; startMinutes: number; endMinutes: number }[];
+  }) =>
+    api<CaregiverProfile>('/caregivers/me/schedules/day', {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+  listDirectMessages: (caregiverUserId: string, titularUserId?: string) => {
+    const query = new URLSearchParams({ caregiverUserId });
+    if (titularUserId) query.set('titularUserId', titularUserId);
+    return api<{
+      titularUserId: string;
+      caregiverUserId: string;
+      messages: { id: string; body: string; authorUserId: string; authorName: string; createdAt: string }[];
+    }>(`/caregivers/direct-messages?${query.toString()}`);
+  },
+  sendDirectMessage: (body: { caregiverUserId: string; titularUserId?: string; body: string }) =>
+    api<{ id: string; body: string; authorUserId: string; authorName: string; createdAt: string }>(
+      '/caregivers/direct-messages',
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
 };
 
 export const stations = {

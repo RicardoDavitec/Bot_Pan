@@ -7,9 +7,9 @@ import {
   ActivityIndicator,
   RefreshControl,
   TouchableOpacity,
-  TextInput,
   Alert,
 } from 'react-native';
+import { AppTextInput } from '@/components/AppTextInput';
 import { useFocusEffect } from 'expo-router';
 import { caregivers, type CaregiverHealthUser } from '@/lib/api';
 import { colors, spacing, radius, typography, cardStyle, inputStyle } from '@/lib/theme';
@@ -121,7 +121,7 @@ export default function CaregiverHealthUsersScreen() {
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
       <View style={styles.searchBox}>
-        <TextInput
+        <AppTextInput
           style={styles.searchInput}
           placeholder="Buscar por nome, e-mail ou CPF..."
           placeholderTextColor={colors.gray}

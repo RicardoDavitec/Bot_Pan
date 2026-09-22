@@ -4,7 +4,6 @@ import { useFocusEffect } from 'expo-router';
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   ScrollView,
@@ -20,6 +19,7 @@ import { useRouter } from 'expo-router';
 import { auth, contacts, devices, setToken, stations, type StationProfile, type SupportLink, type UserDevice } from '@/lib/api';
 import { fetchAddressByCep } from '@/lib/viacep';
 import { clearStorage } from '@/lib/storage';
+import { AppTextInput } from '@/components/AppTextInput';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
 import {
   getDisguiseMode,
@@ -419,7 +419,13 @@ export default function ProfileScreen() {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+    >
       {/* Conta */}
       <View style={styles.card}>
         <Text style={styles.section}>Minha conta</Text>
@@ -449,6 +455,20 @@ export default function ProfileScreen() {
             <Text style={{ color: colors.onPrimary, fontWeight: '700', textAlign: 'center' }}>
               Abrir rastreador GPS
             </Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
+
+      {user.supportOnly || user.service === 'HEALTH' || user.service === 'BOTH' ? (
+        <View style={styles.card}>
+          <Text style={styles.section}>Cuidador</Text>
+          <Text style={styles.hint}>
+            {user.supportOnly
+              ? 'Busque um cuidador para o titular de saúde ao qual você está vinculado.'
+              : 'Além dos contatos, você pode buscar um cuidador para o seu próprio cuidado.'}
+          </Text>
+          <TouchableOpacity style={styles.linkButton} onPress={() => router.push('/buscar-cuidador')}>
+            <Text style={styles.linkText}>Buscar cuidador</Text>
           </TouchableOpacity>
         </View>
       ) : null}
@@ -582,7 +602,7 @@ export default function ProfileScreen() {
         <Text style={styles.section}>Dados pessoais</Text>
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <Text style={styles.label}>Nome</Text>
-        <TextInput
+        <AppTextInput
           style={styles.input}
           placeholder="Nome"
           placeholderTextColor={colors.gray}
@@ -590,7 +610,7 @@ export default function ProfileScreen() {
           onChangeText={setFirstName}
         />
         <Text style={styles.label}>Sobrenome</Text>
-        <TextInput
+        <AppTextInput
           style={styles.input}
           placeholder="Sobrenome"
           placeholderTextColor={colors.gray}
@@ -609,7 +629,7 @@ export default function ProfileScreen() {
       <View style={styles.card}>
         <Text style={styles.section}>Endereço</Text>
         <Text style={styles.label}>CEP</Text>
-      <TextInput
+      <AppTextInput
         style={styles.input}
         placeholder="00000-000"
         placeholderTextColor={colors.gray}
@@ -620,7 +640,7 @@ export default function ProfileScreen() {
         maxLength={9}
       />
       <Text style={styles.label}>Rua</Text>
-      <TextInput
+      <AppTextInput
         style={styles.input}
         placeholder="Logradouro"
         placeholderTextColor={colors.gray}
@@ -628,7 +648,7 @@ export default function ProfileScreen() {
         onChangeText={setStreet}
       />
       <Text style={styles.label}>Número</Text>
-      <TextInput
+      <AppTextInput
         style={styles.input}
         placeholder="Nº"
         placeholderTextColor={colors.gray}
@@ -636,7 +656,7 @@ export default function ProfileScreen() {
         onChangeText={setNumber}
       />
       <Text style={styles.label}>Complemento</Text>
-      <TextInput
+      <AppTextInput
         style={styles.input}
         placeholder="Apto, bloco..."
         placeholderTextColor={colors.gray}
@@ -644,7 +664,7 @@ export default function ProfileScreen() {
         onChangeText={setComplement}
       />
       <Text style={styles.label}>Bairro</Text>
-      <TextInput
+      <AppTextInput
         style={styles.input}
         placeholder="Bairro"
         placeholderTextColor={colors.gray}
@@ -652,7 +672,7 @@ export default function ProfileScreen() {
         onChangeText={setNeighborhood}
       />
       <Text style={styles.label}>Cidade</Text>
-      <TextInput
+      <AppTextInput
         style={styles.input}
         placeholder="Cidade"
         placeholderTextColor={colors.gray}
@@ -660,7 +680,7 @@ export default function ProfileScreen() {
         onChangeText={setCity}
       />
       <Text style={styles.label}>UF</Text>
-        <TextInput
+        <AppTextInput
           style={styles.input}
           placeholder="UF"
           placeholderTextColor={colors.gray}
@@ -814,7 +834,7 @@ export default function ProfileScreen() {
             <Text style={styles.modalQuestion}>
               Por que esta deixando o papel de contato de {leaveModalLink?.user.name ?? 'esta pessoa'}?
             </Text>
-            <TextInput
+            <AppTextInput
               style={[styles.input, styles.modalInput]}
               placeholder="Descreva o motivo (obrigatorio)"
               placeholderTextColor={colors.gray}

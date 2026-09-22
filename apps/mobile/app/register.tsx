@@ -2,17 +2,16 @@ import { useEffect, useState } from 'react';
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   ActivityIndicator,
   Image,
   Alert,
   Keyboard,
 } from 'react-native';
+import { AppTextInput } from '@/components/AppTextInput';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
@@ -280,12 +279,13 @@ export default function RegisterScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
     >
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         <View style={styles.logoContainer}>
           <Image
@@ -300,7 +300,7 @@ export default function RegisterScreen() {
 
         <Text style={styles.section}>Dados pessoais</Text>
         <Text style={styles.label}>Nome *</Text>
-        <TextInput
+        <AppTextInput
           style={styles.input}
           placeholder="Nome"
           placeholderTextColor={colors.gray}
@@ -308,7 +308,7 @@ export default function RegisterScreen() {
           onChangeText={setFirstName}
         />
         <Text style={styles.label}>Sobrenome *</Text>
-        <TextInput
+        <AppTextInput
           style={styles.input}
           placeholder="Sobrenome"
           placeholderTextColor={colors.gray}
@@ -316,7 +316,7 @@ export default function RegisterScreen() {
           onChangeText={setLastName}
         />
         <Text style={styles.label}>E-mail *</Text>
-        <TextInput
+        <AppTextInput
           style={styles.input}
           placeholder="E-mail"
           placeholderTextColor={colors.gray}
@@ -326,7 +326,7 @@ export default function RegisterScreen() {
           autoCapitalize="none"
         />
         <Text style={styles.label}>Telefone *</Text>
-        <TextInput
+        <AppTextInput
           style={styles.input}
           placeholder="(00) 00000-0000"
           placeholderTextColor={colors.gray}
@@ -336,7 +336,7 @@ export default function RegisterScreen() {
           maxLength={16}
         />
         <Text style={styles.label}>CPF *</Text>
-        <TextInput
+        <AppTextInput
           style={styles.input}
           placeholder="000.000.000-00"
           placeholderTextColor={colors.gray}
@@ -347,7 +347,7 @@ export default function RegisterScreen() {
         />
         <Text style={styles.label}>Senha * (mín. 6 caracteres)</Text>
         <View style={styles.passwordRow}>
-          <TextInput
+          <AppTextInput
             style={styles.passwordInput}
             placeholder="Senha"
             placeholderTextColor={colors.gray}
@@ -405,7 +405,7 @@ export default function RegisterScreen() {
             {[0, 1, 2].map((i) => (
               <View key={i}>
                 <Text style={styles.label}>CPF contato {i + 1}</Text>
-                <TextInput
+                <AppTextInput
                   style={styles.input}
                   placeholder="000.000.000-00"
                   placeholderTextColor={colors.gray}
@@ -441,7 +441,7 @@ export default function RegisterScreen() {
         <Text style={styles.section}>Endereço (opcional)</Text>
         <Text style={styles.label}>CEP</Text>
         <View style={styles.row}>
-          <TextInput
+          <AppTextInput
             style={[styles.input, styles.inputCep]}
             placeholder="00000-000"
             placeholderTextColor={colors.gray}
@@ -455,7 +455,7 @@ export default function RegisterScreen() {
         </View>
         {cepError ? <Text style={{ color: colors.error, fontSize: 12, marginTop: 4 }}>{cepError}</Text> : null}
         <Text style={styles.label}>Rua</Text>
-        <TextInput
+        <AppTextInput
           style={styles.input}
           placeholder="Logradouro"
           placeholderTextColor={colors.gray}
@@ -465,7 +465,7 @@ export default function RegisterScreen() {
         <View style={styles.row2}>
           <View style={styles.half}>
             <Text style={styles.label}>Número</Text>
-            <TextInput
+            <AppTextInput
               style={styles.input}
               placeholder="Nº"
               placeholderTextColor={colors.gray}
@@ -475,7 +475,7 @@ export default function RegisterScreen() {
           </View>
           <View style={styles.half}>
             <Text style={styles.label}>Complemento</Text>
-            <TextInput
+            <AppTextInput
               style={styles.input}
               placeholder="Apto, bloco..."
               placeholderTextColor={colors.gray}
@@ -485,7 +485,7 @@ export default function RegisterScreen() {
           </View>
         </View>
         <Text style={styles.label}>Bairro</Text>
-        <TextInput
+        <AppTextInput
           style={styles.input}
           placeholder="Bairro"
           placeholderTextColor={colors.gray}
@@ -495,7 +495,7 @@ export default function RegisterScreen() {
         <View style={styles.row2}>
           <View style={styles.half}>
             <Text style={styles.label}>Cidade</Text>
-            <TextInput
+            <AppTextInput
               style={styles.input}
               placeholder="Cidade"
               placeholderTextColor={colors.gray}
@@ -505,7 +505,7 @@ export default function RegisterScreen() {
           </View>
           <View style={styles.halfSmall}>
             <Text style={styles.label}>UF</Text>
-            <TextInput
+            <AppTextInput
               style={styles.input}
               placeholder="UF"
               placeholderTextColor={colors.gray}

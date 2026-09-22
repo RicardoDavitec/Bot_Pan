@@ -2,13 +2,12 @@ import { useState } from 'react';
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   KeyboardAvoidingView,
-  Platform,
   Keyboard,
 } from 'react-native';
+import { AppTextInput } from '@/components/AppTextInput';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { auth, setToken, type User } from '@/lib/api';
@@ -63,7 +62,7 @@ export default function ChangePasswordScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
     >
       <View style={styles.content}>
         <Text style={styles.title}>Defina sua nova senha</Text>
@@ -74,7 +73,7 @@ export default function ChangePasswordScreen() {
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
         <View style={styles.passwordRow}>
-          <TextInput
+          <AppTextInput
             style={styles.passwordInput}
             placeholder="Senha atual"
             placeholderTextColor={colors.gray}
@@ -93,7 +92,7 @@ export default function ChangePasswordScreen() {
         </View>
 
         <View style={styles.passwordRow}>
-          <TextInput
+          <AppTextInput
             style={styles.passwordInput}
             placeholder="Nova senha"
             placeholderTextColor={colors.gray}
@@ -112,7 +111,7 @@ export default function ChangePasswordScreen() {
         </View>
 
         <View style={styles.passwordRow}>
-          <TextInput
+          <AppTextInput
             style={styles.passwordInput}
             placeholder="Confirmar nova senha"
             placeholderTextColor={colors.gray}

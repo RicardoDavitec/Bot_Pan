@@ -20,15 +20,20 @@ export default function CaregiverHomeScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const [hires, setHires] = useState<
+    { id: string; status: string; dayOfWeek: number; startMinutes: number; endMinutes: number; titular: { name: string } }[]
+  >([]);
 
   function load(background = false) {
     if (!background) setLoading(true);
     else setRefreshing(true);
     setError('');
 
-    caregivers
-      .me()
-      .then(setProfile)
+    Promise.all([caregivers.me(), caregivers.listHires().catch(() => [])])
+      .then(([nextProfile, nextHires]) => {
+        setProfile(nextProfile);
+        setHires(nextHires);
+      })
       .catch((err) => {
         setError(err instanceof Error ? err.message : 'Falha ao carregar perfil de cuidador');
       })
@@ -110,6 +115,39 @@ export default function CaregiverHomeScreen() {
       </View>
 
       <View style={styles.card}>
+        <Text style={styles.cardTitle}>Aceites pendentes</Text>
+        {hires.filter((hire) => hire.status === 'PENDING').length === 0 ? (
+          <Text style={styles.muted}>Nenhum pedido de horário aguardando aceite.</Text>
+        ) : (
+          hires
+            .filter((hire) => hire.status === 'PENDING')
+            .map((hire) => (
+              <View key={hire.id} style={styles.hireRow}>
+                <Text style={styles.listItem}>
+                  {hire.titular.name} · dia {hire.dayOfWeek} · {formatHire(hire.startMinutes)}–{formatHire(hire.endMinutes)}
+                </Text>
+                <View style={styles.hireActions}>
+                  <TouchableOpacity
+                    onPress={() =>
+                      void caregivers.acceptHire(hire.id).then(() => load(true)).catch(() => undefined)
+                    }
+                  >
+                    <Text style={styles.linkButtonText}>Aceitar</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() =>
+                      void caregivers.rejectHire(hire.id).then(() => load(true)).catch(() => undefined)
+                    }
+                  >
+                    <Text style={styles.rejectText}>Recusar</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ))
+        )}
+      </View>
+
+      <View style={styles.card}>
         <Text style={styles.cardTitle}>Escala resumida</Text>
         <Text style={styles.scheduleSummary}>{scheduleSummary}</Text>
         <TouchableOpacity style={styles.linkButton} onPress={() => router.push('/(caregiver)/schedule')}>
@@ -128,6 +166,10 @@ export default function CaregiverHomeScreen() {
       </View>
     </ScrollView>
   );
+}
+
+function formatHire(minutes: number) {
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
 const styles = StyleSheet.create({
@@ -166,4 +208,7 @@ const styles = StyleSheet.create({
   scheduleSummary: { ...typography.bodySmall, color: colors.text, lineHeight: 20 },
   linkButton: { alignSelf: 'flex-start', marginTop: spacing.xs },
   linkButtonText: { ...typography.bodySmall, color: colors.link, fontWeight: '600' },
+  hireRow: { gap: spacing.xs },
+  hireActions: { flexDirection: 'row', gap: spacing.md },
+  rejectText: { ...typography.bodySmall, color: colors.error, fontWeight: '600' },
 });

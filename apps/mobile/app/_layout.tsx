@@ -2,7 +2,7 @@ import '@/lib/register-panic-background';
 import '@/lib/register-station-tracking';
 import '@/lib/user-floating-lifecycle';
 import { useEffect, useState } from 'react';
-import { AppState, type AppStateStatus } from 'react-native';
+import { AppState, Keyboard, Platform, type AppStateStatus } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { AlertProvider, useAlert } from '@/contexts/AlertContext';
@@ -42,6 +42,14 @@ function RootLayoutContent() {
     latest: LatestAppRelease;
     localBuildNumber: number;
   } | null>(null);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') Keyboard.dismiss();
+    });
+    return () => sub.remove();
+  }, []);
 
   useEffect(() => {
     void checkAppUpdate().then((result) => {
@@ -204,6 +212,8 @@ function RootLayoutContent() {
         <Stack.Screen name="register" options={{ title: 'Cadastro' }} />
         <Stack.Screen name="change-password" options={{ title: 'Nova senha' }} />
         <Stack.Screen name="alert-permissions" options={{ title: 'Permissoes de alerta' }} />
+        <Stack.Screen name="buscar-cuidador" options={{ title: 'Buscar cuidador' }} />
+        <Stack.Screen name="cuidador-chat" options={{ title: 'Chat com cuidador' }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
 

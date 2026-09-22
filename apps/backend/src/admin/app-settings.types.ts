@@ -33,6 +33,8 @@ export type AppSettings = {
   mapsTrailMaxPoints?: number;
   mapsTrailLimitRecentWindow?: boolean;
   mapsTrailMaxMinutes?: number;
+  /** Minutos obrigatórios entre blocos de titulares diferentes na escala do cuidador. */
+  caregiverTransitGapMinutes?: number;
 };
 
 export type GpsTrackingConfig = Required<
@@ -83,6 +85,7 @@ export const DEFAULT_APP_SETTINGS: Required<
     | 'mapsTrailMaxPoints'
     | 'mapsTrailLimitRecentWindow'
     | 'mapsTrailMaxMinutes'
+    | 'caregiverTransitGapMinutes'
   >
 > = {
   deviceSigninTokenExpirationDays: 270,
@@ -114,6 +117,7 @@ export const DEFAULT_APP_SETTINGS: Required<
   mapsTrailMaxPoints: 200,
   mapsTrailLimitRecentWindow: true,
   mapsTrailMaxMinutes: 120,
+  caregiverTransitGapMinutes: 10,
 };
 
 export function mergeAppSettings(partial?: AppSettings | null): AppSettings {

@@ -3,14 +3,13 @@ import {
   View,
   Text,
   Image,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   Keyboard,
 } from 'react-native';
+import { AppTextInput } from '@/components/AppTextInput';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -139,11 +138,12 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
     >
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.logoContainer}>
@@ -160,7 +160,7 @@ export default function LoginScreen() {
         <View style={styles.card}>
           {notice ? <Text style={styles.notice}>{notice}</Text> : null}
           {error ? <Text style={styles.error}>{error}</Text> : null}
-          <TextInput
+          <AppTextInput
             style={styles.input}
             placeholder="E-mail"
             placeholderTextColor={colors.gray}
@@ -171,7 +171,7 @@ export default function LoginScreen() {
             autoCorrect={false}
           />
           <View style={styles.passwordRow}>
-            <TextInput
+            <AppTextInput
               style={styles.passwordInput}
               placeholder="Senha"
               placeholderTextColor={colors.gray}

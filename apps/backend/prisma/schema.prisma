@@ -49,6 +49,11 @@ model User {
   caregiverProfile    CaregiverProfile?
   caregiverHealthAssignments CaregiverHealthUser[] @relation("CaregiverHealthAssignments")
   caregiverScheduleSlots     CaregiverScheduleSlot[] @relation("CaregiverScheduleHealthUser")
+  hireRequestsAsTitular      CaregiverHireRequest[]  @relation("HireTitular")
+  hireRequestsAsCaregiver    CaregiverHireRequest[]  @relation("HireCaregiver")
+  directMessagesAsTitular    CaregiverDirectMessage[] @relation("DirectTitular")
+  directMessagesAsCaregiver  CaregiverDirectMessage[] @relation("DirectCaregiver")
+  directMessagesAsAuthor     CaregiverDirectMessage[] @relation("DirectAuthor")
   trackedStations     Station[]             @relation("StationTracker")
 }
 
@@ -244,6 +249,48 @@ model CaregiverScheduleSlot {
   @@unique([caregiverProfileId, healthUserId, dayOfWeek, period])
   @@index([caregiverProfileId, dayOfWeek])
   @@index([healthUserId])
+}
+
+enum CaregiverHireStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model CaregiverHireRequest {
+  id                String              @id @default(uuid())
+  titularUserId     String              @map("titular_user_id")
+  caregiverUserId   String              @map("caregiver_user_id")
+  requestedByUserId String              @map("requested_by_user_id")
+  dayOfWeek         Int                 @map("day_of_week")
+  startMinutes      Int                 @map("start_minutes")
+  endMinutes        Int                 @map("end_minutes")
+  status            CaregiverHireStatus @default(PENDING)
+  createdAt         DateTime            @default(now()) @map("created_at")
+  respondedAt       DateTime?           @map("responded_at")
+
+  titular   User @relation("HireTitular", fields: [titularUserId], references: [id], onDelete: Cascade)
+  caregiver User @relation("HireCaregiver", fields: [caregiverUserId], references: [id], onDelete: Cascade)
+
+  @@index([caregiverUserId, status])
+  @@index([titularUserId, status])
+  @@map("CaregiverHireRequest")
+}
+
+model CaregiverDirectMessage {
+  id              String   @id @default(uuid())
+  titularUserId   String   @map("titular_user_id")
+  caregiverUserId String   @map("caregiver_user_id")
+  authorUserId    String   @map("author_user_id")
+  body            String
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  titular   User @relation("DirectTitular", fields: [titularUserId], references: [id], onDelete: Cascade)
+  caregiver User @relation("DirectCaregiver", fields: [caregiverUserId], references: [id], onDelete: Cascade)
+  author    User @relation("DirectAuthor", fields: [authorUserId], references: [id], onDelete: Cascade)
+
+  @@index([titularUserId, caregiverUserId, createdAt])
+  @@map("CaregiverDirectMessage")
 }
 
 model AppRelease {

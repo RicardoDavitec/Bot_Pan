@@ -145,4 +145,10 @@ export class UpdateConfigDto {
   @Min(5)
   @Max(10080)
   mapsTrailMaxMinutes?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(180)
+  caregiverTransitGapMinutes?: number;
 }

@@ -11,6 +11,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import * as Location from 'expo-location';
+import { AppTextInput } from '@/components/AppTextInput';
 import { colors, spacing, radius, typography } from '@/lib/theme';
 import { useSamuCapabilities } from '@/lib/use-samu-capabilities';
 import { hasAnySamuCruAction, isSamuFeatureOn } from '@/lib/samu-capabilities';
@@ -193,7 +194,7 @@ export function SamuCruActions({
             )}
           </ScrollView>
           <View style={styles.row}>
-            <TextInput
+            <AppTextInput
               ref={chatInputRef}
               style={styles.input}
               value={body}
@@ -201,7 +202,6 @@ export function SamuCruActions({
               placeholder="Chat com agente SAMU"
               placeholderTextColor={colors.gray}
               editable
-              showSoftInputOnFocus
               autoCorrect
               returnKeyType="send"
               onSubmitEditing={() => void sendChat()}

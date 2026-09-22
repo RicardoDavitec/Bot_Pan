@@ -12,6 +12,8 @@ import { isValidBrazilPhone, normalizePhoneDigits } from '../common/phone.util';
 import { CreateCaregiverDto, UpdateCaregiverDto } from './dto';
 import type { CaregiverWorkPeriodDto } from './dto/create-caregiver.dto';
 import { caregiverModeEnabled } from '../config/feature-flags';
+import { ConfigAdminService } from '../admin/config.service';
+import { assertCaregiverScheduleRules, periodFromStart } from './caregiver-schedule-rules';
 
 const userSelect = {
   id: true,
@@ -28,7 +30,9 @@ const userSelect = {
 
 const profileInclude = {
   user: { select: userSelect },
-  schedules: true,
+  schedules: {
+    include: { healthUser: { select: { id: true, name: true } } },
+  },
   healthUsers: {
     include: {
       healthUser: { select: userSelect },
@@ -71,6 +75,7 @@ function mapCaregiver(profile: {
     endMinutes: number;
     healthUserId: string | null;
     isOvernight: boolean;
+    healthUser?: { id: string; name: string } | null;
   }[];
   healthUsers: {
     healthUser: {
@@ -117,6 +122,7 @@ function mapCaregiver(profile: {
         startMinutes: slot.startMinutes,
         endMinutes: slot.endMinutes,
         healthUserId: slot.healthUserId,
+        healthUserName: slot.healthUser?.name ?? null,
         isOvernight: slot.isOvernight,
       })),
     createdAt: profile.createdAt,
@@ -126,7 +132,10 @@ function mapCaregiver(profile: {
 
 @Injectable()
 export class CaregiversService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly configAdmin: ConfigAdminService,
+  ) {}
 
   async findAll() {
     const profiles = await this.prisma.caregiverProfile.findMany({
@@ -545,39 +554,81 @@ export class CaregiversService {
     this.validateScheduleOverlap(schedules);
   }
 
+  private transitGapMinutes() {
+    const value = Number(this.configAdmin.read().caregiverTransitGapMinutes);
+    if (!Number.isFinite(value)) return 10;
+    return Math.max(0, Math.min(180, Math.floor(value)));
+  }
+
   private validateScheduleOverlap(schedules: ScheduleSlotInput[]) {
-    const byDay = new Map<number, ScheduleSlotInput[]>();
-    for (const slot of schedules) {
-      const list = byDay.get(slot.dayOfWeek) ?? [];
-      list.push(slot);
-      byDay.set(slot.dayOfWeek, list);
-    }
-
-    for (const [dayOfWeek, daySlots] of byDay.entries()) {
-      for (let i = 0; i < daySlots.length; i += 1) {
-        for (let j = i + 1; j < daySlots.length; j += 1) {
-          const a = daySlots[i];
-          const b = daySlots[j];
-          const aOwner = a.healthUserId ?? 'global';
-          const bOwner = b.healthUserId ?? 'global';
-          if (aOwner === bOwner) continue;
-
-          if (this.scheduleIntervalsOverlap(a, b)) {
-            throw new BadRequestException(
-              `Conflito de horario: titulares diferentes no dia ${dayOfWeek} (${a.period}/${b.period})`,
-            );
-          }
-        }
-      }
+    try {
+      assertCaregiverScheduleRules(schedules, this.transitGapMinutes());
+    } catch (err) {
+      throw new BadRequestException(err instanceof Error ? err.message : 'Horário inválido');
     }
   }
 
-  private scheduleIntervalsOverlap(a: ScheduleSlotInput, b: ScheduleSlotInput): boolean {
-    const aStart = a.startMinutes;
-    const aEnd = a.endMinutes;
-    const bStart = b.startMinutes;
-    const bEnd = b.endMinutes;
-    return aStart < bEnd && bStart < aEnd;
+  async replaceMyDay(
+    userId: string,
+    dayOfWeek: number,
+    slots: { healthUserId: string; startMinutes: number; endMinutes: number }[],
+  ) {
+    const profile = await this.prisma.caregiverProfile.findUnique({
+      where: { userId },
+      include: { schedules: true, healthUsers: true, user: true },
+    });
+    if (!profile || !profile.active || !profile.user.active) {
+      throw new NotFoundException('Perfil de cuidador não encontrado');
+    }
+
+    const linked = new Set(profile.healthUsers.map((link) => link.healthUserId));
+    for (const slot of slots) {
+      if (!linked.has(slot.healthUserId)) {
+        throw new BadRequestException('Titular não vinculado a este cuidador');
+      }
+    }
+
+    const daySlots: ScheduleSlotInput[] = slots.map((slot) => ({
+      dayOfWeek,
+      period: periodFromStart(slot.startMinutes),
+      startMinutes: slot.startMinutes,
+      endMinutes: slot.endMinutes,
+      healthUserId: slot.healthUserId,
+      isOvernight: false,
+    }));
+    const otherDays: ScheduleSlotInput[] = profile.schedules
+      .filter((slot) => slot.dayOfWeek !== dayOfWeek)
+      .map((slot) => ({
+        dayOfWeek: slot.dayOfWeek,
+        period: slot.period,
+        startMinutes: slot.startMinutes,
+        endMinutes: slot.endMinutes,
+        healthUserId: slot.healthUserId,
+        isOvernight: slot.isOvernight,
+      }));
+
+    this.validateSchedules([...otherDays, ...daySlots]);
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.caregiverScheduleSlot.deleteMany({
+        where: { caregiverProfileId: profile.id, dayOfWeek },
+      });
+      if (daySlots.length > 0) {
+        await tx.caregiverScheduleSlot.createMany({
+          data: daySlots.map((slot) => ({
+            caregiverProfileId: profile.id,
+            dayOfWeek: slot.dayOfWeek,
+            period: slot.period,
+            startMinutes: slot.startMinutes,
+            endMinutes: slot.endMinutes,
+            healthUserId: slot.healthUserId,
+            isOvernight: false,
+          })),
+        });
+      }
+    });
+
+    return this.findMe(userId);
   }
 
   private async ensureUniqueFields(
