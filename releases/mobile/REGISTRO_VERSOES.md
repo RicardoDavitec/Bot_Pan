@@ -8,7 +8,16 @@ Checksums `.sha256` e este registro **podem** ser commitados.
 
 | versionCode | versionName | Arquivo local | SHA256 | Play track | Data |
 |-------------|-------------|---------------|--------|------------|------|
+| 52 | 2.11 | `aab/bot_pan_vitaguard_v2.11_vc52_22-09-26_10-42.aab` | `ae786592cd6d919e2d0e55b5d3ec40d8a9a06ddcbc99de4fb8dd0d5736771cbf` | **pendente** (SHA1 desta estacao ≠ doc 71:F3) | 2026-09-22 |
 | 50 | 2.09 | `aab/bot_pan_vitaguard_v2.09_vc50_03-07-26_play.aab` | ver `aab/bot_pan_vitaguard_v2.09_vc50_03-07-26_play.aab.sha256` | Teste interno | 2026-07-03 |
+
+### Notas da versao 52 (Play Console)
+
+- Escala do cuidador + busca de cuidador + chat direto
+- Teclado: `softwareKeyboardLayoutMode=resize` (CO3.P5)
+- Perfis operador web / cuidador (plano CO)
+- SHA1 desta estacao (`~/.secrets/Chave_vitaguard.keystore`, alias `vitaguard-key`): `FC:97:E6:C1:4C:B7:CC:8A:23:8E:F8:D3:78:E1:F6:68:22:15:99:C9`
+- SHA1 documentada do ultimo Play (vc50): `71:F3:7F:38:F9:53:91:22:DA:AF:6C:5F:98:96:8D:49:C5:AB:E4:99` — conferir no Console antes de enviar
 
 ### Notas da versao 50 (Play Console)
 
@@ -28,6 +37,7 @@ Checksums `.sha256` e este registro **podem** ser commitados.
 
 | versionCode | Arquivo | Observacao |
 |-------------|---------|------------|
+| 52 | `apk/bot_pan_vitaguard_v2.11_vc52_22-09-26_10-41.apk` | Assinado upload key local (`FC:97…`); uninstall se APK anterior era debug |
 | 50 | `apk/bot_pan_vitaguard_v2.09_vc50_02-07-26_08-23.apk` | Build local pre-Play signing unificado |
 
 ## Credenciais de assinatura
