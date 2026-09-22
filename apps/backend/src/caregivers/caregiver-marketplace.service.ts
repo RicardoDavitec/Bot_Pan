@@ -139,6 +139,80 @@ export class CaregiverMarketplaceService {
     return this.mapHire(created.id);
   }
 
+  async listAssignments(actor: Actor) {
+    const titulars = await this.listTitularOptions(actor);
+    if (titulars.length === 0) return [];
+    const titularIds = titulars.map((item) => item.id);
+    const links = await this.prisma.caregiverHealthUser.findMany({
+      where: { healthUserId: { in: titularIds }, caregiverProfile: { active: true, user: { active: true } } },
+      include: {
+        healthUser: { select: { id: true, name: true } },
+        caregiverProfile: {
+          include: {
+            user: { select: { id: true, name: true, phone: true, email: true } },
+            schedules: { where: { healthUserId: { in: titularIds } } },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return links.map((link) => ({
+      titular: link.healthUser,
+      caregiverUserId: link.caregiverProfile.user.id,
+      name: link.caregiverProfile.user.name,
+      phone: link.caregiverProfile.user.phone,
+      email: link.caregiverProfile.user.email,
+      slots: link.caregiverProfile.schedules
+        .filter((slot) => slot.healthUserId === link.healthUserId)
+        .sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startMinutes - b.startMinutes)
+        .map((slot) => ({
+          dayOfWeek: slot.dayOfWeek,
+          startMinutes: slot.startMinutes,
+          endMinutes: slot.endMinutes,
+          period: slot.period,
+        })),
+    }));
+  }
+
+  async removeAssignment(actor: Actor, caregiverUserId: string, titularUserId?: string) {
+    const titular = await this.resolveTitular(actor, titularUserId);
+    const profile = await this.prisma.caregiverProfile.findFirst({
+      where: { userId: caregiverUserId },
+      select: { id: true },
+    });
+    if (!profile) throw new NotFoundException('Cuidador não encontrado');
+
+    const existing = await this.prisma.caregiverHealthUser.findFirst({
+      where: { caregiverProfileId: profile.id, healthUserId: titular.id },
+      select: { id: true },
+    });
+    if (!existing) throw new NotFoundException('Vínculo não encontrado');
+
+    await this.prisma.$transaction([
+      this.prisma.caregiverHealthUser.delete({ where: { id: existing.id } }),
+      this.prisma.caregiverScheduleSlot.deleteMany({
+        where: { caregiverProfileId: profile.id, healthUserId: titular.id },
+      }),
+      this.prisma.caregiverHireRequest.deleteMany({
+        where: { caregiverUserId, titularUserId: titular.id, status: 'PENDING' },
+      }),
+    ]);
+    return { ok: true };
+  }
+
+  async cancelHire(actor: Actor, requestId: string) {
+    const request = await this.prisma.caregiverHireRequest.findUnique({ where: { id: requestId } });
+    if (!request) throw new NotFoundException('Solicitação não encontrada');
+    const titulars = await this.listTitularOptions(actor);
+    if (!titulars.some((item) => item.id === request.titularUserId)) {
+      throw new ForbiddenException('Solicitação de outro titular');
+    }
+    if (request.status !== 'PENDING') throw new BadRequestException('Solicitação já respondida');
+    await this.prisma.caregiverHireRequest.delete({ where: { id: requestId } });
+    return { ok: true };
+  }
+
   async listHires(actor: Actor) {
     if (actor.role === 'CUIDADOR') {
       const rows = await this.prisma.caregiverHireRequest.findMany({

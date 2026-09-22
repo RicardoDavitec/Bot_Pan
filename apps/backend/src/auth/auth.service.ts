@@ -13,6 +13,7 @@ import {
   DeviceSigninDto,
   RegisterDeviceSigninTokenDto,
   ChangePasswordDto,
+  ForgotPasswordDto,
   ServiceTokenDto,
 } from './dto';
 import { normalizeCpf, normalizeEmail, isBcryptHash } from './auth-credentials.util';
@@ -536,6 +537,31 @@ export class AuthService {
     });
 
     return { message: 'Senha alterada com sucesso' };
+  }
+
+  async forgotPassword(dto: ForgotPasswordDto) {
+    const email = normalizeEmail(dto.email);
+    const cpf = normalizeCpf(dto.cpf);
+    const user = await this.prisma.user.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' } },
+    });
+    const cpfOk = user ? normalizeCpf(user.cpf) === cpf : false;
+    if (!user || !user.active || !cpfOk) {
+      throw new BadRequestException('Não foi possível redefinir. Confira e-mail e CPF.');
+    }
+    if (user.accountStatus === 'REJECTED') {
+      throw new BadRequestException('Conta rejeitada');
+    }
+
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: user.id },
+        data: { passwordHash, mustChangePassword: false },
+      }),
+      this.prisma.refreshToken.deleteMany({ where: { userId: user.id } }),
+    ]);
+    return { message: 'Senha redefinida. Entre com a nova senha.' };
   }
 
   async deactivateAccount(userId: string, reason?: string) {

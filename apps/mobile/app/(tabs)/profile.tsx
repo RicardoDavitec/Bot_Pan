@@ -18,6 +18,7 @@ import {
 import { useRouter } from 'expo-router';
 import { auth, contacts, devices, setToken, stations, type StationProfile, type SupportLink, type UserDevice } from '@/lib/api';
 import { fetchAddressByCep } from '@/lib/viacep';
+import { missingAddressMessage, SKIP_ADDRESS_LABEL, SKIP_ADDRESS_WARNING, SUS_ADDRESS_NOTICE } from '@/lib/address-cadastro';
 import { clearStorage } from '@/lib/storage';
 import { AppTextInput } from '@/components/AppTextInput';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
@@ -96,6 +97,7 @@ export default function ProfileScreen() {
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
   const [loadingCep, setLoadingCep] = useState(false);
+  const [skipAddress, setSkipAddress] = useState(false);
   const [disguiseMode, setDisguiseModeState] = useState(false);
   const [healthModeEnabled, setHealthModeEnabledState] = useState(false);
   const [healthRiskProfile, setHealthRiskProfileState] = useState<'LOW' | 'MEDIUM' | 'HIGH'>('HIGH');
@@ -139,6 +141,8 @@ export default function ProfileScreen() {
         setNeighborhood(u.neighborhood ?? '');
         setCity(u.city ?? '');
         setState(u.state ?? '');
+        const hasAddress = Boolean(u.cep || u.street || u.number || u.neighborhood || u.city || u.state);
+        setSkipAddress(!hasAddress);
         const floatingProfile: UserFloatingProfile = u.supportOnly ? 'contact' : 'emitter';
         void getUserFloatingBubbleEnabled(floatingProfile).then(setFloatingEnabled).catch(() => {});
         const localIdentifier = await buildDeviceIdentifier(u.id);
@@ -208,6 +212,13 @@ export default function ProfileScreen() {
 
   async function handleSave() {
     Keyboard.dismiss();
+    if (!skipAddress) {
+      const addressError = missingAddressMessage({ cep, street, number, neighborhood, city, state });
+      if (addressError) {
+        setError(addressError);
+        return;
+      }
+    }
     setSaving(true);
     setError('');
     try {
@@ -459,20 +470,6 @@ export default function ProfileScreen() {
         </View>
       ) : null}
 
-      {user.supportOnly || user.service === 'HEALTH' || user.service === 'BOTH' ? (
-        <View style={styles.card}>
-          <Text style={styles.section}>Cuidador</Text>
-          <Text style={styles.hint}>
-            {user.supportOnly
-              ? 'Busque um cuidador para o titular de saúde ao qual você está vinculado.'
-              : 'Além dos contatos, você pode buscar um cuidador para o seu próprio cuidado.'}
-          </Text>
-          <TouchableOpacity style={styles.linkButton} onPress={() => router.push('/buscar-cuidador')}>
-            <Text style={styles.linkText}>Buscar cuidador</Text>
-          </TouchableOpacity>
-        </View>
-      ) : null}
-
       {/* Preferências */}
       <View style={styles.card}>
         <Text style={styles.section}>Permissoes de alerta</Text>
@@ -628,7 +625,20 @@ export default function ProfileScreen() {
       {/* Endereço */}
       <View style={styles.card}>
         <Text style={styles.section}>Endereço</Text>
-        <Text style={styles.label}>CEP</Text>
+        {user.service === 'HEALTH' || user.service === 'BOTH' ? (
+          <Text style={styles.susNotice}>{SUS_ADDRESS_NOTICE}</Text>
+        ) : null}
+        <TouchableOpacity style={styles.termsRow} onPress={() => setSkipAddress((current) => !current)}>
+          <View
+            style={[
+              styles.checkbox,
+              { backgroundColor: skipAddress ? colors.primary : 'transparent', borderColor: colors.primary },
+            ]}
+          />
+          <Text style={styles.termsText}>{SKIP_ADDRESS_LABEL}</Text>
+        </TouchableOpacity>
+        {skipAddress ? <Text style={styles.susNotice}>{SKIP_ADDRESS_WARNING}</Text> : null}
+        <Text style={styles.label}>{skipAddress ? 'CEP' : 'CEP *'}</Text>
       <AppTextInput
         style={styles.input}
         placeholder="00000-000"
@@ -890,6 +900,17 @@ const styles = StyleSheet.create({
   section: { ...typography.section, color: colors.primary, marginBottom: spacing.md },
   label: { ...typography.caption, color: colors.gray, marginBottom: spacing.xs },
   hint: { ...typography.bodySmall, color: colors.gray, marginTop: 2 },
+  termsRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginVertical: spacing.sm },
+  checkbox: { width: 18, height: 18, borderWidth: 2, borderRadius: 4, marginTop: 2 },
+  termsText: { ...typography.bodySmall, color: colors.text, flex: 1 },
+  susNotice: {
+    ...typography.bodySmall,
+    color: '#8A5A00',
+    backgroundColor: '#FFF4D6',
+    borderRadius: radius.sm,
+    padding: spacing.sm,
+    marginTop: spacing.sm,
+  },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   riskGroup: { marginTop: spacing.md },
   riskRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },

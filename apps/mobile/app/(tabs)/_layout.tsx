@@ -8,6 +8,7 @@ import { getDisguiseMode, subscribeDisguiseMode } from '@/lib/settings';
 import { bootstrapUserFloatingBubble } from '@/lib/user-floating-lifecycle';
 import { restoreUserFloatingBubble } from '@/lib/user-floating-bubble';
 import { useSamuCapabilities } from '@/lib/use-samu-capabilities';
+import { auth, caregivers } from '@/lib/api';
 
 function handleFloatingDeepLink(url: string, router: ReturnType<typeof useRouter>) {
   if (/panic-home/i.test(url)) {
@@ -22,6 +23,7 @@ function handleFloatingDeepLink(url: string, router: ReturnType<typeof useRouter
 export default function TabsLayout() {
   const router = useRouter();
   const [disguiseMode, setDisguiseMode] = useState(false);
+  const [peopleTab, setPeopleTab] = useState(false);
   const samuCaps = useSamuCapabilities();
 
   useEffect(() => {
@@ -31,6 +33,32 @@ export default function TabsLayout() {
 
   useEffect(() => {
     void bootstrapUserFloatingBubble();
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    auth
+      .me()
+      .then(async (user) => {
+        const healthSelf =
+          !user.supportOnly && (user.service === 'HEALTH' || user.service === 'BOTH');
+        if (healthSelf) {
+          if (!cancelled) setPeopleTab(true);
+          return;
+        }
+        if (!user.supportOnly) {
+          if (!cancelled) setPeopleTab(false);
+          return;
+        }
+        const context = await caregivers.searchContext().catch(() => ({ titulars: [] }));
+        if (!cancelled) setPeopleTab(context.titulars.length > 0);
+      })
+      .catch(() => {
+        if (!cancelled) setPeopleTab(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useFocusEffect(
@@ -120,8 +148,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="contacts"
         options={{
-          title: 'Contatos',
-          tabBarLabel: 'Contatos',
+          title: peopleTab ? 'Contatos e cuidadores' : 'Contatos',
+          tabBarLabel: peopleTab ? 'Pessoas' : 'Contatos',
           tabBarIcon: ({ color, size }) => <Ionicons name="people" size={size} color={color} />,
         }}
       />

@@ -10,6 +10,7 @@ import {
   DeviceSigninDto,
   RegisterDeviceSigninTokenDto,
   ChangePasswordDto,
+  ForgotPasswordDto,
   DeactivateAccountDto,
   ServiceTokenDto,
 } from './dto';
@@ -49,6 +50,13 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'Email ou senha inválidos' })
   async login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
+  }
+
+  @Post('forgot-password')
+  @Throttle({ default: { limit: 6, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Redefine a senha com e-mail e CPF do cadastro' })
+  async forgotPassword(@Body() dto: ForgotPasswordDto) {
+    return this.authService.forgotPassword(dto);
   }
 
   /**

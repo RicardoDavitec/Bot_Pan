@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -14,9 +14,10 @@ import {
 } from 'react-native';
 import { AppTextInput } from '@/components/AppTextInput';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { auth, contacts as contactsApi, panicEvents, type ContactPeerGroup, type NotificationStatusItem } from '@/lib/api';
+import { auth, caregivers, contacts as contactsApi, panicEvents, type ContactPeerGroup, type NotificationStatusItem } from '@/lib/api';
+import { CaregiverAssignments } from '@/components/CaregiverAssignments';
 import { colors, spacing, radius, typography, cardStyle, primaryButtonStyle } from '@/lib/theme';
 
 function stripDigits(s: string) {
@@ -32,8 +33,36 @@ type Contact = {
   contactUser?: { id: string; name: string; email: string; cpf: string };
 };
 
+function PeopleSwitch({
+  value,
+  onChange,
+}: {
+  value: 'contacts' | 'caregivers';
+  onChange: (next: 'contacts' | 'caregivers') => void;
+}) {
+  return (
+    <View style={styles.switchRow}>
+      <TouchableOpacity
+        style={[styles.switchButton, value === 'contacts' && styles.switchButtonOn]}
+        onPress={() => onChange('contacts')}
+      >
+        <Text style={[styles.switchText, value === 'contacts' && styles.switchTextOn]}>Emergência</Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={[styles.switchButton, value === 'caregivers' && styles.switchButtonOn]}
+        onPress={() => onChange('caregivers')}
+      >
+        <Text style={[styles.switchText, value === 'caregivers' && styles.switchTextOn]}>Cuidadores</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
 export default function ContactsScreen() {
+  const params = useLocalSearchParams<{ aba?: string }>();
   const [supportOnly, setSupportOnly] = useState<boolean | null>(null);
+  const [managesCaregivers, setManagesCaregivers] = useState(false);
+  const [segment, setSegment] = useState<'contacts' | 'caregivers'>('contacts');
   const [list, setList] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -65,9 +94,18 @@ export default function ContactsScreen() {
     if (!background) setLoading(true);
     else setRefreshing(true);
     auth.me()
-      .then((user) => {
+      .then(async (user) => {
         const isSupportOnly = user.supportOnly ?? false;
         setSupportOnly(isSupportOnly);
+        const healthSelf = !isSupportOnly && (user.service === 'HEALTH' || user.service === 'BOTH');
+        if (healthSelf) {
+          setManagesCaregivers(true);
+        } else if (isSupportOnly) {
+          const context = await caregivers.searchContext().catch(() => ({ titulars: [] }));
+          setManagesCaregivers(context.titulars.length > 0);
+        } else {
+          setManagesCaregivers(false);
+        }
         if (isSupportOnly) {
           return contactsApi.listPeers().then((groups) => {
             setPeerGroups(groups);
@@ -102,6 +140,10 @@ export default function ContactsScreen() {
       setHasStatus(false);
     }
   }
+
+  useEffect(() => {
+    if (params.aba === 'cuidadores') setSegment('caregivers');
+  }, [params.aba]);
 
   useFocusEffect(
     useCallback(() => {
@@ -281,6 +323,15 @@ export default function ContactsScreen() {
     );
   }
 
+  if (managesCaregivers && segment === 'caregivers') {
+    return (
+      <View style={styles.container}>
+        <PeopleSwitch value={segment} onChange={setSegment} />
+        <CaregiverAssignments />
+      </View>
+    );
+  }
+
   if (supportOnly === true) {
     return (
       <ScrollView
@@ -292,6 +343,7 @@ export default function ContactsScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} colors={[colors.primary]} />
         }
       >
+        {managesCaregivers ? <PeopleSwitch value={segment} onChange={setSegment} /> : null}
         <Text style={styles.supportOnlyHeader}>Contatos de emergencia vinculados</Text>
         <Text style={styles.supportOnlyIntro}>
           Outros contatos ligados as pessoas que te cadastraram. Use para se comunicar entre voces em caso de necessidade.
@@ -344,6 +396,7 @@ export default function ContactsScreen() {
 
   return (
     <View style={styles.container}>
+      {managesCaregivers ? <PeopleSwitch value={segment} onChange={setSegment} /> : null}
       <View style={styles.headerBox}>
         <Text style={styles.counterText}>
           {totalContacts} de {maxContacts} contatos de emergência cadastrados
@@ -568,6 +621,18 @@ export default function ContactsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: spacing.lg, backgroundColor: colors.background },
+  switchRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
+  switchButton: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
+    paddingVertical: spacing.sm,
+    alignItems: 'center',
+  },
+  switchButtonOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  switchText: { ...typography.bodySmall, color: colors.text, fontWeight: '700' },
+  switchTextOn: { color: colors.onPrimary },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background },
   headerBox: {
     marginBottom: spacing.lg,
