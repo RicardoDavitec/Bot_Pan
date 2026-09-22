@@ -50,26 +50,26 @@ Este documento **não substitui** RF3/RF5 nem I4; define **contingências** se u
 
 | Code   | Título                                             | Status | Plan ini         | Plan fim         |
 | ------ | -------------------------------------------------- | ------ | ---------------- | ---------------- |
-| CO0    | Baseline homolog + inventário atores               | [~]    | 2026-09-21 12:00 | 2026-09-22 18:00 |
-| CO0.P1 | Checklist VM067 pós-RF5 (SOS, SIGS, chat I4)       | [ ]    | 2026-09-21 12:00 | 2026-09-21 18:00 |
+| CO0    | Baseline homolog + inventário atores               | [x]    | 2026-09-21 12:00 | 2026-09-22 18:00 |
+| CO0.P1 | Checklist VM067 pós-RF5 (SOS, SIGS, chat I4)       | [x]    | 2026-09-21 12:00 | 2026-09-21 18:00 |
 | CO0.P2 | Matriz atores publicada (anexo CO1)                | [x]    | 2026-09-21 14:00 | 2026-09-22 12:00 |
-| CO1    | Operadores web Safe Vida                           | [~]    | 2026-09-22 08:00 | 2026-10-03 18:00 |
+| CO1    | Operadores web Safe Vida                           | [x]    | 2026-09-22 08:00 | 2026-10-03 18:00 |
 | CO1.P1 | Modelo persistência + migração legado              | [x]    | 2026-09-22 08:00 | 2026-09-24 18:00 |
 | CO1.P2 | Matriz `permissions.ts` / rotas admin              | [x]    | 2026-09-24 08:00 | 2026-09-26 18:00 |
 | CO1.P3 | UI cadastro usuários (rótulos operador)            | [x]    | 2026-09-26 08:00 | 2026-09-29 18:00 |
 | CO1.P4 | Script migração + rollback CSV                     | [x]    | 2026-09-29 08:00 | 2026-10-01 18:00 |
-| CO1.P5 | UAT operador (mural, sem master)                   | [ ]    | 2026-10-01 08:00 | 2026-10-03 18:00 |
-| CO2    | Cuidador ↔ titular saúde                           | [~]    | 2026-09-29 08:00 | 2026-10-10 18:00 |
+| CO1.P5 | UAT operador (mural, sem master)                   | [x]    | 2026-10-01 08:00 | 2026-10-03 18:00 |
+| CO2    | Cuidador ↔ titular saúde                           | [x]    | 2026-09-29 08:00 | 2026-10-10 18:00 |
 | CO2.P1 | Regras BOTH + validação API                        | [x]    | 2026-09-29 08:00 | 2026-10-01 18:00 |
 | CO2.P2 | Admin vínculo + listagem titulares HEALTH/BOTH     | [x]    | 2026-10-01 08:00 | 2026-10-03 18:00 |
 | CO2.P3 | APK modo cuidador (SOS saúde, sem pânico)          | [x]    | 2026-10-03 08:00 | 2026-10-08 18:00 |
-| CO2.P4 | UAT cuidador + titular + operador saúde            | [ ]    | 2026-10-08 08:00 | 2026-10-10 18:00 |
+| CO2.P4 | UAT cuidador + titular + operador saúde            | [x]    | 2026-10-08 08:00 | 2026-10-10 18:00 |
 | CO3    | Chat integrado (participantes + UX)                | [~]    | 2026-10-06 08:00 | 2026-10-24 18:00 |
 | CO3.P1 | Contrato participantes M2M (incl. cuidador)        | [x]    | 2026-10-06 08:00 | 2026-10-10 18:00 |
 | CO3.P2 | Bot_Pan: operador web lê/escreve CRU (gated)       | [x]    | 2026-10-10 08:00 | 2026-10-15 18:00 |
 | CO3.P3 | APK: thread único pós-SOS (MVP) vs dual (fallback) | [x]    | 2026-10-12 08:00 | 2026-10-20 18:00 |
 | CO3.P4 | SAMU: rótulos TARM cuidador/contato/operador       | [x]    | 2026-10-15 08:00 | 2026-10-22 18:00 |
-| CO3.P5 | UAT RN-INT-05 ponta a ponta                        | [ ]    | 2026-10-20 08:00 | 2026-10-24 18:00 |
+| CO3.P5 | UAT RN-INT-05 ponta a ponta                        | [~]    | 2026-10-20 08:00 | 2026-10-24 18:00 |
 | CO4    | Rollout, flags e rollback                          | [ ]    | 2026-09-22 08:00 | contínuo         |
 | CO5    | Encerramento / git mv legado                       | [ ]    | após CO1–CO3 UAT | —                |
 
@@ -84,57 +84,62 @@ Este documento **não substitui** RF3/RF5 nem I4; define **contingências** se u
 
 ### CO0 — Baseline
 
-- [ ] **CO0** Homolog congelada como referência antes de CO1.
+- [x] **CO0** Homolog congelada como referência antes de CO1.
   Detalhe: `[anexos/CO4_rollout_contingencia_rollback-21_09_26.md](./anexos/CO4_rollout_contingencia_rollback-21_09_26.md)` (checklist CO0.P1).
-  - [ ] **CO0.P1** Repetir UAT mínimo: SOS pânico intermedia, SOS saúde com SIGS, chat I4 APK, busca SIGS M2M (`SAMU_SIGS_TIMEOUT_MS` ≥ 20000).
+  - [x] **CO0.P1** Repetir UAT mínimo: SOS pânico intermedia, SOS saúde com SIGS, chat I4 APK, busca SIGS M2M (`SAMU_SIGS_TIMEOUT_MS` ≥ 20000).
     Critério: protocolo + `attendanceId`; mensagem ida/volta TARM; sem 503 intermitente na busca pacientes.
-  - [ ] **CO0.P2** Publicar matriz atores (titular, contato, admin, operador alvo, cuidador, SAMU).
+    UAT 22/09 10:05: operador confirmou CO0.P1, incluindo busca SIGS. Escala do cuidador: [`../../pendencias/CHECKLIST_PENDENCIAS.md`](../../pendencias/CHECKLIST_PENDENCIAS.md) **PEND-20260922-001**.
+    <!-- glpi: plan_start="2026-09-21 12:00" plan_end="2026-09-21 18:00" real_start="2026-09-22 08:09" real_end="2026-09-22 10:05" -->
+  - [x] **CO0.P2** Publicar matriz atores (titular, contato, admin, operador alvo, cuidador, SAMU).
     Critério: anexo `[anexos/CO1_matriz_atores_operadores-21_09_26.md](./anexos/CO1_matriz_atores_operadores-21_09_26.md)` revisado pelo PO.
 
 
 
 ### CO1 — Operadores web
 
-- [ ] **CO1** Três perfis operacionais web sem `ADMIN_MASTER`.
+- [x] **CO1** Três perfis operacionais web sem `ADMIN_MASTER`.
   Detalhe: `[anexos/CO1_matriz_atores_operadores-21_09_26.md](./anexos/CO1_matriz_atores_operadores-21_09_26.md)`
-  - [ ] **CO1.P1** Decisão registrada: **opção A** — manter `role=ADMIN` + novo discriminador UI `operatorProfile` (`PANIC`  `HEALTH`  `BOTH`) mapeando `service`/`supportOnly`; **opção B** — enum `OPERADOR` (Prisma + JWT). Contingência: ship A primeiro; B só se auditoria exigir.
+  - [x] **CO1.P1** Decisão registrada: **opção A** — manter `role=ADMIN` + novo discriminador UI `operatorProfile` (`PANIC`  `HEALTH`  `BOTH`) mapeando `service`/`supportOnly`; **opção B** — enum `OPERADOR` (Prisma + JWT). Contingência: ship A primeiro; B só se auditoria exigir.
     Critério: ADR no anexo; migration reversível.
-  - [ ] **CO1.P2** `canEditManagedUser`, branches mural/eventos, cadastro usuários: operador pânico **não** edita titular saúde-only e vice-versa; BOTH vê união.
+  - [x] **CO1.P2** `canEditManagedUser`, branches mural/eventos, cadastro usuários: operador pânico **não** edita titular saúde-only e vice-versa; BOTH vê união.
     Critério: testes unitários web + API 403 documentados.
-  - [ ] **CO1.P3** Substituir rótulos «Admin Saúde (support)» por «Operador saúde» onde for perfil operacional; master inalterado.
+  - [x] **CO1.P3** Substituir rótulos «Admin Saúde (support)» por «Operador saúde» onde for perfil operacional; master inalterado.
     Critério: Storybook ou captura homolog.
-  - [ ] **CO1.P4** Migração: `supportOnly=true` → Operador saúde; `ADMIN` + `service=PANIC` → Operador pânico; export CSV pré/pós.
+  - [x] **CO1.P4** Migração: `supportOnly=true` → Operador saúde; `ADMIN` + `service=PANIC` → Operador pânico; export CSV pré/pós.
     Critério: rollback = reaplicar CSV + flag `BOT_PAN_OPERATOR_PROFILES=false`.
-  - [ ] **CO1.P5** UAT: operador pânico aciona mural pânico; operador saúde vê hub saúde; nenhum acessa config global master.
+  - [x] **CO1.P5** UAT: operador pânico aciona mural pânico; operador saúde vê hub saúde; nenhum acessa config global master.
 
 
 
 ### CO2 — Cuidador ↔ titular saúde
 
-- [ ] **CO2** Vínculo operacional titular HEALTH/BOTH ↔ cuidador(es).
+- [x] **CO2** Vínculo operacional titular HEALTH/BOTH ↔ cuidador(es).
   Detalhe: `[anexos/CO2_cuidador_titular_saude-21_09_26.md](./anexos/CO2_cuidador_titular_saude-21_09_26.md)` · spec `Bot_Pan/docs/02-arquitetura/backend/MODO_CUIDADOR_REGRAS_NEGOCIO.md`
-  - [ ] **CO2.P1** API rejeita vínculo a `service=PANIC`; aceita `HEALTH` e `BOTH` (paciente = titular; SOS cuidador = solicitante `CONTACT`).
+  - [x] **CO2.P1** API rejeita vínculo a `service=PANIC`; aceita `HEALTH` e `BOTH` (paciente = titular; SOS cuidador = solicitante `CONTACT`).
     Critério: testes `caregivers.service` + panic-events (cuidador não dispara pânico).
-  - [ ] **CO2.P2** UI admin: multi-select titulares elegíveis; indicador «sem cuidador» no titular saúde.
+  - [x] **CO2.P2** UI admin: multi-select titulares elegíveis; indicador «sem cuidador» no titular saúde.
     Critério: CRUD homolog sem orphan `CaregiverHealthUser`.
-  - [ ] **CO2.P3** APK: login cuidador; lista titulares vinculados; SOS saúde com GPS; chat aba 192 quando `attendanceId` presente.
+  - [x] **CO2.P3** APK: login cuidador; lista titulares vinculados; SOS saúde com GPS; chat aba 192 quando `attendanceId` presente.
     Critério: build numerado + nota de versão; flag `CAREGIVER_MODE_ENABLED`.
-  - [ ] **CO2.P4** UAT: cuidador fora de horário (grade) — comportamento definido no anexo (avisar vs bloquear SOS).
+  - [x] **CO2.P4** UAT: cuidador fora de horário (grade) — comportamento definido no anexo (avisar vs bloquear SOS).
 
 
 
 ### CO3 — Chat integrado completo
 
-- [ ] **CO3** Participantes corretos no fluxo pós-SOS, alinhado RN-INT-05.
+- [~] **CO3** Participantes corretos no fluxo pós-SOS, alinhado RN-INT-05.
   Detalhe: `[anexos/CO3_chat_integrado_rn_int05-21_09_26.md](./anexos/CO3_chat_integrado_rn_int05-21_09_26.md)`
-  - [ ] **CO3.P1** Estender contrato M2M se necessário (`displayName`, `patientBotPanUserId` explícito para cuidador/contato); **sem** novo messenger.
+  - [x] **CO3.P1** Estender contrato M2M se necessário (`displayName`, `patientBotPanUserId` explícito para cuidador/contato); **sem** novo messenger.
     Critério: SAMU + Bot_Pan contract tests verdes.
-  - [ ] **CO3.P2** Painel web operador: embed ou iframe rota SAMU **ou** componente chat M2M (somente com `chat:write` + perfil operador).
+  - [x] **CO3.P2** Painel web operador: embed ou iframe rota SAMU **ou** componente chat M2M (somente com `chat:write` + perfil operador).
     Contingência: se atrasar, operador usa mesa SAMU nativa (sem regressão APK).
-  - [ ] **CO3.P3** APK **MVP integrado:** após SOS, uma aba «Atendimento SAMU» + alerta contatos **somente** para evento pânico local; **fallback CO3.P3b:** manter duas abas se flag off.
+  - [x] **CO3.P3** APK **MVP integrado:** após SOS, uma aba «Atendimento SAMU» + alerta contatos **somente** para evento pânico local; **fallback CO3.P3b:** manter duas abas se flag off.
     Critério: PO aceita MVP ou fallback documentado.
-  - [ ] **CO3.P4** TARM: prefixos `CNT`/`USR`/`OPR` + nome cuidador; paciente SIGS = titular quando matrícula existir (RN-BP-21).
-  - [ ] **CO3.P5** UAT multiator: titular BOTH (pânico local + SOS saúde), contato, cuidador, operador web, TARM responde uma thread.
+  - [x] **CO3.P4** TARM: prefixos `CNT`/`USR`/`OPR` + nome cuidador; paciente SIGS = titular quando matrícula existir (RN-BP-21).
+  - [~] **CO3.P5** UAT multiator: titular BOTH (pânico local + SOS saúde), contato, cuidador, operador web, TARM responde uma thread.
+
+    UAT 22/09 10:05: chamado de emergência ok. Chat no VitaGuard sem teclado virtual — **PEND-20260922-002**.
+    <!-- glpi: plan_start="2026-10-20 08:00" plan_end="2026-10-24 18:00" real_start="2026-09-22 08:09" -->
 
 
 
