@@ -182,7 +182,10 @@ export function EventsLiveSidebar({
                     )}
                   </div>
                   <div className="events-live-item-user">
-                    <span>{event.user?.name ?? event.userId}</span>
+                    <span>
+                      {event.publicCode ? `${event.publicCode} · ` : ''}
+                      {event.user?.name ?? event.userId}
+                    </span>
                     {event.audioUrl && (
                       <button
                         type="button"

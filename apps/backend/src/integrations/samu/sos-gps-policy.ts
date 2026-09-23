@@ -9,7 +9,6 @@ export function detectMobileViewport(input?: { coarsePointer?: boolean; userAgen
 }
 
 export function sosRequiresGps(kind: SosStationKind, viewportMobile: boolean): boolean {
-  if (kind === 'MOBILE') return true;
   if (kind === 'FIXED') return false;
   return viewportMobile;
 }

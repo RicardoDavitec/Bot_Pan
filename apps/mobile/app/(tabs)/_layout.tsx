@@ -7,7 +7,6 @@ import { CAMOUFLAGE_APP_NAME, camouflageCopy } from '@/lib/camouflage-copy';
 import { getDisguiseMode, subscribeDisguiseMode } from '@/lib/settings';
 import { bootstrapUserFloatingBubble } from '@/lib/user-floating-lifecycle';
 import { restoreUserFloatingBubble } from '@/lib/user-floating-bubble';
-import { useSamuCapabilities } from '@/lib/use-samu-capabilities';
 import { auth, caregivers } from '@/lib/api';
 
 function handleFloatingDeepLink(url: string, router: ReturnType<typeof useRouter>) {
@@ -24,7 +23,6 @@ export default function TabsLayout() {
   const router = useRouter();
   const [disguiseMode, setDisguiseMode] = useState(false);
   const [peopleTab, setPeopleTab] = useState(false);
-  const samuCaps = useSamuCapabilities();
 
   useEffect(() => {
     getDisguiseMode().then(setDisguiseMode).catch(() => {});
@@ -139,9 +137,9 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="samu"
         options={{
-          title: 'SAMU 192',
+          title: '192',
           tabBarLabel: '192',
-          href: samuCaps.integrationEnabled ? '/(tabs)/samu' : null,
+          href: '/(tabs)/samu',
           tabBarIcon: ({ color, size }) => <Ionicons name="call" size={size} color={color} />,
         }}
       />

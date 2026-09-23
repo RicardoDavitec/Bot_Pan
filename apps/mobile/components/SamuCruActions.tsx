@@ -155,7 +155,7 @@ export function SamuCruActions({
           testID="samu-action-192"
           onPress={() => void Linking.openURL(buildSamuPstnHref(pstn))}
         >
-          <Text style={styles.btnText}>Ligar {pstn}</Text>
+          <Text style={styles.btnText}>🚑 Ligar {pstn} · SAMU</Text>
         </TouchableOpacity>
       ) : null}
 

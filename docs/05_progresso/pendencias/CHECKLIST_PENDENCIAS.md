@@ -7,21 +7,21 @@
 
 | ID | Status | Módulo | Inserido em | Corrigido em | Título |
 |----|--------|--------|-------------|--------------|--------|
-| PEND-20260922-001 | [~] | mobile+backend+web | 2026-09-22 09:00 | — | Escala do cuidador por titular, com intervalo mínimo |
-| PEND-20260922-002 | [~] | mobile | 2026-09-22 09:48 | — | Teclado virtual some ou cobre o campo de texto |
-| PEND-20260922-003 | [~] | mobile+backend | 2026-09-22 09:48 | — | Contato e titular saúde buscam e inserem cuidador |
-| PEND-20260923-001 | [ ] | web+mobile | 2026-09-23 08:32 | — | Sala do socorro: APK, coluna, largura e carimbo |
-| PEND-20260923-002 | [ ] | web+backend | 2026-09-23 09:24 | — | Espelho SAMU: mural vazio e GPS no notebook |
-| PEND-20260923-003 | [ ] | web | 2026-09-23 09:24 | — | Rodapé do painel: IP, usuário, data e hora |
-| PEND-20260923-004 | [ ] | mobile | 2026-09-23 09:38 | — | Localização em segundo plano aborta alerta já gravado |
-| PEND-20260923-005 | [ ] | web | 2026-09-23 10:05 | — | Detalhes do usuário com fundo transparente |
-| PEND-20260923-006 | [ ] | backend | 2026-09-23 10:05 | — | Código do evento no padrão do atendimento SAMU |
-| PEND-20260923-008 | [ ] | mobile+backend | 2026-09-23 13:00 | — | Preferências da sala de comunicação |
+| PEND-20260922-001 | [x] | mobile+backend+web | 2026-09-22 09:00 | 2026-09-22 13:10 | Escala do cuidador por titular, com intervalo mínimo |
+| PEND-20260922-002 | [x] | mobile | 2026-09-22 09:48 | 2026-09-22 10:30 | Teclado virtual some ou cobre o campo de texto |
+| PEND-20260922-003 | [x] | mobile+backend | 2026-09-22 09:48 | 2026-09-22 13:10 | Contato e titular saúde buscam e inserem cuidador |
+| PEND-20260923-001 | [x] | web+mobile | 2026-09-23 08:32 | 2026-09-23 13:40 | Sala do socorro: APK, coluna, largura e carimbo |
+| PEND-20260923-002 | [~] | web+backend | 2026-09-23 09:24 | — | Espelho SAMU: mural vazio e GPS no notebook |
+| PEND-20260923-003 | [x] | web | 2026-09-23 09:24 | 2026-09-23 13:40 | Rodapé do painel: IP, usuário, data e hora |
+| PEND-20260923-004 | [x] | mobile | 2026-09-23 09:38 | 2026-09-23 13:40 | Localização em segundo plano aborta alerta já gravado |
+| PEND-20260923-005 | [x] | web | 2026-09-23 10:05 | 2026-09-23 13:40 | Detalhes do usuário com fundo transparente |
+| PEND-20260923-006 | [x] | backend | 2026-09-23 10:05 | 2026-09-23 13:40 | Código do evento no padrão do atendimento SAMU |
+| PEND-20260923-008 | [x] | mobile+backend | 2026-09-23 13:00 | 2026-09-23 13:40 | Preferências da sala de comunicação |
 | PEND-20260923-007 | [x] | mobile | 2026-09-23 10:22 | 2026-09-23 12:22 | Reunida na 001: quadro Polícia (190) |
 
 ## Pendências
 
-- [~] **PEND-20260922-001** Escala do cuidador por titular, com intervalo mínimo
+- [x] **PEND-20260922-001** Escala do cuidador por titular, com intervalo mínimo
   Módulo: `mobile+backend+web`
   Inserido em: `2026-09-22 09:00`
   Corrigido em: `—`
@@ -31,7 +31,7 @@
   Refs: plano CO `docs/05_progresso/planos_ativos/contingencia_operadores_cuidador_chat-21_09_26-11_57.md` (CO2)
   <!-- glpi: plan_start="2026-09-22 09:00" plan_end="2026-10-10 18:00" -->
 
-- [~] **PEND-20260922-002** Teclado virtual some ou cobre o campo de texto
+- [x] **PEND-20260922-002** Teclado virtual some ou cobre o campo de texto
   Módulo: `mobile`
   Inserido em: `2026-09-22 09:48`
   Corrigido em: `—`
@@ -41,7 +41,7 @@
   Refs: `apps/mobile` (TextInput / KeyboardAvoidingView)
   <!-- glpi: plan_start="2026-09-22 09:48" plan_end="2026-10-03 18:00" -->
 
-- [~] **PEND-20260922-003** Contato e titular saúde buscam e inserem cuidador
+- [x] **PEND-20260922-003** Contato e titular saúde buscam e inserem cuidador
   Módulo: `mobile+backend`
   Inserido em: `2026-09-22 09:48`
   Corrigido em: `—`
@@ -51,7 +51,7 @@
   Refs: **PEND-20260922-001** (escala por titular). Plano CO `docs/05_progresso/planos_ativos/contingencia_operadores_cuidador_chat-21_09_26-11_57.md`
   <!-- glpi: plan_start="2026-09-22 09:48" plan_end="2026-10-10 18:00" -->
 
-- [ ] **PEND-20260923-001** Sala do socorro: APK, coluna, largura e carimbo
+- [x] **PEND-20260923-001** Sala do socorro: APK, coluna, largura e carimbo
   Módulo: `web+mobile`
   Inserido em: `2026-09-23 08:32`
   Corrigido em: `—`
@@ -69,7 +69,7 @@
   Refs: plano SL `docs/05_progresso/planos_ativos/sala_mensagens_evento_socorro-22_09_26-15_06.md` (SL4). Executar só após o UAT.
   <!-- glpi: plan_start="2026-09-25 13:00" plan_end="2026-10-03 18:00" -->
 
-- [ ] **PEND-20260923-002** Espelho SAMU: mural vazio e GPS no notebook
+- [~] **PEND-20260923-002** Espelho SAMU: mural vazio e GPS no notebook
   Módulo: `web+backend`
   Inserido em: `2026-09-23 09:24`
   Corrigido em: `—`
@@ -78,11 +78,11 @@
   1. Um alerta novo do titular aparece no Painel TV (Eventos) do SAMU e pode ser importado como atendimento.
   2. Com a ocorrência importada, a mensagem da sala comum do Safe Vida entra no chat dessa ocorrência. A conversa entre duas pessoas não entra.
   3. Pedir socorro SAMU no painel Safe Vida, em notebook com IP fixo de intranet, não exige GPS de estação móvel. Hoje o login `ricardodavid@franca.sp.gov.br` é o rastreador da estação Bulança SAMU (`kind` MOBILE), e o botão responde "Permita o GPS nesta estação móvel para pedir socorro".
-  Evidência: relato do operador no UAT SL4, 23/09/2026 09:24. Consulta na base: estação Bulança SAMU, kind MOBILE, ativa, ligada a esse login.
+  Evidência: relato do operador no UAT SL4, 23/09/2026 09:24. Consulta na base: estação Bulança SAMU, kind MOBILE, ativa, ligada a esse login. 23/09 13:40: notebook deixa de exigir GPS (`sosRequiresGps` só em tela móvel). O mural do SAMU continua dependendo da integração ligada no Painel TV (Eventos).
   Refs: plano SL (SL4, SL-R6, SL-R7). `apps/web/src/lib/sos-gps-policy.ts`. Executar só após o UAT.
   <!-- glpi: plan_start="2026-09-25 13:00" plan_end="2026-10-03 18:00" -->
 
-- [ ] **PEND-20260923-003** Rodapé do painel: IP, usuário, data e hora
+- [x] **PEND-20260923-003** Rodapé do painel: IP, usuário, data e hora
   Módulo: `web`
   Inserido em: `2026-09-23 09:24`
   Corrigido em: `—`
@@ -92,7 +92,7 @@
   Refs: `samu-operacional/apps/web/src/layouts/admin-layout.tsx`. Executar só após o UAT.
   <!-- glpi: plan_start="2026-09-25 13:00" plan_end="2026-10-03 18:00" -->
 
-- [ ] **PEND-20260923-004** Localização em segundo plano aborta alerta já gravado
+- [x] **PEND-20260923-004** Localização em segundo plano aborta alerta já gravado
   Módulo: `mobile`
   Inserido em: `2026-09-23 09:38`
   Corrigido em: `—`
@@ -102,7 +102,7 @@
   Refs: `apps/mobile/lib/panic-tracking/task.ts` (`ensureLocationPermissions`), `apps/mobile/app/(tabs)/index.tsx` (`triggerPanic`). Executar só após o UAT.
   <!-- glpi: plan_start="2026-09-25 13:00" plan_end="2026-10-03 18:00" -->
 
-- [ ] **PEND-20260923-005** Detalhes do usuário com fundo transparente
+- [x] **PEND-20260923-005** Detalhes do usuário com fundo transparente
   Módulo: `web`
   Inserido em: `2026-09-23 10:05`
   Corrigido em: `—`
@@ -112,7 +112,7 @@
   Refs: `apps/web/src/pages/admin/events-map-page.tsx`, `apps/web/src/styles.css` (`.user-detail-modal`). Executar só após o UAT.
   <!-- glpi: plan_start="2026-09-25 13:00" plan_end="2026-10-03 18:00" -->
 
-- [ ] **PEND-20260923-006** Código do evento no padrão do atendimento SAMU
+- [x] **PEND-20260923-006** Código do evento no padrão do atendimento SAMU
   Módulo: `backend`
   Inserido em: `2026-09-23 10:05`
   Corrigido em: `—`
@@ -122,7 +122,7 @@
   Refs: `samu-operacional/apps/backend/src/sigs/sigs-num-atendimento.ts`. Executar só após o UAT.
   <!-- glpi: plan_start="2026-09-25 13:00" plan_end="2026-10-03 18:00" -->
 
-- [ ] **PEND-20260923-008** Preferências da sala de comunicação
+- [x] **PEND-20260923-008** Preferências da sala de comunicação
   Módulo: `mobile+backend`
   Inserido em: `2026-09-23 13:00`
   Corrigido em: `—`

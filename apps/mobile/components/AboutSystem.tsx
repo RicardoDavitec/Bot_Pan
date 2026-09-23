@@ -4,7 +4,7 @@ import { colors, spacing, typography, cardStyle } from '@/lib/theme';
 
 const WEB_PANEL = {
   name: 'Safe Vida — Botão do Pânico',
-  version: '0.2.2 (build 2)',
+  version: '0.2.3 (build 3)',
   url: 'https://panico.franca.sp.gov.br',
   package: '@bot-pan/web',
   description:

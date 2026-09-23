@@ -1,4 +1,5 @@
-import { Body, Controller, Post, Get, Patch, UseGuards, Request } from '@nestjs/common';
+import { Body, Controller, Post, Get, Patch, UseGuards, Request, Req } from '@nestjs/common';
+import type { Request as ExpressRequest } from 'express';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
@@ -145,7 +146,18 @@ export class AuthController {
   @ApiOperation({ summary: 'Retorna dados do usuário autenticado' })
   @ApiResponse({ status: 200, description: 'Dados do usuário' })
   async me(@Request() req: any) {
-    return this.usersService.findOne(req.user.id);
+    return this.presentUser(req.user.id);
+  }
+
+  @Get('client-info')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'IP da sessao para o rodape do painel' })
+  clientInfo(@Req() req: ExpressRequest) {
+    const forwarded = req.headers['x-forwarded-for'];
+    const forwardedIp = typeof forwarded === 'string' ? forwarded.split(',')[0]?.trim() : undefined;
+    const ip = forwardedIp || req.ip || req.socket?.remoteAddress || 'desconhecido';
+    return { ip, serverTime: new Date().toISOString() };
   }
 
   /**
@@ -157,7 +169,6 @@ export class AuthController {
   @ApiOperation({ summary: 'Atualiza dados do usuário autenticado' })
   @ApiResponse({ status: 200, description: 'Dados atualizados' })
   async updateMe(@Request() req: any, @Body() body: any) {
-    // Garantir que campos administrativos não sejam atualizáveis por usuário comum
     const allowed = (({ name, email, cpf, password, cep, street, number, complement, neighborhood, city, state }) => ({
       name,
       email,
@@ -172,7 +183,20 @@ export class AuthController {
       state,
     }))(body);
 
-    return this.usersService.update(req.user.id, allowed);
+    const hasProfile = Object.values(allowed).some((value) => value !== undefined);
+    if (hasProfile) await this.usersService.update(req.user.id, allowed);
+    await this.usersService.patchRoomPreferences(req.user.id, {
+      roomToolEnabled: body?.roomToolEnabled,
+      roomJoinEnabled: body?.roomJoinEnabled,
+      roomPrivateEnabled: body?.roomPrivateEnabled,
+    });
+    return this.presentUser(req.user.id);
+  }
+
+  private async presentUser(id: string) {
+    const user = await this.usersService.findOne(id);
+    const roomToolOpen = await this.usersService.roomToolOpenFor(user);
+    return { ...user, roomToolOpen };
   }
 
   @Post('change-password')

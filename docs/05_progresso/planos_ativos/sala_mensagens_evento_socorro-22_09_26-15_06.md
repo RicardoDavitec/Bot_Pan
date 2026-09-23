@@ -116,6 +116,7 @@ Contato sem conta no aplicativo continua só no SMS/push. Não entra na sala.
     Passo 6b (23/09 10:05): a lista ainda mostrava a linha das 09:01:58. O alerta saiu, o contato recebeu o pedido, e Eventos ao vivo só mostrou a linha depois de Ctrl+F5 e novo login. O APK repetiu o erro de GPS (**PEND-20260923-004**). Depois do login, Owner e Contact aparecem para mensagem privada e as frases permanecem ao alternar sala comum e conversas individuais. Um novo pedido passou a aparecer sem recarregar a página. Neste titular o único contato com conta é José; não há contato sem conta para excluir da sala. Fora do roteiro: fundo do quadro Detalhes do Usuário (**PEND-20260923-005**) e código do evento no padrão SAMU (**PEND-20260923-006**).
     23/09 12:22: a sala ficou fora do domínio do titular, do contato e do cuidador porque só aparece no histórico, e a fila só mostra solicitações já encerradas. O acesso é complicado. **PEND-20260923-001** passa a colocar, na aba 192, os quadros Central SAMU (192), Contatar Polícia (190) e Sala de Comunicação. **PEND-20260923-007** foi reunida nessa pendência.
     23/09 13:00: preferências da sala em **PEND-20260923-008** (uso pelo titular, inclusão e conversa privada por papel).
+    23/09 15:02: código das pendências no painel `0.2.3` build 3 e no fonte do APK. SL4 segue `[~]` até o APK novo e o mural SAMU (**PEND-20260923-002**).
     <!-- glpi: plan_start="2026-09-25 08:00" plan_end="2026-09-25 12:00" real_start="2026-09-23 08:32" -->
 
 ### SL5 — Encerramento

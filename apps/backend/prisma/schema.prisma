@@ -29,6 +29,9 @@ model User {
   service            String             @default("PANIC") @map("service")
   registrationSource RegistrationSource @default(OPEN_APP) @map("registration_source")
   phone              String?
+  roomToolEnabled    Boolean            @default(true) @map("room_tool_enabled")
+  roomJoinEnabled    Boolean            @default(true) @map("room_join_enabled")
+  roomPrivateEnabled Boolean            @default(true) @map("room_private_enabled")
   cep                String?
   street             String?
   number             String?
@@ -402,6 +405,7 @@ model DeviceToken {
 
 model PanicEvent {
   id                  String   @id @default(uuid())
+  publicCode          String?  @unique @map("public_code")
   userId              String   @map("user_id")
   deviceId            String?  @map("device_id")
   createdAt           DateTime @default(now()) @map("created_at")

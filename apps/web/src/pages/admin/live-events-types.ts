@@ -1,5 +1,6 @@
 export type LiveEvent = {
   id: string;
+  publicCode?: string | null;
   userId: string;
   subEvent?: number;
   audioUrl?: string | null;

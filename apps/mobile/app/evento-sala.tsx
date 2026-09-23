@@ -25,7 +25,7 @@ export default function EventRoomScreen() {
   const params = useLocalSearchParams<{ id?: string }>();
   const eventId = params.id ?? '';
   const [messages, setMessages] = useState<Message[]>([]);
-  const [participants, setParticipants] = useState<{ userId: string; name: string; role: string }[]>([]);
+  const [participants, setParticipants] = useState<{ userId: string; name: string; role: string; privateOk?: boolean }[]>([]);
   const [selfUserId, setSelfUserId] = useState('');
   const [peerUserId, setPeerUserId] = useState('');
   const [writable, setWritable] = useState(false);
@@ -75,7 +75,7 @@ export default function EventRoomScreen() {
     await load();
   }
 
-  const others = participants.filter((item) => item.userId !== selfUserId);
+  const others = participants.filter((item) => item.userId !== selfUserId && item.privateOk !== false);
 
   return (
     <View style={styles.flex}>

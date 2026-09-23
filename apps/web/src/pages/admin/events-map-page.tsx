@@ -24,9 +24,7 @@ import {
 } from '../../lib/google-map-poi-styles';
 import { LiveEvent, canAdminAcknowledgeStatus, statusLabel } from './live-events-types';
 import { EventsLiveSamuColumn } from '../../components/samu/events-live-samu-column';
-import { EventRoomPanel } from '../../components/events/event-room-panel';
 import { useSamuCapabilities } from '../../hooks/use-samu-capabilities';
-import { hasAnySamuCruAction } from '../../lib/samu-capabilities';
 
 // ── UserDetailModal ──────────────────────────────────────────────────────────
 type UserInfo = { id: string; name: string; email: string; cpf: string; phone: string | null };
@@ -248,7 +246,6 @@ export function EventsMapPage() {
   const [collapsed, setCollapsed] = useState(persistedUiState.collapsed);
   const [samuColumnCollapsed, setSamuColumnCollapsed] = useState(persistedUiState.samuColumnCollapsed);
   const samuCaps = useSamuCapabilities();
-  const showSamuColumn = hasAnySamuCruAction(samuCaps);
   const [error, setError] = useState<string | null>(null);
   const {
     alarmSettings,
@@ -756,14 +753,6 @@ export function EventsMapPage() {
           >
             Reconhecer selecionado
           </button>
-          <button
-            className="btn btn-sm btn-primary"
-            type="button"
-            disabled={!effectiveSelectedEventId}
-            onClick={() => setRoomEventId(effectiveSelectedEventId)}
-          >
-            Sala do socorro
-          </button>
           <select
             className="select-sm"
             value={historyFilter}
@@ -807,8 +796,6 @@ export function EventsMapPage() {
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
-
-      {roomEventId ? <EventRoomPanel eventId={roomEventId} onClose={() => setRoomEventId(null)} /> : null}
 
       {activeAlarmEvent && (
         <EmergencyAlarmBanner
@@ -860,11 +847,15 @@ export function EventsMapPage() {
           />
         </section>
 
-        {isDesktop && showSamuColumn && (
+        {isDesktop && (
           <EventsLiveSamuColumn
             caps={samuCaps}
             collapsed={samuColumnCollapsed}
             onToggleCollapsed={() => setSamuColumnCollapsed((prev) => !prev)}
+            selectedEventId={effectiveSelectedEventId}
+            roomEventId={roomEventId}
+            onOpenRoom={setRoomEventId}
+            onCloseRoom={() => setRoomEventId(null)}
           />
         )}
 
@@ -872,7 +863,7 @@ export function EventsMapPage() {
           <button
             type="button"
             className="events-live-backdrop"
-            aria-label={samuOverlayOpen ? 'Fechar interação com SAMU' : 'Fechar lista de eventos'}
+            aria-label={samuOverlayOpen ? 'Fechar sala de comunicação' : 'Fechar lista de eventos'}
             onClick={() => {
               closeOverlayPanel();
               closeSamuOverlay();
@@ -914,23 +905,27 @@ export function EventsMapPage() {
           </div>
         )}
 
-        {isTablet && samuOverlayOpen && showSamuColumn && (
-          <div className="events-live-drawer events-live-drawer--end" role="dialog" aria-label="Interação com SAMU">
+        {isTablet && samuOverlayOpen && (
+          <div className="events-live-drawer events-live-drawer--end" role="dialog" aria-label="Sala de Comunicação">
             <EventsLiveSamuColumn
               caps={samuCaps}
               collapsed={false}
               onToggleCollapsed={() => undefined}
               overlayMode
               onRequestClose={closeSamuOverlay}
+              selectedEventId={effectiveSelectedEventId}
+              roomEventId={roomEventId}
+              onOpenRoom={setRoomEventId}
+              onCloseRoom={() => setRoomEventId(null)}
             />
           </div>
         )}
 
-        {isMobile && samuOverlayOpen && showSamuColumn && (
+        {isMobile && samuOverlayOpen && (
           <div
             className={`events-live-bottom-sheet ${sheetSnap === 'full' ? 'snap-full' : 'snap-half'}`}
             role="dialog"
-            aria-label="Interação com SAMU"
+            aria-label="Sala de Comunicação"
           >
             <button
               type="button"
@@ -946,23 +941,25 @@ export function EventsMapPage() {
               onToggleCollapsed={() => undefined}
               overlayMode
               onRequestClose={closeSamuOverlay}
+              selectedEventId={effectiveSelectedEventId}
+              roomEventId={roomEventId}
+              onOpenRoom={setRoomEventId}
+              onCloseRoom={() => setRoomEventId(null)}
             />
           </div>
         )}
 
         {!isDesktop && (
           <div className="events-live-fabs">
-            {showSamuColumn ? (
-              <button
-                type="button"
-                className="events-live-fab events-live-fab--samu"
-                onClick={() => (samuOverlayOpen ? closeSamuOverlay() : openSamuOverlay())}
-                aria-expanded={samuOverlayOpen}
-                aria-label="Abrir interação com SAMU"
-              >
-                SAMU
-              </button>
-            ) : null}
+            <button
+              type="button"
+              className="events-live-fab events-live-fab--samu"
+              onClick={() => (samuOverlayOpen ? closeSamuOverlay() : openSamuOverlay())}
+              aria-expanded={samuOverlayOpen}
+              aria-label="Abrir sala de comunicação"
+            >
+              Sala
+            </button>
             <button
               type="button"
               className="events-live-fab"

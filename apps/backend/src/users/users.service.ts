@@ -35,6 +35,9 @@ const userSelect = {
   city: true,
   state: true,
   phone: true,
+  roomToolEnabled: true,
+  roomJoinEnabled: true,
+  roomPrivateEnabled: true,
   sigsMatricula: true,
   createdAt: true,
 } as const;
@@ -299,6 +302,42 @@ export class UsersService {
     await this.prisma.user.delete({ where: { id } });
 
     return { message: 'Usuário removido com sucesso' };
+  }
+
+  async patchRoomPreferences(
+    id: string,
+    body: { roomToolEnabled?: boolean; roomJoinEnabled?: boolean; roomPrivateEnabled?: boolean },
+  ) {
+    const data: { roomToolEnabled?: boolean; roomJoinEnabled?: boolean; roomPrivateEnabled?: boolean } = {};
+    if (typeof body.roomToolEnabled === 'boolean') data.roomToolEnabled = body.roomToolEnabled;
+    if (typeof body.roomJoinEnabled === 'boolean') data.roomJoinEnabled = body.roomJoinEnabled;
+    if (typeof body.roomPrivateEnabled === 'boolean') data.roomPrivateEnabled = body.roomPrivateEnabled;
+    if (Object.keys(data).length === 0) return this.findOne(id);
+    return this.prisma.user.update({ where: { id }, data, select: userSelect });
+  }
+
+  async roomToolOpenFor(user: {
+    id: string;
+    role: string;
+    supportOnly?: boolean;
+    roomToolEnabled?: boolean;
+  }) {
+    if (user.role === 'USER' && !user.supportOnly) return user.roomToolEnabled !== false;
+    if (user.supportOnly) {
+      const owners = await this.prisma.emergencyContact.findMany({
+        where: { contactUserId: user.id, leftAt: null },
+        select: { user: { select: { roomToolEnabled: true } } },
+      });
+      return owners.some((row) => row.user.roomToolEnabled !== false);
+    }
+    if (user.role === 'CUIDADOR') {
+      const profile = await this.prisma.caregiverProfile.findUnique({
+        where: { userId: user.id },
+        select: { healthUsers: { select: { healthUser: { select: { roomToolEnabled: true } } } } },
+      });
+      return profile?.healthUsers.some((row) => row.healthUser.roomToolEnabled !== false) ?? false;
+    }
+    return false;
   }
 
   private assertSigsForActivation(

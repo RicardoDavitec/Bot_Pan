@@ -7,9 +7,11 @@ import { EmergencyExpoPushService } from '../notifications/emergency-expo-push.s
 import { SmsNotificationService } from '../notifications/sms-notification.service';
 import { CreatePanicEventDto, CreateSubEventDto } from './dto';
 import { PanicEventRoomService } from './panic-event-room.service';
+import { composePublicCode, yymmddPrefix } from './panic-event-code';
 
 const panicEventSelect = {
   id: true,
+  publicCode: true,
   userId: true,
   deviceId: true,
   createdAt: true,
@@ -128,8 +130,10 @@ export class PanicEventsService {
         : null;
     const deviceId = deviceContext?.id ?? null;
 
+    const publicCode = await this.allocatePublicCode();
     const panicEvent = await this.prisma.panicEvent.create({
       data: {
+        publicCode,
         userId,
         deviceId,
         subEvent: 0,
@@ -1193,6 +1197,22 @@ export class PanicEventsService {
     }
 
     return [];
+  }
+
+  private async allocatePublicCode(): Promise<string> {
+    const prefix = yymmddPrefix();
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const count = await this.prisma.panicEvent.count({
+        where: { publicCode: { startsWith: prefix } },
+      });
+      const code = composePublicCode(prefix, count + 1 + attempt);
+      const taken = await this.prisma.panicEvent.findUnique({
+        where: { publicCode: code },
+        select: { id: true },
+      });
+      if (!taken) return code;
+    }
+    throw new BadRequestException('Nao foi possivel gerar o codigo do evento');
   }
 
   private emitLiveEvent(event: Record<string, unknown> | null | undefined) {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
 
-type Participant = { userId: string; name: string; role: string };
+type Participant = { userId: string; name: string; role: string; privateOk?: boolean };
 type RoomMessage = {
   id: string;
   body: string;
@@ -19,7 +19,40 @@ const ROLE_LABEL: Record<string, string> = {
   SAMU: 'SAMU',
 };
 
-export function EventRoomPanel({ eventId, onClose }: { eventId: string; onClose: () => void }) {
+function roomStamp(message: RoomMessage) {
+  const prefix =
+    message.authorRole === 'OPERATOR'
+      ? 'opr-web'
+      : message.authorRole === 'CONTACT'
+        ? 'cnt'
+        : message.authorRole === 'TITULAR'
+          ? 'tit'
+          : message.authorRole === 'CAREGIVER'
+            ? 'cui'
+            : message.authorRole === 'SAMU'
+              ? 'opr-viatura'
+              : 'opr';
+  const parts = message.authorName.trim().split(/\s+/).filter(Boolean);
+  const short = parts.length > 1 ? `${parts[0]} ${parts[1].slice(0, 1)}` : parts[0] || 'sem-nome';
+  const time = new Date(message.createdAt).toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+    timeZone: 'America/Sao_Paulo',
+  });
+  return `${prefix}-${short}- ${time}`;
+}
+
+export function EventRoomPanel({
+  eventId,
+  onClose,
+  embedded = false,
+}: {
+  eventId: string;
+  onClose: () => void;
+  embedded?: boolean;
+}) {
   const { apiClient } = useAuth();
   const [status, setStatus] = useState('');
   const [writable, setWritable] = useState(false);
@@ -77,10 +110,18 @@ export function EventRoomPanel({ eventId, onClose }: { eventId: string; onClose:
     await load();
   }
 
-  const others = participants.filter((item) => item.userId !== selfUserId);
+  const others = participants.filter((item) => item.userId !== selfUserId && item.privateOk !== false);
 
   return (
-    <aside className="card" style={{ margin: '12px 16px', maxHeight: 420, display: 'flex', flexDirection: 'column' }}>
+    <aside
+      className="card"
+      style={{
+        margin: embedded ? 0 : '12px 16px',
+        maxHeight: embedded ? 360 : 420,
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <strong>{peerUserId ? 'Conversa entre duas pessoas' : 'Sala do socorro'}</strong>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>
@@ -108,10 +149,8 @@ export function EventRoomPanel({ eventId, onClose }: { eventId: string; onClose:
       <div style={{ overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
         {messages.map((message) => (
           <div key={message.id}>
-            <strong>
-              {message.authorName} · {ROLE_LABEL[message.authorRole] ?? message.authorRole}
-            </strong>
-            <div>{message.body}</div>
+            <div className="event-room-stamp">{roomStamp(message)}</div>
+            <div className="event-room-body">- {message.body}</div>
           </div>
         ))}
       </div>

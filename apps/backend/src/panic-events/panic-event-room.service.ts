@@ -22,22 +22,31 @@ export class PanicEventRoomService {
 
     const event = await this.prisma.panicEvent.findUnique({
       where: { id: panicEventId },
-      select: { id: true, userId: true },
+      select: { id: true, userId: true, user: { select: { roomToolEnabled: true, roomJoinEnabled: true } } },
     });
-    if (!event) return;
+    if (!event || event.user.roomToolEnabled === false) return;
 
     const contacts = await this.prisma.emergencyContact.findMany({
-      where: { userId: event.userId, leftAt: null, contactUserId: { not: null } },
+      where: {
+        userId: event.userId,
+        leftAt: null,
+        contactUserId: { not: null },
+        contactUser: { roomJoinEnabled: true },
+      },
       select: { contactUserId: true },
     });
     const caregivers = await this.prisma.caregiverHealthUser.findMany({
-      where: { healthUserId: event.userId, caregiverProfile: { active: true } },
+      where: {
+        healthUserId: event.userId,
+        caregiverProfile: { active: true, user: { roomJoinEnabled: true } },
+      },
       select: { caregiverProfile: { select: { userId: true } } },
     });
 
-    const rows: { panicEventId: string; userId: string; role: string }[] = [
-      { panicEventId, userId: event.userId, role: 'TITULAR' },
-    ];
+    const rows: { panicEventId: string; userId: string; role: string }[] = [];
+    if (event.user.roomJoinEnabled !== false) {
+      rows.push({ panicEventId, userId: event.userId, role: 'TITULAR' });
+    }
     for (const contact of contacts) {
       if (contact.contactUserId && contact.contactUserId !== event.userId) {
         rows.push({ panicEventId, userId: contact.contactUserId, role: 'CONTACT' });
@@ -49,6 +58,7 @@ export class PanicEventRoomService {
         rows.push({ panicEventId, userId, role: 'CAREGIVER' });
       }
     }
+    if (rows.length === 0) return;
 
     await this.prisma.panicEventParticipant.createMany({ data: rows, skipDuplicates: true });
   }
@@ -180,6 +190,13 @@ export class PanicEventRoomService {
       select: { id: true, userId: true, status: true, samuAttendanceId: true },
     });
     if (!event) throw new NotFoundException('Evento de emergencia nao encontrado');
+    const titular = await this.prisma.user.findUnique({
+      where: { id: event.userId },
+      select: { roomToolEnabled: true },
+    });
+    if (titular?.roomToolEnabled === false) {
+      throw new NotFoundException('Evento de emergencia nao encontrado');
+    }
 
     await this.seed(panicEventId);
     const actor = await this.prisma.user.findUnique({
@@ -200,18 +217,24 @@ export class PanicEventRoomService {
 
     const participants = await this.prisma.panicEventParticipant.findMany({
       where: { panicEventId },
-      include: { user: { select: { id: true, name: true } } },
+      include: { user: { select: { id: true, name: true, roomJoinEnabled: true, roomPrivateEnabled: true } } },
       orderBy: { createdAt: 'asc' },
     });
+    const visible = participants.filter(
+      (row) => row.role === 'OPERATOR' || row.user.roomJoinEnabled !== false,
+    );
+    const selfRow = visible.find((row) => row.userId === userId);
 
     return {
       event,
       actor,
       self,
-      participants: participants.map((row) => ({
+      selfPrivateOk: selfRow ? selfRow.role === 'OPERATOR' || selfRow.user.roomPrivateEnabled !== false : false,
+      participants: visible.map((row) => ({
         userId: row.user.id,
         name: row.user.name,
         role: row.role,
+        privateOk: row.role === 'OPERATOR' || row.user.roomPrivateEnabled !== false,
       })),
     };
   }
@@ -223,14 +246,22 @@ export class PanicEventRoomService {
   }
 
   private assertPair(
-    access: { participants: { userId: string }[]; actor: Actor },
+    access: {
+      participants: { userId: string; privateOk?: boolean }[];
+      actor: Actor;
+      selfPrivateOk?: boolean;
+    },
     peerUserId: string,
   ): [string, string] {
     if (!peerUserId || peerUserId === access.actor.id) {
       throw new BadRequestException('Escolha outra pessoa da sala');
     }
-    if (!access.participants.some((item) => item.userId === peerUserId)) {
+    const peer = access.participants.find((item) => item.userId === peerUserId);
+    if (!peer) {
       throw new ForbiddenException('Pessoa fora da sala deste evento');
+    }
+    if (peer.privateOk === false || access.selfPrivateOk === false) {
+      throw new ForbiddenException('Conversa privada nao permitida');
     }
     return orderedPair(access.actor.id, peerUserId);
   }

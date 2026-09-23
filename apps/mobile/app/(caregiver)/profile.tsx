@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   TouchableOpacity,
   Alert,
+  Switch,
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -21,10 +22,21 @@ export default function CaregiverProfileScreen() {
   const [profile, setProfile] = useState<CaregiverProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [roomToolOpen, setRoomToolOpen] = useState(false);
+  const [roomJoinEnabled, setRoomJoinEnabled] = useState(true);
+  const [roomPrivateEnabled, setRoomPrivateEnabled] = useState(true);
 
   function load() {
     setLoading(true);
     setError('');
+    auth
+      .me()
+      .then((user) => {
+        setRoomToolOpen(user.roomToolOpen === true);
+        setRoomJoinEnabled(user.roomJoinEnabled !== false);
+        setRoomPrivateEnabled(user.roomPrivateEnabled !== false);
+      })
+      .catch(() => setRoomToolOpen(false));
     caregivers
       .me()
       .then(setProfile)
@@ -85,6 +97,32 @@ export default function CaregiverProfileScreen() {
         ) : null}
       </View>
 
+      {roomToolOpen ? (
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Preferências</Text>
+          <View style={styles.prefRow}>
+            <Text style={styles.value}>Permitir MINHA inclusão/participação na Sala de comunicação</Text>
+            <Switch
+              value={roomJoinEnabled}
+              onValueChange={(value) => {
+                setRoomJoinEnabled(value);
+                void auth.updateMe({ roomJoinEnabled: value }).catch(() => {});
+              }}
+            />
+          </View>
+          <View style={styles.prefRow}>
+            <Text style={styles.value}>Permitir que conversem comigo no modo privado</Text>
+            <Switch
+              value={roomPrivateEnabled}
+              onValueChange={(value) => {
+                setRoomPrivateEnabled(value);
+                void auth.updateMe({ roomPrivateEnabled: value }).catch(() => {});
+              }}
+            />
+          </View>
+        </View>
+      ) : null}
+
       <AboutSystem />
 
       <View style={styles.card}>
@@ -112,6 +150,7 @@ const styles = StyleSheet.create({
   sectionTitle: { ...typography.body, fontWeight: '700', color: colors.text, marginBottom: spacing.xs },
   label: { ...typography.caption, color: colors.gray, marginTop: spacing.xs },
   value: { ...typography.body, color: colors.text },
+  prefRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   actionRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
   actionText: { ...typography.body, color: colors.link, fontWeight: '600' },
   logoutButton: {

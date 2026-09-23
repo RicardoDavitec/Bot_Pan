@@ -55,6 +55,10 @@ export interface User {
   phone?: string;
   supportOnly?: boolean;
   service?: 'PANIC' | 'HEALTH' | 'BOTH';
+  roomToolEnabled?: boolean;
+  roomJoinEnabled?: boolean;
+  roomPrivateEnabled?: boolean;
+  roomToolOpen?: boolean;
   cep?: string;
   street?: string;
   number?: string;

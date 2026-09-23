@@ -100,6 +100,10 @@ export default function ProfileScreen() {
   const [loadingCep, setLoadingCep] = useState(false);
   const [skipAddress, setSkipAddress] = useState(false);
   const [disguiseMode, setDisguiseModeState] = useState(false);
+  const [roomToolEnabled, setRoomToolEnabled] = useState(true);
+  const [roomJoinEnabled, setRoomJoinEnabled] = useState(true);
+  const [roomPrivateEnabled, setRoomPrivateEnabled] = useState(true);
+  const [roomToolOpen, setRoomToolOpen] = useState(true);
   const [healthModeEnabled, setHealthModeEnabledState] = useState(false);
   const [healthRiskProfile, setHealthRiskProfileState] = useState<'LOW' | 'MEDIUM' | 'HIGH'>('HIGH');
   const [deviceList, setDeviceList] = useState<UserDevice[]>([]);
@@ -126,6 +130,10 @@ export default function ProfileScreen() {
     Promise.all([auth.me(), devices.list()])
       .then(async ([u, loadedDevices]) => {
         setUser(u);
+        setRoomToolEnabled(u.roomToolEnabled !== false);
+        setRoomJoinEnabled(u.roomJoinEnabled !== false);
+        setRoomPrivateEnabled(u.roomPrivateEnabled !== false);
+        setRoomToolOpen(u.roomToolOpen !== false);
         setDeviceList(loadedDevices);
         if (u.supportOnly) {
           contacts.listMySupportLinks().then(setSupportLinks).catch(() => setSupportLinks([]));
@@ -529,6 +537,10 @@ export default function ProfileScreen() {
             onValueChange={async (v) => {
               setDisguiseModeState(v);
               await setDisguiseMode(v).catch(() => {});
+              if (user && !user.supportOnly) {
+                setRoomToolEnabled(!v);
+                await auth.updateMe({ roomToolEnabled: !v }).catch(() => {});
+              }
               await syncDeviceSettings({
                 camouflageEnabled: v,
                 healthModeEnabled,
@@ -540,6 +552,48 @@ export default function ProfileScreen() {
             }}
           />
         </View>
+        {user && !user.supportOnly ? (
+          <View style={[styles.row, { marginTop: spacing.md }]}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.label}>Permitir uso da Sala de comunicação interativa.</Text>
+            </View>
+            <Switch
+              value={roomToolEnabled}
+              onValueChange={(value) => {
+                setRoomToolEnabled(value);
+                void auth.updateMe({ roomToolEnabled: value }).catch(() => {});
+              }}
+            />
+          </View>
+        ) : null}
+        {(user && !user.supportOnly ? roomToolEnabled : roomToolOpen) ? (
+          <>
+            <View style={[styles.row, { marginTop: spacing.md }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.label}>Permitir MINHA inclusão/participação na Sala de comunicação</Text>
+              </View>
+              <Switch
+                value={roomJoinEnabled}
+                onValueChange={(value) => {
+                  setRoomJoinEnabled(value);
+                  void auth.updateMe({ roomJoinEnabled: value }).catch(() => {});
+                }}
+              />
+            </View>
+            <View style={[styles.row, { marginTop: spacing.md }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.label}>Permitir que conversem comigo no modo privado</Text>
+              </View>
+              <Switch
+                value={roomPrivateEnabled}
+                onValueChange={(value) => {
+                  setRoomPrivateEnabled(value);
+                  void auth.updateMe({ roomPrivateEnabled: value }).catch(() => {});
+                }}
+              />
+            </View>
+          </>
+        ) : null}
         {user?.service === 'BOTH' ? (
           <>
             <View style={[styles.row, { marginTop: spacing.md }]}>

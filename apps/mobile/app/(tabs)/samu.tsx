@@ -1,4 +1,5 @@
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { CommunicationDesk } from '@/components/CommunicationDesk';
 import { SamuCruActions } from '@/components/SamuCruActions';
 import { useSamuCapabilities } from '@/lib/use-samu-capabilities';
 import { colors, spacing, typography } from '@/lib/theme';
@@ -21,22 +22,16 @@ export default function SamuInterchangeScreen() {
       keyboardDismissMode="interactive"
       automaticallyAdjustKeyboardInsets
     >
-      <Text style={styles.title}>
-        {caps.client?.chatIntegratedUi === 'mvp' || caps.client?.chatIntegratedUi === 'full'
-          ? 'Atendimento SAMU'
-          : 'SAMU · 192'}
-      </Text>
-      <Text style={styles.subtitle}>
-        {caps.client?.chatIntegratedUi === 'off'
-          ? 'Canal complementar à aba principal (dois fluxos separados).'
-          : 'Pedido de socorro e chat com a Central após SOS. Alerta aos contatos Safe Vida permanece na aba principal (pânico).'}
-      </Text>
-      {!active ? (
+      <Text style={styles.title}>192</Text>
+      <Text style={styles.subtitle}>Central SAMU, polícia e sala do pedido aberto.</Text>
+      {active ? (
+        <SamuCruActions variant="panel" />
+      ) : (
         <View style={styles.offCard}>
-          <Text style={styles.offText}>Integracao SAMU indisponivel (fail-closed). Tente mais tarde.</Text>
+          <Text style={styles.offText}>Central SAMU (192) indisponível no momento.</Text>
         </View>
-      ) : null}
-      <SamuCruActions variant="panel" />
+      )}
+      <CommunicationDesk />
     </ScrollView>
     </KeyboardAvoidingView>
   );

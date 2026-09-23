@@ -289,6 +289,7 @@ export default function PanicScreen() {
   }, [panicSwitchOn, deactivatePanic, startCountdown]);
 
   async function triggerPanic() {
+    let createdEventId: string | null = null;
     setPhase('recording');
     setRecordSecondsLeft(RECORD_SECONDS);
 
@@ -376,6 +377,7 @@ export default function PanicScreen() {
             : undefined,
         audioDurationS: RECORD_SECONDS,
       });
+      createdEventId = event.id;
       setLastEventId(event.id);
       setPanicSwitchOn(true);
       await startPanicSubEventTracking(event.id, { latitude, longitude });
@@ -423,6 +425,20 @@ export default function PanicScreen() {
         }
       }
     } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Falha ao enviar evento.';
+      if (createdEventId && /segundo plano/i.test(msg)) {
+        submittingRef.current = false;
+        setLastEventId(createdEventId);
+        setPanicSwitchOn(true);
+        setEventStatus('OPEN');
+        setPhase('status');
+        setSubCycleStatus('Alerta enviado. Rastreio em segundo plano negado.');
+        Alert.alert(
+          'Alerta enviado',
+          'O pedido de socorro foi registrado. A localização em segundo plano está negada, então a trilha pode parar se o aplicativo for fechado.',
+        );
+        return;
+      }
       if (recordingRef.current) {
         try { await recordingRef.current.stopAndUnloadAsync(); } catch {}
         recordingRef.current = null;
@@ -434,7 +450,6 @@ export default function PanicScreen() {
       submittingRef.current = false;
       setPhase('idle');
       setSubCycleStatus('Falha ao ativar alerta. Interruptor desativado.');
-      const msg = err instanceof Error ? err.message : 'Falha ao enviar evento.';
       const isNetwork = /rede|conexão|fetch|network|failed|timeout|internet/i.test(msg);
       Alert.alert(
         'Erro',

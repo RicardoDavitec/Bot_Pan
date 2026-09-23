@@ -37,14 +37,26 @@ function NavGroup({
 }
 
 export function AdminLayout() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, apiClient } = useAuth();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [clientIp, setClientIp] = useState('…');
+  const [now, setNow] = useState(() => new Date());
   const breakpoint = useBreakpoint();
   const isMobileShell = breakpoint === 'mobile';
   const location = useLocation();
 
   useEffect(() => setupEmergencyAlarmUnlock(), []);
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  useEffect(() => {
+    apiClient
+      .request<{ ip: string }>('/auth/client-info')
+      .then((row) => setClientIp(row.ip))
+      .catch(() => setClientIp('n/d'));
+  }, [apiClient]);
   useEffect(() => {
     setMoreOpen(false);
   }, [location.pathname]);
@@ -175,9 +187,18 @@ export function AdminLayout() {
       </aside>
       )}
 
-      <main className="admin-main">
-        <Outlet />
-      </main>
+      <div className="admin-content">
+        <main className="admin-main">
+          <Outlet />
+        </main>
+        <footer className="admin-session-footer">
+          <span>IP: {clientIp}</span>
+          <span>{user?.name ?? user?.email ?? ''}</span>
+          <span>
+            {now.toLocaleDateString('pt-BR')} {now.toLocaleTimeString('pt-BR')}
+          </span>
+        </footer>
+      </div>
 
       {isMobileShell && (
         <AdminMobileNav

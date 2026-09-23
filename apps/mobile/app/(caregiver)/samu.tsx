@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
+import { CommunicationDesk } from '@/components/CommunicationDesk';
 import { SamuCruActions } from '@/components/SamuCruActions';
 import { caregivers, type CaregiverHealthUser } from '@/lib/api';
 import { useSamuCapabilities } from '@/lib/use-samu-capabilities';
@@ -41,7 +42,7 @@ export default function CaregiverSamuScreen() {
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
-        <Text style={styles.title}>Atendimento SAMU</Text>
+        <Text style={styles.title}>192</Text>
         <Text style={styles.subtitle}>
           Pedido de socorro em nome do titular saúde vinculado. Pânico local não está disponível no modo cuidador.
         </Text>
@@ -74,9 +75,10 @@ export default function CaregiverSamuScreen() {
             variant="panel"
             patientBotPanUserId={selected.id}
             sosEventType="HEALTH"
-            title={`SAMU · ${selected.name}`}
+            title={`Central SAMU (192) · ${selected.name}`}
           />
         ) : null}
+        <CommunicationDesk />
       </ScrollView>
     </KeyboardAvoidingView>
   );
