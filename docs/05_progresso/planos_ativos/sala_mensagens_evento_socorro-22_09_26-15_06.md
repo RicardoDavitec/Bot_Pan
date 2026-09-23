@@ -117,6 +117,7 @@ Contato sem conta no aplicativo continua só no SMS/push. Não entra na sala.
     23/09 12:22: a sala ficou fora do domínio do titular, do contato e do cuidador porque só aparece no histórico, e a fila só mostra solicitações já encerradas. O acesso é complicado. **PEND-20260923-001** passa a colocar, na aba 192, os quadros Central SAMU (192), Contatar Polícia (190) e Sala de Comunicação. **PEND-20260923-007** foi reunida nessa pendência.
     23/09 13:00: preferências da sala em **PEND-20260923-008** (uso pelo titular, inclusão e conversa privada por papel).
     23/09 15:02: código das pendências no painel `0.2.3` build 3 e no fonte do APK. SL4 segue `[~]` até o APK novo e o mural SAMU (**PEND-20260923-002**).
+    23/09 16:53: UAT do VitaGuard 2.16 e do painel. Aba ainda "192"; lista da sala inclui pedido fechado; toque na linha não parece chat; campo encoberto pela barra do Android e pelo teclado; criar a sala não alarma os outros. No painel, status em inglês (`Evento OPEN`) e as duas salas (Botão do Pânico e SAMU) parecem a mesma. Registrado em **PEND-20260923-009** a **012**. SL4 segue `[~]`.
     <!-- glpi: plan_start="2026-09-25 08:00" plan_end="2026-09-25 12:00" real_start="2026-09-23 08:32" -->
 
 ### SL5 — Encerramento
