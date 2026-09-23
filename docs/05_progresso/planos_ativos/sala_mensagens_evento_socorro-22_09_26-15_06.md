@@ -48,8 +48,8 @@ Contato sem conta no aplicativo continua só no SMS/push. Não entra na sala.
 | SL3 | Espelho SAMU da sala comum | [x] | 2026-09-24 13:00 | 2026-09-24 18:00 |
 | SL3.P1 | Ida e volta só do grupo, com flags atuais | [x] | 2026-09-24 13:00 | 2026-09-24 16:00 |
 | SL3.P2 | Prova de que o par não entra em `AttendanceMessage` | [x] | 2026-09-24 16:00 | 2026-09-24 18:00 |
-| SL4 | UAT da janela | [ ] | 2026-09-25 08:00 | 2026-09-25 12:00 |
-| SL4.P1 | Evento aberto, fechado, integração on e off | [ ] | 2026-09-25 08:00 | 2026-09-25 12:00 |
+| SL4 | UAT da janela | [~] | 2026-09-25 08:00 | 2026-09-25 12:00 |
+| SL4.P1 | Evento aberto, fechado, integração on e off | [~] | 2026-09-25 08:00 | 2026-09-25 12:00 |
 | SL5 | Encerramento | [ ] | após SL4 | — |
 | SL5.P1 | `git mv` para `legados/` com o anexo | [ ] | após SL4 | — |
 
@@ -105,9 +105,18 @@ Contato sem conta no aplicativo continua só no SMS/push. Não entra na sala.
 
 ### SL4 — UAT
 
-- [ ] **SL4** Homolog da janela.
-  - [ ] **SL4.P1** Casos: evento `OPEN`, `ACKNOWLEDGED`, `CLOSED` (só leitura ou recusa de escrita); integração off; integração on com e sem `samuAttendanceId`; contato sem conta fora da sala.
-    <!-- glpi: plan_start="2026-09-25 08:00" plan_end="2026-09-25 12:00" -->
+- [~] **SL4** Homolog da janela.
+  - [~] **SL4.P1** Casos: evento `OPEN`, `ACKNOWLEDGED`, `CLOSED` (só leitura ou recusa de escrita); integração off; integração on com e sem `samuAttendanceId`; contato sem conta fora da sala.
+    Passo 1 (23/09 08:32): sala no painel abriu, `UAT SL4 operador` listada, campo aceita nova mensagem.
+    Passo 2 (23/09 08:37): sala comum e conversa entre duas pessoas ficam ativas, selecionáveis e independentes no painel. As mensagens não aparecem nos APKs do titular e do contato.
+    Passo 3 (23/09 08:56): com o chamado reconhecido, as frases entram na lista, o campo continua aceitando texto e cada linha identifica o dono. Ajustes de APK, layout, largura e carimbo do autor ficam em **PEND-20260923-001** (depois do UAT). O operador confirmou que o APK já foi gerado no WSL, instalado e está em execução.
+    Passo 4 (23/09 09:00): ao finalizar o alerta, a sala fecha, a escrita é bloqueada e o histórico permanece legível. Os passos 1–4 correram num chamado ainda sem importação SAMU (sala só no Botão do Pânico).
+    Passo 5 (23/09 09:24): a troca não sai do painel Safe Vida. No SAMU 192 os chamados não aparecem e o botão Importar como atendimento não foi encontrado (ele fica em Painel TV (Eventos), não em Eventos ao vivo). Pedir socorro SAMU no notebook pediu GPS de estação móvel: o login é rastreador da estação Bulança SAMU (MOBILE). Espelho e GPS em **PEND-20260923-002**. Rodapé IP/usuário/hora em **PEND-20260923-003**. Correção só depois do UAT.
+    Passo 6 (23/09 09:38): novo socorro no APK exibiu erro de localização em segundo plano. O chamado `1ecec490-182b-4971-893f-3101a516036d` ficou `ACKNOWLEDGED` (09:34). A sala que o operador viu fechada é a do alerta anterior. Defeito do APK em **PEND-20260923-004**.
+    Passo 6b (23/09 10:05): a lista ainda mostrava a linha das 09:01:58. O alerta saiu, o contato recebeu o pedido, e Eventos ao vivo só mostrou a linha depois de Ctrl+F5 e novo login. O APK repetiu o erro de GPS (**PEND-20260923-004**). Depois do login, Owner e Contact aparecem para mensagem privada e as frases permanecem ao alternar sala comum e conversas individuais. Um novo pedido passou a aparecer sem recarregar a página. Neste titular o único contato com conta é José; não há contato sem conta para excluir da sala. Fora do roteiro: fundo do quadro Detalhes do Usuário (**PEND-20260923-005**) e código do evento no padrão SAMU (**PEND-20260923-006**).
+    23/09 12:22: a sala ficou fora do domínio do titular, do contato e do cuidador porque só aparece no histórico, e a fila só mostra solicitações já encerradas. O acesso é complicado. **PEND-20260923-001** passa a colocar, na aba 192, os quadros Central SAMU (192), Contatar Polícia (190) e Sala de Comunicação. **PEND-20260923-007** foi reunida nessa pendência.
+    23/09 13:00: preferências da sala em **PEND-20260923-008** (uso pelo titular, inclusão e conversa privada por papel).
+    <!-- glpi: plan_start="2026-09-25 08:00" plan_end="2026-09-25 12:00" real_start="2026-09-23 08:32" -->
 
 ### SL5 — Encerramento
 

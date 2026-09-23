@@ -10,6 +10,14 @@
 | PEND-20260922-001 | [~] | mobile+backend+web | 2026-09-22 09:00 | — | Escala do cuidador por titular, com intervalo mínimo |
 | PEND-20260922-002 | [~] | mobile | 2026-09-22 09:48 | — | Teclado virtual some ou cobre o campo de texto |
 | PEND-20260922-003 | [~] | mobile+backend | 2026-09-22 09:48 | — | Contato e titular saúde buscam e inserem cuidador |
+| PEND-20260923-001 | [ ] | web+mobile | 2026-09-23 08:32 | — | Sala do socorro: APK, coluna, largura e carimbo |
+| PEND-20260923-002 | [ ] | web+backend | 2026-09-23 09:24 | — | Espelho SAMU: mural vazio e GPS no notebook |
+| PEND-20260923-003 | [ ] | web | 2026-09-23 09:24 | — | Rodapé do painel: IP, usuário, data e hora |
+| PEND-20260923-004 | [ ] | mobile | 2026-09-23 09:38 | — | Localização em segundo plano aborta alerta já gravado |
+| PEND-20260923-005 | [ ] | web | 2026-09-23 10:05 | — | Detalhes do usuário com fundo transparente |
+| PEND-20260923-006 | [ ] | backend | 2026-09-23 10:05 | — | Código do evento no padrão do atendimento SAMU |
+| PEND-20260923-008 | [ ] | mobile+backend | 2026-09-23 13:00 | — | Preferências da sala de comunicação |
+| PEND-20260923-007 | [x] | mobile | 2026-09-23 10:22 | 2026-09-23 12:22 | Reunida na 001: quadro Polícia (190) |
 
 ## Pendências
 
@@ -43,6 +51,98 @@
   Refs: **PEND-20260922-001** (escala por titular). Plano CO `docs/05_progresso/planos_ativos/contingencia_operadores_cuidador_chat-21_09_26-11_57.md`
   <!-- glpi: plan_start="2026-09-22 09:48" plan_end="2026-10-10 18:00" -->
 
+- [ ] **PEND-20260923-001** Sala do socorro: APK, coluna, largura e carimbo
+  Módulo: `web+mobile`
+  Inserido em: `2026-09-23 08:32`
+  Corrigido em: `—`
+  Contexto: UAT SL4 no painel (23/09). A sala abre, as frases entram na lista, o campo continua aceitando texto e a sala comum fica independente da conversa entre duas pessoas. Os ajustes abaixo ficam para depois do UAT.
+  Critério:
+  1. Titular, contato e cuidador abrem a sala enquanto o pedido está aberto. Hoje ela fica fora desse domínio: o caminho é o histórico, e a fila de histórico só mostra solicitações já encerradas, portanto fora do escopo de uma solicitação aberta. O acesso também está longe demais para achar e usar. Solução na aba 192, na mesma janela, em três quadros paralelos: manter "Central SAMU (192)"; criar "Contatar Polícia (190)", no mesmo molde de discagem, com rótulo e ícone que separem SAMU e polícia; criar "Sala de Comunicação", com a sala do pedido aberto. O VitaGuard instalado continua 2.14 (versionCode 55), de 22/09 14:03, anterior a essa tela.
+  2. A sala não empurra para baixo as colunas Eventos ao vivo, mapa de trilhas e Interação com SAMU. A coluna Interação com SAMU passa a se chamar Sala de Comunicação, e o controle Sala do socorro fica dentro dela.
+  3. A largura do painel web usa o espaço disponível à direita e se adapta a tela de vídeo, tablet e smartphone.
+  4. A identificação do autor fica discreta, menor que o texto da mensagem e resumida, no mesmo peso visual do carimbo do chat do SAMU (`font-mono text-[11px] text-slate-600` em `attendance-chat-panel.tsx`). O corpo da mensagem vem na linha de baixo, mais forte. Exemplo:
+     `opr-web-Ricardo D- 08:12:30` / `- O que está acontecendo? Posso ajudar?`
+     `cnt-Contact +- 08:14:20` / `- Podem nos ajudar?`
+     `tit-Owner 1- 08:15:45` / `- Depressa ele está me ameaçando com uma faca.`
+     `opr-viatura-Sgt Thales- 08:16:10` / `- Ja estamos a caminho. Procure manter a calma.`
+  Evidência: relato do operador no UAT SL4. 23/09/2026 08:32: sala ausente nos APKs. 23/09/2026 08:37: textos do painel independentes, mensagens sem repercussão nos aparelhos. 23/09/2026 08:56: dono da mensagem mais chamativo que o texto; APK já buildado no WSL, instalado e rodando. 23/09/2026 12:22: a sala só aparece no histórico de solicitações encerradas e o acesso é complicado; a sala do pedido aberto entra na aba 192.
+  Refs: plano SL `docs/05_progresso/planos_ativos/sala_mensagens_evento_socorro-22_09_26-15_06.md` (SL4). Executar só após o UAT.
+  <!-- glpi: plan_start="2026-09-25 13:00" plan_end="2026-10-03 18:00" -->
+
+- [ ] **PEND-20260923-002** Espelho SAMU: mural vazio e GPS no notebook
+  Módulo: `web+backend`
+  Inserido em: `2026-09-23 09:24`
+  Corrigido em: `—`
+  Contexto: UAT SL4 passo 5. A troca de mensagens permanece só no painel Safe Vida (Botão do Pânico). No painel SAMU 192 os chamados não aparecem. O botão Importar como atendimento fica no menu Painel TV (Eventos), e só surge num chamado listado para TARM, administrador ou superusuário; sem chamado na lista, o botão não aparece. Eventos ao vivo é tela do Safe Vida, não do SAMU.
+  Critério:
+  1. Um alerta novo do titular aparece no Painel TV (Eventos) do SAMU e pode ser importado como atendimento.
+  2. Com a ocorrência importada, a mensagem da sala comum do Safe Vida entra no chat dessa ocorrência. A conversa entre duas pessoas não entra.
+  3. Pedir socorro SAMU no painel Safe Vida, em notebook com IP fixo de intranet, não exige GPS de estação móvel. Hoje o login `ricardodavid@franca.sp.gov.br` é o rastreador da estação Bulança SAMU (`kind` MOBILE), e o botão responde "Permita o GPS nesta estação móvel para pedir socorro".
+  Evidência: relato do operador no UAT SL4, 23/09/2026 09:24. Consulta na base: estação Bulança SAMU, kind MOBILE, ativa, ligada a esse login.
+  Refs: plano SL (SL4, SL-R6, SL-R7). `apps/web/src/lib/sos-gps-policy.ts`. Executar só após o UAT.
+  <!-- glpi: plan_start="2026-09-25 13:00" plan_end="2026-10-03 18:00" -->
+
+- [ ] **PEND-20260923-003** Rodapé do painel: IP, usuário, data e hora
+  Módulo: `web`
+  Inserido em: `2026-09-23 09:24`
+  Corrigido em: `—`
+  Contexto: Refinamento do painel Safe Vida (Botão do Pânico), pedido no UAT SL4. O painel SAMU já mostra essa linha.
+  Critério: o rodapé do painel web traz, no mesmo formato do SAMU (`admin-layout.tsx`: faixa fixa, texto 11px, três campos), o IP da sessão (`/auth/client-info`), a identificação do usuário e a data e hora em `pt-BR`, atualizando o relógio.
+  Evidência: relato do operador no UAT SL4, 23/09/2026 09:24.
+  Refs: `samu-operacional/apps/web/src/layouts/admin-layout.tsx`. Executar só após o UAT.
+  <!-- glpi: plan_start="2026-09-25 13:00" plan_end="2026-10-03 18:00" -->
+
+- [ ] **PEND-20260923-004** Localização em segundo plano aborta alerta já gravado
+  Módulo: `mobile`
+  Inserido em: `2026-09-23 09:38`
+  Corrigido em: `—`
+  Contexto: UAT SL4 passo 6, VitaGuard do titular `owner+1778768532@example.com`. Ao pedir novo socorro o APK mostrou "Permissão de localização em segundo plano negada. Necessária para rastrear alerta ativo." O chamado já tinha sido gravado (`1ecec490-182b-4971-893f-3101a516036d`, status `ACKNOWLEDGED`, 23/09 09:34). O celular trata a ativação como falha e desliga o interruptor. No painel, a sala do alerta anterior continua fechada.
+  Critério: com a localização em segundo plano negada, o aplicativo não deixa um chamado ativo órfão no painel, ou conclui o alerta com aviso sem apresentar a ativação como erro total. A sala do chamado novo, enquanto `OPEN` ou `ACKNOWLEDGED`, aceita mensagem.
+  Evidência: relato do operador no UAT SL4, 23/09/2026 09:38. Evento na base às 09:34, reconhecido, sem `closed_at`.
+  Refs: `apps/mobile/lib/panic-tracking/task.ts` (`ensureLocationPermissions`), `apps/mobile/app/(tabs)/index.tsx` (`triggerPanic`). Executar só após o UAT.
+  <!-- glpi: plan_start="2026-09-25 13:00" plan_end="2026-10-03 18:00" -->
+
+- [ ] **PEND-20260923-005** Detalhes do usuário com fundo transparente
+  Módulo: `web`
+  Inserido em: `2026-09-23 10:05`
+  Corrigido em: `—`
+  Contexto: Fora do roteiro da sala. No painel Safe Vida, coluna Eventos ao vivo, o botão "i" abre a janela Detalhes do Usuário com plano de fundo transparente. O mapa e a lista aparecem misturados com o texto do quadro.
+  Critério: o quadro Detalhes do Usuário usa fundo sólido, e o texto não se mistura com o que está atrás. A classe `.user-detail-modal` hoje usa `background: var(--surface)` sem cor de reserva.
+  Evidência: relato do operador no UAT SL4, 23/09/2026 10:05.
+  Refs: `apps/web/src/pages/admin/events-map-page.tsx`, `apps/web/src/styles.css` (`.user-detail-modal`). Executar só após o UAT.
+  <!-- glpi: plan_start="2026-09-25 13:00" plan_end="2026-10-03 18:00" -->
+
+- [ ] **PEND-20260923-006** Código do evento no padrão do atendimento SAMU
+  Módulo: `backend`
+  Inserido em: `2026-09-23 10:05`
+  Corrigido em: `—`
+  Contexto: Fora do roteiro da sala. O evento do Botão do Pânico hoje é um UUID, sem código público. A transferência para atendimento SAMU precisa do mesmo padrão do protocolo SAMU.
+  Critério: o código do evento segue o Num_Atendimento do SAMU: data AAMMDD, sequência do dia com 4 dígitos e dígito verificador, 11 caracteres no total (exemplo `26091700011`). Esse código é o elo para importar o evento como atendimento.
+  Evidência: relato do operador no UAT SL4, 23/09/2026 10:05.
+  Refs: `samu-operacional/apps/backend/src/sigs/sigs-num-atendimento.ts`. Executar só após o UAT.
+  <!-- glpi: plan_start="2026-09-25 13:00" plan_end="2026-10-03 18:00" -->
+
+- [ ] **PEND-20260923-008** Preferências da sala de comunicação
+  Módulo: `mobile+backend`
+  Inserido em: `2026-09-23 13:00`
+  Corrigido em: `—`
+  Contexto: Em Configurações, Preferências, entre Modo discreto e Modo emergência de saúde. A sala é opcional. O titular decide se a ferramenta existe; cada papel decide a própria participação e se aceita conversa privada.
+  Critério:
+  1. "Permitir uso da Sala de comunicação interativa" aparece só para o titular. Nasce marcada se Modo discreto estiver desmarcado, e desmarcada se Modo discreto estiver marcado. O titular pode alterar a caixa depois, nos dois sentidos.
+  2. Abaixo, para cada papel, e só enquanto o titular mantiver o uso da sala: "Permitir MINHA inclusão/participação na Sala de comunicação" e "Permitir que conversem comigo no modo privado". As duas nascem marcadas.
+  3. Com o uso desligado pelo titular, contato e cuidador não entram na sala e não veem essas duas caixas. Com a inclusão desligada, a pessoa fica fora da sala. Com a conversa privada desligada, ninguém abre par com ela.
+  Evidência: relato do operador, 23/09/2026 13:00.
+  Refs: **PEND-20260923-001**. Preferências do VitaGuard.
+  <!-- glpi: plan_start="2026-09-23 13:00" plan_end="2026-10-03 18:00" -->
+
 ## Histórico (concluídas)
 
-_Nenhuma ainda._
+- [x] **PEND-20260923-007** Reunida na 001: quadro Polícia (190)
+  Módulo: `mobile`
+  Inserido em: `2026-09-23 10:22`
+  Corrigido em: `2026-09-23 12:22`
+  Contexto: O botão Ligar 190 deixou de ser pendência solta. O quadro "Contatar Polícia (190)" entra na aba 192 junto com "Central SAMU (192)" e "Sala de Comunicação".
+  Critério: executado dentro de **PEND-20260923-001**, item 1. Não tratar à parte.
+  Evidência: relato do operador, 23/09/2026 12:22.
+  Refs: **PEND-20260923-001**
+  <!-- glpi: plan_start="2026-09-23 10:22" plan_end="2026-09-23 12:22" real_end="2026-09-23 12:22" -->
