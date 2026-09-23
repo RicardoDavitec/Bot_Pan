@@ -6,6 +6,7 @@ import { AuditService } from '../audit/audit.service';
 import { EmergencyExpoPushService } from '../notifications/emergency-expo-push.service';
 import { SmsNotificationService } from '../notifications/sms-notification.service';
 import { CreatePanicEventDto, CreateSubEventDto } from './dto';
+import { PanicEventRoomService } from './panic-event-room.service';
 
 const panicEventSelect = {
   id: true,
@@ -61,6 +62,7 @@ export class PanicEventsService {
     private readonly auditService: AuditService,
     private readonly smsNotificationService: SmsNotificationService,
     private readonly emergencyExpoPush: EmergencyExpoPushService,
+    private readonly room: PanicEventRoomService,
   ) {}
 
   async create(userId: string, dto: CreatePanicEventDto, audioUrl?: string) {
@@ -173,6 +175,10 @@ export class PanicEventsService {
 
     // Emite evento para subscribers SSE
     this.emitLiveEvent(panicEvent);
+    this.room.seed(panicEvent.id).catch((error: unknown) => {
+      const msg = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Falha ao abrir a sala do evento ${panicEvent.id}: ${msg}`);
+    });
 
     return panicEvent;
   }

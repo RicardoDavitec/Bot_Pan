@@ -35,6 +35,7 @@ import { Roles } from '../auth/roles.decorator';
 import { Scopes } from '../auth/scopes.decorator';
 import { CreatePanicEventDto, CreateSubEventDto, AcknowledgeAlertDto, SamuImportDto } from './dto';
 import { PanicEventsService } from './panic-events.service';
+import { PanicEventRoomService } from './panic-event-room.service';
 
 const panicAudioUploadDir = join(process.cwd(), 'uploads', 'panic-audio');
 
@@ -62,7 +63,10 @@ function buildAudioUrl(req: any, filename: string) {
 @UseGuards(JwtAuthGuard)
 @Controller('panic-events')
 export class PanicEventsController {
-  constructor(private readonly panicEventsService: PanicEventsService) {}
+  constructor(
+    private readonly panicEventsService: PanicEventsService,
+    private readonly room: PanicEventRoomService,
+  ) {}
 
   @Post()
   @UseInterceptors(
@@ -188,6 +192,48 @@ export class PanicEventsController {
   @ApiOperation({ summary: '[M2M SAMU] Marca evento importado na CRU' })
   markImportedBySamu(@Param('id') id: string, @Body() dto: SamuImportDto) {
     return this.panicEventsService.markImportedBySamu(id, dto);
+  }
+
+  @Get('rooms')
+  @ApiOperation({ summary: 'Salas de socorro em que o usuario participa' })
+  listRooms(@Request() req: { user: { id: string } }) {
+    return this.room.listRooms(req.user.id);
+  }
+
+  @Get(':id/room')
+  @ApiOperation({ summary: 'Sala comum do evento de socorro' })
+  getRoom(@Request() req: { user: { id: string } }, @Param('id') id: string) {
+    return this.room.getRoom(req.user.id, id);
+  }
+
+  @Post(':id/room')
+  @ApiOperation({ summary: 'Mensagem na sala comum do evento' })
+  postRoom(
+    @Request() req: { user: { id: string } },
+    @Param('id') id: string,
+    @Body() body: { body?: string },
+  ) {
+    return this.room.postGroup(req.user.id, id, body.body ?? '');
+  }
+
+  @Get(':id/room/pair')
+  @ApiOperation({ summary: 'Conversa entre duas pessoas do evento' })
+  getPair(
+    @Request() req: { user: { id: string } },
+    @Param('id') id: string,
+    @Query('peerUserId') peerUserId: string,
+  ) {
+    return this.room.getPair(req.user.id, id, peerUserId);
+  }
+
+  @Post(':id/room/pair')
+  @ApiOperation({ summary: 'Mensagem entre duas pessoas do evento' })
+  postPair(
+    @Request() req: { user: { id: string } },
+    @Param('id') id: string,
+    @Body() body: { peerUserId?: string; body?: string },
+  ) {
+    return this.room.postPair(req.user.id, id, body.peerUserId ?? '', body.body ?? '');
   }
 
   @Get(':id')

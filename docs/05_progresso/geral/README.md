@@ -17,6 +17,7 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 
 | Data | Arquivo |
 |------|---------|
+| 2026-09-23 | [`SESSAO_2026-09-23_sala_socorro.md`](SESSAO_2026-09-23_sala_socorro.md) |
 | 2026-09-22 | [`SESSAO_2026-09-22_sobre_sala_socorro.md`](SESSAO_2026-09-22_sobre_sala_socorro.md) |
 | 2026-09-21 | [`SESSAO_2026-09-21_co_operadores_cuidador_chat.md`](SESSAO_2026-09-21_co_operadores_cuidador_chat.md) |
 | 2026-09-18 | [`SESSAO_2026-09-18_rf_sigs_apk.md`](SESSAO_2026-09-18_rf_sigs_apk.md) |

@@ -55,6 +55,8 @@ model User {
   directMessagesAsCaregiver  CaregiverDirectMessage[] @relation("DirectCaregiver")
   directMessagesAsAuthor     CaregiverDirectMessage[] @relation("DirectAuthor")
   trackedStations     Station[]             @relation("StationTracker")
+  panicRoomParticipants PanicEventParticipant[]
+  panicRoomMessages     PanicEventRoomMessage[]
 }
 
 enum StationKind {
@@ -435,9 +437,47 @@ model PanicEvent {
   readReceipts     PanicEventReadReceipt[]
   acknowledgements PanicEventAcknowledge[]
   escalationLogs   PanicEscalationLog[]
+  roomParticipants PanicEventParticipant[]
+  roomMessages     PanicEventRoomMessage[]
 
   @@index([userId, eventType])
   @@index([deviceId])
+}
+
+model PanicEventParticipant {
+  id           String   @id @default(uuid())
+  panicEventId String   @map("panic_event_id")
+  userId       String   @map("user_id")
+  role         String
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  panicEvent PanicEvent @relation(fields: [panicEventId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([panicEventId, userId])
+  @@index([userId])
+  @@map("PanicEventParticipant")
+}
+
+model PanicEventRoomMessage {
+  id             String   @id @default(uuid())
+  panicEventId   String   @map("panic_event_id")
+  authorUserId   String?  @map("author_user_id")
+  authorRole     String   @map("author_role")
+  authorName     String   @map("author_name")
+  body           String
+  channel        String   @default("GROUP")
+  pairLowUserId  String?  @map("pair_low_user_id")
+  pairHighUserId String?  @map("pair_high_user_id")
+  samuMessageId  String?  @unique @map("samu_message_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  panicEvent PanicEvent @relation(fields: [panicEventId], references: [id], onDelete: Cascade)
+  author     User?      @relation(fields: [authorUserId], references: [id], onDelete: SetNull)
+
+  @@index([panicEventId, channel, createdAt])
+  @@index([panicEventId, pairLowUserId, pairHighUserId, createdAt])
+  @@map("PanicEventRoomMessage")
 }
 
 model PanicEventReadReceipt {

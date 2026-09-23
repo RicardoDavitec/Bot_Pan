@@ -24,6 +24,7 @@ import {
 } from '../../lib/google-map-poi-styles';
 import { LiveEvent, canAdminAcknowledgeStatus, statusLabel } from './live-events-types';
 import { EventsLiveSamuColumn } from '../../components/samu/events-live-samu-column';
+import { EventRoomPanel } from '../../components/events/event-room-panel';
 import { useSamuCapabilities } from '../../hooks/use-samu-capabilities';
 import { hasAnySamuCruAction } from '../../lib/samu-capabilities';
 
@@ -263,6 +264,7 @@ export function EventsMapPage() {
   const [listScrollTop, setListScrollTop] = useState<number>(persistedUiState.listScrollTop);
   const [viewUserId, setViewUserId] = useState<string | null>(null);
   const [pendingRecognition, setPendingRecognition] = useState<LiveEvent | null>(null);
+  const [roomEventId, setRoomEventId] = useState<string | null>(null);
   const [isRecognizing, setIsRecognizing] = useState(false);
   const [mapStations, setMapStations] = useState<LiveMapStation[]>([]);
   const [mapPoiFlags, setMapPoiFlags] = useState<MapPoiFlags>(DEFAULT_MAP_POI_FLAGS);
@@ -754,6 +756,14 @@ export function EventsMapPage() {
           >
             Reconhecer selecionado
           </button>
+          <button
+            className="btn btn-sm btn-primary"
+            type="button"
+            disabled={!effectiveSelectedEventId}
+            onClick={() => setRoomEventId(effectiveSelectedEventId)}
+          >
+            Sala do socorro
+          </button>
           <select
             className="select-sm"
             value={historyFilter}
@@ -797,6 +807,8 @@ export function EventsMapPage() {
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
+
+      {roomEventId ? <EventRoomPanel eventId={roomEventId} onClose={() => setRoomEventId(null)} /> : null}
 
       {activeAlarmEvent && (
         <EmergencyAlarmBanner

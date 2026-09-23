@@ -11,6 +11,6 @@ import { SamuIntegrationsController } from './samu-integrations.controller';
   imports: [AuthModule],
   controllers: [SamuIntegrationsController],
   providers: [SamuApiClient, SamuCapabilitiesService, SamuSosService, SamuChatService, SamuSigsProxyService],
-  exports: [SamuCapabilitiesService],
+  exports: [SamuCapabilitiesService, SamuChatService],
 })
 export class SamuModule {}

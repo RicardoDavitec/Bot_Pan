@@ -15,7 +15,7 @@ Congelado na criação do `PanicEvent` (não acompanha exclusão de contato no m
 
 Contato sem usuário no aplicativo não entra.
 
-Hoje `findReceivedOne` só deixa o cuidador ver evento `eventType = HEALTH`. SL0.P1 decide se a sala do cuidador abre também em evento `PANIC` do titular ao qual ele está vinculado. Até essa decisão, não alargar o acesso ao evento inteiro; só à sala, se o PO confirmar na manhã de 23/09.
+Decisão 23/09: o cuidador entra na sala de qualquer evento do titular vinculado (`CaregiverHealthUser` ativo). A ficha completa do evento (`findReceivedOne`) continua só para `HEALTH`. O cuidador abre a sala pela lista «Salas de socorro», que não devolve áudio nem mapa.
 
 ## Mensagens
 

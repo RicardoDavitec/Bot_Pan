@@ -215,6 +215,8 @@ function RootLayoutContent() {
         <Stack.Screen name="alert-permissions" options={{ title: 'Permissoes de alerta' }} />
         <Stack.Screen name="buscar-cuidador" options={{ title: 'Buscar cuidador' }} />
         <Stack.Screen name="cuidador-chat" options={{ title: 'Chat com cuidador' }} />
+        <Stack.Screen name="evento-sala" options={{ title: 'Sala do socorro' }} />
+        <Stack.Screen name="evento-salas" options={{ title: 'Salas de socorro' }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
 

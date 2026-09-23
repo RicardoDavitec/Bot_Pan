@@ -1,0 +1,148 @@
+import { useCallback, useEffect, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { AppTextInput } from '@/components/AppTextInput';
+import { panicEvents } from '@/lib/api';
+import { colors, spacing, radius, typography } from '@/lib/theme';
+
+type Message = {
+  id: string;
+  body: string;
+  authorUserId: string | null;
+  authorRole: string;
+  authorName: string;
+};
+
+const ROLE_LABEL: Record<string, string> = {
+  TITULAR: 'Titular',
+  CONTACT: 'Contato',
+  CAREGIVER: 'Cuidador',
+  OPERATOR: 'Operador',
+  SAMU: 'SAMU',
+};
+
+export default function EventRoomScreen() {
+  const params = useLocalSearchParams<{ id?: string }>();
+  const eventId = params.id ?? '';
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [participants, setParticipants] = useState<{ userId: string; name: string; role: string }[]>([]);
+  const [selfUserId, setSelfUserId] = useState('');
+  const [peerUserId, setPeerUserId] = useState('');
+  const [writable, setWritable] = useState(false);
+  const [body, setBody] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    if (!eventId) return;
+    const data = peerUserId
+      ? await panicEvents.roomPair(eventId, peerUserId)
+      : await panicEvents.room(eventId);
+    setMessages(data.messages);
+    setWritable(data.writable);
+    setSelfUserId(data.selfUserId);
+    if ('participants' in data && data.participants) setParticipants(data.participants);
+  }, [eventId, peerUserId]);
+
+  useEffect(() => {
+    let stop = false;
+    const tick = () => {
+      load()
+        .then(() => {
+          if (!stop) setError('');
+        })
+        .catch((err: unknown) => {
+          if (!stop) setError(err instanceof Error ? err.message : 'Falha ao abrir a sala');
+        })
+        .finally(() => {
+          if (!stop) setLoading(false);
+        });
+    };
+    tick();
+    const timer = setInterval(tick, 4000);
+    return () => {
+      stop = true;
+      clearInterval(timer);
+    };
+  }, [load]);
+
+  async function send() {
+    const text = body.trim();
+    if (!text || !writable) return;
+    if (peerUserId) await panicEvents.postRoomPair(eventId, peerUserId, text);
+    else await panicEvents.postRoom(eventId, text);
+    setBody('');
+    await load();
+  }
+
+  const others = participants.filter((item) => item.userId !== selfUserId);
+
+  return (
+    <View style={styles.flex}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.title}>{peerUserId ? 'Conversa entre duas pessoas' : 'Sala do socorro'}</Text>
+        <Text style={styles.hint}>
+          {writable ? 'Atualiza sozinha enquanto o evento estiver aberto.' : 'Evento encerrado. Somente leitura.'}
+        </Text>
+        {loading ? <ActivityIndicator color={colors.primary} /> : null}
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.peers}>
+          <TouchableOpacity style={[styles.chip, !peerUserId && styles.chipOn]} onPress={() => setPeerUserId('')}>
+            <Text style={styles.chipText}>Sala comum</Text>
+          </TouchableOpacity>
+          {others.map((item) => (
+            <TouchableOpacity
+              key={item.userId}
+              style={[styles.chip, peerUserId === item.userId && styles.chipOn]}
+              onPress={() => setPeerUserId(item.userId)}
+            >
+              <Text style={styles.chipText}>
+                {item.name} ({ROLE_LABEL[item.role] ?? item.role})
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+        {messages.map((message) => (
+          <View key={message.id} style={styles.bubble}>
+            <Text style={styles.author}>
+              {message.authorName} · {ROLE_LABEL[message.authorRole] ?? message.authorRole}
+            </Text>
+            <Text style={styles.body}>{message.body}</Text>
+          </View>
+        ))}
+      </ScrollView>
+      <View style={styles.row}>
+        <AppTextInput
+          style={styles.input}
+          value={body}
+          editable={writable}
+          onChangeText={setBody}
+          placeholder={writable ? 'Escreva uma mensagem' : 'Sala fechada'}
+          placeholderTextColor={colors.gray}
+        />
+        <TouchableOpacity style={styles.send} onPress={() => void send()} disabled={!writable}>
+          <Text style={styles.sendText}>Enviar</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.lg, gap: spacing.sm },
+  title: { ...typography.section, color: colors.text },
+  hint: { ...typography.bodySmall, color: colors.gray },
+  error: { ...typography.bodySmall, color: colors.error },
+  peers: { gap: spacing.sm, paddingVertical: spacing.xs },
+  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, padding: spacing.sm },
+  chipOn: { backgroundColor: colors.primary },
+  chipText: { ...typography.caption, color: colors.text },
+  bubble: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, padding: spacing.sm },
+  author: { ...typography.caption, color: colors.primary, fontWeight: '700' },
+  body: { ...typography.body, color: colors.text },
+  row: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md, alignItems: 'center' },
+  input: { flex: 1, borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, padding: spacing.sm, color: colors.text },
+  send: { backgroundColor: colors.primary, borderRadius: radius.sm, padding: spacing.sm },
+  sendText: { ...typography.button, color: colors.onPrimary },
+});

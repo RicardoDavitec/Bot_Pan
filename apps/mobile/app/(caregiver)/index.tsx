@@ -85,6 +85,11 @@ export default function CaregiverHomeScreen() {
         </Text>
       </View>
 
+      <TouchableOpacity style={styles.card} onPress={() => router.push('/evento-salas')}>
+        <Text style={styles.cardTitle}>Salas de socorro</Text>
+        <Text style={styles.muted}>Eventos abertos dos titulares vinculados, sem sair do aplicativo.</Text>
+      </TouchableOpacity>
+
       <View style={styles.statsRow}>
         <View style={styles.statCard}>
           <Ionicons name="people" size={22} color={colors.primary} />

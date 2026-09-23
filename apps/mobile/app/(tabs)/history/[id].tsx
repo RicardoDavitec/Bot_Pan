@@ -110,6 +110,12 @@ export default function HistoryDetailScreen() {
     <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: spacing.xl }}>
       <View style={styles.card}>
         <Text style={styles.title}>Detalhes do chamado</Text>
+        <TouchableOpacity
+          style={styles.audioButton}
+          onPress={() => router.push({ pathname: '/evento-sala', params: { id: event.id } })}
+        >
+          <Text style={styles.audioButtonText}>Sala do socorro</Text>
+        </TouchableOpacity>
         <Text style={styles.meta}>{date}</Text>
         <Text style={styles.meta}>📍 {address}</Text>
         {event.audioUrl ? (

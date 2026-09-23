@@ -181,6 +181,13 @@ export default function ReceivedDetailScreen() {
       )}
 
       <View style={styles.info}>
+        <TouchableOpacity
+          style={styles.backToAlertsButton}
+          onPress={() => router.push({ pathname: '/evento-sala', params: { id: event.id } })}
+        >
+          <Ionicons name="chatbubbles-outline" size={16} color={colors.link} style={{ marginRight: 6 }} />
+          <Text style={styles.backToAlertsText}>Sala do socorro</Text>
+        </TouchableOpacity>
         <TouchableOpacity style={styles.backToAlertsButton} onPress={() => router.replace('/(tabs)/received')}>
           <Ionicons name="arrow-back" size={16} color={colors.link} style={{ marginRight: 6 }} />
           <Text style={styles.backToAlertsText}>Voltar para Alertas</Text>

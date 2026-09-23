@@ -665,6 +665,32 @@ export const panicEvents = {
         body: JSON.stringify({ status }),
       },
     ),
+  rooms: () =>
+    api<{ id: string; status: string; eventType: string; createdAt: string; titularName: string; role: string }[]>(
+      '/panic-events/rooms',
+    ),
+  room: (id: string) =>
+    api<{
+      status: string;
+      writable: boolean;
+      selfUserId: string;
+      participants: { userId: string; name: string; role: string }[];
+      messages: { id: string; body: string; authorUserId: string | null; authorRole: string; authorName: string; createdAt: string }[];
+    }>(`/panic-events/${id}/room`),
+  postRoom: (id: string, body: string) =>
+    api(`/panic-events/${id}/room`, { method: 'POST', body: JSON.stringify({ body }) }),
+  roomPair: (id: string, peerUserId: string) =>
+    api<{
+      writable: boolean;
+      selfUserId: string;
+      peerName: string;
+      messages: { id: string; body: string; authorUserId: string | null; authorRole: string; authorName: string; createdAt: string }[];
+    }>(`/panic-events/${id}/room/pair?peerUserId=${encodeURIComponent(peerUserId)}`),
+  postRoomPair: (id: string, peerUserId: string, body: string) =>
+    api(`/panic-events/${id}/room/pair`, {
+      method: 'POST',
+      body: JSON.stringify({ peerUserId, body }),
+    }),
   close: (id: string) => api<PanicEventReceived>(`/panic-events/${id}/close`, { method: 'PATCH' }),
   createSubEvent: (
     id: string,
