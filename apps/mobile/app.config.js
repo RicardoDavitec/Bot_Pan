@@ -27,7 +27,7 @@ module.exports = {
   expo: {
     name: appName,
     slug: 'vitaguard-franca',
-    version: '2.14',
+    version: '2.15',
     orientation: 'portrait',
     // Troca de ícone só é viável via build (não muda em runtime no Expo Go).
     // Para usar: coloque um arquivo ./assets/icon-disguised.png e rode com EXPO_PUBLIC_DISGUISE_ICON=1
@@ -73,7 +73,7 @@ module.exports = {
         backgroundColor: '#ffffff',
       },
       package: androidPackage,
-      versionCode: 55,
+      versionCode: 56,
       softwareKeyboardLayoutMode: 'resize',
       googleServicesFile: './google-services.json',
       permissions: [
