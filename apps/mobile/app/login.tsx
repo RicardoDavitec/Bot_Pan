@@ -8,6 +8,7 @@ import {
   KeyboardAvoidingView,
   ScrollView,
   Keyboard,
+  Linking,
 } from 'react-native';
 import { AppTextInput } from '@/components/AppTextInput';
 import { Ionicons } from '@expo/vector-icons';
@@ -227,24 +228,30 @@ export default function LoginScreen() {
           >
             <Text style={styles.buttonText}>{loading ? 'Entrando...' : 'Entrar'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.termsRow}
-            onPress={() => {
-              const next = !termsAccepted;
-              setTermsAccepted(next);
-              AsyncStorage.setItem('@panico_terms_accepted', next ? '1' : '0').catch(() => {});
-            }}
-          >
-            <View
-              style={[
-                styles.checkbox,
-                { backgroundColor: termsAccepted ? colors.primary : 'transparent', borderColor: colors.primary },
-              ]}
-            />
-            <Text style={styles.termsText}>
+          <View style={styles.termsRow}>
+            <TouchableOpacity
+              onPress={() => {
+                const next = !termsAccepted;
+                setTermsAccepted(next);
+                AsyncStorage.setItem('@panico_terms_accepted', next ? '1' : '0').catch(() => {});
+              }}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: termsAccepted }}
+            >
+              <View
+                style={[
+                  styles.checkbox,
+                  { backgroundColor: termsAccepted ? colors.primary : 'transparent', borderColor: colors.primary },
+                ]}
+              />
+            </TouchableOpacity>
+            <Text
+              style={[styles.termsText, styles.termsLink]}
+              onPress={() => void Linking.openURL('https://panico.franca.sp.gov.br/politicas/')}
+            >
               Li e aceito os termos de uso, incluindo a gravação de voz e o uso da minha localização em caso de emergência.
             </Text>
-          </TouchableOpacity>
+          </View>
         </View>
 
         <TouchableOpacity style={styles.registerLink} onPress={() => router.push('/forgot-password')}>
@@ -365,6 +372,10 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.gray,
     flex: 1,
+  },
+  termsLink: {
+    color: colors.primary,
+    textDecorationLine: 'underline',
   },
   registerLink: {
     alignItems: 'center',

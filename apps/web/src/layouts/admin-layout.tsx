@@ -146,15 +146,6 @@ export function AdminLayout() {
               <NavLink to="/admin/sobre" className={navClass}>
                 Sobre
               </NavLink>
-
-              <a
-                href="/politicas/"
-                target="_blank"
-                rel="noreferrer"
-                className="sidebar-link sidebar-link-external"
-              >
-                Documentos Públicos ↗
-              </a>
             </nav>
 
             <div className="sidebar-footer">

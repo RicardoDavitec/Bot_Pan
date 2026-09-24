@@ -22,6 +22,9 @@
 | PEND-20260923-010 | [x] | mobile | 2026-09-23 16:53 | 2026-09-24 06:45 | Campo da sala encoberto pelo rodapé e pelo teclado |
 | PEND-20260923-011 | [x] | mobile+web+backend | 2026-09-23 16:53 | 2026-09-24 06:45 | Alarme ao criar a sala nos demais envolvidos |
 | PEND-20260923-012 | [x] | web | 2026-09-23 16:53 | 2026-09-24 06:45 | Duas salas recolhíveis e rótulos em português |
+| PEND-20260924-001 | [x] | mobile | 2026-09-24 09:14 | 2026-09-24 11:15 | Termos de uso do login abrem as políticas |
+| PEND-20260924-002 | [x] | web | 2026-09-24 09:14 | 2026-09-24 11:15 | Políticas dos serviços públicos de segurança e saúde |
+| PEND-20260924-003 | [x] | web | 2026-09-24 09:14 | 2026-09-24 11:15 | Documentos Públicos dentro da página Sobre |
 
 ## Pendências
 
@@ -185,6 +188,42 @@
   Evidência: relato do operador, 23/09/2026 16:53, itens 2.1 a 2.4. A frase em inglês está em `event-room-panel.tsx` (`Evento ${status}`).
   Refs: **PEND-20260923-001**. `apps/web/src/components/samu/events-live-samu-column.tsx`, `apps/web/src/components/events/event-room-panel.tsx`.
   <!-- glpi: plan_start="2026-09-23 16:53" plan_end="2026-10-03 18:00" real_start="2026-09-24 06:31" real_end="2026-09-24 06:45" -->
+
+- [x] **PEND-20260924-001** Termos de uso do login abrem as políticas
+  Módulo: `mobile`
+  Inserido em: `2026-09-24 09:14`
+  Corrigido em: `2026-09-24 11:15`
+  Contexto: No quadro de entrada do VitaGuard (login e cadastro), o texto "Li e aceito os termos de uso, incluindo a gravação de voz e o uso da minha localização em caso de emergência." é só um rótulo. O usuário não abre os documentos antes de marcar.
+  Critério: o rótulo é um link. Ao tocar, o aplicativo abre e mostra os documentos em `https://panico.franca.sp.gov.br/politicas/`. O checkbox continua obrigatório para entrar e para se cadastrar.
+  Evidência: relato do operador, 24/09/2026 09:14. Texto em `apps/mobile/app/login.tsx` e `apps/mobile/app/register.tsx`.
+  Refs: **PEND-20260924-002**. Espelho SAMU **PEND-20260924-001**.
+  <!-- glpi: plan_start="2026-09-24 09:14" plan_end="2026-10-10 18:00" real_start="2026-09-24 11:08" real_end="2026-09-24 11:15" -->
+
+- [x] **PEND-20260924-002** Políticas dos serviços públicos de segurança e saúde
+  Módulo: `web`
+  Inserido em: `2026-09-24 09:14`
+  Corrigido em: `2026-09-24 11:15`
+  Contexto: A página `https://panico.franca.sp.gov.br/politicas/` e os documentos ligados a ela são o texto oficial do Botão do Pânico (painel web e aplicativos), serviço público da Prefeitura Municipal de Franca, departamento de Tecnologia e Informática. O serviço mistura segurança pública e saúde pública; o texto não pode tratar os dois como a mesma coisa.
+  Critério:
+  1. A página e os documentos (uso e privacidade, permissões, exclusão de dados e demais já publicados) atendem à legislação brasileira vigente, em especial a LGPD (Lei 13.709/2018): finalidade, base de tratamento, cookies com aceite e recusa, direito de exclusão, identificação do encarregado e contato.
+  2. O conjunto é apresentado como serviço público municipal. Segurança pública e saúde pública ficam em trechos distintos, cada um só com o que o sistema realmente faz.
+  3. Segurança pública: alerta de pânico, localização e gravação de voz em emergência, e o contato com a polícia (190). Não atribuir a esse trecho o atendimento clínico do SAMU.
+  4. Saúde pública: pedido de socorro de saúde e o contato com o SAMU (192), inclusive dado de saúde. Não atribuir a esse trecho o acionamento policial.
+  5. Dado de localização, voz e dado de saúde só aparecem na finalidade do serviço que os usa, com a base legal correspondente.
+  Referências: [portal da Prefeitura](https://www3.franca.sp.gov.br/), [Política de Privacidade e Cookies](https://www3.franca.sp.gov.br/noticia/30761/poltica-de-privacidade-e-cookies.html) e [Carta de Serviços — Transparência](https://www3.franca.sp.gov.br/cartadeservicos/servicos/categoria/transparncia).
+  Evidência: relato do operador, 24/09/2026 09:14. Revisão 24/09/2026 09:20: incluir serviços públicos, com critério separado para segurança e saúde. Encarregado municipal citado na política de cookies: Cristiane de Melo Castro Masui, cristianemasui@franca.sp.gov.br, (16) 3711-9574.
+  Refs: `apps/web/src/pages/public/policies-page.tsx`, `apps/web/src/pages/portal/documents-page.tsx`. Espelho SAMU **PEND-20260924-002**.
+  <!-- glpi: plan_start="2026-09-24 09:14" plan_end="2026-10-10 18:00" real_start="2026-09-24 11:08" real_end="2026-09-24 11:15" -->
+
+- [x] **PEND-20260924-003** Documentos Públicos dentro da página Sobre
+  Módulo: `web`
+  Inserido em: `2026-09-24 09:14`
+  Corrigido em: `2026-09-24 11:15`
+  Contexto: O item "Documentos Públicos" está na coluna do menu principal do painel e abre `/politicas/`.
+  Critério: o link sai da coluna do menu principal e fica dentro da página Sobre. A página Sobre abre os documentos públicos. O endereço `/politicas/` continua acessível pelo link.
+  Evidência: relato do operador, 24/09/2026 09:14. Menu em `apps/web/src/layouts/admin-layout.tsx` e `admin-mobile-nav.tsx`. Página Sobre em `apps/web/src/pages/admin/admin-about-page.tsx`.
+  Refs: **PEND-20260924-002**. Espelho SAMU **PEND-20260924-003**.
+  <!-- glpi: plan_start="2026-09-24 09:14" plan_end="2026-10-10 18:00" real_start="2026-09-24 11:08" real_end="2026-09-24 11:15" -->
 
 ## Histórico (concluídas)
 

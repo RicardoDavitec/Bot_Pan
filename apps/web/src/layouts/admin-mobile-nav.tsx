@@ -91,14 +91,6 @@ export function AdminMobileNav({ moreOpen, onToggleMore, onCloseMore }: AdminMob
             <NavLink to="/admin/sobre" className={drawerLinkClass} onClick={onCloseMore}>
               Sobre
             </NavLink>
-            <a
-              href="/politicas/"
-              target="_blank"
-              rel="noreferrer"
-              className="admin-mobile-more-link admin-mobile-more-link-external"
-            >
-              Documentos publicos
-            </a>
           </nav>
           <div className="admin-mobile-more-footer">
             {user && (

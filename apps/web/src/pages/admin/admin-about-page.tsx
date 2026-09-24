@@ -45,6 +45,14 @@ export function AdminAboutPage() {
           { label: 'Descrição', value: MOBILE_APP.description },
         ]}
       />
+      <section className="card" style={{ marginBottom: 16 }}>
+        <h2 style={{ marginTop: 0 }}>Documentos Públicos</h2>
+        <p>
+          <a href="/politicas/" target="_blank" rel="noreferrer">
+            Políticas de privacidade, permissões e exclusão de dados
+          </a>
+        </p>
+      </section>
       <section className="card">
         <p>
           <strong>Desenvolvimento:</strong> {CREDITS.development}
