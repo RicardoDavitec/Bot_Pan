@@ -16,7 +16,7 @@ import {
   Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { auth, contacts, devices, setToken, stations, type StationProfile, type SupportLink, type UserDevice } from '@/lib/api';
+import { auth, contacts, devices, setToken, stations, type SigsCadastroFields, type StationProfile, type SupportLink, type UserDevice } from '@/lib/api';
 import { fetchAddressByCep } from '@/lib/viacep';
 import { missingAddressMessage, SKIP_ADDRESS_LABEL, SKIP_ADDRESS_WARNING, SUS_ADDRESS_NOTICE } from '@/lib/address-cadastro';
 import { clearStorage } from '@/lib/storage';
@@ -99,6 +99,8 @@ export default function ProfileScreen() {
   const [state, setState] = useState('');
   const [loadingCep, setLoadingCep] = useState(false);
   const [skipAddress, setSkipAddress] = useState(false);
+  const [importingSigs, setImportingSigs] = useState(false);
+  const [sigsCandidates, setSigsCandidates] = useState<SigsCadastroFields[] | null>(null);
   const [disguiseMode, setDisguiseModeState] = useState(false);
   const [roomToolEnabled, setRoomToolEnabled] = useState(true);
   const [roomJoinEnabled, setRoomJoinEnabled] = useState(true);
@@ -150,8 +152,7 @@ export default function ProfileScreen() {
         setNeighborhood(u.neighborhood ?? '');
         setCity(u.city ?? '');
         setState(u.state ?? '');
-        const hasAddress = Boolean(u.cep || u.street || u.number || u.neighborhood || u.city || u.state);
-        setSkipAddress(!hasAddress);
+        setSkipAddress(false);
         const floatingProfile: UserFloatingProfile = u.supportOnly ? 'contact' : 'emitter';
         void getUserFloatingBubbleEnabled(floatingProfile).then(setFloatingEnabled).catch(() => {});
         const localIdentifier = await buildDeviceIdentifier(u.id);
@@ -211,6 +212,44 @@ export default function ProfileScreen() {
       }
     } finally {
       setLoadingCep(false);
+    }
+  }
+
+  function applySigsFields(fields: SigsCadastroFields) {
+    const parts = fields.name.trim().split(/\s+/);
+    if (parts[0]) setFirstName(parts[0]);
+    if (parts.length > 1) setLastName(parts.slice(1).join(' '));
+    if (fields.cep) {
+      const digits = fields.cep.replace(/\D/g, '').slice(0, 8);
+      setCep(digits.length <= 5 ? digits : `${digits.slice(0, 5)}-${digits.slice(5)}`);
+    }
+    if (fields.street) setStreet(fields.street);
+    if (fields.number) setNumber(fields.number);
+    if (fields.neighborhood) setNeighborhood(fields.neighborhood);
+    if (fields.city) setCity(fields.city);
+    if (fields.state) setState(fields.state);
+    setSkipAddress(false);
+    setSigsCandidates(null);
+    setError('');
+  }
+
+  async function handleImportSigs() {
+    setImportingSigs(true);
+    setError('');
+    setSigsCandidates(null);
+    try {
+      const result = await auth.lookupSigsCadastro();
+      if (result.mode === 'cpf') {
+        applySigsFields(result.fields);
+      } else if (result.mode === 'choose') {
+        setSigsCandidates(result.candidates);
+      } else {
+        setError('Nenhum cadastro SIGS encontrado para este CPF ou nome.');
+      }
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Falha ao importar dados do SIGS');
+    } finally {
+      setImportingSigs(false);
     }
   }
 
@@ -693,6 +732,27 @@ export default function ProfileScreen() {
           <Text style={styles.termsText}>{SKIP_ADDRESS_LABEL}</Text>
         </TouchableOpacity>
         {skipAddress ? <Text style={styles.susNotice}>{SKIP_ADDRESS_WARNING}</Text> : null}
+        <TouchableOpacity
+          style={[styles.button, importingSigs && styles.buttonDisabled]}
+          onPress={() => void handleImportSigs()}
+          disabled={importingSigs}
+        >
+          <Text style={styles.buttonText}>{importingSigs ? 'Importando...' : 'Importar dados'}</Text>
+        </TouchableOpacity>
+        {sigsCandidates ? (
+          <View style={{ marginTop: spacing.sm }}>
+            <Text style={styles.hint}>CPF não encontrado. Selecione o nome mais parecido:</Text>
+            {sigsCandidates.map((candidate) => (
+              <TouchableOpacity
+                key={candidate.matricula}
+                style={[styles.linkButton, { marginTop: spacing.xs }]}
+                onPress={() => applySigsFields(candidate)}
+              >
+                <Text style={styles.linkText}>{candidate.displayName}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : null}
         <Text style={styles.label}>{skipAddress ? 'CEP' : 'CEP *'}</Text>
       <AppTextInput
         style={styles.input}

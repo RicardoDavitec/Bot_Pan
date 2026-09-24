@@ -103,3 +103,30 @@ export function profileOptionsForActor(actor: {
 
   return all.filter((opt) => allowed.has(opt.value));
 }
+
+/** Perfis que o operador pode atribuir ao aprovar um cadastro pendente. */
+export function approvalProfileOptionsForActor(actor: {
+  role: string;
+  supportOnly?: boolean;
+  service?: string;
+} | null): Array<{ value: UserProfileOption; label: string }> {
+  if (!actor) return [];
+  if (actor.role === 'ADMIN_MASTER') return TITULAR_PROFILE_OPTIONS;
+
+  const branch =
+    actor.service === 'BOTH'
+      ? 'BOTH'
+      : actor.service === 'HEALTH' || actor.supportOnly
+        ? 'HEALTH'
+        : actor.role === 'ADMIN'
+          ? 'PANIC'
+          : null;
+  if (!branch) return [];
+
+  const allowed = new Set<UserProfileOption>();
+  if (branch === 'PANIC' || branch === 'BOTH') allowed.add('USER_PANIC');
+  if (branch === 'HEALTH' || branch === 'BOTH') allowed.add('USER_HEALTH');
+  if (branch === 'BOTH') allowed.add('USER_BOTH');
+
+  return TITULAR_PROFILE_OPTIONS.filter((opt) => allowed.has(opt.value));
+}

@@ -17,6 +17,7 @@ import {
   ServiceTokenDto,
 } from './dto';
 import { normalizeCpf, normalizeEmail, isBcryptHash } from './auth-credentials.util';
+import { SigsCadastroImportService } from '../integrations/samu/sigs-cadastro-import.service';
 
 const INVITED_INITIAL_PASSWORD = 'Trocar123!';
 const INVITED_LEGACY_PASSWORDS = ['trocar1'];
@@ -34,6 +35,7 @@ export class AuthService {
     private configService: ConfigService,
     @Inject(forwardRef(() => ContactsService))
     private contactsService: ContactsService,
+    private sigsCadastro: SigsCadastroImportService,
   ) {}
 
   /**
@@ -91,11 +93,16 @@ export class AuthService {
       }
     }
 
+    await this.sigsCadastro.importIfEnabled(user.id);
     const tokens = await this.generateTokens(user.id);
     return {
       ...tokens,
       mustChangePassword: user.mustChangePassword,
     };
+  }
+
+  lookupSigsCadastro(userId: string) {
+    return this.sigsCadastro.lookupForUser(userId);
   }
 
   /**
@@ -144,6 +151,7 @@ export class AuthService {
         });
 
         // Novo cadastro substitui vínculos antigos de contatos para evitar dados obsoletos.
+        await this.sigsCadastro.importIfEnabled(reactivated.id);
         await this.prisma.emergencyContact.deleteMany({ where: { userId: reactivated.id } });
 
         const notFoundCpfs = await this.linkEmergencyContactsFromCpfs(
@@ -198,6 +206,7 @@ export class AuthService {
           },
         });
 
+        await this.sigsCadastro.importIfEnabled(updated.id);
         await this.contactsService.replicateUserToEmergencyContacts(updated.id);
 
         const notFoundCpfs = await this.linkEmergencyContactsFromCpfs(
@@ -248,6 +257,7 @@ export class AuthService {
         await this.prisma.caregiverProfile.create({
           data: { userId: user.id, active: true },
         });
+        await this.sigsCadastro.importIfEnabled(user.id);
 
         if (isPublicSignup) {
           return {
@@ -289,6 +299,7 @@ export class AuthService {
         },
       });
 
+      await this.sigsCadastro.importIfEnabled(user.id);
       const notFoundCpfs = await this.linkEmergencyContactsFromCpfs(
         user.id,
         this.normalizeContactCpfs(dto.contactCpfs, user.cpf, dto.supportOnly ?? false),
@@ -846,6 +857,7 @@ export class AuthService {
       data: { lastSeenAt: now },
     });
 
+    await this.sigsCadastro.importIfEnabled(matchedDevice.user.id);
     return this.generateTokens(matchedDevice.user.id);
   }
 }

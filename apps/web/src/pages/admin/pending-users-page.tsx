@@ -4,10 +4,9 @@ import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 import { SigsPatientSearchModal } from '../../components/sigs/sigs-patient-search-modal';
 import { uiGlyph } from '../../lib/ui-glyphs';
 import {
+  approvalProfileOptionsForActor,
   profileToPayload,
   serviceRequiresSigs,
-  TITULAR_PROFILE_OPTIONS,
-  userToProfileOption,
   type UserProfileOption,
 } from '../../lib/titular-profile';
 
@@ -23,7 +22,7 @@ interface PendingUser {
   createdAt: string;
 }
 
-type Draft = { profile: UserProfileOption; sigsMatricula: string };
+type Draft = { profile: UserProfileOption | ''; sigsMatricula: string };
 
 export function PendingUsersPage() {
   const { user, apiClient } = useAuth();
@@ -34,7 +33,8 @@ export function PendingUsersPage() {
   const [processing, setProcessing] = useState<string | null>(null);
   const [sigsTarget, setSigsTarget] = useState<string | null>(null);
 
-  const isAdminMaster = user?.role === 'ADMIN_MASTER';
+  const canApprove = user?.role === 'ADMIN' || user?.role === 'ADMIN_MASTER';
+  const approvalProfiles = approvalProfileOptionsForActor(user);
 
   async function load() {
     setLoading(true);
@@ -47,7 +47,7 @@ export function PendingUsersPage() {
           data.map((row) => [
             row.id,
             {
-              profile: userToProfileOption(row),
+              profile: '',
               sigsMatricula: row.sigsMatricula ?? '',
             },
           ]),
@@ -67,7 +67,11 @@ export function PendingUsersPage() {
 
   async function handleDecision(userId: string, status: 'ACTIVE' | 'REJECTED') {
     const draft = drafts[userId];
-    const payload = draft ? profileToPayload(draft.profile) : { service: 'PANIC' as const };
+    if (status === 'ACTIVE' && !draft?.profile) {
+      setError('Defina o perfil antes de aprovar.');
+      return;
+    }
+    const payload = draft?.profile ? profileToPayload(draft.profile) : { role: 'USER' as const, supportOnly: false, service: 'PANIC' as const };
     if (status === 'ACTIVE' && serviceRequiresSigs(payload.service) && !draft?.sigsMatricula.trim()) {
       setError('Titular saúde / pânico & saúde exige matrícula SIGS antes de aprovar.');
       return;
@@ -79,7 +83,9 @@ export function PendingUsersPage() {
         method: 'PATCH',
         body: JSON.stringify({
           accountStatus: status,
-          service: payload.service,
+          ...(status === 'ACTIVE'
+            ? { role: payload.role, supportOnly: payload.supportOnly, service: payload.service }
+            : {}),
           sigsMatricula: draft?.sigsMatricula || undefined,
         }),
       });
@@ -95,7 +101,7 @@ export function PendingUsersPage() {
     <>
       <div className="page-header">
         <h2>Usuários Pendentes de Aprovação</h2>
-        <p>Escolha o perfil titular e, se for saúde, vincule a matrícula SIGS antes de ativar.</p>
+        <p>Defina o perfil dentro da sua atribuição e, se for saúde, vincule a matrícula SIGS antes de aprovar.</p>
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
@@ -120,16 +126,18 @@ export function PendingUsersPage() {
                 <th>SIGS</th>
                 <th>Origem</th>
                 <th>Cadastrado em</th>
-                {isAdminMaster && <th>Ações</th>}
+                {canApprove && <th>Ações</th>}
               </tr>
             </thead>
             <tbody>
               {users.map((u) => {
                 const draft = drafts[u.id] ?? {
-                  profile: userToProfileOption(u),
+                  profile: '' as const,
                   sigsMatricula: u.sigsMatricula ?? '',
                 };
-                const needsSigs = serviceRequiresSigs(profileToPayload(draft.profile).service);
+                const needsSigs = draft.profile
+                  ? serviceRequiresSigs(profileToPayload(draft.profile).service)
+                  : false;
                 return (
                   <tr key={u.id}>
                     <td><strong>{u.name}</strong></td>
@@ -140,11 +148,12 @@ export function PendingUsersPage() {
                         onChange={(e) =>
                           setDrafts((prev) => ({
                             ...prev,
-                            [u.id]: { ...draft, profile: e.target.value as UserProfileOption },
+                            [u.id]: { ...draft, profile: e.target.value as UserProfileOption | '' },
                           }))
                         }
                       >
-                        {TITULAR_PROFILE_OPTIONS.filter((opt) => opt.value.startsWith('USER_')).map((opt) => (
+                        <option value="">Selecione o perfil</option>
+                        {approvalProfiles.map((opt) => (
                           <option key={opt.value} value={opt.value}>
                             {opt.label}
                           </option>
@@ -178,12 +187,12 @@ export function PendingUsersPage() {
                     <td style={{ color: 'var(--muted)', fontSize: '0.82rem' }}>
                       {new Date(u.createdAt).toLocaleDateString('pt-BR')}
                     </td>
-                    {isAdminMaster && (
+                    {canApprove && (
                       <td>
                         <div className="row">
                           <button
                             className="btn btn-success btn-sm"
-                            disabled={processing === u.id}
+                            disabled={processing === u.id || !draft.profile}
                             onClick={() => void handleDecision(u.id, 'ACTIVE')}
                             type="button"
                           >
@@ -216,7 +225,7 @@ export function PendingUsersPage() {
           setDrafts((prev) => ({
             ...prev,
             [sigsTarget]: {
-              ...(prev[sigsTarget] ?? { profile: 'USER_PANIC', sigsMatricula: '' }),
+              ...(prev[sigsTarget] ?? { profile: '', sigsMatricula: '' }),
               sigsMatricula: patient.matricula,
             },
           }));

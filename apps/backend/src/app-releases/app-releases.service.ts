@@ -440,6 +440,8 @@ export class AppReleasesService {
       entityId: id,
       metadata: { fileName: row.fileName, format: row.format },
     });
+
+    return { deleted: true, id };
   }
 
   async streamPortalDownload(id: string, webProfile: WebProfile | null, res: Response) {

@@ -10,6 +10,10 @@ import { ServiceClientsBootstrap } from './service-clients.bootstrap';
 import { PrismaModule } from '../prisma/prisma.module';
 import { UsersModule } from '../users/users.module';
 import { ContactsModule } from '../contacts/contacts.module';
+import { ConfigAdminService } from '../admin/config.service';
+import { SamuApiClient } from '../integrations/samu/samu-api.client';
+import { SamuSigsProxyService } from '../integrations/samu/samu-sigs-proxy.service';
+import { SigsCadastroImportService } from '../integrations/samu/sigs-cadastro-import.service';
 
 /**
  * AuthModule exporta autenticação JWT completa
@@ -29,7 +33,16 @@ import { ContactsModule } from '../contacts/contacts.module';
       inject: [ConfigService],
     }),
   ],
-  providers: [AuthService, JwtStrategy, JwtAuthGuard, ServiceClientsBootstrap],
+  providers: [
+    AuthService,
+    JwtStrategy,
+    JwtAuthGuard,
+    ServiceClientsBootstrap,
+    ConfigAdminService,
+    SamuApiClient,
+    SamuSigsProxyService,
+    SigsCadastroImportService,
+  ],
   controllers: [AuthController],
   exports: [JwtAuthGuard, JwtStrategy, AuthService],
 })

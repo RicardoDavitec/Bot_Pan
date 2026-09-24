@@ -485,7 +485,28 @@ export const auth = {
     }),
   me: () => api<User>('/auth/me'),
   updateMe: (data: Partial<User>) => api<User>('/auth/me', { method: 'PATCH', body: JSON.stringify(data) }),
+  lookupSigsCadastro: () =>
+    api<SigsCadastroLookup>('/auth/me/sigs-cadastro', { method: 'POST' }),
 };
+
+export type SigsCadastroFields = {
+  matricula: string;
+  displayName: string;
+  name: string;
+  cpf: string | null;
+  phone: string | null;
+  cep: string | null;
+  street: string | null;
+  number: string | null;
+  neighborhood: string | null;
+  city: string | null;
+  state: string | null;
+};
+
+export type SigsCadastroLookup =
+  | { mode: 'cpf'; fields: SigsCadastroFields }
+  | { mode: 'choose'; candidates: SigsCadastroFields[] }
+  | { mode: 'none' };
 
 export type CoContact = {
   id: string;

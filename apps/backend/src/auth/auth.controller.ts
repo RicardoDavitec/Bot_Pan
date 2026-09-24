@@ -163,6 +163,14 @@ export class AuthController {
   /**
    * Atualiza dados do usuário autenticado
    */
+  @Post('me/sigs-cadastro')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Busca cadastro SIGS do usuário autenticado por CPF ou nome similar' })
+  lookupSigsCadastro(@Request() req: { user: { id: string } }) {
+    return this.authService.lookupSigsCadastro(req.user.id);
+  }
+
   @Patch('me')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()

@@ -6,6 +6,7 @@ import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 import { UserSearchField } from '../../components/admin/user-search-field';
 import { SigsPatientSearchModal } from '../../components/sigs/sigs-patient-search-modal';
 import {
+  approvalProfileOptionsForActor,
   profileToPayload,
   serviceRequiresSigs,
   profileOptionsForActor,
@@ -123,6 +124,9 @@ export function AdminUsersPage() {
   const { apiClient, user } = useAuth();
   const [users, setUsers] = useState<UserItem[]>([]);
   const [pendingUsers, setPendingUsers] = useState<UserItem[]>([]);
+  const [pendingDrafts, setPendingDrafts] = useState<
+    Record<string, { profile: UserProfileOption | ''; sigsMatricula: string }>
+  >({});
   const [tokens, setTokens] = useState<DeviceTokenItem[]>([]);
   const [selectedUserId, setSelectedUserId] = useState('');
   const [query, setQuery] = useState('');
@@ -369,13 +373,29 @@ export function AdminUsersPage() {
   }
 
   async function updatePendingDecision(userId: string, status: 'ACTIVE' | 'REJECTED') {
+    const draft = pendingDrafts[userId];
+    if (status === 'ACTIVE' && !draft?.profile) {
+      setError('Defina o perfil antes de aprovar.');
+      return;
+    }
+    const payload = draft?.profile ? profileToPayload(draft.profile) : null;
+    if (status === 'ACTIVE' && payload && serviceRequiresSigs(payload.service) && !draft?.sigsMatricula.trim()) {
+      setError('Titular saúde / pânico & saúde exige matrícula SIGS antes de aprovar.');
+      return;
+    }
     setSaving(userId);
     setError(null);
     setMessage(null);
     try {
       await apiClient.request(`/users/${userId}/status`, {
         method: 'PATCH',
-        body: JSON.stringify({ accountStatus: status }),
+        body: JSON.stringify({
+          accountStatus: status,
+          ...(status === 'ACTIVE' && payload
+            ? { role: payload.role, supportOnly: payload.supportOnly, service: payload.service }
+            : {}),
+          sigsMatricula: draft?.sigsMatricula || undefined,
+        }),
       });
       setMessage(status === 'ACTIVE' ? 'Usuário aprovado com sucesso.' : 'Usuário rejeitado com sucesso.');
       await loadAll();
@@ -403,6 +423,8 @@ export function AdminUsersPage() {
 
   const currentBranch = getAdminBranch(user);
   const assignableProfiles = useMemo(() => profileOptionsForActor(user), [user]);
+  const approvalProfiles = useMemo(() => approvalProfileOptionsForActor(user), [user]);
+  const canApprovePending = user?.role === 'ADMIN' || user?.role === 'ADMIN_MASTER';
 
   return (
     <>
@@ -587,9 +609,7 @@ export function AdminUsersPage() {
           <span className="muted small">Pendentes atuais: {pendingUsers.length}</span>
         </div>
 
-        {!isAdminMaster && (
-          <p className="muted small">Somente ADMIN_MASTER pode aprovar ou rejeitar usuários pendentes.</p>
-        )}
+        <p className="muted small">O perfil é obrigatório e limitado à atribuição do operador logado.</p>
 
         <CrudTableWrap>
           <table className="crud-table-readonly">
@@ -597,6 +617,8 @@ export function AdminUsersPage() {
               <tr>
                 <th>Nome</th>
                 <th>Email</th>
+                <th>Perfil</th>
+                <th>SIGS</th>
                 <th>Origem</th>
                 <th>Criado em</th>
                 <th className="acoes-col">Ações</th>
@@ -605,20 +627,63 @@ export function AdminUsersPage() {
             <tbody>
               {pendingUsers.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="muted">Nenhum usuário pendente no momento.</td>
+                  <td colSpan={7} className="muted">Nenhum usuário pendente no momento.</td>
                 </tr>
               )}
-              {pendingUsers.map((item) => (
+              {pendingUsers.map((item) => {
+                const draft = pendingDrafts[item.id] ?? { profile: '' as const, sigsMatricula: item.sigsMatricula ?? '' };
+                const needsSigs = draft.profile
+                  ? serviceRequiresSigs(profileToPayload(draft.profile).service)
+                  : false;
+                return (
                 <tr key={`pending-${item.id}`}>
                   <td className="cell-name"><strong>{item.name}</strong></td>
                   <td className="muted">{item.email}</td>
+                  <td>
+                    <select
+                      value={draft.profile}
+                      disabled={!canApprovePending}
+                      onChange={(e) =>
+                        setPendingDrafts((prev) => ({
+                          ...prev,
+                          [item.id]: { ...draft, profile: e.target.value as UserProfileOption | '' },
+                        }))
+                      }
+                    >
+                      <option value="">Selecione o perfil</option>
+                      {approvalProfiles.map((opt) => (
+                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                      ))}
+                    </select>
+                  </td>
+                  <td>
+                    {needsSigs ? (
+                      <span className="row">
+                        <input
+                          value={draft.sigsMatricula}
+                          placeholder="Matrícula"
+                          onChange={(e) =>
+                            setPendingDrafts((prev) => ({
+                              ...prev,
+                              [item.id]: { ...draft, sigsMatricula: e.target.value.replace(/\D/g, '') },
+                            }))
+                          }
+                        />
+                        <button type="button" className="btn btn-sm" onClick={() => setSigsTarget(item.id)}>
+                          Busca SIGS
+                        </button>
+                      </span>
+                    ) : (
+                      <span className="muted">—</span>
+                    )}
+                  </td>
                   <td className="muted">{item.registrationSource ?? '-'}</td>
                   <td className="muted">{new Date(item.createdAt).toLocaleDateString('pt-BR')}</td>
                   <td className="acoes-col">
                     <div className="row">
                       <button
                         className="btn btn-sm btn-success"
-                        disabled={!isAdminMaster || saving === item.id}
+                        disabled={!canApprovePending || !draft.profile || saving === item.id}
                         type="button"
                         onClick={() => void updatePendingDecision(item.id, 'ACTIVE')}
                       >
@@ -626,7 +691,7 @@ export function AdminUsersPage() {
                       </button>
                       <button
                         className="btn btn-sm btn-danger"
-                        disabled={!isAdminMaster || saving === item.id}
+                        disabled={!canApprovePending || saving === item.id}
                         type="button"
                         onClick={() => void updatePendingDecision(item.id, 'REJECTED')}
                       >
@@ -635,7 +700,8 @@ export function AdminUsersPage() {
                     </div>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </CrudTableWrap>
@@ -911,11 +977,23 @@ export function AdminUsersPage() {
         open={sigsTarget != null}
         onClose={() => setSigsTarget(null)}
         initialQuery={
-          sigsTarget === 'new' ? newUser.name : users.find((u) => u.id === sigsTarget)?.name ?? ''
+          sigsTarget === 'new'
+            ? newUser.name
+            : users.find((u) => u.id === sigsTarget)?.name
+              ?? pendingUsers.find((u) => u.id === sigsTarget)?.name
+              ?? ''
         }
         onSelect={(patient) => {
           if (sigsTarget === 'new') {
             setNewUser((s) => ({ ...s, sigsMatricula: patient.matricula }));
+          } else if (sigsTarget && pendingUsers.some((u) => u.id === sigsTarget)) {
+            setPendingDrafts((prev) => ({
+              ...prev,
+              [sigsTarget]: {
+                profile: prev[sigsTarget]?.profile ?? '',
+                sigsMatricula: patient.matricula,
+              },
+            }));
           } else if (sigsTarget) {
             updateDraft(sigsTarget, { sigsMatricula: patient.matricula });
           }

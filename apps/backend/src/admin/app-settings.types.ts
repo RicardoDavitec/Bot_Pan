@@ -35,6 +35,8 @@ export type AppSettings = {
   mapsTrailMaxMinutes?: number;
   /** Minutos obrigatórios entre blocos de titulares diferentes na escala do cuidador. */
   caregiverTransitGapMinutes?: number;
+  /** Importa cadastro SIGS no SignUP e no primeiro SignIN. */
+  importSigsCadastroEnabled?: boolean;
 };
 
 export type GpsTrackingConfig = Required<
@@ -86,6 +88,7 @@ export const DEFAULT_APP_SETTINGS: Required<
     | 'mapsTrailLimitRecentWindow'
     | 'mapsTrailMaxMinutes'
     | 'caregiverTransitGapMinutes'
+    | 'importSigsCadastroEnabled'
   >
 > = {
   deviceSigninTokenExpirationDays: 270,
@@ -118,6 +121,7 @@ export const DEFAULT_APP_SETTINGS: Required<
   mapsTrailLimitRecentWindow: true,
   mapsTrailMaxMinutes: 120,
   caregiverTransitGapMinutes: 10,
+  importSigsCadastroEnabled: false,
 };
 
 export function mergeAppSettings(partial?: AppSettings | null): AppSettings {

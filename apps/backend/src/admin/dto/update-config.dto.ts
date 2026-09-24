@@ -151,4 +151,8 @@ export class UpdateConfigDto {
   @Min(0)
   @Max(180)
   caregiverTransitGapMinutes?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  importSigsCadastroEnabled?: boolean;
 }

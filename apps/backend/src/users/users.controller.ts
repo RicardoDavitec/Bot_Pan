@@ -91,16 +91,17 @@ export class UsersController {
   }
 
   @Patch(':id/status')
-  @Roles('ADMIN_MASTER')
-  @ApiOperation({ summary: 'Aprova ou rejeita usuario pendente (somente ADMIN_MASTER)' })
+  @ApiOperation({ summary: 'Aprova ou rejeita usuario pendente dentro do perfil do operador' })
   @ApiResponse({ status: 200, description: 'Status atualizado' })
   @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
   updateStatus(
     @Param('id') id: string,
     @Body() dto: UpdateAccountStatusDto,
-    @Request() req: { user: { id: string } },
+    @Request() req: { user: { id: string; role: string; supportOnly?: boolean; service?: string } },
   ) {
-    return this.usersService.updateAccountStatus(id, dto.accountStatus, req.user.id, {
+    return this.usersService.updateAccountStatus(id, dto.accountStatus, req.user, {
+      role: dto.role,
+      supportOnly: dto.supportOnly,
       service: dto.service,
       sigsMatricula: dto.sigsMatricula,
     });

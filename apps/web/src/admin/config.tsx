@@ -38,6 +38,7 @@ type AppSettings = {
   mapsTrailLimitRecentWindow?: boolean;
   mapsTrailMaxMinutes?: number;
   caregiverTransitGapMinutes?: number;
+  importSigsCadastroEnabled?: boolean;
 };
 
 function BoolCheck({
@@ -219,6 +220,13 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
               onChange={(e) => updateField('caregiverTransitGapMinutes', Number(e.target.value))}
             />
           </label>
+
+          <BoolCheck
+            label="Importar dados cadastrais do sistema SIGS"
+            hint="Se ativo, o SignUP e o primeiro SignIN preenchem o cadastro do novo usuário com os dados do paciente SIGS localizado pelo CPF."
+            checked={settings.importSigsCadastroEnabled === true}
+            onChange={(on) => updateField('importSigsCadastroEnabled', on)}
+          />
 
           <label>
             Tamanho minimo da senha:

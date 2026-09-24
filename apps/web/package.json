@@ -1,7 +1,7 @@
 {
   "name": "@bot-pan/web",
-  "version": "0.2.4",
-  "panelBuild": 4,
+  "version": "0.2.5",
+  "panelBuild": 5,
   "private": true,
   "scripts": {
     "dev": "vite",

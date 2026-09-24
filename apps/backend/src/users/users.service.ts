@@ -5,7 +5,7 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
-import { canActorManageTitular, type ScopedUser } from '../admin/admin-scope';
+import { canActorManageTitular, getAdminBranch, type ScopedUser } from '../admin/admin-scope';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -156,18 +156,36 @@ export class UsersService {
   async updateAccountStatus(
     id: string,
     status: AccountStatus,
-    approverId: string,
-    extra?: { service?: 'PANIC' | 'HEALTH' | 'BOTH'; sigsMatricula?: string },
+    approver: ScopedUser & { id: string },
+    extra?: {
+      role?: 'USER' | 'ADMIN' | 'ADMIN_MASTER';
+      supportOnly?: boolean;
+      service?: 'PANIC' | 'HEALTH' | 'BOTH';
+      sigsMatricula?: string;
+    },
   ) {
     const current = await this.prisma.user.findUnique({
       where: { id },
-      select: { service: true, sigsMatricula: true },
+      select: { service: true, sigsMatricula: true, role: true },
     });
     if (!current) {
       throw new NotFoundException('Usuário não encontrado');
     }
 
-    const nextService = extra?.service ?? current.service;
+    if (status === 'ACTIVE' && !extra?.service) {
+      throw new BadRequestException('Defina o perfil antes de aprovar o usuário.');
+    }
+
+    const nextRole = extra?.role ?? (current.role as 'USER' | 'ADMIN' | 'ADMIN_MASTER');
+    const nextService = extra?.service ?? (current.service as 'PANIC' | 'HEALTH' | 'BOTH');
+    if (status === 'ACTIVE') {
+      this.assertActorCanAssignProfile(approver, {
+        role: nextRole,
+        service: nextService,
+        supportOnly: extra?.supportOnly ?? false,
+      });
+    }
+
     const nextMatricula =
       extra?.sigsMatricula != null ? extra.sigsMatricula : current.sigsMatricula;
     this.assertSigsForActivation(nextService, nextMatricula, status);
@@ -176,6 +194,8 @@ export class UsersService {
       where: { id },
       data: {
         accountStatus: status,
+        ...(status === 'ACTIVE' && extra?.role ? { role: extra.role } : {}),
+        ...(status === 'ACTIVE' && extra?.supportOnly != null ? { supportOnly: extra.supportOnly } : {}),
         ...(extra?.service ? { service: extra.service } : {}),
         ...(extra?.sigsMatricula != null
           ? { sigsMatricula: normalizeSigsMatricula(extra.sigsMatricula) || null }
@@ -184,7 +204,7 @@ export class UsersService {
       select: userSelect,
     });
 
-    await this.auditService.create(approverId, {
+    await this.auditService.create(approver.id, {
       action: status === 'ACTIVE' ? 'APPROVE_USER' : 'REJECT_USER',
       entityType: 'USER',
       entityId: id,
@@ -338,6 +358,32 @@ export class UsersService {
       return profile?.healthUsers.some((row) => row.healthUser.roomToolEnabled !== false) ?? false;
     }
     return false;
+  }
+
+  private assertActorCanAssignProfile(
+    actor: ScopedUser,
+    target: { role: string; service: string; supportOnly?: boolean },
+  ) {
+    if (actor.role === 'ADMIN_MASTER') return;
+    if (actor.role !== 'ADMIN') {
+      throw new ForbiddenException('Sem permissão para aprovar usuários.');
+    }
+    if (target.role !== 'USER') {
+      throw new ForbiddenException('Somente o Admin MASTER pode atribuir perfil de operador.');
+    }
+    const branch = getAdminBranch(actor);
+    const service = target.service;
+    const allowed =
+      branch === 'BOTH'
+        ? service === 'PANIC' || service === 'HEALTH' || service === 'BOTH'
+        : branch === 'HEALTH'
+          ? service === 'HEALTH'
+          : branch === 'PANIC'
+            ? service === 'PANIC'
+            : false;
+    if (!allowed) {
+      throw new ForbiddenException('Perfil fora da atribuição deste operador.');
+    }
   }
 
   private assertSigsForActivation(
