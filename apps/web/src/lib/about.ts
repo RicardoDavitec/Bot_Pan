@@ -11,7 +11,7 @@ export const WEB_PANEL = {
 
 export const MOBILE_APP = {
   name: 'VitaGuard',
-  version: '2.19',
+  version: '2.20',
   package: 'br.gov.sp.franca.vitaguard',
   description:
     'Aplicativo de assistência em saúde e botão do pânico: alerta de emergência, contatos, cuidadores e comunicação com o SAMU.',

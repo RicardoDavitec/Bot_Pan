@@ -10,8 +10,8 @@
 
 Conferir em `apps/mobile/app.config.js`:
 
-- `version` — versionName exibido ao usuario (atual: `2.19`)
-- `android.versionCode` — inteiro monotonico exigido pelo Play (atual: `60`)
+- `version` — versionName exibido ao usuario (atual: `2.20`)
+- `android.versionCode` — inteiro monotonico exigido pelo Play (atual: `61`)
 
 Historico de builds: `releases/mobile/REGISTRO_VERSOES.md`
 
