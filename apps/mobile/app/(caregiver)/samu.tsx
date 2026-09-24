@@ -42,7 +42,7 @@ export default function CaregiverSamuScreen() {
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
-        <Text style={styles.title}>192</Text>
+        <Text style={styles.title}>Chat</Text>
         <Text style={styles.subtitle}>
           Pedido de socorro em nome do titular saúde vinculado. Pânico local não está disponível no modo cuidador.
         </Text>

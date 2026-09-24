@@ -18,10 +18,10 @@
 | PEND-20260923-006 | [x] | backend | 2026-09-23 10:05 | 2026-09-23 13:40 | Código do evento no padrão do atendimento SAMU |
 | PEND-20260923-008 | [x] | mobile+backend | 2026-09-23 13:00 | 2026-09-23 13:40 | Preferências da sala de comunicação |
 | PEND-20260923-007 | [x] | mobile | 2026-09-23 10:22 | 2026-09-23 12:22 | Reunida na 001: quadro Polícia (190) |
-| PEND-20260923-009 | [ ] | mobile | 2026-09-23 16:53 | — | Aba Chat e botão para entrar ou criar a sala |
-| PEND-20260923-010 | [ ] | mobile | 2026-09-23 16:53 | — | Campo da sala encoberto pelo rodapé e pelo teclado |
-| PEND-20260923-011 | [ ] | mobile+web+backend | 2026-09-23 16:53 | — | Alarme ao criar a sala nos demais envolvidos |
-| PEND-20260923-012 | [ ] | web | 2026-09-23 16:53 | — | Duas salas recolhíveis e rótulos em português |
+| PEND-20260923-009 | [x] | mobile | 2026-09-23 16:53 | 2026-09-24 06:45 | Aba Chat e botão para entrar ou criar a sala |
+| PEND-20260923-010 | [x] | mobile | 2026-09-23 16:53 | 2026-09-24 06:45 | Campo da sala encoberto pelo rodapé e pelo teclado |
+| PEND-20260923-011 | [x] | mobile+web+backend | 2026-09-23 16:53 | 2026-09-24 06:45 | Alarme ao criar a sala nos demais envolvidos |
+| PEND-20260923-012 | [x] | web | 2026-09-23 16:53 | 2026-09-24 06:45 | Duas salas recolhíveis e rótulos em português |
 
 ## Pendências
 
@@ -139,10 +139,10 @@
   Refs: **PEND-20260923-001**. Preferências do VitaGuard.
   <!-- glpi: plan_start="2026-09-23 13:00" plan_end="2026-10-03 18:00" -->
 
-- [ ] **PEND-20260923-009** Aba Chat e botão para entrar ou criar a sala
+- [x] **PEND-20260923-009** Aba Chat e botão para entrar ou criar a sala
   Módulo: `mobile`
   Inserido em: `2026-09-23 16:53`
-  Corrigido em: `—`
+  Corrigido em: `2026-09-24 06:45`
   Contexto: UAT do VitaGuard 2.16 na aba que ainda se chama 192. A janela não ficou genérica de comunicação. A lista "Pedidos de socorro ainda abertos" inclui pedidos já fechados, só leitura. Tocar a linha não deixa claro que aquilo abre o chat.
   Critério:
   1. O item de menu e o título da tela, no titular e no cuidador, passam de "192" para "Chat".
@@ -150,32 +150,32 @@
   3. Cada item é um botão. Se a sala daquele pedido já existe, o rótulo é "Entrar no Chat: Pânico 23/09/26, 11:22:14" (tipo em português e data/hora do pedido). Se ainda não existe, o botão é "Criar Sala de Chat interativa" e passa a abrir a sala com os outros usuários.
   Evidência: relato do operador, 23/09/2026 16:53, itens 1.1, 1.3 e 1.4. No fonte, `CommunicationDesk` ainda lista encerradas como "somente leitura" e a aba segue "192".
   Refs: **PEND-20260923-001**. `apps/mobile/components/CommunicationDesk.tsx`, `apps/mobile/app/(tabs)/_layout.tsx`, `apps/mobile/app/(caregiver)/_layout.tsx`.
-  <!-- glpi: plan_start="2026-09-23 16:53" plan_end="2026-10-03 18:00" -->
+  <!-- glpi: plan_start="2026-09-23 16:53" plan_end="2026-10-03 18:00" real_start="2026-09-24 06:31" real_end="2026-09-24 06:45" -->
 
-- [ ] **PEND-20260923-010** Campo da sala encoberto pelo rodapé e pelo teclado
+- [x] **PEND-20260923-010** Campo da sala encoberto pelo rodapé e pelo teclado
   Módulo: `mobile`
   Inserido em: `2026-09-23 16:53`
-  Corrigido em: `—`
+  Corrigido em: `2026-09-24 06:45`
   Contexto: Na sala de mensagens do VitaGuard, a linha de texto fica atrás da barra de navegação do Android e, ao editar, atrás do teclado virtual. O mesmo defeito já foi corrigido em outros campos e chats.
   Critério: com a sala aberta, o campo de mensagem permanece visível acima da barra do sistema. Com o teclado aberto, o campo continua visível acima do teclado e o texto digitado não fica coberto.
   Evidência: relato do operador, 23/09/2026 16:53, item 1.2. Correção anterior do teclado em **PEND-20260922-002**, que não cobriu esta sala.
   Refs: `apps/mobile/app/evento-sala.tsx`. **PEND-20260922-002**.
-  <!-- glpi: plan_start="2026-09-23 16:53" plan_end="2026-10-03 18:00" -->
+  <!-- glpi: plan_start="2026-09-23 16:53" plan_end="2026-10-03 18:00" real_start="2026-09-24 06:31" real_end="2026-09-24 06:45" -->
 
-- [ ] **PEND-20260923-011** Alarme ao criar a sala nos demais envolvidos
+- [x] **PEND-20260923-011** Alarme ao criar a sala nos demais envolvidos
   Módulo: `mobile+web+backend`
   Inserido em: `2026-09-23 16:53`
-  Corrigido em: `—`
+  Corrigido em: `2026-09-24 06:45`
   Contexto: Quando qualquer usuário cria ou inicializa a sala de comunicação de um pedido, os demais ambientes envolvidos não são avisados e a sala não se evidencia sozinha.
   Critério: na criação da sala, os outros participantes (titular, contato com conta, cuidador e operador no painel) recebem alerta sonoro. No aplicativo a sala abre ou fica evidenciada. No painel web a sala abre ou fica evidenciada. Quem não participa daquele pedido não é avisado.
   Evidência: relato do operador, 23/09/2026 16:53, item 1.5.
   Refs: **PEND-20260923-009**. Sala do plano SL.
-  <!-- glpi: plan_start="2026-09-23 16:53" plan_end="2026-10-03 18:00" -->
+  <!-- glpi: plan_start="2026-09-23 16:53" plan_end="2026-10-03 18:00" real_start="2026-09-24 06:31" real_end="2026-09-24 06:45" -->
 
-- [ ] **PEND-20260923-012** Duas salas recolhíveis e rótulos em português
+- [x] **PEND-20260923-012** Duas salas recolhíveis e rótulos em português
   Módulo: `web`
   Inserido em: `2026-09-23 16:53`
-  Corrigido em: `—`
+  Corrigido em: `2026-09-24 06:45`
   Contexto: No painel Safe Vida a linha da sala mostra "Evento OPEN. Mensagens abertas" (também `ACKNOWLEDGED` e `CLOSED`). A coluna "Sala de Comunicação" mistura a sala do Botão do Pânico ("Sala do socorro") com a do SAMU ("Pedir socorro SAMU"). Texto visível ao usuário fica em português do Brasil.
   Critério:
   1. Status e tipo visíveis usam português: Aberto, Em atendimento, Encerrado, Pânico, Saúde. A linha deixa de imprimir `OPEN`, `ACKNOWLEDGED`, `CLOSED`, `PANIC` ou `HEALTH`.
@@ -184,7 +184,7 @@
   4. A área "CHAT - Botão do Pânico" tem o botão "Ligar 190", com a mesma discagem do "Ligar 192" da área "CHAT com SAMU".
   Evidência: relato do operador, 23/09/2026 16:53, itens 2.1 a 2.4. A frase em inglês está em `event-room-panel.tsx` (`Evento ${status}`).
   Refs: **PEND-20260923-001**. `apps/web/src/components/samu/events-live-samu-column.tsx`, `apps/web/src/components/events/event-room-panel.tsx`.
-  <!-- glpi: plan_start="2026-09-23 16:53" plan_end="2026-10-03 18:00" -->
+  <!-- glpi: plan_start="2026-09-23 16:53" plan_end="2026-10-03 18:00" real_start="2026-09-24 06:31" real_end="2026-09-24 06:45" -->
 
 ## Histórico (concluídas)
 

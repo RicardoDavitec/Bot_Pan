@@ -5,7 +5,25 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { panicEvents } from '@/lib/api';
 import { colors, spacing, typography, cardStyle } from '@/lib/theme';
 
-type Room = { id: string; status: string; eventType: string; createdAt: string; titularName: string };
+type Room = {
+  id: string;
+  status: string;
+  eventType: string;
+  createdAt: string;
+  titularName: string;
+  roomOpenedAt?: string | null;
+};
+
+function kindLabel(eventType: string) {
+  return eventType === 'HEALTH' ? 'Saúde' : 'Pânico';
+}
+
+function stamp(iso: string) {
+  const date = new Date(iso);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  const year = String(date.getFullYear()).slice(2);
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${year}, ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
 
 export function CommunicationDesk() {
   const router = useRouter();
@@ -14,7 +32,7 @@ export function CommunicationDesk() {
   const load = useCallback(() => {
     panicEvents
       .rooms()
-      .then((rows) => setRooms(rows))
+      .then((rows) => setRooms(rows.filter((room) => room.status === 'OPEN' || room.status === 'ACKNOWLEDGED')))
       .catch(() => setRooms([]));
   }, []);
 
@@ -24,8 +42,12 @@ export function CommunicationDesk() {
     }, [load]),
   );
 
-  const openRooms = rooms.filter((room) => room.status === 'OPEN' || room.status === 'ACKNOWLEDGED');
-  const closedRooms = rooms.filter((room) => room.status !== 'OPEN' && room.status !== 'ACKNOWLEDGED');
+  async function enter(room: Room) {
+    if (!room.roomOpenedAt) {
+      await panicEvents.openRoom(room.id).catch(() => undefined);
+    }
+    router.push({ pathname: '/evento-sala', params: { id: room.id } });
+  }
 
   return (
     <>
@@ -41,27 +63,14 @@ export function CommunicationDesk() {
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Sala de Comunicação</Text>
         <Text style={styles.hint}>Pedidos de socorro ainda abertos.</Text>
-        {openRooms.length === 0 ? <Text style={styles.muted}>Nenhuma sala aberta.</Text> : null}
-        {openRooms.map((room) => (
-          <TouchableOpacity
-            key={room.id}
-            style={styles.room}
-            onPress={() => router.push({ pathname: '/evento-sala', params: { id: room.id } })}
-          >
-            <Text style={styles.roomTitle}>{room.titularName}</Text>
-            <Text style={styles.muted}>
-              {room.eventType} · {new Date(room.createdAt).toLocaleString('pt-BR')}
+        {rooms.length === 0 ? <Text style={styles.muted}>Nenhuma sala aberta.</Text> : null}
+        {rooms.map((room) => (
+          <TouchableOpacity key={room.id} style={[styles.btn, styles.enter]} onPress={() => void enter(room)}>
+            <Text style={styles.btnText}>
+              {room.roomOpenedAt
+                ? `Entrar no Chat: ${kindLabel(room.eventType)} ${stamp(room.createdAt)}`
+                : 'Criar Sala de Chat interativa'}
             </Text>
-          </TouchableOpacity>
-        ))}
-        {closedRooms.map((room) => (
-          <TouchableOpacity
-            key={room.id}
-            style={styles.room}
-            onPress={() => router.push({ pathname: '/evento-sala', params: { id: room.id } })}
-          >
-            <Text style={styles.roomTitle}>{room.titularName}</Text>
-            <Text style={styles.muted}>Encerrada · somente leitura</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -81,9 +90,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexDirection: 'row',
     gap: 8,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.sm,
   },
   police: { backgroundColor: '#1d4ed8' },
-  btnText: { color: '#fff', fontWeight: '700' },
-  room: { paddingVertical: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
-  roomTitle: { ...typography.body, color: colors.text, fontWeight: '600' },
+  enter: { backgroundColor: colors.primary },
+  btnText: { color: '#fff', fontWeight: '700', textAlign: 'center' },
 });

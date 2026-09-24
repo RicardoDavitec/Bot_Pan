@@ -19,8 +19,8 @@ export type LiveEvent = {
 };
 
 export function eventTypeLabel(type: string) {
-  if (type === 'HEALTH') return { label: 'Saude', cls: 'badge-pending' };
-  return { label: 'Panico', cls: 'badge-error' };
+  if (type === 'HEALTH') return { label: 'Saúde', cls: 'badge-pending' };
+  return { label: 'Pânico', cls: 'badge-error' };
 }
 
 export function statusLabel(status: string) {

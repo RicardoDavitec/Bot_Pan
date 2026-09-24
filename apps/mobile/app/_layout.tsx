@@ -7,6 +7,7 @@ import { Stack, useRouter } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { AlertProvider, useAlert } from '@/contexts/AlertContext';
 import { AcknowledgeAlertModal } from '@/components/AcknowledgeAlertModal';
+import { RoomOpenAlarm } from '@/components/RoomOpenAlarm';
 import { AppUpdateModal } from '@/components/AppUpdateModal';
 import { checkAppUpdate, type LatestAppRelease } from '@/lib/app-update';
 import {
@@ -200,6 +201,7 @@ function RootLayoutContent() {
 
   return (
     <>
+      <RoomOpenAlarm />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: '#005BBB' },

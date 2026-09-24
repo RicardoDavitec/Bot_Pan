@@ -17,7 +17,7 @@ import {
   stationTrailColor,
   type LiveMapStation,
 } from '../../lib/station-map-icons';
-import { urgencyClass } from '../../pages/admin/live-events-types';
+import { statusLabel, urgencyClass } from '../../pages/admin/live-events-types';
 import { googleMapsLoaderOptions } from '../../lib/google-maps-loader';
 import { uiGlyph } from '../../lib/ui-glyphs';
 import {
@@ -313,9 +313,9 @@ export function EventsLiveMap({
         >
           <div className="map-info-window">
             <div className="map-info-window-header">
-              <strong>{infoEvent.eventType === 'PANIC' ? 'Alerta de Panico' : 'Alerta de Saude'}</strong>
-              <span className={`badge ${infoEvent.eventType === 'PANIC' ? 'badge-error' : 'badge-pending'}`}>
-                {infoEvent.status}
+              <strong>{infoEvent.eventType === 'PANIC' ? 'Alerta de Pânico' : 'Alerta de Saúde'}</strong>
+              <span className={`badge ${statusLabel(infoEvent.status).cls}`}>
+                {statusLabel(infoEvent.status).label}
               </span>
               {infoEvent.occurrenceCount > 1 && (
                 <span className="badge badge-pending">{infoEvent.occurrenceCount} ocorrencias</span>

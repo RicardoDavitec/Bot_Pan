@@ -137,8 +137,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="samu"
         options={{
-          title: '192',
-          tabBarLabel: '192',
+          title: 'Chat',
+          tabBarLabel: 'Chat',
           href: '/(tabs)/samu',
           tabBarIcon: ({ color, size }) => <Ionicons name="call" size={size} color={color} />,
         }}

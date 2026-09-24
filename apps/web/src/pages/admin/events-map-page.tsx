@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useAuth } from '../../auth/auth-context';
-import { ensureEmergencyAlarmAudio, startEmergencyAlarm } from '../../admin/emergency-alarm';
+import { ensureEmergencyAlarmAudio, startEmergencyAlarm, stopEmergencyAlarm } from '../../admin/emergency-alarm';
 import { useLiveEventAlarm } from '../../admin/use-live-event-alarm';
 import { EmergencyAlarmBanner } from '../../components/admin/emergency-alarm-banner';
 import { EventsLiveMap, type LiveMapStation } from '../../components/map/events-live-map';
@@ -262,6 +262,35 @@ export function EventsMapPage() {
   const [viewUserId, setViewUserId] = useState<string | null>(null);
   const [pendingRecognition, setPendingRecognition] = useState<LiveEvent | null>(null);
   const [roomEventId, setRoomEventId] = useState<string | null>(null);
+  const roomAlarmSince = useRef(new Date().toISOString());
+  useEffect(() => {
+    if (!accessToken) return;
+    let stop = false;
+    const tick = async () => {
+      try {
+        const rows = await apiClient.request<{ id: string; roomOpenedAt: string }[]>(
+          `/panic-events/rooms/pending?since=${encodeURIComponent(roomAlarmSince.current)}`,
+        );
+        if (stop || rows.length === 0) return;
+        const last = rows[rows.length - 1];
+        if (last?.roomOpenedAt) roomAlarmSince.current = last.roomOpenedAt;
+        const room = rows[0];
+        if (!room) return;
+        void startEmergencyAlarm('PANIC');
+        window.setTimeout(() => stopEmergencyAlarm(false), 8000);
+        setRoomEventId(room.id);
+        setSamuColumnCollapsed(false);
+        if (!isDesktop) setSamuOverlayOpen(true);
+      } catch {
+        /* sem sala nova */
+      }
+    };
+    const timer = window.setInterval(() => void tick(), 4000);
+    return () => {
+      stop = true;
+      window.clearInterval(timer);
+    };
+  }, [accessToken, apiClient, isDesktop]);
   const [isRecognizing, setIsRecognizing] = useState(false);
   const [mapStations, setMapStations] = useState<LiveMapStation[]>([]);
   const [mapPoiFlags, setMapPoiFlags] = useState<MapPoiFlags>(DEFAULT_MAP_POI_FLAGS);

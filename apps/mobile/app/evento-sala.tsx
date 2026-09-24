@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppTextInput } from '@/components/AppTextInput';
 import { panicEvents } from '@/lib/api';
 import { colors, spacing, radius, typography } from '@/lib/theme';
@@ -76,10 +77,20 @@ export default function EventRoomScreen() {
   }
 
   const others = participants.filter((item) => item.userId !== selfUserId && item.privateOk !== false);
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={styles.flex}>
-      <ScrollView contentContainerStyle={styles.content}>
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior="padding"
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 72}
+    >
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
         <Text style={styles.title}>{peerUserId ? 'Conversa entre duas pessoas' : 'Sala do socorro'}</Text>
         <Text style={styles.hint}>
           {writable ? 'Atualiza sozinha enquanto o evento estiver aberto.' : 'Evento encerrado. Somente leitura.'}
@@ -111,7 +122,7 @@ export default function EventRoomScreen() {
           </View>
         ))}
       </ScrollView>
-      <View style={styles.row}>
+      <View style={[styles.row, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
         <AppTextInput
           style={styles.input}
           value={body}
@@ -124,7 +135,7 @@ export default function EventRoomScreen() {
           <Text style={styles.sendText}>Enviar</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

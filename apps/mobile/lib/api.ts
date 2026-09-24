@@ -670,8 +670,21 @@ export const panicEvents = {
       },
     ),
   rooms: () =>
-    api<{ id: string; status: string; eventType: string; createdAt: string; titularName: string; role: string }[]>(
-      '/panic-events/rooms',
+    api<
+      {
+        id: string;
+        status: string;
+        eventType: string;
+        createdAt: string;
+        titularName: string;
+        roomOpenedAt?: string | null;
+      }[]
+    >('/panic-events/rooms'),
+  openRoom: (id: string) =>
+    api<{ created: boolean; roomOpenedAt: string }>(`/panic-events/${id}/room/open`, { method: 'POST' }),
+  pendingRooms: (since: string) =>
+    api<{ id: string; eventType: string; createdAt: string; titularName: string; roomOpenedAt: string }[]>(
+      `/panic-events/rooms/pending?since=${encodeURIComponent(since)}`,
     ),
   room: (id: string) =>
     api<{

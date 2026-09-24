@@ -39,10 +39,12 @@ type Props = {
   caps?: SamuCapabilities;
   /** `column` = painel lateral (Eventos ao Vivo); `card` = bloco em páginas internas. */
   variant?: 'card' | 'column';
+  /** Na coluna, a janela de mensagens abre e fecha pelo botão da área. */
+  messagesOpen?: boolean;
 };
 
 /** I4.P3 / I6 — SOS/chat/192 so existem no DOM se capabilities disser sim. */
-export function SamuCruActions({ caps, variant = 'card' }: Props) {
+export function SamuCruActions({ caps, variant = 'card', messagesOpen = true }: Props) {
   const { apiClient, user } = useAuth();
   const fetched = useSamuCapabilities();
   const resolved = caps ?? fetched;
@@ -93,7 +95,7 @@ export function SamuCruActions({ caps, variant = 'card' }: Props) {
     }
   }
 
-  const showChat = isSamuFeatureOn(resolved, 'chat') && (isColumn || chatOpen);
+  const showChat = isSamuFeatureOn(resolved, 'chat') && (isColumn ? messagesOpen : chatOpen);
 
   return (
     <div

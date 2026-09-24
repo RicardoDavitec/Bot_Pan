@@ -53,8 +53,8 @@ export default function CaregiverTabsLayout() {
       <Tabs.Screen
         name="samu"
         options={{
-          title: '192',
-          tabBarLabel: '192',
+          title: 'Chat',
+          tabBarLabel: 'Chat',
           tabBarIcon: ({ color, size }) => <Ionicons name="medkit-outline" size={size} color={color} />,
         }}
       />

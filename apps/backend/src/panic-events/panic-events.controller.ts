@@ -195,15 +195,28 @@ export class PanicEventsController {
   }
 
   @Get('rooms')
-  @ApiOperation({ summary: 'Salas de socorro em que o usuario participa' })
+  @ApiOperation({ summary: 'Pedidos abertos com sala de comunicacao' })
   listRooms(@Request() req: { user: { id: string } }) {
     return this.room.listRooms(req.user.id);
+  }
+
+  @Get('rooms/pending')
+  @ApiOperation({ summary: 'Salas abertas por outra pessoa desde o instante informado' })
+  pendingRooms(@Request() req: { user: { id: string } }, @Query('since') since?: string) {
+    const from = since ? new Date(since) : new Date(Date.now() - 15_000);
+    return this.room.pendingRoomAlarms(req.user.id, Number.isNaN(from.getTime()) ? new Date() : from);
   }
 
   @Get(':id/room')
   @ApiOperation({ summary: 'Sala comum do evento de socorro' })
   getRoom(@Request() req: { user: { id: string } }, @Param('id') id: string) {
     return this.room.getRoom(req.user.id, id);
+  }
+
+  @Post(':id/room/open')
+  @ApiOperation({ summary: 'Cria a sala de comunicacao do pedido e avisa os demais' })
+  openRoom(@Request() req: { user: { id: string } }, @Param('id') id: string) {
+    return this.room.openRoom(req.user.id, id);
   }
 
   @Post(':id/room')

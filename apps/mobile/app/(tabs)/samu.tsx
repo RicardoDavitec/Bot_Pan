@@ -22,7 +22,7 @@ export default function SamuInterchangeScreen() {
       keyboardDismissMode="interactive"
       automaticallyAdjustKeyboardInsets
     >
-      <Text style={styles.title}>192</Text>
+      <Text style={styles.title}>Chat</Text>
       <Text style={styles.subtitle}>Central SAMU, polícia e sala do pedido aberto.</Text>
       {active ? (
         <SamuCruActions variant="panel" />

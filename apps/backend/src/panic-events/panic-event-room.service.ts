@@ -64,48 +64,128 @@ export class PanicEventRoomService {
   }
 
   async listRooms(userId: string) {
-    const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    const openWhere = {
-      OR: [
-        { status: { in: ['OPEN', 'ACKNOWLEDGED'] } },
-        { status: 'CLOSED', closedAt: { gte: since } },
-      ],
-    };
+    const me = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { roomJoinEnabled: true, active: true },
+    });
+    if (!me?.active || me.roomJoinEnabled === false) return [];
+
     const ownerIds = await this.ownerIdsFor(userId);
-    const candidates = await this.prisma.panicEvent.findMany({
-      where: { ...openWhere, userId: { in: ownerIds } },
-      select: { id: true },
+    const events = await this.prisma.panicEvent.findMany({
+      where: {
+        status: { in: ['OPEN', 'ACKNOWLEDGED'] },
+        userId: { in: ownerIds },
+        user: { roomToolEnabled: { not: false } },
+      },
+      select: {
+        id: true,
+        status: true,
+        eventType: true,
+        createdAt: true,
+        roomOpenedAt: true,
+        user: { select: { name: true } },
+      },
       orderBy: { createdAt: 'desc' },
       take: 20,
     });
-    for (const event of candidates) {
-      await this.seed(event.id);
-    }
 
-    const memberships = await this.prisma.panicEventParticipant.findMany({
-      where: { userId, panicEvent: openWhere },
-      orderBy: { createdAt: 'desc' },
-      take: 30,
-      include: {
-        panicEvent: {
-          select: {
-            id: true,
-            status: true,
-            eventType: true,
-            createdAt: true,
-            user: { select: { name: true } },
-          },
-        },
+    return events.map((event) => ({
+      id: event.id,
+      status: event.status,
+      eventType: event.eventType,
+      createdAt: event.createdAt,
+      titularName: event.user.name,
+      roomOpenedAt: event.roomOpenedAt,
+    }));
+  }
+
+  async openRoom(userId: string, panicEventId: string) {
+    const event = await this.prisma.panicEvent.findUnique({
+      where: { id: panicEventId },
+      select: {
+        id: true,
+        userId: true,
+        status: true,
+        eventType: true,
+        createdAt: true,
+        roomOpenedAt: true,
+        user: { select: { name: true, roomToolEnabled: true } },
       },
     });
+    if (!event || event.user.roomToolEnabled === false) {
+      throw new NotFoundException('Evento de emergencia nao encontrado');
+    }
+    if (!canWriteRoom(event.status)) {
+      throw new BadRequestException('Evento encerrado. A sala nao aceita novas mensagens.');
+    }
+    const actor = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, role: true, active: true },
+    });
+    if (!actor?.active) throw new NotFoundException('Evento de emergencia nao encontrado');
+    const operator = actor.role === 'ADMIN' || actor.role === 'ADMIN_MASTER';
+    const owners = await this.ownerIdsFor(userId);
+    if (!operator && !owners.includes(event.userId)) {
+      throw new NotFoundException('Evento de emergencia nao encontrado');
+    }
 
-    return memberships.map((row) => ({
-      id: row.panicEvent.id,
-      status: row.panicEvent.status,
-      eventType: row.panicEvent.eventType,
-      createdAt: row.panicEvent.createdAt,
-      titularName: row.panicEvent.user.name,
-      role: row.role,
+    await this.seed(panicEventId);
+    if (!event.roomOpenedAt) {
+      const roomOpenedAt = new Date();
+      await this.prisma.panicEvent.update({
+        where: { id: panicEventId },
+        data: { roomOpenedAt, roomOpenedByUserId: userId },
+      });
+      return {
+        created: true,
+        id: event.id,
+        eventType: event.eventType,
+        createdAt: event.createdAt,
+        titularName: event.user.name,
+        roomOpenedAt,
+      };
+    }
+    return {
+      created: false,
+      id: event.id,
+      eventType: event.eventType,
+      createdAt: event.createdAt,
+      titularName: event.user.name,
+      roomOpenedAt: event.roomOpenedAt,
+    };
+  }
+
+  async pendingRoomAlarms(userId: string, since: Date) {
+    const actor = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { role: true, active: true },
+    });
+    if (!actor?.active) return [];
+    const operator = actor.role === 'ADMIN' || actor.role === 'ADMIN_MASTER';
+    const owners = operator ? [] : await this.ownerIdsFor(userId);
+    const rows = await this.prisma.panicEvent.findMany({
+      where: {
+        roomOpenedAt: { gt: since },
+        status: { in: ['OPEN', 'ACKNOWLEDGED'] },
+        NOT: { roomOpenedByUserId: userId },
+        ...(operator ? {} : { userId: { in: owners } }),
+      },
+      select: {
+        id: true,
+        eventType: true,
+        createdAt: true,
+        roomOpenedAt: true,
+        user: { select: { name: true } },
+      },
+      orderBy: { roomOpenedAt: 'asc' },
+      take: 10,
+    });
+    return rows.map((event) => ({
+      id: event.id,
+      eventType: event.eventType,
+      createdAt: event.createdAt,
+      titularName: event.user.name,
+      roomOpenedAt: event.roomOpenedAt,
     }));
   }
 

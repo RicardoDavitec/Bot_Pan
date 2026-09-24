@@ -411,6 +411,8 @@ model PanicEvent {
   createdAt           DateTime @default(now()) @map("created_at")
   subEvent            Int      @default(0) @map("sub_event")
   status              String   @default("OPEN")
+  roomOpenedAt        DateTime? @map("room_opened_at")
+  roomOpenedByUserId  String?   @map("room_opened_by_user_id")
   recognizedAt        DateTime? @map("recognized_at")
   closedAt            DateTime? @map("closed_at")
   /// I3.P3 — protocolo SAMU após importação TARM

@@ -93,6 +93,7 @@ export function EventRoomPanel({
         });
     };
     tick();
+    void apiClient.request(`/panic-events/${eventId}/room/open`, { method: 'POST' }).catch(() => undefined);
     const timer = setInterval(tick, 4000);
     return () => {
       stop = true;
@@ -129,7 +130,7 @@ export function EventRoomPanel({
         </button>
       </div>
       <p style={{ margin: '4px 0 8px', fontSize: 13 }}>
-        {status ? `Evento ${status}. ` : ''}
+        {status ? `Evento ${status === 'OPEN' ? 'Aberto' : status === 'ACKNOWLEDGED' ? 'Em atendimento' : status === 'CLOSED' || status === 'RESOLVED' ? 'Encerrado' : status}. ` : ''}
         {writable ? 'Mensagens abertas.' : 'Evento encerrado: somente leitura.'}
       </p>
       {error ? <p className="error-text">{error}</p> : null}

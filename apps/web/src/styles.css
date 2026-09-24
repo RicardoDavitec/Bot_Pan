@@ -1724,6 +1724,25 @@ tbody tr:last-child td { border-bottom: none; }
   padding: 8px 12px 12px;
 }
 
+.events-live-chat-area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.events-live-chat-toggle {
+  text-align: left;
+  font-weight: 700;
+  background: transparent;
+  color: var(--text);
+  border: none;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
 .events-live-samu-col .samu-cru-actions {
   margin: 0;
   padding: 0;

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { SamuCruActions } from './samu-cru-actions';
 import { hasAnySamuCruAction, type SamuCapabilities } from '../../lib/samu-capabilities';
 import { uiGlyph } from '../../lib/ui-glyphs';
@@ -15,7 +16,9 @@ type Props = {
   onCloseRoom?: () => void;
 };
 
-/** Coluna direita do Eventos ao Vivo — SOS/chat/192, recolhível como a lista. */
+const COLUMN_LABEL = 'Salas de Comunicação Interativas';
+
+/** Coluna direita do Eventos ao Vivo — duas salas, cada uma abre e fecha a janela. */
 export function EventsLiveSamuColumn({
   caps,
   collapsed,
@@ -28,19 +31,21 @@ export function EventsLiveSamuColumn({
   onCloseRoom,
 }: Props) {
   const showSamu = hasAnySamuCruAction(caps);
+  const [panicOpen, setPanicOpen] = useState(true);
+  const [samuOpen, setSamuOpen] = useState(false);
 
   return (
     <aside
       className={`events-live-samu-col ${collapsed && !overlayMode ? 'collapsed' : ''} ${overlayMode ? 'overlay-panel' : ''}`}
-      aria-label="Sala de Comunicação"
+      aria-label={COLUMN_LABEL}
     >
       {overlayMode ? (
         <button
           type="button"
           className="events-live-sidebar-close"
           onClick={onRequestClose}
-          title="Fechar sala de comunicação"
-          aria-label="Fechar sala de comunicação"
+          title="Fechar salas de comunicação"
+          aria-label="Fechar salas de comunicação"
         >
           {uiGlyph('close')}
         </button>
@@ -49,8 +54,8 @@ export function EventsLiveSamuColumn({
           type="button"
           className="events-live-samu-col-toggle"
           onClick={onToggleCollapsed}
-          title={collapsed ? 'Expandir Sala de Comunicação' : 'Recolher Sala de Comunicação'}
-          aria-label={collapsed ? 'Expandir Sala de Comunicação' : 'Recolher Sala de Comunicação'}
+          title={collapsed ? `Expandir ${COLUMN_LABEL}` : `Recolher ${COLUMN_LABEL}`}
+          aria-label={collapsed ? `Expandir ${COLUMN_LABEL}` : `Recolher ${COLUMN_LABEL}`}
         >
           <span aria-hidden>{collapsed ? uiGlyph('panelCollapse') : uiGlyph('panelExpand')}</span>
         </button>
@@ -58,26 +63,45 @@ export function EventsLiveSamuColumn({
 
       {collapsed && !overlayMode ? (
         <div className="events-live-samu-col-collapsed">
-          <span className="events-live-samu-col-collapsed-label">Sala de Comunicação</span>
+          <span className="events-live-samu-col-collapsed-label">{COLUMN_LABEL}</span>
         </div>
       ) : (
         <>
           <div className="events-live-sidebar-header">
-            <h3>Sala de Comunicação</h3>
+            <h3>{COLUMN_LABEL}</h3>
           </div>
           <div className="events-live-samu-col-body">
-            <button
-              type="button"
-              className="btn btn-sm btn-primary"
-              disabled={!selectedEventId}
-              onClick={() => selectedEventId && onOpenRoom?.(selectedEventId)}
-            >
-              Sala do socorro
-            </button>
-            {roomEventId ? (
-              <EventRoomPanel eventId={roomEventId} embedded onClose={() => onCloseRoom?.()} />
-            ) : null}
-            {showSamu ? <SamuCruActions caps={caps} variant="column" /> : null}
+            <section className="events-live-chat-area">
+              <button type="button" className="events-live-chat-toggle" onClick={() => setPanicOpen((open) => !open)}>
+                CHAT - Botão do Pânico
+              </button>
+              <a className="btn btn-sm btn-primary" href="tel:190">
+                Ligar 190
+              </a>
+              {panicOpen ? (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-primary"
+                    disabled={!selectedEventId}
+                    onClick={() => selectedEventId && onOpenRoom?.(selectedEventId)}
+                  >
+                    Abrir sala do pedido
+                  </button>
+                  {roomEventId ? (
+                    <EventRoomPanel eventId={roomEventId} embedded onClose={() => onCloseRoom?.()} />
+                  ) : null}
+                </>
+              ) : null}
+            </section>
+            <section className="events-live-chat-area">
+              <button type="button" className="events-live-chat-toggle" onClick={() => setSamuOpen((open) => !open)}>
+                CHAT com SAMU
+              </button>
+              {showSamu ? <SamuCruActions caps={caps} variant="column" messagesOpen={samuOpen} /> : (
+                <p className="samu-cru-chat-hint">Central SAMU indisponível no momento.</p>
+              )}
+            </section>
           </div>
         </>
       )}
