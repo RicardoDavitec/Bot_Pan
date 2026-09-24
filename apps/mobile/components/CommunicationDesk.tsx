@@ -52,16 +52,7 @@ export function CommunicationDesk() {
   return (
     <>
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Contatar Polícia (190)</Text>
-        <Text style={styles.hint}>Polícia. O botão disca 190.</Text>
-        <TouchableOpacity style={[styles.btn, styles.police]} onPress={() => void Linking.openURL('tel:190')}>
-          <Ionicons name="shield" size={18} color="#fff" />
-          <Text style={styles.btnText}>Ligar 190</Text>
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Sala de Comunicação</Text>
+        <Text style={styles.cardTitle}>CHAT Interativo VitaGuard</Text>
         <Text style={styles.hint}>Pedidos de socorro ainda abertos.</Text>
         {rooms.length === 0 ? <Text style={styles.muted}>Nenhuma sala aberta.</Text> : null}
         {rooms.map((room) => (
@@ -73,6 +64,15 @@ export function CommunicationDesk() {
             </Text>
           </TouchableOpacity>
         ))}
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Contatar Polícia (190)</Text>
+        <Text style={styles.hint}>Polícia. O botão disca 190.</Text>
+        <TouchableOpacity style={[styles.btn, styles.police]} onPress={() => void Linking.openURL('tel:190')}>
+          <Ionicons name="shield" size={18} color="#fff" />
+          <Text style={styles.btnText}>Ligar 190</Text>
+        </TouchableOpacity>
       </View>
     </>
   );

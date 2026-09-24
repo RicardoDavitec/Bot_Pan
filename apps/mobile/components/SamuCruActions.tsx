@@ -48,7 +48,7 @@ export function SamuCruActions({
   variant = 'panel',
   patientBotPanUserId,
   sosEventType,
-  title = 'Central SAMU (192)',
+  title = 'CHAT- Central SAMU (192)',
 }: Props) {
   const caps = useSamuCapabilities();
   const [busy, setBusy] = useState(false);

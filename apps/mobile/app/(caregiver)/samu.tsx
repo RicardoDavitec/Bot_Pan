@@ -46,6 +46,7 @@ export default function CaregiverSamuScreen() {
         <Text style={styles.subtitle}>
           Pedido de socorro em nome do titular saúde vinculado. Pânico local não está disponível no modo cuidador.
         </Text>
+        <CommunicationDesk />
 
         {!caps.integrationEnabled ? (
           <View style={styles.offCard}>
@@ -75,10 +76,9 @@ export default function CaregiverSamuScreen() {
             variant="panel"
             patientBotPanUserId={selected.id}
             sosEventType="HEALTH"
-            title={`Central SAMU (192) · ${selected.name}`}
+            title={`CHAT- Central SAMU (192) · ${selected.name}`}
           />
         ) : null}
-        <CommunicationDesk />
       </ScrollView>
     </KeyboardAvoidingView>
   );

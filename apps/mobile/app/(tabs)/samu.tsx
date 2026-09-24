@@ -23,15 +23,15 @@ export default function SamuInterchangeScreen() {
       automaticallyAdjustKeyboardInsets
     >
       <Text style={styles.title}>Chat</Text>
-      <Text style={styles.subtitle}>Central SAMU, polícia e sala do pedido aberto.</Text>
+      <Text style={styles.subtitle}>Sala do pedido aberto, polícia e central SAMU.</Text>
+      <CommunicationDesk />
       {active ? (
         <SamuCruActions variant="panel" />
       ) : (
         <View style={styles.offCard}>
-          <Text style={styles.offText}>Central SAMU (192) indisponível no momento.</Text>
+          <Text style={styles.offText}>CHAT- Central SAMU (192) indisponível no momento.</Text>
         </View>
       )}
-      <CommunicationDesk />
     </ScrollView>
     </KeyboardAvoidingView>
   );
