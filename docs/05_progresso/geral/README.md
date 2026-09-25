@@ -17,6 +17,7 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 
 | Data | Arquivo |
 |------|---------|
+| 2026-09-25 | [`SESSAO_2026-09-25_cadastro_aprovacao.md`](SESSAO_2026-09-25_cadastro_aprovacao.md) |
 | 2026-09-24 | [`SESSAO_2026-09-24_politicas_sigs_aprovacao.md`](SESSAO_2026-09-24_politicas_sigs_aprovacao.md) |
 | 2026-09-23 | [`SESSAO_2026-09-23_uat_refinos_sala.md`](SESSAO_2026-09-23_uat_refinos_sala.md) |
 | 2026-09-23 | [`SESSAO_2026-09-23_sala_socorro.md`](SESSAO_2026-09-23_sala_socorro.md) |
