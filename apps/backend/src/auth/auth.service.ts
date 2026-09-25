@@ -18,6 +18,7 @@ import {
 } from './dto';
 import { normalizeCpf, normalizeEmail, isBcryptHash } from './auth-credentials.util';
 import { SigsCadastroImportService } from '../integrations/samu/sigs-cadastro-import.service';
+import { ConfigAdminService } from '../admin/config.service';
 
 const INVITED_INITIAL_PASSWORD = 'Trocar123!';
 const INVITED_LEGACY_PASSWORDS = ['trocar1'];
@@ -36,7 +37,19 @@ export class AuthService {
     @Inject(forwardRef(() => ContactsService))
     private contactsService: ContactsService,
     private sigsCadastro: SigsCadastroImportService,
+    private appSettings: ConfigAdminService,
   ) {}
+
+  /** Cadastro público de titular Usuário pânico pode entrar ativo, conforme Configurações. */
+  private panicSignupStartsActive(dto: {
+    profileType?: string;
+    supportOnly?: boolean;
+    service?: string;
+  }): boolean {
+    if (dto.profileType === 'CUIDADOR' || dto.supportOnly) return false;
+    if ((dto.service ?? 'PANIC') !== 'PANIC') return false;
+    return this.appSettings.read().autoApprovePanicSignup !== false;
+  }
 
   /**
    * Faz login com email e senha
@@ -126,6 +139,7 @@ export class AuthService {
       if (!existing.active) {
         const passwordHash = await bcrypt.hash(dto.password, 10);
         const isPublicSignup = (dto.registrationSource ?? 'SELF_REGISTERED') === 'SELF_REGISTERED';
+        const startsActive = !isPublicSignup || this.panicSignupStartsActive(dto);
 
         const reactivated = await this.prisma.user.update({
           where: { id: existing.id },
@@ -138,7 +152,7 @@ export class AuthService {
             supportOnly: dto.supportOnly ?? false,
             service: dto.service ?? 'PANIC',
             registrationSource: dto.registrationSource ?? 'SELF_REGISTERED',
-            accountStatus: isPublicSignup ? 'PENDING' : 'ACTIVE',
+            accountStatus: startsActive ? 'ACTIVE' : 'PENDING',
             mustChangePassword: false,
             cep: dto.cep,
             street: dto.street,
@@ -159,7 +173,7 @@ export class AuthService {
           this.normalizeContactCpfs(dto.contactCpfs, reactivated.cpf, dto.supportOnly ?? false),
         );
 
-        if (isPublicSignup) {
+        if (!startsActive) {
           return {
             message: 'Cadastro recebido. Conta pendente de aprovação.',
             accountStatus: 'PENDING',
@@ -228,6 +242,7 @@ export class AuthService {
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
     const isPublicSignup = (dto.registrationSource ?? 'SELF_REGISTERED') === 'SELF_REGISTERED';
+    const startsActive = !isPublicSignup || this.panicSignupStartsActive(dto);
 
     if (dto.profileType === 'CUIDADOR') {
       if (!dto.phone || !isValidBrazilPhone(dto.phone)) {
@@ -282,7 +297,7 @@ export class AuthService {
           cpf,
           passwordHash,
           role: 'USER',
-          accountStatus: isPublicSignup ? 'PENDING' : 'ACTIVE',
+          accountStatus: startsActive ? 'ACTIVE' : 'PENDING',
           active: true,
           supportOnly: dto.supportOnly ?? false,
           service: dto.service ?? 'PANIC',
@@ -305,7 +320,7 @@ export class AuthService {
         this.normalizeContactCpfs(dto.contactCpfs, user.cpf, dto.supportOnly ?? false),
       );
 
-      if (isPublicSignup) {
+      if (!startsActive) {
         return {
           message: 'Cadastro recebido. Conta pendente de aprovação.',
           accountStatus: 'PENDING',

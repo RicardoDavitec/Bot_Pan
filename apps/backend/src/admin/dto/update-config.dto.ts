@@ -155,4 +155,8 @@ export class UpdateConfigDto {
   @IsOptional()
   @IsBoolean()
   importSigsCadastroEnabled?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  autoApprovePanicSignup?: boolean;
 }

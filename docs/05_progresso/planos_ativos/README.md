@@ -19,4 +19,6 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 
 **Nesta sessao (25/09/2026):** anexo PROTEGE conferido; PEND-20260925-001…006 `[x]` (higiene Git, README, RIPD minuta). **PEND-20260925-007** roadmap aberto. Abertas **PEND-20260925-008** (cadastro: celular + perfil) e **009** (SMS/e-mail na aprovação). Mural SAMU segue **PEND-20260923-002**.
 
+**Nesta sessao (25/09/2026 13:26):** hotfix — quadro Opções de Cadastro, aprovação automática de Usuário pânico e rótulos do painel de configurações em português (painel 0.2.6 build 6).
+
 Arquivo: [`../legados/`](../legados/). Sessões: [`../geral/`](../geral/).

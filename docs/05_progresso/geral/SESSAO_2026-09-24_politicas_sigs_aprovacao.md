@@ -1,6 +1,6 @@
 # Sessão 2026-09-24 — políticas, aprovação e importação SIGS
 
-> Encerrada: 24/09/2026 15:00 · Branch: `main`
+> Encerrada: 24/09/2026 15:01 · Branch: `main`
 
 ## Sumário executivo
 
