@@ -32,8 +32,8 @@
 | PEND-20260925-005 | [x] | docs | 2026-09-25 09:40 | 2026-09-25 10:20 | Retificar e completar o anexo PROTEGE FRANCA |
 | PEND-20260925-006 | [x] | docs+geral | 2026-09-25 09:40 | 2026-09-25 10:20 | RIPD formal e designacao do encarregado do servico |
 | PEND-20260925-007 | [ ] | mobile+backend | 2026-09-25 09:40 | — | Roadmap 6.3: SMS, wearable, dead-man, custodia ICP |
-| PEND-20260925-008 | [ ] | web+backend | 2026-09-25 11:31 | — | Cadastro publico: celular e perfil preferencial |
-| PEND-20260925-009 | [ ] | backend+web | 2026-09-25 11:31 | — | Aviso SMS e e-mail apos aprovar cadastro |
+| PEND-20260925-008 | [x] | web+backend | 2026-09-25 11:31 | 2026-09-25 13:45 | Cadastro publico: celular e perfil preferencial |
+| PEND-20260925-009 | [x] | backend+web | 2026-09-25 11:31 | 2026-09-25 13:45 | Aviso SMS e e-mail apos aprovar cadastro |
 
 ## Pendências
 
@@ -310,10 +310,10 @@
   Refs: anexo PROTEGE §6.3. Análise nesta pasta. Índice: `ROADMAP_PROTEGE_6_3.md`.
   <!-- glpi: plan_start="2026-09-25 09:40" plan_end="2027-03-31 18:00" -->
 
-- [ ] **PEND-20260925-008** Cadastro publico: celular e perfil preferencial
+- [x] **PEND-20260925-008** Cadastro publico: celular e perfil preferencial
   Módulo: `web+backend`
   Inserido em: `2026-09-25 11:31`
-  Corrigido em: `—`
+  Corrigido em: `2026-09-25 13:45`
   Contexto: No painel Safe Vida, a página pública Solicitar cadastro (`/signup`) pede só nome, e-mail, CPF e senha. O celular já existe no `User.phone` e no DTO de registro (opcional), mas a tela web não mostra. O perfil do titular (pânico / saúde / ambos) só é escolhido na aprovação. O cidadão precisa declarar a preferência; o operador continua podendo mudar na aprovação. Demais papéis (admin, cuidador, contato) não entram neste combo.
   Critério:
   1. Campo **Telefone celular** obrigatório, máscara brasileira padrão (DDD + 9 dígitos, ex. `(16) 99999-9999`), validação com `isValidBrazilPhone` (10 ou 11 dígitos). Grava em `User.phone`.
@@ -322,12 +322,12 @@
   4. A fila Pendentes mostra o perfil pedido e o telefone; o aprovador pode manter ou trocar o perfil (RN-BP-06…10; SIGS se saúde/ambos).
   Evidência: `apps/web/src/pages/signup-page.tsx` sem telefone/perfil. `RegisterDto.phone` e `service` opcionais. `User.phone` no Prisma. Máscara/validação em `apps/backend/src/common/phone.util.ts` e no APK `register.tsx`. Pedido do operador 25/09/2026 11:31.
   Refs: `docs/01_requisito/Regras_de_negocio_botao_do_panico.md` (RN-BP-06…10). **PEND-20260925-009**.
-  <!-- glpi: plan_start="2026-09-25 11:31" plan_end="2026-10-17 18:00" -->
+  <!-- glpi: plan_start="2026-09-25 11:31" plan_end="2026-10-17 18:00" real_start="2026-09-25 13:32" real_end="2026-09-25 13:45" -->
 
-- [ ] **PEND-20260925-009** Aviso SMS e e-mail apos aprovar cadastro
+- [x] **PEND-20260925-009** Aviso SMS e e-mail apos aprovar cadastro
   Módulo: `backend+web`
   Inserido em: `2026-09-25 11:31`
-  Corrigido em: `—`
+  Corrigido em: `2026-09-25 13:45`
   Contexto: Ao aprovar em CADASTRO / Usuários Pendentes de Aprovação o titular fica `ACTIVE` e ninguém avisa. Precisa SMS no celular recém-cadastrado e e-mail no endereço do cadastro: cadastro aprovado, convite para login, link da página de login e do Portal de Download (APK).
   Critério:
   1. Só dispara na transição `PENDING` → `ACTIVE` (não na rejeição).
@@ -336,7 +336,7 @@
   4. Sem telefone válido, SMS não vai e o e-mail segue (e o inverso). Sem os dois, a aprovação conclui com aviso ao operador.
   Evidência: `PATCH /users/:id/status` em `users.service.ts` sem notificação. SMS Twilio já existe (`SmsNotificationService`); **não há** envio de e-mail no backend. Tela: `apps/web/src/pages/admin/pending-users-page.tsx`. Pedido do operador 25/09/2026 11:31.
   Refs: **PEND-20260925-008** (celular no cadastro). Portal `/portal/app`.
-  <!-- glpi: plan_start="2026-09-25 11:31" plan_end="2026-10-17 18:00" -->
+  <!-- glpi: plan_start="2026-09-25 11:31" plan_end="2026-10-17 18:00" real_start="2026-09-25 13:32" real_end="2026-09-25 13:45" -->
 
 ## Histórico (concluídas)
 

@@ -13,6 +13,7 @@ import type { AccountStatus } from '../auth/auth.constants';
 import { normalizeSigsMatricula, serviceRequiresSigs } from '../auth/auth.constants';
 import { normalizeEmail } from '../auth/auth-credentials.util';
 import { buildWebProfile } from '../auth/web-profile';
+import { AccountApprovalNoticeService } from '../notifications/account-approval-notice.service';
 import { CreateUserDto, UpdateUserDto } from './dto';
 
 const userSelect = {
@@ -47,6 +48,7 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    private readonly approvalNotice: AccountApprovalNoticeService,
   ) {}
 
   async create(dto: CreateUserDto, actor?: ScopedUser) {
@@ -166,7 +168,7 @@ export class UsersService {
   ) {
     const current = await this.prisma.user.findUnique({
       where: { id },
-      select: { service: true, sigsMatricula: true, role: true },
+      select: { service: true, sigsMatricula: true, role: true, accountStatus: true, email: true, phone: true },
     });
     if (!current) {
       throw new NotFoundException('Usuário não encontrado');
@@ -211,7 +213,16 @@ export class UsersService {
       metadata: { targetStatus: status, targetUserId: id },
     });
 
-    return user;
+    let approvalNotice: string | undefined;
+    if (current.accountStatus === 'PENDING' && status === 'ACTIVE') {
+      approvalNotice = await this.approvalNotice.notify({
+        id,
+        email: current.email,
+        phone: current.phone,
+      });
+    }
+
+    return { ...user, approvalNotice };
   }
 
   async findOne(id: string) {

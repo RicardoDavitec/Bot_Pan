@@ -51,6 +51,16 @@ export class AuthService {
     return this.appSettings.read().autoApprovePanicSignup !== false;
   }
 
+  private publicPhone(dto: RegisterDto, isPublicSignup: boolean): string | undefined {
+    if (!isPublicSignup || dto.profileType === 'CUIDADOR' || dto.supportOnly) {
+      return dto.phone ? normalizePhoneDigits(dto.phone) : undefined;
+    }
+    if (!dto.phone || !isValidBrazilPhone(dto.phone)) {
+      throw new BadRequestException('Telefone celular é obrigatório no cadastro público.');
+    }
+    return normalizePhoneDigits(dto.phone);
+  }
+
   /**
    * Faz login com email e senha
    * Valida credenciais e retorna access token + refresh token
@@ -140,6 +150,7 @@ export class AuthService {
         const passwordHash = await bcrypt.hash(dto.password, 10);
         const isPublicSignup = (dto.registrationSource ?? 'SELF_REGISTERED') === 'SELF_REGISTERED';
         const startsActive = !isPublicSignup || this.panicSignupStartsActive(dto);
+        const phone = this.publicPhone(dto, isPublicSignup);
 
         const reactivated = await this.prisma.user.update({
           where: { id: existing.id },
@@ -161,6 +172,7 @@ export class AuthService {
             neighborhood: dto.neighborhood,
             city: dto.city,
             state: dto.state,
+            phone,
           },
         });
 
@@ -310,7 +322,7 @@ export class AuthService {
           neighborhood: dto.neighborhood,
           city: dto.city,
           state: dto.state,
-          phone: dto.phone,
+          phone: this.publicPhone(dto, isPublicSignup) ?? (dto.phone ? normalizePhoneDigits(dto.phone) : undefined),
         },
       });
 

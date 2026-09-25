@@ -7,6 +7,7 @@ import {
   approvalProfileOptionsForActor,
   profileToPayload,
   serviceRequiresSigs,
+  userToProfileOption,
   type UserProfileOption,
 } from '../../lib/titular-profile';
 
@@ -14,6 +15,7 @@ interface PendingUser {
   id: string;
   name: string;
   email: string;
+  phone?: string | null;
   role: string;
   service?: string;
   supportOnly?: boolean;
@@ -24,12 +26,22 @@ interface PendingUser {
 
 type Draft = { profile: UserProfileOption | ''; sigsMatricula: string };
 
+function requestedTitularProfile(row: {
+  role: string;
+  service?: string | null;
+  supportOnly?: boolean;
+}): UserProfileOption | '' {
+  const option = userToProfileOption(row);
+  return option.startsWith('USER_') ? option : '';
+}
+
 export function PendingUsersPage() {
   const { user, apiClient } = useAuth();
   const [users, setUsers] = useState<PendingUser[]>([]);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [processing, setProcessing] = useState<string | null>(null);
   const [sigsTarget, setSigsTarget] = useState<string | null>(null);
 
@@ -47,7 +59,7 @@ export function PendingUsersPage() {
           data.map((row) => [
             row.id,
             {
-              profile: '',
+              profile: requestedTitularProfile(row),
               sigsMatricula: row.sigsMatricula ?? '',
             },
           ]),
@@ -79,7 +91,7 @@ export function PendingUsersPage() {
     setProcessing(userId);
     setError(null);
     try {
-      await apiClient.request(`/users/${userId}/status`, {
+      const updated = await apiClient.request<{ approvalNotice?: string }>(`/users/${userId}/status`, {
         method: 'PATCH',
         body: JSON.stringify({
           accountStatus: status,
@@ -89,6 +101,7 @@ export function PendingUsersPage() {
           sigsMatricula: draft?.sigsMatricula || undefined,
         }),
       });
+      setNotice(status === 'ACTIVE' ? updated.approvalNotice ?? 'Usuário aprovado.' : 'Usuário rejeitado.');
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Erro ao atualizar status');
@@ -105,6 +118,7 @@ export function PendingUsersPage() {
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
+      {notice && <div className="alert alert-ok">{notice}</div>}
 
       {loading && <p className="loading-text">{uiGlyph('loading')} Carregando...</p>}
 
@@ -122,6 +136,7 @@ export function PendingUsersPage() {
               <tr>
                 <th>Nome</th>
                 <th>Email</th>
+                <th>Telefone</th>
                 <th>Perfil</th>
                 <th>SIGS</th>
                 <th>Origem</th>
@@ -132,7 +147,7 @@ export function PendingUsersPage() {
             <tbody>
               {users.map((u) => {
                 const draft = drafts[u.id] ?? {
-                  profile: '' as const,
+                  profile: requestedTitularProfile(u),
                   sigsMatricula: u.sigsMatricula ?? '',
                 };
                 const needsSigs = draft.profile
@@ -142,6 +157,7 @@ export function PendingUsersPage() {
                   <tr key={u.id}>
                     <td><strong>{u.name}</strong></td>
                     <td style={{ color: 'var(--muted)' }}>{u.email}</td>
+                    <td>{u.phone || '—'}</td>
                     <td>
                       <select
                         value={draft.profile}
@@ -225,7 +241,7 @@ export function PendingUsersPage() {
           setDrafts((prev) => ({
             ...prev,
             [sigsTarget]: {
-              ...(prev[sigsTarget] ?? { profile: '', sigsMatricula: '' }),
+              ...(prev[sigsTarget] ?? { profile: 'USER_PANIC', sigsMatricula: '' }),
               sigsMatricula: patient.matricula,
             },
           }));

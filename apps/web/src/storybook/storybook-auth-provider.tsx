@@ -38,7 +38,7 @@ export function StorybookAuthProvider({
         loading: false,
         apiClient,
         signIn: async () => authUser,
-        signUp: async () => {},
+        signUp: async () => ({}),
         signOut: async () => {},
       }}
     >

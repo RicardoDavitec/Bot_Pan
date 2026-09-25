@@ -9,7 +9,7 @@ type AuthContextValue = {
   loading: boolean;
   apiClient: ApiClient;
   signIn: (email: string, password: string) => Promise<AuthUser>;
-  signUp: (payload: Record<string, unknown>) => Promise<void>;
+  signUp: (payload: Record<string, unknown>) => Promise<{ accountStatus?: string; message?: string }>;
   signOut: () => Promise<void>;
 };
 
@@ -129,6 +129,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const message = await readHttpErrorMessage(response, 'Falha no cadastro');
         throw new Error(message || 'Falha no cadastro');
       }
+      const text = await response.text();
+      return text ? (JSON.parse(text) as { accountStatus?: string; message?: string }) : {};
     } finally {
       setLoading(false);
     }

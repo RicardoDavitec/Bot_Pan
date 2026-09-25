@@ -21,4 +21,6 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 
 **Nesta sessao (25/09/2026 13:26):** hotfix — quadro Opções de Cadastro, aprovação automática de Usuário pânico e rótulos do painel de configurações em português (painel 0.2.6 build 6).
 
+**Nesta sessao (25/09/2026 13:45):** PEND-20260925-008 e 009 no código (celular e perfil no cadastro público; SMS e e-mail na aprovação). Painel 0.2.7 build 7. **PEND-20260925-007** segue índice. Mural SAMU segue **PEND-20260923-002**.
+
 Arquivo: [`../legados/`](../legados/). Sessões: [`../geral/`](../geral/).

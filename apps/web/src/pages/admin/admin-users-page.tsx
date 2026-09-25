@@ -387,7 +387,7 @@ export function AdminUsersPage() {
     setError(null);
     setMessage(null);
     try {
-      await apiClient.request(`/users/${userId}/status`, {
+      const updated = await apiClient.request<{ approvalNotice?: string }>(`/users/${userId}/status`, {
         method: 'PATCH',
         body: JSON.stringify({
           accountStatus: status,
@@ -397,7 +397,11 @@ export function AdminUsersPage() {
           sigsMatricula: draft?.sigsMatricula || undefined,
         }),
       });
-      setMessage(status === 'ACTIVE' ? 'Usuário aprovado com sucesso.' : 'Usuário rejeitado com sucesso.');
+      setMessage(
+        status === 'ACTIVE'
+          ? updated.approvalNotice ?? 'Usuário aprovado com sucesso.'
+          : 'Usuário rejeitado com sucesso.',
+      );
       await loadAll();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao atualizar usuário pendente');
@@ -617,6 +621,7 @@ export function AdminUsersPage() {
               <tr>
                 <th>Nome</th>
                 <th>Email</th>
+                <th>Telefone</th>
                 <th>Perfil</th>
                 <th>SIGS</th>
                 <th>Origem</th>
@@ -627,11 +632,15 @@ export function AdminUsersPage() {
             <tbody>
               {pendingUsers.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="muted">Nenhum usuário pendente no momento.</td>
+                  <td colSpan={8} className="muted">Nenhum usuário pendente no momento.</td>
                 </tr>
               )}
               {pendingUsers.map((item) => {
-                const draft = pendingDrafts[item.id] ?? { profile: '' as const, sigsMatricula: item.sigsMatricula ?? '' };
+                const requested = userToProfileOption(item);
+                const draft = pendingDrafts[item.id] ?? {
+                  profile: requested.startsWith('USER_') ? requested : '',
+                  sigsMatricula: item.sigsMatricula ?? '',
+                };
                 const needsSigs = draft.profile
                   ? serviceRequiresSigs(profileToPayload(draft.profile).service)
                   : false;
@@ -639,6 +648,7 @@ export function AdminUsersPage() {
                 <tr key={`pending-${item.id}`}>
                   <td className="cell-name"><strong>{item.name}</strong></td>
                   <td className="muted">{item.email}</td>
+                  <td className="muted">{item.phone || '—'}</td>
                   <td>
                     <select
                       value={draft.profile}

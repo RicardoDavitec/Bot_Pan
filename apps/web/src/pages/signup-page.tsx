@@ -2,11 +2,21 @@ import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
 
+function maskBrazilPhone(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 11);
+  if (digits.length <= 2) return digits.length ? `(${digits}` : '';
+  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+}
+
 export function SignupPage() {
   const { signUp, loading } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [cpf, setCpf] = useState('');
+  const [phone, setPhone] = useState('');
+  const [service, setService] = useState<'PANIC' | 'HEALTH' | 'BOTH'>('PANIC');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -15,15 +25,26 @@ export function SignupPage() {
     event.preventDefault();
     setError(null);
     setMessage(null);
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (phoneDigits.length < 10 || phoneDigits.length > 11) {
+      setError('Informe o telefone celular com DDD.');
+      return;
+    }
     try {
-      await signUp({
+      const result = await signUp({
         name,
         email: email.trim().toLowerCase(),
         cpf: cpf.replace(/\D/g, ''),
+        phone: phoneDigits,
+        service,
         password,
         registrationSource: 'SELF_REGISTERED',
       });
-      setMessage('Solicitação enviada. Após aprovação, faça login para acessar o portal em /portal/app.');
+      if (result.accountStatus === 'PENDING' || /pendente/i.test(result.message ?? '')) {
+        setMessage('Solicitação enviada. Após aprovação, faça login para acessar o portal em /portal/app.');
+      } else {
+        setMessage('Cadastro ativo. Faça login para acessar o portal em /portal/app.');
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha no cadastro');
     }
@@ -67,6 +88,28 @@ export function SignupPage() {
             onChange={(e) => setCpf(e.target.value)}
             required
           />
+        </label>
+        <label>
+          Telefone celular
+          <input
+            autoComplete="tel"
+            inputMode="tel"
+            placeholder="(16) 99999-9999"
+            value={phone}
+            onChange={(e) => setPhone(maskBrazilPhone(e.target.value))}
+            required
+          />
+        </label>
+        <label>
+          Perfil
+          <select value={service} onChange={(e) => setService(e.target.value as 'PANIC' | 'HEALTH' | 'BOTH')} required>
+            <option value="PANIC">Usuário pânico</option>
+            <option value="HEALTH">Usuário saúde</option>
+            <option value="BOTH">Usuário pânico &amp; Saúde</option>
+          </select>
+          <span className="muted small">
+            A escolha do perfil é apenas preferencial e poderá ser definida pelos agentes operadores. Demais perfis, cadastro apenas interno por administradores do sistema.
+          </span>
         </label>
         <label>
           Senha
