@@ -25,12 +25,12 @@
 | PEND-20260924-001 | [x] | mobile | 2026-09-24 09:14 | 2026-09-24 11:15 | Termos de uso do login abrem as políticas |
 | PEND-20260924-002 | [x] | web | 2026-09-24 09:14 | 2026-09-24 11:15 | Políticas dos serviços públicos de segurança e saúde |
 | PEND-20260924-003 | [x] | web | 2026-09-24 09:14 | 2026-09-24 11:15 | Documentos Públicos dentro da página Sobre |
-| PEND-20260925-001 | [ ] | infra | 2026-09-25 09:40 | — | Retirar .ssh/config do Git |
-| PEND-20260925-002 | [ ] | infra | 2026-09-25 09:40 | — | Remover crt vazio e backup_recovery do Git |
-| PEND-20260925-003 | [ ] | docs | 2026-09-25 09:40 | — | Corrigir links mortos do README (ARQUITETURA) |
-| PEND-20260925-004 | [ ] | docs | 2026-09-25 09:40 | — | Atualizar RESUMO_EXECUTIVO e metrica 83,8% |
-| PEND-20260925-005 | [ ] | docs | 2026-09-25 09:40 | — | Retificar e completar o anexo PROTEGE FRANCA |
-| PEND-20260925-006 | [ ] | docs+geral | 2026-09-25 09:40 | — | RIPD formal e designacao do encarregado do servico |
+| PEND-20260925-001 | [x] | infra | 2026-09-25 09:40 | 2026-09-25 10:20 | Retirar .ssh/config do Git |
+| PEND-20260925-002 | [x] | infra | 2026-09-25 09:40 | 2026-09-25 10:20 | Remover crt vazio e backup_recovery do Git |
+| PEND-20260925-003 | [x] | docs | 2026-09-25 09:40 | 2026-09-25 10:20 | Corrigir links mortos do README (ARQUITETURA) |
+| PEND-20260925-004 | [x] | docs | 2026-09-25 09:40 | 2026-09-25 10:20 | Atualizar RESUMO_EXECUTIVO e metrica 83,8% |
+| PEND-20260925-005 | [x] | docs | 2026-09-25 09:40 | 2026-09-25 10:20 | Retificar e completar o anexo PROTEGE FRANCA |
+| PEND-20260925-006 | [x] | docs+geral | 2026-09-25 09:40 | 2026-09-25 10:20 | RIPD formal e designacao do encarregado do servico |
 | PEND-20260925-007 | [ ] | mobile+backend | 2026-09-25 09:40 | — | Roadmap 6.3: SMS, wearable, dead-man, custodia ICP |
 
 ## Pendências
@@ -232,65 +232,71 @@
   Refs: **PEND-20260924-002**. Espelho SAMU **PEND-20260924-003**.
   <!-- glpi: plan_start="2026-09-24 09:14" plan_end="2026-10-10 18:00" real_start="2026-09-24 11:08" real_end="2026-09-24 11:15" -->
 
-- [ ] **PEND-20260925-001** Retirar .ssh/config do Git
+- [x] **PEND-20260925-001** Retirar .ssh/config do Git
   Módulo: `infra`
   Inserido em: `2026-09-25 09:40`
-  Corrigido em: `—`
+  Corrigido em: `2026-09-25 10:20`
+  Nota: `.ssh/` no .gitignore; config só local (`git rm --cached`). Sem filter-repo.
   Contexto: Anexo PROTEGE C2 classifica `.ssh/` versionado como compromisso público do servidor. No Git há só `.ssh/config` (IP, usuário, porta 22022, `IdentityFile` local). Não há chave privada. filter-repo é desnecessário.
   Critério: `.ssh/` fora do índice; entrada no `.gitignore`; config só na máquina do operador; nenhum `id_rsa` no histórico recente (`git ls-files`).
   Evidência: `git ls-files .ssh/` → `.ssh/config`. Análise `docs/05_progresso/pendencias/ANALISE_PROTEGE_FRANCA_2026-09-25.md`.
   Refs: anexo PROTEGE §6.1 C2
-  <!-- glpi: plan_start="2026-09-25 09:40" plan_end="2026-10-03 18:00" -->
+  <!-- glpi: plan_start="2026-09-25 09:40" plan_end="2026-10-03 18:00" real_start="2026-09-25 09:52" real_end="2026-09-25 10:20" -->
 
-- [ ] **PEND-20260925-002** Remover crt vazio e backup_recovery do Git
+- [x] **PEND-20260925-002** Remover crt vazio e backup_recovery do Git
   Módulo: `infra`
   Inserido em: `2026-09-25 09:40`
-  Corrigido em: `—`
+  Corrigido em: `2026-09-25 10:20`
+  Nota: Removidos do Git o crt vazio e backup_recovery. gitignore cobre crt/key/pem.
   Contexto: Anexo A1/A2. `panico.fullchain.crt` está no Git com 0 bytes; `backup_recovery_29-06-26/Bot_Pan/` só tem `AGENTS.md`. Sem `.key` e sem dump de paciente.
   Critério: os dois caminhos fora do índice; `.gitignore` cobre `*.crt`, `*.key` e `backup_recovery*/`; working tree limpo desses artefatos.
   Evidência: `git ls-files panico.fullchain.crt backup_recovery_29-06-26`.
   Refs: anexo PROTEGE §6.2 A1 A2
-  <!-- glpi: plan_start="2026-09-25 09:40" plan_end="2026-10-03 18:00" -->
+  <!-- glpi: plan_start="2026-09-25 09:40" plan_end="2026-10-03 18:00" real_start="2026-09-25 09:52" real_end="2026-09-25 10:20" -->
 
-- [ ] **PEND-20260925-003** Corrigir links mortos do README (ARQUITETURA)
+- [x] **PEND-20260925-003** Corrigir links mortos do README (ARQUITETURA)
   Módulo: `docs`
   Inserido em: `2026-09-25 09:40`
-  Corrigido em: `—`
+  Corrigido em: `2026-09-25 10:20`
+  Nota: README aponta docs/02-arquitetura/ARQUITETURA.md e os checklists vigentes.
   Contexto: Anexo A7. README aponta `docs/ARQUITETURA.md` (404). Arquivo real: `docs/02-arquitetura/ARQUITETURA.md`. Outros links do README (`docs/CHECKLIST.md`, `docs/05-gestao-projeto/...`) também divergem.
   Critério: cada link do README abre um arquivo existente; auditor ou gestor não vê 404 no clique de Arquitetura.
   Evidência: `README.md` linha do link Arquitetura.
   Refs: anexo PROTEGE §6.2 A7
-  <!-- glpi: plan_start="2026-09-25 09:40" plan_end="2026-10-03 18:00" -->
+  <!-- glpi: plan_start="2026-09-25 09:40" plan_end="2026-10-03 18:00" real_start="2026-09-25 09:52" real_end="2026-09-25 10:20" -->
 
-- [ ] **PEND-20260925-004** Atualizar RESUMO_EXECUTIVO e metrica 83,8%
+- [x] **PEND-20260925-004** Atualizar RESUMO_EXECUTIVO e metrica 83,8%
   Módulo: `docs`
   Inserido em: `2026-09-25 09:40`
-  Corrigido em: `—`
+  Corrigido em: `2026-09-25 10:20`
+  Nota: RESUMO_EXECUTIVO atualizado; 83,8% marcado como histórico no CHECKLIST.
   Contexto: Anexo usa 83,8% (31/37) e o bloqueio A5 (`/api/health` → `/login`, simp_bot_pan). Fonte: `docs/RESUMO_EXECUTIVO.md` e `docs/05_progresso/geral/CHECKLIST.md` do ciclo de 6 semanas. Texto ainda fala em HTML simples e Next.js futuro.
   Critério: resumo descreve React/Vite, VitaGuard, integração SAMU e OSRM; percentual 83,8% some ou vira nota histórica; A5 só permanece se o proxy de produção for reconfirmado.
   Evidência: `docs/RESUMO_EXECUTIVO.md` linhas 27–33.
   Refs: anexo PROTEGE §2 e §6.2 A5
-  <!-- glpi: plan_start="2026-09-25 09:40" plan_end="2026-10-03 18:00" -->
+  <!-- glpi: plan_start="2026-09-25 09:40" plan_end="2026-10-03 18:00" real_start="2026-09-25 09:52" real_end="2026-09-25 10:20" -->
 
-- [ ] **PEND-20260925-005** Retificar e completar o anexo PROTEGE FRANCA
+- [x] **PEND-20260925-005** Retificar e completar o anexo PROTEGE FRANCA
   Módulo: `docs`
   Inserido em: `2026-09-25 09:40`
-  Corrigido em: `—`
+  Corrigido em: `2026-09-25 10:20`
+  Nota: Anexo v1.1: retificação, C3/C2/A5/6.3, Parte II e anexos A–C (M2M).
   Contexto: v1.0 de 25/09 corta no DPO. Faltam itens 7–13 e anexos A–C. C3, 7 estados, PostGIS, rastro ausente e ponte inexistente estão errados ou parciais (ver análise).
   Critério: arquivo completo no disco; C3/A5/6.3 alinhados à análise; Parte II não copia achados de segurança da Parte I.
   Evidência: anexo termina em “Sem Encarregado de Dados (DPO) design”. Análise nesta pasta.
   Refs: `docs/00-visao_geral/PROTEGE FRANCA — Documento Técnico + Apresentação Institucional.md`
-  <!-- glpi: plan_start="2026-09-25 09:40" plan_end="2026-10-10 18:00" -->
+  <!-- glpi: plan_start="2026-09-25 09:40" plan_end="2026-10-10 18:00" real_start="2026-09-25 09:52" real_end="2026-09-25 10:20" -->
 
-- [ ] **PEND-20260925-006** RIPD formal e designacao do encarregado do servico
+- [x] **PEND-20260925-006** RIPD formal e designacao do encarregado do servico
   Módulo: `docs+geral`
   Inserido em: `2026-09-25 09:40`
-  Corrigido em: `—`
+  Corrigido em: `2026-09-25 10:20`
+  Nota: Minuta RIPD em docs/00-visao_geral/RIPD_MINUTA_BOTAO_PANICO_2026-09-25.md.
   Contexto: Anexo A6 e 6.3 E. Políticas e aceite de 24/09 cobrem texto público. Falta Relatório de Impacto (LGPD art. 38) e a designação processual do encarregado para o Botão do Pânico / PROTEGE. O anexo corta no DPO.
   Critério: RIPD protocolado ou minuta no `docs/` (sem dado de titular); encarregado e contato no processo do serviço, além da política municipal já citada.
   Evidência: **PEND-20260924-002** `[x]`. Análise §4 A6.
   Refs: anexo PROTEGE §6.2 A6 e §6.3 E. Espelho SAMU **PEND-20260925-006**.
-  <!-- glpi: plan_start="2026-09-25 09:40" plan_end="2026-11-14 18:00" -->
+  <!-- glpi: plan_start="2026-09-25 09:40" plan_end="2026-11-14 18:00" real_start="2026-09-25 09:52" real_end="2026-09-25 10:20" -->
 
 - [ ] **PEND-20260925-007** Roadmap 6.3: SMS, wearable, dead-man, custodia ICP
   Módulo: `mobile+backend`
@@ -299,7 +305,7 @@
   Contexto: Melhorias do anexo, não bugs. Já existem modo discreto, fila offline (AsyncStorage), áudio no acionamento e rastro GPS a cada 30 s. Fora: SMS/USSD de emergência, BLE, dead-man, geofence do agressor (tornozeleira), carimbo ICP/WORM, PIN de coação. Não implementar webhook nem poll de 10 s em API paga.
   Critério: cada fatia só entra com plano S/P próprio e custo (operadora, hardware, AC). Esta PEND permanece como índice até a primeira fatia ser promovida.
   Evidência: análise §5. `apps/mobile/lib/panic-tracking/`, `camouflage-copy.ts`, upload `panic-audio`.
-  Refs: anexo PROTEGE §6.3. Análise nesta pasta.
+  Refs: anexo PROTEGE §6.3. Análise nesta pasta. Índice: `ROADMAP_PROTEGE_6_3.md`.
   <!-- glpi: plan_start="2026-09-25 09:40" plan_end="2027-03-31 18:00" -->
 
 ## Histórico (concluídas)

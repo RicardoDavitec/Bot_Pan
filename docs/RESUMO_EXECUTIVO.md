@@ -1,43 +1,31 @@
 # Resumo executivo — Bot_Pan
 
+Atualizado em **25/09/2026**. Substitui o texto do ciclo de 6 semanas (abril–maio/2026), que falava em HTML simples, Next.js futuro e redirecionamento de `/api/health` para `/login`.
+
 ## Situação atual
-O projeto Bot_Pan está em fase de estruturação documental e operacional. A base estratégica já foi definida e o repositório passou a refletir uma proposta unificada com foco em monorepo, backend seguro, web administrativa, mobile de emergência e documentação por camadas.
 
-## Direção adotada
-- BotPanLea como base técnica e de produção
-- simp_bot_pan como base documental e operacional
-- prazo máximo de 6 semanas para o primeiro ciclo completo
-- regime de execução de 8 horas por dia
-- elasticidade máxima de 10% apenas em bloqueios críticos
+O Bot_Pan (Botão do Pânico / VitaGuard) está em operação de homologação no host `172.21.31.167`, isolado do SAMU Operacional (Postgres 5532, API 3690, web 3691). O painel é **React + Vite**. O app móvel é **Expo 54** (pacote `br.gov.sp.franca.vitaguard`).
 
-## Status atual resumido
-- Estrutura de projeto criada
-- Documentação principal criada
-- Skills adaptados para Bot_Pan
-- `AGENTS.md` criado
-- Skills por app criados
-- Fluxo de commit e checklist operacional definidos
-- Checklist consolidado com status por fase
-- **Migração do Docker para o servidor remoto 172.21.31.167 concluída**
-- Painel web: HTML simples como etapa de prototipação; Next.js somente após estabilização dos fluxos centrais
-- App mobile: reorientação para atendimento de emergência em saúde de pacientes de alto risco
-- Botão do pânico consolidado como braço da plataforma de emergência em saúde
-- Escopo consolidado em um único produto de emergência em saúde com módulos assistenciais e operacionais
-- Mocks visuais iniciais criados para web e mobile, com integração parcial real aos endpoints de auth e health
-- Plano de retomada do deploy definido para quando a Infra estabilizar DNS e proxy
-- Domínio público ainda diverge do backend esperado; há conflito de redirecionamento e a aplicação pública exposta é a simp_bot_pan, com `/api/health` indo para `/login`
-- Candidato de release interno consolidado com painel web operacional, app mobile de base e validação de browser concluída
+A métrica **83,8% (31/37)** do checklist das 6 semanas é **histórica**. O trabalho corrente está em `docs/05_progresso/planos_ativos/`.
 
-## Progresso geral
-- **31 de 37 itens concluídos**
-- **83,8% de progresso global**
+## O que o sistema faz hoje
+
+- Alerta de pânico e pedido de socorro de saúde, com áudio no acionamento e rastro GPS (~30 s) enquanto o evento está aberto.
+- Modo discreto / camuflagem no app; fila offline local (AsyncStorage) para o rastro.
+- Painel de eventos ao vivo, salas de comunicação e políticas públicas (`/politicas/`).
+- Integração com o SAMU por flags + M2M (importação TARM, SOS, chat, `tel:192`) — **não** webhook genérico. A demo ao vivo ainda depende do mural SAMU (**PEND-20260923-002**).
+- OSRM para rastro/rota. Google Roads permanece desligado (incidente de custo 08/2026).
+
+## Domínio e health
+
+O backend local responde em `/health`. O estado do proxy público (`panico.franca.sp.gov.br`) **não** foi reconfirmado nesta data. Se `/api/health` ainda redirecionar para login, é ajuste de Nginx no servidor — não do resumo antigo.
 
 ## Próximos focos
-1. Consolidar Docker e deploy
-2. Registrar lições aprendidas
-3. Fechar documentação final
-4. Revisar checklist de produção
-5. Refinar a navegação e o contrato de consumo das interfaces
+
+1. Fechar o mural/importação SAMU (**PEND-20260923-002**).
+2. Higiene Git e RIPD (pendências 25/09).
+3. Manter Roads desligado; billing GCP em **PEND-20260915-001** (SAMU).
 
 ## Observação
-Este resumo deve ser atualizado à medida que o projeto avançar, especialmente após cada fechamento de fase.
+
+Este arquivo acompanha o estado de produção/homologação, não o cronograma de 6 semanas.

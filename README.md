@@ -1,61 +1,41 @@
 # Bot_Pan
 
-Repositório oficial: https://github.com/RicardoDavitec/Bot_Pan
+Repositório oficial: https://github.com/RicardoDavitec/Bot_Pan  
+Espelho municipal: `gitness.franca.sp.gov.br` (`Bot_Pan/Bot_Pan`). Branch de trabalho: `main`.
 
-Novo projeto unificado que combina a base produtiva do BotPanLea com a memória operacional do simp_bot_pan.
+Monorepo do Botão do Pânico municipal (VitaGuard): backend NestJS, painel web React/Vite e app Expo. Opera em isolamento do SAMU Operacional (portas 5532 / 3690 / 3691) no host `172.21.31.167`.
 
-## Status do repositório
-- Estrutura documental e operacional iniciada
-- Skills e instruções do workspace configurados
-- Checklist com status por fase disponível
-- Fluxo de commit rígido e checklist operacional definidos
+## Estado atual (setembro de 2026)
 
-## Objetivo
-Construir uma solução limpa, pronta para produção, com:
-- backend seguro
-- painel web administrativo
-- app mobile de emergência
-- deploy organizado
-- documentação completa desde o primeiro dia
+- Painel web operacional (React + Vite), não mais protótipo HTML.
+- App **VitaGuard** (modo Pânico e Saúde), sala de comunicação, rastro GPS do alerta e políticas públicas.
+- Integração configurável com o SAMU (flags + M2M). Demo ao vivo depende do mural — ver pendência de espelho no checklist.
+- OSRM compartilhado; **não** religar Google Roads.
+- Direção do trabalho: `docs/05_progresso/planos_ativos/`.
 
-## Direção do projeto
-- BotPanLea como referência técnica e de produção
-- simp_bot_pan como referência documental e operacional
-- reaproveitamento apenas do que foi validado
-
-## Decisões adotadas
-- Sim para monorepo com workspaces
-- Sim para backend modular
-- Sim para Swagger e health check
-- Sim para logs, request ID e filtro global de exceções
-- Sim para documentação extensa por camadas
-- Sim para checklist de produção e acompanhamento
-
-## Cronograma alvo
-- Prazo máximo: 6 semanas
-- Regime base: 8 horas diárias
-- Elasticidade: até 10% de extensão esporádica, apenas para fechamento de dependências críticas
-
-## Estrutura principal
-- apps/backend
-- apps/web
-- apps/mobile
-- docs/
+O percentual **83,8%** do ciclo de 6 semanas (abril–maio/2026) é **histórico**. Não usar como progresso atual.
 
 ## Documentos principais
-- [Arquitetura](docs/ARQUITETURA.md)
+
+- [Arquitetura](docs/02-arquitetura/ARQUITETURA.md)
 - [Resumo executivo](docs/RESUMO_EXECUTIVO.md)
-- [Estrutura do projeto](docs/ESTRUTURA_PROJETO.md)
-- [Cronograma](docs/CRONOGRAMA.md)
 - [Decisões](docs/DECISOES.md)
-- [Checklist](docs/CHECKLIST.md)
-- [Checklist dia a dia](docs/CHECKLIST_DIA_A_DIA.md)
-- [Fluxo de commit e checklist operacional](docs/05-gestao-projeto/geral/FLUXO_COMMIT_CHECKLIST.md)
+- [Cronograma (histórico)](docs/05_progresso/geral/CRONOGRAMA.md)
+- [Checklist do ciclo inicial (histórico)](docs/05_progresso/geral/CHECKLIST.md)
+- [Checklist dia a dia](docs/05_progresso/geral/CHECKLIST_DIA_A_DIA.md)
+- [Fluxo de commit](docs/05_progresso/geral/FLUXO_COMMIT_CHECKLIST.md)
+- [Planos ativos](docs/05_progresso/planos_ativos/README.md)
+- [Pendências](docs/05_progresso/pendencias/CHECKLIST_PENDENCIAS.md)
 
-## Regra de execução
-Tudo que estiver questionado na proposta deve seguir como "sim", exceto a previsão de tempo, que foi comprimida para no máximo 6 semanas.
+## Estrutura
 
-## Elementos informativos canônicos
+- `apps/backend`
+- `apps/web`
+- `apps/mobile`
+- `docs/`
+
+## Elementos informativos
+
 - [CHANGELOG.md](CHANGELOG.md)
 - [CONTRIBUTING.md](CONTRIBUTING.md)
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)

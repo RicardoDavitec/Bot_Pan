@@ -30,6 +30,11 @@ pnpm-debug.log*
 
 # Certificates and private material
 .cert/
+.ssh/
+*.crt
+*.key
+*.pem
+backup_recovery*/
 # Release signing (nao commitar — pasta persiste apos prebuild --clean)
 apps/mobile/signing/*.keystore
 apps/mobile/signing/keystore.properties

@@ -17,4 +17,6 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 
 **Nesta sessao (24/09/2026 14:19):** hotfix fora de SL — exclusao de APK no Centro de Distribuicao, perfil obrigatorio na aprovacao e importacao cadastral SIGS (VitaGuard 2.19 / vc60, painel 0.2.5 build 5).
 
+**Nesta sessao (25/09/2026):** anexo PROTEGE conferido; PEND-20260925-001…006 `[x]` (higiene Git, README, RIPD minuta). **PEND-20260925-007** roadmap aberto. Mural SAMU segue **PEND-20260923-002**.
+
 Arquivo: [`../legados/`](../legados/). Sessões: [`../geral/`](../geral/).

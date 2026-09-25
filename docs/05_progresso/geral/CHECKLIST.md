@@ -1,5 +1,7 @@
 # Checklist de direcionamento e acompanhamento
 
+> **Histórico (ciclo de 6 semanas, abril–maio/2026).** O **83,8%** abaixo **não** é o progresso atual. Fonte vigente: [`../planos_ativos/README.md`](../planos_ativos/README.md).
+
 ## Status executivo
 
 | Fase | Concluídos | Total | Progresso |

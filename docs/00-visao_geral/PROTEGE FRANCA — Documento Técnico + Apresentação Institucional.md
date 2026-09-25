@@ -27,10 +27,12 @@
 | **Natureza**              | Parte I: Análise Técnica · Parte II: Roteiro de Apresentação Institucional                                              |
 | **Data de emissão**       | 25 de setembro de 2026                                                                                                  |
 | **Classificação**         | USO INTERNO — contém recomendações de segurança da informação                                                           |
-| **Versão**                | 1.0                                                                                                                     |
+| **Versão**                | 1.1 (retificada em 25/09/2026 após conferência dos repositórios)                                                        |
 
 
 *Franca / São Paulo — Setembro de 2026*
+
+> **Retificação 25/09/2026:** a v1.0 misturou o checklist histórico de 6 semanas (83,8%) com o estado atual e cortou no DPO. Vereditos: C3 **incorreto** (ponte I0–I8 já no código; não implementar webhook); C2 **parcial** (só `.ssh/config`, sem chave privada); A1 é arquivo vazio; rastro GPS, modo discreto, áudio e testes automatizados **já existem**; mobilidade SAMU tem **10** estados; sem PostGIS no Bot_Pan. Análise: `docs/05_progresso/pendencias/ANALISE_PROTEGE_FRANCA_2026-09-25.md`. A Parte I de segurança permanece USO INTERNO.
 
 ---
 
@@ -222,7 +224,7 @@ A arquitetura de portas e *composes* independentes, em espelho, revela **decisã
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Monorepo com workspaces**                                      | Repositório único governando backend, web e mobile. Garante **versionamento atômico**: alteração no contrato da API sai sincronizada nos três aplicativos. Elimina o erro clássico de "app desatualizado quebrando em produção". |
 | **Backend modular (NestJS)**                                     | NestJS (*framework* Node.js de padrão corporativo) impõe **injeção de dependência** e modularização. Permite adicionar módulos (ex.: "violência doméstica", "saúde de alto risco") sem reescrever o núcleo.                      |
-| **Prisma ORM + PostgreSQL**                                      | Prisma (ORM = *Object-Relational Mapper*, mapeador objeto-relacional) gera **migrações versionadas e reversíveis**. PostgreSQL com extensão PostGIS habilita consultas geoespaciais nativas.                                     |
+| **Prisma ORM + PostgreSQL**                                      | Prisma gera migrações versionadas. Geoespacial no conjunto usa OSRM/haversine; **não** há extensão PostGIS no schema do Bot_Pan.                                                                                                 |
 | **Docker + docker-compose**                                      | Infraestrutura como código (*Infrastructure as Code*). Permite replicar o ambiente em qualquer servidor municipal em minutos. **Reduz drasticamente a dependência de fornecedor** (*vendor lock-in*).                            |
 | **Swagger (OpenAPI)**                                            | Documentação automática e auditável da API. Requisito para integração com terceiros e para fiscalização.                                                                                                                         |
 | **Health check (**`/health`**)**                                 | Endpoint de verificação de vida, pré-requisito de monitoramento automatizado em sistema de missão crítica.                                                                                                                       |
@@ -351,7 +353,7 @@ Foram mapeados 28 diretórios em `apps/backend/src`, traduzidos abaixo para capa
 | `app-releases/` | Gestão de versões e distribuição OTA (*over-the-air*) do app móvel                       |
 
 
-**Máquina de estados de mobilidade — 7 estados (**`MobileUnitMobilityState`**):**
+**Máquina de estados de mobilidade — 10 estados (**`MobileUnitMobilityState`**):**
 
 
 | Estado                 | Significado operacional             |
@@ -360,7 +362,10 @@ Foram mapeados 28 diretórios em `apps/backend/src`, traduzidos abaixo para capa
 | `A_CAMINHO_OCORRENCIA` | Em trânsito para a ocorrência       |
 | `NO_LOCAL_OCORRENCIA`  | Em atendimento no local             |
 | `A_CAMINHO_DESTINO`    | Em trânsito para o hospital/destino |
+| `NO_DESTINO_OCORRENCIA`| No hospital/destino                 |
+| `RETIDO`               | Retida no destino ou no local       |
 | `RETORNANDO_A_BASE`    | Retorno à base                      |
+| `EM_SERVICO`           | Em serviço (estado amplo)           |
 | `PAUSA_MANUTENCAO`     | Pausa por manutenção                |
 | `FORA_DE_SERVICO`      | Fora de atividade                   |
 
@@ -530,8 +535,8 @@ Esta seção adota postura deliberadamente crítica. A finalidade é **proteger 
 | #      | Achado                                                                                                             | Gravidade                     | Impacto                                                                                                                      | Ação corretiva                                                                                                                                                                                                                                 |
 | ------ | ------------------------------------------------------------------------------------------------------------------ | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **C1** | **Credencial padrão pública no README** do samu-operacional: `admin@samu.local / admin` — aparece **duas vezes**   | CRÍTICA                       | Qualquer pessoa que leia o repositório público pode tentar a credencial na porta 3701 conhecida                              | 1. Remover ambas as ocorrências do README. 2. *Seed* deve gerar senha aleatória e imprimi-la apenas no `stdout` do terminal. 3. Forçar troca obrigatória no primeiro acesso. 4. Auditar se existe instância exposta com essa credencial ativa. |
-| **C2** | **Diretório** `.ssh/` **versionado** no repositório Bot_Pan                                                        | CRÍTICA                       | Possível exposição de chave privada de acesso ao servidor. Caso haja `id_rsa`, o servidor está **publicamente comprometido** | 1. Auditar o conteúdo. 2. Se houver chave privada: **revogar e rotacionar imediatamente**. 3. Remover do histórico com `git filter-repo` ou BFG Repo-Cleaner. 4. Incluir `.ssh/` no `.gitignore`.                                              |
-| **C3** | **Ausência da ponte de integração** entre os dois sistemas — documentada como *"em refinamento, webhook opcional"* | CRÍTICA (para a apresentação) | A proposta de valor central — "Botão do Pânico integrado ao SAMU" — **não se sustenta em demonstração ao vivo**              | Implementar o webhook mínimo viável (ver Anexo C). Prazo: 5 dias úteis, 16 horas de esforço.                                                                                                                                                   |
+| **C2** | **Diretório** `.ssh/` **versionado** no repositório Bot_Pan                                                        | MÉDIA                         | Há só `.ssh/config` (IP, usuário, porta). **Não** há chave privada. O servidor **não** está publicamente comprometido.        | `git rm --cached` + `.gitignore`. filter-repo desnecessário.                                                                                                                                                                                   |
+| **C3** | Ponte Bot_Pan ↔ SAMU em refinamento operacional                                                                    | ALTA (demo)                   | Código da ponte **já existe** (I0–I8, M2M, flags, SOS, chat). O mural SAMU ainda pode nascer vazio no UAT.                    | Não criar webhook. Fechar **PEND-20260923-002**. Anexo C descreve o contrato M2M vigente.                                                                                                                                                      |
 
 
 
@@ -545,7 +550,7 @@ Esta seção adota postura deliberadamente crítica. A finalidade é **proteger 
 | **A2** | `backup_recovery_29-06-26/Bot_Pan/` versionado                                                                                                                                                                               | (a) infla o repositório; (b) pode conter **dados reais de pacientes/vítimas** → violação da LGPD, art. 11 (dados sensíveis de saúde)                                                                  | Remover do versionamento. Backups devem ir para *storage* cifrado com política de retenção formal                                                                                                                                                                    |
 | **A3** | **Ausência de arquivo** `LICENSE` no samu-operacional                                                                                                                                                                        | Situação jurídica indefinida. O *copyright* padrão restringe uso, modificação e distribuição. A Prefeitura pode ter dificuldade de **formalizar a adoção** ou de ceder o sistema a outros municípios  | Adotar licença explícita. **Recomenda-se avaliar AGPL-3.0 ou GPL-3.0** em vez de MIT: a cláusula *copyleft* obriga quem melhorar o sistema a devolver as melhorias — maximizando o retorno social do investimento público. Reavaliar também a licença MIT do Bot_Pan |
 | **A4** | **Ponto único de falha (SPOF)** — *compose* independente, porém **no mesmo host** (172.21.31.167)                                                                                                                            | Dois sistemas de missão crítica no mesmo servidor físico. Falha do host derruba ambos                                                                                                                 | 1. Separar em hosts/VMs distintas. 2. PostgreSQL com *streaming replication* e *hot standby*. 3. Declarar RTO ≤ 15 min e RPO ≤ 1 min. 4. Documentar plano de continuidade manual (rádio + telefone) com simulado semestral                                           |
-| **A5** | **Bloqueio de infraestrutura em produção** — o `RESUMO_EXECUTIVO.md` registra: *"Domínio público ainda diverge do backend esperado; a aplicação pública exposta é a simp_bot_pan, com* `/api/health` *indo para* `/login`*"* | (a) monitoramento automatizado **cego**, incapaz de detectar queda; (b) demonstração pública pode exibir o **sistema errado** (versão legada); (c) confusão de auditoria sobre qual versão está no ar | Corrigir Nginx para servir `/api/health` sem redirecionamento e sem autenticação; reapontar o domínio para o backend correto                                                                                                                                         |
+| **A5** | Proxy público vs `/health` — texto antigo do resumo (simp_bot_pan / HTML)                                          | O resumo de 2026-04/05 está **desatualizado**. Reconfirmar Nginx no servidor. O backend atual tem `/health` sem login.                                                                                | Conferir `panico.franca.sp.gov.br/api/health` no host; ajustar proxy só se ainda redirecionar                                                                                                                                                                       |
 | **A6** | **Conformidade LGPD insuficiente** — agravada pelo acesso a dados reais do SIGS                                                                                                                                              | Risco de responsabilização administrativa, civil e pessoal                                                                                                                                            | Ver detalhamento em 6.4                                                                                                                                                                                                                                              |
 | **A7** | `docs/ARQUITETURA.md` **do Bot_Pan retorna HTTP 404**, apesar de referenciado no README                                                                                                                                      | *Link rot*. Gestor ou auditor que clique verá erro, gerando impressão de projeto abandonado                                                                                                           | Criar o arquivo ou corrigir o caminho. **Esforço: 10 minutos.** Evita constrangimento em reunião                                                                                                                                                                     |
 
@@ -562,9 +567,9 @@ Esta é a lista de recursos **esperados** em sistema de pânico municipal maduro
 | Lacuna                              | Por que é crítica                                                                                                                      | Sugestão de implementação                                                                                                                                       |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Sem fallback por SMS / USSD**     | Vítima em área sem 4G ou sem crédito de dados **não consegue pedir socorro**. Em periferias e zona rural isso é a regra, não a exceção | Cascata de tentativas: `Push → HTTP → SMS → USSD`. Buscar convênio com operadoras para SMS de emergência gratuito                                               |
-| **Sem acionamento discreto**        | Se o agressor está presente, abrir o aplicativo e tocar num botão vermelho **aumenta o risco de morte**                                | Pressionar botão físico de volume 3×; agitar o aparelho (*shake*); palavra-chave por voz offline; *widget* disfarçado (aplicativo com aparência de calculadora) |
-| **Sem botão físico BLE / wearable** | Paciente cardíaco em colapso não desbloqueia celular. Idoso com demência não opera aplicativo                                          | Pulseira ou chaveiro Bluetooth Low Energy com botão. Custo estimado: R$ 40 a R$ 80 por unidade. **Alto impacto de imagem institucional**                        |
-| **Sem modo offline com fila local** | Alerta gerado sem rede precisa ser armazenado e transmitido quando a conectividade retornar                                            | Armazenamento local cifrado (SQLite + SQLCipher) com sincronização otimista                                                                                     |
+| **Acionamento discreto (já no app)** | Modo discreto, camuflagem e bolha disfarçada **já existem**. Faltam atalhos extras (volume 3× / shake).                               | Não tratar como lacuna total. Atalhos extras: ver roadmap **PEND-20260925-007**.                                                                                |
+| **Sem botão físico BLE / wearable** | Paciente cardíaco em colapso não desbloqueia celular. Idoso com demência não opera aplicativo                                          | Pulseira ou chaveiro Bluetooth Low Energy com botão. Custo estimado: R$ 40 a R$ 80 por unidade. Roadmap, não bug.                                               |
+| **Fila offline (já no app)**        | Rastro do pânico e da estação já enfileiram no AsyncStorage. **Não** é SQLCipher.                                                      | Criptografar a fila é melhoria; não reescrever o offline.                                                                                                       |
 | **Sem *dead-man switch***           | Se o agressor destrói o celular após o acionamento, o sistema perde o rastro                                                           | *Heartbeat* periódico; interrupção abrupta dispara escalonamento automático                                                                                     |
 
 
@@ -576,7 +581,7 @@ Esta é a lista de recursos **esperados** em sistema de pânico municipal maduro
 | Lacuna                                         | Sugestão                                                                                                                                                                                                                                                         |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Sem geofencing de medida protetiva**         | Criar zona de exclusão em torno da vítima (residência, trabalho, escola dos filhos), conforme Lei nº 11.340/2006, art. 22, III. Se o agressor monitorado por tornozeleira ingressar na zona, dispara alerta **antes** do crime. **Isso é prevenção, não reação** |
-| **Sem rastreamento contínuo durante o evento** | *Breadcrumb trail* (rastro de migalhas) com pontos GPS a cada 10 segundos enquanto o alerta estiver ativo. Se a vítima for removida do local, a equipe a acompanha                                                                                               |
+| **Rastro durante o evento (já no app)**        | Sub-eventos GPS a cada **30 s** / 15 m. Pedido de 10 s aumenta bateria e volume; **proibido** poll de API paga.                                                                                                                                                   |
 
 
 
@@ -586,7 +591,7 @@ Esta é a lista de recursos **esperados** em sistema de pânico municipal maduro
 
 | Lacuna                                                  | Sugestão                                                                                                                                                                                           |
 | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sem captura de evidências**                           | Gravação automática de áudio ambiente (15 a 30 segundos) e captura fotográfica silenciosa no momento do acionamento                                                                                |
+| **Áudio no acionamento (já no app)**                    | O VitaGuard já grava e envia áudio do pânico. Foto de cena é fluxo do SAMU. Melhoria: cadeia ICP/WORM (roadmap).                                                                                  |
 | **Sem cadeia de custódia digital**                      | Aplicar *hash* SHA-256 + carimbo de tempo (*timestamp*) ICP-Brasil + log imutável (*append-only* / WORM). Isso converte o alerta em **prova admissível em juízo**                                  |
 | **Sem trilha de auditoria de acesso a dados de vítima** | Exigência da LGPD, arts. 37 e 46. Registrar quem consultou o endereço da vítima, quando e com qual finalidade. **Proteção contra vazamento interno** — o vetor mais perigoso nesse tipo de sistema |
 
@@ -601,7 +606,7 @@ Esta é a lista de recursos **esperados** em sistema de pânico municipal maduro
 | **Sem tratamento de falso positivo / trote** | Janela de cancelamento de 5 segundos com PIN + **PIN de coação** (*duress PIN*): a pessoa digita senha falsa e o sistema **simula o cancelamento, mas escala silenciosamente** |
 | **Sem classificação de risco no Modo Saúde** | Adotar Protocolo de Manchester ou escala de Cincinnati (para AVC), integrados ao protocolo de regulação médica do SAMU                                                         |
 | **Sem SLO/SLA declarados**                   | Definir formalmente: disponibilidade ≥ 99,9%; latência de entrega do alerta p95 ≤ 5 s; RTO ≤ 15 min; RPO ≤ 1 min                                                               |
-| **Sem evidência de testes automatizados**    | Cobertura mínima de 70% no backend; testes E2E do fluxo crítico "acionar → receber → regular → despachar"; **teste de carga** (comportamento com 500 alertas simultâneos)      |
+| **Cobertura e carga (parcial)**              | SAMU backend tem dezenas de `*.spec.ts`. Não há meta formal de 70% nem carga de 500 alertas. Isso é melhoria, não “zero teste”.                                                                   |
 
 
 
@@ -611,7 +616,82 @@ Esta é a lista de recursos **esperados** em sistema de pânico municipal maduro
 
 | Lacuna                                                           | Base legal / norma | Sugestão                                                                                                              |
 | ---------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| **Sem RIPD** (Relatório de Impacto à Proteção de Dados Pessoais) | LGPD, art. 38      | **Obrigatório** para tratamento de dados sensíveis de saúde e de vítimas. Produzir antes da entrada em produção plena |
-| **Sem Encarregado de Dados (DPO) design                          |                    |                                                                                                                       |
+| **RIPD** | LGPD, art. 38 | Minuta técnica em `docs/00-visao_geral/RIPD_MINUTA_BOTAO_PANICO_2026-09-25.md`. Protocolo formal fica com o encarregado. |
+| **Encarregado (DPO)** | LGPD, art. 41 | O município já indica encarregado na política de cookies. Designar o serviço PROTEGE nesse processo. |
+| **Acessibilidade (eMAG)** | eMAG / Lei 13.146 | Melhoria contínua das UIs; não bloqueia a homologação atual. |
+| **Interoperabilidade SUS** | Portarias SAMU | Produção assistencial já no módulo `production/`; faturamento SUS é evolução. |
+
+---
+
+## 7. Matriz de maturidade (retificada)
+
+Não usar a nota 2,0 da branch `main` do SAMU. Linha ativa `teste-sigs-samu-operacional`: domínio clínico e DevOps à frente. Bot_Pan: produto cidadão maduro em homologação. Gargalo da demo: mural/importação (**PEND-20260923-002**), não ausência de ponte.
+
+## 8. Plano de ação (o que é real, não os 10 dias do webhook)
+
+1. P0 higiene (README, `.ssh`, crt vazio, links).
+2. Seed local sem senha no Git + troca no primeiro acesso.
+3. Fechar mural SAMU.
+4. RIPD protocolado (minuta já no repo).
+5. Default branch + protection (Infra).
+
+## 9. Roadmap 2026–2027
+
+Ver `docs/05_progresso/pendencias/ROADMAP_PROTEGE_6_3.md` e **PEND-20260925-007**. Não religar Roads.
+
+---
+
+# PARTE II — ROTEIRO DE APRESENTAÇÃO INSTITUCIONAL
+
+**Não ler a seção 6 em voz alta.**
+
+## 10. Orientações
+
+Público: gestores. Tom: um caminho cidadão → CRU, dois sistemas isolados, código no Gitness, OSRM, AuthZ municipal. Demo na branch `teste-sigs-samu-operacional` com flags ligadas.
+
+## 11. Dezesseis slides (esqueleto)
+
+1. Capa PROTEGE FRANCA  
+2. Problema (192 e violência no mesmo município)  
+3. Dois sistemas, um caminho  
+4. Dual-mode Pânico / Saúde  
+5. CRU TARM → REG → RO → viatura  
+6. Isolamento e Privacy by Design  
+7. SIGS sem recadastrar  
+8. Senhas em tempo real  
+9. Mapa próprio (OSRM) — sem vender R$ 48.600 sem billing  
+10. Gitness e soberania  
+11. Integração já construída (flags + M2M)  
+12. O que a demo mostra hoje  
+13. Próximos 90 dias (mural, RIPD, continuidade)  
+14. Base legal (Maria da Penha, CFM, LGPD em alto nível)  
+15. Pedido (manutenção da linha, não “projeto embrionário”)  
+16. Encerramento  
+
+## 12. Demo ao vivo
+
+VitaGuard titular → evento no painel Safe Vida → importar no SAMU se a flag e o mural estiverem ok. Se o mural estiver vazio, não improvisar webhook.
+
+## 13. Perguntas prováveis
+
+- “Por que dois sistemas?” — isolamento de falha e de dado.  
+- “E o `main` do GitHub do SAMU?” — scaffold; linha real é `teste-sigs-samu-operacional`.  
+- “Google Maps?” — JavaScript na tela; Roads desligado; OSRM no servidor.
+
+---
+
+## Anexos
+
+### A. Glossário
+
+TARM, REG, RO, USB/USA, SSE, M2M, OSRM, SIGS, Senhas, RIPD.
+
+### B. Base legal (referência)
+
+Lei 13.709/2018; Lei 11.340/2006; Res. CFM 2.110/2014; portarias SAMU.
+
+### C. Integração (não é webhook)
+
+Contrato vigente: `docs/01_requisitos/rn_integracao_botpan_samu.md` no SAMU e `apps/backend/src/integrations/bot-pan/`. Flags no painel SAMU. Fail-closed.
 
 
