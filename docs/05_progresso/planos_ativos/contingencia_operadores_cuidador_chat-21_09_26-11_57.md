@@ -101,6 +101,7 @@ Este documento **não substitui** RF3/RF5 nem I4; define **contingências** se u
   Detalhe: `[anexos/CO1_matriz_atores_operadores-21_09_26.md](./anexos/CO1_matriz_atores_operadores-21_09_26.md)`
   - [x] **CO1.P1** Decisão registrada: **opção A** — manter `role=ADMIN` + novo discriminador UI `operatorProfile` (`PANIC`  `HEALTH`  `BOTH`) mapeando `service`/`supportOnly`; **opção B** — enum `OPERADOR` (Prisma + JWT). Contingência: ship A primeiro; B só se auditoria exigir.
     Critério: ADR no anexo; migration reversível.
+    Revisão 29/09/2026: PO escolheu a opção B (`role=OPERADOR`) — execução em [`correcao_perfis_contato_cuidador-29_09_26-16_47.md`](./correcao_perfis_contato_cuidador-29_09_26-16_47.md) PF2.
   - [x] **CO1.P2** `canEditManagedUser`, branches mural/eventos, cadastro usuários: operador pânico **não** edita titular saúde-only e vice-versa; BOTH vê união.
     Critério: testes unitários web + API 403 documentados.
   - [x] **CO1.P3** Substituir rótulos «Admin Saúde (support)» por «Operador saúde» onde for perfil operacional; master inalterado.
