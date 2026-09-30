@@ -54,13 +54,14 @@ Quando **todos** os P da S estiverem `[x]`:
 
 ### Nesta estação (WSL)
 
-1. **Rebuild local** — skills nesta ordem: `build-backend`, `build-web`, `build-mobile` (mobile se a S alterou o app/APK). Compila Nest/Vite/APK **aqui**. **Proibido nesta estação (sem permissão):** `docker compose up` / `build`. Container sobe só no servidor.
-2. **Teste** — testes unitários, `/health`, login se web, fluxo da fase (anexo / critério da S). Se o fluxo depende de stack Docker, o UAT é **no servidor** após o pull (passo Up Docker). Registrar falha em `docs/03-compilacao/` (skill `registrar-tentativa`) e corrigir **antes** de marcar a S `[x]`.
-3. **Documente correções** — skill `documentar`: anexo da S, RN se a regra mudou, nota no plano.
-4. Marcar S `[x]` com `real_end`.
-5. Skill `encerrar-sessao` (arquivo `SESSAO_*`).
-6. Skill `commit` (docs da sessão + correções).
-7. Skill `sincronize` (push `origin` GitHub + `gitness`). Gate: três SHA iguais.
+1. **Backend, web e banco (Prisma): testes no servidor, não aqui.** Aqui só `tsc`/build rápido para não commitar quebrado; sem Postgres local, sem suíte de integração. Entregar **commit + push** e um **script ou comando de build + up** (ex.: `scripts/deploy-<fase>.sh`: pull, build, `migrate deploy`, seed, `jest`, `up`, `/health`). O **usuário** faz pull e executa build/up/testes no servidor e devolve a saída. **Proibido nesta estação:** `docker compose up` / `build`.
+2. **APK: build e instalação aqui** — skill `build-mobile` (WSL) + `adb install` no **PowerShell Windows**, se a S alterou o app.
+3. Falha relatada do servidor → registrar em `docs/03-compilacao/` (skill `registrar-tentativa`) e corrigir **antes** de marcar a S `[x]`.
+4. **Documente correções** — skill `documentar`: anexo da S, RN se a regra mudou, nota no plano.
+5. Marcar S `[x]` com `real_end` (após o OK do servidor).
+6. Skill `encerrar-sessao` (arquivo `SESSAO_*`).
+7. Skill `commit` (docs da sessão + correções).
+8. Skill `sincronize` (push `origin` GitHub + `gitness`). Gate: três SHA iguais.
 
 ### Up APK (esta estação)
 
@@ -68,7 +69,7 @@ Skill `build-mobile`: gera o APK no WSL e entrega `adb install` para o **PowerSh
 
 ### Up Docker (servidor SSH)
 
-Esta estação **não tem permissão** para subir containers. Só **depois** do push (skill `deploy-backend`):
+Esta estação **não tem permissão** para subir containers nem SSH. Só **depois** do push; quem executa é o usuário (skill `deploy-backend`):
 
 ```text
 ssh -p 22022 172.21.31.167 → cd <clone Bot_Pan> → git pull → docker compose up -d --build
