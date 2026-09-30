@@ -10,7 +10,8 @@ RUN npm ci --include=dev --no-audit --no-fund
 COPY . .
 RUN npm run build --workspace=@bot-pan/backend
 
-# Remove dev dependencies to keep final image small (prune affects node_modules)
+# Stage separado: `--target builder` precisa manter devDeps (jest/ts-jest) para os testes do deploy
+FROM builder AS pruned
 RUN npm prune --production
 
 FROM node:20-bookworm-slim
@@ -23,7 +24,7 @@ RUN apt-get update \
 
 COPY --from=builder /app/package.json ./
 COPY --from=builder /app/package-lock.json ./
-COPY --from=builder /app/node_modules ./node_modules
+COPY --from=pruned /app/node_modules ./node_modules
 COPY --from=builder /app/apps/backend/dist ./apps/backend/dist
 COPY --from=builder /app/apps/backend/package.json ./apps/backend/package.json
 COPY --from=builder /app/apps/backend/prisma ./apps/backend/prisma

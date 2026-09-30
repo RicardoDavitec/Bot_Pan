@@ -29,7 +29,7 @@ echo "==> migrate status (esperado: nenhuma pendente)"
 run_builder "npx prisma migrate status" 2>&1 | tail -5 || true
 
 echo "==> testes unitarios"
-run_builder "npx jest"
+run_builder "npx --no-install jest"
 
 echo "==> up backend + frontend"
 docker compose up -d backend frontend
