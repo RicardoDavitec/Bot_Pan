@@ -284,6 +284,17 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   return (text ? JSON.parse(text) : {}) as T;
 }
 
+export type SosPatientOption = {
+  id: string;
+  name: string;
+  service: 'PANIC' | 'HEALTH' | 'BOTH' | null;
+  self: boolean;
+};
+
+export const samuSos = {
+  patients: () => api<SosPatientOption[]>('/integrations/samu/sos/patients'),
+};
+
 export const caregivers = {
   me: () => api<CaregiverProfile>('/caregivers/me'),
   searchHealthUsers: (q: string) =>

@@ -62,7 +62,7 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 | PF1.P2 | Guards/`@Roles` e escopo de operador | [x] | 2026-10-05 08:00 | 2026-10-05 18:00 |
 | PF1.P3 | Pânico bloqueado só por perfil | [x] | 2026-10-05 08:00 | 2026-10-05 12:00 |
 | PF1.P4 | Notificações só para vínculos ativos | [x] | 2026-10-05 13:00 | 2026-10-06 12:00 |
-| PF1.P5 | SOS SAMU com paciente explícito e `authorKind` correto | [ ] | 2026-10-06 08:00 | 2026-10-07 18:00 |
+| PF1.P5 | SOS SAMU com paciente explícito e `authorKind` correto | [x] | 2026-10-06 08:00 | 2026-10-07 18:00 |
 | PF2 | Cadastro e perfis na interface | [ ] | 2026-10-05 08:00 | 2026-10-09 18:00 |
 | PF2.P1 | «Solicitar cadastro» com Contato e Cuidador (web + APK) | [ ] | 2026-10-05 08:00 | 2026-10-07 18:00 |
 | PF2.P2 | Painel: perfil + chave «Também é contato» | [ ] | 2026-10-07 08:00 | 2026-10-08 18:00 |
@@ -130,9 +130,10 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
     Critério: teste — vínculo encerrado ou pendente não recebe nada.
     Feito: filtros `ATIVO` no PF0.P1 (inclui workers de escalonamento e lembrete, antes sem filtro); spec cobre push/SMS e abertura do alerta para `PENDENTE`/`ENCERRADO` e verifica o filtro em toda consulta de vínculo de push, SMS, voz, sala e lembretes.
     <!-- glpi: plan_start="2026-10-05 13:00" plan_end="2026-10-06 12:00" real_start="2026-09-30 10:46" real_end="2026-09-30 10:50" -->
-  - [ ] **PF1.P5** `samu-sos.service`: paciente explícito (`patientBotPanUserId`) sempre que o solicitante tem mais de uma opção (ele mesmo, se titular, e cada titular que apoia); `authorKind = USER` se paciente = solicitante, `CONTACT` se paciente é titular apoiado (contato ou cuidador), `OPERATOR` para operador/master. APK mostra a escolha «Para mim / Para <titular>». `samu-chat.service` usa o mesmo resolvedor.
+  - [x] **PF1.P5** `samu-sos.service`: paciente explícito (`patientBotPanUserId`) sempre que o solicitante tem mais de uma opção (ele mesmo, se titular, e cada titular que apoia); `authorKind = USER` se paciente = solicitante, `CONTACT` se paciente é titular apoiado (contato ou cuidador), `OPERATOR` para operador/master. APK mostra a escolha «Para mim / Para <titular>». `samu-chat.service` usa o mesmo resolvedor.
     Critério: testes `samu-sos.spec` para titular puro, titular-contato, contato de dois titulares, cuidador; UAT com TARM (prefixos `USR`/`CNT`/`OPR` corretos no SAMU, sem mudança lá).
-    <!-- glpi: plan_start="2026-10-06 08:00" plan_end="2026-10-07 18:00" -->
+    Feito: resolvedor no PF0.P1; `GET /integrations/samu/sos/patients` lista «para mim» + titulares apoiados (mesma regra do SOS); APK (aba 192) mostra a escolha quando há mais de uma opção e sempre envia `patientBotPanUserId`. Sem escolha, titular pede para si (SOS nunca falha por falta de escolha); contato de dois titulares recebe 400. `samu-sos.spec` cobre titular puro, titular-contato, contato de dois titulares, vínculo pendente e cuidador. `samu-chat.service` mantém o autor pelo dono do evento. UAT com TARM em PF7.P1.
+    <!-- glpi: plan_start="2026-10-06 08:00" plan_end="2026-10-07 18:00" real_start="2026-09-30 10:50" real_end="2026-09-30 11:05" -->
 
 ### PF2 — Cadastro e perfis na interface
 

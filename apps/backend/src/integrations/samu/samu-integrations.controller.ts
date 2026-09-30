@@ -49,6 +49,13 @@ export class SamuIntegrationsController {
     return this.samuSos.requestSos(req.user.id, dto);
   }
 
+  /** PF1.P5 — para quem o usuário pode pedir socorro (ele mesmo e titulares apoiados). */
+  @Get('sos/patients')
+  @ApiOperation({ summary: 'Opcoes de paciente do SOS (Para mim / Para titular)' })
+  listSosPatients(@Request() req: { user: { id: string } }) {
+    return this.samuSos.listPatientOptions(req.user.id);
+  }
+
   /** I4.P2 — mensagens da ocorrência SAMU. */
   @Get('chat')
   @ApiOperation({ summary: 'Lista chat CRU da ocorrencia ligada' })
