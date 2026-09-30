@@ -7,8 +7,16 @@ import { CAMOUFLAGE_APP_NAME, camouflageCopy } from '@/lib/camouflage-copy';
 import { getDisguiseMode, subscribeDisguiseMode } from '@/lib/settings';
 import { bootstrapUserFloatingBubble } from '@/lib/user-floating-lifecycle';
 import { restoreUserFloatingBubble } from '@/lib/user-floating-bubble';
-import { auth, caregivers } from '@/lib/api';
-import { canBeContact, hasHealth, isTitular } from '@/lib/user-profile';
+import { auth, caregivers, contacts, type User } from '@/lib/api';
+import { subscribeProfileChanged } from '@/lib/profile-events';
+import {
+  canBeContact,
+  hasHealth,
+  isTitular,
+  showsAlertHome,
+  showsReceivedAlerts,
+  showsSupportTab,
+} from '@/lib/user-profile';
 
 function handleFloatingDeepLink(url: string, router: ReturnType<typeof useRouter>) {
   if (/panic-home/i.test(url)) {
@@ -24,6 +32,11 @@ export default function TabsLayout() {
   const router = useRouter();
   const [disguiseMode, setDisguiseMode] = useState(false);
   const [peopleTab, setPeopleTab] = useState(false);
+  const [profileUser, setProfileUser] = useState<User | null>(null);
+  const [pendingInvites, setPendingInvites] = useState(0);
+  const [profileVersion, setProfileVersion] = useState(0);
+
+  useEffect(() => subscribeProfileChanged(() => setProfileVersion((v) => v + 1)), []);
 
   useEffect(() => {
     getDisguiseMode().then(setDisguiseMode).catch(() => {});
@@ -39,6 +52,13 @@ export default function TabsLayout() {
     auth
       .me()
       .then(async (user) => {
+        if (!cancelled) setProfileUser(user);
+        contacts
+          .listMyInvites()
+          .then((invites) => {
+            if (!cancelled) setPendingInvites(invites.length);
+          })
+          .catch(() => {});
         const healthSelf = isTitular(user) && hasHealth(user);
         if (healthSelf) {
           if (!cancelled) setPeopleTab(true);
@@ -57,7 +77,12 @@ export default function TabsLayout() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [profileVersion]);
+
+  const profileKnown = profileUser !== null;
+  const homeVisible = !profileKnown || showsAlertHome(profileUser);
+  const receivedVisible = !profileKnown || showsReceivedAlerts(profileUser);
+  const supportVisible = profileKnown && showsSupportTab(profileUser, pendingInvites);
 
   useFocusEffect(
     useCallback(() => {
@@ -116,6 +141,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
+          href: homeVisible ? undefined : null,
           title: disguiseMode ? camouflageCopy.tabTitle : 'Saude',
           tabBarLabel: disguiseMode ? camouflageCopy.tabLabel : 'Saude',
           tabBarIcon: ({ color, size }) =>
@@ -129,6 +155,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="received"
         options={{
+          href: receivedVisible ? undefined : null,
           title: 'Alerta',
           tabBarLabel: 'Alerta',
           tabBarIcon: ({ color, size }) => <Ionicons name="notifications" size={size} color={color} />,
@@ -149,6 +176,16 @@ export default function TabsLayout() {
           title: peopleTab ? 'Contatos e cuidadores' : 'Contatos',
           tabBarLabel: peopleTab ? 'Pessoas' : 'Contatos',
           tabBarIcon: ({ color, size }) => <Ionicons name="people" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="support"
+        options={{
+          href: supportVisible ? undefined : null,
+          title: 'Quem eu apoio',
+          tabBarLabel: 'Apoio',
+          tabBarBadge: pendingInvites > 0 ? pendingInvites : undefined,
+          tabBarIcon: ({ color, size }) => <Ionicons name="heart-outline" size={size} color={color} />,
         }}
       />
       <Tabs.Screen

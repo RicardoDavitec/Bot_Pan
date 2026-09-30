@@ -50,6 +50,21 @@ export function canTriggerOwnAlert(user: ProfileUser): boolean {
   return isTitular(user);
 }
 
+/** Aba do botão (pânico/saúde): só titular. */
+export function showsAlertHome(user: ProfileUser): boolean {
+  return canTriggerOwnAlert(user);
+}
+
+/** Aba «Alerta» (recebidos): só quem é contato. */
+export function showsReceivedAlerts(user: ProfileUser): boolean {
+  return canBeContact(user);
+}
+
+/** Aba «Quem eu apoio»: contato ou quem tem convite pendente para aceitar. */
+export function showsSupportTab(user: ProfileUser, pendingInvites: number): boolean {
+  return canBeContact(user) || pendingInvites > 0;
+}
+
 export type PostAuthRoute =
   | '/(caregiver)'
   | '/(caregiver)/alerts'
@@ -83,6 +98,10 @@ export async function resolvePostAuthRoute(user: User | null | undefined): Promi
 
   if (await isStationTrackerUser(user)) {
     return '/(station-tracker)';
+  }
+
+  if (isContatoOnly(user)) {
+    return '/(tabs)/received';
   }
 
   return (await hasOpenReceivedAlerts()) ? '/(tabs)/received' : '/(tabs)';

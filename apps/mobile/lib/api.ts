@@ -537,6 +537,13 @@ export type SupportLink = {
   user: { id: string; name: string };
 };
 
+export type ContactInviteReceived = {
+  id: string;
+  userId: string;
+  invitedAt: string;
+  user: { id: string; name: string; city?: string | null };
+};
+
 export const contacts = {
   list: () =>
     api<
@@ -551,6 +558,9 @@ export const contacts = {
     >('/contacts'),
   listPeers: () => api<ContactPeerGroup[]>('/contacts/peers'),
   listMySupportLinks: () => api<SupportLink[]>('/contacts/my-support-links'),
+  listMyInvites: () => api<ContactInviteReceived[]>('/contacts/my-invites'),
+  acceptInvite: (id: string) =>
+    api<{ message: string; ownerName: string }>(`/contacts/invites/${id}/accept`, { method: 'POST' }),
   leaveAsContact: (id: string, justification: string) =>
     api<{ message: string; ownerName: string }>(`/contacts/leave-as-contact/${id}`, {
       method: 'POST',

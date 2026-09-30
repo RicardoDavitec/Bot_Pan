@@ -153,9 +153,10 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
     Critério: `rg "Trocar123|INVITED_INITIAL"` vazio; `registrationSource = INVITED` deixa de ser gravado.
     Feito: `Trocar123`/`INVITED_INITIAL` já saíram no PF0.P1 (contatos viram convite). Conta criada pelo painel (usuários e cuidadores) e senha redefinida pelo operador gravam `mustChangePassword = true`; troca pelo próprio usuário grava `false`. Web ganhou `/trocar-senha` (o `RequireAuth` desvia enquanto a flag estiver ligada); APK já desviava no login. Mínimo da troca alinhado a 8 caracteres. Removido `apps/web/public/index.html` (painel estático antigo, sobrescrito pelo build, com opção «Cadastro por convite»). `users-contact.spec.ts` +2 casos.
     <!-- glpi: plan_start="2026-10-08 08:00" plan_end="2026-10-09 12:00" real_start="2026-09-30 11:51" real_end="2026-09-30 12:05" -->
-  - [ ] **PF2.P4** APK: abas e tela inicial pelo módulo de perfil — titular (pânico/saúde conforme `service`) + aba «Quem eu apoio» se `contact = true`; contato só (alertas, convites, quem apoio); cuidador (titulares saúde) + «Quem eu apoio» se `contact = true`.
+  - [x] **PF2.P4** APK: abas e tela inicial pelo módulo de perfil — titular (pânico/saúde conforme `service`) + aba «Quem eu apoio» se `contact = true`; contato só (alertas, convites, quem apoio); cuidador (titulares saúde) + «Quem eu apoio» se `contact = true`.
     Critério: build numerado; captura de cada combinação do seed.
-    <!-- glpi: plan_start="2026-10-08 08:00" plan_end="2026-10-09 18:00" -->
+    Feito: `user-profile.ts` com `showsAlertHome` (só titular), `showsReceivedAlerts` (só contato) e `showsSupportTab` (contato ou convite pendente). Nova aba «Apoio» (`components/SupportPanel.tsx`) nos grupos titular e cuidador: convites pendentes com «Aceitar» (`POST /contacts/invites/:id/accept`, badge com a contagem) e titulares apoiados; aceitar recalcula as abas (`lib/profile-events.ts`). Perfil Contato entra direto em «Alerta» e não vê a aba do botão. Recusa e encerramento pela aba ficam no PF3.P3. APK numerado no fechamento do PF2; capturas no UAT com o seed.
+    <!-- glpi: plan_start="2026-10-08 08:00" plan_end="2026-10-09 18:00" real_start="2026-09-30 12:06" real_end="2026-09-30 12:25" -->
 
 ### PF3 — Vínculo de contato
 

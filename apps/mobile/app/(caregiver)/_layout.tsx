@@ -1,8 +1,33 @@
 import { Tabs } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { View, Image, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '@/lib/theme';
+import { auth, contacts } from '@/lib/api';
+import { subscribeProfileChanged } from '@/lib/profile-events';
+import { showsSupportTab } from '@/lib/user-profile';
+
 export default function CaregiverTabsLayout() {
+  const [supportVisible, setSupportVisible] = useState(false);
+  const [pendingInvites, setPendingInvites] = useState(0);
+  const [profileVersion, setProfileVersion] = useState(0);
+
+  useEffect(() => subscribeProfileChanged(() => setProfileVersion((v) => v + 1)), []);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([auth.me(), contacts.listMyInvites().catch(() => [])])
+      .then(([user, invites]) => {
+        if (cancelled) return;
+        setPendingInvites(invites.length);
+        setSupportVisible(showsSupportTab(user, invites.length));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [profileVersion]);
+
   return (
     <Tabs
       screenOptions={{
@@ -64,6 +89,16 @@ export default function CaregiverTabsLayout() {
           title: 'Escala',
           tabBarLabel: 'Escala',
           tabBarIcon: ({ color, size }) => <Ionicons name="calendar-outline" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="support"
+        options={{
+          href: supportVisible ? undefined : null,
+          title: 'Quem eu apoio',
+          tabBarLabel: 'Apoio',
+          tabBarBadge: pendingInvites > 0 ? pendingInvites : undefined,
+          tabBarIcon: ({ color, size }) => <Ionicons name="heart-outline" size={size} color={color} />,
         }}
       />
       <Tabs.Screen
