@@ -16,9 +16,10 @@ NET="$(docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{
 echo "==> git pull"
 git pull origin main
 
-echo "==> build builder + backend"
+echo "==> build builder + backend + frontend"
 docker build --network=host --target builder -f Dockerfile.backend -t bot_pan-backend-builder:pf0 .
 docker compose build backend || docker build --network=host -f Dockerfile.backend -t bot_pan-backend:latest .
+docker compose build frontend || docker build --network=host -f Dockerfile.frontend -t bot_pan-frontend:latest .
 
 run_builder() {
   docker run --rm --network "$NET" \
@@ -45,8 +46,8 @@ run_builder "npx ts-node prisma/seed.ts"
 echo "==> testes unitarios"
 run_builder "npx jest"
 
-echo "==> up backend"
-docker compose up -d backend
+echo "==> up backend + frontend (painel exige role OPERADOR/ADMIN_MASTER)"
+docker compose up -d backend frontend
 sleep 15
 curl -fsS http://localhost:3690/health | head -c 500
 echo ""
