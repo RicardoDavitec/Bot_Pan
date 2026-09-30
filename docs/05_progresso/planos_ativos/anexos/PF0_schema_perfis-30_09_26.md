@@ -183,3 +183,29 @@ Cadastro com `?perfil=CONTATO&convite=<código>` pré-seleciona o perfil e liga 
 6. `cuidador@teste` abre SOS para `titular.saude`; operador saúde vê no hub.
 7. Operador desmarca `contact` de `titular.ambos` e o vínculo é encerrado.
 8. Esqueci-a-senha com código SMS; rotação periódica forçada com `PASSWORD_MAX_AGE_DAYS=1`.
+
+### Checklist do UAT geral (PF7.P1, preparado 30/09/2026)
+
+Pré-requisitos: `./scripts/deploy-pf-geral.sh` no VM067 sem `FALHA`; APK **2.24 (vc65)** publicado no Centro de Distribuição e instalado em todos os aparelhos; seed com `SEED_TEST_PROFILES=true` (logins `@bot-pan.teste` acima).
+
+| # | Cenário | Resultado esperado | OK |
+|---|---------|--------------------|----|
+| 0 | APK 2.23 (vc64) abre com a 2.24 publicada | Modal de atualização comum; após instalar a 2.24, sem modal | [ ] |
+| 0b | `APP_MIN_SUPPORTED_BUILD=66` no `.env` + `up backend`, abrir a 2.24 | «Atualizacao obrigatoria» sem «Agora nao»; voltar o valor depois | [ ] |
+| 1 | Cadastro web e APK: pânico, saúde, ambos, Contato, Cuidador (com justificativa) | Chegam em Pendentes com perfil pedido e justificativa; titular pânico entra ativo só se a auto-aprovação estiver ligada | [ ] |
+| 2 | Publicar APK só para Operadores; logar como `contato@` no portal | Contato não vê a release; `operador.saude@` vê; coluna «Público» mostra «Operadores» | [ ] |
+| 2b | Download com linha em `AppReleaseDownload` | **Depende do PF5.P1** (não entra neste UAT) | — |
+| 3 | `titular.panico` busca por nome (exato e com erro); 3ª busca | Até 5 nomes + município, sem CPF/telefone; 3ª → bloqueio (429) e só entrada manual | [ ] |
+| 3b | Entrada manual de quem não tem conta → cadastro pelo link → aceite na aba «Apoio» | Convite SMS/e-mail; vínculo `PENDENTE` após cadastro; `ATIVO` após aceite | [ ] |
+| 4 | `titular.ambos` (é contato) aciona pânico | Botão liberado; `cuidador@` (contato de `titular.ambos`) recebe; vínculo encerrado/pendente não recebe | [ ] |
+| 5 | `contato@` abre SOS e escolhe `titular.saude` | TARM vê prefixo `CNT` e responde no chat | [ ] |
+| 5b | `titular.ambos` abre SOS «para mim» | TARM vê `USR` | [ ] |
+| 6 | `cuidador@` abre SOS para `titular.saude` | `CNT`; operador saúde vê no hub | [ ] |
+| 7 | Operador desmarca «Também é contato» de `titular.ambos` | Vínculo com `titular.panico` vira `ENCERRADO` (`endedBy OPERADOR`) | [ ] |
+| 7b | `cuidador@` › Perfil › «Deixar de ser contato» (motivo) | Vínculos encerrados (`endedBy CONTATO`); `contato@` não tem a opção | [ ] |
+| 8 | Esqueci-a-senha (e-mail ou CPF) com código SMS | Nova senha entra; sessões antigas caem; conta `INACTIVE` volta ativa | [ ] |
+| 8b | `PASSWORD_MAX_AGE_DAYS=1` + usuário com senha antiga | Login leva à troca; outras rotas → 403 `PASSWORD_CHANGE_REQUIRED` | [ ] |
+| 8c | Painel › Usuários › «Forçar troca de senha» | Próximo acesso (web/APK) vai direto para a troca | [ ] |
+| 9 | Operador pânico tenta editar titular saúde | Bloqueado (escopo por `service`) | [ ] |
+
+Falha em qualquer linha: registrar em `docs/03-compilacao/` e abrir item no plano vigente antes do PF7.P3.
