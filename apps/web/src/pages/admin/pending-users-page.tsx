@@ -153,7 +153,14 @@ export function PendingUsersPage() {
                   : false;
                 return (
                   <tr key={u.id}>
-                    <td><strong>{u.name}</strong></td>
+                    <td>
+                      <strong>{u.name}</strong>
+                      {u.signupJustification ? (
+                        <div className="muted small" title="Justificativa do cadastro">
+                          {u.signupJustification}
+                        </div>
+                      ) : null}
+                    </td>
                     <td style={{ color: 'var(--muted)' }}>{u.email}</td>
                     <td>{u.phone || '—'}</td>
                     <td>

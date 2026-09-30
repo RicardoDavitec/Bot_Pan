@@ -461,6 +461,8 @@ export const auth = {
     phone?: string;
     profileType?: 'TITULAR' | 'CONTATO' | 'CUIDADOR';
     service?: 'PANIC' | 'HEALTH' | 'BOTH';
+    signupJustification?: string;
+    inviteCode?: string;
   }) =>
     api<RegisterResult>('/auth/register', {
       method: 'POST',

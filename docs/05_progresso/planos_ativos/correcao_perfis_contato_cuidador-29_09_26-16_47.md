@@ -138,9 +138,10 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 
 ### PF2 — Cadastro e perfis na interface
 
-- [ ] **PF2** Mesmo caminho de cadastro e acesso para todos os perfis.
+- [~] **PF2** Mesmo caminho de cadastro e acesso para todos os perfis.
   Detalhe: [`anexos/PF0_schema_perfis-30_09_26.md`](./anexos/PF0_schema_perfis-30_09_26.md) (§ Cadastro)
-  - [ ] **PF2.P1** «Não possui acesso? Solicitar cadastro» (web `signup-page.tsx`, na sequência da tela de login) e cadastro do APK: listbox Perfil com **Usuário pânico, Usuário saúde, Usuário pânico & saúde, Contato, Cuidador**. Contato grava `role = CONTATO`, `contact = true`, `service` nulo; Cuidador grava `role = CUIDADOR` + `CaregiverProfile`. Campo **justificativa** (PF5.P3). Aceitar `?perfil=CONTATO&convite=<código>` vindo do convite (PF3.P2).
+  <!-- glpi: plan_start="2026-10-05 08:00" plan_end="2026-10-09 18:00" real_start="2026-09-30 11:20" -->
+  - [~] **PF2.P1** «Não possui acesso? Solicitar cadastro» (web `signup-page.tsx`, na sequência da tela de login) e cadastro do APK: listbox Perfil com **Usuário pânico, Usuário saúde, Usuário pânico & saúde, Contato, Cuidador**. Contato grava `role = CONTATO`, `contact = true`, `service` nulo; Cuidador grava `role = CUIDADOR` + `CaregiverProfile`. Campo **justificativa** (PF5.P3). Aceitar `?perfil=CONTATO&convite=<código>` vindo do convite (PF3.P2).
     Critério: cadastro de cada perfil pela web e pelo APK chega à fila de aprovação com perfil e justificativa.
     <!-- glpi: plan_start="2026-10-05 08:00" plan_end="2026-10-07 18:00" -->
   - [ ] **PF2.P2** Painel (usuários e pendentes): combo com os nove perfis da tabela «Perfis alvo» + chave **«Também é contato»**. Perfil Contato ⇒ chave marcada e travada. O operador pode estender o papel de contato a qualquer usuário.

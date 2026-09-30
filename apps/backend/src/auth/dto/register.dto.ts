@@ -107,4 +107,10 @@ export class RegisterDto {
   @IsString({ message: 'signupJustification deve ser string' })
   @MaxLength(500, { message: 'signupJustification aceita no máximo 500 caracteres' })
   signupJustification?: string;
+
+  /** Código do `ContactInvite` recebido por SMS/e-mail (link `?convite=`). */
+  @IsOptional()
+  @IsString({ message: 'inviteCode deve ser string' })
+  @MaxLength(64, { message: 'inviteCode aceita no máximo 64 caracteres' })
+  inviteCode?: string;
 }

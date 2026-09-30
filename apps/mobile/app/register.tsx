@@ -15,7 +15,7 @@ import {
 import { AppTextInput } from '@/components/AppTextInput';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { auth, setToken, devices } from '@/lib/api';
 import { setStoredToken, setStoredRefreshToken, setStoredUser } from '@/lib/storage';
 import { registerPushTokenIfPossible } from '@/lib/push-notifications';
@@ -46,15 +46,28 @@ function formatCpfDisplay(digits: string): string {
 
 type RegisterProfile = 'titular_panic' | 'titular_health' | 'titular_both' | 'contact' | 'caregiver';
 
+const PROFILE_FROM_PARAM: Record<string, RegisterProfile> = {
+  TITULAR_PANIC: 'titular_panic',
+  TITULAR_HEALTH: 'titular_health',
+  TITULAR_BOTH: 'titular_both',
+  CONTATO: 'contact',
+  CUIDADOR: 'caregiver',
+};
+
 export default function RegisterScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ perfil?: string; convite?: string }>();
+  const inviteCode = typeof params.convite === 'string' ? params.convite.trim() : '';
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [cpf, setCpf] = useState('');
   const [password, setPassword] = useState('');
-  const [profileType, setProfileType] = useState<RegisterProfile>('titular_panic');
+  const [profileType, setProfileType] = useState<RegisterProfile>(
+    () => PROFILE_FROM_PARAM[String(params.perfil ?? '').toUpperCase()] ?? 'titular_panic',
+  );
+  const [justification, setJustification] = useState('');
   const [skipAddress, setSkipAddress] = useState(false);
   const [contactCpfs, setContactCpfs] = useState<string[]>(['', '', '']);
   const [cep, setCep] = useState('');
@@ -193,6 +206,8 @@ export default function RegisterScreen() {
         city: city || undefined,
         state: state || undefined,
         phone: phoneDigits,
+        signupJustification: justification.trim() || undefined,
+        inviteCode: inviteCode || undefined,
       });
 
       if (result.accountStatus === 'PENDING' || /pendente/i.test(result.message ?? '')) {
@@ -380,13 +395,16 @@ export default function RegisterScreen() {
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.section}>Tipo de perfil</Text>
+        <Text style={styles.section}>Perfil</Text>
+        {inviteCode ? (
+          <Text style={styles.susNotice}>Você recebeu um convite. Após o cadastro, aceite o vínculo em «Convites».</Text>
+        ) : null}
         <View style={styles.profileTypeRow}>
           {([
-            ['titular_panic', 'Titular pânico'],
-            ['titular_health', 'Titular saúde'],
-            ['titular_both', 'Pânico & saúde'],
-            ['contact', 'Contato de apoio'],
+            ['titular_panic', 'Usuário pânico'],
+            ['titular_health', 'Usuário saúde'],
+            ['titular_both', 'Usuário pânico & saúde'],
+            ['contact', 'Contato'],
             ['caregiver', 'Cuidador'],
           ] as const).map(([value, label]) => (
             <TouchableOpacity
@@ -407,6 +425,16 @@ export default function RegisterScreen() {
               ? 'Voce recebera alertas de titulares que o vinculem como contato de apoio.'
               : 'Titulares podem cadastrar contatos de emergencia e acionar alertas.'}
         </Text>
+        <Text style={styles.label}>Justificativa</Text>
+        <AppTextInput
+          style={[styles.input, styles.inputMultiline]}
+          placeholder="Por que você precisa do acesso (ex.: indicação da UBS, CRAS, delegacia)"
+          placeholderTextColor={colors.gray}
+          value={justification}
+          onChangeText={setJustification}
+          multiline
+          maxLength={500}
+        />
 
         {profileType !== 'caregiver' && profileType !== 'contact' && (
           <>
@@ -675,6 +703,7 @@ const styles = StyleSheet.create({
     paddingLeft: spacing.sm,
     paddingVertical: spacing.xs,
   },
+  inputMultiline: { minHeight: 72, textAlignVertical: 'top' },
   inputCep: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   row2: { flexDirection: 'row', gap: spacing.md },

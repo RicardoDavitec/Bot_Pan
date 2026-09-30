@@ -193,6 +193,9 @@ export class AuthService {
             this.normalizeContactCpfs(dto.contactCpfs, cpf),
           )
         : [];
+    if (dto.inviteCode?.trim()) {
+      await this.contactsService.consumeInviteCode(dto.inviteCode, userId);
+    }
 
     if (!startsActive) {
       return {

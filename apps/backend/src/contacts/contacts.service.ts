@@ -131,6 +131,30 @@ export class ContactsService {
     return cpfs.filter((cpf) => !byCpf.has(cpf));
   }
 
+  /**
+   * Convite válido (não consumido, não expirado) vira vínculo PENDENTE titular → novo usuário.
+   * Código inválido não bloqueia o cadastro: devolve false.
+   */
+  async consumeInviteCode(code: string, contactUserId: string): Promise<boolean> {
+    const invite = await this.prisma.contactInvite.findUnique({
+      where: { code: code.trim().toUpperCase() },
+    });
+    if (!invite || invite.consumedAt || invite.expiresAt <= new Date() || invite.ownerUserId === contactUserId) {
+      return false;
+    }
+    let linkId: string | null = null;
+    try {
+      linkId = (await this.createPendingLink(invite.ownerUserId, contactUserId, invite.displayName ?? invite.name)).id;
+    } catch (error) {
+      if (!(error instanceof ConflictException)) throw error;
+    }
+    await this.prisma.contactInvite.update({
+      where: { id: invite.id },
+      data: { consumedAt: new Date(), linkId },
+    });
+    return true;
+  }
+
   async findAll(ownerUserId: string, options?: { includeEnded?: boolean }) {
     const rows = await this.prisma.emergencyContact.findMany({
       where: {
