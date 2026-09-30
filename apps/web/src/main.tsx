@@ -32,6 +32,13 @@ const router = createBrowserRouter([
         },
       },
       {
+        path: 'trocar-senha',
+        lazy: async () => {
+          const { ChangePasswordPage } = await import('./pages/change-password-page');
+          return { Component: ChangePasswordPage };
+        },
+      },
+      {
         path: 'politicas',
         lazy: async () => {
           const { PoliciesPage } = await import('./pages/public/policies-page');

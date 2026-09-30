@@ -11,6 +11,10 @@ export function RequireAuth() {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 
+  if (user.mustChangePassword) {
+    return <Navigate to="/trocar-senha" replace state={{ from: location.pathname }} />;
+  }
+
   return <Outlet />;
 }
 

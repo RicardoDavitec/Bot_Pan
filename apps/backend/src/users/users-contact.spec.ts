@@ -54,6 +54,18 @@ describe('UsersService.update — chave «Também é contato» (PF2.P2)', () => 
     });
   });
 
+  it('senha definida pelo operador é temporária (PF2.P3)', async () => {
+    const { service, prisma } = setup({ role: 'TITULAR', service: 'PANIC', contact: false });
+    await service.update('u1', { password: 'Temporaria1' }, { role: 'ADMIN_MASTER', service: null } as never);
+    expect(prisma.user.update.mock.calls[0][0].data.mustChangePassword).toBe(true);
+  });
+
+  it('senha trocada pelo próprio usuário não exige nova troca (PF2.P3)', async () => {
+    const { service, prisma } = setup({ role: 'TITULAR', service: 'PANIC', contact: false });
+    await service.update('u1', { password: 'MinhaSenha1' });
+    expect(prisma.user.update.mock.calls[0][0].data.mustChangePassword).toBe(false);
+  });
+
   it('perfil Contato fica sempre com contact', async () => {
     const { service, prisma } = setup({ role: 'CONTATO', service: null, contact: true });
     await service.update('u1', { contact: false });

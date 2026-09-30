@@ -40,6 +40,7 @@ export function StorybookAuthProvider({
         signIn: async () => authUser,
         signUp: async () => ({}),
         signOut: async () => {},
+        reloadUser: async () => {},
       }}
     >
       {children}

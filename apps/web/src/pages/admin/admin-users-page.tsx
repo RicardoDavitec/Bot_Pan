@@ -359,7 +359,7 @@ export function AdminUsersPage() {
 
   async function resetUserPassword(userId: string, userEmail: string) {
     const newPassword = window.prompt(
-      `Definir nova senha para ${userEmail} (minimo 8 caracteres). Informe ao usuario para testar o login.`,
+      `Senha temporária para ${userEmail} (mínimo 8 caracteres). No próximo login o usuário terá de definir a própria senha.`,
     );
     if (!newPassword) return;
     if (newPassword.length < 8) {
@@ -375,7 +375,7 @@ export function AdminUsersPage() {
         method: 'PATCH',
         body: JSON.stringify({ password: newPassword }),
       });
-      setMessage(`Senha redefinida para ${userEmail}. Peça ao usuario testar o login no portal.`);
+      setMessage(`Senha temporária definida para ${userEmail}. A troca será exigida no próximo login.`);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao redefinir senha');
     } finally {

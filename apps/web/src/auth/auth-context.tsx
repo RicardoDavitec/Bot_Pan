@@ -11,6 +11,7 @@ type AuthContextValue = {
   signIn: (email: string, password: string) => Promise<AuthUser>;
   signUp: (payload: Record<string, unknown>) => Promise<{ accountStatus?: string; message?: string }>;
   signOut: () => Promise<void>;
+  reloadUser: () => Promise<void>;
 };
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
@@ -150,6 +151,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const reloadUser = async () => {
+    if (accessToken) await fetchMe(accessToken);
+  };
+
   useEffect(() => {
     let mounted = true;
 
@@ -186,6 +191,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signIn,
         signUp,
         signOut,
+        reloadUser,
       }}
     >
       {children}

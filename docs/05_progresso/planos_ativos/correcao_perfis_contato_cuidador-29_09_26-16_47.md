@@ -149,9 +149,10 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
     Critério: editar qualquer usuário preserva `contact`; desmarcar encerra vínculos (PF3.P4).
     Feito: componente `ContactToggle` (web) em novo usuário, edição, aprovação na tela Usuários e na tela Pendentes; `contactForRole` no `lib/profile.ts`; desmarcar pede confirmação e o backend encerra vínculos `PENDENTE`/`ATIVO` do usuário como contato (`endedBy = OPERADOR`). `users-contact.spec.ts` (5 casos: preserva ao editar e ao trocar perfil, estende, desmarca com cascata, Contato travado).
     <!-- glpi: plan_start="2026-10-07 08:00" plan_end="2026-10-08 18:00" real_start="2026-09-30 11:36" real_end="2026-09-30 11:50" -->
-  - [ ] **PF2.P3** Toda conta nasce com senha definida pela própria pessoa (cadastro) ou, no cadastro assistido pelo operador, com senha temporária + `mustChangePassword`. Nenhum fluxo cria `User` em nome de terceiros com senha padrão.
+  - [x] **PF2.P3** Toda conta nasce com senha definida pela própria pessoa (cadastro) ou, no cadastro assistido pelo operador, com senha temporária + `mustChangePassword`. Nenhum fluxo cria `User` em nome de terceiros com senha padrão.
     Critério: `rg "Trocar123|INVITED_INITIAL"` vazio; `registrationSource = INVITED` deixa de ser gravado.
-    <!-- glpi: plan_start="2026-10-08 08:00" plan_end="2026-10-09 12:00" -->
+    Feito: `Trocar123`/`INVITED_INITIAL` já saíram no PF0.P1 (contatos viram convite). Conta criada pelo painel (usuários e cuidadores) e senha redefinida pelo operador gravam `mustChangePassword = true`; troca pelo próprio usuário grava `false`. Web ganhou `/trocar-senha` (o `RequireAuth` desvia enquanto a flag estiver ligada); APK já desviava no login. Mínimo da troca alinhado a 8 caracteres. Removido `apps/web/public/index.html` (painel estático antigo, sobrescrito pelo build, com opção «Cadastro por convite»). `users-contact.spec.ts` +2 casos.
+    <!-- glpi: plan_start="2026-10-08 08:00" plan_end="2026-10-09 12:00" real_start="2026-09-30 11:51" real_end="2026-09-30 12:05" -->
   - [ ] **PF2.P4** APK: abas e tela inicial pelo módulo de perfil — titular (pânico/saúde conforme `service`) + aba «Quem eu apoio» se `contact = true`; contato só (alertas, convites, quem apoio); cuidador (titulares saúde) + «Quem eu apoio» se `contact = true`.
     Critério: build numerado; captura de cada combinação do seed.
     <!-- glpi: plan_start="2026-10-08 08:00" plan_end="2026-10-09 18:00" -->

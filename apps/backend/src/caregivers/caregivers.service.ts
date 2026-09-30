@@ -184,6 +184,7 @@ export class CaregiversService {
           role: 'CUIDADOR',
           accountStatus: dto.active === false ? 'INACTIVE' : 'ACTIVE',
           passwordChangedAt: new Date(),
+          mustChangePassword: true,
           registrationSource: 'ASSISTED_PANEL',
         },
         select: userSelect,
@@ -272,6 +273,7 @@ export class CaregiversService {
       if (dto.password) {
         userData.passwordHash = await bcrypt.hash(dto.password, 10);
         userData.passwordChangedAt = new Date();
+        userData.mustChangePassword = true;
       }
 
       await tx.user.update({

@@ -87,6 +87,7 @@ export class UsersService {
         cpf: dto.cpf,
         passwordHash,
         passwordChangedAt: new Date(),
+        mustChangePassword: true,
         role,
         accountStatus,
         service,
@@ -325,6 +326,7 @@ export class UsersService {
     if (dto.password) {
       data.passwordHash = await bcrypt.hash(dto.password, 10);
       data.passwordChangedAt = new Date();
+      data.mustChangePassword = actor !== undefined;
     }
 
     if (existing.contact && !nextContact) {
