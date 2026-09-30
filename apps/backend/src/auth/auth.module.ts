@@ -10,6 +10,8 @@ import { ServiceClientsBootstrap } from './service-clients.bootstrap';
 import { PrismaModule } from '../prisma/prisma.module';
 import { UsersModule } from '../users/users.module';
 import { ContactsModule } from '../contacts/contacts.module';
+import { NotificationsModule } from '../notifications/notifications.module';
+import { PasswordRecoveryService } from './password-recovery.service';
 import { ConfigAdminService } from '../admin/config.service';
 import { SamuApiClient } from '../integrations/samu/samu-api.client';
 import { SamuSigsProxyService } from '../integrations/samu/samu-sigs-proxy.service';
@@ -25,6 +27,7 @@ import { SigsCadastroImportService } from '../integrations/samu/sigs-cadastro-im
     PassportModule,
     UsersModule,
     forwardRef(() => ContactsModule),
+    NotificationsModule,
     JwtModule.registerAsync({
       useFactory: (configService: ConfigService) => ({
         secret: configService.get('JWT_SECRET'),
@@ -35,6 +38,7 @@ import { SigsCadastroImportService } from '../integrations/samu/sigs-cadastro-im
   ],
   providers: [
     AuthService,
+    PasswordRecoveryService,
     JwtStrategy,
     JwtAuthGuard,
     ServiceClientsBootstrap,

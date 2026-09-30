@@ -11,11 +11,13 @@ import {
   DeviceSigninDto,
   RegisterDeviceSigninTokenDto,
   ChangePasswordDto,
-  ForgotPasswordDto,
+  PasswordCompleteDto,
+  PasswordStartDto,
   DeactivateAccountDto,
   ServiceTokenDto,
 } from './dto';
 import { UsersService } from '../users/users.service';
+import { PasswordRecoveryService } from './password-recovery.service';
 
 /**
  * AuthController gerencia endpoints de autenticação
@@ -29,6 +31,7 @@ export class AuthController {
   constructor(
     private authService: AuthService,
     private usersService: UsersService,
+    private passwordRecovery: PasswordRecoveryService,
   ) {}
 
   /**
@@ -53,11 +56,19 @@ export class AuthController {
     return this.authService.login(dto);
   }
 
-  @Post('forgot-password')
-  @Throttle({ default: { limit: 6, ttl: 60_000 } })
-  @ApiOperation({ summary: 'Redefine a senha com e-mail e CPF do cadastro' })
-  async forgotPassword(@Body() dto: ForgotPasswordDto) {
-    return this.authService.forgotPassword(dto);
+  @Post('password/start')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Esqueci a senha / reativar conta: envia código SMS (resposta neutra)' })
+  async passwordStart(@Body() dto: PasswordStartDto) {
+    return this.passwordRecovery.start(dto.identifier);
+  }
+
+  @Post('password/complete')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Confirma código SMS e define nova senha (reativa conta inativa)' })
+  @ApiResponse({ status: 400, description: 'Código inválido, expirado ou tentativas esgotadas' })
+  async passwordComplete(@Body() dto: PasswordCompleteDto) {
+    return this.passwordRecovery.complete(dto.identifier, dto.code, dto.newPassword);
   }
 
   /**

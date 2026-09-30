@@ -13,7 +13,6 @@ import {
   DeviceSigninDto,
   RegisterDeviceSigninTokenDto,
   ChangePasswordDto,
-  ForgotPasswordDto,
   ServiceTokenDto,
 } from './dto';
 import { normalizeCpf, normalizeEmail, isBcryptHash } from './auth-credentials.util';
@@ -97,7 +96,7 @@ export class AuthService {
     }
 
     if (user.accountStatus === 'INACTIVE') {
-      throw new UnauthorizedException('Usuário inativo');
+      throw new UnauthorizedException('Conta cancelada. Use «Esqueci minha senha» para reativar.');
     }
 
     await this.sigsCadastro.importIfEnabled(user.id);
@@ -113,8 +112,8 @@ export class AuthService {
   }
 
   /**
-   * Registra novo usuário (titular, contato ou cuidador). Conta INACTIVE com o mesmo
-   * e-mail/CPF é reativada por novo cadastro.
+   * Registra novo usuário (titular, contato ou cuidador). Nunca assume conta existente:
+   * e-mail ou CPF já cadastrado → 409 orientando «Esqueci minha senha».
    */
   async register(dto: RegisterDto) {
     const email = normalizeEmail(dto.email);
@@ -127,14 +126,10 @@ export class AuthService {
 
     const existingEmail = await this.findUserByEmail(email);
     const existingCpf = await this.prisma.user.findUnique({ where: { cpf } });
-    const existing = existingEmail ?? existingCpf;
-    if (existing) {
-      if (existingEmail && existingCpf && existingEmail.id !== existingCpf.id) {
-        throw new ConflictException('CPF e email pertencem a usuários diferentes');
-      }
-      if (existing.accountStatus !== 'INACTIVE') {
-        throw new ConflictException(existingEmail ? 'Email já registrado' : 'CPF já registrado');
-      }
+    if (existingEmail || existingCpf) {
+      throw new ConflictException(
+        `${existingEmail ? 'E-mail' : 'CPF'} já cadastrado. Use «Esqueci minha senha» para recuperar ou reativar a conta.`,
+      );
     }
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
@@ -163,15 +158,7 @@ export class AuthService {
 
     let userId: string;
     try {
-      if (existing) {
-        await this.prisma.emergencyContact.updateMany({
-          where: { userId: existing.id, status: { in: ['PENDENTE', 'ATIVO'] } },
-          data: { status: 'ENCERRADO', endedAt: new Date(), endedBy: 'SISTEMA', endReason: 'Recadastro' },
-        });
-        userId = (await this.prisma.user.update({ where: { id: existing.id }, data })).id;
-      } else {
-        userId = (await this.prisma.user.create({ data })).id;
-      }
+      userId = (await this.prisma.user.create({ data })).id;
       if (role === 'CUIDADOR') {
         await this.prisma.caregiverProfile.upsert({
           where: { userId },
@@ -338,31 +325,6 @@ export class AuthService {
     });
 
     return { message: 'Senha alterada com sucesso' };
-  }
-
-  async forgotPassword(dto: ForgotPasswordDto) {
-    const email = normalizeEmail(dto.email);
-    const cpf = normalizeCpf(dto.cpf);
-    const user = await this.prisma.user.findFirst({
-      where: { email: { equals: email, mode: 'insensitive' } },
-    });
-    const cpfOk = user ? normalizeCpf(user.cpf) === cpf : false;
-    if (!user || user.accountStatus === 'INACTIVE' || !cpfOk) {
-      throw new BadRequestException('Não foi possível redefinir. Confira e-mail e CPF.');
-    }
-    if (user.accountStatus === 'REJECTED') {
-      throw new BadRequestException('Conta rejeitada');
-    }
-
-    const passwordHash = await bcrypt.hash(dto.password, 10);
-    await this.prisma.$transaction([
-      this.prisma.user.update({
-        where: { id: user.id },
-        data: { passwordHash, passwordChangedAt: new Date(), mustChangePassword: false },
-      }),
-      this.prisma.refreshToken.deleteMany({ where: { userId: user.id } }),
-    ]);
-    return { message: 'Senha redefinida. Entre com a nova senha.' };
   }
 
   async deactivateAccount(userId: string, reason?: string) {
@@ -586,7 +548,7 @@ export class AuthService {
     }
 
     if (matchedDevice.user.accountStatus !== 'ACTIVE') {
-      throw new UnauthorizedException('Usuário inativo');
+      throw new UnauthorizedException('Conta cancelada. Use «Esqueci minha senha» para reativar.');
     }
 
     // Atualiza lastSeenAt sem rotacionar o token (rotação explícita via /device-signin-token)

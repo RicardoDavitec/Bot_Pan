@@ -4,6 +4,6 @@ export * from './refresh.dto';
 export * from './device-signin.dto';
 export * from './register-device-signin-token.dto';
 export * from './change-password.dto';
-export * from './forgot-password.dto';
+export * from './password-recovery.dto';
 export * from './deactivate-account.dto';
 export * from './service-token.dto';

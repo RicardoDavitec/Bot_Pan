@@ -248,7 +248,8 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
     path === '/auth/login' ||
     path === '/auth/register' ||
     path === '/auth/device-signin' ||
-    path === '/auth/forgot-password';
+    path === '/auth/password/start' ||
+    path === '/auth/password/complete';
 
   if (res.status === 401 && !isPublicAuthEndpoint && path !== '/auth/refresh') {
     const newAccess = await attemptSilentReAuth();
@@ -435,14 +436,15 @@ export const auth = {
       user: User | null;
     };
   },
-  forgotPassword: (data: { email: string; cpf: string; password: string }) =>
-    api<{ message: string }>('/auth/forgot-password', {
+  passwordStart: (identifier: string) =>
+    api<{ message: string }>('/auth/password/start', {
       method: 'POST',
-      body: JSON.stringify({
-        email: data.email.trim().toLowerCase(),
-        cpf: data.cpf.replace(/\D/g, ''),
-        password: data.password,
-      }),
+      body: JSON.stringify({ identifier: identifier.trim() }),
+    }),
+  passwordComplete: (data: { identifier: string; code: string; newPassword: string }) =>
+    api<{ message: string }>('/auth/password/complete', {
+      method: 'POST',
+      body: JSON.stringify({ ...data, identifier: data.identifier.trim() }),
     }),
   register: (data: {
     name: string;

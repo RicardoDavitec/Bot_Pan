@@ -14,7 +14,9 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberEmail, setRememberEmail] = useState(() => !!localStorage.getItem('admin_remember_email'));
   const [forgotOpen, setForgotOpen] = useState(false);
-  const [cpf, setCpf] = useState('');
+  const [identifier, setIdentifier] = useState('');
+  const [codeSent, setCodeSent] = useState(false);
+  const [code, setCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [forgotMessage, setForgotMessage] = useState<string | null>(null);
   const [forgotLoading, setForgotLoading] = useState(false);
@@ -55,29 +57,45 @@ export function LoginPage() {
     }
   }
 
+  async function postPublic(path: string, payload: Record<string, string>) {
+    const response = await fetch(`/api${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const body = (await response.json().catch(() => ({}))) as { message?: string | string[] };
+    const message = Array.isArray(body.message) ? body.message.join(', ') : body.message;
+    if (!response.ok) throw new Error(message || 'Não foi possível concluir');
+    return message ?? '';
+  }
+
+  function openForgot() {
+    setForgotOpen((open) => !open);
+    setIdentifier((current) => current || email.trim());
+    setCodeSent(false);
+    setCode('');
+    setNewPassword('');
+    setForgotMessage(null);
+  }
+
   async function handleForgot(event: FormEvent) {
     event.preventDefault();
     setError(null);
     setForgotMessage(null);
     setForgotLoading(true);
     try {
-      const response = await fetch('/api/auth/forgot-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: email.trim().toLowerCase(),
-          cpf: cpf.replace(/\D/g, ''),
-          password: newPassword,
-        }),
-      });
-      const body = (await response.json().catch(() => ({}))) as { message?: string | string[] };
-      if (!response.ok) {
-        const message = Array.isArray(body.message) ? body.message.join(', ') : body.message;
-        throw new Error(message || 'Não foi possível redefinir a senha');
+      if (!codeSent) {
+        setForgotMessage(await postPublic('/auth/password/start', { identifier: identifier.trim() }));
+        setCodeSent(true);
+        return;
       }
-      setForgotMessage('Senha redefinida. Entre com a nova senha.');
+      setForgotMessage(
+        await postPublic('/auth/password/complete', { identifier: identifier.trim(), code: code.trim(), newPassword }),
+      );
       setPassword('');
       setNewPassword('');
+      setCode('');
+      setCodeSent(false);
       setForgotOpen(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Não foi possível redefinir a senha');
@@ -135,31 +153,55 @@ export function LoginPage() {
         <button className="btn btn-primary btn-full" disabled={loading} type="submit">
           {loading ? 'Entrando...' : 'Entrar'}
         </button>
-        <button className="btn btn-ghost btn-full" type="button" onClick={() => setForgotOpen((open) => !open)}>
+        <button className="btn btn-ghost btn-full" type="button" onClick={openForgot}>
           Esqueci minha senha
         </button>
       </form>
       {forgotOpen ? (
         <form className="form" onSubmit={handleForgot}>
-          <p className="muted small">Informe o e-mail, o CPF do cadastro e a nova senha (mínimo 8 caracteres).</p>
+          <p className="muted small">
+            {codeSent
+              ? 'Digite o código de 6 dígitos recebido por SMS e a nova senha (mínimo 8 caracteres).'
+              : 'Informe o e-mail ou CPF do cadastro. Enviamos um código por SMS para o celular cadastrado.'}
+          </p>
           <label>
-            CPF
-            <input value={cpf} onChange={(e) => setCpf(e.target.value)} required inputMode="numeric" />
+            E-mail ou CPF
+            <input value={identifier} onChange={(e) => setIdentifier(e.target.value)} required disabled={codeSent} />
           </label>
-          <label>
-            Nova senha
-            <input
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              required
-              minLength={8}
-              autoComplete="new-password"
-            />
-          </label>
+          {codeSent ? (
+            <>
+              <label>
+                Código
+                <input
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  required
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="\d{6}"
+                />
+              </label>
+              <label>
+                Nova senha
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                />
+              </label>
+            </>
+          ) : null}
           <button className="btn btn-primary btn-full" disabled={forgotLoading} type="submit">
-            {forgotLoading ? 'Salvando...' : 'Criar nova senha'}
+            {forgotLoading ? 'Enviando...' : codeSent ? 'Criar nova senha' : 'Enviar código'}
           </button>
+          {codeSent ? (
+            <button className="btn btn-ghost btn-full" type="button" onClick={() => setCodeSent(false)}>
+              Pedir novo código
+            </button>
+          ) : null}
         </form>
       ) : null}
       <p className="public-nav">
