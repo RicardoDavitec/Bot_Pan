@@ -1,8 +1,4 @@
 import {
-  ArrayMaxSize,
-  ArrayUnique,
-  IsArray,
-  IsBoolean,
   IsEmail,
   IsNotEmpty,
   IsOptional,
@@ -37,26 +33,10 @@ export class RegisterDto {
   @MinLength(8, { message: 'Senha deve ter no mínimo 8 caracteres' })
   password!: string;
 
-  /** @deprecated PF6: use profileType CONTATO. */
-  @IsOptional()
-  @IsBoolean({ message: 'supportOnly deve ser boolean' })
-  supportOnly?: boolean;
-
   @IsOptional()
   @IsString({ message: 'service deve ser uma string' })
   @IsIn(USER_SERVICES, { message: 'service deve ser PANIC, HEALTH ou BOTH' })
   service?: 'PANIC' | 'HEALTH' | 'BOTH';
-
-  /** @deprecated PF3: ignorado; contatos são convidados depois do cadastro. */
-  @IsOptional()
-  @IsArray({ message: 'contactCpfs deve ser um array' })
-  @ArrayMaxSize(3, { message: 'contactCpfs aceita no máximo 3 CPFs' })
-  @ArrayUnique({ message: 'contactCpfs não pode conter CPFs repetidos' })
-  @Matches(/^\d{11}$/, {
-    each: true,
-    message: 'Cada CPF em contactCpfs deve conter 11 dígitos',
-  })
-  contactCpfs?: string[];
 
   @IsOptional()
   @IsString({ message: 'registrationSource deve ser uma string' })
@@ -97,12 +77,11 @@ export class RegisterDto {
   @IsString({ message: 'phone deve ser string' })
   phone?: string;
 
-  /** `USER` é legado do APK anterior ao PF2 (equivale a TITULAR). */
   @IsOptional()
-  @IsIn([...PUBLIC_SIGNUP_ROLES, 'USER'], {
+  @IsIn([...PUBLIC_SIGNUP_ROLES], {
     message: 'profileType deve ser TITULAR, CONTATO ou CUIDADOR',
   })
-  profileType?: (typeof PUBLIC_SIGNUP_ROLES)[number] | 'USER';
+  profileType?: (typeof PUBLIC_SIGNUP_ROLES)[number];
 
   @IsOptional()
   @IsString({ message: 'signupJustification deve ser string' })

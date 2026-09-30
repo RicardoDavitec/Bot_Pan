@@ -183,7 +183,6 @@ describe('Backend e2e', () => {
     expect(body).toMatchObject({
       accountStatus: 'PENDING',
       message: 'Cadastro recebido. Conta pendente de aprovação.',
-      notFoundCpfs: [],
     });
     expect(body.accessToken).toBeUndefined();
     expect(body.refreshToken).toBeUndefined();

@@ -45,11 +45,6 @@ const userSelect = {
   createdAt: true,
 } as const;
 
-/** @deprecated PF6: campos legados lidos pelo web/APK anteriores ao PF1/PF2. */
-function withLegacyFlags<T extends { role: string; accountStatus: string }>(user: T) {
-  return { ...user, supportOnly: user.role === 'CONTATO', active: user.accountStatus !== 'INACTIVE' };
-}
-
 @Injectable()
 export class UsersService {
   constructor(
@@ -59,7 +54,7 @@ export class UsersService {
   ) {}
 
   async create(dto: CreateUserDto, actor?: ScopedUser) {
-    const role: UserRole = dto.role ?? (dto.supportOnly ? 'CONTATO' : 'TITULAR');
+    const role: UserRole = dto.role ?? 'TITULAR';
     const service = serviceForRole(role, dto.service);
     if (actor && isStaff({ role }) && !isMaster(actor)) {
       throw new ForbiddenException('Somente master pode criar administradores');
@@ -67,7 +62,7 @@ export class UsersService {
     if (actor && !isStaff({ role }) && !canActorManageTitular(actor, { role, service })) {
       throw new ForbiddenException('Sem permissao para cadastrar este perfil de titular');
     }
-    const accountStatus: AccountStatus = dto.active === false ? 'INACTIVE' : dto.accountStatus ?? 'ACTIVE';
+    const accountStatus: AccountStatus = dto.accountStatus ?? 'ACTIVE';
     await this.ensureUniqueFields(dto.email, dto.cpf);
 
     if ((dto.registrationSource ?? 'ASSISTED_PANEL') === 'ASSISTED_PANEL') {
@@ -121,7 +116,7 @@ export class UsersService {
       },
     });
     return rows.map(({ _count, ...user }) => ({
-      ...withLegacyFlags(user),
+      ...user,
       caregiverLinkCount: _count.caregiverHealthAssignments,
     }));
   }
@@ -168,7 +163,7 @@ export class UsersService {
       orderBy: { createdAt: 'asc' },
       select: userSelect,
     });
-    return rows.map(withLegacyFlags);
+    return rows;
   }
 
   async updateAccountStatus(
@@ -178,7 +173,6 @@ export class UsersService {
     extra?: {
       role?: UserRole;
       contact?: boolean;
-      supportOnly?: boolean;
       service?: UserService;
       sigsMatricula?: string;
     },
@@ -199,7 +193,7 @@ export class UsersService {
       throw new NotFoundException('Usuário não encontrado');
     }
 
-    const nextRole: UserRole = extra?.role ?? (extra?.supportOnly ? 'CONTATO' : current.role);
+    const nextRole: UserRole = extra?.role ?? current.role;
     if (status === 'ACTIVE' && roleHasService(nextRole) && !extra?.service && !current.service) {
       throw new BadRequestException('Defina o perfil antes de aprovar o usuário.');
     }
@@ -256,7 +250,7 @@ export class UsersService {
 
     const webProfile = buildWebProfile(user);
 
-    return { ...withLegacyFlags(user), webProfile };
+    return { ...user, webProfile };
   }
 
   async update(id: string, dto: UpdateUserDto, actor?: ScopedUser & { id?: string }) {
@@ -291,11 +285,10 @@ export class UsersService {
     if (!existing) {
       throw new NotFoundException('Usuário não encontrado');
     }
-    const nextRole: UserRole = dto.role ?? (dto.supportOnly ? 'CONTATO' : existing.role);
+    const nextRole: UserRole = dto.role ?? existing.role;
     const nextService = serviceForRole(nextRole, dto.service ?? existing.service);
     const nextContact = contactForRole(nextRole, dto.contact ?? existing.contact);
-    const nextStatus: AccountStatus =
-      dto.active === false ? 'INACTIVE' : dto.accountStatus ?? existing.accountStatus;
+    const nextStatus: AccountStatus = dto.accountStatus ?? existing.accountStatus;
     this.assertSigsForActivation(
       nextService,
       dto.sigsMatricula !== undefined ? dto.sigsMatricula : existing.sigsMatricula,

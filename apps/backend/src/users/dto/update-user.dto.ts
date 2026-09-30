@@ -48,16 +48,6 @@ export class UpdateUserDto {
   @IsBoolean({ message: 'contact deve ser boolean' })
   contact?: boolean;
 
-  /** @deprecated PF6: use accountStatus INACTIVE. */
-  @IsOptional()
-  @IsBoolean({ message: 'Active deve ser boolean' })
-  active?: boolean;
-
-  /** @deprecated PF6: use role CONTATO. */
-  @IsOptional()
-  @IsBoolean({ message: 'supportOnly deve ser boolean' })
-  supportOnly?: boolean;
-
   @IsOptional()
   @IsString({ message: 'service deve ser uma string' })
   @IsIn(USER_SERVICES, { message: 'service deve ser PANIC, HEALTH ou BOTH' })

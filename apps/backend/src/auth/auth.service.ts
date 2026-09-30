@@ -38,10 +38,9 @@ export class AuthService {
     private appSettings: ConfigAdminService,
   ) {}
 
-  /** Perfil pedido no cadastro; `supportOnly`/`USER` são legado do APK anterior ao PF2. */
   private signupRole(dto: RegisterDto): 'TITULAR' | 'CONTATO' | 'CUIDADOR' {
     if (dto.profileType === 'CUIDADOR') return 'CUIDADOR';
-    if (dto.profileType === 'CONTATO' || dto.supportOnly) return 'CONTATO';
+    if (dto.profileType === 'CONTATO') return 'CONTATO';
     return 'TITULAR';
   }
 
@@ -178,20 +177,14 @@ export class AuthService {
       await this.contactsService.consumeInviteCode(dto.inviteCode, userId);
     }
     await this.contactsService.consumeInvitesFor(userId, phone, cpf);
-    const notFoundCpfs: string[] = [];
-
     if (!startsActive) {
       return {
         message: 'Cadastro recebido. Conta pendente de aprovação.',
         accountStatus: 'PENDING',
-        notFoundCpfs,
       };
     }
 
-    return {
-      ...(await this.generateTokens(userId)),
-      notFoundCpfs,
-    };
+    return this.generateTokens(userId);
   }
 
   /**

@@ -20,11 +20,6 @@ export class UpdateAccountStatusDto {
   @IsBoolean()
   contact?: boolean;
 
-  /** @deprecated PF6: use role CONTATO. */
-  @IsOptional()
-  @IsBoolean()
-  supportOnly?: boolean;
-
   @IsOptional()
   @IsString()
   @IsIn(USER_SERVICES, { message: 'service deve ser PANIC, HEALTH ou BOTH' })

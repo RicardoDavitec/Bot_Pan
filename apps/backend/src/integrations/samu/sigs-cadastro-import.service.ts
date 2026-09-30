@@ -119,7 +119,7 @@ export class SigsCadastroImportService {
     if (!user || user.sigsCadastroImportedAt) return;
 
     try {
-      const found = await this.lookupByCpf(user.cpf);
+      const found = await this.findSigsByCpf(user.cpf);
       if (found) await this.applyFields(userId, found);
       await this.prisma.user.update({
         where: { id: userId },
@@ -139,7 +139,7 @@ export class SigsCadastroImportService {
     });
     if (!user) return { mode: 'none' };
 
-    const byCpf = await this.lookupByCpf(user.cpf);
+    const byCpf = await this.findSigsByCpf(user.cpf);
     if (byCpf) return { mode: 'cpf', fields: byCpf };
 
     const candidates = await this.fuzzyByName(user.name);
@@ -147,7 +147,7 @@ export class SigsCadastroImportService {
     return { mode: 'choose', candidates };
   }
 
-  private async lookupByCpf(cpf: string): Promise<SigsCadastroFields | null> {
+  private async findSigsByCpf(cpf: string): Promise<SigsCadastroFields | null> {
     const digits = cpf.replace(/\D/g, '');
     if (digits.length !== 11) return null;
     const result = await this.sigs.search({ type: 'cpf', q: digits, op: 'eq' });

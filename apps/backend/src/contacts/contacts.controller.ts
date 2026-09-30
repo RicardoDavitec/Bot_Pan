@@ -155,27 +155,6 @@ export class ContactsController {
     return this.contactsService.leaveAsContact(req.user.id, id, dto);
   }
 
-  /** @deprecated PF6: use GET /contacts/supporting. */
-  @Get('my-support-links')
-  @ApiOperation({ summary: 'Lista titulares para os quais o usuario e contato de apoio ativo' })
-  @ApiResponse({ status: 200, description: 'Vinculos ativos como contato de apoio' })
-  findMySupportLinks(@Request() req: { user: { id: string } }) {
-    return this.contactsService.findMySupportLinks(req.user.id);
-  }
-
-  /** @deprecated PF6: use POST /contacts/supporting/:id/leave. */
-  @Post('leave-as-contact/:id')
-  @ApiOperation({ summary: 'Contato de apoio encerra vinculo com justificativa (delecao logica)' })
-  @ApiResponse({ status: 200, description: 'Vinculo encerrado com sucesso' })
-  @ApiResponse({ status: 404, description: 'Vinculo nao encontrado' })
-  leaveAsContact(
-    @Request() req: { user: { id: string } },
-    @Param('id') id: string,
-    @Body() dto: LeaveContactRoleDto,
-  ) {
-    return this.contactsService.leaveAsContact(req.user.id, id, dto);
-  }
-
   @Get('search')
   @ApiOperation({ summary: 'Busca pessoa por nome (exato, depois similar); só nome e município; 2 buscas / 15 min' })
   @ApiResponse({ status: 200, description: 'Até 5 resultados' })

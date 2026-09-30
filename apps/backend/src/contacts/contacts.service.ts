@@ -126,10 +126,6 @@ function toContactView(link: LinkRow) {
     endedAt: link.endedAt,
     endedBy: link.endedBy,
     endReason: link.endReason,
-    /** @deprecated PF6: use endedAt. */
-    leftAt: link.endedAt,
-    /** @deprecated PF6: use endReason. */
-    leaveJustification: link.endReason,
     createdAt: link.createdAt,
     contactUser: { id: link.contactUser.id, name: link.contactUser.name },
     user: link.user,

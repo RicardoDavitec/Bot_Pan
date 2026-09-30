@@ -112,7 +112,6 @@ export class UsersController {
     return this.usersService.updateAccountStatus(id, dto.accountStatus, req.user, {
       role: dto.role,
       contact: dto.contact,
-      supportOnly: dto.supportOnly,
       service: dto.service,
       sigsMatricula: dto.sigsMatricula,
     });
