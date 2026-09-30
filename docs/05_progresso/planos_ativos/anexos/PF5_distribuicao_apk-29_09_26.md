@@ -1,38 +1,86 @@
-# Anexo PF5 — Distribuição do APK para todos os perfis
+# Anexo PF5 — Distribuição controlada do APK
 
 > Fase **PF5** · Plano: [`../correcao_perfis_contato_cuidador-29_09_26-16_47.md`](../correcao_perfis_contato_cuidador-29_09_26-16_47.md) · Módulo: [`../../../02-arquitetura/backend/MODULO_APP_RELEASES.md`](../../../02-arquitetura/backend/MODULO_APP_RELEASES.md)
+> Revisão 30/09/2026: login para download fica — não por segurança do binário, mas para **registrar** quem baixou qual app e quando, e para **controlar** volume e justificativa da distribuição.
 
-## Princípio
+## Princípios
 
-O APK é assinado e igual para todos; não é segredo. Exigir login para baixar só cria o impasse «preciso do app para ter senha, preciso da senha para baixar o app». A proteção fica na **conta** (PF4), não no binário.
+1. Só baixa quem tem conta `ATIVO` (cadastro aprovado).
+2. A aprovação é a porta da distribuição: o cadastro traz justificativa, e agentes de saúde ou de segurança (operadores do ramo) decidem.
+3. Cada release tem público definido por perfil (e por `contact`) e por app/variante; preparado para mais de um app.
+4. Todo download gera log.
+5. Página pública de download e Play Store aberta **não** entram: contrariam o controle. Play Store só se for trilha fechada (decisão futura).
 
-## Canais
+## Fluxo de quem ainda não tem o app
 
-| Ordem | Canal | Quando |
-|-------|-------|--------|
-| 1 | **Google Play** (AAB via skill `deploy-mobile`) | Assim que a ficha estiver publicada; atualização automática, sem «fontes desconhecidas» |
-| 2 | **Página pública `/app`** | Sempre; APK `ALL` mais recente + SHA256 + QR code + passo a passo |
-| 3 | **Portal logado `/portal/app`** | Mantido para releases restritas (`targetAudience` diferente de `ALL`) e versões anteriores |
+```mermaid
+sequenceDiagram
+  participant P as Pessoa
+  participant W as Web (login / Solicitar cadastro)
+  participant O as Operador do ramo
+  participant API as Backend
+  P->>W: Solicitar cadastro (perfil + justificativa) ou link do convite
+  W->>API: POST /auth/register → PENDENTE
+  alt aprovação automática configurada (ex.: Contato com convite válido)
+    API->>API: ATIVO
+  else manual
+    O->>API: aprova ou rejeita (pode trocar o perfil)
+  end
+  API-->>P: SMS/e-mail de aprovação com link do portal (PEND-20260925-009)
+  P->>W: login → Portal → Download
+  W->>API: GET /app-releases/:id/download
+  API->>API: grava AppReleaseDownload
+  API-->>P: APK
+```
 
-## Backend (PF5.P1)
+## Schema
 
-- `GET /app-releases/public/latest/download?platform=ANDROID&variant=vitaguard` sem autenticação.
-- Filtro: `artifactKind='DISTRIBUTABLE'`, `published=true`, `format='APK'`, `targetAudience='ALL'`.
-- `@Throttle` (ex.: 20/min por IP); cabeçalhos `Content-Disposition`, `X-Checksum-SHA256`.
-- `matchesAudience`: `USER` → `role === 'TITULAR'`, `CONTACT` → `role === 'CONTATO'` ou vínculo ativo; remover heurística `registrationSource`.
-- `GET /app-releases/latest` (já público) ganha `minSupportedBuild` para o gate PF6.P1 e o aviso de atualização obrigatória no APK.
+```prisma
+model AppRelease {
+  // campos atuais…
+  audienceRoles    UserRole[] @map("audience_roles")    // vazio = todos os perfis
+  audienceContacts Boolean    @default(false) @map("audience_contacts") // libera também para contact = true
+  // targetAudience removido
+}
 
-## Web (PF5.P2 / PF5.P3)
+model AppReleaseDownload {
+  id         String   @id @default(uuid())
+  releaseId  String   @map("release_id")
+  userId     String   @map("user_id")
+  variant    String
+  version    String
+  buildNumber Int     @map("build_number")
+  channel    String   // PORTAL | ADMIN | APP_UPDATE
+  ip         String?
+  userAgent  String?  @map("user_agent")
+  createdAt  DateTime @default(now()) @map("created_at")
 
-- `/app`: pública, sem layout do portal; botões «Google Play» (se configurado `PLAY_STORE_URL`) e «Baixar APK»; QR code do próprio `/app`; instruções de instalação (reaproveitar o `<details>` de `app-download-page.tsx`).
-- `/convite/:token`: valida o token por `GET /contacts/invites/preview/:token` (devolve só nome mascarado do titular e validade); mostra `/app` embutido + botão «Abrir no app» (`vitaguard://convite/<token>`; fallback: copiar código).
-- Ajustar textos do SMS/e-mail de aprovação (PEND-20260925-009) e do convite para apontar para `/app`.
+  release AppRelease @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  user    User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-## APK
+  @@index([releaseId, createdAt])
+  @@index([userId, createdAt])
+}
+```
 
-- Intent filter / Expo linking para `vitaguard://convite/*` e `https://<host>/convite/*` (App Links opcional).
-- Tela «Convites» (PF4.P3) acessível também pelo login: «Tenho um convite».
+## Regras de acesso (PF5.P2)
 
-## Custo
+- Pode baixar se: `accountStatus = ATIVO` **e** (`audienceRoles` vazio **ou** contém `role`) **ou** (`audienceContacts` e `contact = true`).
+- `APP_DOWNLOAD_DAILY_LIMIT` por usuário (padrão 5); acima disso 429 e registro em `AuditLog`.
+- Grava `AppReleaseDownload` **antes** de iniciar o stream; se a gravação falhar, não entrega o arquivo.
+- Atualização dentro do APK: `GET /app-releases/latest` (metadados, público) informa `minSupportedBuild`; o download da nova versão usa o token do app e registra canal `APP_UPDATE`.
 
-Nenhuma API paga. Download servido pelo próprio backend/proxy; SMS só no envio do convite (uma mensagem por ação do titular).
+## Aprovação com justificativa (PF5.P3)
+
+| Perfil pedido | Justificativa | Quem aprova | Automático possível |
+|---------------|---------------|-------------|---------------------|
+| Usuário pânico | obrigatória | operador pânico / ambos | sim (config atual `autoApprovePanicSignup`) |
+| Usuário saúde / ambos | obrigatória + SIGS | operador saúde / ambos | não |
+| Contato | preenchida pelo convite, ou texto livre | operador do ramo do titular que convidou; sem convite, operador pânico | sim, se houver convite válido de titular `ATIVO` |
+| Cuidador | obrigatória | operador saúde / ambos | não |
+
+Configuração: `Opções de Cadastro` passa de um booleano para uma lista por perfil (`autoApprove: { TITULAR_PANIC: true, CONTATO_COM_CONVITE: true, … }`).
+
+## Relatório (PF5.P4)
+
+Painel, Centro de Distribuição: aba «Downloads» com filtros (app/variante, versão, perfil, período, usuário), totais por dia e exportação CSV. Acesso: operador (dados do próprio ramo) e master (tudo).

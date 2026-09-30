@@ -51,7 +51,8 @@ Bot_Pan é um projeto monorepo unificado com backend, web, mobile e documentaç�
 
 ## Skills recomendados
 O Cursor deste usuario descobre os skills em `.cursor/skills/` (catalogo do projeto; espelho em `.github/skills/`). Pessoal: `~/.cursor/skills/` (`_pmf`). Pedido `sincronize` equaliza `local = origin` (so GitHub). Subagentes: `.cursor/agents/`.
-- `commit`, `sincronize`, `exporte`, `importe`, `documentar`, `documente-o-plano`, `glpi-followup`
+- `commit`, `sincronize`, `exporte`, `importe`, `documentar`, `documente-o-plano`, `implemente`, `glpi-followup`
+- `implemente` para executar o plano vigente: commit por P; no fim de cada S rebuild local, teste, sessão e push; Docker só no servidor.
 - `documentar` para planos, guias, progresso e decisões.
 - `glpi-followup` para ITILFollowup no chamado GLPI do projeto.
 - `registrar-tentativa` para falhas, builds, deploys e configurações.
