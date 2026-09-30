@@ -16,7 +16,8 @@ import {
   Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { auth, contacts, devices, setToken, stations, type SigsCadastroFields, type StationProfile, type SupportLink, type UserDevice } from '@/lib/api';
+import { auth, contacts, devices, setToken, stations, type SigsCadastroFields, type StationProfile, type SupportLink, type User, type UserDevice } from '@/lib/api';
+import { canBeContact, isContatoOnly } from '@/lib/user-profile';
 import { fetchAddressByCep } from '@/lib/viacep';
 import { missingAddressMessage, SKIP_ADDRESS_LABEL, SKIP_ADDRESS_WARNING, SUS_ADDRESS_NOTICE } from '@/lib/address-cadastro';
 import { clearStorage } from '@/lib/storage';
@@ -70,21 +71,7 @@ const HEALTH_RISK_LABEL: Record<'LOW' | 'MEDIUM' | 'HIGH', string> = {
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const [user, setUser] = useState<{
-    id: string;
-    name: string;
-    email: string;
-    cpf?: string;
-    supportOnly?: boolean;
-    service?: 'PANIC' | 'HEALTH' | 'BOTH';
-    cep?: string;
-    street?: string;
-    number?: string;
-    complement?: string;
-    neighborhood?: string;
-    city?: string;
-    state?: string;
-  } | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -137,7 +124,7 @@ export default function ProfileScreen() {
         setRoomPrivateEnabled(u.roomPrivateEnabled !== false);
         setRoomToolOpen(u.roomToolOpen !== false);
         setDeviceList(loadedDevices);
-        if (u.supportOnly) {
+        if (canBeContact(u)) {
           contacts.listMySupportLinks().then(setSupportLinks).catch(() => setSupportLinks([]));
         } else {
           setSupportLinks([]);
@@ -153,7 +140,7 @@ export default function ProfileScreen() {
         setCity(u.city ?? '');
         setState(u.state ?? '');
         setSkipAddress(false);
-        const floatingProfile: UserFloatingProfile = u.supportOnly ? 'contact' : 'emitter';
+        const floatingProfile: UserFloatingProfile = isContatoOnly(u) ? 'contact' : 'emitter';
         void getUserFloatingBubbleEnabled(floatingProfile).then(setFloatingEnabled).catch(() => {});
         const localIdentifier = await buildDeviceIdentifier(u.id);
         setDeviceIdentifierLocal(localIdentifier);
@@ -378,7 +365,7 @@ export default function ProfileScreen() {
   }
 
   async function handleDeactivateAccount() {
-    if (user?.supportOnly && supportLinks.length > 0) {
+    if (canBeContact(user) && supportLinks.length > 0) {
       Alert.alert(
         'Encerre o papel de contato primeiro',
         'Antes de cancelar a conta, deixe o papel de contato de emergencia de cada pessoa vinculada informando o motivo.',
@@ -424,7 +411,7 @@ export default function ProfileScreen() {
   }
 
   function floatingProfileForUser(): UserFloatingProfile {
-    return user?.supportOnly ? 'contact' : 'emitter';
+    return isContatoOnly(user) ? 'contact' : 'emitter';
   }
 
   async function handleFloatingToggle(next: boolean) {
@@ -544,7 +531,7 @@ export default function ProfileScreen() {
             <View style={{ flex: 1 }}>
               <Text style={styles.label}>Modo flutuante</Text>
               <Text style={styles.hint}>
-                {user.supportOnly
+                {isContatoOnly(user)
                   ? 'Bolha para abrir alertas recebidos. Com o atalho ligado, uma notificacao discreta mantem o servico ativo com a tela bloqueada.'
                   : disguiseMode
                     ? `Bolha camuflada (${CAMOUFLAGE_APP_NAME}, icone kcal). Notificacao discreta mantem o atalho com tela bloqueada.`
@@ -576,7 +563,7 @@ export default function ProfileScreen() {
             onValueChange={async (v) => {
               setDisguiseModeState(v);
               await setDisguiseMode(v).catch(() => {});
-              if (user && !user.supportOnly) {
+              if (user && !isContatoOnly(user)) {
                 setRoomToolEnabled(!v);
                 await auth.updateMe({ roomToolEnabled: !v }).catch(() => {});
               }
@@ -591,7 +578,7 @@ export default function ProfileScreen() {
             }}
           />
         </View>
-        {user && !user.supportOnly ? (
+        {user && !isContatoOnly(user) ? (
           <View style={[styles.row, { marginTop: spacing.md }]}>
             <View style={{ flex: 1 }}>
               <Text style={styles.label}>Permitir uso da Sala de comunicação interativa.</Text>
@@ -605,7 +592,7 @@ export default function ProfileScreen() {
             />
           </View>
         ) : null}
-        {(user && !user.supportOnly ? roomToolEnabled : roomToolOpen) ? (
+        {(user && !isContatoOnly(user) ? roomToolEnabled : roomToolOpen) ? (
           <>
             <View style={[styles.row, { marginTop: spacing.md }]}>
               <View style={{ flex: 1 }}>
@@ -900,7 +887,7 @@ export default function ProfileScreen() {
         )}
       </View>
 
-      {user.supportOnly ? (
+      {canBeContact(user) ? (
         <View style={styles.card}>
           <Text style={styles.section}>Papel de contato de emergencia</Text>
           <Text style={styles.hint}>

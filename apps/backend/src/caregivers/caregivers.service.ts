@@ -14,6 +14,7 @@ import type { CaregiverWorkPeriodDto } from './dto/create-caregiver.dto';
 import { caregiverModeEnabled } from '../config/feature-flags';
 import { ConfigAdminService } from '../admin/config.service';
 import { assertCaregiverScheduleRules, periodFromStart } from './caregiver-schedule-rules';
+import { isTitular } from '../auth/profile';
 
 const userSelect = {
   id: true,
@@ -475,7 +476,7 @@ export class CaregiversService {
     }
 
     for (const user of users) {
-      if (user.role !== 'TITULAR') {
+      if (!isTitular(user)) {
         throw new BadRequestException(
           `Usuário "${user.name}" não é titular e não pode ser associado ao cuidador`,
         );

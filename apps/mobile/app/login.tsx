@@ -18,11 +18,8 @@ import { auth, setToken, devices } from '@/lib/api';
 import { setStoredToken, setStoredRefreshToken, setStoredUser } from '@/lib/storage';
 import { registerPushTokenIfPossible } from '@/lib/push-notifications';
 import { bootstrapEmergencyNotifications } from '@/lib/panic-notification';
-import {
-  isContactOnlyUser,
-  markUserAsAlertRecipient,
-} from '@/lib/alert-poll-policy';
-import { isCaregiverUser, resolvePostAuthRoute } from '@/lib/user-profile';
+import { markUserAsAlertRecipient } from '@/lib/alert-poll-policy';
+import { isContatoOnly, isCuidador, resolvePostAuthRoute } from '@/lib/user-profile';
 import {
   buildDeviceIdentifier,
   getAppVersion,
@@ -137,10 +134,10 @@ export default function LoginScreen() {
 
       registerPushTokenIfPossible(user?.id).catch(() => {});
       bootstrapEmergencyNotifications().catch(() => {});
-      if (isContactOnlyUser(user)) {
+      if (isContatoOnly(user)) {
         markUserAsAlertRecipient().catch(() => {});
       }
-      if (isCaregiverUser(user)) {
+      if (isCuidador(user)) {
         markUserAsAlertRecipient().catch(() => {});
       }
       const nextRoute = await resolvePostAuthRoute(user);

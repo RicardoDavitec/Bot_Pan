@@ -1,8 +1,7 @@
 import { AppState, type AppStateStatus } from 'react-native';
 import { auth, type User } from '@/lib/api';
-import { isContactOnlyUser } from '@/lib/alert-poll-policy';
 import { getStoredToken, getStoredUser } from '@/lib/storage';
-import { isStationTrackerUser } from '@/lib/user-profile';
+import { isContatoOnly, isStationTrackerUser } from '@/lib/user-profile';
 import {
   getUserFloatingBubbleEnabled,
   type UserFloatingProfile,
@@ -16,7 +15,7 @@ import { subscribeDisguiseMode } from '@/lib/settings';
 
 async function resolveTabsProfile(user: User | null): Promise<UserFloatingProfile | null> {
   if (!user) return null;
-  if (isContactOnlyUser(user)) return 'contact';
+  if (isContatoOnly(user)) return 'contact';
   return 'emitter';
 }
 

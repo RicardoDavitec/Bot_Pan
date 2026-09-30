@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigAdminService } from '../admin/config.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { hasHealth } from '../auth/profile';
+import { hasHealth, isCuidador, isTitular } from '../auth/profile';
 import {
   assertCaregiverScheduleRules,
   periodFromStart,
@@ -215,7 +215,7 @@ export class CaregiverMarketplaceService {
   }
 
   async listHires(actor: Actor) {
-    if (actor.role === 'CUIDADOR') {
+    if (isCuidador(actor)) {
       const rows = await this.prisma.caregiverHireRequest.findMany({
         where: { caregiverUserId: actor.id },
         orderBy: { createdAt: 'desc' },
@@ -453,7 +453,7 @@ export class CaregiverMarketplaceService {
   private async listTitularOptions(actor: Actor): Promise<TitularOption[]> {
     const seen = new Set<string>();
     const titulars: TitularOption[] = [];
-    if (hasHealth(actor) && actor.role === 'TITULAR' && actor.service) {
+    if (hasHealth(actor) && isTitular(actor) && actor.service) {
       seen.add(actor.id);
       titulars.push({ id: actor.id, name: actor.name, service: actor.service });
     }
@@ -493,7 +493,7 @@ export class CaregiverMarketplaceService {
     });
     if (!caregiver) throw new NotFoundException('Cuidador não encontrado');
 
-    if (actor.role === 'CUIDADOR') {
+    if (isCuidador(actor)) {
       if (actor.id !== caregiverUserId) {
         throw new ForbiddenException('Chat de outro cuidador');
       }

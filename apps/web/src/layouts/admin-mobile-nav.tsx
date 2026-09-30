@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
 import { getAdminBranch } from '../admin/permissions';
+import { isMaster as isMasterProfile } from '../lib/profile';
 
 type AdminMobileNavProps = {
   moreOpen: boolean;
@@ -18,7 +19,7 @@ function drawerLinkClass({ isActive }: { isActive: boolean }) {
 
 export function AdminMobileNav({ moreOpen, onToggleMore, onCloseMore }: AdminMobileNavProps) {
   const { user, signOut } = useAuth();
-  const isMaster = user?.role === 'ADMIN_MASTER';
+  const isMaster = isMasterProfile(user);
   const branch = getAdminBranch(user);
 
   return (

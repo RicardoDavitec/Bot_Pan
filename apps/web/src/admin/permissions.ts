@@ -1,81 +1,65 @@
 import type { AuthUser } from '../auth/types';
+import {
+  adminBranch,
+  isContatoOnly,
+  isCuidador,
+  isMaster,
+  isOperador,
+  isStaff,
+  isTitular,
+  titularService,
+  type AdminBranch,
+  type UserRole,
+  type UserService,
+} from '../lib/profile';
 
-export type AdminBranch = 'MASTER' | 'PANIC' | 'HEALTH' | 'BOTH';
+export type { AdminBranch };
 
 export type ManagedUser = {
   id: string;
-  role: 'USER' | 'ADMIN' | 'ADMIN_MASTER';
-  supportOnly?: boolean;
-  service?: 'PANIC' | 'HEALTH' | 'BOTH';
+  role: UserRole;
+  service?: UserService | null;
+  contact?: boolean;
 };
 
-export function getAdminBranch(user: { role: string; supportOnly?: boolean; service?: string } | null | undefined): AdminBranch | null {
-  if (!user) return null;
-  if (user.role === 'ADMIN_MASTER') return 'MASTER';
-  if (user.role === 'ADMIN') {
-    if (user.service === 'BOTH') return 'BOTH';
-    if (user.service === 'HEALTH') return 'HEALTH';
-    if (user.service === 'PANIC') return 'PANIC';
-    return user.supportOnly ? 'HEALTH' : 'PANIC';
-  }
-  return null;
+export function getAdminBranch(
+  user: { role?: string | null; service?: string | null } | null | undefined,
+): AdminBranch | null {
+  return adminBranch(user);
 }
 
-function resolveTitularBucket(user: ManagedUser): 'PANIC' | 'HEALTH' | 'BOTH' {
-  if (user.service === 'BOTH') return 'BOTH';
-  if (user.service === 'HEALTH' || user.supportOnly) return 'HEALTH';
-  return 'PANIC';
-}
-
-export function getUserFunctionLabel(user: { supportOnly?: boolean; service?: string }): 'PANIC' | 'HEALTH' {
-  if (user.service === 'HEALTH') return 'HEALTH';
-  if (user.service === 'PANIC') return 'PANIC';
-  return user.supportOnly ? 'HEALTH' : 'PANIC';
+export function getUserFunctionLabel(user: { service?: string | null }): 'PANIC' | 'HEALTH' {
+  return user.service === 'HEALTH' ? 'HEALTH' : 'PANIC';
 }
 
 export function canManageAdmins(actor: AuthUser | null | undefined): boolean {
-  return actor?.role === 'ADMIN_MASTER';
+  return isMaster(actor);
 }
 
 export function canAccessGlobalConfig(actor: AuthUser | null | undefined): boolean {
-  return actor?.role === 'ADMIN_MASTER';
+  return isMaster(actor);
 }
 
 export function canAccessCaregiversAdmin(actor: AuthUser | null | undefined): boolean {
-  if (!actor) return false;
-  if (actor.role === 'ADMIN_MASTER') return true;
-  const branch = getAdminBranch(actor);
-  return branch === 'HEALTH' || branch === 'BOTH';
+  const branch = adminBranch(actor);
+  return branch === 'MASTER' || branch === 'HEALTH' || branch === 'BOTH';
 }
 
 export function canAccessSamuChatWeb(actor: AuthUser | null | undefined): boolean {
-  return actor?.role === 'ADMIN' || actor?.role === 'ADMIN_MASTER';
+  return isStaff(actor);
 }
 
+/** Mesma regra de `canActorManageTitular` no backend (`admin-scope.ts`). */
 export function canEditManagedUser(actor: AuthUser | null | undefined, target: ManagedUser): boolean {
-  if (!actor) return false;
+  if (isMaster(actor)) return true;
+  if (!isOperador(actor)) return false;
+  if (isStaff(target)) return false;
+  if (isContatoOnly(target) || isCuidador(target)) return true;
+  if (!isTitular(target)) return false;
 
-  if (actor.role === 'ADMIN_MASTER') {
-    return true;
-  }
-
-  if (actor.role !== 'ADMIN') {
-    return false;
-  }
-
-  if (target.role === 'ADMIN' || target.role === 'ADMIN_MASTER') {
-    return false;
-  }
-
-  if (target.role !== 'USER') {
-    return false;
-  }
-
-  const actorBranch = getAdminBranch(actor);
-  if (!actorBranch || actorBranch === 'MASTER') return true;
-
-  const bucket = resolveTitularBucket(target);
-  if (actorBranch === 'BOTH') return true;
+  const branch = adminBranch(actor);
+  if (branch === 'BOTH') return true;
+  const bucket = titularService(target);
   if (bucket === 'BOTH') return false;
-  return actorBranch === bucket;
+  return branch === bucket;
 }

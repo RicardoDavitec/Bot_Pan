@@ -66,7 +66,7 @@ const router = createBrowserRouter([
     element: <RequireAuth />,
     children: [
       {
-        element: <RequireRole allowedRoles={['ADMIN', 'ADMIN_MASTER']} />,
+        element: <RequireRole allowedRoles={['OPERADOR', 'ADMIN_MASTER']} />,
         children: [
           {
             lazy: async () => {

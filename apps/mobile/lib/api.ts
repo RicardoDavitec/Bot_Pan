@@ -47,14 +47,13 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  role: string;
-  accountStatus?: 'PENDING' | 'ACTIVE' | 'REJECTED' | string;
-  active?: boolean;
+  role: 'TITULAR' | 'CONTATO' | 'CUIDADOR' | 'OPERADOR' | 'ADMIN_MASTER' | string;
+  accountStatus?: 'PENDING' | 'ACTIVE' | 'REJECTED' | 'INACTIVE' | string;
   mustChangePassword?: boolean;
   cpf?: string;
   phone?: string;
-  supportOnly?: boolean;
-  service?: 'PANIC' | 'HEALTH' | 'BOTH';
+  service?: 'PANIC' | 'HEALTH' | 'BOTH' | null;
+  contact?: boolean;
   roomToolEnabled?: boolean;
   roomJoinEnabled?: boolean;
   roomPrivateEnabled?: boolean;
@@ -440,7 +439,6 @@ export const auth = {
     email: string;
     cpf: string;
     password: string;
-    supportOnly?: boolean;
     contactCpfs?: string[];
     cep?: string;
     street?: string;
@@ -450,7 +448,7 @@ export const auth = {
     city?: string;
     state?: string;
     phone?: string;
-    profileType?: 'USER' | 'CUIDADOR';
+    profileType?: 'TITULAR' | 'CONTATO' | 'CUIDADOR';
     service?: 'PANIC' | 'HEALTH' | 'BOTH';
   }) =>
     api<RegisterResult>('/auth/register', {

@@ -180,10 +180,10 @@ export default function RegisterScreen() {
         email: email.trim(),
         cpf: cpfDigits,
         password,
-        supportOnly: isCaregiver ? false : supportOnly,
-        profileType: isCaregiver ? 'CUIDADOR' : 'USER',
-        service:
-          profileType === 'titular_health' ? 'HEALTH' : profileType === 'titular_both' ? 'BOTH' : 'PANIC',
+        profileType: isCaregiver ? 'CUIDADOR' : supportOnly ? 'CONTATO' : 'TITULAR',
+        service: isCaregiver || supportOnly
+          ? undefined
+          : profileType === 'titular_health' ? 'HEALTH' : profileType === 'titular_both' ? 'BOTH' : 'PANIC',
         contactCpfs: contactCpfsDigits?.length ? contactCpfsDigits : undefined,
         cep: cep || undefined,
         street: street || undefined,

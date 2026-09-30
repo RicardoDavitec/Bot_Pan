@@ -5,6 +5,7 @@ import { SamuCapabilitiesService } from './samu-capabilities.service';
 import { SAMU_CHAT_PATH } from './samu-capabilities.types';
 import { parseSamuChatMessage, type SamuChatMessage } from './samu-chat';
 import { resolveBotPanSosAuthorKind } from './samu-sos';
+import { isCuidador } from '../../auth/profile';
 
 @Injectable()
 export class SamuChatService {
@@ -41,7 +42,7 @@ export class SamuChatService {
       onBehalfOfOther: !ownsAttendance,
     });
     const displayName =
-      user.role === 'CUIDADOR' ? `${user.name} (cuidador)`.trim() : user.name;
+      isCuidador(user) ? `${user.name} (cuidador)`.trim() : user.name;
     const result = await this.samuApi.fetchJson<unknown>(SAMU_CHAT_PATH, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

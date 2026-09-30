@@ -90,10 +90,10 @@ export class MockStore {
       email: String(payload.email ?? ''),
       cpf: String(payload.cpf ?? ''),
       phone: payload.phone ? String(payload.phone) : undefined,
-      role: (payload.role as MockUser['role']) ?? 'USER',
+      role: (payload.role as MockUser['role']) ?? 'TITULAR',
       accountStatus: (payload.accountStatus as MockUser['accountStatus']) ?? 'ACTIVE',
-      supportOnly: Boolean(payload.supportOnly),
-      service: (payload.service as MockUser['service']) ?? 'PANIC',
+      contact: payload.contact === true || payload.role === 'CONTATO',
+      service: (payload.service as MockUser['service']) ?? null,
       active: payload.active !== false,
       createdAt: new Date().toISOString(),
     };
@@ -125,7 +125,7 @@ export class MockStore {
   updateUserStatus(id: string, accountStatus: MockUser['accountStatus']): MockUser {
     const user = this.findUser(id);
     user.accountStatus = accountStatus;
-    user.active = accountStatus === 'ACTIVE';
+    user.active = accountStatus !== 'INACTIVE';
     this.syncPending(user);
     return { ...user };
   }
@@ -199,7 +199,7 @@ export class MockStore {
         email: user.email,
         cpf: user.cpf,
         phone: user.phone ?? null,
-        service: user.service,
+        service: user.service ?? undefined,
         active: user.active,
       }));
     const caregiver: MockCaregiver = {
@@ -242,7 +242,7 @@ export class MockStore {
           email: user.email,
           cpf: user.cpf,
           phone: user.phone ?? null,
-          service: user.service,
+          service: user.service ?? undefined,
           active: user.active,
         }));
     }

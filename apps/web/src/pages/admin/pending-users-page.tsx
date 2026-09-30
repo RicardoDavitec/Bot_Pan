@@ -3,8 +3,10 @@ import { useAuth } from '../../auth/auth-context';
 import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 import { SigsPatientSearchModal } from '../../components/sigs/sigs-patient-search-modal';
 import { uiGlyph } from '../../lib/ui-glyphs';
+import { isStaff } from '../../lib/profile';
 import {
   approvalProfileOptionsForActor,
+  isStaffProfileOption,
   profileToPayload,
   serviceRequiresSigs,
   userToProfileOption,
@@ -17,8 +19,8 @@ interface PendingUser {
   email: string;
   phone?: string | null;
   role: string;
-  service?: string;
-  supportOnly?: boolean;
+  service?: string | null;
+  signupJustification?: string | null;
   sigsMatricula?: string | null;
   registrationSource: string;
   createdAt: string;
@@ -26,13 +28,9 @@ interface PendingUser {
 
 type Draft = { profile: UserProfileOption | ''; sigsMatricula: string };
 
-function requestedTitularProfile(row: {
-  role: string;
-  service?: string | null;
-  supportOnly?: boolean;
-}): UserProfileOption | '' {
+function requestedProfile(row: { role: string; service?: string | null }): UserProfileOption | '' {
   const option = userToProfileOption(row);
-  return option.startsWith('USER_') ? option : '';
+  return isStaffProfileOption(option) ? '' : option;
 }
 
 export function PendingUsersPage() {
@@ -45,7 +43,7 @@ export function PendingUsersPage() {
   const [processing, setProcessing] = useState<string | null>(null);
   const [sigsTarget, setSigsTarget] = useState<string | null>(null);
 
-  const canApprove = user?.role === 'ADMIN' || user?.role === 'ADMIN_MASTER';
+  const canApprove = isStaff(user);
   const approvalProfiles = approvalProfileOptionsForActor(user);
 
   async function load() {
@@ -59,7 +57,7 @@ export function PendingUsersPage() {
           data.map((row) => [
             row.id,
             {
-              profile: requestedTitularProfile(row),
+              profile: requestedProfile(row),
               sigsMatricula: row.sigsMatricula ?? '',
             },
           ]),
@@ -83,7 +81,7 @@ export function PendingUsersPage() {
       setError('Defina o perfil antes de aprovar.');
       return;
     }
-    const payload = draft?.profile ? profileToPayload(draft.profile) : { role: 'USER' as const, supportOnly: false, service: 'PANIC' as const };
+    const payload = draft?.profile ? profileToPayload(draft.profile) : profileToPayload('USER_PANIC');
     if (status === 'ACTIVE' && serviceRequiresSigs(payload.service) && !draft?.sigsMatricula.trim()) {
       setError('Titular saúde / pânico & saúde exige matrícula SIGS antes de aprovar.');
       return;
@@ -96,7 +94,7 @@ export function PendingUsersPage() {
         body: JSON.stringify({
           accountStatus: status,
           ...(status === 'ACTIVE'
-            ? { role: payload.role, supportOnly: payload.supportOnly, service: payload.service }
+            ? { role: payload.role, service: payload.service }
             : {}),
           sigsMatricula: draft?.sigsMatricula || undefined,
         }),
@@ -147,7 +145,7 @@ export function PendingUsersPage() {
             <tbody>
               {users.map((u) => {
                 const draft = drafts[u.id] ?? {
-                  profile: requestedTitularProfile(u),
+                  profile: requestedProfile(u),
                   sigsMatricula: u.sigsMatricula ?? '',
                 };
                 const needsSigs = draft.profile

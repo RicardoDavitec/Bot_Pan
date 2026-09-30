@@ -1,55 +1,65 @@
 export type TitularService = 'PANIC' | 'HEALTH' | 'BOTH';
 
 import { operatorProfilesEnabled } from './operator-profiles';
+import { adminBranch, isMaster, type UserRole, type UserService } from './profile';
 
 export type UserProfileOption =
   | 'USER_PANIC'
   | 'USER_HEALTH'
   | 'USER_BOTH'
+  | 'CONTATO'
+  | 'CUIDADOR'
   | 'ADMIN_PANICO'
   | 'ADMIN_HEALTH'
   | 'ADMIN_BOTH'
   | 'ADMIN_MASTER';
 
+export type ProfilePayload = {
+  role: UserRole;
+  service: UserService | null;
+};
+
 export function serviceRequiresSigs(service?: string | null): boolean {
   return service === 'HEALTH' || service === 'BOTH';
 }
 
-export function profileToPayload(profile: UserProfileOption): {
-  role: 'USER' | 'ADMIN' | 'ADMIN_MASTER';
-  supportOnly: boolean;
-  service: TitularService;
-} {
-  if (profile === 'ADMIN_MASTER') {
-    return { role: 'ADMIN_MASTER', supportOnly: false, service: 'PANIC' };
+export function isStaffProfileOption(profile: UserProfileOption): boolean {
+  return profile.startsWith('ADMIN');
+}
+
+export function profileToPayload(profile: UserProfileOption): ProfilePayload {
+  switch (profile) {
+    case 'ADMIN_MASTER':
+      return { role: 'ADMIN_MASTER', service: null };
+    case 'ADMIN_HEALTH':
+      return { role: 'OPERADOR', service: 'HEALTH' };
+    case 'ADMIN_BOTH':
+      return { role: 'OPERADOR', service: 'BOTH' };
+    case 'ADMIN_PANICO':
+      return { role: 'OPERADOR', service: 'PANIC' };
+    case 'CONTATO':
+      return { role: 'CONTATO', service: null };
+    case 'CUIDADOR':
+      return { role: 'CUIDADOR', service: null };
+    case 'USER_HEALTH':
+      return { role: 'TITULAR', service: 'HEALTH' };
+    case 'USER_BOTH':
+      return { role: 'TITULAR', service: 'BOTH' };
+    default:
+      return { role: 'TITULAR', service: 'PANIC' };
   }
-  if (profile === 'ADMIN_HEALTH') {
-    return { role: 'ADMIN', supportOnly: false, service: 'HEALTH' };
-  }
-  if (profile === 'ADMIN_BOTH') {
-    return { role: 'ADMIN', supportOnly: false, service: 'BOTH' };
-  }
-  if (profile === 'ADMIN_PANICO') {
-    return { role: 'ADMIN', supportOnly: false, service: 'PANIC' };
-  }
-  if (profile === 'USER_HEALTH') {
-    return { role: 'USER', supportOnly: false, service: 'HEALTH' };
-  }
-  if (profile === 'USER_BOTH') {
-    return { role: 'USER', supportOnly: false, service: 'BOTH' };
-  }
-  return { role: 'USER', supportOnly: false, service: 'PANIC' };
 }
 
 export function userToProfileOption(user: {
   role: string;
   service?: string | null;
-  supportOnly?: boolean;
 }): UserProfileOption {
   if (user.role === 'ADMIN_MASTER') return 'ADMIN_MASTER';
-  if (user.role === 'ADMIN') {
+  if (user.role === 'CONTATO') return 'CONTATO';
+  if (user.role === 'CUIDADOR') return 'CUIDADOR';
+  if (user.role === 'OPERADOR') {
     if (user.service === 'BOTH') return 'ADMIN_BOTH';
-    if (user.service === 'HEALTH' || user.supportOnly) return 'ADMIN_HEALTH';
+    if (user.service === 'HEALTH') return 'ADMIN_HEALTH';
     return 'ADMIN_PANICO';
   }
   if (user.service === 'HEALTH') return 'USER_HEALTH';
@@ -73,59 +83,44 @@ export const TITULAR_PROFILE_OPTIONS: Array<{ value: UserProfileOption; label: s
   { value: 'USER_PANIC', label: 'Usuário pânico' },
   { value: 'USER_HEALTH', label: 'Usuário saúde' },
   { value: 'USER_BOTH', label: 'Usuário pânico & saúde' },
+  { value: 'CONTATO', label: 'Contato' },
+  { value: 'CUIDADOR', label: 'Cuidador' },
   { value: 'ADMIN_PANICO', label: adminProfileLabel('panic') },
   { value: 'ADMIN_HEALTH', label: adminProfileLabel('health') },
   { value: 'ADMIN_BOTH', label: adminProfileLabel('both') },
   { value: 'ADMIN_MASTER', label: adminProfileLabel('master') },
 ];
 
+type Actor = { role: string; service?: string | null } | null;
+
 /** Perfis que o ator pode atribuir ao criar/editar usuário (CO1.P2). */
-export function profileOptionsForActor(actor: {
-  role: string;
-  supportOnly?: boolean;
-  service?: string;
-} | null): Array<{ value: UserProfileOption; label: string }> {
-  const all = TITULAR_PROFILE_OPTIONS;
+export function profileOptionsForActor(actor: Actor): Array<{ value: UserProfileOption; label: string }> {
   if (!actor) return [];
-  if (actor.role === 'ADMIN_MASTER') return all;
+  if (isMaster(actor)) return TITULAR_PROFILE_OPTIONS;
+  const branch = adminBranch(actor);
+  if (!branch) return [];
 
-  const branch =
-    actor.service === 'BOTH'
-      ? 'BOTH'
-      : actor.service === 'HEALTH' || actor.supportOnly
-        ? 'HEALTH'
-        : 'PANIC';
-
-  const allowed = new Set<UserProfileOption>(['USER_PANIC', 'USER_HEALTH', 'USER_BOTH']);
+  const allowed = new Set<UserProfileOption>(['USER_PANIC', 'USER_HEALTH', 'USER_BOTH', 'CONTATO', 'CUIDADOR']);
   if (branch === 'PANIC' || branch === 'BOTH') allowed.add('ADMIN_PANICO');
   if (branch === 'HEALTH' || branch === 'BOTH') allowed.add('ADMIN_HEALTH');
   if (branch === 'BOTH') allowed.add('ADMIN_BOTH');
 
-  return all.filter((opt) => allowed.has(opt.value));
+  return TITULAR_PROFILE_OPTIONS.filter((opt) => allowed.has(opt.value));
 }
 
 /** Perfis que o operador pode atribuir ao aprovar um cadastro pendente. */
-export function approvalProfileOptionsForActor(actor: {
-  role: string;
-  supportOnly?: boolean;
-  service?: string;
-} | null): Array<{ value: UserProfileOption; label: string }> {
+export function approvalProfileOptionsForActor(actor: Actor): Array<{ value: UserProfileOption; label: string }> {
   if (!actor) return [];
-  if (actor.role === 'ADMIN_MASTER') return TITULAR_PROFILE_OPTIONS;
-
-  const branch =
-    actor.service === 'BOTH'
-      ? 'BOTH'
-      : actor.service === 'HEALTH' || actor.supportOnly
-        ? 'HEALTH'
-        : actor.role === 'ADMIN'
-          ? 'PANIC'
-          : null;
+  if (isMaster(actor)) return TITULAR_PROFILE_OPTIONS;
+  const branch = adminBranch(actor);
   if (!branch) return [];
 
-  const allowed = new Set<UserProfileOption>();
+  const allowed = new Set<UserProfileOption>(['CONTATO']);
   if (branch === 'PANIC' || branch === 'BOTH') allowed.add('USER_PANIC');
-  if (branch === 'HEALTH' || branch === 'BOTH') allowed.add('USER_HEALTH');
+  if (branch === 'HEALTH' || branch === 'BOTH') {
+    allowed.add('USER_HEALTH');
+    allowed.add('CUIDADOR');
+  }
   if (branch === 'BOTH') allowed.add('USER_BOTH');
 
   return TITULAR_PROFILE_OPTIONS.filter((opt) => allowed.has(opt.value));

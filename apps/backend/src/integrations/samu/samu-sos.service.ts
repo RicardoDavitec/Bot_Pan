@@ -19,7 +19,7 @@ import {
   resolveSosEventType,
   type SamuSosResponse,
 } from './samu-sos';
-import { canTriggerOwnAlert, isStaff } from '../../auth/profile';
+import { canTriggerOwnAlert, isCuidador, isStaff } from '../../auth/profile';
 
 export type RequestSamuSosInput = {
   eventType?: string;
@@ -79,7 +79,7 @@ export class SamuSosService {
     const authorKind = resolveBotPanSosAuthorKind({ role: user.role, onBehalfOfOther });
 
     const eventType =
-      user.role === 'CUIDADOR' && onBehalfOfOther
+      isCuidador(user) && onBehalfOfOther
         ? 'HEALTH'
         : clampEventTypeToService(patient.service, hintedType);
     const modeOn = eventType === 'HEALTH' ? caps.health.enabled : caps.panic.enabled;
@@ -159,7 +159,7 @@ export class SamuSosService {
         },
         select: { user: { select: userCadastroSelect } },
       }),
-      user.role === 'CUIDADOR'
+      isCuidador(user)
         ? this.prisma.caregiverHealthUser.findMany({
             where: {
               caregiverProfile: { userId: user.id },

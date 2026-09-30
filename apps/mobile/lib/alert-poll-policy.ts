@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { User } from '@/lib/api';
 import { getStoredUser } from '@/lib/storage';
-import { isCaregiverUser } from '@/lib/user-profile';
+import { isContatoOnly, isCuidador } from '@/lib/user-profile';
 
 const RECIPIENT_FLAG_KEY = '@panico_alert_recipient';
 
@@ -24,13 +24,9 @@ export async function clearAlertRecipientFlag(): Promise<void> {
   }
 }
 
-export function isContactOnlyUser(user: User | null | undefined): boolean {
-  return user?.supportOnly === true;
-}
-
 export async function isAlertRecipientUser(user: User | null | undefined): Promise<boolean> {
-  if (isContactOnlyUser(user)) return true;
-  if (isCaregiverUser(user)) return true;
+  if (isContatoOnly(user)) return true;
+  if (isCuidador(user)) return true;
   try {
     return (await AsyncStorage.getItem(RECIPIENT_FLAG_KEY)) === '1';
   } catch {

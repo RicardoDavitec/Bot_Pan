@@ -1,12 +1,15 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
 import { canEditManagedUser, getAdminBranch } from '../../admin/permissions';
+import type { AccountStatus } from '../../auth/types';
+import { hasHealth, isMaster, isStaff, isTitular, type UserRole, type UserService } from '../../lib/profile';
 import { CrudFilterBox, CrudFilterField, FitWidthSelect } from '../../components/admin/crud-filter-box';
 import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 import { UserSearchField } from '../../components/admin/user-search-field';
 import { SigsPatientSearchModal } from '../../components/sigs/sigs-patient-search-modal';
 import {
   approvalProfileOptionsForActor,
+  isStaffProfileOption,
   profileToPayload,
   serviceRequiresSigs,
   profileOptionsForActor,
@@ -21,12 +24,11 @@ type UserItem = {
   email: string;
   cpf: string;
   phone?: string;
-  role: 'USER' | 'ADMIN' | 'ADMIN_MASTER';
-  accountStatus: 'PENDING' | 'ACTIVE' | 'REJECTED';
-  supportOnly?: boolean;
-  service?: 'PANIC' | 'HEALTH' | 'BOTH';
+  role: UserRole;
+  accountStatus: AccountStatus;
+  service?: UserService | null;
+  contact?: boolean;
   sigsMatricula?: string | null;
-  active: boolean;
   registrationSource?: string;
   createdAt: string;
   caregiverLinkCount?: number;
@@ -40,7 +42,7 @@ type DeviceTokenItem = {
 };
 
 type UserProfileFilter = 'ALL' | UserProfileOption;
-type UserStatusFilter = 'ALL' | 'ACTIVE' | 'PENDING' | 'REJECTED';
+type UserStatusFilter = 'ALL' | AccountStatus;
 type UserSortBy = 'name' | 'email' | 'cpf' | 'createdAt';
 type SortDir = 'asc' | 'desc';
 
@@ -51,7 +53,7 @@ type NewUserForm = {
   phone: string;
   password: string;
   profile: UserProfileOption;
-  accountStatus: 'ACTIVE' | 'PENDING' | 'REJECTED';
+  accountStatus: AccountStatus;
   sigsMatricula: string;
   cep: string;
   street: string;
@@ -68,9 +70,7 @@ type DraftEdit = {
   cpf: string;
   phone: string;
   profile: UserProfileOption;
-  supportOnly: boolean;
-  service: 'PANIC' | 'HEALTH' | 'BOTH';
-  accountStatus: 'PENDING' | 'ACTIVE' | 'REJECTED';
+  accountStatus: AccountStatus;
   sigsMatricula: string;
 };
 
@@ -101,6 +101,7 @@ const USER_STATUS_OPTIONS = [
   { value: 'ACTIVE', label: 'Ativo' },
   { value: 'PENDING', label: 'Pendente' },
   { value: 'REJECTED', label: 'Rejeitado' },
+  { value: 'INACTIVE', label: 'Inativo' },
 ] as const;
 
 const USER_PROFILE_OPTIONS = [
@@ -142,7 +143,7 @@ export function AdminUsersPage() {
   const [draftByUserId, setDraftByUserId] = useState<Record<string, DraftEdit>>({});
   const [sigsTarget, setSigsTarget] = useState<'new' | string | null>(null);
 
-  const isAdminMaster = user?.role === 'ADMIN_MASTER';
+  const isAdminMaster = isMaster(user);
 
   async function loadAll() {
     setLoading(true);
@@ -168,8 +169,6 @@ export function AdminUsersPage() {
               cpf: item.cpf,
               phone: item.phone ?? '',
               profile: userToProfileOption(item),
-              supportOnly: item.supportOnly ?? false,
-              service: item.service ?? (item.supportOnly ? 'HEALTH' : 'PANIC'),
               accountStatus: item.accountStatus,
               sigsMatricula: item.sigsMatricula ?? '',
             },
@@ -244,8 +243,6 @@ export function AdminUsersPage() {
           cpf: '',
           phone: '',
           profile: 'USER_PANIC' as const,
-          supportOnly: false,
-          service: 'PANIC' as const,
           accountStatus: 'ACTIVE' as const,
           sigsMatricula: '',
         }),
@@ -275,7 +272,6 @@ export function AdminUsersPage() {
           phone: newUser.phone || undefined,
           password: newUser.password,
           role: profilePayload.role,
-          supportOnly: profilePayload.supportOnly,
           service: profilePayload.service,
           accountStatus: newUser.accountStatus,
           sigsMatricula: newUser.sigsMatricula || undefined,
@@ -315,7 +311,6 @@ export function AdminUsersPage() {
           cpf: draft.cpf,
           phone: draft.phone || undefined,
           role: profilePayload.role,
-          supportOnly: profilePayload.supportOnly,
           service: profilePayload.service,
           accountStatus: draft.accountStatus,
           sigsMatricula: draft.sigsMatricula || undefined,
@@ -392,7 +387,7 @@ export function AdminUsersPage() {
         body: JSON.stringify({
           accountStatus: status,
           ...(status === 'ACTIVE' && payload
-            ? { role: payload.role, supportOnly: payload.supportOnly, service: payload.service }
+            ? { role: payload.role, service: payload.service }
             : {}),
           sigsMatricula: draft?.sigsMatricula || undefined,
         }),
@@ -428,7 +423,7 @@ export function AdminUsersPage() {
   const currentBranch = getAdminBranch(user);
   const assignableProfiles = useMemo(() => profileOptionsForActor(user), [user]);
   const approvalProfiles = useMemo(() => approvalProfileOptionsForActor(user), [user]);
-  const canApprovePending = user?.role === 'ADMIN' || user?.role === 'ADMIN_MASTER';
+  const canApprovePending = isStaff(user);
 
   return (
     <>
@@ -500,7 +495,7 @@ export function AdminUsersPage() {
                     <option
                       key={opt.value}
                       value={opt.value}
-                      disabled={opt.value.startsWith('ADMIN') && !isAdminMaster}
+                      disabled={isStaffProfileOption(opt.value) && !isAdminMaster}
                     >
                       {opt.label}
                     </option>
@@ -527,7 +522,7 @@ export function AdminUsersPage() {
                 <select
                   value={newUser.accountStatus}
                   onChange={(e) =>
-                    setNewUser((s) => ({ ...s, accountStatus: e.target.value as 'ACTIVE' | 'PENDING' | 'REJECTED' }))
+                    setNewUser((s) => ({ ...s, accountStatus: e.target.value as AccountStatus }))
                   }
                 >
                   <option value="ACTIVE">Ativa</option>
@@ -855,7 +850,7 @@ export function AdminUsersPage() {
                             <option
                               key={opt.value}
                               value={opt.value}
-                              disabled={opt.value.startsWith('ADMIN') && !isAdminMaster}
+                              disabled={isStaffProfileOption(opt.value) && !isAdminMaster}
                             >
                               {opt.label}
                             </option>
@@ -874,8 +869,8 @@ export function AdminUsersPage() {
                             </button>
                           </span>
                         ) : null}
-                        {item.role === 'USER' &&
-                        (item.service === 'HEALTH' || item.service === 'BOTH') &&
+                        {isTitular(item) &&
+                        hasHealth(item) &&
                         (item.caregiverLinkCount ?? 0) === 0 ? (
                           <span className="badge badge-pending" style={{ marginTop: 6, display: 'inline-block' }}>
                             Sem cuidador
@@ -885,12 +880,13 @@ export function AdminUsersPage() {
                       <td className="cell-status">
                         <select
                           value={draft?.accountStatus ?? item.accountStatus}
-                          onChange={(e) => updateDraft(item.id, { accountStatus: e.target.value as 'PENDING' | 'ACTIVE' | 'REJECTED' })}
+                          onChange={(e) => updateDraft(item.id, { accountStatus: e.target.value as AccountStatus })}
                           disabled={disabled}
                         >
                           <option value="ACTIVE">Ativa</option>
                           <option value="PENDING">Pendente</option>
                           <option value="REJECTED">Rejeitada</option>
+                          <option value="INACTIVE">Inativa</option>
                         </select>
                       </td>
                       <td className="muted">{item.registrationSource ?? '-'}</td>

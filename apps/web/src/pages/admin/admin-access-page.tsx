@@ -4,21 +4,25 @@ import { canManageAdmins, getAdminBranch, getUserFunctionLabel } from '../../adm
 import { CrudFilterBox, CrudFilterField, FitWidthSelect } from '../../components/admin/crud-filter-box';
 import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 import { selectWidthStyle } from '../../lib/select-fit-width';
+import type { AccountStatus } from '../../auth/types';
+import { isMaster, isOperador, isStaff, type UserRole, type UserService } from '../../lib/profile';
+
+function isActive(u: { accountStatus: AccountStatus }): boolean {
+  return u.accountStatus !== 'INACTIVE';
+}
 
 type UserItem = {
   id: string;
   name: string;
   email: string;
-  role: 'USER' | 'ADMIN' | 'ADMIN_MASTER';
-  supportOnly?: boolean;
-  service?: 'PANIC' | 'HEALTH';
-  active: boolean;
-  accountStatus: 'PENDING' | 'ACTIVE' | 'REJECTED';
+  role: UserRole;
+  service?: UserService | null;
+  accountStatus: AccountStatus;
   createdAt: string;
 };
 
 type FunctionFilter = 'ALL' | 'PANIC' | 'HEALTH';
-type ProfileFilter = 'ALL' | 'ADMIN' | 'ADMIN_MASTER';
+type ProfileFilter = 'ALL' | 'OPERADOR' | 'ADMIN_MASTER';
 type BranchFilter = 'ALL' | 'MASTER' | 'PANIC' | 'HEALTH';
 type StatusFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
 
@@ -38,7 +42,7 @@ const FUNCTION_OPTIONS = [
 
 const PROFILE_OPTIONS = [
   { value: 'ALL', label: 'Todos' },
-  { value: 'ADMIN', label: 'ADMIN' },
+  { value: 'OPERADOR', label: 'Operador' },
   { value: 'ADMIN_MASTER', label: 'ADMIN_MASTER' },
 ] as const;
 
@@ -60,22 +64,22 @@ function getAdminActions(admin: UserItem, canEdit: boolean): { value: AdminActio
 
   const actions: { value: AdminAction; label: string }[] = [];
 
-  if (admin.role !== 'ADMIN_MASTER') {
+  if (!isMaster(admin)) {
     actions.push({ value: 'MAKE_MASTER', label: 'Tornar MASTER' });
   }
 
-  if (admin.role === 'ADMIN_MASTER') {
+  if (isMaster(admin)) {
     actions.push({ value: 'REMOVE_MASTER', label: 'Remover MASTER' });
   }
 
-  if (admin.role === 'ADMIN') {
+  if (isOperador(admin)) {
     actions.push({ value: 'BRANCH_PANIC', label: 'Ramo Pânico' });
     actions.push({ value: 'BRANCH_HEALTH', label: 'Ramo Saúde' });
   }
 
   actions.push({
-    value: admin.active ? 'DEACTIVATE' : 'ACTIVATE',
-    label: admin.active ? 'Desativar' : 'Ativar',
+    value: isActive(admin) ? 'DEACTIVATE' : 'ACTIVATE',
+    label: isActive(admin) ? 'Desativar' : 'Ativar',
   });
 
   return actions;
@@ -117,7 +121,7 @@ export function AdminAccessPage() {
   }, []);
 
   const admins = useMemo(
-    () => users.filter((item) => item.role === 'ADMIN' || item.role === 'ADMIN_MASTER'),
+    () => users.filter((item) => isStaff(item)),
     [users],
   );
 
@@ -140,8 +144,8 @@ export function AdminAccessPage() {
 
       const matchesProfile =
         profileFilter === 'ALL' ||
-        (profileFilter === 'ADMIN' && admin.role === 'ADMIN') ||
-        (profileFilter === 'ADMIN_MASTER' && admin.role === 'ADMIN_MASTER');
+        (profileFilter === 'OPERADOR' && isOperador(admin)) ||
+        (profileFilter === 'ADMIN_MASTER' && isMaster(admin));
 
       const matchesBranch =
         branchFilter === 'ALL' ||
@@ -151,8 +155,8 @@ export function AdminAccessPage() {
 
       const matchesStatus =
         statusFilter === 'ALL' ||
-        (statusFilter === 'ACTIVE' && admin.active) ||
-        (statusFilter === 'INACTIVE' && !admin.active);
+        (statusFilter === 'ACTIVE' && isActive(admin)) ||
+        (statusFilter === 'INACTIVE' && !isActive(admin));
 
       const createdAt = new Date(admin.createdAt);
       const matchesFrom = !createdFrom || createdAt >= new Date(`${createdFrom}T00:00:00`);
@@ -193,24 +197,24 @@ export function AdminAccessPage() {
     switch (action) {
       case 'MAKE_MASTER':
         if (!confirm(`Tornar ${admin.name} ADMIN_MASTER?`)) return;
-        await patchAdmin(admin.id, { role: 'ADMIN_MASTER' });
+        await patchAdmin(admin.id, { role: 'ADMIN_MASTER', service: null });
         return;
       case 'REMOVE_MASTER':
         if (!confirm(`Remover perfil MASTER de ${admin.name}?`)) return;
-        await patchAdmin(admin.id, { role: 'ADMIN' });
+        await patchAdmin(admin.id, { role: 'OPERADOR', service: 'PANIC' });
         return;
       case 'BRANCH_PANIC':
-        await patchAdmin(admin.id, { supportOnly: false, service: 'PANIC' });
+        await patchAdmin(admin.id, { service: 'PANIC' });
         return;
       case 'BRANCH_HEALTH':
-        await patchAdmin(admin.id, { supportOnly: true, service: 'HEALTH' });
+        await patchAdmin(admin.id, { service: 'HEALTH' });
         return;
       case 'DEACTIVATE':
         if (!confirm(`Desativar ${admin.name}?`)) return;
-        await patchAdmin(admin.id, { active: false });
+        await patchAdmin(admin.id, { accountStatus: 'INACTIVE' });
         return;
       case 'ACTIVATE':
-        await patchAdmin(admin.id, { active: true });
+        await patchAdmin(admin.id, { accountStatus: 'ACTIVE' });
         return;
       default:
         return;
@@ -339,7 +343,7 @@ export function AdminAccessPage() {
                       </td>
                       <td className="muted">{admin.email}</td>
                       <td>
-                        <span className={`badge ${admin.role === 'ADMIN_MASTER' ? 'badge-admin' : 'badge-active'}`}>
+                        <span className={`badge ${isMaster(admin) ? 'badge-admin' : 'badge-active'}`}>
                           {admin.role}
                         </span>
                       </td>
@@ -349,8 +353,8 @@ export function AdminAccessPage() {
                         </span>
                       </td>
                       <td>
-                        <span className={`badge ${admin.active ? 'badge-active' : 'badge-rejected'}`}>
-                          {admin.active ? 'Ativo' : 'Inativo'}
+                        <span className={`badge ${isActive(admin) ? 'badge-active' : 'badge-rejected'}`}>
+                          {isActive(admin) ? 'Ativo' : 'Inativo'}
                         </span>
                       </td>
                       <td className="muted">{new Date(admin.createdAt).toLocaleDateString('pt-BR')}</td>

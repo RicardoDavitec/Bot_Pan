@@ -17,6 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { auth, caregivers, contacts as contactsApi, panicEvents, type ContactPeerGroup, type NotificationStatusItem } from '@/lib/api';
+import { canBeContact, hasHealth, isContatoOnly, isTitular } from '@/lib/user-profile';
 import { CaregiverAssignments } from '@/components/CaregiverAssignments';
 import { colors, spacing, radius, typography, cardStyle, primaryButtonStyle } from '@/lib/theme';
 
@@ -95,12 +96,12 @@ export default function ContactsScreen() {
     else setRefreshing(true);
     auth.me()
       .then(async (user) => {
-        const isSupportOnly = user.supportOnly ?? false;
+        const isSupportOnly = isContatoOnly(user);
         setSupportOnly(isSupportOnly);
-        const healthSelf = !isSupportOnly && (user.service === 'HEALTH' || user.service === 'BOTH');
+        const healthSelf = isTitular(user) && hasHealth(user);
         if (healthSelf) {
           setManagesCaregivers(true);
-        } else if (isSupportOnly) {
+        } else if (canBeContact(user)) {
           const context = await caregivers.searchContext().catch(() => ({ titulars: [] }));
           setManagesCaregivers(context.titulars.length > 0);
         } else {

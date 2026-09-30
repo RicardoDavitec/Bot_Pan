@@ -1,4 +1,4 @@
-import type { AuthUser } from '../auth/types';
+import type { AccountStatus, AuthUser, UserRole, UserService } from '../auth/types';
 
 export const mockAdminMaster: AuthUser = {
   id: 'admin-master-1',
@@ -7,9 +7,7 @@ export const mockAdminMaster: AuthUser = {
   cpf: '11122233344',
   role: 'ADMIN_MASTER',
   accountStatus: 'ACTIVE',
-  active: true,
-  supportOnly: false,
-  service: 'PANIC',
+  service: null,
   createdAt: '2026-01-10T10:00:00.000Z',
 };
 
@@ -18,10 +16,8 @@ export const mockAdminPanic: AuthUser = {
   name: 'Bruno Admin Panico',
   email: 'panico@vitaguard.local',
   cpf: '22233344455',
-  role: 'ADMIN',
+  role: 'OPERADOR',
   accountStatus: 'ACTIVE',
-  active: true,
-  supportOnly: false,
   service: 'PANIC',
   createdAt: '2026-02-15T14:30:00.000Z',
 };
@@ -31,10 +27,8 @@ export const mockPortalUser: AuthUser = {
   name: 'Carlos Eduardo Mendes de Souza',
   email: 'carlos.mendes@email.exemplo',
   cpf: '33344455566',
-  role: 'USER',
+  role: 'TITULAR',
   accountStatus: 'ACTIVE',
-  active: true,
-  supportOnly: false,
   service: 'PANIC',
   createdAt: '2026-03-01T08:00:00.000Z',
 };
@@ -45,10 +39,10 @@ export type MockUser = {
   email: string;
   cpf: string;
   phone?: string;
-  role: 'USER' | 'ADMIN' | 'ADMIN_MASTER';
-  accountStatus: 'PENDING' | 'ACTIVE' | 'REJECTED';
-  supportOnly?: boolean;
-  service?: 'PANIC' | 'HEALTH' | 'BOTH';
+  role: UserRole;
+  accountStatus: AccountStatus;
+  service?: UserService | null;
+  contact?: boolean;
   active: boolean;
   registrationSource?: string;
   createdAt: string;
@@ -179,9 +173,9 @@ function toMockUser(user: AuthUser): MockUser {
     cpf: user.cpf,
     role: user.role,
     accountStatus: user.accountStatus ?? 'ACTIVE',
-    supportOnly: user.supportOnly,
     service: user.service,
-    active: user.active,
+    contact: user.contact,
+    active: user.accountStatus !== 'INACTIVE',
     createdAt: user.createdAt ?? new Date().toISOString(),
   };
 }
@@ -193,7 +187,7 @@ export function createDefaultMockStore(): MockStoreData {
     email: 'carlos.mendes@email.exemplo',
     cpf: '33344455566',
     phone: '16991234567',
-    role: 'USER',
+    role: 'TITULAR',
     accountStatus: 'ACTIVE',
     active: true,
     service: 'PANIC',
@@ -207,7 +201,7 @@ export function createDefaultMockStore(): MockStoreData {
     email: 'daniela.costa@email.exemplo',
     cpf: '44455566677',
     phone: '16998765432',
-    role: 'USER',
+    role: 'TITULAR',
     accountStatus: 'ACTIVE',
     active: true,
     service: 'HEALTH',
@@ -221,10 +215,11 @@ export function createDefaultMockStore(): MockStoreData {
     email: 'eduardo.contato@email.exemplo',
     cpf: '55566677788',
     phone: '16999887766',
-    role: 'USER',
+    role: 'CONTATO',
+    contact: true,
     accountStatus: 'ACTIVE',
     active: true,
-    registrationSource: 'INVITED',
+    registrationSource: 'SELF_REGISTERED',
     createdAt: '2026-04-02T16:45:00.000Z',
   };
 
@@ -234,7 +229,7 @@ export function createDefaultMockStore(): MockStoreData {
     email: 'fabiana.nova@email.exemplo',
     cpf: '66677788899',
     phone: '16997654321',
-    role: 'USER',
+    role: 'TITULAR',
     accountStatus: 'PENDING',
     active: false,
     registrationSource: 'OPEN_APP',
@@ -256,7 +251,7 @@ export function createDefaultMockStore(): MockStoreData {
         name: contactUser.name,
         email: contactUser.email,
         cpf: contactUser.cpf,
-        role: 'USER',
+        role: 'TITULAR',
         active: true,
       },
     },
@@ -535,7 +530,7 @@ export function createLongScrollMockStore(): MockStoreData {
     email: `usuario.scroll.${index + 1}.cadastro@instituicao.exemplo.br`,
     cpf: String(70000000000 + index),
     phone: `1699${String(100000 + index).slice(-7)}`,
-    role: 'USER' as const,
+    role: 'TITULAR' as const,
     accountStatus: 'ACTIVE' as const,
     active: true,
     service: index % 2 === 0 ? ('PANIC' as const) : ('HEALTH' as const),
@@ -563,7 +558,7 @@ export function createLongScrollMockStore(): MockStoreData {
     email: `pendente.scroll.${index + 1}@registro.exemplo.br`,
     cpf: String(60000000000 + index),
     phone: `1697${String(300000 + index).slice(-7)}`,
-    role: 'USER' as const,
+    role: 'TITULAR' as const,
     accountStatus: 'PENDING' as const,
     active: false,
     registrationSource: 'OPEN_APP',

@@ -9,6 +9,7 @@ import { AdminMobileNav } from './admin-mobile-nav';
 import { uiGlyph } from '../lib/ui-glyphs';
 import { SamuIntegrationBadge } from '../components/admin/samu-integration-badge';
 import { WEB_PANEL } from '../lib/about';
+import { isMaster as isMasterProfile } from '../lib/profile';
 
 function NavGroup({
   label,
@@ -61,7 +62,7 @@ export function AdminLayout() {
     setMoreOpen(false);
   }, [location.pathname]);
 
-  const isMaster = user?.role === 'ADMIN_MASTER';
+  const isMaster = isMasterProfile(user);
   const branch = getAdminBranch(user);
   const navClass = ({ isActive }: { isActive: boolean }) =>
     (isActive ? 'sidebar-link active' : 'sidebar-link');

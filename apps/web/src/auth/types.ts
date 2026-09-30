@@ -1,6 +1,8 @@
-export type UserRole = 'USER' | 'ADMIN' | 'ADMIN_MASTER';
+import type { UserRole, UserService } from '../lib/profile';
 
-export type AccountStatus = 'PENDING' | 'ACTIVE' | 'REJECTED';
+export type { UserRole, UserService };
+
+export type AccountStatus = 'PENDING' | 'ACTIVE' | 'REJECTED' | 'INACTIVE';
 
 export type WebProfile = {
   isTitular: boolean;
@@ -15,11 +17,10 @@ export type AuthUser = {
   cpf: string;
   role: UserRole;
   accountStatus?: AccountStatus;
-  active: boolean;
-  supportOnly?: boolean;
-  service?: 'PANIC' | 'HEALTH' | 'BOTH';
+  service?: UserService | null;
+  contact?: boolean;
   mustChangePassword?: boolean;
-  registrationSource?: 'ASSISTED_PANEL' | 'INVITED' | 'OPEN_APP' | 'SELF_REGISTERED';
+  registrationSource?: 'ASSISTED_PANEL' | 'OPEN_APP' | 'SELF_REGISTERED';
   createdAt?: string;
   webProfile?: WebProfile;
 };

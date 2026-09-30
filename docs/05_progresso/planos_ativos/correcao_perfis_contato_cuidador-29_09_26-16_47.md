@@ -57,9 +57,9 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 | PF0.P1 | Migration única do modelo final | [x] | 2026-09-30 09:00 | 2026-10-01 12:00 |
 | PF0.P2 | Seed de perfis e combinações de contato | [x] | 2026-10-01 13:00 | 2026-10-01 18:00 |
 | PF0.P3 | Deploy VM067 (migrate deploy + seed + testes) | [~] | 2026-10-02 08:00 | 2026-10-02 18:00 |
-| PF1 | Módulo de perfil e regras de emergência | [ ] | 2026-10-01 08:00 | 2026-10-07 18:00 |
-| PF1.P1 | Módulo único de perfil com `contact` agregável | [ ] | 2026-10-01 08:00 | 2026-10-02 18:00 |
-| PF1.P2 | Guards/`@Roles` e escopo de operador | [ ] | 2026-10-05 08:00 | 2026-10-05 18:00 |
+| PF1 | Módulo de perfil e regras de emergência | [~] | 2026-10-01 08:00 | 2026-10-07 18:00 |
+| PF1.P1 | Módulo único de perfil com `contact` agregável | [x] | 2026-10-01 08:00 | 2026-10-02 18:00 |
+| PF1.P2 | Guards/`@Roles` e escopo de operador | [x] | 2026-10-05 08:00 | 2026-10-05 18:00 |
 | PF1.P3 | Pânico bloqueado só por perfil | [ ] | 2026-10-05 08:00 | 2026-10-05 12:00 |
 | PF1.P4 | Notificações só para vínculos ativos | [ ] | 2026-10-05 13:00 | 2026-10-06 12:00 |
 | PF1.P5 | SOS SAMU com paciente explícito e `authorKind` correto | [ ] | 2026-10-06 08:00 | 2026-10-07 18:00 |
@@ -111,14 +111,17 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 
 ### PF1 — Módulo de perfil e regras de emergência
 
-- [ ] **PF1** Regras centralizadas e corretas para todos os perfis, com `contact` agregável.
+- [~] **PF1** Regras centralizadas e corretas para todos os perfis, com `contact` agregável.
   Detalhe: [`anexos/PF0_schema_perfis-30_09_26.md`](./anexos/PF0_schema_perfis-30_09_26.md) (§ Módulo de perfil e § Regras)
-  - [ ] **PF1.P1** Um módulo por app — `apps/backend/src/auth/profile.ts`, `apps/web/src/lib/profile.ts`, `apps/mobile/lib/user-profile.ts` — com `isTitular`, `isContatoOnly` (`role = CONTATO`), `canBeContact` (`contact = true`), `isCuidador`, `isOperador`, `isMaster`, `hasPanic`, `hasHealth`, `canTriggerPanic`, `canRequestSos`. Todas as telas e serviços usam só esses helpers.
+  <!-- glpi: plan_start="2026-10-01 08:00" plan_end="2026-10-07 18:00" real_start="2026-09-30 09:13" -->
+  - [x] **PF1.P1** Um módulo por app — `apps/backend/src/auth/profile.ts`, `apps/web/src/lib/profile.ts`, `apps/mobile/lib/user-profile.ts` — com `isTitular`, `isContatoOnly` (`role = CONTATO`), `canBeContact` (`contact = true`), `isCuidador`, `isOperador`, `isMaster`, `hasPanic`, `hasHealth`, `canTriggerPanic`, `canRequestSos`. Todas as telas e serviços usam só esses helpers.
     Critério: `rg "role === '|supportOnly"` só dentro dos módulos de perfil; testes unitários da matriz do anexo.
-    <!-- glpi: plan_start="2026-10-01 08:00" plan_end="2026-10-02 18:00" -->
-  - [ ] **PF1.P2** `@Roles('ADMIN', …)` → `OPERADOR`; `admin-scope.ts` e `permissions.ts` por `service` do operador; `web-profile.ts` com `isContact = contact`.
+    Feito: `apps/web/src/lib/profile.ts` (novo) e `apps/mobile/lib/user-profile.ts` com os helpers; painel com `role`/`service` novos (guard `/admin` aceita `OPERADOR`, opções Contato e Cuidador na edição/aprovação, status `INACTIVE`); APK sem `supportOnly` (cadastro envia `profileType` `TITULAR`/`CONTATO`/`CUIDADOR`); `admin-data-page.tsx` (tela morta) removida; `auth/profile.spec.ts` com a matriz (10 perfis). Restam fora do módulo só os campos `supportOnly` de compatibilidade (PF6), o papel do participante da sala (`OPERATOR`) e o resolvedor `samu-sos.ts`. 27 suítes/93 testes verdes.
+    <!-- glpi: plan_start="2026-10-01 08:00" plan_end="2026-10-02 18:00" real_start="2026-09-30 09:13" real_end="2026-09-30 09:18" -->
+  - [x] **PF1.P2** `@Roles('ADMIN', …)` → `OPERADOR`; `admin-scope.ts` e `permissions.ts` por `service` do operador; `web-profile.ts` com `isContact = contact`.
     Critério: matriz CO1 (operador pânico/saúde/ambos, master) inalterada nos testes.
-    <!-- glpi: plan_start="2026-10-05 08:00" plan_end="2026-10-05 18:00" -->
+    Feito: `@Roles`, `admin-scope.ts` e `web-profile.ts` no PF0.P1; `apps/web/src/admin/permissions.ts` espelha `canActorManageTitular` no PF1.P1. `admin-scope.spec` verde.
+    <!-- glpi: plan_start="2026-10-05 08:00" plan_end="2026-10-05 18:00" real_start="2026-09-30 09:13" real_end="2026-09-30 09:18" -->
   - [ ] **PF1.P3** `panic-events.service.create`: bloqueia só `CONTATO`, `CUIDADOR`, `OPERADOR`, `ADMIN_MASTER`; titular com `contact = true` aciona normalmente.
     Critério: teste — titular A contato de titular B aciona pânico.
     <!-- glpi: plan_start="2026-10-05 08:00" plan_end="2026-10-05 12:00" -->

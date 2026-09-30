@@ -11,7 +11,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import type { AccountStatus, UserRole, UserService } from '../auth/auth.constants';
 import { normalizeSigsMatricula, roleHasService, serviceRequiresSigs } from '../auth/auth.constants';
-import { canBeContact, contactForRole, isStaff, isTitular, serviceForRole } from '../auth/profile';
+import { canBeContact, contactForRole, isCuidador, isMaster, isOperador, isStaff, isTitular, serviceForRole } from '../auth/profile';
 import { normalizeEmail } from '../auth/auth-credentials.util';
 import { buildWebProfile } from '../auth/web-profile';
 import { AccountApprovalNoticeService } from '../notifications/account-approval-notice.service';
@@ -61,7 +61,7 @@ export class UsersService {
   async create(dto: CreateUserDto, actor?: ScopedUser) {
     const role: UserRole = dto.role ?? (dto.supportOnly ? 'CONTATO' : 'TITULAR');
     const service = serviceForRole(role, dto.service);
-    if (actor && isStaff({ role }) && actor.role !== 'ADMIN_MASTER') {
+    if (actor && isStaff({ role }) && !isMaster(actor)) {
       throw new ForbiddenException('Somente master pode criar administradores');
     }
     if (actor && !isStaff({ role }) && !canActorManageTitular(actor, { role, service })) {
@@ -270,7 +270,7 @@ export class UsersService {
       if (!isStaff(target) && !canActorManageTitular(actor, target)) {
         throw new ForbiddenException('Sem permissao para editar este usuario');
       }
-      if ((isStaff(target) || (dto.role && isStaff({ role: dto.role }))) && actor.role !== 'ADMIN_MASTER') {
+      if ((isStaff(target) || (dto.role && isStaff({ role: dto.role }))) && !isMaster(actor)) {
         throw new ForbiddenException('Somente master pode alterar administradores');
       }
     }
@@ -353,7 +353,7 @@ export class UsersService {
       if (!isStaff(target) && !canActorManageTitular(actor, target)) {
         throw new ForbiddenException('Sem permissao para remover este usuario');
       }
-      if (isStaff(target) && actor.role !== 'ADMIN_MASTER') {
+      if (isStaff(target) && !isMaster(actor)) {
         throw new ForbiddenException('Somente master pode remover administradores');
       }
     }
@@ -389,7 +389,7 @@ export class UsersService {
       });
       if (owners.some((row) => row.user.roomToolEnabled !== false)) return true;
     }
-    if (user.role === 'CUIDADOR') {
+    if (isCuidador(user)) {
       const profile = await this.prisma.caregiverProfile.findUnique({
         where: { userId: user.id },
         select: { healthUsers: { select: { healthUser: { select: { roomToolEnabled: true } } } } },
@@ -403,14 +403,14 @@ export class UsersService {
     actor: ScopedUser,
     target: { role: string; service: string | null },
   ) {
-    if (actor.role === 'ADMIN_MASTER') return;
-    if (actor.role !== 'OPERADOR') {
+    if (isMaster(actor)) return;
+    if (!isOperador(actor)) {
       throw new ForbiddenException('Sem permissão para aprovar usuários.');
     }
     if (isStaff(target)) {
       throw new ForbiddenException('Somente o Admin MASTER pode atribuir perfil de operador.');
     }
-    if (target.role !== 'TITULAR') return;
+    if (!isTitular(target)) return;
     const branch = getAdminBranch(actor);
     const service = target.service;
     const allowed =

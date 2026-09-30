@@ -1,3 +1,5 @@
+import { isMaster, isOperador, isStaff, isTitular } from '../auth/profile';
+
 export type AdminBranch = 'MASTER' | 'PANIC' | 'HEALTH' | 'BOTH';
 
 export type ScopedUser = {
@@ -7,8 +9,8 @@ export type ScopedUser = {
 
 export function getAdminBranch(user: ScopedUser | null | undefined): AdminBranch | null {
   if (!user) return null;
-  if (user.role === 'ADMIN_MASTER') return 'MASTER';
-  if (user.role !== 'OPERADOR') return null;
+  if (isMaster(user)) return 'MASTER';
+  if (!isOperador(user)) return null;
   if (user.service === 'BOTH') return 'BOTH';
   if (user.service === 'HEALTH') return 'HEALTH';
   return 'PANIC';
@@ -25,10 +27,10 @@ export function resolveTitularBucket(user: ScopedUser): 'PANIC' | 'HEALTH' | 'BO
  * contato/cuidador (sem `service`) por qualquer operador.
  */
 export function canActorManageTitular(actor: ScopedUser, target: ScopedUser): boolean {
-  if (target.role === 'OPERADOR' || target.role === 'ADMIN_MASTER') return false;
-  if (actor.role === 'ADMIN_MASTER') return true;
-  if (actor.role !== 'OPERADOR') return false;
-  if (target.role !== 'TITULAR') return true;
+  if (isStaff(target)) return false;
+  if (isMaster(actor)) return true;
+  if (!isOperador(actor)) return false;
+  if (!isTitular(target)) return true;
 
   const branch = getAdminBranch(actor);
   if (!branch || branch === 'MASTER') return true;
@@ -40,11 +42,11 @@ export function canActorManageTitular(actor: ScopedUser, target: ScopedUser): bo
 }
 
 export function canActorManageCaregivers(actor: ScopedUser): boolean {
-  if (actor.role === 'ADMIN_MASTER') return true;
+  if (isMaster(actor)) return true;
   const branch = getAdminBranch(actor);
   return branch === 'HEALTH' || branch === 'BOTH';
 }
 
 export function canActorAccessGlobalConfig(actor: ScopedUser): boolean {
-  return actor.role === 'ADMIN_MASTER';
+  return isMaster(actor);
 }

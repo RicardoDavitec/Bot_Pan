@@ -1,4 +1,5 @@
 import type { AuthUser } from '../auth/types';
+import { isMaster, isStaff } from './profile';
 
 export type WebCapability =
   | 'portal.access'
@@ -18,11 +19,11 @@ export function getUserCapabilities(user: AuthUser | null | undefined): WebCapab
 
   const caps: WebCapability[] = ['portal.access', 'portal.download', 'portal.documents'];
 
-  if (user.role === 'ADMIN' || user.role === 'ADMIN_MASTER') {
+  if (isStaff(user)) {
     caps.push('admin.panel', 'admin.releases.manage', 'admin.releases.storeArchive');
   }
 
-  if (user.role === 'ADMIN_MASTER') {
+  if (isMaster(user)) {
     caps.push('admin.releases.delete');
   }
 
@@ -38,7 +39,7 @@ export function hasCapability(
 
 export function getDefaultRouteForUser(user: AuthUser | null | undefined): string {
   if (!user) return '/login';
-  if (user.role === 'ADMIN' || user.role === 'ADMIN_MASTER') return '/admin';
+  if (isStaff(user)) return '/admin';
   return '/portal/app';
 }
 

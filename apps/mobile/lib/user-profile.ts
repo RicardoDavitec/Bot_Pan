@@ -1,6 +1,54 @@
 import type { User } from '@/lib/api';
 import { panicEvents, stations } from '@/lib/api';
-import { isContactOnlyUser } from '@/lib/alert-poll-policy';
+
+/** Módulo único de perfil do APK (espelha `apps/backend/src/auth/profile.ts`). */
+export type UserRole = 'TITULAR' | 'CONTATO' | 'CUIDADOR' | 'OPERADOR' | 'ADMIN_MASTER';
+export type UserService = 'PANIC' | 'HEALTH' | 'BOTH';
+
+type ProfileUser = Pick<User, 'role' | 'service' | 'contact'> | null | undefined;
+
+function roleHasService(role: string | undefined): boolean {
+  return role === 'TITULAR' || role === 'OPERADOR';
+}
+
+export function isTitular(user: ProfileUser): boolean {
+  return user?.role === 'TITULAR';
+}
+
+export function isContatoOnly(user: ProfileUser): boolean {
+  return user?.role === 'CONTATO';
+}
+
+export function canBeContact(user: ProfileUser): boolean {
+  return user?.contact === true || isContatoOnly(user);
+}
+
+export function isCuidador(user: ProfileUser): boolean {
+  return user?.role === 'CUIDADOR';
+}
+
+export function isOperador(user: ProfileUser): boolean {
+  return user?.role === 'OPERADOR';
+}
+
+export function isMaster(user: ProfileUser): boolean {
+  return user?.role === 'ADMIN_MASTER';
+}
+
+export function hasPanic(user: ProfileUser): boolean {
+  if (!user || !roleHasService(user.role)) return false;
+  return user.service === 'PANIC' || user.service === 'BOTH';
+}
+
+export function hasHealth(user: ProfileUser): boolean {
+  if (!user || !roleHasService(user.role)) return false;
+  return user.service === 'HEALTH' || user.service === 'BOTH';
+}
+
+/** Alerta próprio (pânico/saúde): só titular; tipo limitado por `service`. */
+export function canTriggerOwnAlert(user: ProfileUser): boolean {
+  return isTitular(user);
+}
 
 export type PostAuthRoute =
   | '/(caregiver)'
@@ -9,12 +57,8 @@ export type PostAuthRoute =
   | '/(tabs)'
   | '/(tabs)/received';
 
-export function isCaregiverUser(user: User | null | undefined): boolean {
-  return user?.role === 'CUIDADOR';
-}
-
 export async function isStationTrackerUser(user: User | null | undefined): Promise<boolean> {
-  if (isCaregiverUser(user)) return false;
+  if (isCuidador(user)) return false;
   try {
     await stations.me();
     return true;
@@ -23,36 +67,23 @@ export async function isStationTrackerUser(user: User | null | undefined): Promi
   }
 }
 
+async function hasOpenReceivedAlerts(): Promise<boolean> {
+  try {
+    const received = await panicEvents.received();
+    return received.some((event) => event.status === 'OPEN');
+  } catch {
+    return false;
+  }
+}
+
 export async function resolvePostAuthRoute(user: User | null | undefined): Promise<PostAuthRoute> {
-  if (isCaregiverUser(user)) {
-    try {
-      const received = await panicEvents.received();
-      const openAlerts = received.filter((event) => event.status === 'OPEN');
-      if (openAlerts.length > 0) {
-        return '/(caregiver)/alerts';
-      }
-    } catch {
-      // Mantem rota padrao do cuidador se a lista falhar.
-    }
-    return '/(caregiver)';
+  if (isCuidador(user)) {
+    return (await hasOpenReceivedAlerts()) ? '/(caregiver)/alerts' : '/(caregiver)';
   }
 
   if (await isStationTrackerUser(user)) {
     return '/(station-tracker)';
   }
 
-  try {
-    const received = await panicEvents.received();
-    const openAlerts = received.filter((event) => event.status === 'OPEN');
-    if (openAlerts.length > 0) {
-      if (isContactOnlyUser(user)) {
-        return '/(tabs)/received';
-      }
-      return '/(tabs)/received';
-    }
-  } catch {
-    // Mantem rota padrao se a lista falhar.
-  }
-
-  return '/(tabs)';
+  return (await hasOpenReceivedAlerts()) ? '/(tabs)/received' : '/(tabs)';
 }

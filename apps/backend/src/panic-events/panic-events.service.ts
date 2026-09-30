@@ -2,7 +2,7 @@ import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundEx
 import { Subject } from 'rxjs';
 import { resolveEmergencyContactPhone } from '../common/phone.util';
 import { PrismaService } from '../prisma/prisma.service';
-import { canTriggerOwnAlert } from '../auth/profile';
+import { canTriggerOwnAlert, isCuidador } from '../auth/profile';
 import { AuditService } from '../audit/audit.service';
 import { EmergencyExpoPushService } from '../notifications/emergency-expo-push.service';
 import { SmsNotificationService } from '../notifications/sms-notification.service';
@@ -637,7 +637,7 @@ export class PanicEventsService {
 
     const [asContact, asCaregiver] = await Promise.all([
       this.findContactReceived(viewerUserId),
-      viewer?.role === 'CUIDADOR' ? this.findCaregiverReceived(viewerUserId) : Promise.resolve([]),
+      isCuidador(viewer) ? this.findCaregiverReceived(viewerUserId) : Promise.resolve([]),
     ]);
 
     const byId = new Map([...asContact, ...asCaregiver].map((e) => [e.id, e]));

@@ -8,6 +8,7 @@ import { getDisguiseMode, subscribeDisguiseMode } from '@/lib/settings';
 import { bootstrapUserFloatingBubble } from '@/lib/user-floating-lifecycle';
 import { restoreUserFloatingBubble } from '@/lib/user-floating-bubble';
 import { auth, caregivers } from '@/lib/api';
+import { canBeContact, hasHealth, isTitular } from '@/lib/user-profile';
 
 function handleFloatingDeepLink(url: string, router: ReturnType<typeof useRouter>) {
   if (/panic-home/i.test(url)) {
@@ -38,13 +39,12 @@ export default function TabsLayout() {
     auth
       .me()
       .then(async (user) => {
-        const healthSelf =
-          !user.supportOnly && (user.service === 'HEALTH' || user.service === 'BOTH');
+        const healthSelf = isTitular(user) && hasHealth(user);
         if (healthSelf) {
           if (!cancelled) setPeopleTab(true);
           return;
         }
-        if (!user.supportOnly) {
+        if (!canBeContact(user)) {
           if (!cancelled) setPeopleTab(false);
           return;
         }

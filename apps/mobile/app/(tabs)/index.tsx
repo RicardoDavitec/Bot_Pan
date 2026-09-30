@@ -15,6 +15,7 @@ import { Audio } from 'expo-av';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { auth, sendPanicEvent, updatePanicEventAudio, panicEvents, type NotificationStatusItem, type PanicEventReceived } from '@/lib/api';
+import { canTriggerOwnAlert } from '@/lib/user-profile';
 import { requestLocationPermission, requestMicrophonePermission } from '@/lib/permissions';
 import { colors, spacing, radius, typography, cardStyle, shadows } from '@/lib/theme';
 import { useFocusEffect } from 'expo-router';
@@ -103,7 +104,7 @@ export default function PanicScreen() {
     useCallback(() => {
       auth.me()
         .then((u) => {
-          setSupportOnly(u.supportOnly ?? false);
+          setSupportOnly(!canTriggerOwnAlert(u));
           const service = u.service === 'HEALTH' || u.service === 'BOTH' ? u.service : 'PANIC';
           setTitularService(service);
         })
