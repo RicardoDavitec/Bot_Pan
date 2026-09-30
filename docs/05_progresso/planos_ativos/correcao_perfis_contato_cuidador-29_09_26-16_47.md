@@ -53,10 +53,10 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 
 | Code | Título | Status | Plan ini | Plan fim |
 |------|--------|--------|----------|----------|
-| PF0 | Schema final e base de teste recriada | [ ] | 2026-09-30 09:00 | 2026-10-02 18:00 |
-| PF0.P1 | Migration única do modelo final | [ ] | 2026-09-30 09:00 | 2026-10-01 12:00 |
-| PF0.P2 | Seed de perfis e combinações de contato | [ ] | 2026-10-01 13:00 | 2026-10-01 18:00 |
-| PF0.P3 | Reset no VM067 (Bot_Pan) + limpeza de referências no SAMU | [ ] | 2026-10-02 08:00 | 2026-10-02 18:00 |
+| PF0 | Schema final e base de teste recriada | [~] | 2026-09-30 09:00 | 2026-10-02 18:00 |
+| PF0.P1 | Migration única do modelo final | [x] | 2026-09-30 09:00 | 2026-10-01 12:00 |
+| PF0.P2 | Seed de perfis e combinações de contato | [x] | 2026-10-01 13:00 | 2026-10-01 18:00 |
+| PF0.P3 | Deploy VM067 (migrate deploy + seed + testes) | [~] | 2026-10-02 08:00 | 2026-10-02 18:00 |
 | PF1 | Módulo de perfil e regras de emergência | [ ] | 2026-10-01 08:00 | 2026-10-07 18:00 |
 | PF1.P1 | Módulo único de perfil com `contact` agregável | [ ] | 2026-10-01 08:00 | 2026-10-02 18:00 |
 | PF1.P2 | Guards/`@Roles` e escopo de operador | [ ] | 2026-10-05 08:00 | 2026-10-05 18:00 |
@@ -93,17 +93,21 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 
 ### PF0 — Schema final e base de teste recriada
 
-- [ ] **PF0** O modelo final entra de uma vez; a base de teste é recriada.
+- [~] **PF0** O modelo final entra de uma vez; a base de teste é recriada.
   Detalhe: [`anexos/PF0_schema_perfis-30_09_26.md`](./anexos/PF0_schema_perfis-30_09_26.md)
-  - [ ] **PF0.P1** Uma migration com: `enum UserRole`, `enum UserService` (nullable), `User.contact`, `User.passwordChangedAt`; `CHECK` `role`/`service` e `role = CONTATO ⇒ contact`; `EmergencyContact` puro (status, datas, `displayName`, sem colunas copiadas, `contactUserId` obrigatório, único parcial); `ContactInvite`; `VerificationCode`; `AppReleaseDownload`; `DeviceToken` com `userId`; remoção de `supportOnly`, `active` (vira `accountStatus = INATIVO`), `CaregiverProfile.active`, `leftAt`/`leaveJustification`.
+  <!-- glpi: plan_start="2026-09-30 09:00" plan_end="2026-10-02 18:00" real_start="2026-09-30 08:45" -->
+  - [x] **PF0.P1** Uma migration com: `enum UserRole`, `enum UserService` (nullable), `User.contact`, `User.passwordChangedAt`; `CHECK` `role`/`service` e `role = CONTATO ⇒ contact`; `EmergencyContact` puro (status, datas, `displayName`, sem colunas copiadas, `contactUserId` obrigatório, único parcial); `ContactInvite`; `VerificationCode`; `AppReleaseDownload`; `DeviceToken` com `userId`; remoção de `supportOnly`, `active` (vira `accountStatus = INATIVO`), `CaregiverProfile.active`, `leftAt`/`leaveJustification`.
     Critério: `prisma migrate dev` limpo; `prisma validate`; build backend verde.
-    <!-- glpi: plan_start="2026-09-30 09:00" plan_end="2026-10-01 12:00" -->
-  - [ ] **PF0.P2** `prisma/seed.ts`: um usuário por perfil (titular pânico/saúde/ambos, contato, cuidador, operador pânico/saúde/ambos, master), titular com `contact = true`, cuidador com `contact = true`, vínculos ativos/pendentes/encerrados, convite pendente, releases de teste.
+    Feito: migration `20260930090000_pf0_perfis_opcao_b` (com reparo de drift do VM067), backend adaptado, `tsc`/`nest build` e 26 suítes/81 testes verdes; `migrate diff` banco → schema vazio (PGlite). Desvios, itens antecipados de PF1/PF3 e compatibilidade temporária: anexo PF0 § Implementação PF0.P1.
+    <!-- glpi: plan_start="2026-09-30 09:00" plan_end="2026-10-01 12:00" real_start="2026-09-30 08:45" real_end="2026-09-30 09:00" -->
+  - [x] **PF0.P2** `prisma/seed.ts`: um usuário por perfil (titular pânico/saúde/ambos, contato, cuidador, operador pânico/saúde/ambos, master), titular com `contact = true`, cuidador com `contact = true`, vínculos ativos/pendentes/encerrados, convite pendente, releases de teste.
     Critério: seed idempotente; tabela de logins de teste no anexo PF0 (senhas só no `.env` de homolog).
-    <!-- glpi: plan_start="2026-10-01 13:00" plan_end="2026-10-01 18:00" -->
-  - [ ] **PF0.P3** VM067 via SSH: `prisma migrate reset --force` + seed na base Bot_Pan; na base SAMU de teste, script do anexo PF0 zera `botPanUserId`/mensagens externas órfãs dos atendimentos de teste. Deploy backend Bot_Pan (skill `deploy-backend`).
+    Feito: perfis `@bot-pan.teste` só com `SEED_TEST_PROFILES=true`; seed rodado duas vezes sem erro (PGlite); releases fora do seed (publicadas pelo painel); senha do master existente só muda se informada no `.env`.
+    <!-- glpi: plan_start="2026-10-01 13:00" plan_end="2026-10-01 18:00" real_start="2026-09-30 08:50" real_end="2026-09-30 09:05" -->
+  - [~] **PF0.P3** VM067 via SSH: `scripts/deploy-pf0-perfis.sh` — `migrate deploy` (não `reset`: init é dump PG17, ver anexo) + seed + testes unitários no estágio `builder` da imagem, depois `up` do backend. SAMU: base Bot_Pan não é recriada (IDs de usuários e eventos preservados), então a limpeza SQL do anexo só vale se houver recriação futura.
     Critério: `/health` ok; login com cada usuário do seed; SAMU sem erro ao listar atendimentos antigos.
-    <!-- glpi: plan_start="2026-10-02 08:00" plan_end="2026-10-02 18:00" -->
+    Pendente: execução no servidor pelo usuário (sem SSH desta estação).
+    <!-- glpi: plan_start="2026-10-02 08:00" plan_end="2026-10-02 18:00" real_start="2026-09-30 09:05" -->
 
 ### PF1 — Módulo de perfil e regras de emergência
 

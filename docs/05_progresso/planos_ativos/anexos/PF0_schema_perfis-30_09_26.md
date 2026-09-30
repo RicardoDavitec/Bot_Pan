@@ -1,7 +1,7 @@
 # Anexo PF0 — Schema final, módulo de perfil, regras e UAT
 
 > Fases **PF0**, **PF1**, **PF2** e roteiro de **PF7.P1** · Plano: [`../correcao_perfis_contato_cuidador-29_09_26-16_47.md`](../correcao_perfis_contato_cuidador-29_09_26-16_47.md)
-> Revisão 30/09/2026: base atual é simulacro; schema entra de uma vez com reset e seed.
+> Revisão 30/09/2026: base atual é simulacro; schema entra de uma vez com `migrate deploy` e seed (reset inviável — § Implementação PF0.P1).
 
 ## Decisão de modelo
 
@@ -83,44 +83,57 @@ Outras tabelas na mesma migration (detalhe nos anexos):
 | `DeviceToken` | `userId` FK no lugar de `ownerType`/`ownerId` | PF6 |
 | `CaregiverProfile` | remover `active` (estado = `User.accountStatus`) | PF6 |
 
-Migrations antigas: manter o histórico e adicionar uma migration nova; `migrate reset` recria a base.
+Migrations antigas: manter o histórico e adicionar uma migration nova (`20260930090000_pf0_perfis_opcao_b`).
+
+### Implementação PF0.P1 (30/09/2026) — desvios e decisões
+
+- `AccountStatus` em inglês (`PENDING`/`ACTIVE`/`REJECTED`/`INACTIVE`), como já existia; `INACTIVE` substitui `User.active`.
+- **`migrate deploy`, não `migrate reset`:** a migration init (`00000000000000_init`) é dump `pg_dump` com `\restrict`, `SET transaction_timeout` (só PG17; servidor é PG15), `OWNER TO botpan` e `set_config('search_path','',false)` — `reset` numa base vazia falha. Migrations aplicadas não são editadas.
+- **Reparo de drift idempotente** no topo da migration PF0: o banco do VM067 tem `User.account_status`, `PanicEvent.samu_*`, `PanicEventAcknowledge` e nomes de índice que nenhuma migration criava (`db push` antigo). Blocos `IF NOT EXISTS`/`IF EXISTS` tornam a migration válida tanto no servidor quanto numa base nova.
+- Conversão no lugar dos dados de teste: `ADMIN`→`OPERADOR`; `USER`+`support_only`→`CONTATO` (`contact = true`); `USER`→`TITULAR`; `active = false`→`INACTIVE`; `INVITED`→`SELF_REGISTERED`. Apaga só `DeviceToken` (reregistro no login) e `EmergencyContact` (vínculos recriados por convite/seed). Usuários e `PanicEvent` mantêm IDs.
+- Validado em PGlite (PG17 em memória): legado + PF0 aplicados, `prisma migrate diff` banco → schema vazio, CHECKs e único parcial recusando casos inválidos, busca `pg_trgm` com `f_unaccent_lower`.
+- **Antecipado de fases seguintes (backend):** módulo `auth/profile.ts` (PF1.P1 backend), pânico só por perfil (PF1.P3), notificações/workers só `ATIVO` (PF1.P4), SOS com paciente explícito e `authorKind` (PF1.P5 backend), aceite mínimo de convite `POST /contacts/invites/:id/accept` (PF3.P3 backend).
+- **Compatibilidade temporária (remover em PF6):** API devolve `supportOnly`/`active` derivados; DTOs aceitam `supportOnly`, `active`, `profileType = USER`, `DeviceToken.ownerType = USER`; `AppRelease.targetAudience` traduzido de/para `audienceRoles`/`audienceContacts`. Mantém web e APK atuais funcionando até PF2.
 
 ## Seed (PF0.P2)
 
+Perfis de teste só com `SEED_TEST_PROFILES=true` **e** `SEED_DEFAULT_PASSWORD` no `.env` de homolog (senha nunca no repositório). CPF `900000000NN`, celular `169900000NN`, Franca/SP. Seed idempotente (upsert por e-mail; vínculos recriados).
+
 | Login (e-mail de teste) | `role` | `service` | `contact` | Situação |
 |-------------------------|--------|-----------|-----------|----------|
-| `titular.panico@teste` | TITULAR | PANIC | false | 2 contatos ativos, 1 pendente |
-| `titular.saude@teste` | TITULAR | HEALTH | false | cuidador vinculado, matrícula SIGS de teste |
-| `titular.ambos@teste` | TITULAR | BOTH | **true** | contato de `titular.panico` |
-| `contato@teste` | CONTATO | — | true | contato de `titular.panico` e `titular.saude` |
-| `contato.pendente@teste` | CONTATO | — | true | convite pendente |
-| `cuidador@teste` | CUIDADOR | — | **true** | cuidador de `titular.saude`, contato de `titular.ambos` |
-| `operador.panico@teste` | OPERADOR | PANIC | false | — |
-| `operador.saude@teste` | OPERADOR | HEALTH | false | — |
-| `operador.ambos@teste` | OPERADOR | BOTH | false | — |
-| `master@teste` | ADMIN_MASTER | — | false | — |
+| `titular.panico@bot-pan.teste` | TITULAR | PANIC | false | 2 contatos ativos, 1 pendente |
+| `titular.saude@bot-pan.teste` | TITULAR | HEALTH | false | cuidador vinculado, SIGS 900001, 1 vínculo encerrado |
+| `titular.ambos@bot-pan.teste` | TITULAR | BOTH | **true** | contato de `titular.panico`, SIGS 900002 |
+| `contato@bot-pan.teste` | CONTATO | — | true | contato de `titular.panico` e `titular.saude` |
+| `contato.pendente@bot-pan.teste` | CONTATO | — | true | convite pendente de `titular.panico` |
+| `cuidador@bot-pan.teste` | CUIDADOR | — | **true** | cuidador de `titular.saude`, contato de `titular.ambos` |
+| `operador.panico@bot-pan.teste` | OPERADOR | PANIC | false | — |
+| `operador.saude@bot-pan.teste` | OPERADOR | HEALTH | false | — |
+| `operador.ambos@bot-pan.teste` | OPERADOR | BOTH | false | — |
+| `master@bot-pan.teste` | ADMIN_MASTER | — | false | — |
 
-Mais: um `ContactInvite` sem conta, um vínculo `ENCERRADO`, duas releases (app `vitaguard` para todos; app de teste só para `OPERADOR`). Senhas do seed vêm de `SEED_DEFAULT_PASSWORD` no `.env` de homolog, nunca no repositório.
+Mais: `ContactInvite` `TESTE1` sem conta e um vínculo `ENCERRADO`. **Releases não entram no seed:** os artefatos APK reais são publicados pelo painel (PF5 testa público-alvo).
 
-## Reset no VM067 (PF0.P3)
+## Deploy no VM067 (PF0.P3)
 
-Bot_Pan (SSH, no clone do servidor):
+Bot_Pan (SSH, no clone do servidor), com `SEED_DEFAULT_PASSWORD=<senha>` no `.env` da raiz:
 
 ```bash
-git pull
-docker compose exec backend npx prisma migrate reset --force   # roda o seed
+./scripts/deploy-pf0-perfis.sh
 ```
 
-SAMU (base de teste, psql no container do banco SAMU):
+O script faz `git pull`, gera a imagem `builder` (a imagem final não tem prisma CLI, `ts-node` nem `jest`), aborta se `migrate status` mostrar a init pendente (base sem baseline), roda `migrate deploy`, seed (`SEED_TEST_PROFILES=true`) e `jest` na rede do Postgres, e só então sobe o backend novo e chama `/health` (porta 3690).
+
+SAMU: como a base Bot_Pan **não** é recriada, `bot_pan_event_id` e `external_author_id` continuam apontando para IDs válidos. Limpeza só se a base Bot_Pan for recriada no futuro (psql no banco SAMU de teste):
 
 ```sql
-UPDATE "Attendance" SET bot_pan_event_id = NULL, bot_pan_event_type = NULL
+UPDATE attendances SET bot_pan_event_id = NULL, bot_pan_event_type = NULL
 WHERE bot_pan_event_id IS NOT NULL;
-UPDATE "AttendanceMessage" SET external_author_id = NULL
+UPDATE attendance_messages SET external_author_id = NULL
 WHERE external_author_kind IS NOT NULL;
 ```
 
-Nomes de coluna conferidos em `samu-operacional/apps/backend/prisma/schema.prisma` (`Attendance.botPanEventId`, `AttendanceMessage.externalAuthorId`). Nenhum código SAMU muda.
+Tabelas conferidas em `samu-operacional/apps/backend/prisma/schema.prisma` (`@@map("attendances")`, `@@map("attendance_messages")`). Nenhum código SAMU muda.
 
 ## Módulo de perfil (PF1.P1)
 
