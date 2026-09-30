@@ -84,7 +84,23 @@ PF3 (vínculo de contato) e PF4 (acesso e senha) concluídas e empacotadas junta
 - Servidor: `bash scripts/deploy-pf3-pf4-perfis.sh` (sem migration nova). SMS/e-mail reais dependem de `SMTP_HOST` e `PUBLIC_WEB_ORIGIN` no `.env` (ver `apps/backend/.env.example`).
 - Compatibilidade: APK ≤ 2.22 perde «Esqueci minha senha» (rota antiga removida) e a inclusão por CPF; aliases `my-support-links`/`leave-as-contact` seguem até PF6.
 
+## PF6 + PF7 (preparo do UAT geral) — 15:05
+
+PF6 (limpeza de legados) concluída; PF7.P2 (docs) concluída; PF7.P1 preparado para um único deploy e teste geral no servidor.
+
+| Hash | Item |
+|------|------|
+| `d12f126` | PF6 — backend sem `supportOnly`/`active`/`contactCpfs`/`ownerType`, sem aliases `leftAt`/`leaveJustification` e sem rotas `my-support-links`/`leave-as-contact` |
+| `00aecc3` | PF6 — público da release por `audienceRoles` + `audienceContacts` (painel com caixas), `minSupportedBuild` (padrão 65) e modal de atualização obrigatória no APK; APK 2.24/vc65 |
+| `a961d27` | PF7.P2 — RN-BP §2/§3/§6/§9, cuidador § 0, app-releases; flag `BOT_PAN_OPERATOR_PROFILES` removida |
+| `bb53efc` | PF7.P1 — checklist do UAT geral (anexo PF0) e `scripts/deploy-pf-geral.sh` |
+
+- Verificações `rg` do anexo PF6 vazias; `tsc` backend/web/mobile (mobile com os 2 erros antigos), `nest build`, `vite build`, jest 37 suítes / 159 testes.
+- APK: `releases/mobile/apk/bot_pan_vitaguard_v2.24_vc65_30-09-26_15-02.apk`.
+- Servidor: `bash scripts/deploy-pf-geral.sh` (sem migration nova); depois publicar o APK 2.24 no Centro de Distribuição.
+- Compatibilidade: APK ≤ 2.23 não recebe o bloqueio (ignora `minSupportedBuild`), só a atualização comum; reinstalar a 2.24 em todos os aparelhos do UAT.
+
 ## Próximas ações
 
-- **UAT PF3+PF4** no VM067 com o APK 2.23 (roteiro no fim do script de deploy).
-- **PF5.P1:** log de download do APK (quem, quando, qual app/versão).
+- **UAT geral (PF7.P1)** no VM067 com a TARM: checklist do anexo PF0 § «Checklist do UAT geral».
+- **PF7.P3** (arquivar plano em `legados/`) só depois do UAT e da decisão sobre PF5 (log de download, multi-app, aprovação por ramo, relatório).
