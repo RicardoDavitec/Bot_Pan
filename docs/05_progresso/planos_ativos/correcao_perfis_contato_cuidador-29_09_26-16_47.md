@@ -60,8 +60,8 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 | PF1 | Módulo de perfil e regras de emergência | [~] | 2026-10-01 08:00 | 2026-10-07 18:00 |
 | PF1.P1 | Módulo único de perfil com `contact` agregável | [x] | 2026-10-01 08:00 | 2026-10-02 18:00 |
 | PF1.P2 | Guards/`@Roles` e escopo de operador | [x] | 2026-10-05 08:00 | 2026-10-05 18:00 |
-| PF1.P3 | Pânico bloqueado só por perfil | [ ] | 2026-10-05 08:00 | 2026-10-05 12:00 |
-| PF1.P4 | Notificações só para vínculos ativos | [ ] | 2026-10-05 13:00 | 2026-10-06 12:00 |
+| PF1.P3 | Pânico bloqueado só por perfil | [x] | 2026-10-05 08:00 | 2026-10-05 12:00 |
+| PF1.P4 | Notificações só para vínculos ativos | [x] | 2026-10-05 13:00 | 2026-10-06 12:00 |
 | PF1.P5 | SOS SAMU com paciente explícito e `authorKind` correto | [ ] | 2026-10-06 08:00 | 2026-10-07 18:00 |
 | PF2 | Cadastro e perfis na interface | [ ] | 2026-10-05 08:00 | 2026-10-09 18:00 |
 | PF2.P1 | «Solicitar cadastro» com Contato e Cuidador (web + APK) | [ ] | 2026-10-05 08:00 | 2026-10-07 18:00 |
@@ -122,12 +122,14 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
     Critério: matriz CO1 (operador pânico/saúde/ambos, master) inalterada nos testes.
     Feito: `@Roles`, `admin-scope.ts` e `web-profile.ts` no PF0.P1; `apps/web/src/admin/permissions.ts` espelha `canActorManageTitular` no PF1.P1. `admin-scope.spec` verde.
     <!-- glpi: plan_start="2026-10-05 08:00" plan_end="2026-10-05 18:00" real_start="2026-09-30 09:13" real_end="2026-09-30 09:18" -->
-  - [ ] **PF1.P3** `panic-events.service.create`: bloqueia só `CONTATO`, `CUIDADOR`, `OPERADOR`, `ADMIN_MASTER`; titular com `contact = true` aciona normalmente.
+  - [x] **PF1.P3** `panic-events.service.create`: bloqueia só `CONTATO`, `CUIDADOR`, `OPERADOR`, `ADMIN_MASTER`; titular com `contact = true` aciona normalmente.
     Critério: teste — titular A contato de titular B aciona pânico.
-    <!-- glpi: plan_start="2026-10-05 08:00" plan_end="2026-10-05 12:00" -->
-  - [ ] **PF1.P4** Push, SMS, voz, sala e lembretes: só vínculos `status = ATIVO`, dados lidos de `contactUser`.
+    Feito: regra no PF0.P1 (`canTriggerOwnAlert`); `panic-events.service.spec.ts` cobre titular-contato liberado (sem consultar vínculo) e contato/cuidador/operador/master barrados.
+    <!-- glpi: plan_start="2026-10-05 08:00" plan_end="2026-10-05 12:00" real_start="2026-09-30 10:46" real_end="2026-09-30 10:50" -->
+  - [x] **PF1.P4** Push, SMS, voz, sala e lembretes: só vínculos `status = ATIVO`, dados lidos de `contactUser`.
     Critério: teste — vínculo encerrado ou pendente não recebe nada.
-    <!-- glpi: plan_start="2026-10-05 13:00" plan_end="2026-10-06 12:00" -->
+    Feito: filtros `ATIVO` no PF0.P1 (inclui workers de escalonamento e lembrete, antes sem filtro); spec cobre push/SMS e abertura do alerta para `PENDENTE`/`ENCERRADO` e verifica o filtro em toda consulta de vínculo de push, SMS, voz, sala e lembretes.
+    <!-- glpi: plan_start="2026-10-05 13:00" plan_end="2026-10-06 12:00" real_start="2026-09-30 10:46" real_end="2026-09-30 10:50" -->
   - [ ] **PF1.P5** `samu-sos.service`: paciente explícito (`patientBotPanUserId`) sempre que o solicitante tem mais de uma opção (ele mesmo, se titular, e cada titular que apoia); `authorKind = USER` se paciente = solicitante, `CONTACT` se paciente é titular apoiado (contato ou cuidador), `OPERATOR` para operador/master. APK mostra a escolha «Para mim / Para <titular>». `samu-chat.service` usa o mesmo resolvedor.
     Critério: testes `samu-sos.spec` para titular puro, titular-contato, contato de dois titulares, cuidador; UAT com TARM (prefixos `USR`/`CNT`/`OPR` corretos no SAMU, sem mudança lá).
     <!-- glpi: plan_start="2026-10-06 08:00" plan_end="2026-10-07 18:00" -->
