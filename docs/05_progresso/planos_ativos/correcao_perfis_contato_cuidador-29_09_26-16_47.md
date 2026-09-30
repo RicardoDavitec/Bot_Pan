@@ -63,11 +63,11 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 | PF1.P3 | Pânico bloqueado só por perfil | [x] | 2026-10-05 08:00 | 2026-10-05 12:00 |
 | PF1.P4 | Notificações só para vínculos ativos | [x] | 2026-10-05 13:00 | 2026-10-06 12:00 |
 | PF1.P5 | SOS SAMU com paciente explícito e `authorKind` correto | [x] | 2026-10-06 08:00 | 2026-10-07 18:00 |
-| PF2 | Cadastro e perfis na interface | [ ] | 2026-10-05 08:00 | 2026-10-09 18:00 |
-| PF2.P1 | «Solicitar cadastro» com Contato e Cuidador (web + APK) | [ ] | 2026-10-05 08:00 | 2026-10-07 18:00 |
-| PF2.P2 | Painel: perfil + chave «Também é contato» | [ ] | 2026-10-07 08:00 | 2026-10-08 18:00 |
-| PF2.P3 | Senha própria no cadastro; fim da senha padrão | [ ] | 2026-10-08 08:00 | 2026-10-09 12:00 |
-| PF2.P4 | APK: telas por perfil com `contact` agregável | [ ] | 2026-10-08 08:00 | 2026-10-09 18:00 |
+| PF2 | Cadastro e perfis na interface | [x] | 2026-10-05 08:00 | 2026-10-09 18:00 |
+| PF2.P1 | «Solicitar cadastro» com Contato e Cuidador (web + APK) | [x] | 2026-10-05 08:00 | 2026-10-07 18:00 |
+| PF2.P2 | Painel: perfil + chave «Também é contato» | [x] | 2026-10-07 08:00 | 2026-10-08 18:00 |
+| PF2.P3 | Senha própria no cadastro; fim da senha padrão | [x] | 2026-10-08 08:00 | 2026-10-09 12:00 |
+| PF2.P4 | APK: telas por perfil com `contact` agregável | [x] | 2026-10-08 08:00 | 2026-10-09 18:00 |
 | PF3 | Vínculo de contato | [ ] | 2026-10-08 08:00 | 2026-10-16 18:00 |
 | PF3.P1 | Busca de contato por nome (similaridade, 2 buscas) | [ ] | 2026-10-08 08:00 | 2026-10-09 18:00 |
 | PF3.P2 | Entrada manual e convite a quem não tem conta | [ ] | 2026-10-12 08:00 | 2026-10-13 18:00 |
@@ -138,25 +138,26 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 
 ### PF2 — Cadastro e perfis na interface
 
-- [~] **PF2** Mesmo caminho de cadastro e acesso para todos os perfis.
+- [x] **PF2** Mesmo caminho de cadastro e acesso para todos os perfis.
   Detalhe: [`anexos/PF0_schema_perfis-30_09_26.md`](./anexos/PF0_schema_perfis-30_09_26.md) (§ Cadastro)
-  <!-- glpi: plan_start="2026-10-05 08:00" plan_end="2026-10-09 18:00" real_start="2026-09-30 11:20" -->
+  Fechamento: APK `v2.22_vc63`; deploy no VM067 por `scripts/deploy-pf2-perfis.sh` (sem migration). 30 suítes / 122 testes unitários verdes na estação.
+  <!-- glpi: plan_start="2026-10-05 08:00" plan_end="2026-10-09 18:00" real_start="2026-09-30 11:19" real_end="2026-09-30 11:32" -->
   - [x] **PF2.P1** «Não possui acesso? Solicitar cadastro» (web `signup-page.tsx`, na sequência da tela de login) e cadastro do APK: listbox Perfil com **Usuário pânico, Usuário saúde, Usuário pânico & saúde, Contato, Cuidador**. Contato grava `role = CONTATO`, `contact = true`, `service` nulo; Cuidador grava `role = CUIDADOR` + `CaregiverProfile`. Campo **justificativa** (PF5.P3). Aceitar `?perfil=CONTATO&convite=<código>` vindo do convite (PF3.P2).
     Critério: cadastro de cada perfil pela web e pelo APK chega à fila de aprovação com perfil e justificativa.
     Feito: web e APK com os cinco perfis, justificativa (até 500) e parâmetros `perfil`/`convite`; `RegisterDto.inviteCode` → `ContactsService.consumeInviteCode` cria vínculo `PENDENTE` titular → nova conta e consome o convite (código inválido, expirado ou já usado não bloqueia o cadastro); fila de pendentes mostra a justificativa sob o nome e pré-seleciona o perfil pedido. `contacts-invite.spec.ts` (6 casos).
-    <!-- glpi: plan_start="2026-10-05 08:00" plan_end="2026-10-07 18:00" real_start="2026-09-30 11:20" real_end="2026-09-30 11:35" -->
+    <!-- glpi: plan_start="2026-10-05 08:00" plan_end="2026-10-07 18:00" real_start="2026-09-30 11:19" real_end="2026-09-30 11:22" -->
   - [x] **PF2.P2** Painel (usuários e pendentes): combo com os nove perfis da tabela «Perfis alvo» + chave **«Também é contato»**. Perfil Contato ⇒ chave marcada e travada. O operador pode estender o papel de contato a qualquer usuário.
     Critério: editar qualquer usuário preserva `contact`; desmarcar encerra vínculos (PF3.P4).
     Feito: componente `ContactToggle` (web) em novo usuário, edição, aprovação na tela Usuários e na tela Pendentes; `contactForRole` no `lib/profile.ts`; desmarcar pede confirmação e o backend encerra vínculos `PENDENTE`/`ATIVO` do usuário como contato (`endedBy = OPERADOR`). `users-contact.spec.ts` (5 casos: preserva ao editar e ao trocar perfil, estende, desmarca com cascata, Contato travado).
-    <!-- glpi: plan_start="2026-10-07 08:00" plan_end="2026-10-08 18:00" real_start="2026-09-30 11:36" real_end="2026-09-30 11:50" -->
+    <!-- glpi: plan_start="2026-10-07 08:00" plan_end="2026-10-08 18:00" real_start="2026-09-30 11:22" real_end="2026-09-30 11:24" -->
   - [x] **PF2.P3** Toda conta nasce com senha definida pela própria pessoa (cadastro) ou, no cadastro assistido pelo operador, com senha temporária + `mustChangePassword`. Nenhum fluxo cria `User` em nome de terceiros com senha padrão.
     Critério: `rg "Trocar123|INVITED_INITIAL"` vazio; `registrationSource = INVITED` deixa de ser gravado.
     Feito: `Trocar123`/`INVITED_INITIAL` já saíram no PF0.P1 (contatos viram convite). Conta criada pelo painel (usuários e cuidadores) e senha redefinida pelo operador gravam `mustChangePassword = true`; troca pelo próprio usuário grava `false`. Web ganhou `/trocar-senha` (o `RequireAuth` desvia enquanto a flag estiver ligada); APK já desviava no login. Mínimo da troca alinhado a 8 caracteres. Removido `apps/web/public/index.html` (painel estático antigo, sobrescrito pelo build, com opção «Cadastro por convite»). `users-contact.spec.ts` +2 casos.
-    <!-- glpi: plan_start="2026-10-08 08:00" plan_end="2026-10-09 12:00" real_start="2026-09-30 11:51" real_end="2026-09-30 12:05" -->
+    <!-- glpi: plan_start="2026-10-08 08:00" plan_end="2026-10-09 12:00" real_start="2026-09-30 11:24" real_end="2026-09-30 11:26" -->
   - [x] **PF2.P4** APK: abas e tela inicial pelo módulo de perfil — titular (pânico/saúde conforme `service`) + aba «Quem eu apoio» se `contact = true`; contato só (alertas, convites, quem apoio); cuidador (titulares saúde) + «Quem eu apoio» se `contact = true`.
     Critério: build numerado; captura de cada combinação do seed.
     Feito: `user-profile.ts` com `showsAlertHome` (só titular), `showsReceivedAlerts` (só contato) e `showsSupportTab` (contato ou convite pendente). Nova aba «Apoio» (`components/SupportPanel.tsx`) nos grupos titular e cuidador: convites pendentes com «Aceitar» (`POST /contacts/invites/:id/accept`, badge com a contagem) e titulares apoiados; aceitar recalcula as abas (`lib/profile-events.ts`). Perfil Contato entra direto em «Alerta» e não vê a aba do botão. Recusa e encerramento pela aba ficam no PF3.P3. APK numerado no fechamento do PF2; capturas no UAT com o seed.
-    <!-- glpi: plan_start="2026-10-08 08:00" plan_end="2026-10-09 18:00" real_start="2026-09-30 12:06" real_end="2026-09-30 12:25" -->
+    <!-- glpi: plan_start="2026-10-08 08:00" plan_end="2026-10-09 18:00" real_start="2026-09-30 11:26" real_end="2026-09-30 11:28" -->
 
 ### PF3 — Vínculo de contato
 

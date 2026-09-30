@@ -49,6 +49,22 @@ PF1 concluída: módulo de perfil nos três apps, testes dedicados de pânico e 
 - APK: `releases/mobile/apk/bot_pan_vitaguard_v2.21_vc62_30-09-26_10-53.apk` (instalação via adb no Windows).
 - Servidor: `bash scripts/deploy-pf1-perfis.sh` (sem migration nova).
 
+## PF2 — fechamento (11:32)
+
+PF2 concluída: mesmo caminho de cadastro e acesso para todos os perfis.
+
+| Hash | Item |
+|------|------|
+| `95746a3` | PF2.P1 — cadastro web/APK com Contato e Cuidador, justificativa e `?perfil=&convite=` (convite vira vínculo pendente) |
+| `8aa922f` | PF2.P2 — chave «Também é contato» no painel (novo, edição, aprovação) |
+| `16851ac` | PF2.P3 — senha temporária + `mustChangePassword` no cadastro assistido; `/trocar-senha` no web; remove painel estático antigo |
+| `d9a329f` | PF2.P4 — abas do APK por perfil; aba «Apoio» com convites e titulares apoiados |
+| (este) | APK `v2.22_vc63`, `scripts/deploy-pf2-perfis.sh`, plano PF2 `[x]` |
+
+- Os quatro commits do PF2 levam no nome um horário adiantado (11-35 a 12-25); os horários reais estão no plano (11:19–11:32).
+- APK: `releases/mobile/apk/bot_pan_vitaguard_v2.22_vc63_30-09-26_11-29.apk`.
+- Servidor: `bash scripts/deploy-pf2-perfis.sh` (sem migration nova).
+
 ## Próximas ações
 
-- **PF2.P1:** cadastro com Contato/Cuidador e mesmo caminho de acesso para todos os perfis.
+- **PF3.P1:** busca de contato por nome (exato, depois similaridade `pg_trgm`), no máximo duas buscas por inclusão.
