@@ -18,7 +18,7 @@
 
 | Flag / env | Repo | Efeito se off |
 |------------|------|----------------|
-| `BOT_PAN_OPERATOR_PROFILES` | Bot_Pan | UI/permissões legado RF5 |
+| ~~`BOT_PAN_OPERATOR_PROFILES`~~ | Bot_Pan | Removida no PF6 (30/09/2026): opção B (`role = OPERADOR`) não tem volta por flag |
 | `CAREGIVER_MODE_ENABLED` | Bot_Pan | Esconde fluxo cuidador APK |
 | `CHAT_INTEGRATED_UI` | Bot_Pan mobile | `off` = duas abas (fallback) |
 | `BOT_PAN_CAREGIVER_CHAT_BETA` | Bot_Pan | Permite CO3 antes CO2 completo (exceção CO-P2) |
@@ -39,7 +39,7 @@
 |---------|---------------|-------------------|
 | SOS não cria ocorrência | SAMU `features.sos` off + comunicado; Bot_Pan mantém alerta local | Logs bridge M2M |
 | Chat 403 em massa | Verificar `features.chat` + origem Bot_Pan na ocorrência | Migration attendance |
-| Operador edita titular errado | `BOT_PAN_OPERATOR_PROFILES=false` + hotfix permissions | CO1.P2 teste |
+| Operador edita titular errado | Hotfix em `admin-scope.ts` / `permissions.ts` (flag removida no PF6) | CO1.P2 teste |
 | APK crash pós-SOS | Distribuir build anterior; `CHAT_INTEGRATED_UI=off` | Mobile stack trace |
 | Postgres migration fail | **Não** `push --force`; restaurar snapshot | Diff schema |
 

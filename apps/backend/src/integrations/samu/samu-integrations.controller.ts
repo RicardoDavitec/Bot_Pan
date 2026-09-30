@@ -10,7 +10,6 @@ import { SamuSigsProxyService } from './samu-sigs-proxy.service';
 import {
   caregiverModeEnabled,
   chatIntegratedUiMode,
-  operatorProfilesEnabled,
 } from '../../config/feature-flags';
 import { RequestSamuSosDto } from './dto/request-samu-sos.dto';
 import { ListSamuChatQuery, PostSamuChatDto } from './dto/samu-chat.dto';
@@ -35,7 +34,6 @@ export class SamuIntegrationsController {
     return {
       ...caps,
       client: {
-        operatorProfilesEnabled: operatorProfilesEnabled(),
         caregiverModeEnabled: caregiverModeEnabled(),
         chatIntegratedUi: chatIntegratedUiMode(),
       },

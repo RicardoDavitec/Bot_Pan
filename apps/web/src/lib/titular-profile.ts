@@ -1,6 +1,5 @@
 export type TitularService = 'PANIC' | 'HEALTH' | 'BOTH';
 
-import { operatorProfilesEnabled } from './operator-profiles';
 import { adminBranch, isMaster, type UserRole, type UserService } from './profile';
 
 export type UserProfileOption =
@@ -69,11 +68,6 @@ export function userToProfileOption(user: {
 
 function adminProfileLabel(base: 'panic' | 'health' | 'both' | 'master'): string {
   if (base === 'master') return 'Admin MASTER';
-  if (!operatorProfilesEnabled()) {
-    if (base === 'panic') return 'Admin Pânico';
-    if (base === 'health') return 'Admin Saúde';
-    return 'Admin pânico & saúde';
-  }
   if (base === 'panic') return 'Operador pânico';
   if (base === 'health') return 'Operador saúde';
   return 'Operador pânico & saúde';

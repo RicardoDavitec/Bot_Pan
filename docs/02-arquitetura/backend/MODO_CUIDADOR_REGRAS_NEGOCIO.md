@@ -2,7 +2,20 @@
 
 > **Status:** proposta aprovada para implementação (extensão **9.1**).  
 > **Implementado hoje:** cadastro admin, role `CUIDADOR`, horários semanais com 3 períodos, sem vínculo com titulares.  
-> **Referência operacional:** [Refinamentos gerais Jun26](../../05-gestao-projeto/geral/Refinamentos%20gerais%20Jun26.md) — Fase 8 / item 9.x.
+> **Referência operacional:** [Refinamentos gerais Jun26](../../05-gestao-projeto/geral/Refinamentos%20gerais%20Jun26.md) — Fase 8 / item 9.x.  
+> **Revisão 30/09/2026 (perfis opção B, PF0–PF6):** ver § 0. Onde o texto abaixo diz `role = USER` ou `service = HEALTH`, leia `role = TITULAR` com `service` `HEALTH` ou `BOTH`.
+
+## 0. Modelo vigente (PF0–PF6)
+
+| ID | Regra |
+|----|--------|
+| **C0.1** | Cuidador é conta `role = CUIDADOR` + `CaregiverProfile`; sem `service`. Entra pelo «Solicitar cadastro» (web e APK) com senha própria e aprovação **sempre manual**, ou é criado pelo operador com senha temporária + `mustChangePassword`. |
+| **C0.2** | Atende só titulares `role = TITULAR` com `service` `HEALTH` ou `BOTH` (lado saúde). Titular `PANIC` → 400 (A2). |
+| **C0.3** | Situação pela conta: `User.accountStatus` (`ACTIVE` / `INACTIVE`). `CaregiverProfile.active` saiu no PF0; o painel mostra «Ativo/Inativo» derivado da conta. |
+| **C0.4** | Cuidador pode também ser contato (`contact = true`) de qualquer titular pelo vínculo `EmergencyContact` (convite + aceite). O vínculo de cuidado (`CaregiverHealthUser`) e o de contato são independentes. |
+| **C0.5** | Cuidador não aciona pânico próprio. SOS pelo titular atendido sai com `authorKind = CONTACT` (paciente = titular escolhido). |
+| **C0.6** | APK: abas `(caregiver)` + aba «Apoio» quando `contact = true` ou houver convite pendente. |
+
 
 ---
 
@@ -66,8 +79,8 @@ erDiagram
   }
 
   User {
-    string role "CUIDADOR | USER | ..."
-    string service "PANIC | HEALTH"
+    string role "CUIDADOR | TITULAR | ..."
+    string service "PANIC | HEALTH | BOTH"
   }
 ```
 
@@ -82,11 +95,11 @@ flowchart TD
   Empty -->|não| Loop[Para cada userId]
   Loop --> Exists{User existe?}
   Exists -->|não| E404[404]
-  Exists --> Role{role = USER?}
-  Role -->|não| E400[400: só titular USER]
-  Role --> Svc{service = HEALTH?}
+  Exists --> Role{role = TITULAR?}
+  Role -->|não| E400[400: só titular]
+  Role --> Svc{service HEALTH ou BOTH?}
   Svc -->|PANIC| E400b[400: não associar Pânico]
-  Svc -->|HEALTH| Dup{Duplicado na lista?}
+  Svc -->|HEALTH/BOTH| Dup{Duplicado na lista?}
   Dup -->|sim| E400c[400]
   Dup --> OK2[OK]
   OK2 --> Loop

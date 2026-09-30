@@ -84,7 +84,7 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 | PF6 | Limpeza de código legado | [x] | 2026-10-20 08:00 | 2026-10-22 18:00 |
 | PF7 | UAT integrado, RN e encerramento | [ ] | 2026-10-22 08:00 | 2026-10-27 18:00 |
 | PF7.P1 | UAT multiperfil Bot_Pan + SAMU | [ ] | 2026-10-22 08:00 | 2026-10-23 18:00 |
-| PF7.P2 | RN-BP e arquitetura atualizadas | [ ] | 2026-10-26 08:00 | 2026-10-26 18:00 |
+| PF7.P2 | RN-BP e arquitetura atualizadas | [x] | 2026-10-26 08:00 | 2026-10-26 18:00 |
 | PF7.P3 | `git mv` plano + anexos para `legados/` | [ ] | 2026-10-27 08:00 | 2026-10-27 18:00 |
 
 ---
@@ -224,9 +224,11 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 
 - [ ] **PF7** Validar todos os perfis ponta a ponta, inclusive com a CRU do SAMU.
   - [ ] **PF7.P1** Roteiro do anexo PF0 (§ UAT): cadastro de cada perfil, aprovação, download com log, busca e convite de contato, aceite, pânico do titular-contato, SOS «para mim» e «para titular» com TARM respondendo no chat (`USR`/`CNT`/`OPR`), cuidador com titular saúde, operador de cada ramo, esqueci-a-senha.
-    <!-- glpi: plan_start="2026-10-22 08:00" plan_end="2026-10-23 18:00" -->
-  - [ ] **PF7.P2** RN-BP §2, §3, §6.1–6.2 e §9; `MODO_CUIDADOR_REGRAS_NEGOCIO.md`; `MODULO_APP_RELEASES.md`.
-    <!-- glpi: plan_start="2026-10-26 08:00" plan_end="2026-10-26 18:00" -->
+    Preparado: checklist no anexo PF0 § «Checklist do UAT geral» (inclui APK 2.23 → 2.24, `minSupportedBuild`, público da release; download com log fica para PF5.P1) e `scripts/deploy-pf-geral.sh` (jest no builder, up, checagens de contrato sem legado). Falta a execução no VM067 com a TARM.
+    <!-- glpi: plan_start="2026-10-22 08:00" plan_end="2026-10-23 18:00" real_start="2026-09-30 15:02" -->
+  - [x] **PF7.P2** RN-BP §2, §3, §6.1–6.2 e §9; `MODO_CUIDADOR_REGRAS_NEGOCIO.md`; `MODULO_APP_RELEASES.md`.
+    Feito: RN-BP §2 (atores opção B, `accountStatus`), §3 (nove perfis, RN-BP-25/26 e §3.1 acesso e senha RN-BP-27…29), RN-BP-21 (paciente explícito), §6.1 (busca, convite, rotas `supporting`), §6.2 (`role = OPERADOR`), §9 (co-contatos e PF5 fora). Cuidador ganhou § 0 (C0.1…C0.6). App-releases: público explícito e build mínimo. Flag `BOT_PAN_OPERATOR_PROFILES` (rótulos da opção A) removida do código, `.env.example` e anexo CO4.
+    <!-- glpi: plan_start="2026-10-26 08:00" plan_end="2026-10-26 18:00" real_start="2026-09-30 14:59" real_end="2026-09-30 15:02" -->
   - [ ] **PF7.P3** `git mv` plano e anexos PF para `../legados/`; atualizar `README.md`.
     <!-- glpi: plan_start="2026-10-27 08:00" plan_end="2026-10-27 18:00" -->
 

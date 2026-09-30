@@ -2,7 +2,7 @@
 
 > Fonte: código e docs atuais (cadastro, APK, painel, integração SAMU) + pedido operacional 18/09/2026 (perfis de titular, SIGS obrigatório no modo saúde).  
 > Não substitui RN clínico SAMU. Integração CRU: no clone `samu-operacional`, `docs/01_requisitos/rn_integracao_botpan_samu.md` (`RN-INT-*`).  
-> Plano de refinamento: `docs/05_progresso/planos_ativos/refinamento_cadastro_sigs_perfis-18_09_26-09_53.md`
+> Plano de refinamento: `docs/05_progresso/legados/refinamento_cadastro_sigs_perfis-18_09_26-09_53.md` · Perfis opção B, contato e acesso: `docs/05_progresso/planos_ativos/correcao_perfis_contato_cuidador-29_09_26-16_47.md` (PF0–PF7, revisão 30/09/2026).
 
 **IDs:** `RN-BP-*` (produto Bot_Pan). Integração CRU permanece `RN-INT-*` no SAMU.
 
@@ -22,55 +22,65 @@
 
 ## 2. Atores
 
-| Ator | Onde vive | Papel |
-|------|-----------|--------|
-| Titular | `User` Bot_Pan (`role=USER`) | Aciona alerta; é o **paciente** na CRU |
-| Contato | `EmergencyContact` (+ `User` se aceitou convite) | Recebe alerta; pode pedir SOS; **não** é o paciente |
-| Cuidador | `role=CUIDADOR` | Só titulares saúde; ver RN cuidador |
-| Operador web | `ADMIN` / `ADMIN_MASTER` | Cadastro, mural, estações |
+Modelo **opção B** (PF0, 30/09/2026): `role` diz o tipo de conta; `service` (`PANIC` / `HEALTH` / `BOTH`) diz o escopo e só existe para `TITULAR` e `OPERADOR`; `contact` (booleano) é o papel de contato, agregável a qualquer perfil. O banco garante o modelo com `CHECK` (`role = CONTATO` ⇒ `contact = true`).
+
+| Ator | Persistência | Papel |
+|------|--------------|--------|
+| Titular | `role = TITULAR` + `service` | Aciona alerta; é o **paciente** na CRU |
+| Contato | `role = CONTATO` (só contato) ou qualquer perfil com `contact = true` | Recebe alerta dos titulares com vínculo `ATIVO`; pode pedir SOS por eles; **não** é o paciente |
+| Cuidador | `role = CUIDADOR` (+ `CaregiverProfile`) | Só titulares com saúde; ver RN cuidador |
+| Operador web | `role = OPERADOR` + `service` | Cadastro, mural, estações, dentro do ramo do `service` |
+| Master | `role = ADMIN_MASTER` | Tudo, sem `service` |
 | TARM / Regulador | SAMU | Ocorrência 195, busca SIGS, regulação |
+
+Situação da conta (`accountStatus`): `PENDING` (aguarda aprovação), `ACTIVE`, `REJECTED`, `INACTIVE` (cancelada; reativável pelo esqueci-a-senha). Não existe mais `active`, `supportOnly` nem `role = USER`/`ADMIN`.
 
 ---
 
-## 3. Perfis de titular (cadastro)
+## 3. Perfis (cadastro)
 
-### 3.1 Hoje (legado — a substituir)
+Nove perfis no painel e cinco no «Solicitar cadastro» (web e APK). Todos entram pelo mesmo caminho, com senha definida pela própria pessoa.
 
-No painel **CADASTRO / Usuários** o perfil **«Usuário padrão»** grava `role=USER` e **`service=PANIC` sempre**. Não existe titular «saúde» nem «pânico & saúde» no combo. Saúde no APK hoje é um *switch local* (`healthModeEnabled` no dispositivo), independente do cadastro.
+| Perfil UI | `role` | `service` | `contact` | Cadastro público |
+|-----------|--------|-----------|-----------|------------------|
+| **Usuário pânico** | `TITULAR` | `PANIC` | opcional | Sim |
+| **Usuário saúde** | `TITULAR` | `HEALTH` | opcional | Sim |
+| **Usuário pânico & saúde** | `TITULAR` | `BOTH` | opcional | Sim |
+| **Contato** | `CONTATO` | — | sempre | Sim |
+| **Cuidador** | `CUIDADOR` | — | opcional | Sim |
+| **Operador pânico / saúde / pânico & saúde** | `OPERADOR` | `PANIC` / `HEALTH` / `BOTH` | opcional | Não (só painel) |
+| **Master** | `ADMIN_MASTER` | — | opcional | Não |
 
-### 3.2 Alvo (RF3)
-
-Substituir «Usuário padrão» por **exatamente um** destes três (titular `role=USER`):
-
-| Perfil UI | Persistência | Eventos que pode gerar | SIGS |
-|-----------|--------------|------------------------|------|
-| **Usuário pânico** | `service=PANIC` | só `PANIC` | opcional |
-| **Usuário saúde** | `service=HEALTH` | só `HEALTH` | **obrigatório** (RN-BP-10) |
-| **Usuário pânico & saúde** | `service=BOTH` *(campo novo ou equivalente)* | `PANIC` e `HEALTH` | **obrigatório** (modo saúde) |
-
-Admins (`ADMIN_PANICO`, `ADMIN_HEALTH`, `ADMIN_MASTER`) **não** são titulares. Não misturar com os três perfis acima.
-
-Pendentes de aprovação (**CADASTRO / Usuários Pendentes de Aprovação**): o aprovador **escolhe o perfil** antes de ativar. Sem perfil + SIGS (se saúde/ambos) → não ativa.
+Pendentes de aprovação (**CADASTRO / Usuários Pendentes de Aprovação**): o cadastro chega com o perfil pedido e a justificativa; o aprovador confirma ou troca o perfil antes de ativar. Sem perfil + SIGS (se saúde/ambos) → não ativa. A chave **«Também é contato»** estende o papel de contato a qualquer usuário; desmarcar encerra os vínculos abertos (`endedBy OPERADOR`).
 
 | ID | Regra |
 |----|--------|
-| **RN-BP-06** | Todo titular ativo tem um dos três perfis. Não existe mais «Usuário padrão». |
+| **RN-BP-06** | Todo titular ativo tem um dos três escopos. Não existe «Usuário padrão». |
 | **RN-BP-07** | Titular só pânico: APK/web **não** oferecem modo saúde nem evento `HEALTH`. |
 | **RN-BP-08** | Titular só saúde: APK/web **não** oferecem botão Safe Vida / evento `PANIC`. |
 | **RN-BP-09** | Titular ambos: a UI distingue os dois acionamentos (não um único switch que minta o cadastro). |
+| **RN-BP-25** | Pânico e alerta próprio são bloqueados **só pelo perfil** (`CONTATO`, `CUIDADOR`, `OPERADOR`, `ADMIN_MASTER`). Titular com `contact = true` aciona normalmente. |
+| **RN-BP-26** | Cadastro público nunca assume conta existente: e-mail ou CPF já cadastrado → 409 «Use Esqueci minha senha». |
 
-### 3.3 Implicações no sistema (reavaliar na implementação)
+### 3.1 Acesso e senha (PF2.P3 / PF4)
 
-| Área | Impacto |
+| ID | Regra |
+|----|--------|
+| **RN-BP-27** | Nenhum fluxo cria conta em nome de terceiros com senha padrão. Conta criada pelo operador nasce com senha temporária + `mustChangePassword`. |
+| **RN-BP-28** | Esqueci-a-senha: e-mail ou CPF → código SMS de 6 dígitos no celular cadastrado (10 min, 5 tentativas, 1 envio/60 s); a nova senha revoga os refresh tokens. O mesmo fluxo reativa conta `INACTIVE` sem apagar vínculos. |
+| **RN-BP-29** | `mustChangePassword` só por contingência (operador força, com `AuditLog`) ou rotação (`PASSWORD_MAX_AGE_DAYS`, desligada por padrão). Com a marca ativa, a API responde 403 `PASSWORD_CHANGE_REQUIRED` a tudo, exceto troca de senha, logout, `GET /auth/me` e `client-info`. |
+
+### 3.2 Implicações no sistema
+
+| Área | Regra |
 |------|---------|
-| Prisma `User.service` | Hoje `PANIC` \| `HEALTH` (string). Incluir `BOTH` (ou flags `panicEnabled`+`healthEnabled`). Default de migração: `PANIC` (comportamento atual). |
-| `profileToPayload` / filtros CRUD | Três opções de titular; filtros e relatórios. |
+| Módulo de perfil | Um por app: `apps/backend/src/auth/profile.ts`, `apps/web/src/lib/profile.ts`, `apps/mobile/lib/user-profile.ts`. Nenhuma comparação solta de `role` fora deles. |
 | Cuidador (A2) | Continua **proibido** em só-pânico. Permitido em saúde e em ambos **somente no lado saúde**. |
 | Estações `service` | PANIC / HEALTH / ADMINISTRATIVE — não confundir com perfil de pessoa. |
 | Hub Eventos / SAMU | `eventType` do evento, não o perfil. Perfil ambos pode gerar os dois tipos. |
 | SOS CRU (`RN-INT-13`) | Linha automática de regulação: titular com saúde **e** matrícula SIGS. Só-pânico nunca entra nessa linha. |
-| Contatos | Permanecem ligados ao **titular**. Pedido de socorro: solicitante = contato; paciente = titular. |
-| Seed / testes / Storybook | Trocar rótulo e fixtures. |
+| Contatos | Vínculo `EmergencyContact` titular ↔ usuário (§6.1). Pedido de socorro: solicitante = contato; paciente = titular. |
+| Distribuição do APK | Público da release por perfis (`audienceRoles`) + «quem é contato» (`audienceContacts`); vazio = todos. `GET /app-releases/latest` informa `minSupportedBuild`. Ver `MODULO_APP_RELEASES.md`. |
 
 ---
 
@@ -130,15 +140,15 @@ Mestre
 | **RN-BP-18** | Ligar checkbox **não** altera a busca SIGS genérica da mesa. Altera **origem Bot_Pan**: importar evento, SOS na mesa TARM (Header + ficha), ou linha na regulação. «TARM atende direto» ≠ intermedia SOS. |
 | **RN-BP-19** | UAT 18/09: com TARM on e REG auto off o SOS I4 ainda cai na **Fila 1** (`AGUARDANDO_REGULACAO`); Header TARM só muda se o regulador clicar a linha; a ficha Novo atendimento não importa. RF1: intermedia on ⇒ `TARM_REGISTRADO` + Header/ficha; Fila 1 só após Encaminhar. |
 | **RN-BP-20** | GPS SOS: obrigatório no APK e estação móvel; opcional no web desktop/fixa (RN-INT-12). |
-| **RN-BP-21** | Paciente CRU = titular Bot_Pan; solicitante = quem autenticou o SOS. |
+| **RN-BP-21** | Paciente CRU = titular Bot_Pan; solicitante = quem autenticou o SOS. Quem tem mais de uma opção (ele mesmo, se titular, e cada titular que apoia com vínculo `ATIVO`) escolhe «Para mim / Para <titular>» (`patientBotPanUserId`); sem escolha, o titular pede para si e o contato de dois titulares recebe 400. |
 
 ### 6.1 Chat CRU vs contatos Safe Vida (estado 21/09/2026)
 
 | Ator | Safe Vida (pânico local) | Chat SAMU (aba 192 / I4) |
 |------|--------------------------|---------------------------|
-| Titular `User` | Alerta, push/SMS aos contatos | Sim, após SOS (`authorKind=USER`) |
-| Contato (`EmergencyContact.contactUserId`) | Push, mural, ações de contato | Sim, após SOS (`authorKind=CONTACT`; paciente = titular dono do vínculo) |
-| Admin web Bot_Pan | Painel mural/cadastro | M2M marca `OPERATOR` se logar no app; **sem** UI web de chat SAMU hoje |
+| Titular (`role = TITULAR`) | Alerta, push/SMS aos contatos com vínculo `ATIVO` | Sim, após SOS para si (`authorKind=USER`) |
+| Contato ou cuidador com vínculo `ATIVO` | Push, mural, ações de contato | Sim, após SOS pelo titular (`authorKind=CONTACT`; paciente = titular escolhido) |
+| Operador / master | Painel mural/cadastro | M2M marca `OPERATOR` se logar no app; **sem** UI web de chat SAMU hoje |
 | Equipe SAMU (TARM, REG, RO, viatura) | Não usa VitaGuard | Chat nativo `AttendanceMessage` na mesa SAMU (fora do APK) |
 
 **Não integrado ainda (RN-INT-05 visão “chat único”):** sala única misturando operador Safe Vida, contatos convidados e CRU no mesmo thread do APK. Hoje são **dois canais**: alerta VitaGuard ↔ contatos; CRU ↔ SAMU após `attendanceId`.
@@ -148,13 +158,15 @@ Mestre
 **Vínculo e co-contatos (PF3 — 30/09/2026):**
 
 - Vínculo nasce `PENDENTE` (escolha na busca, entrada manual com conta existente ou convite consumido no cadastro) e só recebe alertas depois do aceite (`ATIVO`). Recusa e encerramento (`ENCERRADO`) guardam `endedBy` (`CONTATO`, `TITULAR`, `OPERADOR`, `SISTEMA`), motivo e `AuditLog`; não há exclusão física.
+- Inclusão: busca por nome em toda a base (`GET /contacts/search`, exato sem acento e depois similaridade, até 5 resultados só com nome e município, 2 buscas / 15 min) ou entrada manual. Quem ainda não tem conta recebe `ContactInvite` (SMS + e-mail, 7 dias) com link para «Solicitar cadastro»; o cadastro com o mesmo celular ou CPF transforma o convite em vínculo `PENDENTE`. Aceitar liga `contact = true`.
+- Rotas do contato: `GET /contacts/supporting` (quem eu apoio), `POST /contacts/supporting/:id/leave` (deixar, com motivo), `POST /contacts/invites/:id/accept|decline`.
 - Retirar `contact` encerra todos os vínculos abertos da pessoa: pelo operador (`endedBy OPERADOR`) ou por ela mesma na tela Perfil (`endedBy CONTATO`, motivo obrigatório). Perfil **Contato** (`role = CONTATO`) não retira o papel; deixa cada vínculo ou cancela a conta.
 - **Co-contatos** (`GET /contacts/peers`): o contato vê os outros contatos **ativos** do mesmo titular, **só o nome**. Telefone e e-mail dos co-contatos ficam ocultos até decisão do PO.
 - Titular vê celular e e-mail do contato só com vínculo `ATIVO`; o CPF do contato nunca aparece na lista.
 
-### 6.2 Operadores web Safe Vida (CO1 — 21/09/2026)
+### 6.2 Operadores web Safe Vida (opção B — PF0/PF1, 30/09/2026)
 
-Titulares: `role=USER` + `service` (PANIC / HEALTH / BOTH). **Operação web:** `role=ADMIN` + `service` (`PANIC` | `HEALTH` | `BOTH`) — rótulos UI **Operador pânico / saúde / pânico & saúde**; master inalterado. Matriz em `apps/web/src/admin/permissions.ts` e espelho API `admin-scope.ts`. Flag rollback: `BOT_PAN_OPERATOR_PROFILES=false`.
+Operação web: `role = OPERADOR` + `service` (`PANIC` | `HEALTH` | `BOTH`) — rótulos UI **Operador pânico / saúde / pânico & saúde**; `ADMIN_MASTER` sem ramo. O operador só gerencia titulares do seu ramo. Matriz em `apps/web/src/admin/permissions.ts`, espelho API `admin-scope.ts`. Substitui a opção A do CO1 (`role = ADMIN` + `supportOnly`) e a flag `BOT_PAN_OPERATOR_PROFILES` (removida no PF6).
 
 ---
 
@@ -189,6 +201,8 @@ Titulares: `role=USER` + `service` (PANIC / HEALTH / BOTH). **Operação web:** 
 - Cutover SIGS produção (S9 SAMU).
 - Religar Roads API.
 - Cuidador para titular só-pânico.
+- Telefone e e-mail de co-contatos (aguarda decisão do PO; hoje só o nome).
+- Log de download, aprovação por ramo e relatório de distribuição (PF5, fora do fechamento PF6/PF7).
 
 ---
 

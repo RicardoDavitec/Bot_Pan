@@ -4,11 +4,6 @@ function envFlag(name: string, defaultOn = false): boolean {
   return raw === '1' || raw === 'true' || raw === 'yes' || raw === 'on';
 }
 
-/** CO1 — perfis Operador pânico/saúde/both na web (opção A). */
-export function operatorProfilesEnabled(): boolean {
-  return envFlag('BOT_PAN_OPERATOR_PROFILES', true);
-}
-
 /** CO2 — fluxo cuidador no APK e APIs /caregivers/me. */
 export function caregiverModeEnabled(): boolean {
   return envFlag('CAREGIVER_MODE_ENABLED', true);
