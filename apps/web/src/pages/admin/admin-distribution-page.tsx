@@ -21,7 +21,8 @@ type AppRelease = {
   sha256: string;
   releaseNotes?: string | null;
   storeUploadStatus?: string | null;
-  targetAudience: string;
+  audienceRoles: string[];
+  audienceContacts: boolean;
   published: boolean;
   publishedAt?: string | null;
   source: string;
@@ -41,11 +42,18 @@ const VARIANT_LABELS: Record<(typeof VARIANTS)[number], string> = {
   paralelo: 'paralelo',
 };
 
-const AUDIENCE_OPTIONS = [
-  { value: 'ALL', label: 'Todos' },
-  { value: 'USER', label: 'Titulares' },
-  { value: 'CONTACT', label: 'Contatos' },
+const AUDIENCE_ROLE_OPTIONS = [
+  { value: 'TITULAR', label: 'Titulares' },
+  { value: 'CONTATO', label: 'Contatos' },
+  { value: 'CUIDADOR', label: 'Cuidadores' },
+  { value: 'OPERADOR', label: 'Operadores' },
 ] as const;
+
+function audienceSummary(release: Pick<AppRelease, 'audienceRoles' | 'audienceContacts'>): string {
+  const roles: string[] = AUDIENCE_ROLE_OPTIONS.filter((o) => release.audienceRoles.includes(o.value)).map((o) => o.label);
+  if (release.audienceContacts) roles.push('quem é contato');
+  return roles.length ? roles.join(', ') : 'Todos';
+}
 
 const STORE_STATUS_OPTIONS = [
   { value: 'PENDING', label: 'Pendente upload' },
@@ -94,7 +102,8 @@ export function AdminDistributionPage() {
   const [version, setVersion] = useState('');
   const [buildNumber, setBuildNumber] = useState('');
   const [releaseNotes, setReleaseNotes] = useState('');
-  const [targetAudience, setTargetAudience] = useState('ALL');
+  const [audienceRoles, setAudienceRoles] = useState<string[]>([]);
+  const [audienceContacts, setAudienceContacts] = useState(false);
   const [artifactKind, setArtifactKind] = useState<'DISTRIBUTABLE' | 'STORE_ARCHIVE'>('DISTRIBUTABLE');
   const [storeUploadStatus, setStoreUploadStatus] = useState('PENDING');
   const [actionResetKey, setActionResetKey] = useState(0);
@@ -149,7 +158,8 @@ export function AdminDistributionPage() {
       if (releaseNotes) form.append('releaseNotes', releaseNotes);
 
       if (artifactKind === 'DISTRIBUTABLE') {
-        form.append('targetAudience', targetAudience);
+        form.append('audienceRoles', audienceRoles.join(','));
+        form.append('audienceContacts', String(audienceContacts));
         form.append('published', 'true');
       } else {
         form.append('storeUploadStatus', storeUploadStatus);
@@ -277,7 +287,6 @@ export function AdminDistributionPage() {
   }, [tab]);
 
   const variantLabels = VARIANTS.map((v) => VARIANT_LABELS[v]);
-  const audienceLabels = AUDIENCE_OPTIONS.map((option) => option.label);
   const storeStatusLabels = STORE_STATUS_OPTIONS.map((option) => option.label);
 
   return (
@@ -372,20 +381,33 @@ export function AdminDistributionPage() {
             </label>
 
             {tab === 'apk' ? (
-              <label className="distribution-field-audience">
-                Público
-                <FitWidthSelect
-                  optionLabels={audienceLabels}
-                  value={targetAudience}
-                  onChange={(e) => setTargetAudience(e.target.value)}
-                >
-                  {AUDIENCE_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </FitWidthSelect>
-              </label>
+              <fieldset className="distribution-field-audience">
+                <legend>Público (nada marcado = todos)</legend>
+                {AUDIENCE_ROLE_OPTIONS.map((option) => (
+                  <label key={option.value} className="distribution-audience-check">
+                    <input
+                      type="checkbox"
+                      checked={audienceRoles.includes(option.value)}
+                      onChange={(e) =>
+                        setAudienceRoles((current) =>
+                          e.target.checked
+                            ? [...current, option.value]
+                            : current.filter((role) => role !== option.value),
+                        )
+                      }
+                    />
+                    {option.label}
+                  </label>
+                ))}
+                <label className="distribution-audience-check">
+                  <input
+                    type="checkbox"
+                    checked={audienceContacts}
+                    onChange={(e) => setAudienceContacts(e.target.checked)}
+                  />
+                  Quem já é contato de alguém
+                </label>
+              </fieldset>
             ) : (
               <label className="distribution-field-store-status">
                 Status na loja
@@ -436,6 +458,7 @@ export function AdminDistributionPage() {
                   <th>Build</th>
                   <th>Variante</th>
                   <th>Publicado</th>
+                  <th>Público</th>
                   <th>Fonte</th>
                   <th>Tamanho</th>
                   <th className="acoes-col">Ações</th>
@@ -453,6 +476,7 @@ export function AdminDistributionPage() {
                       <td>{release.buildNumber}</td>
                       <td>{release.variant}</td>
                       <td>{release.published ? 'Sim' : 'Não'}</td>
+                      <td>{audienceSummary(release)}</td>
                       <td>{release.source}</td>
                       <td>{formatBytes(release.fileSize)}</td>
                       <td className="acoes-col">

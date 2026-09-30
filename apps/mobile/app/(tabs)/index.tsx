@@ -50,7 +50,7 @@ const HEALTH_RISK_LABEL: Record<'LOW' | 'MEDIUM' | 'HIGH', string> = {
 };
 
 export default function PanicScreen() {
-  const [supportOnly, setSupportOnly] = useState<boolean | null>(null);
+  const [noOwnAlert, setNoOwnAlert] = useState<boolean | null>(null);
   const [phase, setPhase] = useState<'idle' | 'confirm' | 'recording' | 'sending' | 'status'>('idle');
   const [countdown, setCountdown] = useState(COUNTDOWN_SECONDS);
   const [recordSecondsLeft, setRecordSecondsLeft] = useState(RECORD_SECONDS);
@@ -104,11 +104,11 @@ export default function PanicScreen() {
     useCallback(() => {
       auth.me()
         .then((u) => {
-          setSupportOnly(!canTriggerOwnAlert(u));
+          setNoOwnAlert(!canTriggerOwnAlert(u));
           const service = u.service === 'HEALTH' || u.service === 'BOTH' ? u.service : 'PANIC';
           setTitularService(service);
         })
-        .catch(() => setSupportOnly(false));
+        .catch(() => setNoOwnAlert(false));
       getDisguiseMode().then(setDisguiseMode).catch(() => {});
       getHealthModeEnabled().then(setHealthModeEnabled).catch(() => {});
       getHealthRiskProfile().then(setHealthRiskProfile).catch(() => {});
@@ -489,7 +489,7 @@ export default function PanicScreen() {
   const healthUi =
     titularService === 'HEALTH' || (titularService === 'BOTH' && healthModeEnabled);
 
-  if (supportOnly === null) {
+  if (noOwnAlert === null) {
     return (
       <View style={styles.container}>
         <ActivityIndicator size="large" color={colors.primary} />
@@ -497,13 +497,13 @@ export default function PanicScreen() {
     );
   }
 
-  if (supportOnly === true) {
+  if (noOwnAlert === true) {
     return (
       <View style={styles.container}>
-        <View style={styles.supportOnlyCard}>
+        <View style={styles.noOwnAlertCard}>
           <Ionicons name="shield-checkmark-outline" size={56} color={colors.primary} style={{ marginBottom: spacing.md, opacity: 0.9 }} />
-          <Text style={styles.supportOnlyTitle}>Você é apenas contato de apoio</Text>
-          <Text style={styles.supportOnlyText}>
+          <Text style={styles.noOwnAlertTitle}>Você é apenas contato de apoio</Text>
+          <Text style={styles.noOwnAlertText}>
             A emissão de eventos de pânico ou saúde não está disponível para este perfil. Você receberá alertas das pessoas que te cadastraram como contato.
           </Text>
         </View>
@@ -794,7 +794,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.panic,
   },
   fakeButtonText: { ...typography.button, color: colors.onPrimary },
-  supportOnlyCard: {
+  noOwnAlertCard: {
     width: '100%',
     maxWidth: 360,
     ...cardStyle,
@@ -802,13 +802,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     alignItems: 'center',
   },
-  supportOnlyTitle: {
+  noOwnAlertTitle: {
     ...typography.section,
     color: colors.text,
     marginBottom: spacing.sm,
     textAlign: 'center',
   },
-  supportOnlyText: {
+  noOwnAlertText: {
     ...typography.bodySmall,
     color: colors.gray,
     textAlign: 'center',

@@ -102,7 +102,7 @@ export default function ProfileScreen() {
   const [deactivatingAccount, setDeactivatingAccount] = useState(false);
   const [supportLinks, setSupportLinks] = useState<SupportLink[]>([]);
   const [leaveModalLink, setLeaveModalLink] = useState<SupportLink | 'ALL' | null>(null);
-  const [leaveJustification, setLeaveJustification] = useState('');
+  const [leaveReason, setLeaveReason] = useState('');
   const [leavingContact, setLeavingContact] = useState(false);
   const [checkingUpdates, setCheckingUpdates] = useState(false);
   const [floatingEnabled, setFloatingEnabled] = useState(false);
@@ -110,6 +110,7 @@ export default function ProfileScreen() {
   const [updatePrompt, setUpdatePrompt] = useState<{
     latest: LatestAppRelease;
     localBuildNumber: number;
+    required?: boolean;
   } | null>(null);
   const [linkedStation, setLinkedStation] = useState<StationProfile | null>(null);
 
@@ -321,10 +322,11 @@ export default function ProfileScreen() {
     setError('');
     try {
       const result = await checkAppUpdate({ force: true });
-      if (result.status === 'update_available') {
+      if (result.status === 'update_available' || result.status === 'update_required') {
         setUpdatePrompt({
           latest: result.latest,
           localBuildNumber: result.localBuildNumber,
+          required: result.status === 'update_required',
         });
         return;
       }
@@ -346,7 +348,7 @@ export default function ProfileScreen() {
 
   async function handleLeaveContactRole() {
     if (!leaveModalLink) return;
-    const justification = leaveJustification.trim();
+    const justification = leaveReason.trim();
     if (justification.length < 5) {
       setError('Informe uma justificativa com pelo menos 5 caracteres.');
       return;
@@ -362,7 +364,7 @@ export default function ProfileScreen() {
         await contacts.leaveAsContact(leaveModalLink.id, justification);
       }
       setLeaveModalLink(null);
-      setLeaveJustification('');
+      setLeaveReason('');
       load();
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Erro ao encerrar papel de contato');
@@ -912,7 +914,7 @@ export default function ProfileScreen() {
                 <TouchableOpacity
                   style={styles.leaveContactButton}
                   onPress={() => {
-                    setLeaveJustification('');
+                    setLeaveReason('');
                     setLeaveModalLink(link);
                   }}
                 >
@@ -925,7 +927,7 @@ export default function ProfileScreen() {
             <TouchableOpacity
               style={[styles.leaveContactButton, { marginTop: spacing.md, alignSelf: 'flex-start' }]}
               onPress={() => {
-                setLeaveJustification('');
+                setLeaveReason('');
                 setLeaveModalLink('ALL');
               }}
             >
@@ -956,7 +958,7 @@ export default function ProfileScreen() {
         onRequestClose={() => {
           if (!leavingContact) {
             setLeaveModalLink(null);
-            setLeaveJustification('');
+            setLeaveReason('');
           }
         }}
       >
@@ -972,8 +974,8 @@ export default function ProfileScreen() {
               style={[styles.input, styles.modalInput]}
               placeholder="Descreva o motivo (obrigatorio)"
               placeholderTextColor={colors.gray}
-              value={leaveJustification}
-              onChangeText={setLeaveJustification}
+              value={leaveReason}
+              onChangeText={setLeaveReason}
               multiline
               numberOfLines={4}
               textAlignVertical="top"
@@ -984,7 +986,7 @@ export default function ProfileScreen() {
                 style={styles.modalCancelButton}
                 onPress={() => {
                   setLeaveModalLink(null);
-                  setLeaveJustification('');
+                  setLeaveReason('');
                 }}
                 disabled={leavingContact}
               >
@@ -1009,6 +1011,7 @@ export default function ProfileScreen() {
           visible
           latest={updatePrompt.latest}
           localBuildNumber={updatePrompt.localBuildNumber}
+          required={updatePrompt.required}
           onDismiss={() => setUpdatePrompt(null)}
         />
       ) : null}

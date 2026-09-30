@@ -158,7 +158,7 @@ export default function RegisterScreen() {
       }
     }
     const isCaregiver = profileType === 'caregiver';
-    const supportOnly = profileType === 'contact';
+    const isContato = profileType === 'contact';
     setError('');
     setCepError('');
     setLoading(true);
@@ -168,8 +168,8 @@ export default function RegisterScreen() {
         email: email.trim(),
         cpf: cpfDigits,
         password,
-        profileType: isCaregiver ? 'CUIDADOR' : supportOnly ? 'CONTATO' : 'TITULAR',
-        service: isCaregiver || supportOnly
+        profileType: isCaregiver ? 'CUIDADOR' : isContato ? 'CONTATO' : 'TITULAR',
+        service: isCaregiver || isContato
           ? undefined
           : profileType === 'titular_health' ? 'HEALTH' : profileType === 'titular_both' ? 'BOTH' : 'PANIC',
         cep: cep || undefined,

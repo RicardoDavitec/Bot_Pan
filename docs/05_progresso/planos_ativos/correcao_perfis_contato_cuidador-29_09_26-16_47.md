@@ -81,7 +81,7 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 | PF5.P2 | Público-alvo por perfil e `contact`; multi-app | [ ] | 2026-10-15 08:00 | 2026-10-16 18:00 |
 | PF5.P3 | Aprovação com justificativa por agentes de saúde/segurança | [ ] | 2026-10-16 08:00 | 2026-10-20 18:00 |
 | PF5.P4 | Relatório de downloads no painel | [ ] | 2026-10-20 08:00 | 2026-10-21 18:00 |
-| PF6 | Limpeza de código legado | [ ] | 2026-10-20 08:00 | 2026-10-22 18:00 |
+| PF6 | Limpeza de código legado | [x] | 2026-10-20 08:00 | 2026-10-22 18:00 |
 | PF7 | UAT integrado, RN e encerramento | [ ] | 2026-10-22 08:00 | 2026-10-27 18:00 |
 | PF7.P1 | UAT multiperfil Bot_Pan + SAMU | [ ] | 2026-10-22 08:00 | 2026-10-23 18:00 |
 | PF7.P2 | RN-BP e arquitetura atualizadas | [ ] | 2026-10-26 08:00 | 2026-10-26 18:00 |
@@ -214,10 +214,11 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 
 ### PF6 — Limpeza de código legado
 
-- [ ] **PF6** Remover o que o schema de PF0 tornou morto.
+- [x] **PF6** Remover o que o schema de PF0 tornou morto.
   Detalhe: [`anexos/PF6_limpeza_legados-29_09_26.md`](./anexos/PF6_limpeza_legados-29_09_26.md)
   Critério: verificação `rg` do anexo vazia; builds backend, web e mobile verdes; `minSupportedBuild` publicado.
-  <!-- glpi: plan_start="2026-10-20 08:00" plan_end="2026-10-22 18:00" -->
+  Feito: saíram `supportOnly`/`active` dos DTOs e respostas de usuário, `supportOnly`/`contactCpfs`/`profileType USER` do cadastro (e `notFoundCpfs` da resposta), `ownerType`/`ownerId` do token de dispositivo, aliases `leftAt`/`leaveJustification` e as rotas `my-support-links`/`leave-as-contact`. Distribuição usa `audienceRoles` + `audienceContacts` (painel com caixas por perfil e «quem já é contato»; nada marcado = todos); PF5.P2 herda isso e fica só com multi-app. `GET /app-releases/latest` devolve `minSupportedBuild` (env `APP_MIN_SUPPORTED_BUILD`, padrão 65); APK 2.24 abre «Atualizacao obrigatoria» sem «Agora nao» abaixo desse build (APK antigo só vê a atualização comum). SIGS `lookupByCpf` renomeado para `findSigsByCpf`; variáveis do APK renomeadas. As duas verificações `rg` voltam vazias; 37 suítes/159 testes verdes.
+  <!-- glpi: plan_start="2026-10-20 08:00" plan_end="2026-10-22 18:00" real_start="2026-09-30 14:50" real_end="2026-09-30 14:58" -->
 
 ### PF7 — UAT integrado, RN e encerramento
 

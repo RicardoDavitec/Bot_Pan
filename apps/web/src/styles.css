@@ -2676,6 +2676,23 @@ tbody tr:last-child td { border-bottom: none; }
   margin: 0;
 }
 
+.distribution-field-audience {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px 8px;
+  margin: 0;
+}
+
+.distribution-audience-check {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 .input-version {
   width: 9ch;
   min-width: 9ch;

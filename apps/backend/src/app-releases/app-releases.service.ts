@@ -20,27 +20,17 @@ export type ArtifactKind = 'DISTRIBUTABLE' | 'STORE_ARCHIVE';
 export type ReleaseFormat = 'APK' | 'AAB' | 'IPA';
 export type ReleasePlatform = 'ANDROID' | 'IOS';
 export type StoreTarget = 'GOOGLE_PLAY' | 'APP_STORE';
-export type TargetAudience = 'ALL' | 'USER' | 'CONTACT';
 export type StoreUploadStatus = 'PENDING' | 'UPLOADED' | 'PUBLISHED';
 
+/** Público vazio (`audienceRoles` [] e `audienceContacts` false) = todos os perfis. */
 type Audience = { audienceRoles: UserRole[]; audienceContacts: boolean };
 
-/** Tradução do `targetAudience` legado do painel (PF5 troca por perfis explícitos). */
-function audienceFromTarget(target?: TargetAudience): Audience | undefined {
-  if (target === 'ALL') return { audienceRoles: [], audienceContacts: false };
-  if (target === 'USER') return { audienceRoles: ['TITULAR'], audienceContacts: false };
-  if (target === 'CONTACT') return { audienceRoles: ['CONTATO'], audienceContacts: true };
-  return undefined;
-}
+/** APK abaixo deste build deve ser atualizado antes de usar a API (schema de perfis PF0/PF6). */
+const DEFAULT_MIN_SUPPORTED_BUILD = 65;
 
-function targetFromAudience(a: Audience): TargetAudience {
-  if (a.audienceRoles.length === 0 && !a.audienceContacts) return 'ALL';
-  if (a.audienceContacts) return 'CONTACT';
-  return 'USER';
-}
-
-function withTargetAudience<T extends Audience>(row: T): T & { targetAudience: TargetAudience } {
-  return { ...row, targetAudience: targetFromAudience(row) };
+function minSupportedBuild(): number {
+  const configured = Number(process.env.APP_MIN_SUPPORTED_BUILD);
+  return Number.isInteger(configured) && configured > 0 ? configured : DEFAULT_MIN_SUPPORTED_BUILD;
 }
 
 const FORMAT_EXT: Record<ReleaseFormat, string> = {
@@ -207,7 +197,7 @@ export class AppReleasesService {
       );
     }
 
-    return row;
+    return { ...row, minSupportedBuild: minSupportedBuild() };
   }
 
   async listPortalReleases(viewer?: ProfileUser | null) {
@@ -222,7 +212,7 @@ export class AppReleasesService {
       select: this.releaseSelect,
     });
 
-    return rows.filter((row) => this.matchesAudience(row, viewer)).map(withTargetAudience);
+    return rows.filter((row) => this.matchesAudience(row, viewer));
   }
 
   async listAdminReleases() {
@@ -230,7 +220,7 @@ export class AppReleasesService {
       orderBy: [{ createdAt: 'desc' }],
       select: this.releaseSelect,
     });
-    return rows.map(withTargetAudience);
+    return rows;
   }
 
   async listStoreArchives() {
@@ -239,7 +229,7 @@ export class AppReleasesService {
       orderBy: [{ createdAt: 'desc' }],
       select: this.releaseSelect,
     });
-    return rows.map(withTargetAudience);
+    return rows;
   }
 
   async findById(id: string) {
@@ -265,7 +255,8 @@ export class AppReleasesService {
     format?: ReleaseFormat;
     storeTarget?: StoreTarget;
     releaseNotes?: string;
-    targetAudience?: TargetAudience;
+    audienceRoles?: UserRole[];
+    audienceContacts?: boolean;
     published?: boolean;
     storeUploadStatus?: StoreUploadStatus;
     source: 'MANUAL' | 'CI';
@@ -330,7 +321,8 @@ export class AppReleasesService {
           params.artifactKind === 'STORE_ARCHIVE'
             ? params.storeUploadStatus ?? 'PENDING'
             : null,
-        ...(audienceFromTarget(params.targetAudience ?? 'ALL') as Audience),
+        audienceRoles: params.audienceRoles ?? [],
+        audienceContacts: params.audienceContacts ?? false,
         published,
         publishedAt: published ? new Date() : null,
         uploadedById: params.uploadedById ?? null,
@@ -355,7 +347,7 @@ export class AppReleasesService {
       });
     }
 
-    return withTargetAudience(release);
+    return release;
   }
 
   async createFromDiskFile(params: {
@@ -369,7 +361,8 @@ export class AppReleasesService {
     format?: ReleaseFormat;
     storeTarget?: StoreTarget;
     releaseNotes?: string;
-    targetAudience?: TargetAudience;
+    audienceRoles?: UserRole[];
+    audienceContacts?: boolean;
     published?: boolean;
     storeUploadStatus?: StoreUploadStatus;
     source: 'MANUAL' | 'CI';
@@ -392,7 +385,8 @@ export class AppReleasesService {
       format: params.format,
       storeTarget: params.storeTarget,
       releaseNotes: params.releaseNotes,
-      targetAudience: params.targetAudience,
+      audienceRoles: params.audienceRoles,
+      audienceContacts: params.audienceContacts,
       published: params.published,
       storeUploadStatus: params.storeUploadStatus,
       source: params.source,
@@ -405,7 +399,8 @@ export class AppReleasesService {
     actorId: string,
     dto: {
       releaseNotes?: string;
-      targetAudience?: TargetAudience;
+      audienceRoles?: UserRole[];
+      audienceContacts?: boolean;
       published?: boolean;
       storeUploadStatus?: StoreUploadStatus;
     },
@@ -423,7 +418,8 @@ export class AppReleasesService {
       where: { id },
       data: {
         releaseNotes: dto.releaseNotes ?? undefined,
-        ...(audienceFromTarget(dto.targetAudience) ?? {}),
+        audienceRoles: dto.audienceRoles ?? undefined,
+        audienceContacts: dto.audienceContacts ?? undefined,
         published: current.artifactKind === 'DISTRIBUTABLE' ? published : false,
         publishedAt:
           current.artifactKind === 'DISTRIBUTABLE' && published
@@ -441,7 +437,7 @@ export class AppReleasesService {
       metadata: dto as Record<string, unknown>,
     });
 
-    return withTargetAudience(updated);
+    return updated;
   }
 
   async deleteRelease(id: string, actorId: string) {

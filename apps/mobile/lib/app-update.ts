@@ -15,11 +15,13 @@ export type LatestAppRelease = {
   buildNumber: number;
   releaseNotes?: string | null;
   publishedAt?: string | null;
+  minSupportedBuild?: number | null;
 };
 
 export type AppUpdateCheckResult =
   | { status: 'up_to_date'; localBuildNumber: number; latest: LatestAppRelease }
   | { status: 'update_available'; localBuildNumber: number; latest: LatestAppRelease }
+  | { status: 'update_required'; localBuildNumber: number; latest: LatestAppRelease }
   | { status: 'skipped'; reason: 'platform' | 'no_local_build' | 'throttled' | 'network' };
 
 function getApiBaseUrl(): string {
@@ -82,6 +84,11 @@ export async function checkAppUpdate(options?: { force?: boolean }): Promise<App
 
   try {
     const latest = await fetchLatestRelease();
+
+    if (latest?.minSupportedBuild && localBuildNumber < latest.minSupportedBuild) {
+      return { status: 'update_required', localBuildNumber, latest };
+    }
+
     await markChecked();
 
     if (!latest) {

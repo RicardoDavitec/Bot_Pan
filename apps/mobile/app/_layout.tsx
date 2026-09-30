@@ -42,6 +42,7 @@ function RootLayoutContent() {
   const [updatePrompt, setUpdatePrompt] = useState<{
     latest: LatestAppRelease;
     localBuildNumber: number;
+    required?: boolean;
   } | null>(null);
 
   useEffect(() => {
@@ -54,10 +55,11 @@ function RootLayoutContent() {
 
   useEffect(() => {
     void checkAppUpdate().then((result) => {
-      if (result.status === 'update_available') {
+      if (result.status === 'update_available' || result.status === 'update_required') {
         setUpdatePrompt({
           latest: result.latest,
           localBuildNumber: result.localBuildNumber,
+          required: result.status === 'update_required',
         });
       }
     });
@@ -240,6 +242,7 @@ function RootLayoutContent() {
           visible
           latest={updatePrompt.latest}
           localBuildNumber={updatePrompt.localBuildNumber}
+          required={updatePrompt.required}
           onDismiss={() => setUpdatePrompt(null)}
         />
       ) : null}

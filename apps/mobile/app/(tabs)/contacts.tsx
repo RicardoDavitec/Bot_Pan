@@ -70,7 +70,7 @@ function PeopleSwitch({
 
 export default function ContactsScreen() {
   const params = useLocalSearchParams<{ aba?: string }>();
-  const [supportOnly, setSupportOnly] = useState<boolean | null>(null);
+  const [contatoOnly, setContatoOnly] = useState<boolean | null>(null);
   const [managesCaregivers, setManagesCaregivers] = useState(false);
   const [segment, setSegment] = useState<'contacts' | 'caregivers'>('contacts');
   const [list, setList] = useState<Contact[]>([]);
@@ -103,8 +103,8 @@ export default function ContactsScreen() {
     else setRefreshing(true);
     auth.me()
       .then(async (user) => {
-        const isSupportOnly = isContatoOnly(user);
-        setSupportOnly(isSupportOnly);
+        const onlyContato = isContatoOnly(user);
+        setContatoOnly(onlyContato);
         const healthSelf = isTitular(user) && hasHealth(user);
         if (healthSelf) {
           setManagesCaregivers(true);
@@ -114,7 +114,7 @@ export default function ContactsScreen() {
         } else {
           setManagesCaregivers(false);
         }
-        if (isSupportOnly) {
+        if (onlyContato) {
           return contactsApi.listPeers().then((groups) => {
             setPeerGroups(groups);
             setList([]);
@@ -336,7 +336,7 @@ export default function ContactsScreen() {
     );
   }
 
-  if (error && list.length === 0 && supportOnly !== true) {
+  if (error && list.length === 0 && contatoOnly !== true) {
     return (
       <View style={[styles.centered, { padding: 24 }]}>
         <Text style={styles.error}>{error}</Text>
@@ -356,7 +356,7 @@ export default function ContactsScreen() {
     );
   }
 
-  if (supportOnly === true) {
+  if (contatoOnly === true) {
     return (
       <ScrollView
         style={styles.container}
@@ -368,15 +368,15 @@ export default function ContactsScreen() {
         }
       >
         {managesCaregivers ? <PeopleSwitch value={segment} onChange={setSegment} /> : null}
-        <Text style={styles.supportOnlyHeader}>Contatos de emergencia vinculados</Text>
-        <Text style={styles.supportOnlyIntro}>
+        <Text style={styles.contatoOnlyHeader}>Contatos de emergencia vinculados</Text>
+        <Text style={styles.contatoOnlyIntro}>
           Outras pessoas que também são contato de quem te cadastrou.
         </Text>
         {peerGroups.length === 0 ? (
-          <View style={styles.supportOnlyCard}>
+          <View style={styles.contatoOnlyCard}>
             <Ionicons name="people-outline" size={56} color={colors.primary} style={{ marginBottom: spacing.md, opacity: 0.9 }} />
-            <Text style={styles.supportOnlyTitle}>Nenhum co-contato disponivel</Text>
-            <Text style={styles.supportOnlyText}>
+            <Text style={styles.contatoOnlyTitle}>Nenhum co-contato disponivel</Text>
+            <Text style={styles.contatoOnlyText}>
               Voce ainda nao tem outros contatos de emergencia visiveis para as pessoas que te cadastraram.
             </Text>
           </View>
@@ -722,9 +722,9 @@ const styles = StyleSheet.create({
   },
   subtitle: { ...typography.bodySmall, color: colors.gray },
   error: { ...typography.bodySmall, color: colors.error, marginBottom: spacing.md },
-  supportOnlyHeader: { ...typography.section, color: colors.text, marginBottom: spacing.xs },
-  supportOnlyIntro: { ...typography.bodySmall, color: colors.gray, marginBottom: spacing.lg, lineHeight: 22 },
-  supportOnlyCard: {
+  contatoOnlyHeader: { ...typography.section, color: colors.text, marginBottom: spacing.xs },
+  contatoOnlyIntro: { ...typography.bodySmall, color: colors.gray, marginBottom: spacing.lg, lineHeight: 22 },
+  contatoOnlyCard: {
     ...cardStyle,
     justifyContent: 'center',
     alignItems: 'center',
@@ -732,8 +732,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     backgroundColor: colors.cardBg,
   },
-  supportOnlyTitle: { ...typography.section, color: colors.text, marginBottom: spacing.sm, textAlign: 'center' },
-  supportOnlyText: { ...typography.bodySmall, color: colors.gray, textAlign: 'center', lineHeight: 22 },
+  contatoOnlyTitle: { ...typography.section, color: colors.text, marginBottom: spacing.sm, textAlign: 'center' },
+  contatoOnlyText: { ...typography.bodySmall, color: colors.gray, textAlign: 'center', lineHeight: 22 },
   peerGroupCard: { ...cardStyle, padding: spacing.lg, marginBottom: spacing.md },
   peerGroupTitle: { ...typography.section, color: colors.text, marginBottom: spacing.sm },
   peerCard: {

@@ -607,7 +607,7 @@ export const contacts = {
 };
 
 export const deviceTokens = {
-  /** Registra o token do dispositivo; o backend usa o userId do JWT (ownerType USER). */
+  /** Registra o token do dispositivo; o backend usa o userId do JWT. */
   register: (data: {
     token: string;
     platform: 'android' | 'ios' | 'web';

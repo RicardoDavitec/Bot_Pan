@@ -56,8 +56,8 @@ export type MockContact = {
   email: string;
   phone: string;
   contactUserId: string | null;
-  leaveJustification?: string | null;
-  leftAt?: string | null;
+  endReason?: string | null;
+  endedAt?: string | null;
   createdAt: string;
   contactUser?: {
     id: string;
@@ -148,7 +148,8 @@ export type MockAppRelease = {
   sha256: string;
   releaseNotes?: string | null;
   storeUploadStatus?: string | null;
-  targetAudience: string;
+  audienceRoles: string[];
+  audienceContacts: boolean;
   published: boolean;
   publishedAt?: string | null;
   source: string;
@@ -386,7 +387,8 @@ function createDefaultAppReleases(): MockAppRelease[] {
       fileSize: 28_400_000,
       sha256: 'a1b2c3d4e5f6789012345678901234567890abcdef1234567890abcdef123456',
       releaseNotes: 'Correcoes de push e fluxo de panico.',
-      targetAudience: 'ALL',
+      audienceRoles: [],
+      audienceContacts: false,
       published: true,
       publishedAt: new Date(now - 86400000).toISOString(),
       source: 'PANEL_UPLOAD',
@@ -403,7 +405,8 @@ function createDefaultAppReleases(): MockAppRelease[] {
       fileName: 'bot_pan_vitaguard_v2.08_vc35_22-06-26_13-39.apk',
       fileSize: 27_900_000,
       sha256: 'fedcba0987654321fedcba0987654321fedcba0987654321fedcba0987654321',
-      targetAudience: 'USER',
+      audienceRoles: ['TITULAR'],
+      audienceContacts: false,
       published: false,
       source: 'PANEL_UPLOAD',
       createdAt: new Date(now - 172800000).toISOString(),
@@ -419,7 +422,8 @@ function createDefaultAppReleases(): MockAppRelease[] {
       fileName: 'bot_pan_mainline_v2.05_vc17_17-06-26_09-59.apk',
       fileSize: 26_500_000,
       sha256: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
-      targetAudience: 'CONTACT',
+      audienceRoles: ['CONTATO'],
+      audienceContacts: true,
       published: true,
       publishedAt: new Date(now - 604800000).toISOString(),
       source: 'PANEL_UPLOAD',
@@ -438,7 +442,8 @@ function createDefaultAppReleases(): MockAppRelease[] {
       fileSize: 22_100_000,
       sha256: 'aaaabbbbccccddddeeeeffffaaaabbbbccccddddeeeeffffaaaabbbbccccdddd',
       storeUploadStatus: 'UPLOADED',
-      targetAudience: 'ALL',
+      audienceRoles: [],
+      audienceContacts: false,
       published: false,
       source: 'PANEL_UPLOAD',
       createdAt: new Date(now - 43200000).toISOString(),
@@ -456,7 +461,8 @@ function createDefaultAppReleases(): MockAppRelease[] {
       fileSize: 31_200_000,
       sha256: 'ffffeeeeddddccccbbbbaaaa9999888877776666555544443333222211110000',
       storeUploadStatus: 'PENDING',
-      targetAudience: 'ALL',
+      audienceRoles: [],
+      audienceContacts: false,
       published: false,
       source: 'PANEL_UPLOAD',
       createdAt: new Date(now - 259200000).toISOString(),
@@ -481,7 +487,8 @@ function createManyAppReleases(count: number): MockAppRelease[] {
       fileSize: 27_000_000 + i * 120_000,
       sha256: `${String(i).padStart(64, '0')}`,
       releaseNotes: i % 4 === 0 ? 'Release de teste com notas extensas para validar quebra de linha na tabela.' : null,
-      targetAudience: i % 2 === 0 ? 'ALL' : 'USER',
+      audienceRoles: i % 2 === 0 ? [] : ['TITULAR'],
+      audienceContacts: false,
       published: i % 5 !== 0,
       publishedAt: i % 5 !== 0 ? new Date(Date.now() - i * 3600000).toISOString() : null,
       source: 'PANEL_UPLOAD',

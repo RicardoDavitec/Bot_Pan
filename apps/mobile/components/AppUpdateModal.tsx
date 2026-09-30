@@ -8,10 +8,12 @@ type Props = {
   visible: boolean;
   latest: LatestAppRelease;
   localBuildNumber: number;
+  /** Build abaixo do `minSupportedBuild`: sem «Agora nao». */
+  required?: boolean;
   onDismiss: () => void;
 };
 
-export function AppUpdateModal({ visible, latest, localBuildNumber, onDismiss }: Props) {
+export function AppUpdateModal({ visible, latest, localBuildNumber, required, onDismiss }: Props) {
   async function openDownloadPage() {
     const url = getAppDownloadUrl();
     const canOpen = await Linking.canOpenURL(url);
@@ -21,16 +23,17 @@ export function AppUpdateModal({ visible, latest, localBuildNumber, onDismiss }:
   }
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onDismiss}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={required ? () => undefined : onDismiss}>
       <View style={styles.backdrop}>
         <View style={styles.card}>
           <View style={styles.header}>
             <Ionicons name="cloud-download-outline" size={28} color={colors.primary} />
-            <Text style={styles.title}>Atualizacao disponivel</Text>
+            <Text style={styles.title}>{required ? 'Atualizacao obrigatoria' : 'Atualizacao disponivel'}</Text>
           </View>
           <Text style={styles.body}>
             Ha uma versao mais recente do app: {latest.version} (build {latest.buildNumber}).
             Voce esta usando build {localBuildNumber}.
+            {required ? ' Esta versao nao e mais suportada pelo servidor; atualize para continuar.' : ''}
           </Text>
           {latest.releaseNotes ? (
             <ScrollView style={styles.notesBox}>
@@ -42,9 +45,11 @@ export function AppUpdateModal({ visible, latest, localBuildNumber, onDismiss }:
             Baixe o APK pelo portal web (login com a mesma conta) e instale por cima da versao atual.
           </Text>
           <View style={styles.actions}>
-            <TouchableOpacity style={styles.secondaryButton} onPress={onDismiss}>
-              <Text style={styles.secondaryText}>Agora nao</Text>
-            </TouchableOpacity>
+            {required ? null : (
+              <TouchableOpacity style={styles.secondaryButton} onPress={onDismiss}>
+                <Text style={styles.secondaryText}>Agora nao</Text>
+              </TouchableOpacity>
+            )}
             <TouchableOpacity style={styles.primaryButton} onPress={() => void openDownloadPage()}>
               <Text style={styles.primaryText}>Abrir download</Text>
             </TouchableOpacity>

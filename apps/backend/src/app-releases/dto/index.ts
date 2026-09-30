@@ -1,5 +1,7 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
+  ArrayUnique,
+  IsArray,
   IsBoolean,
   IsIn,
   IsInt,
@@ -7,6 +9,17 @@ import {
   IsString,
   Min,
 } from 'class-validator';
+
+const AUDIENCE_ROLES = ['TITULAR', 'CONTATO', 'CUIDADOR', 'OPERADOR'] as const;
+type AudienceRole = (typeof AUDIENCE_ROLES)[number];
+
+function toRoleList(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  return value
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
 
 export class CreateAppReleaseDto {
   @IsString()
@@ -39,9 +52,18 @@ export class CreateAppReleaseDto {
   @IsString()
   releaseNotes?: string;
 
+  /** Multipart envia lista separada por vírgula; vazio = todos os perfis. */
   @IsOptional()
-  @IsIn(['ALL', 'USER', 'CONTACT'])
-  targetAudience?: 'ALL' | 'USER' | 'CONTACT';
+  @Transform(({ value }) => toRoleList(value))
+  @IsArray()
+  @ArrayUnique()
+  @IsIn(AUDIENCE_ROLES, { each: true })
+  audienceRoles?: AudienceRole[];
+
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value === 'true' : value))
+  @IsBoolean()
+  audienceContacts?: boolean;
 
   @IsOptional()
   published?: boolean | string;
@@ -57,8 +79,14 @@ export class UpdateAppReleaseDto {
   releaseNotes?: string;
 
   @IsOptional()
-  @IsIn(['ALL', 'USER', 'CONTACT'])
-  targetAudience?: 'ALL' | 'USER' | 'CONTACT';
+  @IsArray()
+  @ArrayUnique()
+  @IsIn(AUDIENCE_ROLES, { each: true })
+  audienceRoles?: AudienceRole[];
+
+  @IsOptional()
+  @IsBoolean()
+  audienceContacts?: boolean;
 
   @IsOptional()
   @IsBoolean()
