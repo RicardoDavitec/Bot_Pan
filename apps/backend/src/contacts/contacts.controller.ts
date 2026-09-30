@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Request,
   UseGuards,
 } from '@nestjs/common';
@@ -96,11 +97,18 @@ export class ContactsController {
     return this.contactsService.leaveAsContact(req.user.id, id, dto);
   }
 
-  @Get('lookup-by-cpf/:cpf')
-  @ApiOperation({ summary: 'Verifica existência de usuário por CPF (lookup) - uso para preenchimento de contato' })
-  @ApiResponse({ status: 200, description: 'Resultado do lookup' })
-  lookupByCpf(@Request() req: { user: { id: string } }, @Param('cpf') cpf: string) {
-    return this.contactsService.lookupByCpf(cpf);
+  @Get('search')
+  @ApiOperation({ summary: 'Busca pessoa por nome (exato, depois similar); só nome e município; 2 buscas / 15 min' })
+  @ApiResponse({ status: 200, description: 'Até 5 resultados' })
+  @ApiResponse({ status: 429, description: 'Limite de buscas; usar entrada manual' })
+  search(@Request() req: { user: { id: string } }, @Query('name') name?: string) {
+    return this.contactsService.search(req.user.id, name);
+  }
+
+  @Get('search/:id/preview')
+  @ApiOperation({ summary: 'Dados da pessoa escolhida na busca, para preencher o formulário' })
+  searchPreview(@Request() req: { user: { id: string } }, @Param('id') id: string) {
+    return this.contactsService.searchPreview(req.user.id, id);
   }
 
   @Get('peers')

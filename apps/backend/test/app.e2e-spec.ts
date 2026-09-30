@@ -28,6 +28,10 @@ type PrismaMock = {
     findFirst: jest.Mock;
     deleteMany: jest.Mock;
   };
+  contactSearchLog: {
+    count: jest.Mock;
+    create: jest.Mock;
+  };
 };
 
 describe('Backend e2e', () => {
@@ -46,6 +50,10 @@ describe('Backend e2e', () => {
       create: jest.fn(),
       findFirst: jest.fn(),
       deleteMany: jest.fn(),
+    },
+    contactSearchLog: {
+      count: jest.fn(),
+      create: jest.fn(),
     },
   };
 
@@ -102,28 +110,22 @@ describe('Backend e2e', () => {
     expect(prismaMock.$queryRaw).toHaveBeenCalledTimes(1);
   });
 
-  it('GET /contacts/lookup-by-cpf/:cpf returns existence info', async () => {
-    // Primeiro mock da autenticação via JwtStrategy -> AuthService.validateJwt
+  it('GET /contacts/search returns only id, name and city', async () => {
     prismaMock.user.findUnique.mockResolvedValueOnce({ id: 'user-1', accountStatus: 'ACTIVE' });
-
-    // Segundo mock para a busca por CPF no serviço de lookup
-    prismaMock.user.findUnique.mockResolvedValueOnce({ id: 'user-2', name: 'João Silva', email: 'joao@example.com', accountStatus: 'ACTIVE' });
+    prismaMock.user.findUnique.mockResolvedValueOnce({ role: 'TITULAR' });
+    prismaMock.contactSearchLog.count.mockResolvedValueOnce(0);
+    prismaMock.$queryRaw.mockResolvedValueOnce([
+      { id: 'user-2', name: 'João Silva', city: 'Franca', cpf: '12345678901', phone: '16999999999', email: 'joao@example.com' },
+    ]);
+    prismaMock.contactSearchLog.create.mockResolvedValueOnce({});
 
     const token = jwt.sign({ sub: 'user-1' }, process.env.JWT_SECRET || 'test-secret');
-
-    const response = await fetch(`${baseUrl}/contacts/lookup-by-cpf/12345678901`, {
-      method: 'GET',
+    const response = await fetch(`${baseUrl}/contacts/search?name=${encodeURIComponent('João Silva')}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
 
     expect(response.status).toBe(200);
-    const body = await response.json();
-    expect(body).toEqual({
-      exists: true,
-      contactUserId: 'user-2',
-      name: 'João Silva',
-      email: 'joao@example.com',
-    });
+    await expect(response.json()).resolves.toEqual([{ id: 'user-2', name: 'João Silva', city: 'Franca' }]);
   });
 
   it('POST /auth/register validates payload', async () => {

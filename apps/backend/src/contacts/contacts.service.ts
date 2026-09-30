@@ -1,16 +1,41 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { normalizeEmail } from '../auth/auth-credentials.util';
+import { isTitular } from '../auth/profile';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateContactDto, UpdateContactDto } from './dto';
 import { LeaveContactRoleDto } from './dto/leave-contact-role.dto';
 
 const OPEN_STATUSES = ['PENDENTE', 'ATIVO'] as const;
+
+export const CONTACT_SEARCH_MAX_PER_WINDOW = 2;
+export const CONTACT_SEARCH_WINDOW_MS = 15 * 60 * 1000;
+const CONTACT_SEARCH_LIMIT = 5;
+
+export type ContactSearchResult = { id: string; name: string; city: string | null };
+
+/** Nome para busca: pelo menos duas palavras ou cinco letras. */
+export function normalizeSearchName(raw: string | undefined): string {
+  const name = (raw ?? '').trim().replace(/\s+/g, ' ');
+  const letters = name.replace(/[^\p{L}]/gu, '').length;
+  if (name.split(' ').length < 2 && letters < 5) {
+    throw new BadRequestException('Digite pelo menos duas palavras ou cinco letras do nome.');
+  }
+  return name.slice(0, 120);
+}
+
+function searchMinSimilarity(): number {
+  const value = Number(process.env.CONTACT_SEARCH_MIN_SIMILARITY);
+  return Number.isFinite(value) && value > 0 && value < 1 ? value : 0.4;
+}
 
 const linkSelect = {
   id: true,
@@ -77,28 +102,73 @@ function toContactView(link: LinkRow) {
 export class ContactsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async lookupByCpf(cpf: string) {
-    const digits = cpf.replace(/\D/g, '');
-    if (digits.length !== 11) {
-      return { exists: false };
-    }
+  /**
+   * Busca por nome em toda a base ativa (exceto o próprio e quem já tem vínculo aberto):
+   * exato sem acento/caixa primeiro; senão similaridade `pg_trgm`. No máximo duas buscas
+   * por titular a cada 15 min. Devolve só nome e município.
+   */
+  async search(ownerUserId: string, rawName: string | undefined): Promise<ContactSearchResult[]> {
+    await this.ensureTitular(ownerUserId);
+    const name = normalizeSearchName(rawName);
 
-    const user = await this.prisma.user.findUnique({
-      where: { cpf: digits },
-      select: { id: true, name: true, email: true, phone: true, accountStatus: true },
+    const recent = await this.prisma.contactSearchLog.count({
+      where: { ownerUserId, createdAt: { gte: new Date(Date.now() - CONTACT_SEARCH_WINDOW_MS) } },
     });
-
-    if (!user || user.accountStatus === 'INACTIVE' || user.accountStatus === 'REJECTED') {
-      return { exists: false };
+    if (recent >= CONTACT_SEARCH_MAX_PER_WINDOW) {
+      throw new HttpException(
+        'Limite de duas buscas atingido. Use a entrada manual do contato.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
 
-    return {
-      exists: true,
-      contactUserId: user.id,
-      name: user.name,
-      email: user.email,
-      phone: user.phone ?? undefined,
-    };
+    let results = await this.prisma.$queryRaw<ContactSearchResult[]>`
+      SELECT u.id, u.name, u.city FROM "User" u
+      WHERE u.account_status = 'ACTIVE' AND u.id <> ${ownerUserId}
+        AND NOT EXISTS (
+          SELECT 1 FROM "EmergencyContact" ec
+          WHERE ec.user_id = ${ownerUserId} AND ec.contact_user_id = u.id AND ec.status IN ('PENDENTE', 'ATIVO'))
+        AND f_unaccent_lower(u.name) = f_unaccent_lower(${name})
+      ORDER BY u.name
+      LIMIT ${CONTACT_SEARCH_LIMIT}`;
+
+    if (results.length === 0) {
+      results = await this.prisma.$queryRaw<ContactSearchResult[]>`
+        SELECT u.id, u.name, u.city FROM "User" u
+        WHERE u.account_status = 'ACTIVE' AND u.id <> ${ownerUserId}
+          AND NOT EXISTS (
+            SELECT 1 FROM "EmergencyContact" ec
+            WHERE ec.user_id = ${ownerUserId} AND ec.contact_user_id = u.id AND ec.status IN ('PENDENTE', 'ATIVO'))
+          AND similarity(f_unaccent_lower(u.name), f_unaccent_lower(${name})) >= ${searchMinSimilarity()}
+        ORDER BY similarity(f_unaccent_lower(u.name), f_unaccent_lower(${name})) DESC, u.name
+        LIMIT ${CONTACT_SEARCH_LIMIT}`;
+    }
+
+    await this.prisma.contactSearchLog.create({
+      data: { ownerUserId, query: name, resultCount: results.length },
+    });
+    return results.map((r) => ({ id: r.id, name: r.name, city: r.city ?? null }));
+  }
+
+  /** Dados para o formulário, só depois da escolha na busca; registra a importação. */
+  async searchPreview(ownerUserId: string, contactUserId: string) {
+    await this.ensureTitular(ownerUserId);
+    if (contactUserId === ownerUserId) {
+      throw new BadRequestException('Você não pode se adicionar como contato.');
+    }
+    const user = await this.prisma.user.findFirst({
+      where: { id: contactUserId, accountStatus: 'ACTIVE' },
+      select: { id: true, name: true, phone: true, email: true },
+    });
+    if (!user) throw new NotFoundException('Pessoa não encontrada');
+    await this.prisma.auditLog.create({
+      data: {
+        userId: ownerUserId,
+        action: 'CONTACT_DATA_IMPORTED',
+        entityType: 'USER',
+        entityId: user.id,
+      },
+    });
+    return { id: user.id, name: user.name, phone: user.phone ?? '', email: user.email };
   }
 
   /** Titular convida um usuário existente; o vínculo nasce PENDENTE até o aceite. */
@@ -405,6 +475,17 @@ export class ContactsService {
       );
     }
     return id;
+  }
+
+  private async ensureTitular(ownerUserId: string) {
+    const owner = await this.prisma.user.findUnique({
+      where: { id: ownerUserId },
+      select: { role: true },
+    });
+    if (!owner) throw new NotFoundException('Usuário não encontrado');
+    if (!isTitular(owner)) {
+      throw new ForbiddenException('Só titulares cadastram contatos de emergência.');
+    }
   }
 
   private async ensureOwnerExists(ownerUserId: string) {

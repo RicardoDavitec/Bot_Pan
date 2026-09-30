@@ -161,11 +161,13 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 
 ### PF3 — Vínculo de contato
 
-- [ ] **PF3** Titular escolhe qualquer usuário da base ou convida quem ainda não tem conta; o vínculo só vale após aceite, que liga `contact = true` no convidado.
+- [~] **PF3** Titular escolhe qualquer usuário da base ou convida quem ainda não tem conta; o vínculo só vale após aceite, que liga `contact = true` no convidado.
   Detalhe: [`anexos/PF3_vinculo_contato-29_09_26.md`](./anexos/PF3_vinculo_contato-29_09_26.md)
-  - [ ] **PF3.P1** `GET /contacts/search?name=`: nome exato (sem acento, sem caixa) primeiro; se não houver, similaridade (`pg_trgm`, limiar configurável) com até 5 resultados. Universo: **toda a base** de usuários ativos (com ou sem `contact`), exceto o próprio e os já vinculados; escolher alguém com `contact = false` gera convite, e o aceite liga `contact = true`. Resultado mostra só nome e município. **No máximo duas buscas** por inclusão (contadas no backend por titular, janela de 15 min); depois disso, só entrada manual. Dados (nome, telefone, e-mail) são importados para o formulário **apenas após a escolha**.
+  <!-- glpi: plan_start="2026-10-08 08:00" plan_end="2026-10-16 18:00" real_start="2026-09-30 11:35" -->
+  - [x] **PF3.P1** `GET /contacts/search?name=`: nome exato (sem acento, sem caixa) primeiro; se não houver, similaridade (`pg_trgm`, limiar configurável) com até 5 resultados. Universo: **toda a base** de usuários ativos (com ou sem `contact`), exceto o próprio e os já vinculados; escolher alguém com `contact = false` gera convite, e o aceite liga `contact = true`. Resultado mostra só nome e município. **No máximo duas buscas** por inclusão (contadas no backend por titular, janela de 15 min); depois disso, só entrada manual. Dados (nome, telefone, e-mail) são importados para o formulário **apenas após a escolha**.
     Critério: testes de exato, similar, limite de duas buscas e ausência de CPF/telefone/e-mail na lista.
-    <!-- glpi: plan_start="2026-10-08 08:00" plan_end="2026-10-09 18:00" -->
+    Feito: `GET /contacts/search?name=` (só titular; mínimo 2 palavras ou 5 letras; exato por `f_unaccent_lower`, senão `similarity >= CONTACT_SEARCH_MIN_SIMILARITY` (padrão 0,4), até 5; `ContactSearchLog` conta 2 buscas / 15 min → 429) e `GET /contacts/search/:id/preview` (nome, celular, e-mail + `AuditLog CONTACT_DATA_IMPORTED`). Removido `GET /contacts/lookup-by-cpf`. `contacts-search.spec.ts` (7 casos) e e2e da busca sem CPF/telefone/e-mail.
+    <!-- glpi: plan_start="2026-10-08 08:00" plan_end="2026-10-09 18:00" real_start="2026-09-30 11:35" real_end="2026-09-30 11:37" -->
   - [ ] **PF3.P2** Entrada manual (nome, celular, e-mail, CPF opcional) e edição livre dos dados antes de enviar. Quem não tem conta recebe **convite** (`ContactInvite`, SMS + e-mail) com link para «Solicitar cadastro» já com perfil Contato. Ao se cadastrar (qualquer perfil) com o mesmo celular ou CPF, o convite vira vínculo `PENDENTE`.
     Critério: convite → cadastro → vínculo pendente em aparelho limpo.
     <!-- glpi: plan_start="2026-10-12 08:00" plan_end="2026-10-13 18:00" -->
