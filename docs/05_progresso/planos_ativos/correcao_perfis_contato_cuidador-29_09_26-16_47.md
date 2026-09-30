@@ -141,12 +141,14 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 - [~] **PF2** Mesmo caminho de cadastro e acesso para todos os perfis.
   Detalhe: [`anexos/PF0_schema_perfis-30_09_26.md`](./anexos/PF0_schema_perfis-30_09_26.md) (§ Cadastro)
   <!-- glpi: plan_start="2026-10-05 08:00" plan_end="2026-10-09 18:00" real_start="2026-09-30 11:20" -->
-  - [~] **PF2.P1** «Não possui acesso? Solicitar cadastro» (web `signup-page.tsx`, na sequência da tela de login) e cadastro do APK: listbox Perfil com **Usuário pânico, Usuário saúde, Usuário pânico & saúde, Contato, Cuidador**. Contato grava `role = CONTATO`, `contact = true`, `service` nulo; Cuidador grava `role = CUIDADOR` + `CaregiverProfile`. Campo **justificativa** (PF5.P3). Aceitar `?perfil=CONTATO&convite=<código>` vindo do convite (PF3.P2).
+  - [x] **PF2.P1** «Não possui acesso? Solicitar cadastro» (web `signup-page.tsx`, na sequência da tela de login) e cadastro do APK: listbox Perfil com **Usuário pânico, Usuário saúde, Usuário pânico & saúde, Contato, Cuidador**. Contato grava `role = CONTATO`, `contact = true`, `service` nulo; Cuidador grava `role = CUIDADOR` + `CaregiverProfile`. Campo **justificativa** (PF5.P3). Aceitar `?perfil=CONTATO&convite=<código>` vindo do convite (PF3.P2).
     Critério: cadastro de cada perfil pela web e pelo APK chega à fila de aprovação com perfil e justificativa.
-    <!-- glpi: plan_start="2026-10-05 08:00" plan_end="2026-10-07 18:00" -->
-  - [ ] **PF2.P2** Painel (usuários e pendentes): combo com os nove perfis da tabela «Perfis alvo» + chave **«Também é contato»**. Perfil Contato ⇒ chave marcada e travada. O operador pode estender o papel de contato a qualquer usuário.
+    Feito: web e APK com os cinco perfis, justificativa (até 500) e parâmetros `perfil`/`convite`; `RegisterDto.inviteCode` → `ContactsService.consumeInviteCode` cria vínculo `PENDENTE` titular → nova conta e consome o convite (código inválido, expirado ou já usado não bloqueia o cadastro); fila de pendentes mostra a justificativa sob o nome e pré-seleciona o perfil pedido. `contacts-invite.spec.ts` (6 casos).
+    <!-- glpi: plan_start="2026-10-05 08:00" plan_end="2026-10-07 18:00" real_start="2026-09-30 11:20" real_end="2026-09-30 11:35" -->
+  - [x] **PF2.P2** Painel (usuários e pendentes): combo com os nove perfis da tabela «Perfis alvo» + chave **«Também é contato»**. Perfil Contato ⇒ chave marcada e travada. O operador pode estender o papel de contato a qualquer usuário.
     Critério: editar qualquer usuário preserva `contact`; desmarcar encerra vínculos (PF3.P4).
-    <!-- glpi: plan_start="2026-10-07 08:00" plan_end="2026-10-08 18:00" -->
+    Feito: componente `ContactToggle` (web) em novo usuário, edição, aprovação na tela Usuários e na tela Pendentes; `contactForRole` no `lib/profile.ts`; desmarcar pede confirmação e o backend encerra vínculos `PENDENTE`/`ATIVO` do usuário como contato (`endedBy = OPERADOR`). `users-contact.spec.ts` (5 casos: preserva ao editar e ao trocar perfil, estende, desmarca com cascata, Contato travado).
+    <!-- glpi: plan_start="2026-10-07 08:00" plan_end="2026-10-08 18:00" real_start="2026-09-30 11:36" real_end="2026-09-30 11:50" -->
   - [ ] **PF2.P3** Toda conta nasce com senha definida pela própria pessoa (cadastro) ou, no cadastro assistido pelo operador, com senha temporária + `mustChangePassword`. Nenhum fluxo cria `User` em nome de terceiros com senha padrão.
     Critério: `rg "Trocar123|INVITED_INITIAL"` vazio; `registrationSource = INVITED` deixa de ser gravado.
     <!-- glpi: plan_start="2026-10-08 08:00" plan_end="2026-10-09 12:00" -->

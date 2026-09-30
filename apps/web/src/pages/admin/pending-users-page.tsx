@@ -3,7 +3,8 @@ import { useAuth } from '../../auth/auth-context';
 import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 import { SigsPatientSearchModal } from '../../components/sigs/sigs-patient-search-modal';
 import { uiGlyph } from '../../lib/ui-glyphs';
-import { isStaff } from '../../lib/profile';
+import { contactForRole, isStaff } from '../../lib/profile';
+import { ContactToggle } from '../../components/admin/contact-toggle';
 import {
   approvalProfileOptionsForActor,
   isStaffProfileOption,
@@ -20,13 +21,14 @@ interface PendingUser {
   phone?: string | null;
   role: string;
   service?: string | null;
+  contact?: boolean;
   signupJustification?: string | null;
   sigsMatricula?: string | null;
   registrationSource: string;
   createdAt: string;
 }
 
-type Draft = { profile: UserProfileOption | ''; sigsMatricula: string };
+type Draft = { profile: UserProfileOption | ''; contact: boolean; sigsMatricula: string };
 
 function requestedProfile(row: { role: string; service?: string | null }): UserProfileOption | '' {
   const option = userToProfileOption(row);
@@ -58,6 +60,7 @@ export function PendingUsersPage() {
             row.id,
             {
               profile: requestedProfile(row),
+              contact: row.contact === true,
               sigsMatricula: row.sigsMatricula ?? '',
             },
           ]),
@@ -94,7 +97,7 @@ export function PendingUsersPage() {
         body: JSON.stringify({
           accountStatus: status,
           ...(status === 'ACTIVE'
-            ? { role: payload.role, service: payload.service }
+            ? { role: payload.role, service: payload.service, contact: contactForRole(payload.role, draft?.contact) }
             : {}),
           sigsMatricula: draft?.sigsMatricula || undefined,
         }),
@@ -144,8 +147,9 @@ export function PendingUsersPage() {
             </thead>
             <tbody>
               {users.map((u) => {
-                const draft = drafts[u.id] ?? {
+                const draft: Draft = drafts[u.id] ?? {
                   profile: requestedProfile(u),
+                  contact: u.contact === true,
                   sigsMatricula: u.sigsMatricula ?? '',
                 };
                 const needsSigs = draft.profile
@@ -180,6 +184,13 @@ export function PendingUsersPage() {
                           </option>
                         ))}
                       </select>
+                      {draft.profile ? (
+                        <ContactToggle
+                          role={profileToPayload(draft.profile).role}
+                          checked={draft.contact}
+                          onChange={(contact) => setDrafts((prev) => ({ ...prev, [u.id]: { ...draft, contact } }))}
+                        />
+                      ) : null}
                     </td>
                     <td>
                       {needsSigs ? (
@@ -246,7 +257,7 @@ export function PendingUsersPage() {
           setDrafts((prev) => ({
             ...prev,
             [sigsTarget]: {
-              ...(prev[sigsTarget] ?? { profile: 'USER_PANIC', sigsMatricula: '' }),
+              ...(prev[sigsTarget] ?? { profile: 'USER_PANIC', contact: false, sigsMatricula: '' }),
               sigsMatricula: patient.matricula,
             },
           }));

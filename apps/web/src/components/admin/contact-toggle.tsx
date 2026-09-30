@@ -1,0 +1,24 @@
+import { contactForRole } from '../../lib/profile';
+
+type Props = {
+  role: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (next: boolean) => void;
+};
+
+/** Chave «Também é contato»; perfil Contato fica marcado e travado. */
+export function ContactToggle({ role, checked, disabled, onChange }: Props) {
+  const locked = role === 'CONTATO';
+  return (
+    <label className="row small" title={locked ? 'Perfil Contato é sempre contato' : undefined}>
+      <input
+        type="checkbox"
+        checked={contactForRole(role, checked)}
+        disabled={disabled || locked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      Também é contato
+    </label>
+  );
+}

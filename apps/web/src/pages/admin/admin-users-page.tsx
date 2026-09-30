@@ -2,7 +2,8 @@ import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
 import { canEditManagedUser, getAdminBranch } from '../../admin/permissions';
 import type { AccountStatus } from '../../auth/types';
-import { hasHealth, isMaster, isStaff, isTitular, type UserRole, type UserService } from '../../lib/profile';
+import { contactForRole, hasHealth, isMaster, isStaff, isTitular, type UserRole, type UserService } from '../../lib/profile';
+import { ContactToggle } from '../../components/admin/contact-toggle';
 import { CrudFilterBox, CrudFilterField, FitWidthSelect } from '../../components/admin/crud-filter-box';
 import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 import { UserSearchField } from '../../components/admin/user-search-field';
@@ -53,6 +54,7 @@ type NewUserForm = {
   phone: string;
   password: string;
   profile: UserProfileOption;
+  contact: boolean;
   accountStatus: AccountStatus;
   sigsMatricula: string;
   cep: string;
@@ -70,9 +72,12 @@ type DraftEdit = {
   cpf: string;
   phone: string;
   profile: UserProfileOption;
+  contact: boolean;
   accountStatus: AccountStatus;
   sigsMatricula: string;
 };
+
+type PendingDraft = { profile: UserProfileOption | ''; contact: boolean; sigsMatricula: string };
 
 const INITIAL_USER_FORM: NewUserForm = {
   name: '',
@@ -81,6 +86,7 @@ const INITIAL_USER_FORM: NewUserForm = {
   phone: '',
   password: '',
   profile: 'USER_PANIC',
+  contact: false,
   accountStatus: 'ACTIVE',
   sigsMatricula: '',
   cep: '',
@@ -125,9 +131,7 @@ export function AdminUsersPage() {
   const { apiClient, user } = useAuth();
   const [users, setUsers] = useState<UserItem[]>([]);
   const [pendingUsers, setPendingUsers] = useState<UserItem[]>([]);
-  const [pendingDrafts, setPendingDrafts] = useState<
-    Record<string, { profile: UserProfileOption | ''; sigsMatricula: string }>
-  >({});
+  const [pendingDrafts, setPendingDrafts] = useState<Record<string, PendingDraft>>({});
   const [tokens, setTokens] = useState<DeviceTokenItem[]>([]);
   const [selectedUserId, setSelectedUserId] = useState('');
   const [query, setQuery] = useState('');
@@ -169,6 +173,7 @@ export function AdminUsersPage() {
               cpf: item.cpf,
               phone: item.phone ?? '',
               profile: userToProfileOption(item),
+              contact: item.contact === true,
               accountStatus: item.accountStatus,
               sigsMatricula: item.sigsMatricula ?? '',
             },
@@ -243,6 +248,7 @@ export function AdminUsersPage() {
           cpf: '',
           phone: '',
           profile: 'USER_PANIC' as const,
+          contact: false,
           accountStatus: 'ACTIVE' as const,
           sigsMatricula: '',
         }),
@@ -273,6 +279,7 @@ export function AdminUsersPage() {
           password: newUser.password,
           role: profilePayload.role,
           service: profilePayload.service,
+          contact: contactForRole(profilePayload.role, newUser.contact),
           accountStatus: newUser.accountStatus,
           sigsMatricula: newUser.sigsMatricula || undefined,
           cep: newUser.cep || undefined,
@@ -297,12 +304,20 @@ export function AdminUsersPage() {
   async function saveUserEdits(item: UserItem) {
     const draft = draftByUserId[item.id];
     if (!draft) return;
+    const profilePayload = profileToPayload(draft.profile);
+    const nextContact = contactForRole(profilePayload.role, draft.contact);
+    if (
+      item.contact &&
+      !nextContact &&
+      !confirm(`Retirar o papel de contato de ${item.name}? Os vínculos ativos e convites pendentes em que é contato serão encerrados.`)
+    ) {
+      return;
+    }
 
     setSaving(item.id);
     setError(null);
     setMessage(null);
     try {
-      const profilePayload = profileToPayload(draft.profile);
       await apiClient.request(`/users/${item.id}`, {
         method: 'PATCH',
         body: JSON.stringify({
@@ -312,6 +327,7 @@ export function AdminUsersPage() {
           phone: draft.phone || undefined,
           role: profilePayload.role,
           service: profilePayload.service,
+          contact: nextContact,
           accountStatus: draft.accountStatus,
           sigsMatricula: draft.sigsMatricula || undefined,
         }),
@@ -387,7 +403,7 @@ export function AdminUsersPage() {
         body: JSON.stringify({
           accountStatus: status,
           ...(status === 'ACTIVE' && payload
-            ? { role: payload.role, service: payload.service }
+            ? { role: payload.role, service: payload.service, contact: contactForRole(payload.role, draft?.contact) }
             : {}),
           sigsMatricula: draft?.sigsMatricula || undefined,
         }),
@@ -501,6 +517,11 @@ export function AdminUsersPage() {
                     </option>
                   ))}
                 </select>
+                <ContactToggle
+                  role={profileToPayload(newUser.profile).role}
+                  checked={newUser.contact}
+                  onChange={(contact) => setNewUser((s) => ({ ...s, contact }))}
+                />
               </label>
               {serviceRequiresSigs(profileToPayload(newUser.profile).service) ? (
                 <label>
@@ -632,8 +653,9 @@ export function AdminUsersPage() {
               )}
               {pendingUsers.map((item) => {
                 const requested = userToProfileOption(item);
-                const draft = pendingDrafts[item.id] ?? {
-                  profile: requested.startsWith('USER_') ? requested : '',
+                const draft: PendingDraft = pendingDrafts[item.id] ?? {
+                  profile: isStaffProfileOption(requested) ? '' : requested,
+                  contact: item.contact === true,
                   sigsMatricula: item.sigsMatricula ?? '',
                 };
                 const needsSigs = draft.profile
@@ -660,6 +682,16 @@ export function AdminUsersPage() {
                         <option key={opt.value} value={opt.value}>{opt.label}</option>
                       ))}
                     </select>
+                    {draft.profile ? (
+                      <ContactToggle
+                        role={profileToPayload(draft.profile).role}
+                        checked={draft.contact}
+                        disabled={!canApprovePending}
+                        onChange={(contact) =>
+                          setPendingDrafts((prev) => ({ ...prev, [item.id]: { ...draft, contact } }))
+                        }
+                      />
+                    ) : null}
                   </td>
                   <td>
                     {needsSigs ? (
@@ -856,6 +888,12 @@ export function AdminUsersPage() {
                             </option>
                           ))}
                         </select>
+                        <ContactToggle
+                          role={profileToPayload(selectedProfile).role}
+                          checked={draft?.contact ?? item.contact === true}
+                          disabled={disabled}
+                          onChange={(contact) => updateDraft(item.id, { contact })}
+                        />
                         {serviceRequiresSigs(profileToPayload(selectedProfile).service) ? (
                           <span className="row" style={{ marginTop: 6 }}>
                             <input
@@ -997,6 +1035,7 @@ export function AdminUsersPage() {
               ...prev,
               [sigsTarget]: {
                 profile: prev[sigsTarget]?.profile ?? '',
+                contact: prev[sigsTarget]?.contact ?? false,
                 sigsMatricula: patient.matricula,
               },
             }));

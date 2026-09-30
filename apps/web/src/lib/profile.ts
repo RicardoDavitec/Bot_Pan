@@ -58,6 +58,11 @@ export function canTriggerOwnAlert(u: ProfileUser | null | undefined): boolean {
   return isTitular(u);
 }
 
+/** Perfil Contato sempre tem `contact`; os demais seguem a chave «Também é contato». */
+export function contactForRole(role: string | null | undefined, requested: boolean | null | undefined): boolean {
+  return role === 'CONTATO' || requested === true;
+}
+
 /** Ramo do painel: master ou `service` do operador. */
 export function adminBranch(u: ProfileUser | null | undefined): AdminBranch | null {
   if (isMaster(u)) return 'MASTER';
