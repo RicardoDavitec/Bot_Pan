@@ -120,7 +120,6 @@ export interface RegisterResult {
   user?: User;
   message?: string;
   accountStatus?: 'PENDING' | 'ACTIVE' | 'REJECTED' | string;
-  notFoundCpfs?: string[];
 }
 
 export interface UserDevice {
@@ -450,7 +449,6 @@ export const auth = {
     email: string;
     cpf: string;
     password: string;
-    contactCpfs?: string[];
     cep?: string;
     street?: string;
     number?: string;
@@ -544,18 +542,35 @@ export type ContactInviteReceived = {
   user: { id: string; name: string; city?: string | null };
 };
 
+export type MyContact = {
+  id: string;
+  kind: 'LINK' | 'INVITE';
+  status: 'PENDENTE' | 'ATIVO' | 'ENCERRADO' | 'CONVITE';
+  name: string;
+  displayName?: string | null;
+  phone: string;
+  email?: string | null;
+  invitedAt?: string | null;
+  expiresAt?: string | null;
+};
+
+export type ContactSearchResult = { id: string; name: string; city: string | null };
+
+export type ContactPreview = { id: string; name: string; phone: string; email: string | null };
+
+export type ContactInviteInput = {
+  name: string;
+  phone: string;
+  email?: string;
+  cpf?: string;
+  displayName?: string;
+};
+
 export const contacts = {
-  list: () =>
-    api<
-      {
-        id: string;
-        cpf: string;
-        name: string;
-        phone: string;
-        email: string;
-        contactUser?: { id: string; name: string; email: string; cpf: string };
-      }[]
-    >('/contacts'),
+  list: () => api<MyContact[]>('/contacts'),
+  /** Até 2 buscas / 15 min; 429 = usar entrada manual. */
+  search: (name: string) => api<ContactSearchResult[]>(`/contacts/search?name=${encodeURIComponent(name)}`),
+  preview: (id: string) => api<ContactPreview>(`/contacts/search/${id}/preview`),
   listPeers: () => api<ContactPeerGroup[]>('/contacts/peers'),
   listMySupportLinks: () => api<SupportLink[]>('/contacts/my-support-links'),
   listMyInvites: () => api<ContactInviteReceived[]>('/contacts/my-invites'),
@@ -566,15 +581,13 @@ export const contacts = {
       method: 'POST',
       body: JSON.stringify({ justification }),
     }),
-  /** Retorna apenas exists e name (para preencher formulário); não expõe id/cpf. */
-  lookupByCpf: (cpf: string) =>
-    api<{ exists: boolean; name?: string; email?: string; phone?: string }>(
-      `/contacts/lookup-by-cpf/${encodeURIComponent(cpf)}`,
-    ),
-  create: (data: { cpf: string; name: string; phone?: string; email?: string }) =>
-    api<unknown>('/contacts', { method: 'POST', body: JSON.stringify(data) }),
-  update: (id: string, data: { name?: string; phone?: string; email?: string }) =>
-    api<unknown>(`/contacts/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  create: (data: { contactUserId: string; displayName?: string }) =>
+    api<MyContact>('/contacts', { method: 'POST', body: JSON.stringify(data) }),
+  invite: (data: ContactInviteInput) =>
+    api<{ message: string }>('/contacts/invite', { method: 'POST', body: JSON.stringify(data) }),
+  resend: (id: string) => api<{ message: string }>(`/contacts/invite/${id}/resend`, { method: 'POST' }),
+  update: (id: string, data: { displayName?: string }) =>
+    api<MyContact>(`/contacts/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   delete: (id: string) => api(`/contacts/${id}`, { method: 'DELETE' }),
 };
 

@@ -1,48 +1,13 @@
-import {
-  IsEmail,
-  IsOptional,
-  IsString,
-  Matches,
-  Validate,
-  ValidatorConstraint,
-  ValidatorConstraintInterface,
-} from 'class-validator';
-import { isValidBrazilPhone } from '../../common/phone.util';
+import { IsBoolean, IsOptional, IsString, MaxLength } from 'class-validator';
 
-@ValidatorConstraint({ name: 'isBrazilPhoneOptional', async: false })
-class IsBrazilPhoneOptionalConstraint implements ValidatorConstraintInterface {
-  validate(value: unknown) {
-    if (value === undefined || value === null || value === '') {
-      return true;
-    }
-    return typeof value === 'string' && isValidBrazilPhone(value);
-  }
-
-  defaultMessage() {
-    return 'Telefone deve ter 10 ou 11 dígitos (DDD + número)';
-  }
-}
-
+/** Só atributos do vínculo; dados pessoais pertencem ao `User` do contato. */
 export class UpdateContactDto {
   @IsOptional()
-  @IsString({ message: 'Nome deve ser uma string' })
-  name?: string;
+  @IsString({ message: 'displayName deve ser uma string' })
+  @MaxLength(80, { message: 'Apelido aceita no máximo 80 caracteres' })
+  displayName?: string;
 
   @IsOptional()
-  @IsString({ message: 'CPF deve ser uma string' })
-  @Matches(/^\d{11}$/, { message: 'CPF deve conter 11 dígitos' })
-  cpf?: string;
-
-  @IsOptional()
-  @IsString({ message: 'Telefone deve ser uma string' })
-  @Validate(IsBrazilPhoneOptionalConstraint)
-  phone?: string;
-
-  @IsOptional()
-  @IsEmail({}, { message: 'Email deve ser um endereço de email válido' })
-  email?: string;
-
-  @IsOptional()
-  @IsString({ message: 'contactUserId deve ser uma string' })
-  contactUserId?: string;
+  @IsBoolean({ message: 'voiceAlertOptIn deve ser boolean' })
+  voiceAlertOptIn?: boolean;
 }

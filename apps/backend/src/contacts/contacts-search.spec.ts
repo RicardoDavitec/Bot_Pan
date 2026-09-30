@@ -17,7 +17,7 @@ function setup(opts: { role?: string; recent?: number; exact?: unknown[]; simila
       .mockResolvedValueOnce(opts.exact ?? [])
       .mockResolvedValueOnce(opts.similar ?? []),
   };
-  return { service: new ContactsService(prisma as never), prisma };
+  return { service: new ContactsService(prisma as never, {} as never), prisma };
 }
 
 const row = (id: string, name: string) => ({

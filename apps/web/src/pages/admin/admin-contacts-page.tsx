@@ -1,11 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
-import {
-  CompositeFilterFields,
-  EMPTY_COMPOSITE_FILTER,
-  matchesCompositeFilter,
-  type CompositeFilterValues,
-} from '../../components/admin/composite-filter-fields';
 import { CrudFilterBox, CrudFilterField, FitWidthSelect } from '../../components/admin/crud-filter-box';
 import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 import { UserSearchField } from '../../components/admin/user-search-field';
@@ -16,95 +10,71 @@ type UserItem = {
   email: string;
 };
 
+type ContactStatus = 'PENDENTE' | 'ATIVO' | 'ENCERRADO' | 'CONVITE';
+
 type ContactItem = {
   id: string;
-  userId: string;
+  kind: 'LINK' | 'INVITE';
+  status: ContactStatus;
   name: string;
-  cpf: string;
-  email: string;
+  displayName?: string | null;
   phone: string;
+  email?: string | null;
   contactUserId: string | null;
-  leaveJustification?: string | null;
-  leftAt?: string | null;
+  contactUser?: { id: string; name: string } | null;
+  invitedAt?: string | null;
+  acceptedAt?: string | null;
+  endedAt?: string | null;
+  endedBy?: string | null;
+  endReason?: string | null;
+  expiresAt?: string | null;
   createdAt: string;
-  contactUser?: {
-    id: string;
-    name: string;
-    email: string;
-    cpf: string;
-    role: string;
-    active: boolean;
-  } | null;
 };
 
-type NewContactForm = {
-  ownerUserId: string;
-  name: string;
-  email: string;
-  cpf: string;
-  phone: string;
-  contactUserId: string;
-};
+type AddMode = 'user' | 'invite';
+type StatusFilter = 'OPEN' | 'ALL' | ContactStatus;
 
-type ContactDraft = {
-  name: string;
-  email: string;
-  cpf: string;
-  phone: string;
-  contactUserId: string;
-};
+type InviteForm = { name: string; phone: string; email: string; cpf: string };
 
-type ContactSortBy = 'name' | 'email' | 'cpf' | 'createdAt';
-type SortDir = 'asc' | 'desc';
-type AssociationFilter = 'ALL' | 'ASSOCIATED' | 'UNASSOCIATED';
+const EMPTY_INVITE: InviteForm = { name: '', phone: '', email: '', cpf: '' };
 
-const INITIAL_CONTACT_FORM: NewContactForm = {
-  ownerUserId: '',
-  name: '',
-  email: '',
-  cpf: '',
-  phone: '',
-  contactUserId: '',
-};
-
-const ASSOCIATION_OPTIONS = [
+const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
+  { value: 'OPEN', label: 'Abertos' },
   { value: 'ALL', label: 'Todos' },
-  { value: 'ASSOCIATED', label: 'Associados' },
-  { value: 'UNASSOCIATED', label: 'Sem vínculo' },
-] as const;
+  { value: 'ATIVO', label: 'Ativos' },
+  { value: 'PENDENTE', label: 'Aguardando aceite' },
+  { value: 'CONVITE', label: 'Convites' },
+  { value: 'ENCERRADO', label: 'Encerrados' },
+];
 
-const CONTACT_SORT_OPTIONS = [
-  { value: 'name', label: 'Nome' },
-  { value: 'email', label: 'Email' },
-  { value: 'cpf', label: 'CPF' },
-  { value: 'createdAt', label: 'Data' },
-] as const;
+const STATUS_BADGE: Record<ContactStatus, { className: string; label: string }> = {
+  ATIVO: { className: 'badge badge-active', label: 'Ativo' },
+  PENDENTE: { className: 'badge badge-pending', label: 'Aguardando aceite' },
+  CONVITE: { className: 'badge badge-pending', label: 'Convite (sem conta)' },
+  ENCERRADO: { className: 'badge badge-rejected', label: 'Encerrado' },
+};
 
-const CONTACT_ORDER_OPTIONS = [
-  { value: 'asc', label: 'A-Z' },
-  { value: 'desc', label: 'Z-A' },
-] as const;
-
-function compareText(a: string, b: string, dir: SortDir) {
-  return dir === 'asc' ? a.localeCompare(b, 'pt-BR') : b.localeCompare(a, 'pt-BR');
-}
+const ENDED_BY_LABEL: Record<string, string> = {
+  CONTATO: 'pelo contato',
+  TITULAR: 'pelo titular',
+  OPERADOR: 'pelo operador',
+  SISTEMA: 'pelo sistema',
+};
 
 export function AdminContactsPage() {
   const { apiClient } = useAuth();
   const [users, setUsers] = useState<UserItem[]>([]);
-  const [selectedOwnerId, setSelectedOwnerId] = useState<string>('');
+  const [selectedOwnerId, setSelectedOwnerId] = useState('');
   const [contacts, setContacts] = useState<ContactItem[]>([]);
-  const [filterDraft, setFilterDraft] = useState<CompositeFilterValues>(EMPTY_COMPOSITE_FILTER);
-  const [filterApplied, setFilterApplied] = useState<CompositeFilterValues>(EMPTY_COMPOSITE_FILTER);
-  const [sortBy, setSortBy] = useState<ContactSortBy>('name');
-  const [sortDir, setSortDir] = useState<SortDir>('asc');
-  const [associationFilter, setAssociationFilter] = useState<AssociationFilter>('ALL');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('OPEN');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
-  const [newContact, setNewContact] = useState<NewContactForm>(INITIAL_CONTACT_FORM);
-  const [draftByContactId, setDraftByContactId] = useState<Record<string, ContactDraft>>({});
+  const [addMode, setAddMode] = useState<AddMode>('user');
+  const [newContactUserId, setNewContactUserId] = useState('');
+  const [newDisplayName, setNewDisplayName] = useState('');
+  const [invite, setInvite] = useState<InviteForm>(EMPTY_INVITE);
 
   const linkableUsers = useMemo(
     () => users.filter((user) => user.id !== selectedOwnerId),
@@ -116,31 +86,9 @@ export function AdminContactsPage() {
     setError(null);
     try {
       const usersData = await apiClient.request<UserItem[]>('/users');
-      const sortedUsers = usersData.slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-      setUsers(sortedUsers);
-
+      setUsers(usersData.slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')));
       const owner = ownerId ?? selectedOwnerId;
-      if (owner) {
-        const contactsData = await apiClient.request<ContactItem[]>(`/contacts/for-user/${owner}`);
-        setContacts(contactsData);
-        setDraftByContactId(
-          Object.fromEntries(
-            contactsData.map((contact) => [
-              contact.id,
-              {
-                name: contact.name,
-                email: contact.email ?? '',
-                cpf: contact.cpf,
-                phone: contact.phone ?? '',
-                contactUserId: contact.contactUserId ?? '',
-              },
-            ]),
-          ),
-        );
-      } else {
-        setContacts([]);
-        setDraftByContactId({});
-      }
+      setContacts(owner ? await apiClient.request<ContactItem[]>(`/contacts/for-user/${owner}`) : []);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao carregar contatos');
     } finally {
@@ -153,174 +101,101 @@ export function AdminContactsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const filteredContacts = useMemo(() => {
-    const filtered = contacts.filter((contact) => {
-      const draft = draftByContactId[contact.id];
-      const isAssociated = Boolean(draft?.contactUserId ?? contact.contactUserId);
-
-      const contactValues = {
-        name: draft?.name ?? contact.name,
-        email: draft?.email ?? contact.email ?? '',
-        cpf: draft?.cpf ?? contact.cpf,
-        phone: draft?.phone ?? contact.phone ?? '',
-      };
-
-      const matchesFilters = matchesCompositeFilter(filterApplied, contactValues);
-
-      const matchesAssociation =
-        associationFilter === 'ALL' ||
-        (associationFilter === 'ASSOCIATED' && isAssociated) ||
-        (associationFilter === 'UNASSOCIATED' && !isAssociated);
-
-      return matchesFilters && matchesAssociation;
-    });
-
-    return filtered.sort((a, b) => {
-      const aDraft = draftByContactId[a.id];
-      const bDraft = draftByContactId[b.id];
-      if (sortBy === 'name') {
-        return compareText(aDraft?.name ?? a.name, bDraft?.name ?? b.name, sortDir);
-      }
-      if (sortBy === 'email') {
-        return compareText(aDraft?.email ?? a.email ?? '', bDraft?.email ?? b.email ?? '', sortDir);
-      }
-      if (sortBy === 'cpf') {
-        return compareText(aDraft?.cpf ?? a.cpf, bDraft?.cpf ?? b.cpf, sortDir);
-      }
-
-      return sortDir === 'asc'
-        ? new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-        : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    });
-  }, [associationFilter, contacts, draftByContactId, filterApplied, sortBy, sortDir]);
-
-  function updateContactDraft(contactId: string, patch: Partial<ContactDraft>) {
-    setDraftByContactId((prev) => ({
-      ...prev,
-      [contactId]: {
-        ...(prev[contactId] ?? {
-          name: '',
-          email: '',
-          cpf: '',
-          phone: '',
-          contactUserId: '',
-        }),
-        ...patch,
-      },
-    }));
-  }
-
-  function applyContactFilters() {
-    setFilterApplied({ ...filterDraft });
-  }
-
-  function clearContactFilters() {
-    setFilterDraft(EMPTY_COMPOSITE_FILTER);
-    setFilterApplied(EMPTY_COMPOSITE_FILTER);
-  }
+  const filteredContacts = useMemo(
+    () =>
+      contacts.filter((c) => {
+        if (statusFilter === 'ALL') return true;
+        if (statusFilter === 'OPEN') return c.status !== 'ENCERRADO';
+        return c.status === statusFilter;
+      }),
+    [contacts, statusFilter],
+  );
 
   async function handleOwnerChange(userId: string) {
     setSelectedOwnerId(userId);
-    setNewContact((state) => ({ ...state, ownerUserId: userId, contactUserId: '' }));
-    clearContactFilters();
+    setNewContactUserId('');
+    setNewDisplayName('');
+    setInvite(EMPTY_INVITE);
+    setMessage(null);
     if (!userId) {
       setContacts([]);
-      setDraftByContactId({});
       setLoading(false);
       return;
     }
     await loadAll(userId);
   }
 
-  async function createContact(event: FormEvent) {
-    event.preventDefault();
-    if (!newContact.ownerUserId) {
-      setError('Selecione o usuário dono do contato.');
-      return;
-    }
-    if (!newContact.email.trim()) {
-      setError('Email do contato é obrigatório.');
-      return;
-    }
-    const phoneDigits = newContact.phone.replace(/\D/g, '');
-    if (phoneDigits.length !== 10 && phoneDigits.length !== 11) {
-      setError('Telefone do contato é obrigatório (10 ou 11 dígitos com DDD).');
-      return;
-    }
-    setSaving('create-contact');
+  async function run(key: string, action: () => Promise<string>) {
+    setSaving(key);
     setError(null);
     setMessage(null);
     try {
-      await apiClient.request(`/contacts/for-user/${newContact.ownerUserId}`, {
+      setMessage(await action());
+      await loadAll(selectedOwnerId);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha na operação');
+    } finally {
+      setSaving(null);
+    }
+  }
+
+  function addContact(event: FormEvent) {
+    event.preventDefault();
+    if (!selectedOwnerId) return;
+    if (addMode === 'user') {
+      if (!newContactUserId) {
+        setError('Escolha o usuário que será convidado.');
+        return;
+      }
+      void run('add', async () => {
+        await apiClient.request(`/contacts/for-user/${selectedOwnerId}`, {
+          method: 'POST',
+          body: JSON.stringify({ contactUserId: newContactUserId, displayName: newDisplayName.trim() || undefined }),
+        });
+        setNewContactUserId('');
+        setNewDisplayName('');
+        return 'Convite enviado. O contato precisa aceitar pelo app.';
+      });
+      return;
+    }
+    const phone = invite.phone.replace(/\D/g, '');
+    const cpf = invite.cpf.replace(/\D/g, '');
+    if (phone.length !== 10 && phone.length !== 11) {
+      setError('Celular é obrigatório (10 ou 11 dígitos com DDD).');
+      return;
+    }
+    if (cpf && cpf.length !== 11) {
+      setError('CPF deve ter 11 dígitos.');
+      return;
+    }
+    void run('add', async () => {
+      const res = await apiClient.request<{ message: string }>(`/contacts/for-user/${selectedOwnerId}/invite`, {
         method: 'POST',
         body: JSON.stringify({
-          name: newContact.name,
-          email: newContact.email.trim(),
-          cpf: newContact.cpf,
-          phone: phoneDigits,
-          contactUserId: newContact.contactUserId || undefined,
+          name: invite.name.trim(),
+          phone,
+          email: invite.email.trim() || undefined,
+          cpf: cpf || undefined,
         }),
       });
-      setMessage('Contato de emergência criado com sucesso.');
-      setNewContact((state) => ({ ...INITIAL_CONTACT_FORM, ownerUserId: state.ownerUserId }));
-      await loadAll(newContact.ownerUserId);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Falha ao criar contato');
-    } finally {
-      setSaving(null);
-    }
+      setInvite(EMPTY_INVITE);
+      return res.message;
+    });
   }
 
-  async function saveContact(contact: ContactItem) {
-    const draft = draftByContactId[contact.id];
-    if (!draft) return;
-    if (!draft.email.trim()) {
-      setError('Email do contato é obrigatório.');
-      return;
-    }
-    const phoneDigits = draft.phone.replace(/\D/g, '');
-    if (phoneDigits.length !== 10 && phoneDigits.length !== 11) {
-      setError('Telefone do contato é obrigatório (10 ou 11 dígitos com DDD).');
-      return;
-    }
-
-    setSaving(contact.id);
-    setError(null);
-    setMessage(null);
-    try {
-      await apiClient.request(`/contacts/${contact.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({
-          name: draft.name,
-          email: draft.email.trim(),
-          cpf: draft.cpf,
-          phone: phoneDigits,
-          contactUserId: draft.contactUserId || null,
-        }),
+  function endContact(contact: ContactItem) {
+    const isInvite = contact.kind === 'INVITE';
+    const reason = window.prompt(
+      isInvite ? `Cancelar convite de ${contact.name}? Motivo (opcional):` : `Encerrar vínculo com ${contact.name}? Motivo:`,
+    );
+    if (reason === null) return;
+    void run(contact.id, async () => {
+      await apiClient.request(`/contacts/for-user/${selectedOwnerId}/${contact.id}`, {
+        method: 'DELETE',
+        body: JSON.stringify({ reason: reason.trim() || undefined }),
       });
-      setMessage('Contato atualizado com sucesso.');
-      await loadAll(selectedOwnerId);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Falha ao atualizar contato');
-    } finally {
-      setSaving(null);
-    }
-  }
-
-  async function removeContact(contactId: string) {
-    if (!confirm('Remover contato de emergência?')) return;
-    setSaving(contactId);
-    setError(null);
-    setMessage(null);
-    try {
-      await apiClient.request(`/contacts/${contactId}`, { method: 'DELETE' });
-      setMessage('Contato removido com sucesso.');
-      await loadAll(selectedOwnerId);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Falha ao remover contato');
-    } finally {
-      setSaving(null);
-    }
+      return isInvite ? 'Convite cancelado.' : 'Vínculo encerrado.';
+    });
   }
 
   return (
@@ -330,7 +205,7 @@ export function AdminContactsPage() {
       </div>
 
       <div className="card stack">
-        <p className="card-title">Selecionar usuário proprietário dos contatos</p>
+        <p className="card-title">Selecionar titular</p>
         <label>
           Usuário titular
           <UserSearchField
@@ -345,36 +220,55 @@ export function AdminContactsPage() {
       {selectedOwnerId && (
         <div className="card stack mt-16">
           <p className="card-title">Novo contato de emergência</p>
-          <form className="form split" onSubmit={createContact}>
-            <label>
-              Nome do contato
-              <input value={newContact.name} onChange={(e) => setNewContact((s) => ({ ...s, name: e.target.value }))} required />
+          <div className="row">
+            <label className="row">
+              <input type="radio" checked={addMode === 'user'} onChange={() => setAddMode('user')} /> Usuário do app
             </label>
-            <label>
-              Email
-              <input type="email" value={newContact.email} onChange={(e) => setNewContact((s) => ({ ...s, email: e.target.value }))} required />
+            <label className="row">
+              <input type="radio" checked={addMode === 'invite'} onChange={() => setAddMode('invite')} /> Convite (entrada manual)
             </label>
-            <label>
-              CPF
-              <input value={newContact.cpf} onChange={(e) => setNewContact((s) => ({ ...s, cpf: e.target.value }))} pattern="\d{11}" maxLength={11} required />
-            </label>
-            <label>
-              Telefone
-              <input value={newContact.phone} onChange={(e) => setNewContact((s) => ({ ...s, phone: e.target.value }))} required placeholder="(00) 00000-0000" />
-            </label>
-            <label className="crud-field-span-2">
-              Usuário vinculado (opcional)
-              <UserSearchField
-                users={linkableUsers}
-                selectedUserId={newContact.contactUserId}
-                onSelect={(userId) => setNewContact((state) => ({ ...state, contactUserId: userId }))}
-                placeholder="Buscar usuario para vincular..."
-                hint="Opcional. Enter ou Tab confirma o usuario vinculado."
-              />
-            </label>
+          </div>
+          <form className="form split" onSubmit={addContact}>
+            {addMode === 'user' ? (
+              <>
+                <label className="crud-field-span-2">
+                  Pessoa
+                  <UserSearchField
+                    users={linkableUsers}
+                    selectedUserId={newContactUserId}
+                    onSelect={setNewContactUserId}
+                    placeholder="Buscar usuário..."
+                    hint="O vínculo nasce pendente até o contato aceitar no app."
+                  />
+                </label>
+                <label>
+                  Apelido (opcional)
+                  <input value={newDisplayName} onChange={(e) => setNewDisplayName(e.target.value)} maxLength={80} />
+                </label>
+              </>
+            ) : (
+              <>
+                <label>
+                  Nome
+                  <input value={invite.name} onChange={(e) => setInvite((s) => ({ ...s, name: e.target.value }))} required />
+                </label>
+                <label>
+                  Celular
+                  <input value={invite.phone} onChange={(e) => setInvite((s) => ({ ...s, phone: e.target.value }))} required placeholder="(00) 00000-0000" />
+                </label>
+                <label>
+                  E-mail (opcional)
+                  <input type="email" value={invite.email} onChange={(e) => setInvite((s) => ({ ...s, email: e.target.value }))} />
+                </label>
+                <label>
+                  CPF (opcional)
+                  <input value={invite.cpf} onChange={(e) => setInvite((s) => ({ ...s, cpf: e.target.value }))} maxLength={14} />
+                </label>
+              </>
+            )}
             <div className="row end">
-              <button className="btn btn-primary" disabled={saving === 'create-contact'} type="submit">
-                {saving === 'create-contact' ? 'Salvando...' : 'Criar contato'}
+              <button className="btn btn-primary" disabled={saving === 'add'} type="submit">
+                {saving === 'add' ? 'Enviando...' : 'Enviar convite'}
               </button>
             </div>
           </form>
@@ -387,57 +281,23 @@ export function AdminContactsPage() {
         {loading && <p className="loading-text">Carregando contatos...</p>}
 
         {!loading && !selectedOwnerId && (
-          <p className="muted">Selecione um usuário acima para ver e gerenciar seus contatos.</p>
+          <p className="muted">Selecione um titular acima para ver e gerenciar seus contatos.</p>
         )}
 
         {!loading && selectedOwnerId && (
           <>
             <div className="toolbar wrap">
-              <p className="card-title">Gerenciar contatos</p>
+              <p className="card-title">Contatos e convites</p>
             </div>
 
             <CrudFilterBox footer={<span className="muted small">Total filtrado: {filteredContacts.length}</span>}>
-              <div className="crud-filter-field-full">
-                <CompositeFilterFields
-                  draft={filterDraft}
-                  onDraftChange={(patch) => setFilterDraft((prev) => ({ ...prev, ...patch }))}
-                  onApply={applyContactFilters}
-                  onClear={clearContactFilters}
-                />
-              </div>
-              <CrudFilterField label="Vínculo">
+              <CrudFilterField label="Status">
                 <FitWidthSelect
-                  optionLabels={ASSOCIATION_OPTIONS.map((option) => option.label)}
-                  value={associationFilter}
-                  onChange={(event) => setAssociationFilter(event.target.value as AssociationFilter)}
+                  optionLabels={STATUS_OPTIONS.map((option) => option.label)}
+                  value={statusFilter}
+                  onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
                 >
-                  {ASSOCIATION_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </FitWidthSelect>
-              </CrudFilterField>
-              <CrudFilterField label="Ordenar por">
-                <FitWidthSelect
-                  optionLabels={CONTACT_SORT_OPTIONS.map((option) => option.label)}
-                  value={sortBy}
-                  onChange={(event) => setSortBy(event.target.value as ContactSortBy)}
-                >
-                  {CONTACT_SORT_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </FitWidthSelect>
-              </CrudFilterField>
-              <CrudFilterField label="Ordem">
-                <FitWidthSelect
-                  optionLabels={CONTACT_ORDER_OPTIONS.map((option) => option.label)}
-                  value={sortDir}
-                  onChange={(event) => setSortDir(event.target.value as SortDir)}
-                >
-                  {CONTACT_ORDER_OPTIONS.map((option) => (
+                  {STATUS_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
@@ -447,96 +307,65 @@ export function AdminContactsPage() {
             </CrudFilterBox>
 
             <CrudTableWrap>
-              <table className="crud-table-editable">
+              <table>
                 <thead>
                   <tr>
                     <th>Nome</th>
+                    <th>Celular</th>
                     <th>Email</th>
-                    <th>CPF</th>
-                    <th>Telefone</th>
-                    <th>Usuário associado</th>
                     <th>Status</th>
-                    <th>Justificativa saida</th>
+                    <th>Datas</th>
+                    <th>Encerramento</th>
                     <th className="acoes-col">Ações</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredContacts.length === 0 && (
-                    <tr><td colSpan={8} className="muted">Nenhum contato encontrado para os filtros aplicados.</td></tr>
+                    <tr><td colSpan={7} className="muted">Nenhum contato para o filtro.</td></tr>
                   )}
                   {filteredContacts.map((contact) => {
-                    const draft = draftByContactId[contact.id];
-                    const isLeft = Boolean(contact.leftAt);
+                    const badge = STATUS_BADGE[contact.status];
+                    const ended = contact.status === 'ENCERRADO';
                     return (
-                      <tr key={contact.id} className={isLeft ? 'row-muted' : undefined}>
+                      <tr key={contact.id} className={ended ? 'row-muted' : undefined}>
                         <td className="cell-name">
-                          <input
-                            value={draft?.name ?? contact.name}
-                            onChange={(e) => updateContactDraft(contact.id, { name: e.target.value })}
-                            disabled={saving === contact.id || isLeft}
-                          />
+                          {contact.name}
+                          {contact.contactUser && contact.displayName ? (
+                            <div className="muted small">{contact.contactUser.name}</div>
+                          ) : null}
                         </td>
-                        <td className="cell-email">
-                          <input
-                            type="email"
-                            value={draft?.email ?? contact.email ?? ''}
-                            onChange={(e) => updateContactDraft(contact.id, { email: e.target.value })}
-                            disabled={saving === contact.id || isLeft}
-                          />
+                        <td>{contact.phone || <span className="muted small">—</span>}</td>
+                        <td>{contact.email || <span className="muted small">—</span>}</td>
+                        <td><span className={badge.className}>{badge.label}</span></td>
+                        <td className="small">
+                          {contact.invitedAt && <div>Convite {new Date(contact.invitedAt).toLocaleString('pt-BR')}</div>}
+                          {contact.acceptedAt && <div>Aceite {new Date(contact.acceptedAt).toLocaleString('pt-BR')}</div>}
+                          {contact.expiresAt && <div>Expira {new Date(contact.expiresAt).toLocaleString('pt-BR')}</div>}
                         </td>
-                        <td className="cell-cpf">
-                          <input
-                            value={draft?.cpf ?? contact.cpf}
-                            onChange={(e) => updateContactDraft(contact.id, { cpf: e.target.value })}
-                            maxLength={11}
-                            disabled={saving === contact.id || isLeft}
-                          />
-                        </td>
-                        <td className="cell-phone">
-                          <input
-                            value={draft?.phone ?? contact.phone ?? ''}
-                            onChange={(e) => updateContactDraft(contact.id, { phone: e.target.value })}
-                            disabled={saving === contact.id || isLeft}
-                          />
-                        </td>
-                        <td className="cell-linked-user">
-                          <UserSearchField
-                            users={linkableUsers}
-                            selectedUserId={draft?.contactUserId ?? contact.contactUserId ?? ''}
-                            onSelect={(userId) => updateContactDraft(contact.id, { contactUserId: userId })}
-                            disabled={saving === contact.id || isLeft}
-                            compact
-                            hint={null}
-                            placeholder="Buscar usuario..."
-                          />
-                        </td>
-                        <td>
-                          {isLeft ? (
-                            <span className="badge badge-muted">
-                              Saiu em {new Date(contact.leftAt!).toLocaleString('pt-BR')}
-                            </span>
+                        <td className="small">
+                          {ended ? (
+                            <>
+                              <div>
+                                {contact.endedAt && new Date(contact.endedAt).toLocaleString('pt-BR')}{' '}
+                                {contact.endedBy ? ENDED_BY_LABEL[contact.endedBy] ?? contact.endedBy : ''}
+                              </div>
+                              {contact.endReason && <div title={contact.endReason}>{contact.endReason}</div>}
+                            </>
                           ) : (
-                            <span className="badge badge-ok">Ativo</span>
-                          )}
-                        </td>
-                        <td>
-                          {contact.leaveJustification ? (
-                            <span className="small" title={contact.leaveJustification}>
-                              {contact.leaveJustification}
-                            </span>
-                          ) : (
-                            <span className="muted small">—</span>
+                            <span className="muted">—</span>
                           )}
                         </td>
                         <td className="acoes-col">
-                          <div className="row">
-                            <button className="btn btn-sm btn-primary" disabled={saving === contact.id || isLeft} type="button" onClick={() => void saveContact(contact)}>
-                              Salvar
+                          {!ended && (
+                            <button
+                              className="btn btn-sm btn-danger"
+                              disabled={saving === contact.id}
+                              type="button"
+                              onClick={() => endContact(contact)}
+                            >
+                              {contact.kind === 'INVITE' ? 'Cancelar' : 'Encerrar'}
                             </button>
-                            <button className="btn btn-sm btn-danger" disabled={saving === contact.id || isLeft} type="button" onClick={() => void removeContact(contact.id)}>
-                              Remover
-                            </button>
-                          </div>
+                          )}
                         </td>
                       </tr>
                     );

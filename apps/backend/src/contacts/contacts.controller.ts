@@ -20,7 +20,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { ContactsService } from './contacts.service';
-import { CreateContactDto, UpdateContactDto } from './dto';
+import { CreateContactDto, InviteContactDto, UpdateContactDto } from './dto';
 import { LeaveContactRoleDto } from './dto/leave-contact-role.dto';
 
 @ApiTags('contacts')
@@ -38,13 +38,42 @@ export class ContactsController {
     return this.contactsService.create(req.user.id, dto);
   }
 
+  @Post('invite')
+  @ApiOperation({ summary: 'Entrada manual: vínculo se já tem conta, senão convite por SMS/e-mail (resposta neutra)' })
+  invite(@Request() req: { user: { id: string } }, @Body() dto: InviteContactDto) {
+    return this.contactsService.invite(req.user.id, dto);
+  }
+
+  @Post('invite/:id/resend')
+  @ApiOperation({ summary: 'Reenvia aviso de vínculo pendente ou convite (1x por hora)' })
+  @ApiResponse({ status: 429, description: 'Já enviado na última hora' })
+  resendInvite(@Request() req: { user: { id: string } }, @Param('id') id: string) {
+    return this.contactsService.resendInvite(req.user.id, id);
+  }
+
   @Post('for-user/:userId')
   @UseGuards(RolesGuard)
   @Roles('OPERADOR', 'ADMIN_MASTER')
-  @ApiOperation({ summary: '[Admin] Cria um contato de emergência em nome de outro usuário' })
-  @ApiResponse({ status: 201, description: 'Contato criado com sucesso' })
-  createForUser(@Param('userId') userId: string, @Body() dto: CreateContactDto) {
-    return this.contactsService.create(userId, dto);
+  @ApiOperation({ summary: '[Admin] Convida usuário existente em nome do titular' })
+  @ApiResponse({ status: 201, description: 'Vínculo PENDENTE criado' })
+  createForUser(
+    @Request() req: { user: { id: string } },
+    @Param('userId') userId: string,
+    @Body() dto: CreateContactDto,
+  ) {
+    return this.contactsService.create(userId, dto, req.user.id);
+  }
+
+  @Post('for-user/:userId/invite')
+  @UseGuards(RolesGuard)
+  @Roles('OPERADOR', 'ADMIN_MASTER')
+  @ApiOperation({ summary: '[Admin] Entrada manual em nome do titular' })
+  inviteForUser(
+    @Request() req: { user: { id: string } },
+    @Param('userId') userId: string,
+    @Body() dto: InviteContactDto,
+  ) {
+    return this.contactsService.invite(userId, dto, req.user.id);
   }
 
   @Get()

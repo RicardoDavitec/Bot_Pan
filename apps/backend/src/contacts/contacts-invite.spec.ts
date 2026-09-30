@@ -21,7 +21,7 @@ function setup(invite: Invite | null, openLink: { id: string } | null = null) {
       create: jest.fn().mockResolvedValue({ id: 'link-1' }),
     },
   };
-  const service = new ContactsService(prisma as never);
+  const service = new ContactsService(prisma as never, {} as never);
   return { service, prisma };
 }
 
@@ -40,7 +40,7 @@ describe('ContactsService.consumeInviteCode (PF2.P1)', () => {
   it('convite válido vira vínculo PENDENTE titular → novo usuário e é consumido', async () => {
     const { service, prisma } = setup(base);
     await expect(service.consumeInviteCode(' teste1 ', 'novo-1')).resolves.toBe(true);
-    expect(prisma.contactInvite.findUnique).toHaveBeenCalledWith({ where: { code: 'TESTE1' } });
+    expect(prisma.contactInvite.findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: { code: 'TESTE1' } }));
     expect(prisma.emergencyContact.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: { userId: 'titular-1', contactUserId: 'novo-1', displayName: 'Convidado' },

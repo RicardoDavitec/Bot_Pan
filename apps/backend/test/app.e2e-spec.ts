@@ -32,6 +32,9 @@ type PrismaMock = {
     count: jest.Mock;
     create: jest.Mock;
   };
+  contactInvite: {
+    findMany: jest.Mock;
+  };
 };
 
 describe('Backend e2e', () => {
@@ -54,6 +57,9 @@ describe('Backend e2e', () => {
     contactSearchLog: {
       count: jest.fn(),
       create: jest.fn(),
+    },
+    contactInvite: {
+      findMany: jest.fn().mockResolvedValue([]),
     },
   };
 

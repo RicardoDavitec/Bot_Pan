@@ -28,7 +28,7 @@ import { useSamuCapabilities } from '../../hooks/use-samu-capabilities';
 
 // ── UserDetailModal ──────────────────────────────────────────────────────────
 type UserInfo = { id: string; name: string; email: string; cpf: string; phone: string | null };
-type ContactInfo = { id: string; name: string; phone: string | null; email: string | null; contactUserId: string | null };
+type ContactInfo = { id: string; name: string; phone: string | null; email: string | null; contactUserId: string | null; status?: string };
 type ApiClient = { request: <T>(path: string, init?: RequestInit) => Promise<T> };
 
 function UserDetailModal({ userId, apiClient, onClose }: { userId: string; apiClient: ApiClient; onClose: () => void }) {
@@ -49,7 +49,7 @@ function UserDetailModal({ userId, apiClient, onClose }: { userId: string; apiCl
     ])
       .then(([u, c]) => {
         setUser(u);
-        setContacts(c);
+        setContacts(c.filter((contact) => contact.status !== 'ENCERRADO'));
         setEditName(u.name ?? '');
         setEditPhone(u.phone ?? '');
       })

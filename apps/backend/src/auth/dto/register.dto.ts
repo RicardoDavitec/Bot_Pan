@@ -47,6 +47,7 @@ export class RegisterDto {
   @IsIn(USER_SERVICES, { message: 'service deve ser PANIC, HEALTH ou BOTH' })
   service?: 'PANIC' | 'HEALTH' | 'BOTH';
 
+  /** @deprecated PF3: ignorado; contatos são convidados depois do cadastro. */
   @IsOptional()
   @IsArray({ message: 'contactCpfs deve ser um array' })
   @ArrayMaxSize(3, { message: 'contactCpfs aceita no máximo 3 CPFs' })

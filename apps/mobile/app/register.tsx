@@ -37,13 +37,6 @@ function stripDigits(value: string): string {
   return value.replace(/\D/g, '');
 }
 
-function formatCpfDisplay(digits: string): string {
-  if (digits.length <= 3) return digits;
-  if (digits.length <= 6) return `${digits.slice(0, 3)}.${digits.slice(3)}`;
-  if (digits.length <= 9) return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`;
-  return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9, 11)}`;
-}
-
 type RegisterProfile = 'titular_panic' | 'titular_health' | 'titular_both' | 'contact' | 'caregiver';
 
 const PROFILE_FROM_PARAM: Record<string, RegisterProfile> = {
@@ -69,7 +62,6 @@ export default function RegisterScreen() {
   );
   const [justification, setJustification] = useState('');
   const [skipAddress, setSkipAddress] = useState(false);
-  const [contactCpfs, setContactCpfs] = useState<string[]>(['', '', '']);
   const [cep, setCep] = useState('');
   const [street, setStreet] = useState('');
   const [number, setNumber] = useState('');
@@ -125,14 +117,6 @@ export default function RegisterScreen() {
     else setCpf(`${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9, 11)}`);
   }
 
-  function handleContactCpfChange(index: number, text: string) {
-    const d = stripDigits(text).slice(0, 11);
-    const formatted = d.length <= 3 ? d : d.length <= 6 ? `${d.slice(0, 3)}.${d.slice(3)}` : d.length <= 9 ? `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6)}` : `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9, 11)}`;
-    const next = [...contactCpfs];
-    next[index] = formatted;
-    setContactCpfs(next);
-  }
-
   function handlePhoneChange(text: string) {
     const d = stripDigits(text).slice(0, 11);
     if (d.length <= 2) setPhone(d.length ? `(${d}` : '');
@@ -175,19 +159,10 @@ export default function RegisterScreen() {
     }
     const isCaregiver = profileType === 'caregiver';
     const supportOnly = profileType === 'contact';
-    if (!isCaregiver && !supportOnly) {
-      const list = [...new Set(contactCpfs.map((s) => stripDigits(s)).filter((s) => s.length === 11))];
-      const selfCpf = cpfDigits;
-      if (list.some((c) => c === selfCpf)) {
-        setError('Você não pode se adicionar como contato.');
-        return;
-      }
-    }
     setError('');
     setCepError('');
     setLoading(true);
     try {
-      const contactCpfsDigits = supportOnly ? undefined : contactCpfs.map((s) => stripDigits(s)).filter((s) => s.length === 11);
       const result = await auth.register({
         name: fullName,
         email: email.trim(),
@@ -197,7 +172,6 @@ export default function RegisterScreen() {
         service: isCaregiver || supportOnly
           ? undefined
           : profileType === 'titular_health' ? 'HEALTH' : profileType === 'titular_both' ? 'BOTH' : 'PANIC',
-        contactCpfs: contactCpfsDigits?.length ? contactCpfsDigits : undefined,
         cep: cep || undefined,
         street: street || undefined,
         number: number || undefined,
@@ -228,18 +202,7 @@ export default function RegisterScreen() {
         return;
       }
 
-      const notFound = result.notFoundCpfs ?? [];
-      if (notFound.length > 0) {
-        const msg = `Os seguintes CPFs ainda não estão cadastrados no app:\n${notFound.map((c) => formatCpfDisplay(c)).join('\n')}\n\nAvise essas pessoas para baixar o aplicativo e se cadastrar. Você já foi cadastrado e os contatos que já estavam no app foram vinculados.`;
-        Alert.alert('Contatos não cadastrados', msg, [
-          {
-            text: 'Entendi',
-            onPress: () => finishLogin(),
-          },
-        ]);
-      } else {
-        await finishLogin();
-      }
+      await finishLogin();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Erro ao cadastrar');
     } finally {
@@ -435,29 +398,6 @@ export default function RegisterScreen() {
           multiline
           maxLength={500}
         />
-
-        {profileType !== 'caregiver' && profileType !== 'contact' && (
-          <>
-            <Text style={styles.section}>Contatos de emergência (até 3)</Text>
-            <Text style={styles.hint}>
-              Informe o CPF de até 3 pessoas que receberão seu alerta. Elas precisam estar cadastradas no app. Se não estiverem, você será avisado para pedir que baixem o app e se cadastrem.
-            </Text>
-            {[0, 1, 2].map((i) => (
-              <View key={i}>
-                <Text style={styles.label}>CPF contato {i + 1}</Text>
-                <AppTextInput
-                  style={styles.input}
-                  placeholder="000.000.000-00"
-                  placeholderTextColor={colors.gray}
-                  value={contactCpfs[i]}
-                  onChangeText={(t) => handleContactCpfChange(i, t)}
-                  keyboardType="number-pad"
-                  maxLength={14}
-                />
-              </View>
-            ))}
-          </>
-        )}
 
         <View style={styles.termsRow}>
           <TouchableOpacity

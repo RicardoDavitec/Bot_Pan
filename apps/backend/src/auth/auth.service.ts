@@ -186,16 +186,11 @@ export class AuthService {
     }
 
     await this.sigsCadastro.importIfEnabled(userId);
-    const notFoundCpfs =
-      role === 'TITULAR'
-        ? await this.contactsService.createPendingLinksByCpf(
-            userId,
-            this.normalizeContactCpfs(dto.contactCpfs, cpf),
-          )
-        : [];
     if (dto.inviteCode?.trim()) {
       await this.contactsService.consumeInviteCode(dto.inviteCode, userId);
     }
+    await this.contactsService.consumeInvitesFor(userId, phone, cpf);
+    const notFoundCpfs: string[] = [];
 
     if (!startsActive) {
       return {
@@ -209,24 +204,6 @@ export class AuthService {
       ...(await this.generateTokens(userId)),
       notFoundCpfs,
     };
-  }
-
-  private normalizeContactCpfs(contactCpfs: string[] | undefined, selfCpf: string): string[] {
-    if (!contactCpfs || contactCpfs.length === 0) {
-      return [];
-    }
-
-    const selfDigits = selfCpf.replace(/\D/g, '');
-    const unique = new Set<string>();
-
-    for (const cpf of contactCpfs) {
-      const digits = cpf.replace(/\D/g, '');
-      if (digits.length !== 11) continue;
-      if (digits === selfDigits) continue;
-      unique.add(digits);
-    }
-
-    return Array.from(unique).slice(0, 3);
   }
 
   /**
