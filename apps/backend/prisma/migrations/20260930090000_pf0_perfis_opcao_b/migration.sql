@@ -30,38 +30,46 @@ ALTER INDEX IF EXISTS "CaregiverScheduleSlot_caregiver_health_day_period_key" RE
 ALTER INDEX IF EXISTS "PanicEscalationLog_panic_event_id_channel_stage_target_contact_" RENAME TO "PanicEscalationLog_panic_event_id_channel_stage_target_cont_key";
 ALTER INDEX IF EXISTS "PanicEventRoomMessage_panic_event_id_pair_low_user_id_pair_high" RENAME TO "PanicEventRoomMessage_panic_event_id_pair_low_user_id_pair__idx";
 
+-- View manual de DBeaver (scripts/postgresql/user_perfil_view.sql) depende das colunas trocadas abaixo.
+DROP VIEW IF EXISTS user_perfil;
+
 DELETE FROM "DeviceToken";
 DELETE FROM "EmergencyContact";
 UPDATE "User" SET "registration_source" = 'SELF_REGISTERED' WHERE "registration_source"::text = 'INVITED';
 
 -- CreateEnum
-CREATE TYPE "UserRole" AS ENUM ('TITULAR', 'CONTATO', 'CUIDADOR', 'OPERADOR', 'ADMIN_MASTER');
+DO $$ BEGIN CREATE TYPE "UserRole" AS ENUM ('TITULAR', 'CONTATO', 'CUIDADOR', 'OPERADOR', 'ADMIN_MASTER'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- CreateEnum
-CREATE TYPE "UserService" AS ENUM ('PANIC', 'HEALTH', 'BOTH');
+DO $$ BEGIN CREATE TYPE "UserService" AS ENUM ('PANIC', 'HEALTH', 'BOTH'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- CreateEnum
-CREATE TYPE "AccountStatus" AS ENUM ('PENDING', 'ACTIVE', 'REJECTED', 'INACTIVE');
+DO $$ BEGIN CREATE TYPE "AccountStatus" AS ENUM ('PENDING', 'ACTIVE', 'REJECTED', 'INACTIVE'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- CreateEnum
-CREATE TYPE "ContactLinkStatus" AS ENUM ('PENDENTE', 'ATIVO', 'ENCERRADO');
+DO $$ BEGIN CREATE TYPE "ContactLinkStatus" AS ENUM ('PENDENTE', 'ATIVO', 'ENCERRADO'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- CreateEnum
-CREATE TYPE "ContactLinkEndedBy" AS ENUM ('CONTATO', 'TITULAR', 'OPERADOR', 'SISTEMA');
+DO $$ BEGIN CREATE TYPE "ContactLinkEndedBy" AS ENUM ('CONTATO', 'TITULAR', 'OPERADOR', 'SISTEMA'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- CreateEnum
-CREATE TYPE "VerificationPurpose" AS ENUM ('PASSWORD_RESET', 'ACCOUNT_REACTIVATION');
+DO $$ BEGIN CREATE TYPE "VerificationPurpose" AS ENUM ('PASSWORD_RESET', 'ACCOUNT_REACTIVATION'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
--- AlterEnum
-BEGIN;
-CREATE TYPE "RegistrationSource_new" AS ENUM ('ASSISTED_PANEL', 'OPEN_APP', 'SELF_REGISTERED');
-ALTER TABLE "User" ALTER COLUMN "registration_source" DROP DEFAULT;
-ALTER TABLE "User" ALTER COLUMN "registration_source" TYPE "RegistrationSource_new" USING ("registration_source"::text::"RegistrationSource_new");
-ALTER TYPE "RegistrationSource" RENAME TO "RegistrationSource_old";
-ALTER TYPE "RegistrationSource_new" RENAME TO "RegistrationSource";
-DROP TYPE "RegistrationSource_old";
-ALTER TABLE "User" ALTER COLUMN "registration_source" SET DEFAULT 'OPEN_APP';
-COMMIT;
+-- AlterEnum (sem BEGIN/COMMIT: a migration inteira fica numa transação só)
+DO $$ BEGIN
+  IF EXISTS (
+    SELECT 1 FROM pg_enum e JOIN pg_type t ON t.oid = e.enumtypid
+    WHERE t.typname = 'RegistrationSource' AND e.enumlabel = 'INVITED'
+  ) THEN
+    CREATE TYPE "RegistrationSource_new" AS ENUM ('ASSISTED_PANEL', 'OPEN_APP', 'SELF_REGISTERED');
+    ALTER TABLE "User" ALTER COLUMN "registration_source" DROP DEFAULT;
+    ALTER TABLE "User" ALTER COLUMN "registration_source" TYPE "RegistrationSource_new" USING ("registration_source"::text::"RegistrationSource_new");
+    ALTER TYPE "RegistrationSource" RENAME TO "RegistrationSource_old";
+    ALTER TYPE "RegistrationSource_new" RENAME TO "RegistrationSource";
+    DROP TYPE "RegistrationSource_old";
+    ALTER TABLE "User" ALTER COLUMN "registration_source" SET DEFAULT 'OPEN_APP';
+  END IF;
+END $$;
 
 -- DropForeignKey
 ALTER TABLE "EmergencyContact" DROP CONSTRAINT "EmergencyContact_contact_user_id_fkey";
@@ -285,3 +293,32 @@ $$ SELECT translate(lower($1),
   'áàâãäåéèêëíìîïóòôõöúùûüçñ',
   'aaaaaaeeeeiiiiooooouuuucn') $$;
 CREATE INDEX "user_name_trgm_idx" ON "User" USING gin (f_unaccent_lower("name") gin_trgm_ops);
+
+-- Recria a view de DBeaver com o modelo novo.
+CREATE OR REPLACE VIEW user_perfil AS
+SELECT
+  u.id,
+  u.email,
+  u.name,
+  u.role,
+  u.service,
+  u.contact,
+  u.account_status,
+  u.sigs_matricula,
+  u.cep,
+  u.street,
+  u.number,
+  u.city,
+  u.state,
+  CASE
+    WHEN u.role = 'ADMIN_MASTER' THEN 'Admin MASTER'
+    WHEN u.role = 'OPERADOR' AND u.service = 'BOTH' THEN 'Operador pânico & saúde'
+    WHEN u.role = 'OPERADOR' AND u.service = 'HEALTH' THEN 'Operador saúde'
+    WHEN u.role = 'OPERADOR' THEN 'Operador pânico'
+    WHEN u.role = 'CUIDADOR' THEN 'Cuidador'
+    WHEN u.role = 'CONTATO' THEN 'Contato'
+    WHEN u.service = 'HEALTH' THEN 'Usuário saúde'
+    WHEN u.service = 'BOTH' THEN 'Usuário pânico & saúde'
+    ELSE 'Usuário pânico'
+  END AS perfil_ui
+FROM "User" u;

@@ -37,6 +37,11 @@ if echo "$STATUS" | grep -q "00000000000000_init"; then
   exit 1
 fi
 
+if echo "$STATUS" | grep -q "have failed"; then
+  echo "==> migration falhou antes: marcar como revertida para reaplicar"
+  run_builder "npx prisma migrate resolve --rolled-back 20260930090000_pf0_perfis_opcao_b"
+fi
+
 echo "==> migrate deploy (PF0)"
 run_builder "npx prisma migrate deploy"
 
