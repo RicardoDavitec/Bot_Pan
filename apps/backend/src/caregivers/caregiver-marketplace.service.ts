@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigAdminService } from '../admin/config.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { hasHealth } from '../auth/profile';
 import {
   assertCaregiverScheduleRules,
   periodFromStart,
@@ -16,8 +17,8 @@ type Actor = {
   id: string;
   name: string;
   role: string;
-  service: string;
-  supportOnly: boolean;
+  service: string | null;
+  contact?: boolean;
 };
 
 type TitularOption = { id: string; name: string; service: string };
@@ -46,7 +47,7 @@ export class CaregiverMarketplaceService {
     const name = dto.name?.trim().toLowerCase() ?? '';
 
     const profiles = await this.prisma.caregiverProfile.findMany({
-      where: { active: true, user: { active: true, role: 'CUIDADOR' } },
+      where: { user: { accountStatus: 'ACTIVE', role: 'CUIDADOR' } },
       include: {
         user: { select: { id: true, name: true, phone: true } },
         schedules: true,
@@ -98,7 +99,7 @@ export class CaregiverMarketplaceService {
     }
 
     const profile = await this.prisma.caregiverProfile.findFirst({
-      where: { userId: dto.caregiverUserId, active: true, user: { active: true } },
+      where: { userId: dto.caregiverUserId, user: { accountStatus: 'ACTIVE', role: 'CUIDADOR' } },
       include: { schedules: true },
     });
     if (!profile) throw new NotFoundException('Cuidador não encontrado');
@@ -144,7 +145,7 @@ export class CaregiverMarketplaceService {
     if (titulars.length === 0) return [];
     const titularIds = titulars.map((item) => item.id);
     const links = await this.prisma.caregiverHealthUser.findMany({
-      where: { healthUserId: { in: titularIds }, caregiverProfile: { active: true, user: { active: true } } },
+      where: { healthUserId: { in: titularIds }, caregiverProfile: { user: { accountStatus: 'ACTIVE', role: 'CUIDADOR' } } },
       include: {
         healthUser: { select: { id: true, name: true } },
         caregiverProfile: {
@@ -450,18 +451,19 @@ export class CaregiverMarketplaceService {
   }
 
   private async listTitularOptions(actor: Actor): Promise<TitularOption[]> {
-    if (actor.role === 'USER' && !actor.supportOnly && (actor.service === 'HEALTH' || actor.service === 'BOTH')) {
-      return [{ id: actor.id, name: actor.name, service: actor.service }];
-    }
-    const links = await this.prisma.emergencyContact.findMany({
-      where: { contactUserId: actor.id, leftAt: null },
-      include: { user: { select: { id: true, name: true, service: true, active: true } } },
-    });
     const seen = new Set<string>();
     const titulars: TitularOption[] = [];
+    if (hasHealth(actor) && actor.role === 'TITULAR' && actor.service) {
+      seen.add(actor.id);
+      titulars.push({ id: actor.id, name: actor.name, service: actor.service });
+    }
+    const links = await this.prisma.emergencyContact.findMany({
+      where: { contactUserId: actor.id, status: 'ATIVO' },
+      include: { user: { select: { id: true, name: true, service: true, accountStatus: true } } },
+    });
     for (const link of links) {
       const owner = link.user;
-      if (!owner.active) continue;
+      if (owner.accountStatus !== 'ACTIVE' || !owner.service) continue;
       if (owner.service !== 'HEALTH' && owner.service !== 'BOTH') continue;
       if (seen.has(owner.id)) continue;
       seen.add(owner.id);
@@ -486,7 +488,7 @@ export class CaregiverMarketplaceService {
 
   private async resolveChatTitular(actor: Actor, caregiverUserId: string, titularUserId?: string) {
     const caregiver = await this.prisma.user.findFirst({
-      where: { id: caregiverUserId, role: 'CUIDADOR', active: true },
+      where: { id: caregiverUserId, role: 'CUIDADOR', accountStatus: 'ACTIVE' },
       select: { id: true },
     });
     if (!caregiver) throw new NotFoundException('Cuidador não encontrado');
@@ -497,7 +499,7 @@ export class CaregiverMarketplaceService {
       }
       if (!titularUserId) throw new BadRequestException('Informe o titular');
       const titular = await this.prisma.user.findFirst({
-        where: { id: titularUserId, active: true, role: 'USER', service: { in: ['HEALTH', 'BOTH'] } },
+        where: { id: titularUserId, accountStatus: 'ACTIVE', role: 'TITULAR', service: { in: ['HEALTH', 'BOTH'] } },
         select: { id: true, name: true, service: true },
       });
       if (!titular) throw new NotFoundException('Titular não encontrado');

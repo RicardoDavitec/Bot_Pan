@@ -19,9 +19,7 @@ import {
 import { normalizeCpf, normalizeEmail, isBcryptHash } from './auth-credentials.util';
 import { SigsCadastroImportService } from '../integrations/samu/sigs-cadastro-import.service';
 import { ConfigAdminService } from '../admin/config.service';
-
-const INVITED_INITIAL_PASSWORD = 'Trocar123!';
-const INVITED_LEGACY_PASSWORDS = ['trocar1'];
+import { contactForRole, serviceForRole } from './profile';
 
 /**
  * AuthService gerencia autenticação, JWT, refresh tokens e registros
@@ -40,23 +38,26 @@ export class AuthService {
     private appSettings: ConfigAdminService,
   ) {}
 
-  /** Cadastro público de titular Usuário pânico pode entrar ativo, conforme Configurações. */
-  private panicSignupStartsActive(dto: {
-    profileType?: string;
-    supportOnly?: boolean;
-    service?: string;
-  }): boolean {
-    if (dto.profileType === 'CUIDADOR' || dto.supportOnly) return false;
-    if ((dto.service ?? 'PANIC') !== 'PANIC') return false;
+  /** Perfil pedido no cadastro; `supportOnly`/`USER` são legado do APK anterior ao PF2. */
+  private signupRole(dto: RegisterDto): 'TITULAR' | 'CONTATO' | 'CUIDADOR' {
+    if (dto.profileType === 'CUIDADOR') return 'CUIDADOR';
+    if (dto.profileType === 'CONTATO' || dto.supportOnly) return 'CONTATO';
+    return 'TITULAR';
+  }
+
+  /** Cadastro público de titular pânico pode entrar ativo, conforme Configurações. */
+  private publicSignupStartsActive(role: string, service: string | null): boolean {
+    if (role !== 'TITULAR' || service !== 'PANIC') return false;
     return this.appSettings.read().autoApprovePanicSignup !== false;
   }
 
-  private publicPhone(dto: RegisterDto, isPublicSignup: boolean): string | undefined {
-    if (!isPublicSignup || dto.profileType === 'CUIDADOR' || dto.supportOnly) {
+  private signupPhone(dto: RegisterDto, role: string, isPublicSignup: boolean): string | undefined {
+    const required = role === 'CUIDADOR' || role === 'CONTATO' || (isPublicSignup && role === 'TITULAR');
+    if (!required) {
       return dto.phone ? normalizePhoneDigits(dto.phone) : undefined;
     }
     if (!dto.phone || !isValidBrazilPhone(dto.phone)) {
-      throw new BadRequestException('Telefone celular é obrigatório no cadastro público.');
+      throw new BadRequestException('Telefone celular é obrigatório no cadastro.');
     }
     return normalizePhoneDigits(dto.phone);
   }
@@ -77,17 +78,11 @@ export class AuthService {
       throw new UnauthorizedException('Email ou senha inválidos');
     }
 
-    let isPasswordValid = await this.comparePasswordSafely(
+    const isPasswordValid = await this.comparePasswordSafely(
       dto.password,
       user.passwordHash,
       'Email ou senha inválidos',
     );
-
-    // Compatibilidade: contas INVITED legadas podem ter hash da senha antiga.
-    // Se o contato tentar com a senha atual padrão, migramos o hash automaticamente.
-    if (!isPasswordValid) {
-      isPasswordValid = await this.tryMigrateLegacyInvitedPassword(user, dto.password);
-    }
 
     if (!isPasswordValid) {
       throw new UnauthorizedException('Email ou senha inválidos');
@@ -101,19 +96,8 @@ export class AuthService {
       throw new UnauthorizedException('Conta rejeitada');
     }
 
-    if (!user.active) {
+    if (user.accountStatus === 'INACTIVE') {
       throw new UnauthorizedException('Usuário inativo');
-    }
-
-    if (user.role === 'CUIDADOR') {
-      const caregiverProfile = await this.prisma.caregiverProfile.findUnique({
-        where: { userId: user.id },
-        select: { active: true },
-      });
-
-      if (!caregiverProfile?.active) {
-        throw new UnauthorizedException('Perfil de cuidador inativo');
-      }
     }
 
     await this.sigsCadastro.importIfEnabled(user.id);
@@ -129,236 +113,103 @@ export class AuthService {
   }
 
   /**
-   * Registra novo usuário com email, CPF, nome e senha
+   * Registra novo usuário (titular, contato ou cuidador). Conta INACTIVE com o mesmo
+   * e-mail/CPF é reativada por novo cadastro.
    */
   async register(dto: RegisterDto) {
     const email = normalizeEmail(dto.email);
     const cpf = normalizeCpf(dto.cpf);
+    const role = this.signupRole(dto);
+    const service = serviceForRole(role, dto.service);
+    const isPublicSignup = (dto.registrationSource ?? 'SELF_REGISTERED') === 'SELF_REGISTERED';
+    const startsActive = !isPublicSignup || this.publicSignupStartsActive(role, service);
+    const phone = this.signupPhone(dto, role, isPublicSignup);
 
     const existingEmail = await this.findUserByEmail(email);
     const existingCpf = await this.prisma.user.findUnique({ where: { cpf } });
-
-    // Permite resgate de conta convidada (INVITED) no cadastro inicial.
     const existing = existingEmail ?? existingCpf;
     if (existing) {
       if (existingEmail && existingCpf && existingEmail.id !== existingCpf.id) {
         throw new ConflictException('CPF e email pertencem a usuários diferentes');
       }
-
-      // Reativação de conta previamente inativada: exige novo signUp.
-      if (!existing.active) {
-        const passwordHash = await bcrypt.hash(dto.password, 10);
-        const isPublicSignup = (dto.registrationSource ?? 'SELF_REGISTERED') === 'SELF_REGISTERED';
-        const startsActive = !isPublicSignup || this.panicSignupStartsActive(dto);
-        const phone = this.publicPhone(dto, isPublicSignup);
-
-        const reactivated = await this.prisma.user.update({
-          where: { id: existing.id },
-          data: {
-            name: dto.name,
-            email,
-            cpf,
-            passwordHash,
-            active: true,
-            supportOnly: dto.supportOnly ?? false,
-            service: dto.service ?? 'PANIC',
-            registrationSource: dto.registrationSource ?? 'SELF_REGISTERED',
-            accountStatus: startsActive ? 'ACTIVE' : 'PENDING',
-            mustChangePassword: false,
-            cep: dto.cep,
-            street: dto.street,
-            number: dto.number,
-            complement: dto.complement,
-            neighborhood: dto.neighborhood,
-            city: dto.city,
-            state: dto.state,
-            phone,
-          },
-        });
-
-        // Novo cadastro substitui vínculos antigos de contatos para evitar dados obsoletos.
-        await this.sigsCadastro.importIfEnabled(reactivated.id);
-        await this.prisma.emergencyContact.deleteMany({ where: { userId: reactivated.id } });
-
-        const notFoundCpfs = await this.linkEmergencyContactsFromCpfs(
-          reactivated.id,
-          this.normalizeContactCpfs(dto.contactCpfs, reactivated.cpf, dto.supportOnly ?? false),
-        );
-
-        if (!startsActive) {
-          return {
-            message: 'Cadastro recebido. Conta pendente de aprovação.',
-            accountStatus: 'PENDING',
-            notFoundCpfs,
-          };
-        }
-
-        return {
-          ...(await this.generateTokens(reactivated.id)),
-          notFoundCpfs,
-        };
+      if (existing.accountStatus !== 'INACTIVE') {
+        throw new ConflictException(existingEmail ? 'Email já registrado' : 'CPF já registrado');
       }
-
-      if (existing.registrationSource === 'INVITED') {
-        if (!dto.phone || !isValidBrazilPhone(dto.phone)) {
-          throw new BadRequestException(
-            'Telefone é obrigatório para concluir o cadastro de contato convidado',
-          );
-        }
-        const phone = normalizePhoneDigits(dto.phone);
-        const passwordHash = await bcrypt.hash(dto.password, 10);
-        const updated = await this.prisma.user.update({
-          where: { id: existing.id },
-          data: {
-            name: dto.name,
-            email,
-            cpf,
-            passwordHash,
-            active: true,
-            // Contato convidado permanece perfil de apoio.
-            supportOnly: true,
-            service: dto.service ?? 'PANIC',
-            registrationSource: 'SELF_REGISTERED',
-            accountStatus: 'ACTIVE',
-            mustChangePassword: false,
-            phone,
-            cep: dto.cep,
-            street: dto.street,
-            number: dto.number,
-            complement: dto.complement,
-            neighborhood: dto.neighborhood,
-            city: dto.city,
-            state: dto.state,
-          },
-        });
-
-        await this.sigsCadastro.importIfEnabled(updated.id);
-        await this.contactsService.replicateUserToEmergencyContacts(updated.id);
-
-        const notFoundCpfs = await this.linkEmergencyContactsFromCpfs(
-          updated.id,
-          this.normalizeContactCpfs(dto.contactCpfs, updated.cpf, dto.supportOnly ?? false),
-        );
-
-        return {
-          ...(await this.generateTokens(updated.id)),
-          notFoundCpfs,
-        };
-      }
-
-      if (existingEmail) {
-        throw new ConflictException('Email já registrado');
-      }
-      throw new ConflictException('CPF já registrado');
     }
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
-    const isPublicSignup = (dto.registrationSource ?? 'SELF_REGISTERED') === 'SELF_REGISTERED';
-    const startsActive = !isPublicSignup || this.panicSignupStartsActive(dto);
+    const data = {
+      name: dto.name,
+      email,
+      cpf,
+      passwordHash,
+      passwordChangedAt: new Date(),
+      role,
+      service,
+      contact: contactForRole(role),
+      accountStatus: startsActive ? ('ACTIVE' as const) : ('PENDING' as const),
+      registrationSource: dto.registrationSource ?? 'SELF_REGISTERED',
+      mustChangePassword: false,
+      signupJustification: dto.signupJustification?.trim() || null,
+      cep: dto.cep,
+      street: dto.street,
+      number: dto.number,
+      complement: dto.complement,
+      neighborhood: dto.neighborhood,
+      city: dto.city,
+      state: dto.state,
+      phone,
+    };
 
-    if (dto.profileType === 'CUIDADOR') {
-      if (!dto.phone || !isValidBrazilPhone(dto.phone)) {
-        throw new BadRequestException('Telefone e obrigatorio para cadastro de cuidador');
-      }
-
-      const phone = normalizePhoneDigits(dto.phone);
-
-      try {
-        const user = await this.prisma.user.create({
-          data: {
-            name: dto.name,
-            email,
-            cpf,
-            passwordHash,
-            role: 'CUIDADOR',
-            phone,
-            accountStatus: isPublicSignup ? 'PENDING' : 'ACTIVE',
-            active: true,
-            supportOnly: false,
-            service: 'HEALTH',
-            registrationSource: dto.registrationSource ?? 'SELF_REGISTERED',
-            mustChangePassword: false,
-          },
-        });
-
-        await this.prisma.caregiverProfile.create({
-          data: { userId: user.id, active: true },
-        });
-        await this.sigsCadastro.importIfEnabled(user.id);
-
-        if (isPublicSignup) {
-          return {
-            message: 'Cadastro de cuidador recebido. Conta pendente de aprovacao.',
-            accountStatus: 'PENDING',
-          };
-        }
-
-        return await this.generateTokens(user.id);
-      } catch (error) {
-        if (error instanceof HttpException) throw error;
-        this.logger.error('Falha ao registrar cuidador', error instanceof Error ? error.stack : String(error));
-        throw new BadRequestException('Erro ao registrar cuidador');
-      }
-    }
-
+    let userId: string;
     try {
-      const user = await this.prisma.user.create({
-        data: {
-          name: dto.name,
-          email,
-          cpf,
-          passwordHash,
-          role: 'USER',
-          accountStatus: startsActive ? 'ACTIVE' : 'PENDING',
-          active: true,
-          supportOnly: dto.supportOnly ?? false,
-          service: dto.service ?? 'PANIC',
-          registrationSource: dto.registrationSource ?? 'SELF_REGISTERED',
-          mustChangePassword: false,
-          cep: dto.cep,
-          street: dto.street,
-          number: dto.number,
-          complement: dto.complement,
-          neighborhood: dto.neighborhood,
-          city: dto.city,
-          state: dto.state,
-          phone: this.publicPhone(dto, isPublicSignup) ?? (dto.phone ? normalizePhoneDigits(dto.phone) : undefined),
-        },
-      });
-
-      await this.sigsCadastro.importIfEnabled(user.id);
-      const notFoundCpfs = await this.linkEmergencyContactsFromCpfs(
-        user.id,
-        this.normalizeContactCpfs(dto.contactCpfs, user.cpf, dto.supportOnly ?? false),
-      );
-
-      if (!startsActive) {
-        return {
-          message: 'Cadastro recebido. Conta pendente de aprovação.',
-          accountStatus: 'PENDING',
-          notFoundCpfs,
-        };
+      if (existing) {
+        await this.prisma.emergencyContact.updateMany({
+          where: { userId: existing.id, status: { in: ['PENDENTE', 'ATIVO'] } },
+          data: { status: 'ENCERRADO', endedAt: new Date(), endedBy: 'SISTEMA', endReason: 'Recadastro' },
+        });
+        userId = (await this.prisma.user.update({ where: { id: existing.id }, data })).id;
+      } else {
+        userId = (await this.prisma.user.create({ data })).id;
       }
-
-      return {
-        ...(await this.generateTokens(user.id)),
-        notFoundCpfs,
-      };
+      if (role === 'CUIDADOR') {
+        await this.prisma.caregiverProfile.upsert({
+          where: { userId },
+          create: { userId },
+          update: {},
+        });
+      }
     } catch (error) {
-      if (error instanceof HttpException) {
-        throw error;
-      }
+      if (error instanceof HttpException) throw error;
       this.logger.error('Falha ao registrar usuario', error instanceof Error ? error.stack : String(error));
       throw new BadRequestException('Erro ao registrar usuário');
     }
+
+    await this.sigsCadastro.importIfEnabled(userId);
+    const notFoundCpfs =
+      role === 'TITULAR'
+        ? await this.contactsService.createPendingLinksByCpf(
+            userId,
+            this.normalizeContactCpfs(dto.contactCpfs, cpf),
+          )
+        : [];
+
+    if (!startsActive) {
+      return {
+        message: 'Cadastro recebido. Conta pendente de aprovação.',
+        accountStatus: 'PENDING',
+        notFoundCpfs,
+      };
+    }
+
+    return {
+      ...(await this.generateTokens(userId)),
+      notFoundCpfs,
+    };
   }
 
-  private normalizeContactCpfs(
-    contactCpfs: string[] | undefined,
-    selfCpf: string,
-    supportOnly: boolean,
-  ): string[] {
-    if (supportOnly || !contactCpfs || contactCpfs.length === 0) {
+  private normalizeContactCpfs(contactCpfs: string[] | undefined, selfCpf: string): string[] {
+    if (!contactCpfs || contactCpfs.length === 0) {
       return [];
     }
 
@@ -373,75 +224,6 @@ export class AuthService {
     }
 
     return Array.from(unique).slice(0, 3);
-  }
-
-  private async linkEmergencyContactsFromCpfs(
-    ownerUserId: string,
-    contactCpfs: string[],
-  ): Promise<string[]> {
-    if (contactCpfs.length === 0) {
-      return [];
-    }
-
-    const users = await this.prisma.user.findMany({
-      where: {
-        cpf: { in: contactCpfs },
-        active: true,
-      },
-      select: {
-        id: true,
-        cpf: true,
-        name: true,
-        email: true,
-        phone: true,
-      },
-    });
-
-    const usersByCpf = new Map(users.map((u) => [u.cpf, u]));
-    const notFoundCpfs = contactCpfs.filter((cpf) => !usersByCpf.has(cpf));
-
-    const candidates = users.filter((u) => u.id !== ownerUserId);
-    if (candidates.length === 0) {
-      return notFoundCpfs;
-    }
-
-    const existingContacts = await this.prisma.emergencyContact.findMany({
-      where: {
-        userId: ownerUserId,
-        leftAt: null,
-        OR: [
-          { cpf: { in: candidates.map((c) => c.cpf) } },
-          { email: { in: candidates.map((c) => c.email) } },
-        ],
-      },
-      select: {
-        cpf: true,
-        email: true,
-      },
-    });
-
-    const existingCpf = new Set(existingContacts.map((c) => c.cpf));
-    const existingEmail = new Set(existingContacts.map((c) => c.email));
-
-    const toCreate = candidates
-      .filter((c) => !existingCpf.has(c.cpf) && !existingEmail.has(c.email))
-      .filter((c) => c.phone && isValidBrazilPhone(c.phone))
-      .map((c) => ({
-        userId: ownerUserId,
-        cpf: c.cpf,
-        name: c.name,
-        email: c.email,
-        phone: normalizePhoneDigits(c.phone!),
-        contactUserId: c.id,
-      }));
-
-    if (toCreate.length > 0) {
-      await this.prisma.emergencyContact.createMany({
-        data: toCreate,
-      });
-    }
-
-    return notFoundCpfs;
   }
 
   /**
@@ -517,7 +299,7 @@ export class AuthService {
       where: { id: storedToken.userId },
     });
 
-    if (!user || !user.active) {
+    if (!user || user.accountStatus === 'INACTIVE') {
       throw new UnauthorizedException('Usuário não encontrado ou inativo');
     }
 
@@ -544,7 +326,7 @@ export class AuthService {
 
   async changePassword(userId: string, dto: ChangePasswordDto) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
-    if (!user || !user.active) {
+    if (!user || user.accountStatus === 'INACTIVE') {
       throw new UnauthorizedException('Usuário não encontrado ou inativo');
     }
 
@@ -570,6 +352,7 @@ export class AuthService {
       where: { id: userId },
       data: {
         passwordHash,
+        passwordChangedAt: new Date(),
         mustChangePassword: false,
       },
     });
@@ -584,7 +367,7 @@ export class AuthService {
       where: { email: { equals: email, mode: 'insensitive' } },
     });
     const cpfOk = user ? normalizeCpf(user.cpf) === cpf : false;
-    if (!user || !user.active || !cpfOk) {
+    if (!user || user.accountStatus === 'INACTIVE' || !cpfOk) {
       throw new BadRequestException('Não foi possível redefinir. Confira e-mail e CPF.');
     }
     if (user.accountStatus === 'REJECTED') {
@@ -595,7 +378,7 @@ export class AuthService {
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id: user.id },
-        data: { passwordHash, mustChangePassword: false },
+        data: { passwordHash, passwordChangedAt: new Date(), mustChangePassword: false },
       }),
       this.prisma.refreshToken.deleteMany({ where: { userId: user.id } }),
     ]);
@@ -604,14 +387,14 @@ export class AuthService {
 
   async deactivateAccount(userId: string, reason?: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
-    if (!user || !user.active) {
+    if (!user || user.accountStatus === 'INACTIVE') {
       throw new UnauthorizedException('Usuário não encontrado ou inativo');
     }
 
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id: userId },
-        data: { active: false },
+        data: { accountStatus: 'INACTIVE' },
       }),
       this.prisma.refreshToken.deleteMany({ where: { userId } }),
       this.prisma.device.updateMany({
@@ -622,15 +405,7 @@ export class AuthService {
           signinTokenExpiresAt: null,
         },
       }),
-      this.prisma.deviceToken.updateMany({
-        where: {
-          ownerType: 'USER',
-          ownerId: userId,
-        },
-        data: {
-          deviceId: null,
-        },
-      }),
+      this.prisma.deviceToken.deleteMany({ where: { userId } }),
       this.prisma.auditLog.create({
         data: {
           userId,
@@ -695,7 +470,7 @@ export class AuthService {
       where: { id: payload.sub },
     });
 
-    if (!user || !user.active) {
+    if (!user || user.accountStatus === 'INACTIVE') {
       throw new UnauthorizedException('Usuário não encontrado ou inativo');
     }
 
@@ -737,50 +512,6 @@ export class AuthService {
       // Hash inválido/corrompido no banco deve ser tratado como credencial inválida.
       throw new UnauthorizedException(invalidMessage);
     }
-  }
-
-  private async tryMigrateLegacyInvitedPassword(
-    user: {
-      id: string;
-      registrationSource: string;
-      mustChangePassword: boolean;
-      passwordHash: string;
-    },
-    providedPassword: string,
-  ): Promise<boolean> {
-    if (user.registrationSource !== 'INVITED') {
-      return false;
-    }
-
-    if (!user.mustChangePassword) {
-      return false;
-    }
-
-    if (providedPassword !== INVITED_INITIAL_PASSWORD) {
-      return false;
-    }
-
-    for (const legacyPassword of INVITED_LEGACY_PASSWORDS) {
-      const matchesLegacy = await this.comparePasswordSafely(
-        legacyPassword,
-        user.passwordHash,
-        'Email ou senha inválidos',
-      );
-
-      if (!matchesLegacy) {
-        continue;
-      }
-
-      const updatedHash = await bcrypt.hash(INVITED_INITIAL_PASSWORD, 10);
-      await this.prisma.user.update({
-        where: { id: user.id },
-        data: { passwordHash: updatedHash },
-      });
-
-      return true;
-    }
-
-    return false;
   }
 
   /**
@@ -855,7 +586,7 @@ export class AuthService {
       },
       include: {
         user: {
-          select: { id: true, active: true },
+          select: { id: true, accountStatus: true },
         },
       },
     });
@@ -874,7 +605,7 @@ export class AuthService {
       throw new UnauthorizedException('Token de dispositivo inválido ou expirado');
     }
 
-    if (!matchedDevice.user.active) {
+    if (matchedDevice.user.accountStatus !== 'ACTIVE') {
       throw new UnauthorizedException('Usuário inativo');
     }
 

@@ -9,8 +9,9 @@ import { canActorManageTitular, getAdminBranch, type ScopedUser } from '../admin
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import type { AccountStatus } from '../auth/auth.constants';
-import { normalizeSigsMatricula, serviceRequiresSigs } from '../auth/auth.constants';
+import type { AccountStatus, UserRole, UserService } from '../auth/auth.constants';
+import { normalizeSigsMatricula, roleHasService, serviceRequiresSigs } from '../auth/auth.constants';
+import { canBeContact, contactForRole, isStaff, isTitular, serviceForRole } from '../auth/profile';
 import { normalizeEmail } from '../auth/auth-credentials.util';
 import { buildWebProfile } from '../auth/web-profile';
 import { AccountApprovalNoticeService } from '../notifications/account-approval-notice.service';
@@ -24,9 +25,10 @@ const userSelect = {
   role: true,
   accountStatus: true,
   mustChangePassword: true,
-  active: true,
-  supportOnly: true,
   service: true,
+  contact: true,
+  signupJustification: true,
+  passwordChangedAt: true,
   registrationSource: true,
   cep: true,
   street: true,
@@ -43,6 +45,11 @@ const userSelect = {
   createdAt: true,
 } as const;
 
+/** @deprecated PF6: campos legados lidos pelo web/APK anteriores ao PF1/PF2. */
+function withLegacyFlags<T extends { role: string; accountStatus: string }>(user: T) {
+  return { ...user, supportOnly: user.role === 'CONTATO', active: user.accountStatus !== 'INACTIVE' };
+}
+
 @Injectable()
 export class UsersService {
   constructor(
@@ -52,12 +59,15 @@ export class UsersService {
   ) {}
 
   async create(dto: CreateUserDto, actor?: ScopedUser) {
-    if (actor && dto.role === 'USER' && !canActorManageTitular(actor, { role: 'USER', service: dto.service, supportOnly: dto.supportOnly })) {
-      throw new ForbiddenException('Sem permissao para cadastrar este perfil de titular');
-    }
-    if (actor && (dto.role === 'ADMIN' || dto.role === 'ADMIN_MASTER') && actor.role !== 'ADMIN_MASTER') {
+    const role: UserRole = dto.role ?? (dto.supportOnly ? 'CONTATO' : 'TITULAR');
+    const service = serviceForRole(role, dto.service);
+    if (actor && isStaff({ role }) && actor.role !== 'ADMIN_MASTER') {
       throw new ForbiddenException('Somente master pode criar administradores');
     }
+    if (actor && !isStaff({ role }) && !canActorManageTitular(actor, { role, service })) {
+      throw new ForbiddenException('Sem permissao para cadastrar este perfil de titular');
+    }
+    const accountStatus: AccountStatus = dto.active === false ? 'INACTIVE' : dto.accountStatus ?? 'ACTIVE';
     await this.ensureUniqueFields(dto.email, dto.cpf);
 
     if ((dto.registrationSource ?? 'ASSISTED_PANEL') === 'ASSISTED_PANEL') {
@@ -66,21 +76,21 @@ export class UsersService {
       }
     }
 
-    this.assertSigsForActivation(dto.service ?? 'PANIC', dto.sigsMatricula, dto.accountStatus ?? 'ACTIVE');
+    this.assertSigsForActivation(service, dto.sigsMatricula, accountStatus);
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
 
-    return this.prisma.user.create({
+    const created = await this.prisma.user.create({
       data: {
         name: dto.name,
         email: normalizeEmail(dto.email),
         cpf: dto.cpf,
         passwordHash,
-        role: dto.role ?? 'USER',
-        accountStatus: dto.accountStatus ?? 'ACTIVE',
-        active: dto.active ?? true,
-        supportOnly: dto.supportOnly ?? false,
-        service: dto.service ?? 'PANIC',
+        passwordChangedAt: new Date(),
+        role,
+        accountStatus,
+        service,
+        contact: contactForRole(role, dto.contact),
         registrationSource: dto.registrationSource ?? 'ASSISTED_PANEL',
         cep: dto.cep,
         street: dto.street,
@@ -94,6 +104,10 @@ export class UsersService {
       },
       select: userSelect,
     });
+    if (role === 'CUIDADOR') {
+      await this.prisma.caregiverProfile.create({ data: { userId: created.id } });
+    }
+    return created;
   }
 
   async findAll(actor?: ScopedUser) {
@@ -106,7 +120,7 @@ export class UsersService {
       },
     });
     return rows.map(({ _count, ...user }) => ({
-      ...user,
+      ...withLegacyFlags(user),
       caregiverLinkCount: _count.caregiverHealthAssignments,
     }));
   }
@@ -124,22 +138,22 @@ export class UsersService {
 
     return this.prisma.user.findMany({
       where: {
-        ...(params.role ? { role: params.role } : {}),
+        ...(params.role ? { role: params.role as UserRole } : {}),
         ...(params.eligibleHealthTitular
-          ? { service: { in: ['HEALTH', 'BOTH'] } }
+          ? { role: 'TITULAR' as const, service: { in: ['HEALTH', 'BOTH'] as UserService[] } }
           : params.service
-            ? { service: params.service }
+            ? { service: params.service as UserService }
             : {}),
         ...(q
           ? {
               OR: [
-                { name: { contains: q, mode: 'insensitive' } },
-                { email: { contains: q, mode: 'insensitive' } },
+                { name: { contains: q, mode: 'insensitive' as const } },
+                { email: { contains: q, mode: 'insensitive' as const } },
                 ...(cpfDigits.length >= 3 ? [{ cpf: { contains: cpfDigits } }] : []),
               ],
             }
           : {}),
-        active: true,
+        accountStatus: 'ACTIVE',
       },
       orderBy: { name: 'asc' },
       take,
@@ -148,11 +162,12 @@ export class UsersService {
   }
 
   async findPending() {
-    return this.prisma.user.findMany({
+    const rows = await this.prisma.user.findMany({
       where: { accountStatus: 'PENDING' },
       orderBy: { createdAt: 'asc' },
       select: userSelect,
     });
+    return rows.map(withLegacyFlags);
   }
 
   async updateAccountStatus(
@@ -160,32 +175,37 @@ export class UsersService {
     status: AccountStatus,
     approver: ScopedUser & { id: string },
     extra?: {
-      role?: 'USER' | 'ADMIN' | 'ADMIN_MASTER';
+      role?: UserRole;
+      contact?: boolean;
       supportOnly?: boolean;
-      service?: 'PANIC' | 'HEALTH' | 'BOTH';
+      service?: UserService;
       sigsMatricula?: string;
     },
   ) {
     const current = await this.prisma.user.findUnique({
       where: { id },
-      select: { service: true, sigsMatricula: true, role: true, accountStatus: true, email: true, phone: true },
+      select: {
+        service: true,
+        sigsMatricula: true,
+        role: true,
+        contact: true,
+        accountStatus: true,
+        email: true,
+        phone: true,
+      },
     });
     if (!current) {
       throw new NotFoundException('Usuário não encontrado');
     }
 
-    if (status === 'ACTIVE' && !extra?.service) {
+    const nextRole: UserRole = extra?.role ?? (extra?.supportOnly ? 'CONTATO' : current.role);
+    if (status === 'ACTIVE' && roleHasService(nextRole) && !extra?.service && !current.service) {
       throw new BadRequestException('Defina o perfil antes de aprovar o usuário.');
     }
-
-    const nextRole = extra?.role ?? (current.role as 'USER' | 'ADMIN' | 'ADMIN_MASTER');
-    const nextService = extra?.service ?? (current.service as 'PANIC' | 'HEALTH' | 'BOTH');
+    const nextService = serviceForRole(nextRole, extra?.service ?? current.service);
+    const nextContact = contactForRole(nextRole, extra?.contact ?? current.contact);
     if (status === 'ACTIVE') {
-      this.assertActorCanAssignProfile(approver, {
-        role: nextRole,
-        service: nextService,
-        supportOnly: extra?.supportOnly ?? false,
-      });
+      this.assertActorCanAssignProfile(approver, { role: nextRole, service: nextService });
     }
 
     const nextMatricula =
@@ -196,9 +216,7 @@ export class UsersService {
       where: { id },
       data: {
         accountStatus: status,
-        ...(status === 'ACTIVE' && extra?.role ? { role: extra.role } : {}),
-        ...(status === 'ACTIVE' && extra?.supportOnly != null ? { supportOnly: extra.supportOnly } : {}),
-        ...(extra?.service ? { service: extra.service } : {}),
+        ...(status === 'ACTIVE' ? { role: nextRole, service: nextService, contact: nextContact } : {}),
         ...(extra?.sigsMatricula != null
           ? { sigsMatricula: normalizeSigsMatricula(extra.sigsMatricula) || null }
           : {}),
@@ -235,9 +253,9 @@ export class UsersService {
       throw new NotFoundException('Usuário não encontrado');
     }
 
-    const webProfile = await buildWebProfile(this.prisma, user);
+    const webProfile = buildWebProfile(user);
 
-    return { ...user, webProfile };
+    return { ...withLegacyFlags(user), webProfile };
   }
 
   async update(id: string, dto: UpdateUserDto, actor?: ScopedUser) {
@@ -246,16 +264,13 @@ export class UsersService {
     if (actor) {
       const target = await this.prisma.user.findUnique({
         where: { id },
-        select: { role: true, service: true, supportOnly: true },
+        select: { role: true, service: true },
       });
       if (!target) throw new NotFoundException('Usuário não encontrado');
-      if (target.role === 'USER' && !canActorManageTitular(actor, target)) {
+      if (!isStaff(target) && !canActorManageTitular(actor, target)) {
         throw new ForbiddenException('Sem permissao para editar este usuario');
       }
-      if (
-        (target.role === 'ADMIN' || target.role === 'ADMIN_MASTER' || dto.role === 'ADMIN' || dto.role === 'ADMIN_MASTER') &&
-        actor.role !== 'ADMIN_MASTER'
-      ) {
+      if ((isStaff(target) || (dto.role && isStaff({ role: dto.role }))) && actor.role !== 'ADMIN_MASTER') {
         throw new ForbiddenException('Somente master pode alterar administradores');
       }
     }
@@ -270,26 +285,30 @@ export class UsersService {
 
     const existing = await this.prisma.user.findUnique({
       where: { id },
-      select: { service: true, sigsMatricula: true, accountStatus: true },
+      select: { role: true, service: true, contact: true, sigsMatricula: true, accountStatus: true },
     });
     if (!existing) {
       throw new NotFoundException('Usuário não encontrado');
     }
+    const nextRole: UserRole = dto.role ?? (dto.supportOnly ? 'CONTATO' : existing.role);
+    const nextService = serviceForRole(nextRole, dto.service ?? existing.service);
+    const nextContact = contactForRole(nextRole, dto.contact ?? existing.contact);
+    const nextStatus: AccountStatus =
+      dto.active === false ? 'INACTIVE' : dto.accountStatus ?? existing.accountStatus;
     this.assertSigsForActivation(
-      dto.service ?? existing.service,
+      nextService,
       dto.sigsMatricula !== undefined ? dto.sigsMatricula : existing.sigsMatricula,
-      dto.accountStatus ?? existing.accountStatus,
+      nextStatus,
     );
 
     const data: Record<string, unknown> = {
       name: dto.name,
       email: dto.email ? normalizeEmail(dto.email) : undefined,
       cpf: dto.cpf,
-      role: dto.role,
-      accountStatus: dto.accountStatus,
-      active: dto.active,
-      supportOnly: dto.supportOnly,
-      service: dto.service,
+      role: nextRole,
+      accountStatus: nextStatus,
+      service: nextService,
+      contact: nextContact,
       registrationSource: dto.registrationSource,
       cep: dto.cep,
       street: dto.street,
@@ -305,13 +324,22 @@ export class UsersService {
 
     if (dto.password) {
       data.passwordHash = await bcrypt.hash(dto.password, 10);
+      data.passwordChangedAt = new Date();
     }
 
-    return this.prisma.user.update({
+    if (existing.contact && !nextContact) {
+      await this.endContactLinks(id, 'OPERADOR', 'Papel de contato retirado pelo operador');
+    }
+
+    const updated = await this.prisma.user.update({
       where: { id },
       data,
       select: userSelect,
     });
+    if (nextRole === 'CUIDADOR') {
+      await this.prisma.caregiverProfile.upsert({ where: { userId: id }, create: { userId: id }, update: {} });
+    }
+    return updated;
   }
 
   async remove(id: string, actor?: ScopedUser) {
@@ -319,13 +347,13 @@ export class UsersService {
     if (actor) {
       const target = await this.prisma.user.findUnique({
         where: { id },
-        select: { role: true, service: true, supportOnly: true },
+        select: { role: true, service: true },
       });
       if (!target) throw new NotFoundException('Usuário não encontrado');
-      if (target.role === 'USER' && !canActorManageTitular(actor, target)) {
+      if (!isStaff(target) && !canActorManageTitular(actor, target)) {
         throw new ForbiddenException('Sem permissao para remover este usuario');
       }
-      if ((target.role === 'ADMIN' || target.role === 'ADMIN_MASTER') && actor.role !== 'ADMIN_MASTER') {
+      if (isStaff(target) && actor.role !== 'ADMIN_MASTER') {
         throw new ForbiddenException('Somente master pode remover administradores');
       }
     }
@@ -350,16 +378,16 @@ export class UsersService {
   async roomToolOpenFor(user: {
     id: string;
     role: string;
-    supportOnly?: boolean;
+    contact?: boolean;
     roomToolEnabled?: boolean;
   }) {
-    if (user.role === 'USER' && !user.supportOnly) return user.roomToolEnabled !== false;
-    if (user.supportOnly) {
+    if (isTitular(user) && user.roomToolEnabled !== false) return true;
+    if (canBeContact(user)) {
       const owners = await this.prisma.emergencyContact.findMany({
-        where: { contactUserId: user.id, leftAt: null },
+        where: { contactUserId: user.id, status: 'ATIVO' },
         select: { user: { select: { roomToolEnabled: true } } },
       });
-      return owners.some((row) => row.user.roomToolEnabled !== false);
+      if (owners.some((row) => row.user.roomToolEnabled !== false)) return true;
     }
     if (user.role === 'CUIDADOR') {
       const profile = await this.prisma.caregiverProfile.findUnique({
@@ -373,15 +401,16 @@ export class UsersService {
 
   private assertActorCanAssignProfile(
     actor: ScopedUser,
-    target: { role: string; service: string; supportOnly?: boolean },
+    target: { role: string; service: string | null },
   ) {
     if (actor.role === 'ADMIN_MASTER') return;
-    if (actor.role !== 'ADMIN') {
+    if (actor.role !== 'OPERADOR') {
       throw new ForbiddenException('Sem permissão para aprovar usuários.');
     }
-    if (target.role !== 'USER') {
+    if (isStaff(target)) {
       throw new ForbiddenException('Somente o Admin MASTER pode atribuir perfil de operador.');
     }
+    if (target.role !== 'TITULAR') return;
     const branch = getAdminBranch(actor);
     const service = target.service;
     const allowed =
@@ -395,6 +424,14 @@ export class UsersService {
     if (!allowed) {
       throw new ForbiddenException('Perfil fora da atribuição deste operador.');
     }
+  }
+
+  /** Encerra vínculos abertos em que o usuário é contato (retirada de `contact`). */
+  private async endContactLinks(contactUserId: string, endedBy: 'OPERADOR' | 'SISTEMA', reason: string) {
+    await this.prisma.emergencyContact.updateMany({
+      where: { contactUserId, status: { in: ['PENDENTE', 'ATIVO'] } },
+      data: { status: 'ENCERRADO', endedAt: new Date(), endedBy, endReason: reason },
+    });
   }
 
   private assertSigsForActivation(

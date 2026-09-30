@@ -1,7 +1,11 @@
 import { IsBoolean, IsIn, IsOptional, IsString, Matches } from 'class-validator';
-import { ACCOUNT_STATUSES, AccountStatus, USER_SERVICES } from '../../auth/auth.constants';
-
-const ASSIGNABLE_ROLES = ['USER', 'ADMIN', 'ADMIN_MASTER'] as const;
+import {
+  ACCOUNT_STATUSES,
+  USER_ROLES,
+  USER_SERVICES,
+  type AccountStatus,
+  type UserRole,
+} from '../../auth/auth.constants';
 
 export class UpdateAccountStatusDto {
   @IsIn(ACCOUNT_STATUSES)
@@ -9,9 +13,14 @@ export class UpdateAccountStatusDto {
 
   @IsOptional()
   @IsString()
-  @IsIn(ASSIGNABLE_ROLES, { message: 'role deve ser USER, ADMIN ou ADMIN_MASTER' })
-  role?: 'USER' | 'ADMIN' | 'ADMIN_MASTER';
+  @IsIn(USER_ROLES, { message: 'role deve ser TITULAR, CONTATO, CUIDADOR, OPERADOR ou ADMIN_MASTER' })
+  role?: UserRole;
 
+  @IsOptional()
+  @IsBoolean()
+  contact?: boolean;
+
+  /** @deprecated PF6: use role CONTATO. */
   @IsOptional()
   @IsBoolean()
   supportOnly?: boolean;

@@ -7,11 +7,12 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  MaxLength,
   MinLength,
   Matches,
   IsIn,
 } from 'class-validator';
-import { USER_SERVICES } from '../../auth/auth.constants';
+import { PUBLIC_SIGNUP_ROLES, USER_SERVICES } from '../../auth/auth.constants';
 
 /**
  * DTO para validação de registro de novo usuário
@@ -36,6 +37,7 @@ export class RegisterDto {
   @MinLength(8, { message: 'Senha deve ter no mínimo 8 caracteres' })
   password!: string;
 
+  /** @deprecated PF6: use profileType CONTATO. */
   @IsOptional()
   @IsBoolean({ message: 'supportOnly deve ser boolean' })
   supportOnly?: boolean;
@@ -94,7 +96,15 @@ export class RegisterDto {
   @IsString({ message: 'phone deve ser string' })
   phone?: string;
 
+  /** `USER` é legado do APK anterior ao PF2 (equivale a TITULAR). */
   @IsOptional()
-  @IsIn(['USER', 'CUIDADOR'], { message: 'profileType deve ser USER ou CUIDADOR' })
-  profileType?: 'USER' | 'CUIDADOR';
+  @IsIn([...PUBLIC_SIGNUP_ROLES, 'USER'], {
+    message: 'profileType deve ser TITULAR, CONTATO ou CUIDADOR',
+  })
+  profileType?: (typeof PUBLIC_SIGNUP_ROLES)[number] | 'USER';
+
+  @IsOptional()
+  @IsString({ message: 'signupJustification deve ser string' })
+  @MaxLength(500, { message: 'signupJustification aceita no máximo 500 caracteres' })
+  signupJustification?: string;
 }

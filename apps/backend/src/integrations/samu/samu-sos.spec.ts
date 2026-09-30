@@ -2,10 +2,12 @@ import { resolveBotPanSosAuthorKind, resolveSosEventType, parseSamuSosResponse, 
 
 describe('samu-sos (I4.P1)', () => {
   it('mapeia papel Bot_Pan para autor do SOS', () => {
-    expect(resolveBotPanSosAuthorKind({ role: 'USER' })).toBe('USER');
+    expect(resolveBotPanSosAuthorKind({ role: 'TITULAR' })).toBe('USER');
     expect(resolveBotPanSosAuthorKind({ role: 'CUIDADOR' })).toBe('CONTACT');
+    expect(resolveBotPanSosAuthorKind({ role: 'CONTATO' })).toBe('CONTACT');
+    expect(resolveBotPanSosAuthorKind({ role: 'OPERADOR' })).toBe('OPERATOR');
     expect(resolveBotPanSosAuthorKind({ role: 'ADMIN_MASTER' })).toBe('OPERATOR');
-    expect(resolveBotPanSosAuthorKind({ role: 'USER', isContact: true })).toBe('CONTACT');
+    expect(resolveBotPanSosAuthorKind({ role: 'TITULAR', onBehalfOfOther: true })).toBe('CONTACT');
   });
 
   it('normaliza tipo e payload SAMU', () => {

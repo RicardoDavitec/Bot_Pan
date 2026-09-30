@@ -37,8 +37,8 @@ describe('sala do evento', () => {
       },
       user: {
         findUnique: jest.fn(async ({ where }: { where: { id: string } }) => {
-          if (where.id === 'estranho') return { id: 'estranho', name: 'Estranho', role: 'USER', active: true };
-          if (where.id === 'titular') return { id: 'titular', name: 'Titular', role: 'USER', active: true };
+          if (where.id === 'estranho') return { id: 'estranho', name: 'Estranho', role: 'TITULAR', accountStatus: 'ACTIVE' };
+          if (where.id === 'titular') return { id: 'titular', name: 'Titular', role: 'TITULAR', accountStatus: 'ACTIVE' };
           return null;
         }),
       },

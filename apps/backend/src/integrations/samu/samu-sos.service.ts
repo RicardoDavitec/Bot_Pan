@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import {
   BadRequestException,
   ForbiddenException,
@@ -18,6 +19,7 @@ import {
   resolveSosEventType,
   type SamuSosResponse,
 } from './samu-sos';
+import { canTriggerOwnAlert, isStaff } from '../../auth/profile';
 
 export type RequestSamuSosInput = {
   eventType?: string;
@@ -72,40 +74,12 @@ export class SamuSosService {
       throw new ForbiddenException('Usuario Bot_Pan nao encontrado');
     }
 
-    let patient = user;
-    let authorKind = resolveBotPanSosAuthorKind({ role: user.role, isContact: false });
-
-    if (user.role === 'CUIDADOR') {
-      const patientId = input.patientBotPanUserId?.trim();
-      if (!patientId) {
-        throw new BadRequestException('patientBotPanUserId obrigatorio para cuidador');
-      }
-      const link = await this.prisma.caregiverHealthUser.findFirst({
-        where: {
-          healthUserId: patientId,
-          caregiverProfile: { userId, active: true },
-        },
-        select: { healthUser: { select: userCadastroSelect } },
-      });
-      if (!link?.healthUser) {
-        throw new ForbiddenException('Titular nao vinculado a este cuidador');
-      }
-      patient = link.healthUser;
-      authorKind = 'CONTACT';
-    } else {
-      const contactLink = await this.prisma.emergencyContact.findFirst({
-        where: { contactUserId: userId, leftAt: null },
-        select: { user: { select: userCadastroSelect } },
-      });
-      const isContact = Boolean(contactLink);
-      authorKind = resolveBotPanSosAuthorKind({ role: user.role, isContact });
-      if (authorKind === 'CONTACT' && contactLink?.user) {
-        patient = contactLink.user;
-      }
-    }
+    const patient = await this.resolvePatient(user, input.patientBotPanUserId?.trim());
+    const onBehalfOfOther = patient.id !== user.id;
+    const authorKind = resolveBotPanSosAuthorKind({ role: user.role, onBehalfOfOther });
 
     const eventType =
-      user.role === 'CUIDADOR'
+      user.role === 'CUIDADOR' && onBehalfOfOther
         ? 'HEALTH'
         : clampEventTypeToService(patient.service, hintedType);
     const modeOn = eventType === 'HEALTH' ? caps.health.enabled : caps.panic.enabled;
@@ -160,5 +134,51 @@ export class SamuSosService {
       });
     }
     return parsed;
+  }
+
+  /**
+   * Paciente do SOS: o próprio titular/operador, ou um titular ligado por vínculo
+   * ATIVO de contato ou por cuidador. Sem `patientBotPanUserId`, só resolve quando
+   * houver exatamente um titular ligado.
+   */
+  private async resolvePatient(
+    user: Prisma.UserGetPayload<{ select: typeof userCadastroSelect }>,
+    patientId: string | undefined,
+  ) {
+    const ownAlert = canTriggerOwnAlert(user) || isStaff(user);
+    if (!patientId || patientId === user.id) {
+      if (ownAlert) return user;
+    }
+
+    const [contactLinks, caregiverLinks] = await Promise.all([
+      this.prisma.emergencyContact.findMany({
+        where: {
+          contactUserId: user.id,
+          status: 'ATIVO',
+          ...(patientId ? { userId: patientId } : {}),
+        },
+        select: { user: { select: userCadastroSelect } },
+      }),
+      user.role === 'CUIDADOR'
+        ? this.prisma.caregiverHealthUser.findMany({
+            where: {
+              caregiverProfile: { userId: user.id },
+              ...(patientId ? { healthUserId: patientId } : {}),
+            },
+            select: { healthUser: { select: userCadastroSelect } },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const patients = new Map(
+      [...contactLinks.map((l) => l.user), ...caregiverLinks.map((l) => l.healthUser)].map((p) => [p.id, p]),
+    );
+    if (patients.size === 1) {
+      return [...patients.values()][0];
+    }
+    if (patients.size === 0) {
+      throw new ForbiddenException('Titular nao vinculado a este usuario');
+    }
+    throw new BadRequestException('patientBotPanUserId obrigatorio: ha mais de um titular vinculado');
   }
 }

@@ -9,7 +9,7 @@ import { UpdateConfigDto } from './dto/update-config.dto';
 @ApiTags('admin')
 @Controller('admin/config')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'ADMIN_MASTER')
+@Roles('OPERADOR', 'ADMIN_MASTER')
 export class ConfigController {
   constructor(private readonly configService: ConfigAdminService) {}
 

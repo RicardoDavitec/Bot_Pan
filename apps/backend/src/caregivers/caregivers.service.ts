@@ -24,7 +24,6 @@ const userSelect = {
   role: true,
   service: true,
   accountStatus: true,
-  active: true,
   createdAt: true,
 } as const;
 
@@ -53,7 +52,6 @@ function mapCaregiver(profile: {
   id: string;
   userId: string;
   notes: string | null;
-  active: boolean;
   createdAt: Date;
   updatedAt: Date;
   user: {
@@ -64,7 +62,6 @@ function mapCaregiver(profile: {
     phone: string | null;
     role: string;
     accountStatus: string;
-    active: boolean;
     createdAt: Date;
   };
   schedules: {
@@ -85,9 +82,8 @@ function mapCaregiver(profile: {
       cpf: string;
       phone: string | null;
       role: string;
-      service: string;
+      service: string | null;
       accountStatus: string;
-      active: boolean;
     };
   }[];
 }) {
@@ -100,8 +96,8 @@ function mapCaregiver(profile: {
     phone: profile.user.phone,
     role: profile.user.role,
     accountStatus: profile.user.accountStatus,
-    userActive: profile.user.active,
-    active: profile.active,
+    userActive: profile.user.accountStatus === 'ACTIVE',
+    active: profile.user.accountStatus === 'ACTIVE',
     notes: profile.notes,
     healthUsers: profile.healthUsers.map((link) => ({
       id: link.healthUser.id,
@@ -110,7 +106,7 @@ function mapCaregiver(profile: {
       cpf: link.healthUser.cpf,
       phone: link.healthUser.phone,
       service: link.healthUser.service,
-      active: link.healthUser.active,
+      active: link.healthUser.accountStatus === 'ACTIVE',
     })),
     schedules: profile.schedules
       .slice()
@@ -159,11 +155,7 @@ export class CaregiversService {
       throw new NotFoundException('Perfil de cuidador não encontrado');
     }
 
-    if (!profile.active) {
-      throw new ForbiddenException('Perfil de cuidador inativo');
-    }
-
-    if (!profile.user.active) {
+    if (profile.user.accountStatus !== 'ACTIVE') {
       throw new ForbiddenException('Usuário cuidador inativo');
     }
 
@@ -189,8 +181,8 @@ export class CaregiversService {
           phone,
           passwordHash,
           role: 'CUIDADOR',
-          accountStatus: 'ACTIVE',
-          active: dto.active ?? true,
+          accountStatus: dto.active === false ? 'INACTIVE' : 'ACTIVE',
+          passwordChangedAt: new Date(),
           registrationSource: 'ASSISTED_PANEL',
         },
         select: userSelect,
@@ -200,7 +192,6 @@ export class CaregiversService {
         data: {
           userId: user.id,
           notes: dto.notes,
-          active: dto.active ?? true,
         },
       });
 
@@ -274,11 +265,12 @@ export class CaregiversService {
         email: dto.email ? normalizeEmail(dto.email) : undefined,
         cpf: dto.cpf,
         phone: normalizedPhone,
-        active: dto.active,
+        accountStatus: dto.active === undefined ? undefined : dto.active ? 'ACTIVE' : 'INACTIVE',
       };
 
       if (dto.password) {
         userData.passwordHash = await bcrypt.hash(dto.password, 10);
+        userData.passwordChangedAt = new Date();
       }
 
       await tx.user.update({
@@ -288,10 +280,7 @@ export class CaregiversService {
 
       await tx.caregiverProfile.update({
         where: { id },
-        data: {
-          notes: dto.notes,
-          active: dto.active,
-        },
+        data: { notes: dto.notes },
       });
 
       if (schedules !== undefined) {
@@ -341,10 +330,10 @@ export class CaregiversService {
   async searchHealthUsersForMe(userId: string, q?: string) {
     const profile = await this.prisma.caregiverProfile.findUnique({
       where: { userId },
-      select: { id: true, active: true },
+      select: { id: true, user: { select: { accountStatus: true } } },
     });
 
-    if (!profile?.active) {
+    if (profile?.user.accountStatus !== 'ACTIVE') {
       throw new ForbiddenException('Perfil de cuidador inativo');
     }
 
@@ -359,15 +348,15 @@ export class CaregiversService {
 
     return this.prisma.user.findMany({
       where: {
-        role: 'USER',
+        role: 'TITULAR',
         service: { in: ['HEALTH', 'BOTH'] },
-        active: true,
+        accountStatus: 'ACTIVE',
         id: { notIn: linkedIds },
         ...(query
           ? {
               OR: [
-                { name: { contains: query, mode: 'insensitive' } },
-                { email: { contains: query, mode: 'insensitive' } },
+                { name: { contains: query, mode: 'insensitive' as const } },
+                { email: { contains: query, mode: 'insensitive' as const } },
                 ...(cpfDigits.length >= 3 ? [{ cpf: { contains: cpfDigits } }] : []),
               ],
             }
@@ -375,17 +364,17 @@ export class CaregiversService {
       },
       orderBy: { name: 'asc' },
       take: 20,
-      select: { id: true, name: true, email: true, cpf: true, phone: true, service: true, active: true },
+      select: { id: true, name: true, email: true, cpf: true, phone: true, service: true, accountStatus: true },
     });
   }
 
   async linkHealthUserMe(userId: string, healthUserId: string) {
     const profile = await this.prisma.caregiverProfile.findUnique({
       where: { userId },
-      select: { id: true, active: true },
+      select: { id: true, user: { select: { accountStatus: true } } },
     });
 
-    if (!profile?.active) {
+    if (profile?.user.accountStatus !== 'ACTIVE') {
       throw new ForbiddenException('Perfil de cuidador inativo');
     }
 
@@ -417,10 +406,10 @@ export class CaregiversService {
   async unlinkHealthUserMe(userId: string, healthUserId: string) {
     const profile = await this.prisma.caregiverProfile.findUnique({
       where: { userId },
-      select: { id: true, active: true },
+      select: { id: true, user: { select: { accountStatus: true } } },
     });
 
-    if (!profile?.active) {
+    if (profile?.user.accountStatus !== 'ACTIVE') {
       throw new ForbiddenException('Perfil de cuidador inativo');
     }
 
@@ -486,9 +475,9 @@ export class CaregiversService {
     }
 
     for (const user of users) {
-      if (user.role !== 'USER') {
+      if (user.role !== 'TITULAR') {
         throw new BadRequestException(
-          `Usuário "${user.name}" não é titular (role USER) e não pode ser associado ao cuidador`,
+          `Usuário "${user.name}" não é titular e não pode ser associado ao cuidador`,
         );
       }
 
@@ -577,7 +566,7 @@ export class CaregiversService {
       where: { userId },
       include: { schedules: true, healthUsers: true, user: true },
     });
-    if (!profile || !profile.active || !profile.user.active) {
+    if (!profile || profile.user.accountStatus !== 'ACTIVE') {
       throw new NotFoundException('Perfil de cuidador não encontrado');
     }
 

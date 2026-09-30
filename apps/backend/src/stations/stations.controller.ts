@@ -63,7 +63,7 @@ export class StationsController {
   }
 
   @Get('map')
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @Scopes('stations:read')
   @ApiOperation({ summary: 'Estacoes ativas com coordenadas para mapa ao vivo' })
   findMap() {
@@ -71,7 +71,7 @@ export class StationsController {
   }
 
   @Sse('stream')
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Stream SSE de atualizacoes de estacoes moveis no mapa' })
   stream(): Observable<MessageEvent> {
     return this.stationsStream.updates$.pipe(
@@ -80,35 +80,35 @@ export class StationsController {
   }
 
   @Get()
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Lista estacoes cadastradas' })
   findAll() {
     return this.stationsService.findAll();
   }
 
   @Post()
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Cadastra estacao fixa ou movel' })
   create(@Body() dto: CreateStationDto) {
     return this.stationsService.create(dto);
   }
 
   @Patch(':id')
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Atualiza estacao' })
   update(@Param('id') id: string, @Body() dto: UpdateStationDto) {
     return this.stationsService.update(id, dto);
   }
 
   @Delete(':id')
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Remove estacao' })
   remove(@Param('id') id: string) {
     return this.stationsService.remove(id);
   }
 
   @Post(':id/position')
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Atualiza posicao de estacao movel (admin/teste)' })
   reportPosition(@Param('id') id: string, @Body() dto: ReportStationPositionDto) {
     return this.stationsService.reportPositionById(id, dto);

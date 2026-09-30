@@ -170,7 +170,7 @@ export class PanicEventsController {
 
   @Get('admin')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @Scopes('events:read')
   @ApiOperation({ summary: '[Admin] Lista todos os eventos com filtros de periodo e quantidade' })
   @ApiResponse({ status: 200, description: 'Lista de eventos' })
@@ -286,7 +286,7 @@ export class PanicEventsController {
 
   @Post(':id/acknowledge')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Reconhece evento no painel administrativo' })
   @ApiResponse({ status: 201, description: 'Evento reconhecido com sucesso' })
   @ApiResponse({ status: 404, description: 'Evento não encontrado' })

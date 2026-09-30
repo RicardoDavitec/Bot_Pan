@@ -39,7 +39,7 @@ export class ContactsController {
 
   @Post('for-user/:userId')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiOperation({ summary: '[Admin] Cria um contato de emergência em nome de outro usuário' })
   @ApiResponse({ status: 201, description: 'Contato criado com sucesso' })
   createForUser(@Param('userId') userId: string, @Body() dto: CreateContactDto) {
@@ -55,11 +55,26 @@ export class ContactsController {
 
   @Get('for-user/:userId')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiOperation({ summary: '[Admin] Lista contatos de emergência de outro usuário' })
   @ApiResponse({ status: 200, description: 'Lista de contatos' })
   findAllForUser(@Param('userId') userId: string) {
-    return this.contactsService.findAll(userId, { includeLeft: true });
+    return this.contactsService.findAll(userId, { includeEnded: true });
+  }
+
+  @Get('my-invites')
+  @ApiOperation({ summary: 'Convites pendentes recebidos pelo usuario autenticado' })
+  @ApiResponse({ status: 200, description: 'Convites PENDENTE' })
+  findMyInvites(@Request() req: { user: { id: string } }) {
+    return this.contactsService.findMyPendingInvites(req.user.id);
+  }
+
+  @Post('invites/:id/accept')
+  @ApiOperation({ summary: 'Aceita convite: vinculo ATIVO e contact = true' })
+  @ApiResponse({ status: 201, description: 'Convite aceito' })
+  @ApiResponse({ status: 404, description: 'Convite nao encontrado' })
+  acceptInvite(@Request() req: { user: { id: string } }, @Param('id') id: string) {
+    return this.contactsService.acceptInvite(req.user.id, id);
   }
 
   @Get('my-support-links')

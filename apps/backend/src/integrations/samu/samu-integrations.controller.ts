@@ -63,14 +63,14 @@ export class SamuIntegrationsController {
   }
 
   @Get('sigs/patients/search-types')
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Tipos de busca SIGS (proxy M2M SAMU, RF4.P2)' })
   sigsSearchTypes() {
     return this.samuSigs.searchTypes();
   }
 
   @Get('sigs/patients/search')
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Busca paciente SIGS igual a TARM (proxy M2M)' })
   sigsSearch(
     @Query('type') type?: string,
@@ -82,7 +82,7 @@ export class SamuIntegrationsController {
   }
 
   @Get('sigs/patients/by-matricula/:matricula/profile')
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Perfil SIGS por matricula (proxy M2M)' })
   sigsProfile(@Param('matricula') matricula: string) {
     return this.samuSigs.profile(matricula);

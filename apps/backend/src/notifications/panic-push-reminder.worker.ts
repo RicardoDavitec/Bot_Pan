@@ -122,7 +122,7 @@ export class PanicPushReminderWorkerService implements OnModuleInit, OnModuleDes
         where: {
           panicEventId_contactUserId: {
             panicEventId: event.id,
-            contactUserId: tokenRow.ownerId,
+            contactUserId: tokenRow.userId,
           },
         },
         select: { id: true },
@@ -132,7 +132,7 @@ export class PanicPushReminderWorkerService implements OnModuleInit, OnModuleDes
       const sentCount = await this.prisma.panicNotificationLog.count({
         where: {
           panicEventId: event.id,
-          targetUserId: tokenRow.ownerId,
+          targetUserId: tokenRow.userId,
           attemptType: 'EXPO_REMINDER',
           success: true,
         },
@@ -145,7 +145,7 @@ export class PanicPushReminderWorkerService implements OnModuleInit, OnModuleDes
       const recentAttempt = await this.prisma.panicNotificationLog.findFirst({
         where: {
           panicEventId: event.id,
-          targetUserId: tokenRow.ownerId,
+          targetUserId: tokenRow.userId,
           attemptType: 'EXPO_REMINDER',
           createdAt: { gte: new Date(dueAtMs - 10_000) },
         },
@@ -155,7 +155,7 @@ export class PanicPushReminderWorkerService implements OnModuleInit, OnModuleDes
 
       const entries = this.emergencyExpoPush.buildDualReminderEntries(
         tokenRow.token,
-        tokenRow.ownerId,
+        tokenRow.userId,
         tokenRow.platform,
         event,
         owner,
@@ -165,55 +165,24 @@ export class PanicPushReminderWorkerService implements OnModuleInit, OnModuleDes
       await this.emergencyExpoPush.sendEntries(event.id, entries);
 
       this.logger.log(
-        `Reenvio push duplo evento=${event.id} contato=${tokenRow.ownerId} seq=${sentCount + 1}/${maxCount}`,
+        `Reenvio push duplo evento=${event.id} contato=${tokenRow.userId} seq=${sentCount + 1}/${maxCount}`,
       );
     }
   }
 
   private async resolveContactExpoTokens(ownerUserId: string) {
-    const contacts = await this.prisma.emergencyContact.findMany({
-      where: { userId: ownerUserId },
-      select: { cpf: true, email: true, contactUserId: true },
+    const links = await this.prisma.emergencyContact.findMany({
+      where: { userId: ownerUserId, status: 'ATIVO' },
+      select: { contactUserId: true },
     });
 
-    if (contacts.length === 0) return [];
-
-    const unresolvedCpfs = Array.from(new Set(contacts.filter((c) => !c.contactUserId).map((c) => c.cpf)));
-    const unresolvedEmails = Array.from(new Set(contacts.filter((c) => !c.contactUserId).map((c) => c.email)));
-
-    const linkedUsers =
-      unresolvedCpfs.length > 0 || unresolvedEmails.length > 0
-        ? await this.prisma.user.findMany({
-            where: {
-              OR: [
-                ...(unresolvedCpfs.length > 0 ? [{ cpf: { in: unresolvedCpfs } }] : []),
-                ...(unresolvedEmails.length > 0 ? [{ email: { in: unresolvedEmails } }] : []),
-              ],
-            },
-            select: { id: true, cpf: true, email: true },
-          })
-        : [];
-
-    const userIdByCpf = new Map(linkedUsers.map((u) => [u.cpf, u.id]));
-    const userIdByEmail = new Map(linkedUsers.map((u) => [u.email, u.id]));
-
-    const contactUserIds = Array.from(
-      new Set(
-        contacts
-          .map((c) => c.contactUserId ?? userIdByCpf.get(c.cpf) ?? userIdByEmail.get(c.email) ?? null)
-          .filter((id): id is string => !!id && id !== ownerUserId),
-      ),
-    );
-
+    const contactUserIds = Array.from(new Set(links.map((c) => c.contactUserId)));
     if (contactUserIds.length === 0) return [];
 
     const tokens = await this.prisma.deviceToken.findMany({
-      where: {
-        ownerType: 'USER',
-        ownerId: { in: contactUserIds },
-      },
+      where: { userId: { in: contactUserIds } },
       select: {
-        ownerId: true,
+        userId: true,
         token: true,
         platform: true,
         updatedAt: true,
@@ -224,8 +193,8 @@ export class PanicPushReminderWorkerService implements OnModuleInit, OnModuleDes
     const latestExpoByUser = new Map<string, (typeof tokens)[number]>();
     for (const row of tokens) {
       if (!/^ExponentPushToken\[.+\]$|^ExpoPushToken\[.+\]$/i.test(row.token)) continue;
-      if (!latestExpoByUser.has(row.ownerId)) {
-        latestExpoByUser.set(row.ownerId, row);
+      if (!latestExpoByUser.has(row.userId)) {
+        latestExpoByUser.set(row.userId, row);
       }
     }
 

@@ -10,57 +10,85 @@ datasource db {
 
 enum RegistrationSource {
   ASSISTED_PANEL
-  INVITED
   OPEN_APP
   SELF_REGISTERED
 }
 
-model User {
-  id                 String             @id @default(uuid())
-  name               String
-  email              String             @unique
-  cpf                String             @unique
-  passwordHash       String             @map("password_hash")
-  mustChangePassword Boolean            @default(false) @map("must_change_password")
-  role               String             @default("USER")
-  accountStatus      String             @default("ACTIVE") @map("account_status")
-  active             Boolean            @default(true) @map("active")
-  supportOnly        Boolean            @default(false) @map("support_only")
-  service            String             @default("PANIC") @map("service")
-  registrationSource RegistrationSource @default(OPEN_APP) @map("registration_source")
-  phone              String?
-  roomToolEnabled    Boolean            @default(true) @map("room_tool_enabled")
-  roomJoinEnabled    Boolean            @default(true) @map("room_join_enabled")
-  roomPrivateEnabled Boolean            @default(true) @map("room_private_enabled")
-  cep                String?
-  street             String?
-  number             String?
-  complement         String?
-  neighborhood       String?
-  city               String?
-  state              String?
-  sigsMatricula      String?            @map("sigs_matricula")
-  sigsCadastroImportedAt DateTime?      @map("sigs_cadastro_imported_at")
-  createdAt          DateTime           @default(now()) @map("created_at")
+enum UserRole {
+  TITULAR
+  CONTATO
+  CUIDADOR
+  OPERADOR
+  ADMIN_MASTER
+}
 
-  emergencyContacts   EmergencyContact[] @relation("OwnerContacts")
-  panicEvents         PanicEvent[]
-  devices             Device[]
-  receivedPanicAlerts EmergencyContact[] @relation("ContactUser")
-  refreshTokens       RefreshToken[]
-  auditLogs           AuditLog[]
-  uploadedAppReleases AppRelease[]
-  caregiverProfile    CaregiverProfile?
-  caregiverHealthAssignments CaregiverHealthUser[] @relation("CaregiverHealthAssignments")
-  caregiverScheduleSlots     CaregiverScheduleSlot[] @relation("CaregiverScheduleHealthUser")
-  hireRequestsAsTitular      CaregiverHireRequest[]  @relation("HireTitular")
-  hireRequestsAsCaregiver    CaregiverHireRequest[]  @relation("HireCaregiver")
+enum UserService {
+  PANIC
+  HEALTH
+  BOTH
+}
+
+enum AccountStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  INACTIVE
+}
+
+model User {
+  id                     String             @id @default(uuid())
+  name                   String
+  email                  String             @unique
+  cpf                    String             @unique
+  passwordHash           String             @map("password_hash")
+  passwordChangedAt      DateTime           @default(now()) @map("password_changed_at")
+  mustChangePassword     Boolean            @default(false) @map("must_change_password")
+  role                   UserRole           @default(TITULAR)
+  /// Escopo de produto: obrigatório para TITULAR e OPERADOR, nulo nos demais (CHECK user_role_service_ck).
+  service                UserService?
+  /// Papel agregável: pode ser alvo ATIVO de EmergencyContact. CONTATO exige true (CHECK user_contato_contact_ck).
+  contact                Boolean            @default(false)
+  accountStatus          AccountStatus      @default(ACTIVE) @map("account_status")
+  signupJustification    String?            @map("signup_justification")
+  registrationSource     RegistrationSource @default(OPEN_APP) @map("registration_source")
+  phone                  String?
+  roomToolEnabled        Boolean            @default(true) @map("room_tool_enabled")
+  roomJoinEnabled        Boolean            @default(true) @map("room_join_enabled")
+  roomPrivateEnabled     Boolean            @default(true) @map("room_private_enabled")
+  cep                    String?
+  street                 String?
+  number                 String?
+  complement             String?
+  neighborhood           String?
+  city                   String?
+  state                  String?
+  sigsMatricula          String?            @map("sigs_matricula")
+  sigsCadastroImportedAt DateTime?          @map("sigs_cadastro_imported_at")
+  createdAt              DateTime           @default(now()) @map("created_at")
+
+  emergencyContacts          EmergencyContact[]       @relation("OwnerContacts")
+  panicEvents                PanicEvent[]
+  devices                    Device[]
+  receivedPanicAlerts        EmergencyContact[]       @relation("ContactUser")
+  refreshTokens              RefreshToken[]
+  auditLogs                  AuditLog[]
+  uploadedAppReleases        AppRelease[]
+  caregiverProfile           CaregiverProfile?
+  caregiverHealthAssignments CaregiverHealthUser[]    @relation("CaregiverHealthAssignments")
+  caregiverScheduleSlots     CaregiverScheduleSlot[]  @relation("CaregiverScheduleHealthUser")
+  hireRequestsAsTitular      CaregiverHireRequest[]   @relation("HireTitular")
+  hireRequestsAsCaregiver    CaregiverHireRequest[]   @relation("HireCaregiver")
   directMessagesAsTitular    CaregiverDirectMessage[] @relation("DirectTitular")
   directMessagesAsCaregiver  CaregiverDirectMessage[] @relation("DirectCaregiver")
   directMessagesAsAuthor     CaregiverDirectMessage[] @relation("DirectAuthor")
-  trackedStations     Station[]             @relation("StationTracker")
-  panicRoomParticipants PanicEventParticipant[]
-  panicRoomMessages     PanicEventRoomMessage[]
+  trackedStations            Station[]                @relation("StationTracker")
+  panicRoomParticipants      PanicEventParticipant[]
+  panicRoomMessages          PanicEventRoomMessage[]
+  deviceTokens               DeviceToken[]
+  contactInvites             ContactInvite[]
+  contactSearchLogs          ContactSearchLog[]
+  verificationCodes          VerificationCode[]
+  appReleaseDownloads        AppReleaseDownload[]
 }
 
 enum StationKind {
@@ -210,13 +238,12 @@ model CaregiverProfile {
   id        String   @id @default(uuid())
   userId    String   @unique @map("user_id")
   notes     String?
-  active    Boolean  @default(true)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  user         User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  schedules    CaregiverScheduleSlot[]
-  healthUsers  CaregiverHealthUser[]
+  user        User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  schedules   CaregiverScheduleSlot[]
+  healthUsers CaregiverHealthUser[]
 }
 
 model CaregiverHealthUser {
@@ -300,54 +327,79 @@ model CaregiverDirectMessage {
 }
 
 model AppRelease {
-  id                String    @id @default(uuid())
+  id                String     @id @default(uuid())
   platform          String
   variant           String
-  artifactKind      String    @map("artifact_kind")
+  artifactKind      String     @map("artifact_kind")
   format            String
-  storeTarget       String?   @map("store_target")
+  storeTarget       String?    @map("store_target")
   version           String
-  buildNumber       Int       @map("build_number")
-  fileName          String    @map("file_name")
-  storageKey        String    @map("storage_key")
-  fileSize          Int       @map("file_size")
+  buildNumber       Int        @map("build_number")
+  fileName          String     @map("file_name")
+  storageKey        String     @map("storage_key")
+  fileSize          Int        @map("file_size")
   sha256            String
-  releaseNotes      String?   @map("release_notes")
-  storeUploadStatus String?   @map("store_upload_status")
-  targetAudience    String    @default("ALL") @map("target_audience")
-  published         Boolean   @default(false)
-  publishedAt       DateTime? @map("published_at")
-  uploadedById      String?   @map("uploaded_by_id")
+  releaseNotes      String?    @map("release_notes")
+  storeUploadStatus String?    @map("store_upload_status")
+  /// Vazio = todos os perfis.
+  audienceRoles     UserRole[] @map("audience_roles")
+  /// Libera também para usuários com contact = true.
+  audienceContacts  Boolean    @default(false) @map("audience_contacts")
+  published         Boolean    @default(false)
+  publishedAt       DateTime?  @map("published_at")
+  uploadedById      String?    @map("uploaded_by_id")
   source            String
-  createdAt         DateTime  @default(now()) @map("created_at")
+  createdAt         DateTime   @default(now()) @map("created_at")
 
-  uploadedBy User? @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  uploadedBy User?                @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  downloads  AppReleaseDownload[]
 
   @@index([artifactKind, published, platform, variant])
   @@index([platform, format, buildNumber])
 }
 
+model AppReleaseDownload {
+  id          String   @id @default(uuid())
+  releaseId   String   @map("release_id")
+  userId      String   @map("user_id")
+  variant     String
+  version     String
+  buildNumber Int      @map("build_number")
+  /// PORTAL | ADMIN | APP_UPDATE
+  channel     String
+  ip          String?
+  userAgent   String?  @map("user_agent")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  release AppRelease @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  user    User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([releaseId, createdAt])
+  @@index([userId, createdAt])
+  @@map("AppReleaseDownload")
+}
+
 model Device {
-  id                       String        @id @default(uuid())
-  userId                   String        @map("user_id")
-  deviceIdentifier         String        @map("device_identifier")
+  id                       String    @id @default(uuid())
+  userId                   String    @map("user_id")
+  deviceIdentifier         String    @map("device_identifier")
   platform                 String
-  appVersion               String?       @map("app_version")
-  deviceName               String?       @map("device_name")
-  active                   Boolean       @default(true)
-  audioPermissionStatus    String?       @map("audio_permission_status")
-  locationPermissionStatus String?       @map("location_permission_status")
-  camouflageEnabled        Boolean       @default(false) @map("camouflage_enabled")
-  panicModeEnabled         Boolean       @default(true) @map("panic_mode_enabled")
-  healthModeEnabled        Boolean       @default(false) @map("health_mode_enabled")
-  healthRiskProfile        String?       @map("health_risk_profile")
-  lastSeenAt               DateTime?     @map("last_seen_at")
-  lastConfigSyncAt         DateTime?     @map("last_config_sync_at")
+  appVersion               String?   @map("app_version")
+  deviceName               String?   @map("device_name")
+  active                   Boolean   @default(true)
+  audioPermissionStatus    String?   @map("audio_permission_status")
+  locationPermissionStatus String?   @map("location_permission_status")
+  camouflageEnabled        Boolean   @default(false) @map("camouflage_enabled")
+  panicModeEnabled         Boolean   @default(true) @map("panic_mode_enabled")
+  healthModeEnabled        Boolean   @default(false) @map("health_mode_enabled")
+  healthRiskProfile        String?   @map("health_risk_profile")
+  lastSeenAt               DateTime? @map("last_seen_at")
+  lastConfigSyncAt         DateTime? @map("last_config_sync_at")
   // auto-login: hash do token de acesso por dispositivo (token bruto fica apenas no SecureStore do app)
-  signinTokenHash          String?       @unique @map("signin_token_hash")
-  signinTokenExpiresAt     DateTime?     @map("signin_token_expires_at")
-  createdAt                DateTime      @default(now()) @map("created_at")
-  updatedAt                DateTime      @default(now()) @updatedAt @map("updated_at")
+  signinTokenHash          String?   @unique @map("signin_token_hash")
+  signinTokenExpiresAt     DateTime? @map("signin_token_expires_at")
+  createdAt                DateTime  @default(now()) @map("created_at")
+  updatedAt                DateTime  @default(now()) @updatedAt @map("updated_at")
 
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   deviceTokens DeviceToken[]
@@ -368,78 +420,153 @@ model RefreshToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
+enum ContactLinkStatus {
+  PENDENTE
+  ATIVO
+  ENCERRADO
+}
+
+enum ContactLinkEndedBy {
+  CONTATO
+  TITULAR
+  OPERADOR
+  SISTEMA
+}
+
+/// Vínculo N:N titular (userId) ↔ usuário que o apoia (contactUserId). Dados pessoais vêm de contactUser.
 model EmergencyContact {
-  id                 String    @id @default(uuid())
-  userId             String    @map("user_id")
-  cpf                String
-  name               String
-  phone              String
-  email              String
-  contactUserId      String?   @map("contact_user_id")
-  leaveJustification String?   @map("leave_justification")
-  voiceAlertOptIn    Boolean   @default(false) @map("voice_alert_opt_in")
-  leftAt             DateTime? @map("left_at")
-  createdAt          DateTime  @default(now()) @map("created_at")
+  id              String              @id @default(uuid())
+  userId          String              @map("user_id")
+  contactUserId   String              @map("contact_user_id")
+  status          ContactLinkStatus   @default(PENDENTE)
+  /// Apelido dado pelo titular («Mãe», «Vizinho»).
+  displayName     String?             @map("display_name")
+  voiceAlertOptIn Boolean             @default(false) @map("voice_alert_opt_in")
+  invitedAt       DateTime            @default(now()) @map("invited_at")
+  acceptedAt      DateTime?           @map("accepted_at")
+  endedAt         DateTime?           @map("ended_at")
+  endedBy         ContactLinkEndedBy? @map("ended_by")
+  endReason       String?             @map("end_reason")
+  createdAt       DateTime            @default(now()) @map("created_at")
 
-  user        User  @relation("OwnerContacts", fields: [userId], references: [id], onDelete: Cascade)
-  contactUser User? @relation("ContactUser", fields: [contactUserId], references: [id], onDelete: SetNull)
+  user        User           @relation("OwnerContacts", fields: [userId], references: [id], onDelete: Cascade)
+  contactUser User           @relation("ContactUser", fields: [contactUserId], references: [id], onDelete: Cascade)
+  invite      ContactInvite?
 
-  @@index([contactUserId, leftAt])
+  @@index([contactUserId, status])
+  @@index([userId, status])
+}
+
+/// Convite a quem ainda não tem conta (entrada manual do titular).
+model ContactInvite {
+  id          String    @id @default(uuid())
+  ownerUserId String    @map("owner_user_id")
+  name        String
+  phone       String
+  email       String?
+  cpf         String?
+  displayName String?   @map("display_name")
+  code        String    @unique
+  expiresAt   DateTime  @map("expires_at")
+  consumedAt  DateTime? @map("consumed_at")
+  linkId      String?   @unique @map("link_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  owner User              @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  link  EmergencyContact? @relation(fields: [linkId], references: [id], onDelete: SetNull)
+
+  @@index([ownerUserId, consumedAt])
+  @@index([phone])
+  @@map("ContactInvite")
+}
+
+model ContactSearchLog {
+  id          String   @id @default(uuid())
+  ownerUserId String   @map("owner_user_id")
+  query       String
+  resultCount Int      @map("result_count")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  owner User @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@index([ownerUserId, createdAt])
+  @@map("ContactSearchLog")
+}
+
+enum VerificationPurpose {
+  PASSWORD_RESET
+  ACCOUNT_REACTIVATION
+}
+
+model VerificationCode {
+  id         String              @id @default(uuid())
+  purpose    VerificationPurpose
+  userId     String              @map("user_id")
+  codeHash   String              @map("code_hash")
+  expiresAt  DateTime            @map("expires_at")
+  attempts   Int                 @default(0)
+  consumedAt DateTime?           @map("consumed_at")
+  createdAt  DateTime            @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose, createdAt])
+  @@map("VerificationCode")
 }
 
 model DeviceToken {
   id        String   @id @default(uuid())
-  ownerType String   @map("owner_type")
-  ownerId   String   @map("owner_id")
+  userId    String   @map("user_id")
   deviceId  String?  @map("device_id")
   platform  String
   token     String
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   device Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
 
-  @@unique([ownerType, ownerId, token])
-  @@index([ownerType, ownerId])
+  @@unique([userId, token])
+  @@index([userId])
   @@index([deviceId])
 }
 
 model PanicEvent {
-  id                  String   @id @default(uuid())
-  publicCode          String?  @unique @map("public_code")
-  userId              String   @map("user_id")
-  deviceId            String?  @map("device_id")
-  createdAt           DateTime @default(now()) @map("created_at")
-  subEvent            Int      @default(0) @map("sub_event")
-  status              String   @default("OPEN")
+  id                  String    @id @default(uuid())
+  publicCode          String?   @unique @map("public_code")
+  userId              String    @map("user_id")
+  deviceId            String?   @map("device_id")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  subEvent            Int       @default(0) @map("sub_event")
+  status              String    @default("OPEN")
   roomOpenedAt        DateTime? @map("room_opened_at")
   roomOpenedByUserId  String?   @map("room_opened_by_user_id")
   recognizedAt        DateTime? @map("recognized_at")
   closedAt            DateTime? @map("closed_at")
   /// I3.P3 — protocolo SAMU após importação TARM
-  samuProtocol        String?  @map("samu_protocol")
-  samuAttendanceId    String?  @map("samu_attendance_id")
-  eventType           String   @default("PANIC") @map("event_type")
-  triggerMode         String?  @map("trigger_mode")
-  healthRiskProfile   String?  @map("health_risk_profile")
-  incidentSeverity    String?  @map("incident_severity")
-  assistanceType      String?  @map("assistance_type")
-  incidentOutcome     String?  @map("incident_outcome")
-  assistanceNotes     String?  @map("assistance_notes")
-  locationTrail       Json?    @map("location_trail")
+  samuProtocol        String?   @map("samu_protocol")
+  samuAttendanceId    String?   @map("samu_attendance_id")
+  eventType           String    @default("PANIC") @map("event_type")
+  triggerMode         String?   @map("trigger_mode")
+  healthRiskProfile   String?   @map("health_risk_profile")
+  incidentSeverity    String?   @map("incident_severity")
+  assistanceType      String?   @map("assistance_type")
+  incidentOutcome     String?   @map("incident_outcome")
+  assistanceNotes     String?   @map("assistance_notes")
+  locationTrail       Json?     @map("location_trail")
   latitude            Float
   longitude           Float
-  accuracyM           Float    @map("accuracy_m")
-  capturedAt          DateTime @map("captured_at")
-  audioUrl            String?  @map("audio_url")
-  audioDurationS      Int      @default(30) @map("audio_duration_s")
-  addressStreet       String?  @map("address_street")
-  addressNeighborhood String?  @map("address_neighborhood")
-  addressCity         String?  @map("address_city")
-  addressState        String?  @map("address_state")
+  accuracyM           Float     @map("accuracy_m")
+  capturedAt          DateTime  @map("captured_at")
+  audioUrl            String?   @map("audio_url")
+  audioDurationS      Int       @default(30) @map("audio_duration_s")
+  addressStreet       String?   @map("address_street")
+  addressNeighborhood String?   @map("address_neighborhood")
+  addressCity         String?   @map("address_city")
+  addressState        String?   @map("address_state")
 
-  user             User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  device           Device?                  @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  user             User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device           Device?                 @relation(fields: [deviceId], references: [id], onDelete: SetNull)
   notificationLogs PanicNotificationLog[]
   readReceipts     PanicEventReadReceipt[]
   acknowledgements PanicEventAcknowledge[]
@@ -499,13 +626,13 @@ model PanicEventReadReceipt {
 }
 
 model PanicEventAcknowledge {
-  id              String   @id @default(uuid())
-  panicEventId    String   @map("panic_event_id")
-  contactUserId   String   @map("contact_user_id")
-  acknowledgedAt  DateTime @default(now()) @map("acknowledged_at")
-  status          String   @default("ACKNOWLEDGED") // ACKNOWLEDGED | REJECTED
-  responseTimeS   Int?     @map("response_time_s") // tempo em segundos do disparo até reconhecimento
-  createdAt       DateTime @default(now()) @map("created_at")
+  id             String   @id @default(uuid())
+  panicEventId   String   @map("panic_event_id")
+  contactUserId  String   @map("contact_user_id")
+  acknowledgedAt DateTime @default(now()) @map("acknowledged_at")
+  status         String   @default("ACKNOWLEDGED") // ACKNOWLEDGED | REJECTED
+  responseTimeS  Int?     @map("response_time_s") // tempo em segundos do disparo até reconhecimento
+  createdAt      DateTime @default(now()) @map("created_at")
 
   panicEvent PanicEvent @relation(fields: [panicEventId], references: [id], onDelete: Cascade)
 
@@ -515,20 +642,20 @@ model PanicEventAcknowledge {
 }
 
 model PanicNotificationLog {
-  id              String   @id @default(uuid())
-  panicEventId    String   @map("panic_event_id")
-  targetToken     String   @map("target_token")
-  targetUserId    String?  @map("target_user_id")
-  targetContactId String?  @map("target_contact_id")
-  platform        String?
-  attemptType     String?  @map("attempt_type")
-  expoTicketId    String?  @map("expo_ticket_id")
-  receiptStatus   String?  @map("receipt_status")
-  receiptDetails  Json?    @map("receipt_details")
+  id               String    @id @default(uuid())
+  panicEventId     String    @map("panic_event_id")
+  targetToken      String    @map("target_token")
+  targetUserId     String?   @map("target_user_id")
+  targetContactId  String?   @map("target_contact_id")
+  platform         String?
+  attemptType      String?   @map("attempt_type")
+  expoTicketId     String?   @map("expo_ticket_id")
+  receiptStatus    String?   @map("receipt_status")
+  receiptDetails   Json?     @map("receipt_details")
   receiptCheckedAt DateTime? @map("receipt_checked_at")
-  success         Boolean
-  error           String?
-  createdAt       DateTime @default(now()) @map("created_at")
+  success          Boolean
+  error            String?
+  createdAt        DateTime  @default(now()) @map("created_at")
 
   panicEvent PanicEvent @relation(fields: [panicEventId], references: [id], onDelete: Cascade)
 
@@ -537,20 +664,20 @@ model PanicNotificationLog {
 }
 
 model PanicEscalationLog {
-  id            String   @id @default(uuid())
-  panicEventId  String   @map("panic_event_id")
-  eventType     String   @map("event_type")
-  channel       String
-  stage         String
-  targetContactId String? @map("target_contact_id")
-  targetPhone   String?   @map("target_phone")
-  slaSeconds    Int      @map("sla_seconds")
-  scheduledFor  DateTime @map("scheduled_for")
-  executedAt    DateTime? @map("executed_at")
-  status        String   @default("PENDING")
-  details       Json?
-  error         String?
-  createdAt     DateTime @default(now()) @map("created_at")
+  id              String    @id @default(uuid())
+  panicEventId    String    @map("panic_event_id")
+  eventType       String    @map("event_type")
+  channel         String
+  stage           String
+  targetContactId String?   @map("target_contact_id")
+  targetPhone     String?   @map("target_phone")
+  slaSeconds      Int       @map("sla_seconds")
+  scheduledFor    DateTime  @map("scheduled_for")
+  executedAt      DateTime? @map("executed_at")
+  status          String    @default("PENDING")
+  details         Json?
+  error           String?
+  createdAt       DateTime  @default(now()) @map("created_at")
 
   panicEvent PanicEvent @relation(fields: [panicEventId], references: [id], onDelete: Cascade)
 

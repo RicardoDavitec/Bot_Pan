@@ -2,6 +2,7 @@ import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundEx
 import { Subject } from 'rxjs';
 import { resolveEmergencyContactPhone } from '../common/phone.util';
 import { PrismaService } from '../prisma/prisma.service';
+import { canTriggerOwnAlert } from '../auth/profile';
 import { AuditService } from '../audit/audit.service';
 import { EmergencyExpoPushService } from '../notifications/emergency-expo-push.service';
 import { SmsNotificationService } from '../notifications/sms-notification.service';
@@ -70,27 +71,10 @@ export class PanicEventsService {
   async create(userId: string, dto: CreatePanicEventDto, audioUrl?: string) {
     const currentUser = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { supportOnly: true, role: true, service: true },
+      select: { role: true, service: true },
     });
-    if (currentUser?.role === 'CUIDADOR') {
-      throw new ForbiddenException(
-        'Perfil de cuidador nao pode acionar eventos de panico ou saude.',
-      );
-    }
-    if (currentUser?.supportOnly) {
-      throw new ForbiddenException(
-        'Perfil de contato de apoio nao pode acionar eventos de panico ou saude.',
-      );
-    }
-
-    const linkedAsContact = await this.prisma.emergencyContact.findFirst({
-      where: { contactUserId: userId, leftAt: null },
-      select: { id: true },
-    });
-    if (linkedAsContact) {
-      throw new ForbiddenException(
-        'Usuario cadastrado como contato de apoio nao pode acionar eventos proprios.',
-      );
+    if (!canTriggerOwnAlert(currentUser)) {
+      throw new ForbiddenException('Somente o perfil titular pode acionar eventos de panico ou saude.');
     }
 
     // Rejeitar capturedAt no futuro (tolerância de 60 s para desvio de relógio entre dispositivos)
@@ -196,101 +180,31 @@ export class PanicEventsService {
       select: { name: true, phone: true },
     });
 
-    const contacts = await this.prisma.emergencyContact.findMany({
-      where: {
-        userId: ownerUserId,
-        leftAt: null,
-      },
+    const links = await this.prisma.emergencyContact.findMany({
+      where: { userId: ownerUserId, status: 'ATIVO' },
       select: {
         id: true,
-        name: true,
-        cpf: true,
-        phone: true,
-        email: true,
+        displayName: true,
         contactUserId: true,
+        contactUser: { select: { name: true, phone: true } },
       },
     });
 
-    if (contacts.length === 0) {
+    if (links.length === 0) {
       this.logger.log(`Evento ${panicEvent.id} sem contatos de emergencia para notificar`);
       return;
     }
 
-    const unresolvedCpfs = Array.from(new Set(contacts.filter((c) => !c.contactUserId).map((c) => c.cpf)));
-    const unresolvedEmails = Array.from(new Set(contacts.filter((c) => !c.contactUserId).map((c) => c.email)));
-    const explicitContactUserIds = Array.from(
-      new Set(contacts.map((c) => c.contactUserId).filter((id): id is string => !!id)),
-    );
+    const contactResolutions = links.map((c) => ({
+      contactId: c.id,
+      contactName: c.displayName?.trim() || c.contactUser.name,
+      contactPhone: c.contactUser.phone,
+      resolvedUserId: c.contactUserId,
+    }));
+    const contactUserIds = Array.from(new Set(contactResolutions.map((c) => c.resolvedUserId)));
 
     this.logger.debug(
-      `notifyEmergencyContacts: owner=${ownerUserId} contactsCount=${contacts.length} explicitContactUserIds=${explicitContactUserIds.length}`,
-    );
-
-    const [linkedUsers, contactUsers] = await Promise.all([
-      unresolvedCpfs.length > 0 || unresolvedEmails.length > 0
-        ? this.prisma.user.findMany({
-            where: {
-              OR: [
-                ...(unresolvedCpfs.length > 0 ? [{ cpf: { in: unresolvedCpfs } }] : []),
-                ...(unresolvedEmails.length > 0 ? [{ email: { in: unresolvedEmails } }] : []),
-              ],
-            },
-            select: { id: true, cpf: true, email: true, phone: true },
-          })
-        : Promise.resolve([]),
-      explicitContactUserIds.length > 0
-        ? this.prisma.user.findMany({
-            where: { id: { in: explicitContactUserIds } },
-            select: { id: true, cpf: true, email: true, phone: true },
-          })
-        : Promise.resolve([]),
-    ]);
-
-    const usersById = new Map<string, { id: string; cpf: string; email: string; phone: string | null }>();
-    for (const user of [...linkedUsers, ...contactUsers]) {
-      usersById.set(user.id, user);
-    }
-
-    const userIdByCpf = new Map([...usersById.values()].map((u) => [u.cpf, u.id]));
-    const userIdByEmail = new Map([...usersById.values()].map((u) => [u.email, u.id]));
-
-    const contactResolutions = contacts.map((c) => ({
-      contactId: c.id,
-      contactName: c.name,
-      contactPhone: c.phone,
-      resolvedUserId: c.contactUserId ?? userIdByCpf.get(c.cpf) ?? userIdByEmail.get(c.email) ?? null,
-    }));
-
-    const unresolvedContacts = contactResolutions.filter((c) => !c.resolvedUserId || c.resolvedUserId === ownerUserId);
-    if (unresolvedContacts.length > 0) {
-      await Promise.all(
-        unresolvedContacts.map((c) =>
-          this.prisma.panicNotificationLog.create({
-            data: {
-              panicEventId: panicEvent.id,
-              targetToken: `contact:${c.contactId}`,
-              targetContactId: c.contactId,
-              attemptType: 'CONTACT_RESOLUTION',
-              success: false,
-              error: 'contact_not_linked_to_user',
-            },
-          }),
-        ),
-      );
-    }
-
-    const contactUserIds = Array.from(
-      new Set(
-        contactResolutions
-          .map((c) => c.resolvedUserId)
-          .filter((id): id is string => !!id && id !== ownerUserId),
-      ),
-    );
-
-    const linkedUserPhones = new Map(
-      [...usersById.values()]
-        .map((u) => [u.id, u.phone] as const)
-        .filter((entry): entry is [string, string] => !!entry[1]?.trim()),
+      `notifyEmergencyContacts: owner=${ownerUserId} contactsCount=${links.length}`,
     );
 
     const immediateSmsMessage = this.buildImmediateSmsMessage(panicEvent.eventType, owner?.name, panicEvent.id);
@@ -299,12 +213,7 @@ export class PanicEventsService {
 
     // Envio imediato de SMS em paralelo ao push para cobrir contatos com app offline.
     for (const contact of contactResolutions) {
-      if (contact.resolvedUserId === ownerUserId) continue;
-
-      const linkedUserPhone = contact.resolvedUserId
-        ? linkedUserPhones.get(contact.resolvedUserId) ?? null
-        : null;
-      const candidatePhone = resolveEmergencyContactPhone(contact.contactPhone, linkedUserPhone);
+      const candidatePhone = resolveEmergencyContactPhone(contact.contactPhone, null);
 
       if (!candidatePhone) {
         await this.prisma.panicNotificationLog.create({
@@ -319,14 +228,13 @@ export class PanicEventsService {
             receiptDetails: {
               contactName: contact.contactName,
               sourcePhone: contact.contactPhone ?? null,
-              sourceLinkedUserPhone: linkedUserPhone,
             },
           },
         });
         continue;
       }
 
-      const dedupeKey = `${contact.resolvedUserId ?? contact.contactId}:${candidatePhone}`;
+      const dedupeKey = `${contact.resolvedUserId}:${candidatePhone}`;
       if (smsAttemptedPhones.has(dedupeKey)) continue;
       smsAttemptedPhones.add(dedupeKey);
 
@@ -351,7 +259,6 @@ export class PanicEventsService {
             providerMessageId: smsResult.providerMessageId ?? '',
             contactName: contact.contactName,
             sourcePhone: contact.contactPhone ?? null,
-            sourceLinkedUserPhone: linkedUserPhone,
           },
         },
       });
@@ -378,32 +285,10 @@ export class PanicEventsService {
       });
     }
 
-    // Mantem os contatos sincronizados quando usuario do contato foi encontrado por CPF/email.
-    await Promise.all(
-      contacts
-        .filter((c) => !c.contactUserId)
-        .map((c) => {
-          const resolvedUserId = userIdByCpf.get(c.cpf) ?? userIdByEmail.get(c.email);
-          if (!resolvedUserId || resolvedUserId === ownerUserId) return Promise.resolve();
-          return this.prisma.emergencyContact.update({
-            where: { id: c.id },
-            data: { contactUserId: resolvedUserId },
-          });
-        }),
-    );
-
-    if (contactUserIds.length === 0) {
-      this.logger.log(`Evento ${panicEvent.id} sem contatos vinculados a usuarios para push`);
-      return;
-    }
-
     const tokens = await this.prisma.deviceToken.findMany({
-      where: {
-        ownerType: 'USER',
-        ownerId: { in: contactUserIds },
-      },
+      where: { userId: { in: contactUserIds } },
       select: {
-        ownerId: true,
+        userId: true,
         token: true,
         platform: true,
         updatedAt: true,
@@ -412,18 +297,15 @@ export class PanicEventsService {
     });
 
     const tokensByUserId = tokens.reduce((acc, tokenRow) => {
-      const current = acc.get(tokenRow.ownerId) ?? [];
+      const current = acc.get(tokenRow.userId) ?? [];
       current.push(tokenRow.token);
-      acc.set(tokenRow.ownerId, current);
+      acc.set(tokenRow.userId, current);
       return acc;
     }, new Map<string, string[]>());
 
-    const linkedContactsWithoutToken = contactResolutions
-      .filter((c) => !!c.resolvedUserId && c.resolvedUserId !== ownerUserId)
-      .filter((c) => {
-        const values = tokensByUserId.get(c.resolvedUserId as string) ?? [];
-        return values.length === 0;
-      });
+    const linkedContactsWithoutToken = contactResolutions.filter(
+      (c) => (tokensByUserId.get(c.resolvedUserId) ?? []).length === 0,
+    );
 
     if (linkedContactsWithoutToken.length > 0) {
       await Promise.all(
@@ -446,8 +328,8 @@ export class PanicEventsService {
     const latestExpoByUser = new Map<string, (typeof tokens)[number]>();
     for (const row of tokens) {
       if (!/^ExponentPushToken\[.+\]$|^ExpoPushToken\[.+\]$/i.test(row.token)) continue;
-      if (!latestExpoByUser.has(row.ownerId)) {
-        latestExpoByUser.set(row.ownerId, row);
+      if (!latestExpoByUser.has(row.userId)) {
+        latestExpoByUser.set(row.userId, row);
       }
     }
     const expoTokens = Array.from(latestExpoByUser.values());
@@ -469,7 +351,7 @@ export class PanicEventsService {
     const pushEntries = expoTokens.flatMap((tokenRow) =>
       this.emergencyExpoPush.buildDualPushEntries(
         tokenRow.token,
-        tokenRow.ownerId,
+        tokenRow.userId,
         tokenRow.platform,
         panicEvent,
         owner,
@@ -578,9 +460,9 @@ export class PanicEventsService {
       where: {
         userId: panicEvent.userId,
         contactUserId,
-        leftAt: null,
+        status: 'ATIVO',
       },
-      select: { id: true, name: true },
+      select: { id: true, displayName: true, contactUser: { select: { name: true } } },
     });
 
     if (!contact) {
@@ -646,7 +528,7 @@ export class PanicEventsService {
     this.emitLiveEvent(updatedEvent);
 
     // Push reverso ao dono do evento: notifica que o contato reconheceu o alerta.
-    this.notifyOwnerOfReadReceipt(panicEvent.userId, contact.name, panicEvent.triggerMode, panicEventId).catch(() => {});
+    this.notifyOwnerOfReadReceipt(panicEvent.userId, contact.contactUser.name, panicEvent.triggerMode, panicEventId).catch(() => {});
 
     return receipt;
   }
@@ -658,7 +540,7 @@ export class PanicEventsService {
       panicEventId: string,
     ) {
       const ownerTokens = await this.prisma.deviceToken.findMany({
-        where: { ownerType: 'USER', ownerId: ownerUserId },
+        where: { userId: ownerUserId },
         select: { token: true },
       });
 
@@ -747,18 +629,24 @@ export class PanicEventsService {
     });
   }
 
-  async findReceived(contactUserId: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: contactUserId },
+  async findReceived(viewerUserId: string) {
+    const viewer = await this.prisma.user.findUnique({
+      where: { id: viewerUserId },
       select: { role: true },
     });
 
-    if (user?.role === 'CUIDADOR') {
-      return this.findCaregiverReceived(contactUserId);
-    }
+    const [asContact, asCaregiver] = await Promise.all([
+      this.findContactReceived(viewerUserId),
+      viewer?.role === 'CUIDADOR' ? this.findCaregiverReceived(viewerUserId) : Promise.resolve([]),
+    ]);
 
+    const byId = new Map([...asContact, ...asCaregiver].map((e) => [e.id, e]));
+    return [...byId.values()].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  private async findContactReceived(contactUserId: string) {
     const ownerContacts = await this.prisma.emergencyContact.findMany({
-      where: { contactUserId, leftAt: null },
+      where: { contactUserId, status: 'ATIVO' },
       select: { userId: true },
     });
 
@@ -768,9 +656,7 @@ export class PanicEventsService {
     }
 
     return this.prisma.panicEvent.findMany({
-      where: {
-        userId: { in: ownerIds },
-      },
+      where: { userId: { in: ownerIds } },
       orderBy: { createdAt: 'desc' },
       select: panicEventSelectWithUser,
     });
@@ -779,17 +665,10 @@ export class PanicEventsService {
   private async findCaregiverReceived(caregiverUserId: string) {
     const profile = await this.prisma.caregiverProfile.findUnique({
       where: { userId: caregiverUserId },
-      select: {
-        active: true,
-        healthUsers: { select: { healthUserId: true } },
-      },
+      select: { healthUsers: { select: { healthUserId: true } } },
     });
 
-    if (!profile?.active) {
-      return [];
-    }
-
-    const healthUserIds = profile.healthUsers.map((link) => link.healthUserId);
+    const healthUserIds = profile?.healthUsers.map((link) => link.healthUserId) ?? [];
     if (healthUserIds.length === 0) {
       return [];
     }
@@ -804,7 +683,7 @@ export class PanicEventsService {
     });
   }
 
-  async findReceivedOne(contactUserId: string, panicEventId: string) {
+  async findReceivedOne(viewerUserId: string, panicEventId: string) {
     const panicEvent = await this.prisma.panicEvent.findUnique({
       where: { id: panicEventId },
       select: panicEventSelectWithUser,
@@ -814,77 +693,67 @@ export class PanicEventsService {
       throw new NotFoundException('Evento de emergencia nao encontrado');
     }
 
-    const viewer = await this.prisma.user.findUnique({
-      where: { id: contactUserId },
-      select: { role: true },
+    const isLinkedContact = await this.prisma.emergencyContact.findFirst({
+      where: { userId: panicEvent.userId, contactUserId: viewerUserId, status: 'ATIVO' },
+      select: { id: true },
     });
-
-    if (viewer?.role === 'CUIDADOR') {
-      const caregiverLink = await this.prisma.caregiverHealthUser.findFirst({
-        where: {
-          healthUserId: panicEvent.userId,
-          caregiverProfile: {
-            userId: contactUserId,
-            active: true,
-          },
-        },
-        select: { id: true },
-      });
-
-      if (!caregiverLink || panicEvent.eventType !== 'HEALTH') {
-        throw new NotFoundException('Evento de emergencia nao encontrado');
-      }
-
+    if (isLinkedContact) {
       return panicEvent;
     }
 
-    const isLinkedContact = await this.prisma.emergencyContact.findFirst({
-      where: {
-        userId: panicEvent.userId,
-        contactUserId,
-        leftAt: null,
-      },
-      select: { id: true },
-    });
-
-    if (!isLinkedContact) {
-      // Nao expor que o evento existe para quem nao e contato vinculado.
-      throw new NotFoundException('Evento de emergencia nao encontrado');
+    if (panicEvent.eventType === 'HEALTH') {
+      const caregiverLink = await this.prisma.caregiverHealthUser.findFirst({
+        where: {
+          healthUserId: panicEvent.userId,
+          caregiverProfile: { userId: viewerUserId, user: { role: 'CUIDADOR' } },
+        },
+        select: { id: true },
+      });
+      if (caregiverLink) {
+        return panicEvent;
+      }
     }
 
-    return panicEvent;
+    // Nao expor que o evento existe para quem nao e contato/cuidador vinculado.
+    throw new NotFoundException('Evento de emergencia nao encontrado');
   }
 
   async getCoContactsForReceivedEvent(contactUserId: string, panicEventId: string) {
     const panicEvent = await this.findReceivedOne(contactUserId, panicEventId);
 
     const contacts = await this.prisma.emergencyContact.findMany({
-      where: { userId: panicEvent.userId, leftAt: null },
-      select: { id: true, name: true, phone: true, email: true, contactUserId: true },
+      where: { userId: panicEvent.userId, status: 'ATIVO', NOT: { contactUserId } },
+      select: {
+        id: true,
+        displayName: true,
+        contactUser: { select: { name: true, phone: true, email: true } },
+      },
       orderBy: { createdAt: 'asc' },
     });
 
-    return contacts
-      .filter((c) => c.contactUserId !== contactUserId)
-      .map(({ id, name, phone, email }) => ({ id, name, phone, email }));
+    return contacts.map((c) => ({
+      id: c.id,
+      name: c.displayName?.trim() || c.contactUser.name,
+      phone: c.contactUser.phone ?? '',
+      email: c.contactUser.email,
+    }));
   }
 
   async getNotificationStatus(ownerUserId: string, panicEventId: string) {
     await this.ensureOwnedEvent(ownerUserId, panicEventId);
 
     const contacts = await this.prisma.emergencyContact.findMany({
-      where: { userId: ownerUserId, leftAt: null },
+      where: { userId: ownerUserId, status: 'ATIVO' },
       select: {
         id: true,
-        name: true,
+        displayName: true,
         contactUserId: true,
+        contactUser: { select: { name: true } },
       },
       orderBy: { createdAt: 'asc' },
     });
 
-    const linkedUserIds = contacts
-      .map((c) => c.contactUserId)
-      .filter((id): id is string => !!id);
+    const linkedUserIds = contacts.map((c) => c.contactUserId);
 
     const readReceipts = linkedUserIds.length
       ? await this.prisma.panicEventReadReceipt.findMany({
@@ -903,10 +772,10 @@ export class PanicEventsService {
 
     return contacts.map((contact) => ({
       contactId: contact.id,
-      contactName: contact.name,
+      contactName: contact.displayName?.trim() || contact.contactUser.name,
       contactUserId: contact.contactUserId,
-      received: !!contact.contactUserId,
-      readAt: contact.contactUserId ? (readByUserId.get(contact.contactUserId) ?? null) : null,
+      received: true,
+      readAt: readByUserId.get(contact.contactUserId) ?? null,
     }));
   }
 
@@ -1040,9 +909,9 @@ export class PanicEventsService {
       where: {
         userId: panicEvent.userId,
         contactUserId,
-        leftAt: null,
+        status: 'ATIVO',
       },
-      select: { id: true, name: true },
+      select: { id: true },
     });
 
     if (!contact) {

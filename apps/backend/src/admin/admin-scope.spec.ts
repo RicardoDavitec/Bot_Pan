@@ -6,31 +6,38 @@ import {
 
 describe('admin-scope (CO1.P2)', () => {
   it('operador pânico edita só titular PANIC', () => {
-    const actor = { role: 'ADMIN', service: 'PANIC', supportOnly: false };
+    const actor = { role: 'OPERADOR', service: 'PANIC' };
     expect(getAdminBranch(actor)).toBe('PANIC');
-    expect(canActorManageTitular(actor, { role: 'USER', service: 'PANIC' })).toBe(true);
-    expect(canActorManageTitular(actor, { role: 'USER', service: 'HEALTH' })).toBe(false);
-    expect(canActorManageTitular(actor, { role: 'USER', service: 'BOTH' })).toBe(false);
+    expect(canActorManageTitular(actor, { role: 'TITULAR', service: 'PANIC' })).toBe(true);
+    expect(canActorManageTitular(actor, { role: 'TITULAR', service: 'HEALTH' })).toBe(false);
+    expect(canActorManageTitular(actor, { role: 'TITULAR', service: 'BOTH' })).toBe(false);
   });
 
   it('operador saúde edita HEALTH e não PANIC-only', () => {
-    const actor = { role: 'ADMIN', service: 'HEALTH', supportOnly: false };
-    expect(canActorManageTitular(actor, { role: 'USER', service: 'HEALTH' })).toBe(true);
-    expect(canActorManageTitular(actor, { role: 'USER', service: 'PANIC' })).toBe(false);
-    expect(canActorManageTitular(actor, { role: 'USER', service: 'BOTH' })).toBe(false);
+    const actor = { role: 'OPERADOR', service: 'HEALTH' };
+    expect(canActorManageTitular(actor, { role: 'TITULAR', service: 'HEALTH' })).toBe(true);
+    expect(canActorManageTitular(actor, { role: 'TITULAR', service: 'PANIC' })).toBe(false);
+    expect(canActorManageTitular(actor, { role: 'TITULAR', service: 'BOTH' })).toBe(false);
   });
 
-  it('operador both edita todos os titulares USER', () => {
-    const actor = { role: 'ADMIN', service: 'BOTH', supportOnly: false };
-    expect(canActorManageTitular(actor, { role: 'USER', service: 'PANIC' })).toBe(true);
-    expect(canActorManageTitular(actor, { role: 'USER', service: 'HEALTH' })).toBe(true);
-    expect(canActorManageTitular(actor, { role: 'USER', service: 'BOTH' })).toBe(true);
+  it('operador both edita todos os titulares', () => {
+    const actor = { role: 'OPERADOR', service: 'BOTH' };
+    expect(canActorManageTitular(actor, { role: 'TITULAR', service: 'PANIC' })).toBe(true);
+    expect(canActorManageTitular(actor, { role: 'TITULAR', service: 'HEALTH' })).toBe(true);
+    expect(canActorManageTitular(actor, { role: 'TITULAR', service: 'BOTH' })).toBe(true);
+  });
+
+  it('contato/cuidador sem service: qualquer operador; staff só master', () => {
+    const actor = { role: 'OPERADOR', service: 'PANIC' };
+    expect(canActorManageTitular(actor, { role: 'CONTATO', service: null })).toBe(true);
+    expect(canActorManageTitular(actor, { role: 'CUIDADOR', service: null })).toBe(true);
+    expect(canActorManageTitular(actor, { role: 'OPERADOR', service: 'PANIC' })).toBe(false);
   });
 
   it('cuidadores só operador saúde/both/master', () => {
     expect(canActorManageCaregivers({ role: 'ADMIN_MASTER' })).toBe(true);
-    expect(canActorManageCaregivers({ role: 'ADMIN', service: 'HEALTH' })).toBe(true);
-    expect(canActorManageCaregivers({ role: 'ADMIN', service: 'BOTH' })).toBe(true);
-    expect(canActorManageCaregivers({ role: 'ADMIN', service: 'PANIC' })).toBe(false);
+    expect(canActorManageCaregivers({ role: 'OPERADOR', service: 'HEALTH' })).toBe(true);
+    expect(canActorManageCaregivers({ role: 'OPERADOR', service: 'BOTH' })).toBe(true);
+    expect(canActorManageCaregivers({ role: 'OPERADOR', service: 'PANIC' })).toBe(false);
   });
 });

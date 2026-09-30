@@ -6,13 +6,13 @@ import {
 } from 'class-validator';
 
 export class CreateDeviceTokenDto {
+  /** @deprecated PF6: o token é sempre do usuário autenticado. */
   @IsOptional()
   @IsString({ message: 'ownerType deve ser uma string' })
-  @IsIn(['USER', 'CONTACT'], {
-    message: 'ownerType deve ser USER ou CONTACT',
-  })
+  @IsIn(['USER'], { message: 'ownerType deve ser USER' })
   ownerType?: string;
 
+  /** @deprecated PF6. */
   @IsOptional()
   @IsString({ message: 'ownerId deve ser uma string' })
   ownerId?: string;

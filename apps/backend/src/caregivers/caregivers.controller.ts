@@ -37,7 +37,7 @@ export class CaregiversController {
     private readonly marketplace: CaregiverMarketplaceService,
   ) {}
 
-  private assertCaregiverAdmin(actor: { role: string; service?: string; supportOnly?: boolean }) {
+  private assertCaregiverAdmin(actor: { role: string; service?: string }) {
     if (!canActorManageCaregivers(actor)) {
       throw new ForbiddenException('Sem permissao para gerir cuidadores');
     }
@@ -81,51 +81,51 @@ export class CaregiversController {
   }
 
   @Get('transit-gap')
-  @Roles('USER', 'CUIDADOR', 'ADMIN', 'ADMIN_MASTER')
+  @Roles('TITULAR', 'CONTATO', 'CUIDADOR', 'OPERADOR', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Intervalo mínimo entre titulares na escala' })
   transitGap() {
     return { minutes: this.marketplace.transitGapMinutes() };
   }
 
   @Get('search-context')
-  @Roles('USER', 'CUIDADOR')
+  @Roles('TITULAR', 'CONTATO', 'CUIDADOR')
   @ApiOperation({ summary: 'Titulares em nome de quem o usuário pode buscar cuidador' })
-  searchContext(@Request() req: { user: { id: string; name: string; role: string; service: string; supportOnly: boolean } }) {
+  searchContext(@Request() req: { user: { id: string; name: string; role: string; service: string; contact?: boolean } }) {
     return this.marketplace.searchContext(req.user);
   }
 
   @Post('available/search')
-  @Roles('USER')
+  @Roles('TITULAR', 'CONTATO')
   @ApiOperation({ summary: 'Busca cuidadores por nome e janelas de dia/horário' })
   searchAvailable(
-    @Request() req: { user: { id: string; name: string; role: string; service: string; supportOnly: boolean } },
+    @Request() req: { user: { id: string; name: string; role: string; service: string; contact?: boolean } },
     @Body() dto: SearchCaregiversDto,
   ) {
     return this.marketplace.search(req.user, dto);
   }
 
   @Post('hire-requests')
-  @Roles('USER')
+  @Roles('TITULAR', 'CONTATO')
   @ApiOperation({ summary: 'Pede inserção de horário; vale após aceite digital do cuidador' })
   createHire(
-    @Request() req: { user: { id: string; name: string; role: string; service: string; supportOnly: boolean } },
+    @Request() req: { user: { id: string; name: string; role: string; service: string; contact?: boolean } },
     @Body() dto: CreateHireRequestDto,
   ) {
     return this.marketplace.createHire(req.user, dto);
   }
 
   @Get('assignments')
-  @Roles('USER')
+  @Roles('TITULAR', 'CONTATO')
   @ApiOperation({ summary: 'Cuidadores já vinculados ao titular de saúde' })
-  listAssignments(@Request() req: { user: { id: string; name: string; role: string; service: string; supportOnly: boolean } }) {
+  listAssignments(@Request() req: { user: { id: string; name: string; role: string; service: string; contact?: boolean } }) {
     return this.marketplace.listAssignments(req.user);
   }
 
   @Delete('assignments/:caregiverUserId')
-  @Roles('USER')
+  @Roles('TITULAR', 'CONTATO')
   @ApiOperation({ summary: 'Remove o vínculo do cuidador com o titular' })
   removeAssignment(
-    @Request() req: { user: { id: string; name: string; role: string; service: string; supportOnly: boolean } },
+    @Request() req: { user: { id: string; name: string; role: string; service: string; contact?: boolean } },
     @Param('caregiverUserId') caregiverUserId: string,
     @Query('titularUserId') titularUserId?: string,
   ) {
@@ -133,19 +133,19 @@ export class CaregiversController {
   }
 
   @Delete('hire-requests/:id')
-  @Roles('USER')
+  @Roles('TITULAR', 'CONTATO')
   @ApiOperation({ summary: 'Cancela um pedido de horário ainda pendente' })
   cancelHire(
-    @Request() req: { user: { id: string; name: string; role: string; service: string; supportOnly: boolean } },
+    @Request() req: { user: { id: string; name: string; role: string; service: string; contact?: boolean } },
     @Param('id') id: string,
   ) {
     return this.marketplace.cancelHire(req.user, id);
   }
 
   @Get('hire-requests')
-  @Roles('USER', 'CUIDADOR')
+  @Roles('TITULAR', 'CONTATO', 'CUIDADOR')
   @ApiOperation({ summary: 'Lista solicitações de horário visíveis ao usuário' })
-  listHires(@Request() req: { user: { id: string; name: string; role: string; service: string; supportOnly: boolean } }) {
+  listHires(@Request() req: { user: { id: string; name: string; role: string; service: string; contact?: boolean } }) {
     return this.marketplace.listHires(req.user);
   }
 
@@ -171,10 +171,10 @@ export class CaregiversController {
   }
 
   @Get('direct-messages')
-  @Roles('USER', 'CUIDADOR')
+  @Roles('TITULAR', 'CONTATO', 'CUIDADOR')
   @ApiOperation({ summary: 'Chat direto titular/contato e cuidador' })
   listMessages(
-    @Request() req: { user: { id: string; name: string; role: string; service: string; supportOnly: boolean } },
+    @Request() req: { user: { id: string; name: string; role: string; service: string; contact?: boolean } },
     @Query('caregiverUserId') caregiverUserId: string,
     @Query('titularUserId') titularUserId?: string,
   ) {
@@ -182,50 +182,50 @@ export class CaregiversController {
   }
 
   @Post('direct-messages')
-  @Roles('USER', 'CUIDADOR')
+  @Roles('TITULAR', 'CONTATO', 'CUIDADOR')
   @ApiOperation({ summary: 'Envia mensagem no chat direto com o cuidador' })
   sendMessage(
-    @Request() req: { user: { id: string; name: string; role: string; service: string; supportOnly: boolean } },
+    @Request() req: { user: { id: string; name: string; role: string; service: string; contact?: boolean } },
     @Body() dto: DirectMessageDto,
   ) {
     return this.marketplace.sendMessage(req.user, dto.caregiverUserId, dto.body, dto.titularUserId);
   }
 
   @Get()
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Lista cuidadores cadastrados' })
-  findAll(@Request() req: { user: { role: string; service?: string; supportOnly?: boolean } }) {
+  findAll(@Request() req: { user: { role: string; service?: string } }) {
     this.assertCaregiverAdmin(req.user);
     return this.caregiversService.findAll();
   }
 
   @Post()
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Cadastra cuidador com horários semanais' })
   create(
     @Body() dto: CreateCaregiverDto,
-    @Request() req: { user: { role: string; service?: string; supportOnly?: boolean } },
+    @Request() req: { user: { role: string; service?: string } },
   ) {
     this.assertCaregiverAdmin(req.user);
     return this.caregiversService.create(dto);
   }
 
   @Patch(':id')
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Atualiza cuidador e horários' })
   update(
     @Param('id') id: string,
     @Body() dto: UpdateCaregiverDto,
-    @Request() req: { user: { role: string; service?: string; supportOnly?: boolean } },
+    @Request() req: { user: { role: string; service?: string } },
   ) {
     this.assertCaregiverAdmin(req.user);
     return this.caregiversService.update(id, dto);
   }
 
   @Delete(':id')
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiOperation({ summary: 'Remove cuidador' })
-  remove(@Param('id') id: string, @Request() req: { user: { role: string; service?: string; supportOnly?: boolean } }) {
+  remove(@Param('id') id: string, @Request() req: { user: { role: string; service?: string } }) {
     this.assertCaregiverAdmin(req.user);
     return this.caregiversService.remove(id);
   }

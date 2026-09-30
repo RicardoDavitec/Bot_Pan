@@ -32,14 +32,13 @@ export class SamuChatService {
 
   async post(userId: string, input: { attendanceId: string; body: string }): Promise<SamuChatMessage> {
     const user = await this.assertChatOn(userId);
-    const isEmergencyContact =
-      user.role !== 'CUIDADOR' &&
-      (await this.prisma.emergencyContact.count({
-        where: { contactUserId: userId, leftAt: null },
+    const ownsAttendance =
+      (await this.prisma.panicEvent.count({
+        where: { userId, samuAttendanceId: input.attendanceId },
       })) > 0;
     const authorKind = resolveBotPanSosAuthorKind({
       role: user.role,
-      isContact: isEmergencyContact,
+      onBehalfOfOther: !ownsAttendance,
     });
     const displayName =
       user.role === 'CUIDADOR' ? `${user.name} (cuidador)`.trim() : user.name;

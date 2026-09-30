@@ -557,10 +557,10 @@ export class StationsService {
   private async assertTrackerAvailable(trackerUserId: string, stationId?: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: trackerUserId },
-      select: { id: true, active: true, accountStatus: true },
+      select: { id: true, accountStatus: true },
     });
 
-    if (!user || !user.active || user.accountStatus !== 'ACTIVE') {
+    if (!user || user.accountStatus !== 'ACTIVE') {
       throw new BadRequestException('Usuario rastreador invalido ou inativo');
     }
 

@@ -4,26 +4,26 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import * as bcrypt from 'bcrypt';
 import { Prisma } from '@prisma/client';
 import { normalizeEmail } from '../auth/auth-credentials.util';
-import { normalizePhoneDigits, isValidBrazilPhone } from '../common/phone.util';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateContactDto, UpdateContactDto } from './dto';
 import { LeaveContactRoleDto } from './dto/leave-contact-role.dto';
 
-const activeContactWhere = { leftAt: null } as const;
+const OPEN_STATUSES = ['PENDENTE', 'ATIVO'] as const;
 
-const contactSelect = {
+const linkSelect = {
   id: true,
   userId: true,
-  cpf: true,
-  name: true,
-  phone: true,
-  email: true,
   contactUserId: true,
-  leaveJustification: true,
-  leftAt: true,
+  status: true,
+  displayName: true,
+  voiceAlertOptIn: true,
+  invitedAt: true,
+  acceptedAt: true,
+  endedAt: true,
+  endedBy: true,
+  endReason: true,
   createdAt: true,
   contactUser: {
     select: {
@@ -31,19 +31,47 @@ const contactSelect = {
       name: true,
       email: true,
       cpf: true,
+      phone: true,
       role: true,
-      active: true,
+      contact: true,
+      accountStatus: true,
     },
   },
-  user: {
-    select: {
-      id: true,
-      name: true,
-    },
-  },
-} as const;
+  user: { select: { id: true, name: true } },
+} satisfies Prisma.EmergencyContactSelect;
 
-const INVITED_INITIAL_PASSWORD = 'Trocar123!';
+type LinkRow = Prisma.EmergencyContactGetPayload<{ select: typeof linkSelect }>;
+
+/**
+ * Formato de resposta compatível com o APK anterior ao PF2/PF3: nome, telefone,
+ * e-mail e CPF vêm do `User` vinculado (não há mais cópia em EmergencyContact).
+ */
+function toContactView(link: LinkRow) {
+  return {
+    id: link.id,
+    userId: link.userId,
+    contactUserId: link.contactUserId,
+    status: link.status,
+    displayName: link.displayName,
+    voiceAlertOptIn: link.voiceAlertOptIn,
+    name: link.displayName?.trim() || link.contactUser.name,
+    cpf: link.contactUser.cpf,
+    phone: link.contactUser.phone ?? '',
+    email: link.contactUser.email,
+    invitedAt: link.invitedAt,
+    acceptedAt: link.acceptedAt,
+    endedAt: link.endedAt,
+    endedBy: link.endedBy,
+    endReason: link.endReason,
+    /** @deprecated PF6: use endedAt. */
+    leftAt: link.endedAt,
+    /** @deprecated PF6: use endReason. */
+    leaveJustification: link.endReason,
+    createdAt: link.createdAt,
+    contactUser: link.contactUser,
+    user: link.user,
+  };
+}
 
 @Injectable()
 export class ContactsService {
@@ -57,66 +85,68 @@ export class ContactsService {
 
     const user = await this.prisma.user.findUnique({
       where: { cpf: digits },
-      select: { id: true, name: true, email: true, phone: true, active: true },
+      select: { id: true, name: true, email: true, phone: true, accountStatus: true },
     });
 
-    if (!user || !user.active) {
+    if (!user || user.accountStatus === 'INACTIVE' || user.accountStatus === 'REJECTED') {
       return { exists: false };
     }
 
-    const isPlaceholderEmail = /^invited\+.+@bot-pan\.local$/i.test(user.email);
-
     return {
       exists: true,
+      contactUserId: user.id,
       name: user.name,
-      email: isPlaceholderEmail ? undefined : user.email,
+      email: user.email,
       phone: user.phone ?? undefined,
     };
   }
 
+  /** Titular convida um usuário existente; o vínculo nasce PENDENTE até o aceite. */
   async create(ownerUserId: string, dto: CreateContactDto) {
     await this.ensureOwnerExists(ownerUserId);
-
-    const resolved = await this.resolveContactFields(dto);
-    await this.ensureUniqueContact(ownerUserId, dto.cpf, resolved.email);
-
-    const linkedUserId = await this.resolveLinkedUserId(
-      ownerUserId,
-      dto.contactUserId,
-      dto.cpf,
-      resolved.email,
-      resolved.phone,
-      dto.name,
-    );
-
-    return this.prisma.emergencyContact.create({
-      data: {
-        userId: ownerUserId,
-        cpf: dto.cpf,
-        name: dto.name,
-        phone: resolved.phone,
-        email: resolved.email,
-        contactUserId: linkedUserId,
-      },
-      select: contactSelect,
-    });
+    const contactUserId = await this.resolveExistingUserId(dto);
+    const link = await this.createPendingLink(ownerUserId, contactUserId, dto.name);
+    return toContactView(link);
   }
 
-  async findAll(ownerUserId: string, options?: { includeLeft?: boolean }) {
-    return this.prisma.emergencyContact.findMany({
+  /** Vínculos PENDENTE para usuários já cadastrados; devolve os ids sem cadastro. */
+  async createPendingLinksByCpf(ownerUserId: string, cpfs: string[]): Promise<string[]> {
+    if (cpfs.length === 0) return [];
+    const users = await this.prisma.user.findMany({
+      where: { cpf: { in: cpfs }, accountStatus: { in: ['ACTIVE', 'PENDING'] } },
+      select: { id: true, cpf: true },
+    });
+    const byCpf = new Map(users.map((u) => [u.cpf, u.id]));
+    for (const [cpf, id] of byCpf) {
+      if (id === ownerUserId) {
+        byCpf.delete(cpf);
+        continue;
+      }
+      try {
+        await this.createPendingLink(ownerUserId, id);
+      } catch (error) {
+        if (!(error instanceof ConflictException)) throw error;
+      }
+    }
+    return cpfs.filter((cpf) => !byCpf.has(cpf));
+  }
+
+  async findAll(ownerUserId: string, options?: { includeEnded?: boolean }) {
+    const rows = await this.prisma.emergencyContact.findMany({
       where: {
         userId: ownerUserId,
-        ...(options?.includeLeft ? {} : activeContactWhere),
+        ...(options?.includeEnded ? {} : { status: { in: [...OPEN_STATUSES] } }),
       },
       orderBy: { createdAt: 'desc' },
-      select: contactSelect,
+      select: linkSelect,
     });
+    return rows.map(toContactView);
   }
 
-  /** Vinculos ativos em que o usuario autenticado e contato de apoio. */
+  /** Vínculos ATIVO em que o usuário autenticado é contato. */
   async findMySupportLinks(contactUserId: string) {
     return this.prisma.emergencyContact.findMany({
-      where: { contactUserId, ...activeContactWhere },
+      where: { contactUserId, status: 'ATIVO' },
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,
@@ -126,34 +156,71 @@ export class ContactsService {
     });
   }
 
-  /** Contato de apoio deixa o papel para um titular especifico (delecao logica + auditoria). */
-  async leaveAsContact(contactUserId: string, contactId: string, dto: LeaveContactRoleDto) {
-    const contact = await this.prisma.emergencyContact.findFirst({
-      where: {
-        id: contactId,
-        contactUserId,
-        ...activeContactWhere,
-      },
+  /** Convites PENDENTE recebidos pelo usuário autenticado. */
+  async findMyPendingInvites(contactUserId: string) {
+    return this.prisma.emergencyContact.findMany({
+      where: { contactUserId, status: 'PENDENTE' },
+      orderBy: { invitedAt: 'desc' },
       select: {
         id: true,
         userId: true,
-        name: true,
-        user: { select: { id: true, name: true } },
+        invitedAt: true,
+        user: { select: { id: true, name: true, city: true } },
       },
     });
+  }
 
-    if (!contact) {
-      throw new NotFoundException('Vinculo de contato nao encontrado ou ja encerrado');
+  /** Aceite do convite: vínculo ATIVO e o usuário passa a ter `contact = true`. */
+  async acceptInvite(contactUserId: string, linkId: string) {
+    const link = await this.prisma.emergencyContact.findFirst({
+      where: { id: linkId, contactUserId, status: 'PENDENTE' },
+      select: { id: true, userId: true, user: { select: { name: true } } },
+    });
+    if (!link) {
+      throw new NotFoundException('Convite não encontrado ou já respondido');
     }
 
     const now = new Date();
+    await this.prisma.$transaction([
+      this.prisma.user.update({ where: { id: contactUserId }, data: { contact: true } }),
+      this.prisma.emergencyContact.update({
+        where: { id: linkId },
+        data: { status: 'ATIVO', acceptedAt: now },
+      }),
+      this.prisma.auditLog.create({
+        data: {
+          userId: contactUserId,
+          action: 'CONTACT_INVITE_ACCEPTED',
+          entityType: 'EmergencyContact',
+          entityId: linkId,
+          metadata: { ownerUserId: link.userId },
+        },
+      }),
+    ]);
 
+    return { message: `Agora você é contato de ${link.user.name}`, ownerName: link.user.name };
+  }
+
+  /** Contato encerra o vínculo com um titular (histórico preservado). */
+  async leaveAsContact(contactUserId: string, contactId: string, dto: LeaveContactRoleDto) {
+    const link = await this.prisma.emergencyContact.findFirst({
+      where: { id: contactId, contactUserId, status: { in: [...OPEN_STATUSES] } },
+      select: { id: true, userId: true, user: { select: { id: true, name: true } } },
+    });
+
+    if (!link) {
+      throw new NotFoundException('Vinculo de contato nao encontrado ou ja encerrado');
+    }
+
+    const justification = dto.justification.trim();
     await this.prisma.$transaction([
       this.prisma.emergencyContact.update({
         where: { id: contactId },
         data: {
-          leaveJustification: dto.justification.trim(),
-          leftAt: now,
+          status: 'ENCERRADO',
+          endedAt: new Date(),
+          endedBy: 'CONTATO',
+          endReason: justification,
         },
       }),
       this.prisma.auditLog.create({
@@ -162,46 +229,43 @@ export class ContactsService {
           action: 'CONTACT_ROLE_LEFT',
           entityType: 'EmergencyContact',
           entityId: contactId,
-          metadata: {
-            ownerUserId: contact.userId,
-            ownerName: contact.user.name,
-            contactName: contact.name,
-            justification: dto.justification.trim(),
-          },
+          metadata: { ownerUserId: link.userId, ownerName: link.user.name, justification },
         },
       }),
     ]);
 
     return {
-      message: `Papel de contato de ${contact.user.name} encerrado com sucesso`,
-      ownerName: contact.user.name,
+      message: `Papel de contato de ${link.user.name} encerrado com sucesso`,
+      ownerName: link.user.name,
     };
   }
 
-  /** Contatos de apoio veem os demais contatos vinculados ao mesmo usuario proprietario. */
+  /** Contatos veem os demais contatos ATIVO do mesmo titular. */
   async findPeersForContactUser(contactUserId: string) {
     const myLinks = await this.prisma.emergencyContact.findMany({
-      where: { contactUserId, ...activeContactWhere },
-      select: {
-        userId: true,
-        user: { select: { id: true, name: true } },
-      },
+      where: { contactUserId, status: 'ATIVO' },
+      select: { userId: true, user: { select: { id: true, name: true } } },
     });
 
     const groups = await Promise.all(
       myLinks.map(async (link) => {
         const peers = await this.prisma.emergencyContact.findMany({
-          where: {
-            userId: link.userId,
-            NOT: { contactUserId },
-            ...activeContactWhere,
+          where: { userId: link.userId, status: 'ATIVO', NOT: { contactUserId } },
+          select: {
+            id: true,
+            displayName: true,
+            contactUser: { select: { name: true, phone: true, email: true } },
           },
-          select: { id: true, name: true, phone: true, email: true },
           orderBy: { createdAt: 'asc' },
         });
         return {
           owner: link.user,
-          peers,
+          peers: peers.map((p) => ({
+            id: p.id,
+            name: p.displayName?.trim() || p.contactUser.name,
+            phone: p.contactUser.phone ?? '',
+            email: p.contactUser.email,
+          })),
         };
       }),
     );
@@ -210,256 +274,123 @@ export class ContactsService {
   }
 
   async findOne(ownerUserId: string, id: string) {
-    const contact = await this.prisma.emergencyContact.findFirst({
-      where: { id, userId: ownerUserId, ...activeContactWhere },
-      select: contactSelect,
+    const link = await this.prisma.emergencyContact.findFirst({
+      where: { id, userId: ownerUserId, status: { in: [...OPEN_STATUSES] } },
+      select: linkSelect,
     });
 
-    if (!contact) {
+    if (!link) {
       throw new NotFoundException('Contato não encontrado');
     }
 
-    return contact;
+    return toContactView(link);
   }
 
+  /** Só o apelido é do vínculo; dados cadastrais pertencem ao `User` do contato. */
   async update(ownerUserId: string, id: string, dto: UpdateContactDto) {
-    const contact = await this.ensureOwnedContact(ownerUserId, id);
+    const link = await this.findOne(ownerUserId, id);
 
-    const nextCpf = dto.cpf ?? contact.cpf;
-    const nextEmail = dto.email ? normalizeEmail(dto.email) : contact.email;
-    const nextPhone = dto.phone !== undefined
-      ? this.normalizeRequiredPhone(dto.phone)
-      : contact.phone;
-
-    if (dto.cpf || dto.email) {
-      await this.ensureUniqueContact(ownerUserId, nextCpf, nextEmail, id);
+    if (
+      (dto.contactUserId && dto.contactUserId !== link.contactUserId) ||
+      (dto.cpf && dto.cpf !== link.cpf)
+    ) {
+      throw new BadRequestException('Para trocar a pessoa, encerre este vínculo e convide outra.');
     }
 
-    const linkedUserId = await this.resolveLinkedUserId(
-      ownerUserId,
-      dto.contactUserId,
-      nextCpf,
-      nextEmail,
-      nextPhone,
-      dto.name ?? contact.name,
-    );
-
-    return this.prisma.emergencyContact.update({
+    const updated = await this.prisma.emergencyContact.update({
       where: { id },
-      data: {
-        cpf: dto.cpf,
-        name: dto.name,
-        phone: dto.phone !== undefined ? nextPhone : undefined,
-        email: dto.email ? nextEmail : undefined,
-        contactUserId: linkedUserId,
-      },
-      select: contactSelect,
+      data: { displayName: dto.name?.trim() || undefined },
+      select: linkSelect,
     });
+    return toContactView(updated);
   }
 
+  /** Titular encerra o vínculo (lógico; histórico preservado). */
   async remove(ownerUserId: string, id: string) {
-    await this.ensureOwnedContact(ownerUserId, id);
+    await this.findOne(ownerUserId, id);
 
-    await this.prisma.emergencyContact.delete({ where: { id } });
+    await this.prisma.emergencyContact.update({
+      where: { id },
+      data: { status: 'ENCERRADO', endedAt: new Date(), endedBy: 'TITULAR' },
+    });
 
     return { message: 'Contato removido com sucesso' };
   }
 
-  /** Replica dados cadastrais do User vinculado em todos os EmergencyContact correspondentes. */
-  async replicateUserToEmergencyContacts(contactUserId: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: contactUserId },
-      select: { name: true, email: true, cpf: true, phone: true },
+  private async createPendingLink(ownerUserId: string, contactUserId: string, displayName?: string) {
+    if (contactUserId === ownerUserId) {
+      throw new BadRequestException('Usuário não pode cadastrar a si mesmo como contato');
+    }
+
+    const open = await this.prisma.emergencyContact.findFirst({
+      where: { userId: ownerUserId, contactUserId, status: { in: [...OPEN_STATUSES] } },
+      select: { id: true },
     });
-
-    if (!user?.phone?.trim()) {
-      return;
+    if (open) {
+      throw new ConflictException('Esta pessoa já é seu contato ou tem convite pendente');
     }
 
-    const phone = normalizePhoneDigits(user.phone);
-    if (!isValidBrazilPhone(phone)) {
-      return;
+    try {
+      return await this.prisma.emergencyContact.create({
+        data: {
+          userId: ownerUserId,
+          contactUserId,
+          displayName: displayName?.trim() || null,
+        },
+        select: linkSelect,
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('Esta pessoa já é seu contato ou tem convite pendente');
+      }
+      throw error;
+    }
+  }
+
+  private async resolveExistingUserId(dto: CreateContactDto): Promise<string> {
+    if (dto.contactUserId) {
+      const byId = await this.prisma.user.findUnique({
+        where: { id: dto.contactUserId },
+        select: { id: true, accountStatus: true },
+      });
+      if (!byId || byId.accountStatus === 'INACTIVE' || byId.accountStatus === 'REJECTED') {
+        throw new BadRequestException('contactUserId informado não existe');
+      }
+      return byId.id;
     }
 
-    await this.prisma.emergencyContact.updateMany({
+    const email = dto.email ? normalizeEmail(dto.email) : undefined;
+    const candidates = await this.prisma.user.findMany({
       where: {
-        OR: [{ contactUserId }, { cpf: user.cpf }],
-        ...activeContactWhere,
+        accountStatus: { in: ['ACTIVE', 'PENDING'] },
+        OR: [{ cpf: dto.cpf }, ...(email ? [{ email }] : [])],
       },
-      data: {
-        name: user.name,
-        email: user.email,
-        phone,
-      },
-    });
-  }
-
-  private async resolveContactFields(dto: CreateContactDto) {
-    const existingUser = await this.prisma.user.findUnique({
-      where: { cpf: dto.cpf },
-      select: { email: true, phone: true },
+      select: { id: true, cpf: true, email: true },
     });
 
-    const email = dto.email
-      ? normalizeEmail(dto.email)
-      : existingUser?.email
-        ? normalizeEmail(existingUser.email)
-        : '';
-    let phone = dto.phone
-      ? normalizePhoneDigits(dto.phone)
-      : existingUser?.phone
-        ? normalizePhoneDigits(existingUser.phone)
-        : '';
-
-    if (!email) {
-      throw new BadRequestException('Email é obrigatório');
-    }
-    if (!isValidBrazilPhone(phone)) {
-      throw new BadRequestException('Telefone é obrigatório e deve ter 10 ou 11 dígitos');
+    const byCpf = candidates.find((c) => c.cpf === dto.cpf)?.id;
+    const byEmail = email ? candidates.find((c) => c.email === email)?.id : undefined;
+    if (byCpf && byEmail && byCpf !== byEmail) {
+      throw new ConflictException('CPF e email pertencem a usuários diferentes');
     }
 
-    return { email, phone };
-  }
-
-  private normalizeRequiredPhone(phone: string): string {
-    const digits = normalizePhoneDigits(phone);
-    if (!isValidBrazilPhone(digits)) {
-      throw new BadRequestException('Telefone deve ter 10 ou 11 dígitos (DDD + número)');
+    const id = byCpf ?? byEmail;
+    if (!id) {
+      throw new BadRequestException(
+        'Pessoa sem cadastro. Peça que ela instale o app e se cadastre; depois convide novamente.',
+      );
     }
-    return digits;
+    return id;
   }
 
   private async ensureOwnerExists(ownerUserId: string) {
-    const owner = await this.prisma.user.findUnique({ where: { id: ownerUserId } });
+    const owner = await this.prisma.user.findUnique({
+      where: { id: ownerUserId },
+      select: { id: true },
+    });
 
     if (!owner) {
       throw new NotFoundException('Usuário proprietário não encontrado');
     }
-  }
-
-  private async ensureOwnedContact(ownerUserId: string, id: string) {
-    const contact = await this.prisma.emergencyContact.findFirst({
-      where: { id, userId: ownerUserId, ...activeContactWhere },
-    });
-
-    if (!contact) {
-      throw new NotFoundException('Contato não encontrado');
-    }
-
-    return contact;
-  }
-
-  private async ensureUniqueContact(
-    ownerUserId: string,
-    cpf: string,
-    email: string,
-    currentContactId?: string,
-  ) {
-    const existing = await this.prisma.emergencyContact.findFirst({
-      where: {
-        userId: ownerUserId,
-        OR: [{ cpf }, { email }],
-        ...activeContactWhere,
-      },
-    });
-
-    if (existing && existing.id !== currentContactId) {
-      throw new ConflictException('Já existe um contato com este CPF ou email');
-    }
-  }
-
-  private async resolveLinkedUserId(
-    ownerUserId: string,
-    explicitContactUserId: string | undefined,
-    cpf: string,
-    email: string,
-    phone: string,
-    name: string,
-  ) {
-    if (explicitContactUserId === '') {
-      return null;
-    }
-
-    let linkedUser: { id: string } | null = null;
-
-    if (explicitContactUserId) {
-      linkedUser = await this.prisma.user.findUnique({
-        where: { id: explicitContactUserId },
-        select: { id: true },
-      });
-
-      if (!linkedUser) {
-        throw new BadRequestException('contactUserId informado não existe');
-      }
-    } else {
-      const candidates = await this.prisma.user.findMany({
-        where: { OR: [{ cpf }, { email }] },
-        select: { id: true, cpf: true, email: true },
-      });
-
-      if (candidates.length > 0) {
-        const userIdByCpf = candidates.find((c) => c.cpf === cpf)?.id;
-        const userIdByEmail = candidates.find((c) => c.email === email)?.id;
-
-        if (userIdByCpf && userIdByEmail && userIdByCpf !== userIdByEmail) {
-          throw new ConflictException('CPF e email pertencem a usuários diferentes');
-        }
-
-        linkedUser = { id: userIdByCpf ?? userIdByEmail ?? candidates[0].id };
-      }
-    }
-
-    if (!linkedUser) {
-      const resolvedEmail = email;
-      const passwordHash = await bcrypt.hash(INVITED_INITIAL_PASSWORD, 10);
-
-      try {
-        const created = await this.prisma.user.create({
-          data: {
-            name,
-            email: resolvedEmail,
-            cpf,
-            phone,
-            passwordHash,
-            supportOnly: true,
-            mustChangePassword: true,
-            registrationSource: 'INVITED',
-          },
-          select: { id: true },
-        });
-
-        linkedUser = created;
-      } catch (error) {
-        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-          const existingAfterRace = await this.prisma.user.findFirst({
-            where: { OR: [{ cpf }, { email }] },
-            select: { id: true },
-          });
-
-          if (!existingAfterRace) {
-            throw error;
-          }
-
-          linkedUser = existingAfterRace;
-        } else {
-          throw error;
-        }
-      }
-    } else {
-      // Mantém User alinhado aos dados informados no convite quando ainda incompletos.
-      await this.prisma.user.updateMany({
-        where: {
-          id: linkedUser.id,
-          OR: [{ phone: null }, { phone: '' }],
-        },
-        data: { phone },
-      });
-    }
-
-    if (linkedUser.id === ownerUserId) {
-      throw new BadRequestException('Usuário não pode cadastrar a si mesmo como contato');
-    }
-
-    return linkedUser.id;
   }
 }

@@ -25,7 +25,7 @@ import { UsersService } from './users.service';
 @ApiTags('users')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'ADMIN_MASTER')
+@Roles('OPERADOR', 'ADMIN_MASTER')
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
@@ -34,14 +34,14 @@ export class UsersController {
   @ApiOperation({ summary: 'Cria um usuário' })
   @ApiResponse({ status: 201, description: 'Usuário criado com sucesso' })
   @ApiResponse({ status: 409, description: 'Email ou CPF já registrado' })
-  create(@Body() dto: CreateUserDto, @Request() req: { user: { role: string; supportOnly?: boolean; service?: string } }) {
+  create(@Body() dto: CreateUserDto, @Request() req: { user: { role: string; service?: string } }) {
     return this.usersService.create(dto, req.user);
   }
 
   @Get()
   @ApiOperation({ summary: 'Lista usuários' })
   @ApiResponse({ status: 200, description: 'Lista de usuários' })
-  findAll(@Request() req: { user: { role: string; supportOnly?: boolean; service?: string } }) {
+  findAll(@Request() req: { user: { role: string; service?: string } }) {
     return this.usersService.findAll(req.user);
   }
 
@@ -85,7 +85,7 @@ export class UsersController {
   update(
     @Param('id') id: string,
     @Body() dto: UpdateUserDto,
-    @Request() req: { user: { role: string; supportOnly?: boolean; service?: string } },
+    @Request() req: { user: { role: string; service?: string } },
   ) {
     return this.usersService.update(id, dto, req.user);
   }
@@ -97,10 +97,11 @@ export class UsersController {
   updateStatus(
     @Param('id') id: string,
     @Body() dto: UpdateAccountStatusDto,
-    @Request() req: { user: { id: string; role: string; supportOnly?: boolean; service?: string } },
+    @Request() req: { user: { id: string; role: string; service?: string } },
   ) {
     return this.usersService.updateAccountStatus(id, dto.accountStatus, req.user, {
       role: dto.role,
+      contact: dto.contact,
       supportOnly: dto.supportOnly,
       service: dto.service,
       sigsMatricula: dto.sigsMatricula,
@@ -111,7 +112,7 @@ export class UsersController {
   @ApiOperation({ summary: 'Remove um usuário' })
   @ApiResponse({ status: 200, description: 'Usuário removido com sucesso' })
   @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
-  remove(@Param('id') id: string, @Request() req: { user: { role: string; supportOnly?: boolean; service?: string } }) {
+  remove(@Param('id') id: string, @Request() req: { user: { role: string; service?: string } }) {
     return this.usersService.remove(id, req.user);
   }
 }

@@ -47,7 +47,7 @@ export class AppReleasesController {
   @ApiBearerAuth()
   async listPortal(@Req() req: Request & { user: { id: string } }) {
     const me = await this.usersService.findOne(req.user.id);
-    return this.appReleasesService.listPortalReleases(me.webProfile);
+    return this.appReleasesService.listPortalReleases(me);
   }
 
   @Get('app-releases/:id/download')
@@ -59,12 +59,12 @@ export class AppReleasesController {
     @Res() res: Response,
   ) {
     const me = await this.usersService.findOne(req.user.id);
-    await this.appReleasesService.streamPortalDownload(id, me.webProfile, res);
+    await this.appReleasesService.streamPortalDownload(id, me, res);
   }
 
   @Get('admin/app-releases/store-archives')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiBearerAuth()
   listStoreArchives() {
     return this.appReleasesService.listStoreArchives();
@@ -72,7 +72,7 @@ export class AppReleasesController {
 
   @Get('admin/app-releases')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiBearerAuth()
   listAdmin() {
     return this.appReleasesService.listAdminReleases();
@@ -80,7 +80,7 @@ export class AppReleasesController {
 
   @Get('admin/app-releases/:id/download')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiBearerAuth()
   async downloadAdmin(
     @Param('id') id: string,
@@ -92,7 +92,7 @@ export class AppReleasesController {
 
   @Post('admin/app-releases')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiBearerAuth()
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(FileInterceptor('file', releaseUploadMulterOptions))
@@ -125,7 +125,7 @@ export class AppReleasesController {
 
   @Patch('admin/app-releases/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'ADMIN_MASTER')
+  @Roles('OPERADOR', 'ADMIN_MASTER')
   @ApiBearerAuth()
   update(
     @Param('id') id: string,

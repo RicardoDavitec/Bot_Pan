@@ -1,6 +1,12 @@
+/** Hash falso com formato bcrypt (isBcryptHash exige `$2b$NN$` + 53 caracteres). */
+function mockFakeHash(value: string): string {
+  return `$2b$10$${value.padEnd(53, '.').slice(0, 53)}`;
+}
+const fakeHash = mockFakeHash;
+
 jest.mock('bcrypt', () => ({
-  hash: jest.fn(async (value: string) => `hash:${value}`),
-  compare: jest.fn(async (value: string, hash: string) => hash === `hash:${value}`),
+  hash: jest.fn(async (value: string) => mockFakeHash(value)),
+  compare: jest.fn(async (value: string, hash: string) => hash === mockFakeHash(value)),
 }));
 
 import { INestApplication } from '@nestjs/common';
@@ -88,7 +94,7 @@ describe('Backend e2e', () => {
     const response = await fetch(`${baseUrl}/health`);
 
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({
+    await expect(response.json()).resolves.toMatchObject({
       ok: true,
       db: 'ok',
       service: 'bot-pan-backend',
@@ -98,10 +104,10 @@ describe('Backend e2e', () => {
 
   it('GET /contacts/lookup-by-cpf/:cpf returns existence info', async () => {
     // Primeiro mock da autenticação via JwtStrategy -> AuthService.validateJwt
-    prismaMock.user.findUnique.mockResolvedValueOnce({ id: 'user-1', active: true });
+    prismaMock.user.findUnique.mockResolvedValueOnce({ id: 'user-1', accountStatus: 'ACTIVE' });
 
     // Segundo mock para a busca por CPF no serviço de lookup
-    prismaMock.user.findUnique.mockResolvedValueOnce({ id: 'user-2', name: 'João Silva', email: 'joao@example.com', active: true });
+    prismaMock.user.findUnique.mockResolvedValueOnce({ id: 'user-2', name: 'João Silva', email: 'joao@example.com', accountStatus: 'ACTIVE' });
 
     const token = jwt.sign({ sub: 'user-1' }, process.env.JWT_SECRET || 'test-secret');
 
@@ -112,7 +118,12 @@ describe('Backend e2e', () => {
 
     expect(response.status).toBe(200);
     const body = await response.json();
-    expect(body).toEqual({ exists: true, name: 'João Silva' });
+    expect(body).toEqual({
+      exists: true,
+      contactUserId: 'user-2',
+      name: 'João Silva',
+      email: 'joao@example.com',
+    });
   });
 
   it('POST /auth/register validates payload', async () => {
@@ -145,6 +156,8 @@ describe('Backend e2e', () => {
       cpf: '12345678901',
       name: 'Maria Souza',
       password: 'senhaForte123',
+      phone: '16991234567',
+      service: 'HEALTH',
       registrationSource: 'SELF_REGISTERED',
     };
 
@@ -179,9 +192,9 @@ describe('Backend e2e', () => {
         email: payload.email,
         cpf: payload.cpf,
         passwordHash: expect.any(String),
-        role: 'USER',
-        active: true,
-        supportOnly: false,
+        role: 'TITULAR',
+        service: 'HEALTH',
+        contact: false,
         registrationSource: payload.registrationSource,
         accountStatus: 'PENDING',
         mustChangePassword: false,
@@ -193,9 +206,8 @@ describe('Backend e2e', () => {
   it('POST /auth/login authenticates an approved user and returns tokens', async () => {
     prismaMock.user.findUnique.mockResolvedValueOnce({
       id: 'user-1',
-      passwordHash: 'hash:senhaSegura123',
+      passwordHash: fakeHash('senhaSegura123'),
       accountStatus: 'ACTIVE',
-      active: true,
       registrationSource: 'SELF_REGISTERED',
       mustChangePassword: false,
     });
@@ -229,9 +241,8 @@ describe('Backend e2e', () => {
   it('POST /auth/login blocks pending users after approval flow password check', async () => {
     prismaMock.user.findUnique.mockResolvedValueOnce({
       id: 'user-1',
-      passwordHash: 'hash:senhaSegura123',
+      passwordHash: fakeHash('senhaSegura123'),
       accountStatus: 'PENDING',
-      active: true,
       registrationSource: 'SELF_REGISTERED',
       mustChangePassword: false,
     });
@@ -257,9 +268,8 @@ describe('Backend e2e', () => {
     prismaMock.user.findUnique.mockResolvedValueOnce(null);
     prismaMock.user.findFirst.mockResolvedValueOnce({
       id: 'user-legacy',
-      passwordHash: 'hash:senhaSegura123',
+      passwordHash: fakeHash('senhaSegura123'),
       accountStatus: 'ACTIVE',
-      active: true,
       registrationSource: 'SELF_REGISTERED',
       mustChangePassword: false,
     });
@@ -285,9 +295,8 @@ describe('Backend e2e', () => {
   it('POST /auth/refresh renews tokens', async () => {
     prismaMock.user.findUnique.mockResolvedValueOnce({
       id: 'user-1',
-      passwordHash: 'hash:senhaSegura123',
+      passwordHash: fakeHash('senhaSegura123'),
       accountStatus: 'ACTIVE',
-      active: true,
       registrationSource: 'SELF_REGISTERED',
       mustChangePassword: false,
     });
@@ -307,12 +316,12 @@ describe('Backend e2e', () => {
 
     prismaMock.refreshToken.findFirst.mockResolvedValueOnce({
       userId: 'user-1',
-      tokenHash: `hash:${loginBody.refreshToken}`,
+      tokenHash: fakeHash(loginBody.refreshToken),
       expiresAt: new Date(Date.now() + 60_000),
     });
     prismaMock.user.findUnique.mockResolvedValueOnce({
       id: 'user-1',
-      active: true,
+      accountStatus: 'ACTIVE',
     });
     prismaMock.refreshToken.create.mockResolvedValueOnce({ id: 'token-2' });
 

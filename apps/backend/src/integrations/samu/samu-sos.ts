@@ -1,10 +1,12 @@
+/** Mapeia o perfil Bot_Pan para `authorKind` do SAMU (USR/CNT/OPR). */
 export function resolveBotPanSosAuthorKind(input: {
   role: string;
-  isContact?: boolean;
+  /** Pedido feito em nome de outro titular (vínculo de contato ou cuidador). */
+  onBehalfOfOther?: boolean;
 }): 'USER' | 'CONTACT' | 'OPERATOR' {
-  if (input.role === 'ADMIN' || input.role === 'ADMIN_MASTER') return 'OPERATOR';
-  if (input.role === 'CUIDADOR') return 'CONTACT';
-  if (input.isContact) return 'CONTACT';
+  if (input.role === 'OPERADOR' || input.role === 'ADMIN_MASTER') return 'OPERATOR';
+  if (input.onBehalfOfOther) return 'CONTACT';
+  if (input.role === 'CUIDADOR' || input.role === 'CONTATO') return 'CONTACT';
   return 'USER';
 }
 

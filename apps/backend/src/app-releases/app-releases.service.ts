@@ -10,7 +10,8 @@ import { join } from 'path';
 import type { Response } from 'express';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import type { WebProfile } from '../auth/web-profile';
+import type { UserRole } from '../auth/auth.constants';
+import { canBeContact, type ProfileUser } from '../auth/profile';
 import { RELEASE_MAX_FILE_SIZE, RELEASES_DIR, RELEASE_UPLOAD_TMP_DIR } from './app-releases.constants';
 
 const MAX_FILE_SIZE = RELEASE_MAX_FILE_SIZE;
@@ -21,6 +22,26 @@ export type ReleasePlatform = 'ANDROID' | 'IOS';
 export type StoreTarget = 'GOOGLE_PLAY' | 'APP_STORE';
 export type TargetAudience = 'ALL' | 'USER' | 'CONTACT';
 export type StoreUploadStatus = 'PENDING' | 'UPLOADED' | 'PUBLISHED';
+
+type Audience = { audienceRoles: UserRole[]; audienceContacts: boolean };
+
+/** Tradução do `targetAudience` legado do painel (PF5 troca por perfis explícitos). */
+function audienceFromTarget(target?: TargetAudience): Audience | undefined {
+  if (target === 'ALL') return { audienceRoles: [], audienceContacts: false };
+  if (target === 'USER') return { audienceRoles: ['TITULAR'], audienceContacts: false };
+  if (target === 'CONTACT') return { audienceRoles: ['CONTATO'], audienceContacts: true };
+  return undefined;
+}
+
+function targetFromAudience(a: Audience): TargetAudience {
+  if (a.audienceRoles.length === 0 && !a.audienceContacts) return 'ALL';
+  if (a.audienceContacts) return 'CONTACT';
+  return 'USER';
+}
+
+function withTargetAudience<T extends Audience>(row: T): T & { targetAudience: TargetAudience } {
+  return { ...row, targetAudience: targetFromAudience(row) };
+}
 
 const FORMAT_EXT: Record<ReleaseFormat, string> = {
   APK: '.apk',
@@ -61,7 +82,8 @@ export class AppReleasesService {
     sha256: true,
     releaseNotes: true,
     storeUploadStatus: true,
-    targetAudience: true,
+    audienceRoles: true,
+    audienceContacts: true,
     published: true,
     publishedAt: true,
     source: true,
@@ -148,15 +170,11 @@ export class AppReleasesService {
     }
   }
 
-  private matchesAudience(
-    targetAudience: string,
-    webProfile?: WebProfile | null,
-  ): boolean {
-    if (targetAudience === 'ALL') return true;
-    if (!webProfile) return false;
-    if (targetAudience === 'USER') return webProfile.isTitular;
-    if (targetAudience === 'CONTACT') return webProfile.isContact;
-    return false;
+  private matchesAudience(row: Audience, viewer?: ProfileUser | null): boolean {
+    if (row.audienceRoles.length === 0 && !row.audienceContacts) return true;
+    if (!viewer) return false;
+    if (row.audienceRoles.includes(viewer.role as UserRole)) return true;
+    return row.audienceContacts && canBeContact(viewer);
   }
 
   async getLatestPublished(params: {
@@ -192,7 +210,7 @@ export class AppReleasesService {
     return row;
   }
 
-  async listPortalReleases(webProfile?: WebProfile | null) {
+  async listPortalReleases(viewer?: ProfileUser | null) {
     const rows = await this.prisma.appRelease.findMany({
       where: {
         artifactKind: 'DISTRIBUTABLE',
@@ -204,22 +222,24 @@ export class AppReleasesService {
       select: this.releaseSelect,
     });
 
-    return rows.filter((row) => this.matchesAudience(row.targetAudience, webProfile));
+    return rows.filter((row) => this.matchesAudience(row, viewer)).map(withTargetAudience);
   }
 
   async listAdminReleases() {
-    return this.prisma.appRelease.findMany({
+    const rows = await this.prisma.appRelease.findMany({
       orderBy: [{ createdAt: 'desc' }],
       select: this.releaseSelect,
     });
+    return rows.map(withTargetAudience);
   }
 
   async listStoreArchives() {
-    return this.prisma.appRelease.findMany({
+    const rows = await this.prisma.appRelease.findMany({
       where: { artifactKind: 'STORE_ARCHIVE' },
       orderBy: [{ createdAt: 'desc' }],
       select: this.releaseSelect,
     });
+    return rows.map(withTargetAudience);
   }
 
   async findById(id: string) {
@@ -310,7 +330,7 @@ export class AppReleasesService {
           params.artifactKind === 'STORE_ARCHIVE'
             ? params.storeUploadStatus ?? 'PENDING'
             : null,
-        targetAudience: params.targetAudience ?? 'ALL',
+        ...(audienceFromTarget(params.targetAudience ?? 'ALL') as Audience),
         published,
         publishedAt: published ? new Date() : null,
         uploadedById: params.uploadedById ?? null,
@@ -335,7 +355,7 @@ export class AppReleasesService {
       });
     }
 
-    return release;
+    return withTargetAudience(release);
   }
 
   async createFromDiskFile(params: {
@@ -403,7 +423,7 @@ export class AppReleasesService {
       where: { id },
       data: {
         releaseNotes: dto.releaseNotes ?? undefined,
-        targetAudience: dto.targetAudience ?? undefined,
+        ...(audienceFromTarget(dto.targetAudience) ?? {}),
         published: current.artifactKind === 'DISTRIBUTABLE' ? published : false,
         publishedAt:
           current.artifactKind === 'DISTRIBUTABLE' && published
@@ -421,7 +441,7 @@ export class AppReleasesService {
       metadata: dto as Record<string, unknown>,
     });
 
-    return updated;
+    return withTargetAudience(updated);
   }
 
   async deleteRelease(id: string, actorId: string) {
@@ -444,7 +464,7 @@ export class AppReleasesService {
     return { deleted: true, id };
   }
 
-  async streamPortalDownload(id: string, webProfile: WebProfile | null, res: Response) {
+  async streamPortalDownload(id: string, viewer: ProfileUser | null, res: Response) {
     const row = await this.findById(id);
 
     if (
@@ -455,7 +475,7 @@ export class AppReleasesService {
       throw new ForbiddenException('Download nao permitido para este artefato');
     }
 
-    if (!this.matchesAudience(row.targetAudience, webProfile)) {
+    if (!this.matchesAudience(row, viewer)) {
       throw new ForbiddenException('Release nao disponivel para seu perfil');
     }
 

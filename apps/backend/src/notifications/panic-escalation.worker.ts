@@ -175,18 +175,11 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
     }
 
     const contacts = await this.prisma.emergencyContact.findMany({
-      where: {
-        userId: ownerUserId,
-      },
+      where: { userId: ownerUserId, status: 'ATIVO' },
       select: {
         id: true,
-        name: true,
-        phone: true,
-        contactUser: {
-          select: {
-            phone: true,
-          },
-        },
+        displayName: true,
+        contactUser: { select: { name: true, phone: true } },
       },
       orderBy: { createdAt: 'asc' },
     });
@@ -214,10 +207,7 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
     let attemptedCount = 0;
 
     for (const contact of contacts) {
-      const candidatePhone = resolveEmergencyContactPhone(
-        contact.phone,
-        contact.contactUser?.phone ?? null,
-      );
+      const candidatePhone = resolveEmergencyContactPhone(contact.contactUser.phone, null);
       if (!candidatePhone) continue;
       attemptedCount += 1;
 
@@ -242,9 +232,8 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
           executedAt: new Date(),
           status: result.ok ? 'SENT' : 'FAILED',
           details: {
-            contactName: contact.name,
-            sourcePhone: contact.phone ?? null,
-            sourceLinkedUserPhone: contact.contactUser?.phone ?? null,
+            contactName: contact.displayName?.trim() || contact.contactUser.name,
+            sourcePhone: contact.contactUser.phone ?? null,
             providerMessageId: result.providerMessageId ?? '',
             messagePreview: message.slice(0, 120),
           },
@@ -323,12 +312,11 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
 
     const maxAttempts = Math.max(1, Number(settings.panicVoiceMaxAttempts ?? 1));
     const contacts = await this.prisma.emergencyContact.findMany({
-      where: { userId: ownerUserId, leftAt: null, voiceAlertOptIn: true },
+      where: { userId: ownerUserId, status: 'ATIVO', voiceAlertOptIn: true },
       select: {
         id: true,
-        name: true,
-        phone: true,
-        contactUser: { select: { phone: true } },
+        displayName: true,
+        contactUser: { select: { name: true, phone: true } },
       },
       orderBy: { createdAt: 'asc' },
       take: maxAttempts,
@@ -353,7 +341,7 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
 
     let attemptedCount = 0;
     for (const contact of contacts) {
-      const candidatePhone = resolveEmergencyContactPhone(contact.phone, contact.contactUser?.phone ?? null);
+      const candidatePhone = resolveEmergencyContactPhone(contact.contactUser.phone, null);
       if (!candidatePhone) continue;
       attemptedCount += 1;
 
@@ -378,7 +366,7 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
           executedAt: new Date(),
           status: result.ok ? 'SENT' : 'FAILED',
           details: {
-            contactName: contact.name,
+            contactName: contact.displayName?.trim() || contact.contactUser.name,
             providerCallSid: result.providerCallSid ?? '',
           },
           error: result.ok ? null : result.error ?? 'voice_call_failed',

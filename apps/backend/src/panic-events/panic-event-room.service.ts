@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { SamuCapabilitiesService } from '../integrations/samu/samu-capabilities.service';
 import { SamuChatService } from '../integrations/samu/samu-chat.service';
 import { canWriteRoom, orderedPair, ROOM_BODY_MAX } from './panic-event-room.rules';
+import { isStaff } from '../auth/profile';
 
 type Actor = { id: string; name: string; role: string };
 
@@ -29,8 +30,7 @@ export class PanicEventRoomService {
     const contacts = await this.prisma.emergencyContact.findMany({
       where: {
         userId: event.userId,
-        leftAt: null,
-        contactUserId: { not: null },
+        status: 'ATIVO',
         contactUser: { roomJoinEnabled: true },
       },
       select: { contactUserId: true },
@@ -38,7 +38,7 @@ export class PanicEventRoomService {
     const caregivers = await this.prisma.caregiverHealthUser.findMany({
       where: {
         healthUserId: event.userId,
-        caregiverProfile: { active: true, user: { roomJoinEnabled: true } },
+        caregiverProfile: { user: { role: 'CUIDADOR', roomJoinEnabled: true } },
       },
       select: { caregiverProfile: { select: { userId: true } } },
     });
@@ -48,7 +48,7 @@ export class PanicEventRoomService {
       rows.push({ panicEventId, userId: event.userId, role: 'TITULAR' });
     }
     for (const contact of contacts) {
-      if (contact.contactUserId && contact.contactUserId !== event.userId) {
+      if (contact.contactUserId !== event.userId) {
         rows.push({ panicEventId, userId: contact.contactUserId, role: 'CONTACT' });
       }
     }
@@ -66,9 +66,9 @@ export class PanicEventRoomService {
   async listRooms(userId: string) {
     const me = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { roomJoinEnabled: true, active: true },
+      select: { roomJoinEnabled: true, accountStatus: true },
     });
-    if (!me?.active || me.roomJoinEnabled === false) return [];
+    if (me?.accountStatus !== 'ACTIVE' || me.roomJoinEnabled === false) return [];
 
     const ownerIds = await this.ownerIdsFor(userId);
     const events = await this.prisma.panicEvent.findMany({
@@ -120,10 +120,10 @@ export class PanicEventRoomService {
     }
     const actor = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, role: true, active: true },
+      select: { id: true, role: true, accountStatus: true },
     });
-    if (!actor?.active) throw new NotFoundException('Evento de emergencia nao encontrado');
-    const operator = actor.role === 'ADMIN' || actor.role === 'ADMIN_MASTER';
+    if (actor?.accountStatus !== 'ACTIVE') throw new NotFoundException('Evento de emergencia nao encontrado');
+    const operator = isStaff(actor);
     const owners = await this.ownerIdsFor(userId);
     if (!operator && !owners.includes(event.userId)) {
       throw new NotFoundException('Evento de emergencia nao encontrado');
@@ -158,10 +158,10 @@ export class PanicEventRoomService {
   async pendingRoomAlarms(userId: string, since: Date) {
     const actor = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { role: true, active: true },
+      select: { role: true, accountStatus: true },
     });
-    if (!actor?.active) return [];
-    const operator = actor.role === 'ADMIN' || actor.role === 'ADMIN_MASTER';
+    if (actor?.accountStatus !== 'ACTIVE') return [];
+    const operator = isStaff(actor);
     const owners = operator ? [] : await this.ownerIdsFor(userId);
     const rows = await this.prisma.panicEvent.findMany({
       where: {
@@ -281,14 +281,14 @@ export class PanicEventRoomService {
     await this.seed(panicEventId);
     const actor = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, name: true, role: true, active: true },
+      select: { id: true, name: true, role: true, accountStatus: true },
     });
-    if (!actor?.active) throw new NotFoundException('Evento de emergencia nao encontrado');
+    if (actor?.accountStatus !== 'ACTIVE') throw new NotFoundException('Evento de emergencia nao encontrado');
 
     let self = await this.prisma.panicEventParticipant.findUnique({
       where: { panicEventId_userId: { panicEventId, userId } },
     });
-    if (!self && (actor.role === 'ADMIN' || actor.role === 'ADMIN_MASTER')) {
+    if (!self && isStaff(actor)) {
       self = await this.prisma.panicEventParticipant.create({
         data: { panicEventId, userId, role: 'OPERATOR' },
       });
@@ -375,17 +375,15 @@ export class PanicEventRoomService {
   private async ownerIdsFor(userId: string) {
     const ids = new Set<string>([userId]);
     const contacts = await this.prisma.emergencyContact.findMany({
-      where: { contactUserId: userId, leftAt: null },
+      where: { contactUserId: userId, status: 'ATIVO' },
       select: { userId: true },
     });
     for (const contact of contacts) ids.add(contact.userId);
-    const profile = await this.prisma.caregiverProfile.findUnique({
-      where: { userId },
-      select: { active: true, healthUsers: { select: { healthUserId: true } } },
+    const profile = await this.prisma.caregiverProfile.findFirst({
+      where: { userId, user: { role: 'CUIDADOR' } },
+      select: { healthUsers: { select: { healthUserId: true } } },
     });
-    if (profile?.active) {
-      for (const link of profile.healthUsers) ids.add(link.healthUserId);
-    }
+    for (const link of profile?.healthUsers ?? []) ids.add(link.healthUserId);
     return [...ids];
   }
 
