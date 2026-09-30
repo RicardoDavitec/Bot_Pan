@@ -85,7 +85,7 @@ export class UsersController {
   update(
     @Param('id') id: string,
     @Body() dto: UpdateUserDto,
-    @Request() req: { user: { role: string; service?: string } },
+    @Request() req: { user: { id: string; role: string; service?: string } },
   ) {
     return this.usersService.update(id, dto, req.user);
   }

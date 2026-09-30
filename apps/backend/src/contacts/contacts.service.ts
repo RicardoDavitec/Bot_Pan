@@ -462,7 +462,42 @@ export class ContactsService {
     };
   }
 
-  /** Contatos veem os demais contatos ATIVO do mesmo titular. */
+  /**
+   * Usuário deixa o papel de contato: `contact = false` e todos os vínculos abertos
+   * encerrados pelo CONTATO. Perfil Contato (`role = CONTATO`) não pode retirar o papel.
+   */
+  async retireContactRole(contactUserId: string, dto: LeaveContactRoleDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: contactUserId },
+      select: { role: true, contact: true },
+    });
+    if (!user) throw new NotFoundException('Usuário não encontrado');
+    if (user.role === 'CONTATO') {
+      throw new BadRequestException(
+        'No perfil Contato o papel não pode ser retirado. Deixe cada vínculo ou cancele a conta.',
+      );
+    }
+    const justification = dto.justification.trim();
+    const [, ended] = await this.prisma.$transaction([
+      this.prisma.user.update({ where: { id: contactUserId }, data: { contact: false } }),
+      this.prisma.emergencyContact.updateMany({
+        where: { contactUserId, status: { in: [...OPEN_STATUSES] } },
+        data: { status: 'ENCERRADO', endedAt: new Date(), endedBy: 'CONTATO', endReason: justification },
+      }),
+      this.prisma.auditLog.create({
+        data: {
+          userId: contactUserId,
+          action: 'CONTACT_ROLE_RETIRED',
+          entityType: 'User',
+          entityId: contactUserId,
+          metadata: { justification },
+        },
+      }),
+    ]);
+    return { message: 'Você deixou de ser contato de emergência', endedLinks: ended.count };
+  }
+
+  /** Co-contatos: só vínculos ATIVO do mesmo titular e só o nome (RN-BP §6.1). */
   async findPeersForContactUser(contactUserId: string) {
     const myLinks = await this.prisma.emergencyContact.findMany({
       where: { contactUserId, status: 'ATIVO' },
@@ -476,7 +511,7 @@ export class ContactsService {
           select: {
             id: true,
             displayName: true,
-            contactUser: { select: { name: true, phone: true, email: true } },
+            contactUser: { select: { name: true } },
           },
           orderBy: { createdAt: 'asc' },
         });
@@ -484,9 +519,7 @@ export class ContactsService {
           owner: link.user,
           peers: peers.map((p) => ({
             id: p.id,
-            name: p.displayName?.trim() || p.contactUser.name,
-            phone: p.contactUser.phone ?? '',
-            email: p.contactUser.email,
+            name: p.contactUser.name,
           })),
         };
       }),

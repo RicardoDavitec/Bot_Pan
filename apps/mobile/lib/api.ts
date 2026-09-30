@@ -517,11 +517,10 @@ export type SigsCadastroLookup =
   | { mode: 'choose'; candidates: SigsCadastroFields[] }
   | { mode: 'none' };
 
+/** Co-contato: só o nome (RN-BP §6.1). */
 export type CoContact = {
   id: string;
   name: string;
-  phone: string;
-  email: string;
 };
 
 export type ContactPeerGroup = {
@@ -576,6 +575,11 @@ export const contacts = {
   listMyInvites: () => api<ContactInviteReceived[]>('/contacts/my-invites'),
   acceptInvite: (id: string) =>
     api<{ message: string; ownerName: string }>(`/contacts/invites/${id}/accept`, { method: 'POST' }),
+  retireContactRole: (justification: string) =>
+    api<{ message: string; endedLinks: number }>('/contacts/supporting/retire', {
+      method: 'POST',
+      body: JSON.stringify({ justification }),
+    }),
   declineInvite: (id: string, reason?: string) =>
     api<{ message: string }>(`/contacts/invites/${id}/decline`, {
       method: 'POST',

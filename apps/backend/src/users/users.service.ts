@@ -259,7 +259,7 @@ export class UsersService {
     return { ...withLegacyFlags(user), webProfile };
   }
 
-  async update(id: string, dto: UpdateUserDto, actor?: ScopedUser) {
+  async update(id: string, dto: UpdateUserDto, actor?: ScopedUser & { id?: string }) {
     await this.ensureExists(id);
 
     if (actor) {
@@ -330,7 +330,15 @@ export class UsersService {
     }
 
     if (existing.contact && !nextContact) {
-      await this.endContactLinks(id, 'OPERADOR', 'Papel de contato retirado pelo operador');
+      const ended = await this.endContactLinks(id, 'OPERADOR', 'Papel de contato retirado pelo operador');
+      if (actor?.id) {
+        await this.auditService.create(actor.id, {
+          action: 'CONTACT_ROLE_REMOVED',
+          entityType: 'User',
+          entityId: id,
+          metadata: { endedLinks: ended },
+        });
+      }
     }
 
     const updated = await this.prisma.user.update({
@@ -430,10 +438,11 @@ export class UsersService {
 
   /** Encerra vínculos abertos em que o usuário é contato (retirada de `contact`). */
   private async endContactLinks(contactUserId: string, endedBy: 'OPERADOR' | 'SISTEMA', reason: string) {
-    await this.prisma.emergencyContact.updateMany({
+    const { count } = await this.prisma.emergencyContact.updateMany({
       where: { contactUserId, status: { in: ['PENDENTE', 'ATIVO'] } },
       data: { status: 'ENCERRADO', endedAt: new Date(), endedBy, endReason: reason },
     });
+    return count;
   }
 
   private assertSigsForActivation(

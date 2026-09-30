@@ -9,7 +9,6 @@ import {
   Alert,
   ActivityIndicator,
   RefreshControl,
-  Linking,
   ScrollView,
 } from 'react-native';
 import { AppTextInput } from '@/components/AppTextInput';
@@ -371,7 +370,7 @@ export default function ContactsScreen() {
         {managesCaregivers ? <PeopleSwitch value={segment} onChange={setSegment} /> : null}
         <Text style={styles.supportOnlyHeader}>Contatos de emergencia vinculados</Text>
         <Text style={styles.supportOnlyIntro}>
-          Outros contatos ligados as pessoas que te cadastraram. Use para se comunicar entre voces em caso de necessidade.
+          Outras pessoas que também são contato de quem te cadastrou.
         </Text>
         {peerGroups.length === 0 ? (
           <View style={styles.supportOnlyCard}>
@@ -388,24 +387,6 @@ export default function ContactsScreen() {
               {group.peers.map((peer) => (
                 <View key={peer.id} style={styles.peerCard}>
                   <Text style={styles.peerName}>{peer.name}</Text>
-                  {peer.phone ? (
-                    <TouchableOpacity
-                      style={styles.peerAction}
-                      onPress={() => Linking.openURL(`tel:${peer.phone.replace(/\D/g, '')}`)}
-                    >
-                      <Ionicons name="call-outline" size={16} color={colors.link} style={{ marginRight: 6 }} />
-                      <Text style={styles.peerActionText}>{peer.phone}</Text>
-                    </TouchableOpacity>
-                  ) : null}
-                  {peer.email ? (
-                    <TouchableOpacity
-                      style={styles.peerAction}
-                      onPress={() => Linking.openURL(`mailto:${peer.email}`)}
-                    >
-                      <Ionicons name="mail-outline" size={16} color={colors.link} style={{ marginRight: 6 }} />
-                      <Text style={styles.peerActionText}>{peer.email}</Text>
-                    </TouchableOpacity>
-                  ) : null}
                 </View>
               ))}
             </View>

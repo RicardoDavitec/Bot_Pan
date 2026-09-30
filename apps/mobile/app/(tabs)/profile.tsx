@@ -18,6 +18,7 @@ import {
 import { useRouter } from 'expo-router';
 import { auth, contacts, devices, setToken, stations, type SigsCadastroFields, type StationProfile, type SupportLink, type User, type UserDevice } from '@/lib/api';
 import { canBeContact, isContatoOnly } from '@/lib/user-profile';
+import { notifyProfileChanged } from '@/lib/profile-events';
 import { fetchAddressByCep } from '@/lib/viacep';
 import { missingAddressMessage, SKIP_ADDRESS_LABEL, SKIP_ADDRESS_WARNING, SUS_ADDRESS_NOTICE } from '@/lib/address-cadastro';
 import { clearStorage } from '@/lib/storage';
@@ -100,7 +101,7 @@ export default function ProfileScreen() {
   const [deviceActionLoadingId, setDeviceActionLoadingId] = useState<string | null>(null);
   const [deactivatingAccount, setDeactivatingAccount] = useState(false);
   const [supportLinks, setSupportLinks] = useState<SupportLink[]>([]);
-  const [leaveModalLink, setLeaveModalLink] = useState<SupportLink | null>(null);
+  const [leaveModalLink, setLeaveModalLink] = useState<SupportLink | 'ALL' | null>(null);
   const [leaveJustification, setLeaveJustification] = useState('');
   const [leavingContact, setLeavingContact] = useState(false);
   const [checkingUpdates, setCheckingUpdates] = useState(false);
@@ -353,7 +354,13 @@ export default function ProfileScreen() {
     setLeavingContact(true);
     setError('');
     try {
-      await contacts.leaveAsContact(leaveModalLink.id, justification);
+      if (leaveModalLink === 'ALL') {
+        const result = await contacts.retireContactRole(justification);
+        Alert.alert('Papel de contato', result.message);
+        notifyProfileChanged();
+      } else {
+        await contacts.leaveAsContact(leaveModalLink.id, justification);
+      }
       setLeaveModalLink(null);
       setLeaveJustification('');
       load();
@@ -914,6 +921,17 @@ export default function ProfileScreen() {
               </View>
             ))
           )}
+          {isContatoOnly(user) ? null : (
+            <TouchableOpacity
+              style={[styles.leaveContactButton, { marginTop: spacing.md, alignSelf: 'flex-start' }]}
+              onPress={() => {
+                setLeaveJustification('');
+                setLeaveModalLink('ALL');
+              }}
+            >
+              <Text style={styles.leaveContactButtonText}>Deixar de ser contato de emergência</Text>
+            </TouchableOpacity>
+          )}
         </View>
       ) : null}
 
@@ -946,7 +964,9 @@ export default function ProfileScreen() {
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>Deixar papel de contato</Text>
             <Text style={styles.modalQuestion}>
-              Por que esta deixando o papel de contato de {leaveModalLink?.user.name ?? 'esta pessoa'}?
+              {leaveModalLink === 'ALL'
+                ? 'Voce deixa de ser contato de todas as pessoas vinculadas. Por que?'
+                : `Por que esta deixando o papel de contato de ${leaveModalLink?.user.name ?? 'esta pessoa'}?`}
             </Text>
             <AppTextInput
               style={[styles.input, styles.modalInput]}

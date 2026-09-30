@@ -145,6 +145,13 @@ Mestre
 
 **EmergencyContact:** permanece cadastro do titular (`userId` dono); não duplica prontuário SIGS. Contato **não** substitui matrícula do titular em modo saúde.
 
+**Vínculo e co-contatos (PF3 — 30/09/2026):**
+
+- Vínculo nasce `PENDENTE` (escolha na busca, entrada manual com conta existente ou convite consumido no cadastro) e só recebe alertas depois do aceite (`ATIVO`). Recusa e encerramento (`ENCERRADO`) guardam `endedBy` (`CONTATO`, `TITULAR`, `OPERADOR`, `SISTEMA`), motivo e `AuditLog`; não há exclusão física.
+- Retirar `contact` encerra todos os vínculos abertos da pessoa: pelo operador (`endedBy OPERADOR`) ou por ela mesma na tela Perfil (`endedBy CONTATO`, motivo obrigatório). Perfil **Contato** (`role = CONTATO`) não retira o papel; deixa cada vínculo ou cancela a conta.
+- **Co-contatos** (`GET /contacts/peers`): o contato vê os outros contatos **ativos** do mesmo titular, **só o nome**. Telefone e e-mail dos co-contatos ficam ocultos até decisão do PO.
+- Titular vê celular e e-mail do contato só com vínculo `ATIVO`; o CPF do contato nunca aparece na lista.
+
 ### 6.2 Operadores web Safe Vida (CO1 — 21/09/2026)
 
 Titulares: `role=USER` + `service` (PANIC / HEALTH / BOTH). **Operação web:** `role=ADMIN` + `service` (`PANIC` | `HEALTH` | `BOTH`) — rótulos UI **Operador pânico / saúde / pânico & saúde**; master inalterado. Matriz em `apps/web/src/admin/permissions.ts` e espelho API `admin-scope.ts`. Flag rollback: `BOT_PAN_OPERATOR_PROFILES=false`.

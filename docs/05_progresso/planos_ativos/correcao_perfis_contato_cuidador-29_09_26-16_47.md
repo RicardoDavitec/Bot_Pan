@@ -68,11 +68,11 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 | PF2.P2 | Painel: perfil + chave «Também é contato» | [x] | 2026-10-07 08:00 | 2026-10-08 18:00 |
 | PF2.P3 | Senha própria no cadastro; fim da senha padrão | [x] | 2026-10-08 08:00 | 2026-10-09 12:00 |
 | PF2.P4 | APK: telas por perfil com `contact` agregável | [x] | 2026-10-08 08:00 | 2026-10-09 18:00 |
-| PF3 | Vínculo de contato | [ ] | 2026-10-08 08:00 | 2026-10-16 18:00 |
-| PF3.P1 | Busca de contato por nome (similaridade, 2 buscas) | [ ] | 2026-10-08 08:00 | 2026-10-09 18:00 |
-| PF3.P2 | Entrada manual e convite a quem não tem conta | [ ] | 2026-10-12 08:00 | 2026-10-13 18:00 |
-| PF3.P3 | Aceite, recusa e encerramento do vínculo | [ ] | 2026-10-13 08:00 | 2026-10-14 18:00 |
-| PF3.P4 | Retirar `contact` encerra vínculos; co-contatos | [ ] | 2026-10-15 08:00 | 2026-10-16 18:00 |
+| PF3 | Vínculo de contato | [x] | 2026-10-08 08:00 | 2026-10-16 18:00 |
+| PF3.P1 | Busca de contato por nome (similaridade, 2 buscas) | [x] | 2026-10-08 08:00 | 2026-10-09 18:00 |
+| PF3.P2 | Entrada manual e convite a quem não tem conta | [x] | 2026-10-12 08:00 | 2026-10-13 18:00 |
+| PF3.P3 | Aceite, recusa e encerramento do vínculo | [x] | 2026-10-13 08:00 | 2026-10-14 18:00 |
+| PF3.P4 | Retirar `contact` encerra vínculos; co-contatos | [x] | 2026-10-15 08:00 | 2026-10-16 18:00 |
 | PF4 | Acesso e senha | [ ] | 2026-10-13 08:00 | 2026-10-16 18:00 |
 | PF4.P1 | Esqueci-a-senha com código SMS | [ ] | 2026-10-13 08:00 | 2026-10-14 18:00 |
 | PF4.P2 | `mustChangePassword` só para rotação e contingência | [ ] | 2026-10-15 08:00 | 2026-10-16 18:00 |
@@ -161,9 +161,9 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 
 ### PF3 — Vínculo de contato
 
-- [~] **PF3** Titular escolhe qualquer usuário da base ou convida quem ainda não tem conta; o vínculo só vale após aceite, que liga `contact = true` no convidado.
+- [x] **PF3** Titular escolhe qualquer usuário da base ou convida quem ainda não tem conta; o vínculo só vale após aceite, que liga `contact = true` no convidado.
   Detalhe: [`anexos/PF3_vinculo_contato-29_09_26.md`](./anexos/PF3_vinculo_contato-29_09_26.md)
-  <!-- glpi: plan_start="2026-10-08 08:00" plan_end="2026-10-16 18:00" real_start="2026-09-30 11:35" -->
+  <!-- glpi: plan_start="2026-10-08 08:00" plan_end="2026-10-16 18:00" real_start="2026-09-30 11:35" real_end="2026-09-30 11:48" -->
   - [x] **PF3.P1** `GET /contacts/search?name=`: nome exato (sem acento, sem caixa) primeiro; se não houver, similaridade (`pg_trgm`, limiar configurável) com até 5 resultados. Universo: **toda a base** de usuários ativos (com ou sem `contact`), exceto o próprio e os já vinculados; escolher alguém com `contact = false` gera convite, e o aceite liga `contact = true`. Resultado mostra só nome e município. **No máximo duas buscas** por inclusão (contadas no backend por titular, janela de 15 min); depois disso, só entrada manual. Dados (nome, telefone, e-mail) são importados para o formulário **apenas após a escolha**.
     Critério: testes de exato, similar, limite de duas buscas e ausência de CPF/telefone/e-mail na lista.
     Feito: `GET /contacts/search?name=` (só titular; mínimo 2 palavras ou 5 letras; exato por `f_unaccent_lower`, senão `similarity >= CONTACT_SEARCH_MIN_SIMILARITY` (padrão 0,4), até 5; `ContactSearchLog` conta 2 buscas / 15 min → 429) e `GET /contacts/search/:id/preview` (nome, celular, e-mail + `AuditLog CONTACT_DATA_IMPORTED`). Removido `GET /contacts/lookup-by-cpf`. `contacts-search.spec.ts` (7 casos) e e2e da busca sem CPF/telefone/e-mail.
@@ -176,9 +176,10 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
     Critério: vínculo pendente não recebe alerta; encerrado sai de todas as notificações.
     Feito: `POST /contacts/invites/:id/decline` (`ENCERRADO`, `endedBy CONTATO`, `AuditLog CONTACT_INVITE_DECLINED`); `DELETE /contacts/:id` aceita `reason` (`endedBy TITULAR`); `DELETE /contacts/for-user/:userId/:id` do operador (`endedBy OPERADOR`, ator no `AuditLog CONTACT_LINK_ENDED`/`CONTACT_INVITE_CANCELLED`). Rotas novas `GET /contacts/supporting` e `POST /contacts/supporting/:id/leave`; `my-support-links` e `leave-as-contact` ficam como alias até PF6. Aba «Apoio» ganhou «Recusar» e «Deixar» (com motivo). Conferido: todos os disparos de alerta (pânico, escalonamento, voz, sala, SAMU) filtram `status = ATIVO`. `contacts-end.spec.ts` (4 casos).
     <!-- glpi: plan_start="2026-10-13 08:00" plan_end="2026-10-14 18:00" real_start="2026-09-30 11:45" real_end="2026-09-30 11:45" -->
-  - [ ] **PF3.P4** Retirar `contact` de um usuário (operador ou ele mesmo, exceto perfil Contato) encerra os vínculos ativos com `endedBy` correspondente. Co-contatos: só vínculos ativos, só nome (decisão PO para telefone).
+  - [x] **PF3.P4** Retirar `contact` de um usuário (operador ou ele mesmo, exceto perfil Contato) encerra os vínculos ativos com `endedBy` correspondente. Co-contatos: só vínculos ativos, só nome (decisão PO para telefone).
     Critério: teste de encerramento em cascata; RN §6 registra a regra de co-contatos.
-    <!-- glpi: plan_start="2026-10-15 08:00" plan_end="2026-10-16 18:00" -->
+    Feito: `POST /contacts/supporting/retire` (justificativa obrigatória; `contact = false`, vínculos abertos `ENCERRADO` por `CONTATO`, `AuditLog CONTACT_ROLE_RETIRED`; perfil Contato → 400). Operador desmarcando `contact` agora audita `CONTACT_ROLE_REMOVED` com o ator. Co-contatos (`/contacts/peers` e co-contatos do alerta recebido) só com nome. APK: Perfil › «Deixar de ser contato de emergência» (fora do perfil Contato); telas de co-contatos sem telefone/e-mail. RN-BP §6.1 ganhou «Vínculo e co-contatos». `contacts-retire.spec.ts` (3 casos). Backend: 34 suítes / 141 testes.
+    <!-- glpi: plan_start="2026-10-15 08:00" plan_end="2026-10-16 18:00" real_start="2026-09-30 11:46" real_end="2026-09-30 11:48" -->
 
 ### PF4 — Acesso e senha
 

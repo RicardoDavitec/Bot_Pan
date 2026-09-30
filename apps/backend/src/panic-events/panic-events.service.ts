@@ -718,25 +718,17 @@ export class PanicEventsService {
     throw new NotFoundException('Evento de emergencia nao encontrado');
   }
 
+  /** Co-contatos do evento: só vínculos ATIVO e só o nome (RN-BP §6.1). */
   async getCoContactsForReceivedEvent(contactUserId: string, panicEventId: string) {
     const panicEvent = await this.findReceivedOne(contactUserId, panicEventId);
 
     const contacts = await this.prisma.emergencyContact.findMany({
       where: { userId: panicEvent.userId, status: 'ATIVO', NOT: { contactUserId } },
-      select: {
-        id: true,
-        displayName: true,
-        contactUser: { select: { name: true, phone: true, email: true } },
-      },
+      select: { id: true, contactUser: { select: { name: true } } },
       orderBy: { createdAt: 'asc' },
     });
 
-    return contacts.map((c) => ({
-      id: c.id,
-      name: c.displayName?.trim() || c.contactUser.name,
-      phone: c.contactUser.phone ?? '',
-      email: c.contactUser.email,
-    }));
+    return contacts.map((c) => ({ id: c.id, name: c.contactUser.name }));
   }
 
   async getNotificationStatus(ownerUserId: string, panicEventId: string) {

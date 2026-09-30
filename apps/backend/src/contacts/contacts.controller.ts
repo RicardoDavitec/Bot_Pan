@@ -137,6 +137,13 @@ export class ContactsController {
     return this.contactsService.findMySupportLinks(req.user.id);
   }
 
+  @Post('supporting/retire')
+  @ApiOperation({ summary: 'Deixa o papel de contato: contact = false e encerra todos os vínculos abertos' })
+  @ApiResponse({ status: 400, description: 'Perfil Contato não retira o papel' })
+  retireContactRole(@Request() req: { user: { id: string } }, @Body() dto: LeaveContactRoleDto) {
+    return this.contactsService.retireContactRole(req.user.id, dto);
+  }
+
   @Post('supporting/:id/leave')
   @ApiOperation({ summary: 'Contato encerra o vínculo com um titular, com justificativa' })
   @ApiResponse({ status: 404, description: 'Vinculo nao encontrado' })

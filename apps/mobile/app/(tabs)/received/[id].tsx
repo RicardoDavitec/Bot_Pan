@@ -248,29 +248,11 @@ export default function ReceivedDetailScreen() {
           <View style={styles.coContactsSection}>
             <Text style={styles.coContactsTitle}>Outros contatos de emergencia</Text>
             <Text style={styles.coContactsHint}>
-              Contatos ligados a {event.user?.name ?? 'esta pessoa'} para comunicacao entre voces.
+              Outras pessoas que tambem sao contato de {event.user?.name ?? 'esta pessoa'}.
             </Text>
             {coContacts.map((peer) => (
               <View key={peer.id} style={styles.coContactCard}>
                 <Text style={styles.coContactName}>{peer.name}</Text>
-                {peer.phone ? (
-                  <TouchableOpacity
-                    style={styles.coContactAction}
-                    onPress={() => Linking.openURL(`tel:${peer.phone.replace(/\D/g, '')}`)}
-                  >
-                    <Ionicons name="call-outline" size={16} color={colors.link} style={{ marginRight: 6 }} />
-                    <Text style={styles.coContactActionText}>{peer.phone}</Text>
-                  </TouchableOpacity>
-                ) : null}
-                {peer.email ? (
-                  <TouchableOpacity
-                    style={styles.coContactAction}
-                    onPress={() => Linking.openURL(`mailto:${peer.email}`)}
-                  >
-                    <Ionicons name="mail-outline" size={16} color={colors.link} style={{ marginRight: 6 }} />
-                    <Text style={styles.coContactActionText}>{peer.email}</Text>
-                  </TouchableOpacity>
-                ) : null}
               </View>
             ))}
           </View>
