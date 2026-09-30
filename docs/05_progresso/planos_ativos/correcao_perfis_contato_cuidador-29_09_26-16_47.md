@@ -57,7 +57,7 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 | PF0.P1 | Migration única do modelo final | [x] | 2026-09-30 09:00 | 2026-10-01 12:00 |
 | PF0.P2 | Seed de perfis e combinações de contato | [x] | 2026-10-01 13:00 | 2026-10-01 18:00 |
 | PF0.P3 | Deploy VM067 (migrate deploy + seed + testes) | [x] | 2026-10-02 08:00 | 2026-10-02 18:00 |
-| PF1 | Módulo de perfil e regras de emergência | [~] | 2026-10-01 08:00 | 2026-10-07 18:00 |
+| PF1 | Módulo de perfil e regras de emergência | [x] | 2026-10-01 08:00 | 2026-10-07 18:00 |
 | PF1.P1 | Módulo único de perfil com `contact` agregável | [x] | 2026-10-01 08:00 | 2026-10-02 18:00 |
 | PF1.P2 | Guards/`@Roles` e escopo de operador | [x] | 2026-10-05 08:00 | 2026-10-05 18:00 |
 | PF1.P3 | Pânico bloqueado só por perfil | [x] | 2026-10-05 08:00 | 2026-10-05 12:00 |
@@ -111,9 +111,10 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 
 ### PF1 — Módulo de perfil e regras de emergência
 
-- [~] **PF1** Regras centralizadas e corretas para todos os perfis, com `contact` agregável.
+- [x] **PF1** Regras centralizadas e corretas para todos os perfis, com `contact` agregável.
   Detalhe: [`anexos/PF0_schema_perfis-30_09_26.md`](./anexos/PF0_schema_perfis-30_09_26.md) (§ Módulo de perfil e § Regras)
-  <!-- glpi: plan_start="2026-10-01 08:00" plan_end="2026-10-07 18:00" real_start="2026-09-30 09:13" -->
+  Fechamento: APK `v2.21_vc62`; deploy no VM067 por `scripts/deploy-pf1-perfis.sh` (sem migration; jest no builder + up backend/frontend).
+  <!-- glpi: plan_start="2026-10-01 08:00" plan_end="2026-10-07 18:00" real_start="2026-09-30 09:13" real_end="2026-09-30 10:55" -->
   - [x] **PF1.P1** Um módulo por app — `apps/backend/src/auth/profile.ts`, `apps/web/src/lib/profile.ts`, `apps/mobile/lib/user-profile.ts` — com `isTitular`, `isContatoOnly` (`role = CONTATO`), `canBeContact` (`contact = true`), `isCuidador`, `isOperador`, `isMaster`, `hasPanic`, `hasHealth`, `canTriggerPanic`, `canRequestSos`. Todas as telas e serviços usam só esses helpers.
     Critério: `rg "role === '|supportOnly"` só dentro dos módulos de perfil; testes unitários da matriz do anexo.
     Feito: `apps/web/src/lib/profile.ts` (novo) e `apps/mobile/lib/user-profile.ts` com os helpers; painel com `role`/`service` novos (guard `/admin` aceita `OPERADOR`, opções Contato e Cuidador na edição/aprovação, status `INACTIVE`); APK sem `supportOnly` (cadastro envia `profileType` `TITULAR`/`CONTATO`/`CUIDADOR`); `admin-data-page.tsx` (tela morta) removida; `auth/profile.spec.ts` com a matriz (10 perfis). Restam fora do módulo só os campos `supportOnly` de compatibilidade (PF6), o papel do participante da sala (`OPERATOR`) e o resolvedor `samu-sos.ts`. 27 suítes/93 testes verdes.

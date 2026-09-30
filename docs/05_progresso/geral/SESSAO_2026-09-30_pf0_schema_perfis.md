@@ -36,7 +36,19 @@ PF1.P1 e PF1.P2 saíram em paralelo: módulo de perfil no web e no APK, e painel
 
 Detalhe: [`../../03-compilacao/problemas-e-solucoes/TENTATIVA_2026-09-30_PRISMA_INIT_DUMP_PG17_E_DRIFT_PF0.md`](../../03-compilacao/problemas-e-solucoes/TENTATIVA_2026-09-30_PRISMA_INIT_DUMP_PG17_E_DRIFT_PF0.md).
 
+## PF1 — fechamento (10:55)
+
+PF1 concluída: módulo de perfil nos três apps, testes dedicados de pânico e notificações e SOS com paciente explícito.
+
+| Hash | Item |
+|------|------|
+| `539be36` | PF1.P3/P4 — spec de pânico (titular-contato aciona; pendente/encerrado não recebe) |
+| `860ad8e` | PF1.P5 — `GET /integrations/samu/sos/patients` + escolha «Para mim / Para <titular>» no APK |
+| (este) | APK `v2.21_vc62`, `scripts/deploy-pf1-perfis.sh`, plano PF1 `[x]` |
+
+- APK: `releases/mobile/apk/bot_pan_vitaguard_v2.21_vc62_30-09-26_10-53.apk` (instalação via adb no Windows).
+- Servidor: `bash scripts/deploy-pf1-perfis.sh` (sem migration nova).
+
 ## Próximas ações
 
-- **PF1.P3 / PF1.P4:** testes dedicados (titular-contato aciona pânico; vínculo pendente ou encerrado não recebe alerta).
-- **PF1.P5:** SOS com paciente explícito (casos no spec) e escolha «Para mim / Para <titular>» no APK.
+- **PF2.P1:** cadastro com Contato/Cuidador e mesmo caminho de acesso para todos os perfis.
