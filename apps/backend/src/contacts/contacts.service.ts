@@ -523,22 +523,87 @@ export class ContactsService {
   }
 
   /** Titular encerra o vínculo (lógico) ou cancela convite aberto. */
-  async remove(ownerUserId: string, id: string) {
+  async remove(ownerUserId: string, id: string, reason?: string) {
+    return this.endForOwner(ownerUserId, id, { endedBy: 'TITULAR', actorId: ownerUserId, reason });
+  }
+
+  /** Operador encerra vínculo ou cancela convite de um titular; auditado com o ator. */
+  async removeByOperator(ownerUserId: string, id: string, actorId: string, reason?: string) {
+    return this.endForOwner(ownerUserId, id, { endedBy: 'OPERADOR', actorId, reason });
+  }
+
+  /** Convidado recusa: vínculo PENDENTE vira ENCERRADO pelo contato. */
+  async declineInvite(contactUserId: string, linkId: string, reason?: string) {
+    const link = await this.prisma.emergencyContact.findFirst({
+      where: { id: linkId, contactUserId, status: 'PENDENTE' },
+      select: { id: true, userId: true, user: { select: { name: true } } },
+    });
+    if (!link) throw new NotFoundException('Convite não encontrado ou já respondido');
+    const endReason = reason?.trim() || null;
+    await this.prisma.$transaction([
+      this.prisma.emergencyContact.update({
+        where: { id: linkId },
+        data: { status: 'ENCERRADO', endedAt: new Date(), endedBy: 'CONTATO', endReason },
+      }),
+      this.prisma.auditLog.create({
+        data: {
+          userId: contactUserId,
+          action: 'CONTACT_INVITE_DECLINED',
+          entityType: 'EmergencyContact',
+          entityId: linkId,
+          metadata: { ownerUserId: link.userId, reason: endReason },
+        },
+      }),
+    ]);
+    return { message: `Convite de ${link.user.name} recusado` };
+  }
+
+  private async endForOwner(
+    ownerUserId: string,
+    id: string,
+    opts: { endedBy: 'TITULAR' | 'OPERADOR'; actorId: string; reason?: string },
+  ) {
+    const endReason = opts.reason?.trim() || null;
     const invite = await this.prisma.contactInvite.findFirst({
       where: { id, ownerUserId, consumedAt: null, expiresAt: { gt: new Date() } },
       select: { id: true },
     });
     if (invite) {
-      await this.prisma.contactInvite.update({ where: { id }, data: { expiresAt: new Date() } });
+      await this.prisma.$transaction([
+        this.prisma.contactInvite.update({ where: { id }, data: { expiresAt: new Date() } }),
+        this.prisma.auditLog.create({
+          data: {
+            userId: opts.actorId,
+            action: 'CONTACT_INVITE_CANCELLED',
+            entityType: 'ContactInvite',
+            entityId: id,
+            metadata: { ownerUserId, endedBy: opts.endedBy, reason: endReason },
+          },
+        }),
+      ]);
       return { message: 'Convite cancelado' };
     }
 
-    await this.findOne(ownerUserId, id);
-    await this.prisma.emergencyContact.update({
-      where: { id },
-      data: { status: 'ENCERRADO', endedAt: new Date(), endedBy: 'TITULAR' },
+    const link = await this.prisma.emergencyContact.findFirst({
+      where: { id, userId: ownerUserId, status: { in: [...OPEN_STATUSES] } },
+      select: { id: true, contactUserId: true },
     });
-
+    if (!link) throw new NotFoundException('Contato não encontrado');
+    await this.prisma.$transaction([
+      this.prisma.emergencyContact.update({
+        where: { id },
+        data: { status: 'ENCERRADO', endedAt: new Date(), endedBy: opts.endedBy, endReason },
+      }),
+      this.prisma.auditLog.create({
+        data: {
+          userId: opts.actorId,
+          action: 'CONTACT_LINK_ENDED',
+          entityType: 'EmergencyContact',
+          entityId: id,
+          metadata: { ownerUserId, contactUserId: link.contactUserId, endedBy: opts.endedBy, reason: endReason },
+        },
+      }),
+    ]);
     return { message: 'Contato removido com sucesso' };
   }
 

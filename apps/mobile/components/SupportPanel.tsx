@@ -1,12 +1,13 @@
 import { useCallback, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl, Alert, Modal } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { AppTextInput } from '@/components/AppTextInput';
 import { contacts, type ContactInviteReceived, type SupportLink } from '@/lib/api';
 import { notifyProfileChanged } from '@/lib/profile-events';
 import { colors, spacing, typography, cardStyle, primaryButtonStyle } from '@/lib/theme';
 
-/** Aba «Quem eu apoio»: convites pendentes e titulares com vínculo ativo. */
+/** Aba «Apoio»: convites pendentes (aceitar/recusar) e titulares com vínculo ativo (deixar de apoiar). */
 export function SupportPanel() {
   const [invites, setInvites] = useState<ContactInviteReceived[]>([]);
   const [links, setLinks] = useState<SupportLink[]>([]);
@@ -14,6 +15,9 @@ export function SupportPanel() {
   const [refreshing, setRefreshing] = useState(false);
   const [accepting, setAccepting] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [leaving, setLeaving] = useState<SupportLink | null>(null);
+  const [justification, setJustification] = useState('');
+  const [leaveSaving, setLeaveSaving] = useState(false);
 
   const load = useCallback((background = false) => {
     if (background) setRefreshing(true);
@@ -50,6 +54,44 @@ export function SupportPanel() {
     }
   }
 
+  function decline(invite: ContactInviteReceived) {
+    Alert.alert('Recusar convite', `Recusar o convite de ${invite.user.name}?`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Recusar',
+        style: 'destructive',
+        onPress: async () => {
+          setAccepting(invite.id);
+          try {
+            await contacts.declineInvite(invite.id);
+            notifyProfileChanged();
+            load(true);
+          } catch (e) {
+            Alert.alert('Não foi possível recusar', e instanceof Error ? e.message : String(e));
+          } finally {
+            setAccepting(null);
+          }
+        },
+      },
+    ]);
+  }
+
+  async function confirmLeave() {
+    if (!leaving) return;
+    setLeaveSaving(true);
+    try {
+      const result = await contacts.leaveAsContact(leaving.id, justification.trim());
+      setLeaving(null);
+      Alert.alert('Vínculo encerrado', result.message);
+      notifyProfileChanged();
+      load(true);
+    } catch (e) {
+      Alert.alert('Não foi possível encerrar', e instanceof Error ? e.message : String(e));
+    } finally {
+      setLeaveSaving(false);
+    }
+  }
+
   if (loading) {
     return (
       <View style={styles.centered}>
@@ -78,13 +120,22 @@ export function SupportPanel() {
               convidou você em {new Date(invite.invitedAt).toLocaleDateString('pt-BR')}
             </Text>
             <Text style={styles.hint}>Ao aceitar, você passa a receber os alertas de emergência desta pessoa.</Text>
-            <TouchableOpacity
-              style={[styles.button, accepting === invite.id && styles.buttonDisabled]}
-              disabled={accepting === invite.id}
-              onPress={() => void accept(invite)}
-            >
-              <Text style={styles.buttonText}>{accepting === invite.id ? 'Aceitando...' : 'Aceitar'}</Text>
-            </TouchableOpacity>
+            <View style={styles.actions}>
+              <TouchableOpacity
+                style={[styles.button, styles.flex, accepting === invite.id && styles.buttonDisabled]}
+                disabled={accepting === invite.id}
+                onPress={() => void accept(invite)}
+              >
+                <Text style={styles.buttonText}>{accepting === invite.id ? 'Aguarde...' : 'Aceitar'}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.buttonOutline, styles.flex, accepting === invite.id && styles.buttonDisabled]}
+                disabled={accepting === invite.id}
+                onPress={() => decline(invite)}
+              >
+                <Text style={styles.buttonOutlineText}>Recusar</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         ))
       )}
@@ -100,10 +151,47 @@ export function SupportPanel() {
               <Text style={styles.title}>{link.user.name}</Text>
               <Text style={styles.meta}>Você recebe os alertas desta pessoa.</Text>
             </View>
+            <TouchableOpacity
+              onPress={() => {
+                setJustification('');
+                setLeaving(link);
+              }}
+              accessibilityLabel={`Deixar de apoiar ${link.user.name}`}
+            >
+              <Text style={styles.leaveText}>Deixar</Text>
+            </TouchableOpacity>
           </View>
         ))
       )}
-      <Text style={styles.footer}>Para deixar de ser contato, use Configurações › Papel de contato.</Text>
+      <Modal visible={leaving !== null} transparent animationType="fade" onRequestClose={() => setLeaving(null)}>
+        <View style={styles.overlay}>
+          <View style={[styles.card, styles.modal]}>
+            <Text style={styles.title}>Deixar de apoiar {leaving?.user.name}</Text>
+            <Text style={styles.hint}>Você deixa de receber os alertas desta pessoa. Informe o motivo.</Text>
+            <AppTextInput
+              style={styles.input}
+              placeholder="Motivo (mínimo 5 caracteres)"
+              placeholderTextColor={colors.gray}
+              value={justification}
+              onChangeText={setJustification}
+              multiline
+              maxLength={500}
+            />
+            <View style={styles.actions}>
+              <TouchableOpacity
+                style={[styles.button, styles.flex, (leaveSaving || justification.trim().length < 5) && styles.buttonDisabled]}
+                disabled={leaveSaving || justification.trim().length < 5}
+                onPress={() => void confirmLeave()}
+              >
+                <Text style={styles.buttonText}>{leaveSaving ? 'Enviando...' : 'Confirmar'}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.buttonOutline, styles.flex]} onPress={() => setLeaving(null)}>
+                <Text style={styles.buttonOutlineText}>Cancelar</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }
@@ -119,9 +207,32 @@ const styles = StyleSheet.create({
   meta: { ...typography.bodySmall, color: colors.gray },
   hint: { ...typography.caption, color: colors.gray },
   empty: { ...typography.bodySmall, color: colors.gray },
-  footer: { ...typography.caption, color: colors.gray, marginTop: spacing.md },
   error: { ...typography.bodySmall, color: colors.error },
   button: { ...primaryButtonStyle, marginTop: spacing.sm },
+  buttonOutline: {
+    marginTop: spacing.sm,
+    paddingVertical: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+  },
+  buttonOutlineText: { ...typography.button, color: colors.error },
+  actions: { flexDirection: 'row', gap: spacing.sm },
+  flex: { flex: 1 },
+  leaveText: { ...typography.bodySmall, color: colors.error, fontWeight: '700' },
+  overlay: { flex: 1, justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.6)', padding: spacing.lg },
+  modal: { padding: spacing.lg },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    padding: 12,
+    minHeight: 80,
+    color: colors.text,
+    textAlignVertical: 'top',
+    marginTop: spacing.sm,
+  },
   buttonDisabled: { opacity: 0.6 },
   buttonText: { ...typography.button, color: colors.onPrimary },
 });

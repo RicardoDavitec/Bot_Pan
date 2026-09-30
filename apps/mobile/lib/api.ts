@@ -572,12 +572,17 @@ export const contacts = {
   search: (name: string) => api<ContactSearchResult[]>(`/contacts/search?name=${encodeURIComponent(name)}`),
   preview: (id: string) => api<ContactPreview>(`/contacts/search/${id}/preview`),
   listPeers: () => api<ContactPeerGroup[]>('/contacts/peers'),
-  listMySupportLinks: () => api<SupportLink[]>('/contacts/my-support-links'),
+  listMySupportLinks: () => api<SupportLink[]>('/contacts/supporting'),
   listMyInvites: () => api<ContactInviteReceived[]>('/contacts/my-invites'),
   acceptInvite: (id: string) =>
     api<{ message: string; ownerName: string }>(`/contacts/invites/${id}/accept`, { method: 'POST' }),
+  declineInvite: (id: string, reason?: string) =>
+    api<{ message: string }>(`/contacts/invites/${id}/decline`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    }),
   leaveAsContact: (id: string, justification: string) =>
-    api<{ message: string; ownerName: string }>(`/contacts/leave-as-contact/${id}`, {
+    api<{ message: string; ownerName: string }>(`/contacts/supporting/${id}/leave`, {
       method: 'POST',
       body: JSON.stringify({ justification }),
     }),
@@ -588,7 +593,8 @@ export const contacts = {
   resend: (id: string) => api<{ message: string }>(`/contacts/invite/${id}/resend`, { method: 'POST' }),
   update: (id: string, data: { displayName?: string }) =>
     api<MyContact>(`/contacts/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
-  delete: (id: string) => api(`/contacts/${id}`, { method: 'DELETE' }),
+  delete: (id: string, reason?: string) =>
+    api(`/contacts/${id}`, { method: 'DELETE', body: JSON.stringify({ reason }) }),
 };
 
 export const deviceTokens = {

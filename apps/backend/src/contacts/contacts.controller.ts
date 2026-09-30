@@ -20,7 +20,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { ContactsService } from './contacts.service';
-import { CreateContactDto, InviteContactDto, UpdateContactDto } from './dto';
+import { CreateContactDto, EndContactDto, InviteContactDto, UpdateContactDto } from './dto';
 import { LeaveContactRoleDto } from './dto/leave-contact-role.dto';
 
 @ApiTags('contacts')
@@ -107,6 +107,48 @@ export class ContactsController {
     return this.contactsService.acceptInvite(req.user.id, id);
   }
 
+  @Post('invites/:id/decline')
+  @ApiOperation({ summary: 'Recusa convite: vínculo ENCERRADO pelo contato' })
+  @ApiResponse({ status: 404, description: 'Convite nao encontrado' })
+  declineInvite(
+    @Request() req: { user: { id: string } },
+    @Param('id') id: string,
+    @Body() dto: EndContactDto,
+  ) {
+    return this.contactsService.declineInvite(req.user.id, id, dto.reason);
+  }
+
+  @Delete('for-user/:userId/:id')
+  @UseGuards(RolesGuard)
+  @Roles('OPERADOR', 'ADMIN_MASTER')
+  @ApiOperation({ summary: '[Admin] Encerra vínculo ou cancela convite do titular, com motivo' })
+  removeForUser(
+    @Request() req: { user: { id: string } },
+    @Param('userId') userId: string,
+    @Param('id') id: string,
+    @Body() dto: EndContactDto,
+  ) {
+    return this.contactsService.removeByOperator(userId, id, req.user.id, dto.reason);
+  }
+
+  @Get('supporting')
+  @ApiOperation({ summary: 'Titulares que o usuário apoia como contato (vínculos ATIVO)' })
+  findSupporting(@Request() req: { user: { id: string } }) {
+    return this.contactsService.findMySupportLinks(req.user.id);
+  }
+
+  @Post('supporting/:id/leave')
+  @ApiOperation({ summary: 'Contato encerra o vínculo com um titular, com justificativa' })
+  @ApiResponse({ status: 404, description: 'Vinculo nao encontrado' })
+  leaveSupporting(
+    @Request() req: { user: { id: string } },
+    @Param('id') id: string,
+    @Body() dto: LeaveContactRoleDto,
+  ) {
+    return this.contactsService.leaveAsContact(req.user.id, id, dto);
+  }
+
+  /** @deprecated PF6: use GET /contacts/supporting. */
   @Get('my-support-links')
   @ApiOperation({ summary: 'Lista titulares para os quais o usuario e contato de apoio ativo' })
   @ApiResponse({ status: 200, description: 'Vinculos ativos como contato de apoio' })
@@ -114,6 +156,7 @@ export class ContactsController {
     return this.contactsService.findMySupportLinks(req.user.id);
   }
 
+  /** @deprecated PF6: use POST /contacts/supporting/:id/leave. */
   @Post('leave-as-contact/:id')
   @ApiOperation({ summary: 'Contato de apoio encerra vinculo com justificativa (delecao logica)' })
   @ApiResponse({ status: 200, description: 'Vinculo encerrado com sucesso' })
@@ -168,10 +211,14 @@ export class ContactsController {
   }
 
   @Delete(':id')
-  @ApiOperation({ summary: 'Remove um contato do usuário autenticado' })
+  @ApiOperation({ summary: 'Encerra vínculo ou cancela convite do usuário autenticado (motivo opcional)' })
   @ApiResponse({ status: 200, description: 'Contato removido com sucesso' })
   @ApiResponse({ status: 404, description: 'Contato não encontrado' })
-  remove(@Request() req: { user: { id: string } }, @Param('id') id: string) {
-    return this.contactsService.remove(req.user.id, id);
+  remove(
+    @Request() req: { user: { id: string } },
+    @Param('id') id: string,
+    @Body() dto: EndContactDto,
+  ) {
+    return this.contactsService.remove(req.user.id, id, dto.reason);
   }
 }
