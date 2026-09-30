@@ -65,6 +65,26 @@ PF2 concluída: mesmo caminho de cadastro e acesso para todos os perfis.
 - APK: `releases/mobile/apk/bot_pan_vitaguard_v2.22_vc63_30-09-26_11-29.apk`.
 - Servidor: `bash scripts/deploy-pf2-perfis.sh` (sem migration nova).
 
+## PF3 + PF4 — fechamento conjunto (11:56)
+
+PF3 (vínculo de contato) e PF4 (acesso e senha) concluídas e empacotadas juntas para um único teste no servidor.
+
+| Hash | Item |
+|------|------|
+| `4cfd85b` | PF3.P1 — `GET /contacts/search` (exato → similaridade, 2 buscas / 15 min) e preview auditado; sai `lookup-by-cpf` |
+| `abe7da0` | PF3.P2 — entrada manual e convite (`ContactInvite`, SMS + e-mail), reenvio 1×/h, cadastro consome convites por celular/CPF; APK e painel refeitos |
+| `3e2ad58` | PF3.P3 — recusa, encerramento com motivo (titular/operador) e rotas `supporting`; aba «Apoio» com Recusar/Deixar |
+| `33c9f72` | PF3.P4 — «Deixar de ser contato» encerra vínculos; co-contatos só com nome; RN-BP §6.1 |
+| `7d95859` | PF4.P1 — esqueci-a-senha e reativação por código SMS; sai `forgot-password`; cadastro nunca assume conta existente |
+| `f2bcce0` | PF4.P2 — guard `PASSWORD_CHANGE_REQUIRED`, `PASSWORD_MAX_AGE_DAYS`, «Forçar troca de senha» no painel |
+| (este) | APK `v2.23_vc64`, `scripts/deploy-pf3-pf4-perfis.sh` |
+
+- Local: `tsc` backend/web/mobile (mobile só com os 2 erros antigos de `buscar-cuidador`/`evento-salas`), `nest build`, `vite build`, jest 36 suítes / 155 testes.
+- APK: `releases/mobile/apk/bot_pan_vitaguard_v2.23_vc64_30-09-26_11-55.apk`.
+- Servidor: `bash scripts/deploy-pf3-pf4-perfis.sh` (sem migration nova). SMS/e-mail reais dependem de `SMTP_HOST` e `PUBLIC_WEB_ORIGIN` no `.env` (ver `apps/backend/.env.example`).
+- Compatibilidade: APK ≤ 2.22 perde «Esqueci minha senha» (rota antiga removida) e a inclusão por CPF; aliases `my-support-links`/`leave-as-contact` seguem até PF6.
+
 ## Próximas ações
 
-- **PF3.P1:** busca de contato por nome (exato, depois similaridade `pg_trgm`), no máximo duas buscas por inclusão.
+- **UAT PF3+PF4** no VM067 com o APK 2.23 (roteiro no fim do script de deploy).
+- **PF5.P1:** log de download do APK (quem, quando, qual app/versão).
