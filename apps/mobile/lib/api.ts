@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { clearStorage, getStoredRefreshToken, setStoredToken, setStoredRefreshToken } from '@/lib/storage';
-import { runUnauthorizedHandler } from '@/lib/unauthorized';
+import { runPasswordChangeRequired, runUnauthorizedHandler } from '@/lib/unauthorized';
 import { getDeviceSigninToken } from '@/lib/device-signin';
 
 const TOKEN_KEY = '@panico_token';
@@ -277,6 +277,9 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({ message: res.statusText }));
+    if (res.status === 403 && err.code === 'PASSWORD_CHANGE_REQUIRED') {
+      runPasswordChangeRequired();
+    }
     throw new Error(err.message || 'Erro na requisição');
   }
 

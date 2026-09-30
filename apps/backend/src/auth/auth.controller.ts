@@ -18,6 +18,7 @@ import {
 } from './dto';
 import { UsersService } from '../users/users.service';
 import { PasswordRecoveryService } from './password-recovery.service';
+import { isPasswordExpired } from './password-policy';
 
 /**
  * AuthController gerencia endpoints de autenticação
@@ -215,7 +216,8 @@ export class AuthController {
   private async presentUser(id: string) {
     const user = await this.usersService.findOne(id);
     const roomToolOpen = await this.usersService.roomToolOpenFor(user);
-    return { ...user, roomToolOpen };
+    const mustChangePassword = Boolean(user.mustChangePassword) || isPasswordExpired(user.passwordChangedAt);
+    return { ...user, mustChangePassword, roomToolOpen };
   }
 
   @Post('change-password')

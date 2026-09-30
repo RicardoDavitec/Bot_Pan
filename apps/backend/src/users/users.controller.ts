@@ -90,6 +90,16 @@ export class UsersController {
     return this.usersService.update(id, dto, req.user);
   }
 
+  @Patch(':id/force-password-change')
+  @ApiOperation({ summary: 'Força a troca de senha no próximo acesso (contingência)' })
+  @ApiResponse({ status: 200, description: 'Troca obrigatória marcada' })
+  forcePasswordChange(
+    @Param('id') id: string,
+    @Request() req: { user: { id: string; role: string; service?: string } },
+  ) {
+    return this.usersService.forcePasswordChange(id, req.user);
+  }
+
   @Patch(':id/status')
   @ApiOperation({ summary: 'Aprova ou rejeita usuario pendente dentro do perfil do operador' })
   @ApiResponse({ status: 200, description: 'Status atualizado' })

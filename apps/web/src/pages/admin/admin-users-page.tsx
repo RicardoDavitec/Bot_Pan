@@ -383,6 +383,21 @@ export function AdminUsersPage() {
     }
   }
 
+  async function forcePasswordChange(userId: string, userEmail: string) {
+    if (!window.confirm(`Exigir que ${userEmail} troque a senha no próximo acesso?`)) return;
+    setSaving(userId);
+    setError(null);
+    setMessage(null);
+    try {
+      await apiClient.request(`/users/${userId}/force-password-change`, { method: 'PATCH' });
+      setMessage(`Troca de senha obrigatória marcada para ${userEmail}.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao forçar troca de senha');
+    } finally {
+      setSaving(null);
+    }
+  }
+
   async function updatePendingDecision(userId: string, status: 'ACTIVE' | 'REJECTED') {
     const draft = pendingDrafts[userId];
     if (status === 'ACTIVE' && !draft?.profile) {
@@ -943,6 +958,14 @@ export function AdminUsersPage() {
                               Redefinir senha
                             </button>
                           )}
+                          <button
+                            className="btn btn-sm"
+                            disabled={disabled}
+                            type="button"
+                            onClick={() => void forcePasswordChange(item.id, item.email)}
+                          >
+                            Forçar troca de senha
+                          </button>
                           <button className="btn btn-sm btn-danger" disabled={disabled} type="button" onClick={() => void deleteUser(item.id)}>
                             Excluir
                           </button>

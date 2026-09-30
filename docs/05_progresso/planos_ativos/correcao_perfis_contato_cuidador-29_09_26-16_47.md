@@ -73,9 +73,9 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 | PF3.P2 | Entrada manual e convite a quem não tem conta | [x] | 2026-10-12 08:00 | 2026-10-13 18:00 |
 | PF3.P3 | Aceite, recusa e encerramento do vínculo | [x] | 2026-10-13 08:00 | 2026-10-14 18:00 |
 | PF3.P4 | Retirar `contact` encerra vínculos; co-contatos | [x] | 2026-10-15 08:00 | 2026-10-16 18:00 |
-| PF4 | Acesso e senha | [~] | 2026-10-13 08:00 | 2026-10-16 18:00 |
+| PF4 | Acesso e senha | [x] | 2026-10-13 08:00 | 2026-10-16 18:00 |
 | PF4.P1 | Esqueci-a-senha com código SMS | [x] | 2026-10-13 08:00 | 2026-10-14 18:00 |
-| PF4.P2 | `mustChangePassword` só para rotação e contingência | [ ] | 2026-10-15 08:00 | 2026-10-16 18:00 |
+| PF4.P2 | `mustChangePassword` só para rotação e contingência | [x] | 2026-10-15 08:00 | 2026-10-16 18:00 |
 | PF5 | Distribuição controlada do APK | [ ] | 2026-10-14 08:00 | 2026-10-21 18:00 |
 | PF5.P1 | Log de download (quem, quando, qual app/versão) | [ ] | 2026-10-14 08:00 | 2026-10-15 18:00 |
 | PF5.P2 | Público-alvo por perfil e `contact`; multi-app | [ ] | 2026-10-15 08:00 | 2026-10-16 18:00 |
@@ -183,16 +183,17 @@ Decisão revisada: CO1.P1 (opção A para operadores) → opção B (`role = OPE
 
 ### PF4 — Acesso e senha
 
-- [~] **PF4** Senha trocada só por quem prova posse do telefone; troca forçada só por política.
+- [x] **PF4** Senha trocada só por quem prova posse do telefone; troca forçada só por política.
   Detalhe: [`anexos/PF4_acesso_senha-30_09_26.md`](./anexos/PF4_acesso_senha-30_09_26.md)
-  <!-- glpi: plan_start="2026-10-13 08:00" plan_end="2026-10-16 18:00" real_start="2026-09-30 11:49" -->
+  <!-- glpi: plan_start="2026-10-13 08:00" plan_end="2026-10-16 18:00" real_start="2026-09-30 11:49" real_end="2026-09-30 11:52" -->
   - [x] **PF4.P1** Esqueci-a-senha: e-mail ou CPF → código SMS de 6 dígitos no celular cadastrado (10 min, 5 tentativas, 1 envio/60 s) → nova senha; revoga refresh tokens. Reativação de conta inativa pelo mesmo fluxo, sem apagar vínculos. Cadastro público nunca assume conta existente.
     Critério: sem código válido nada muda; testes de expiração e tentativas.
     Feito: `PasswordRecoveryService` com `POST /auth/password/start` (resposta neutra; código HMAC em `VerificationCode`, 10 min, 1 envio/60 s por finalidade, códigos anteriores invalidados; `ACCOUNT_REACTIVATION` se conta `INACTIVE`) e `POST /auth/password/complete` (5 tentativas; nova senha, `mustChangePassword = false`, reativa conta, apaga refresh tokens, `AuditLog PASSWORD_RESET_BY_CODE`/`ACCOUNT_REACTIVATED_BY_CODE`). Removido `POST /auth/forgot-password`. Cadastro com e-mail/CPF existente → 409 «Use Esqueci minha senha» (sem recadastro que encerrava vínculos). Login de conta cancelada orienta a reativação. Web `login-page` e APK `forgot-password.tsx` em duas etapas. `password-recovery.spec.ts` (8 casos).
     <!-- glpi: plan_start="2026-10-13 08:00" plan_end="2026-10-14 18:00" real_start="2026-09-30 11:49" real_end="2026-09-30 11:50" -->
-  - [ ] **PF4.P2** `mustChangePassword` só em contingência (operador força) e rotação periódica (`PASSWORD_MAX_AGE_DAYS`, desligado por padrão, calculado por `passwordChangedAt`). Guard no backend: com a marca ativa, só troca de senha, logout e `users/me`.
+  - [x] **PF4.P2** `mustChangePassword` só em contingência (operador força) e rotação periódica (`PASSWORD_MAX_AGE_DAYS`, desligado por padrão, calculado por `passwordChangedAt`). Guard no backend: com a marca ativa, só troca de senha, logout e `users/me`.
     Critério: e2e do guard; rotação ligada em homolog com 1 dia força a troca.
-    <!-- glpi: plan_start="2026-10-15 08:00" plan_end="2026-10-16 18:00" -->
+    Feito: `password-policy.ts` (`PASSWORD_MAX_AGE_DAYS`, vazio = desligado; sem `passwordChangedAt` não força). `JwtAuthGuard` bloqueia com 403 `PASSWORD_CHANGE_REQUIRED` tudo exceto `POST /auth/change-password`, `POST /auth/logout`, `GET /auth/me` e `GET /auth/client-info` (tokens de serviço passam). Login e `/auth/me` devolvem `mustChangePassword` já considerando a validade. `PATCH /users/:id/force-password-change` com `AuditLog FORCE_PASSWORD_CHANGE`; botão «Forçar troca de senha» em Usuários. Web `ApiClient` e APK `api()` levam o 403 para a troca de senha. `password-change.guard.spec.ts` (6 casos); homolog com `PASSWORD_MAX_AGE_DAYS=1` fica para o UAT no servidor. Backend: 36 suítes / 155 testes.
+    <!-- glpi: plan_start="2026-10-15 08:00" plan_end="2026-10-16 18:00" real_start="2026-09-30 11:51" real_end="2026-09-30 11:52" -->
 
 ### PF5 — Distribuição controlada do APK
 

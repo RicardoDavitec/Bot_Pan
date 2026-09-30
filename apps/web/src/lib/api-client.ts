@@ -49,6 +49,10 @@ export class ApiClient {
 
     if (!response.ok) {
       const message = await response.text();
+      if (response.status === 403 && message.includes('PASSWORD_CHANGE_REQUIRED')) {
+        if (!window.location.pathname.endsWith('/trocar-senha')) window.location.assign('/trocar-senha');
+        throw new Error('Troque sua senha para continuar.');
+      }
       throw new Error(message || `Erro HTTP ${response.status}`);
     }
 

@@ -19,6 +19,7 @@ import { normalizeCpf, normalizeEmail, isBcryptHash } from './auth-credentials.u
 import { SigsCadastroImportService } from '../integrations/samu/sigs-cadastro-import.service';
 import { ConfigAdminService } from '../admin/config.service';
 import { contactForRole, serviceForRole } from './profile';
+import { requiresPasswordChange } from './password-policy';
 
 /**
  * AuthService gerencia autenticação, JWT, refresh tokens e registros
@@ -103,7 +104,7 @@ export class AuthService {
     const tokens = await this.generateTokens(user.id);
     return {
       ...tokens,
-      mustChangePassword: user.mustChangePassword,
+      mustChangePassword: requiresPasswordChange(user),
     };
   }
 

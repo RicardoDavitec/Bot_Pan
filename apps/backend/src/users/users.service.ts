@@ -352,6 +352,25 @@ export class UsersService {
     return updated;
   }
 
+  /** Contingência: usuário só volta a usar o sistema depois de trocar a senha. */
+  async forcePasswordChange(id: string, actor: ScopedUser & { id: string }) {
+    const target = await this.prisma.user.findUnique({
+      where: { id },
+      select: { role: true, service: true },
+    });
+    if (!target) throw new NotFoundException('Usuário não encontrado');
+    if (!isStaff(target) ? !canActorManageTitular(actor, target) : !isMaster(actor)) {
+      throw new ForbiddenException('Sem permissao para este usuario');
+    }
+    await this.prisma.user.update({ where: { id }, data: { mustChangePassword: true } });
+    await this.auditService.create(actor.id, {
+      action: 'FORCE_PASSWORD_CHANGE',
+      entityType: 'USER',
+      entityId: id,
+    });
+    return { message: 'Troca de senha obrigatória no próximo acesso.' };
+  }
+
   async remove(id: string, actor?: ScopedUser) {
     await this.ensureExists(id);
     if (actor) {
