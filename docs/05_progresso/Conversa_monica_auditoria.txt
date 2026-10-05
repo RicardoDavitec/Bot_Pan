@@ -1,0 +1,1056 @@
+Vamos trabalhar baseado nesse repositório gitHub: https://github.com/RicardoDavitec/Bot_Pan/
+
+Trata-se de um projeto monolítico em fase de testes e refinamentos, com módulos definidos na pasta /apps: Backend, Mobile e web, compondo um sistema integrado controle de serviço de Botão do pânico que atende dois perfis de clientes (violência doméstica e saúde de alto risco) e perfis de contato e cuidadores além dos usuários operacionais e administrativos. 
+Além disso, o
+sistema possui o serviço de integração com o sistema samu-operacional (Não incluso no ambiente desse repositório) que tem por objetivo controlar o serviço SAMU da Prefeitura de Franca, em mesma fase de testes e refinamentos no funcionamento, carecendo também de ajustes gerais e de integração, que não vamos tratar agora, mas podemos gerar lista de pendências para exportar para ele..
+Ambos estão rodando em um mesmo servidor dedicado, em estrutura de dockers, com base de dados orientados por PRISMA apontando PostgreeSQL no servidor e integrado com outra base de dados SQLSERVER no servidor do sistema de saúde SIGS em transição de plataforma monolítico desktop para WEB. ( O sistema SAMU é o primeiro módulo dessa transição) 
+Preciso de você para entender o sistema Botão do Pânico e me ajudar a testar, encontrar necessidades de melhorias funcionais, ergonômicas e lógicas e criar documentações específicas de um manual de usuários.
+1) Embora amplamente documentado em /docs, analise o código dos módulos para levantar e verificar as regras de negócios, fluxo, fluidez, coerência e tratamento das informações, para depois cruzar com a documentação e finalmente gerar lista de sugestões para paralelamente corrigir, melhorar e harmonizar coerentemente o código e o sistema.  
+
+Monica
+Claude Opus 5
+Olá, professor Ricardo! Que projeto interessante — um sistema de Botão do Pânico com dois perfis clínicos/sociais distintos e integração com SAMU é exatamente o tipo de arquitetura que exige rigor em regras de negócio. Vamos começar acessando o repositório.
+
+
+Monica
+Claude Opus 5
+Desenvolvido Por
+
+Pesquisa Monica
+Leitor de links
+Searching: github.com/RicardoDavitec/Bot_Pan
+Consegui acesso ao repositório, professor. Vou agora buscar os documentos de arquitetura e a estrutura do backend para cruzar com o código.
+
+
+Monica
+Claude Opus 5
+Leitor de links
+Excelente, professor. Já tenho o mapa dos módulos. Agora vou ao coração das regras de negócio: o schema Prisma e o módulo panic-events.
+
+
+Monica
+Claude Opus 5
+Leitor de links
+Perfeito. O schema veio truncado (é extenso), mas já capturei os enums centrais. Agora vou ler o serviço principal de eventos e as regras de sala.
+
+
+Monica
+Claude Opus 5
+Leitor de links
+Bom dia, professor Ricardo! Excelente projeto — e já adianto: o código está bem mais maduro que a documentação, o que é ótimo sinal de engenharia, mas é exatamente a origem das incoerências que vamos atacar.
+
+Fiz a leitura efetiva do repositório. Antes de entrar na análise, preciso ser transparente quanto ao escopo real do que consegui ler nesta rodada, para que o senhor confie nos achados (nada aqui é inferência especulativa — tudo tem evidência no código).
+
+1. Escopo auditado nesta primeira passagem
+Artefato	Status da leitura	Observação
+README.md	✅ Integral	Estado set/2026, portas, host
+docs/02-arquitetura/ARQUITETURA.md	✅ Integral	Documento curto (~40 linhas)
+docs/RESUMO_EXECUTIVO.md	✅ Integral	Atualizado 25/09/2026
+apps/backend/prisma/schema.prisma	⚠️ Parcial	Lido até o model Station; truncado pelo tamanho
+panic-events.service.ts	⚠️ Parcial	Lido o create() completo + cabeçalhos; truncado no notifyEmergencyContacts
+panic-events.controller.ts	⚠️ Parcial	Lido até findReceivedOne
+panic-event-room.rules.ts	✅ Integral	Arquivo de 3 funções
+Árvore de src/, panic-events/, integrations/samu/	✅ Integral	Inventário de módulos e arquivos
+Não lidos ainda (fila prioritária para a próxima rodada): auth/profile.ts (o coração das regras de perfil), panic-event-room.service.ts, samu-sos.service.ts, sos-gps-policy.ts, sigs-cadastro-import.service.ts, caregivers/, apps/web e apps/mobile.
+
+Nota técnica: cada execução tem um limite de rodadas de acesso à web. Os achados abaixo (24 itens) já são suficientes para uma primeira onda de correções; os módulos pendentes renderão a segunda onda.
+
+2. Mapa do sistema inferido do código
+Copiar
+apps/backend/src/
+├── auth/            → JWT, RefreshToken, RolesGuard, ScopesGuard, profile.ts (regras de papel)
+├── users/           → cadastro, perfis, status de conta
+├── contacts/        → EmergencyContact, ContactInvite, ContactSearchLog
+├── caregivers/      → CaregiverProfile, HireRequest, ScheduleSlot, DirectMessage, HealthUser
+├── panic-events/    → NÚCLEO: evento, subevento, sala de comunicação, código público
+├── stations/        → bases FIXED/MOBILE, geofence garagem/base, rastreio de veículo
+├── devices/         → vínculo aparelho↔usuário, healthModeEnabled, healthRiskProfile
+├── device-tokens/   → push Expo
+├── notifications/   → SMS + Expo Push de emergência
+├── integrations/samu/ → M2M, SOS, chat, PSTN (tel:192), proxy SIGS, import cadastro
+├── audit/           → AuditLog
+├── snap/            → (a investigar — provável captura/snapshot)
+├── admin/           → gestão
+└── app-releases/    → distribuição de APK + AppReleaseDownload
+Observação importante: o ARQUITETURA.md descreve 4 blocos (backend, web, mobile, segurança). O código real tem 17 domínios. A documentação arquitetural está defasada em aproximadamente 2 gerações do produto.
+
+3. Regras de negócio extraídas do código (com evidência)
+Numerei como RN-xxx para rastreabilidade futura na documentação e nos testes.
+
+3.1 Perfis e escopo de produto
+ID	Regra	Evidência no código
+RN-001	Existem 5 papéis: TITULAR, CONTATO, CUIDADOR, OPERADOR, ADMIN_MASTER	enum UserRole
+RN-002	Escopo de produto é PANIC, HEALTH ou BOTH	enum UserService
+RN-003	service é obrigatório para TITULAR e OPERADOR e nulo nos demais	comentário CHECK user_role_service_ck
+RN-004	CONTATO exige flag contact = true	CHECK user_contato_contact_ck
+RN-005	Papel "contato" é agregável: um TITULAR pode também ser contato de outro	campo contact: Boolean separado de role + relações OwnerContacts / ContactUser
+RN-006	Somente TITULAR aciona alerta próprio	if (!canTriggerOwnAlert(currentUser)) throw ForbiddenException
+RN-007	Origem do cadastro: ASSISTED_PANEL, OPEN_APP, SELF_REGISTERED	enum RegistrationSource
+RN-008	Conta tem ciclo PENDING → ACTIVE / REJECTED / INACTIVE com justificativa	AccountStatus + signupJustification
+3.2 Criação de evento — a lógica mais crítica do sistema
+O trecho central, traduzido para linguagem natural:
+
+Copiar
+isHealthEvent = (eventType == HEALTH)
+             OU (triggerMode == HEALTH)
+             OU (healthRiskProfile informado)
+             OU (dispositivo tem healthModeEnabled)
+Onde:
+
+eventType = tipo do evento declarado pelo aplicativo (PANIC ou HEALTH);
+triggerMode = modo de acionamento (DEFAULT, CAMOUFLAGE = camuflagem/discreto, HEALTH);
+healthRiskProfile = perfil de risco clínico (LOW, MEDIUM, HIGH);
+healthModeEnabled = flag persistida no Device (aparelho), indicando que aquele aparelho opera em modo saúde;
+OU = disjunção lógica — basta um dos quatro sinais ser verdadeiro.
+Depois vem a decisão soberana do servidor:
+
+user.service	Resultado	Consequência
+HEALTH	força HEALTH	ignora pedido de pânico
+BOTH	respeita hintedType	comportamento desejado
+PANIC (ou nulo)	força PANIC	ignora silenciosamente o pedido de saúde
+ID	Regra
+RN-009	O servidor é autoridade final sobre eventType; o app apenas "sugere"
+RN-010	healthRiskProfile é anulado quando o evento resulta PANIC
+RN-011	triggerMode default = HEALTH se evento é saúde, senão DEFAULT
+RN-012	capturedAt no futuro além de 60 s → evento rejeitado (HTTP 400)
+RN-013	Evento nasce status = OPEN, subEvent = 0
+RN-014	audioDurationS default = 30 s (literal no código)
+RN-015	locationTrail inicia com o ponto do acionamento, em coluna JSON
+RN-016	Todo evento recebe publicCode único (prefixo YYMMDD + sequência)
+RN-017	Notificação a contatos é best-effort: falha de push não invalida o evento
+RN-018	Auditoria distingue panic_event_created / health_event_created e entityType PanicEvent / HealthEvent
+3.3 Sala de comunicação
+ID	Regra
+RN-019	Escrita permitida apenas em OPEN ou ACKNOWLEDGED (canWriteRoom)
+RN-020	Corpo da mensagem limitado a 2000 caracteres (ROOM_BODY_MAX)
+RN-021	Sala privada identificada por par ordenado de IDs (orderedPair) — garante canal único A↔B
+RN-022	Usuário tem 3 chaves de permissão de sala: roomToolEnabled, roomJoinEnabled, roomPrivateEnabled
+3.4 Estações / unidades móveis
+ID	Regra
+RN-023	Estação é FIXED ou MOBILE; móvel tem máquina de estados IN_GARAGE → OUTBOUND → AT_OPERATIONAL_BASE → ON_MISSION → RETURNING
+RN-024	Geofence com 4 eventos: entrada/saída de garagem e de base operacional
+RN-025	Unidade móvel carrega guarnição nominal (motorista, médico, enfermeiro, agente) com telefones
+4. Achados — divergências, riscos e melhorias
+Classifiquei por severidade usando a matriz de risco clássica:
+
+R
+=
+P
+×
+I
+R=P×I
+
+Onde:
+
+R
+R = Risco resultante (prioridade de correção);
+P
+P = Probabilidade de ocorrência em operação real (1 a 5);
+I
+I = Impacto, aqui ponderado pela natureza vital do serviço — perda de alerta em violência doméstica ou parada cardíaca tem 
+I
+=
+5
+I=5.
+🔴 CRÍTICO — risco de vida ou vazamento de dado sensível
+SUG-001 — Rejeitar o evento por capturedAt no futuro é logicamente inaceitável (RN-012)
+
+Copiar
+if (capturedAtMs > Date.now() + 60_000) { ... throw new BadRequestException(...) }
+Um relógio de celular desajustado (comum em Android com data manual, fuso errado ou após troca de chip) faz o sistema recusar um pedido de socorro. A vítima aperta o botão, o app mostra erro, e ninguém é notificado.
+
+Correção proposta: nunca rejeitar. Aceitar o evento, gravar capturedAt como min(capturedAt_recebido, agora_servidor), preservar o valor original em capturedAtDeviceRaw e clockSkewS, e registrar WARN + auditoria. O dado forense é preservado sem sacrificar o socorro.
+
+Δ
+t
+s
+k
+e
+w
+=
+t
+d
+e
+v
+i
+c
+e
+−
+t
+s
+e
+r
+v
+e
+r
+Δt 
+skew
+​
+ =t 
+device
+​
+ −t 
+server
+​
+ 
+
+Onde: 
+Δ
+t
+s
+k
+e
+w
+Δt 
+skew
+​
+  = desvio de relógio (positivo = aparelho adiantado); 
+t
+d
+e
+v
+i
+c
+e
+t 
+device
+​
+  = capturedAt enviado; 
+t
+s
+e
+r
+v
+e
+r
+t 
+server
+​
+  = Date.now() do backend.
+
+SUG-002 — Áudio do acionamento exposto por URL pública sem autenticação
+
+Copiar
+return `${baseUrl}/uploads/panic-audio/${filename}`;
+O arquivo é gravado em disco e servido como estático. Isso significa que a gravação de 30 segundos do ambiente de uma vítima de violência doméstica é acessível a quem tiver a URL — que trafega em JSON, logs, cache de navegador e histórico de proxy.
+
+Gravidade dupla: risco à integridade física da vítima (o agressor pode ouvir) e violação de LGPD Art. 11 (dado pessoal sensível, pois revela saúde e situação de violência).
+
+Correção proposta: endpoint autenticado GET /panic-events/:id/audio com verificação de vínculo (titular, contato ativo, cuidador designado, operador, SAMU M2M) + URL assinada com expiração curta (ex.: 300 s) + registro em AuditLog de cada escuta. Remover o servir estático de /uploads.
+
+SUG-003 — buildAudioUrl confia em cabeçalhos do cliente (Host Header Injection)
+
+Copiar
+const host = forwardedHost || req.headers.host;
+Um atacante envia X-Forwarded-Host: servidor-malicioso.com e o sistema persiste uma URL de áudio apontando para domínio hostil, que será clicada pelo operador no painel.
+
+Correção: usar exclusivamente BASE_URL do ambiente (ou allowlist de hosts). Em produção, BASE_URL deve ser obrigatória — falhar no boot se ausente.
+
+SUG-004 — Extensão de arquivo derivada do nome original, sem allowlist
+
+Copiar
+const extension = extname(file.originalname || '') || '.m4a';
+Aceita .php, .html, .svg. Combinado com diretório servido estaticamente, abre XSS armazenado (via .svg/.html) e, em configuração Nginx/Apache infeliz, execução remota.
+
+Correção: allowlist ['.m4a', '.aac', '.mp3', '.ogg', '.wav'], validação de MIME real por magic number (não pelo header declarado), e nome gerado via UUID sem herdar nada do cliente.
+
+SUG-005 — Coerção silenciosa de HEALTH → PANIC destrói informação clínica (RN-009, RN-010)
+
+Se um titular com service = 'PANIC' dispara, por qualquer motivo, um evento com healthRiskProfile = 'HIGH', o servidor força PANIC e zera o perfil de risco. Nenhum log, nenhuma auditoria, nenhum aviso ao app.
+
+Cenário real: titular de violência doméstica que também é cardiopata. O sistema apaga o sinal clínico que o SAMU precisaria.
+
+Correção: (a) auditar toda coerção (event_type_coerced com requested e applied); (b) preservar healthRiskProfile sempre — é atributo da pessoa, não do tipo de evento; (c) devolver ao app um campo warnings[] para transparência; (d) avaliar regra de negócio: não seria o caso de escalar automaticamente para BOTH mediante aprovação?
+
+SUG-006 — Notificação fire-and-forget sem garantia de entrega (RN-017)
+
+Copiar
+this.notifyEmergencyContacts(userId, panicEvent).c... // promise não aguardada
+A decisão de não bloquear a criação está correta. O problema é não haver rede de segurança: se o push e o SMS falharem (token Expo expirado, gateway SMS fora, DNS, saldo), o evento fica OPEN e ninguém sabe que ninguém foi avisado.
+
+Correção — padrão Outbox + reconciliação:
+
+Tabela NotificationAttempt (eventId, canal, destinatário, status, tentativas, erro, timestamps);
+Retry com backoff exponencial: 
+t
+n
+=
+t
+0
+⋅
+2
+ 
+n
+t 
+n
+​
+ =t 
+0
+​
+ ⋅2 
+n
+  — Onde: 
+t
+n
+t 
+n
+​
+  = espera antes da tentativa 
+n
+n; 
+t
+0
+t 
+0
+​
+  = base (ex.: 2 s); 
+n
+n = número da tentativa (limitar a 5);
+Escalonamento: se após 
+N
+N segundos (ex.: 60 s) nenhum contato confirmou leitura, escalar ao OPERADOR com alarme sonoro no painel e, no perfil HEALTH, acionar tel:192;
+Indicador no painel: badge "⚠ 0/3 contatos notificados".
+🟠 ALTO — falha funcional provável
+SUG-007 — accountStatus default ACTIVE contradiz o fluxo de moderação (RN-008)
+
+Copiar
+accountStatus AccountStatus @default(ACTIVE)
+Mas existem PENDING, REJECTED, signupJustification e RegistrationSource.SELF_REGISTERED. Ou seja: há um fluxo de aprovação, porém o default do banco já entrega conta ativa. Se qualquer caminho de criação omitir o campo explicitamente, um auto-cadastro entra ativo — podendo disparar o SAMU sem validação, com risco de trote e de poluição da base municipal.
+
+Correção: default PENDING; ACTIVE apenas por ação explícita de ASSISTED_PANEL (cadastro assistido por servidor) ou aprovação de OPERADOR/ADMIN. Adicionar approvedById + approvedAt para prestação de contas.
+
+SUG-008 — locationTrail como coluna JSON é gargalo e tem condição de corrida (RN-015)
+
+O rastro é atualizado a cada ~30 s por read-modify-write em um JSON. Problemas:
+
+Corrida: se chegam dois pontos simultâneos (app + fila offline sincronizando), um sobrescreve o outro → perda de ponto do rastro;
+Crescimento ilimitado: número de pontos de um evento longo:
+N
+=
+⌊
+T
+e
+v
+e
+n
+t
+o
+Δ
+t
+⌋
++
+1
+N=⌊ 
+Δt
+T 
+evento
+​
+ 
+​
+ ⌋+1
+
+Onde: 
+N
+N = pontos acumulados; 
+T
+e
+v
+e
+n
+t
+o
+T 
+evento
+​
+  = duração do evento aberto (s); 
+Δ
+t
+Δt = intervalo de amostragem (≈ 30 s); 
+⌊
+⋅
+⌋
+⌊⋅⌋ = função piso (parte inteira).
+
+Um evento de 8 h → 
+N
+≈
+961
+N≈961 pontos num único JSON, reescrito inteiro a cada update. Custo de escrita cresce 
+O
+(
+N
+2
+)
+O(N 
+2
+ ) ao longo do evento.
+
+Correção: tabela PanicEventLocation (eventId, lat, lon, accuracyM, capturedAt, source, receivedAt) com índice (eventId, capturedAt). Inserção é INSERT atômico — sem corrida. Manter locationTrail apenas como cache desnormalizado dos últimos K pontos para o painel, ou removê-lo.
+
+SUG-009 — SSE em Subject de memória quebra com múltiplas réplicas Docker
+
+Copiar
+readonly events$ = new Subject<Record<string, unknown>>();
+Dois pontos:
+
+Horizontal: se o backend subir com mais de uma réplica/container, o operador conectado à réplica A não recebe eventos criados na réplica B. Como o senhor roda em Docker no servidor dedicado, isso é uma bomba relógio no dia em que escalar ou fizer rolling update.
+Subject não tem replay: durante um deploy ou queda de rede de 10 s, eventos emitidos são perdidos para sempre no painel.
+Correção: Redis Pub/Sub (ou LISTEN/NOTIFY do PostgreSQL, que o senhor já tem) como barramento + ReplaySubject com janela + parâmetro Last-Event-ID no SSE para o cliente pedir o que perdeu. Complementar com polling de reconciliação a cada 30 s no painel (cinto e suspensório, dado o caráter vital).
+
+SUG-010 — publicCode: risco de colisão sob concorrência (RN-016)
+
+allocatePublicCode() com yymmddPrefix sugere leitura do último código do dia + incremento. Sem transação serializável ou sequência do PostgreSQL, dois eventos simultâneos podem ler o mesmo valor.
+
+Probabilidade de colisão por aproximação do paradoxo do aniversário:
+
+P
+c
+o
+l
+≈
+1
+−
+e
+−
+k
+(
+k
+−
+1
+)
+2
+M
+P 
+col
+​
+ ≈1−e 
+− 
+2M
+k(k−1)
+​
+ 
+ 
+
+Onde: 
+P
+c
+o
+l
+P 
+col
+​
+  = probabilidade de ao menos uma colisão; 
+k
+k = eventos gerados na mesma janela temporal; 
+M
+M = espaço de códigos disponíveis no dia; 
+e
+e = número de Euler (≈ 2,71828).
+
+Correção: UNIQUE em publicCode (confirmar se existe — não apareceu no trecho lido) + geração por SEQUENCE diária ou advisory lock + retry de até 3 tentativas no P2002 (violação de unicidade do Prisma). Teste de carga: 50 acionamentos simultâneos.
+
+SUG-011 — Ausência de deduplicação e rate limit no acionamento
+
+Não há, no create(), verificação de evento já aberto do mesmo titular. Em pânico real, a pessoa aperta o botão várias vezes. Resultado: N eventos OPEN, N rastros GPS, N notificações por contato, N protocolos SAMU → painel do operador inutilizável no pior momento possível.
+
+O ARQUITETURA.md diz literalmente "rate limiting em endpoints críticos previsto para implementação" — confirmado como lacuna real, não apenas documental.
+
+Correção — janela de coalescência:
+
+Se existe evento OPEN/ACKNOWLEDGED do mesmo titular com 
+Δ
+t
+<
+120
+ 
+s
+Δt<120s → não criar novo; registrar como reforço (incrementar reinforceCount, atualizar rastro, re-notificar quem não confirmou) e devolver 200 com o evento existente;
+Acima de 120 s → avaliar criar subevento (subEvent++), que o modelo já prevê — ótima decisão de projeto, basta usá-la;
+@Throttle do @nestjs/throttler como barreira final, generoso (ex.: 10/min) para não bloquear vítima legítima.
+SUG-012 — cpf e email obrigatórios e únicos travam o cadastro assistido
+
+Copiar
+email String @unique
+cpf   String @unique
+Casos reais que quebram:
+
+Contato de confiança idoso sem e-mail → cadastro impossível;
+Mãe e filha compartilhando o mesmo e-mail → segunda falha;
+Cadastro assistido no painel em que a vítima não sabe o CPF do contato;
+Pessoa em situação de rua atendida pelo SAMU sem documentação.
+Correção: tornar email e cpf opcionais (String?) com unicidade parcial (WHERE ... IS NOT NULL); eleger phone como identificador alternativo; exigir CPF apenas para TITULAR (necessário ao cruzamento com SIGS via sigsMatricula).
+
+SUG-013 — Sala trava para CLOSED, impedindo pós-atendimento (RN-019)
+
+canWriteRoom libera só OPEN/ACKNOWLEDGED. Na prática: operador fecha o evento, e nem o titular nem o SAMU conseguem registrar desfecho, corrigir informação errada ou anexar observação clínica tardia.
+
+Correção: estado CLOSED → sala em somente leitura para participantes comuns, mas com janela de post-mortem (ex.: 72 h) para OPERADOR/SAMU registrarem mensagens marcadas postClosure = true. Preserva integridade forense e a necessidade operacional. Alternativamente, campo assistanceNotes (que já existe!) editável por operador após fechamento, com versionamento.
+
+SUG-014 — uploads/ em process.cwd() dentro de container é efêmero
+
+Copiar
+const panicAudioUploadDir = join(process.cwd(), 'uploads', 'panic-audio');
+Sem volume Docker declarado, todo áudio desaparece no próximo docker compose up --build. Isso é perda de prova material em caso de violência doméstica — com potencial consequência judicial para a Prefeitura.
+
+Correção: volume nomeado ou bind mount explícito em docker-compose.yml; política de retenção documentada (LGPD exige prazo definido); backup com criptografia em repouso. Médio prazo: migrar para S3/MinIO com server-side encryption.
+
+🟡 MÉDIO — coerência, ergonomia e manutenibilidade
+ID	Achado	Correção sugerida
+SUG-015	recognizedAt (português-inglês híbrido) vs status ACKNOWLEDGED — inconsistência semântica que confunde desenvolvedor e gera bug de mapeamento	Padronizar acknowledgedAt, com migration e alias temporário
+SUG-016	audioDurationS ?? 30 — número mágico	Mover para config/ como PANIC_AUDIO_DURATION_S, ajustável por perfil (saúde talvez precise de mais)
+SUG-017	Station.service é String @default("PANIC") enquanto User.service é enum UserService — dois tipos para o mesmo conceito	Converter Station.service para o enum; impede "panic", "Panic", "PANC" no banco
+SUG-018	isCuidador importado em panic-events.service.ts mas o create() só usa canTriggerOwnAlert	Verificar: cuidador deveria poder acionar em nome do assistido? Esta é uma pergunta de negócio aberta — ver §6
+SUG-019	@ApiConsumes('application/json', 'multipart/form-data') no mesmo endpoint: o Swagger UI não lida bem com duplo consumo e o FileInterceptor processa corpo JSON de forma distinta	Separar: POST /panic-events (JSON) e POST /panic-events/:id/audio (multipart). Ganho extra: o evento é criado antes do upload, então rede ruim não impede o alerta — hoje um áudio de 15 MB em 3G pode atrasar o socorro por minutos
+SUG-020	Sem UNIQUE aparente em Device.identifier; resolveDeviceContext pode casar aparelho errado	Confirmar índice único e vínculo (userId, identifier)
+SUG-021	locationTrail sem campo source	Distinguir LIVE de OFFLINE_SYNC (fila AsyncStorage) — essencial para o operador saber se a posição é atual ou histórica. Hoje o operador pode correr para um endereço onde a vítima esteve há 2 horas
+SUG-022	Ausência de campos de consentimento LGPD no User	Adicionar consentVersion, consentAt, consentIp, dataRetentionUntil, anonymizedAt. Alimenta diretamente a pendência RIPD do resumo executivo
+SUG-023	ContactSearchLog existe (bom!) mas não vi política de retenção	Busca por CPF/nome é dado sensível; definir expurgo automático
+SUG-024	AuditLog genérico, sem ip/userAgent confirmados	Para serviço municipal com valor probatório, auditoria precisa de origem da requisição + requestId (já existe no middleware, basta propagar)
+5. Matriz de coerência: Documentação × Código
+Tema	ARQUITETURA.md diz	Código mostra	Veredito
+Módulos backend	7 itens genéricos	17 domínios	🔴 Doc muito defasada
+Rate limiting	"previsto para implementação"	não encontrado no create()	🟡 Doc honesta, código pendente
+Mobile	"pânico, contatos, localização, áudio"	+ modo discreto/camuflagem, fila offline, salas, políticas públicas, saúde	🔴 Doc incompleta
+Salas de comunicação	não mencionado	PanicEventRoom*, 3 flags por usuário, par ordenado	🔴 Ausente na doc
+Cuidadores	não mencionado	5 modelos (HireRequest, ScheduleSlot, DirectMessage...)	🔴 Ausente na doc
+Estações / unidades móveis	não mencionado	máquina de estados + geofence + guarnição	🔴 Ausente na doc
+Integração SIGS (SQL Server)	não mencionado	samu-sigs-proxy.service.ts, sigs-cadastro-import.service.ts, User.sigsMatricula	🔴 Ausente na doc — e é integração interinstitucional, a mais sensível a documentar
+Observabilidade	"próximo passo: logs estruturados"	Logger nativo do Nest	🟡 Coerente, pendente
+SAMU	README: "flags + M2M, não webhook genérico"	confirmado (samu-api.client, samu-capabilities)	🟢 Coerente
+OSRM / Google Roads	"Roads desligado"	a confirmar no código de rota	⚪ A verificar
+Conclusão da seção: a documentação de processo (docs/05_progresso/, pendências, checklists) parece viva e disciplinada — parabéns pela cultura. A documentação técnica de arquitetura e de domínio é que está defasada. Minha recomendação é não reescrever o ARQUITETURA.md manualmente: vamos gerar um DOMINIO_REGRAS_NEGOCIO.md derivado do código (as RN-001 a RN-025 acima são o esqueleto) e mantê-lo como fonte de verdade única, referenciada pelos testes.
+
+6. Perguntas de negócio que o código não responde
+Estas não são bugs: são decisões que preciso do senhor para avaliar corretamente o restante.
+
+Cuidador pode acionar em nome do assistido? RN-006 diz não. Mas um cuidador que encontra o paciente inconsciente é exatamente quem mais precisa do botão. Se a resposta for "sim", precisamos de triggeredByUserId distinto de userId (vítima) — mudança de modelo relevante.
+Contato de confiança pode cancelar alerta falso? Hoje parece que só titular/operador.
+Qual o SLA (Service Level Agreement — acordo de nível de serviço) de reconhecimento? Sem alvo definido não há como alarmar atraso. Sugiro medir:
+T
+M
+R
+=
+1
+n
+∑
+i
+=
+1
+n
+(
+t
+a
+c
+k
+,
+i
+−
+t
+c
+r
+e
+a
+t
+e
+d
+,
+i
+)
+TMR= 
+n
+1
+​
+ ∑ 
+i=1
+n
+​
+ (t 
+ack,i
+​
+ −t 
+created,i
+​
+ )
+
+Onde: 
+T
+M
+R
+TMR = Tempo Médio de Reconhecimento; 
+n
+n = número de eventos no período; 
+t
+a
+c
+k
+,
+i
+t 
+ack,i
+​
+  = instante do acknowledge do evento 
+i
+i; 
+t
+c
+r
+e
+a
+t
+e
+d
+,
+i
+t 
+created,i
+​
+  = instante de criação; 
+∑
+∑ = somatório.
+
+Trote/mau uso: existe fluxo de penalização? incidentOutcome sugere classificação de desfecho — qual a taxonomia?
+snap/: o que é esse módulo? Captura de foto? Snapshot de estado?
+Dois perfis, dois destinos: evento PANIC vai para Guarda Municipal/PM e HEALTH para SAMU? Onde está o roteamento? Não vi módulo de despacho para segurança pública — só SAMU.
+7. Pendências para exportar ao samu-operacional
+Conforme o senhor pediu, separei o que é interface entre os sistemas:
+
+ID	Pendência	Origem
+EXP-001	Contrato formal (OpenAPI) do M2M consumido pelo samu-api.client.ts — versionado e com testes de contrato	
+EXP-002	Definir comportamento quando SAMU está indisponível: fila de retentativa? fallback tel:192 automático? Hoje a capacidade é consultada por samu-capabilities, mas o plano B precisa ser explícito	
+EXP-003	samuProtocol / samuAttendanceId — garantir idempotência: reenvio do mesmo evento não deve abrir segundo atendimento TARM	
+EXP-004	Mural SAMU / importação TARM → PEND-20260923-002 (já catalogada)	
+EXP-005	Política de GPS compartilhada (sos-gps-policy.ts): alinhar precisão mínima aceita e tratamento de accuracyM degradado entre os dois sistemas	
+EXP-006	SIGS (SQL Server): documentar a chave de cruzamento (sigsMatricula), direção do fluxo, periodicidade e tratamento de divergência de cadastro	
+EXP-007	Base legal LGPD do compartilhamento Bot_Pan ↔ SAMU ↔ SIGS; RIPD conjunto	
+EXP-008	Sincronismo de relógio (NTP) entre containers — pré-requisito de SUG-001 e de qualquer correlação de timeline entre os dois sistemas	
+EXP-009	Billing GCP → PEND-20260915-001 (já catalogada); confirmar Roads desligado em ambos	
+8. Plano de teste prioritário (executável hoje)
+Monte com 2 contas de teste (service = PANIC e service = HEALTH) + 1 BOTH:
+
+#	Caso	Como testar	Resultado esperado hoje	Resultado correto
+T-01	Relógio adiantado	Ajustar data do celular +10 min, acionar	❌ HTTP 400, sem socorro	Evento criado com aviso
+T-02	Multi-toque	Apertar botão 5× em 10 s	5 eventos OPEN	1 evento + 4 reforços
+T-03	Áudio sem token	Copiar URL do áudio, abrir em janela anônima	❌ Áudio toca	401/403
+T-04	Host spoof	curl -H "X-Forwarded-Host: evil.com" no POST	URL persistida com evil.com	BASE_URL fixa
+T-05	Extensão	Enviar audio chamado x.svg	Aceito	415
+T-06	Coerção	service=PANIC + healthRiskProfile=HIGH	Perfil zerado, silencioso	Preservado + auditado
+T-07	Rastro concorrente	Sincronizar fila offline enquanto GPS ativo	Ponto perdido	Todos gravados
+T-08	Restart container	docker compose restart após gravar áudio	Áudio perdido	Persistido
+T-09	Sala pós-fechamento	Fechar evento e tentar escrever	Bloqueado	Leitura + janela operador
+T-10	Contato sem e-mail	Cadastrar contato idoso sem e-mail	Falha	Aceito com telefone
+T-11	Concorrência de código	50 POST simultâneos (ab/k6)	Possível colisão	Códigos únicos
+T-12	Auto-cadastro	Criar via SELF_REGISTERED	ACTIVE imediato	PENDING
+9. Proposta de sequência de trabalho
+Onda 1 — Segurança e vida (esta semana): SUG-001, 002, 003, 004, 014 → são 5 correções pontuais, baixo risco de regressão, impacto altíssimo.
+
+Onda 2 — Integridade do alerta: SUG-006, 008, 011, 010, 021.
+
+Onda 3 — Governança: SUG-007, 012, 022, 023, 024 + RIPD.
+
+Onda 4 — Coerência e documentação: SUG-015 a 020 + DOMINIO_REGRAS_NEGOCIO.md.
+
+Onda 5 — Manual do usuário (seu item seguinte): com as regras RN-001..025 estabilizadas, o manual não nascerá desatualizado. Proponho 5 manuais segmentados, não um só: Titular (Pânico), Titular (Saúde), Contato de Confiança, Cuidador, Operador/Admin — cada perfil enxerga um sistema diferente, e manual único em serviço de emergência é manual não lido.
+
+Para a próxima rodada, professor
+Para eu fechar a análise com a mesma profundidade nos módulos que faltam, o caminho mais rápido é o senhor colar aqui o conteúdo destes arquivos (ou me autorizar a buscá-los na próxima mensagem, que renova o limite de acessos):
+
+apps/backend/src/auth/profile.ts ← prioridade máxima, é onde vivem canTriggerOwnAlert e isCuidador
+panic-events.service.ts —
+Pode buscar o que mais precisar no repositório 
+
+Monica
+Claude Opus 5
+Excelente, professor Ricardo! Agora sim — com o panic-events.service.ts integral e o profile.ts, a análise muda bastante de figura. Vou buscar três arquivos complementares que são citados diretamente por esse código e sem os quais eu ficaria especulando.
+
+
+Monica
+Claude Opus 5
+Leitor de links
+Perfeito, professor Ricardo! Agora a análise ganha outro patamar. Tenho o panic-events.service.ts integral, o profile.ts, o auth.constants.ts, o panic-event-code.ts e boa parte do panic-event-room.service.ts.
+
+E preciso começar com honestidade intelectual: vários pontos da minha primeira análise estavam errados ou exagerados, porque eu os fiz sobre um arquivo truncado. Vou retificá-los antes de apresentar os achados novos — que são bem mais graves e bem mais interessantes.
+
+PARTE I — Retificações da análise anterior
+Item anterior	Veredito revisado	Justificativa
+SUG-006 "notificação fire-and-forget sem rede de segurança"	🟢 Em grande parte improcedente	O código tem instrumentação excelente: panicNotificationLog (com attemptType: SMS_IMMEDIATE, TOKEN_LOOKUP, READ_RECEIPT), panicEscalationLog (com stage, slaSeconds, scheduledFor, executedAt, status), SMS imediato em paralelo ao push, dedupe por userId:phone, registro explícito de sms_no_valid_phone e contact_user_without_device_token. Isso é maduro. Resta apenas o worker de retentativa/escalonamento (a tabela já existe e está pronta para ele — ver SUG-039)
+SUG-008 "locationTrail com condição de corrida"	🟡 Parcialmente improcedente	createSubEvent usa locationTrail: { push: [...] }. Como o Prisma só aceita push em lista escalar, o campo é Json[] e o push compila para array_append do PostgreSQL — operação atômica. Não há lost update. O que permanece válido é a impossibilidade de consulta/índice geográfico e o crescimento sem limite
+SUG-010 "colisão de publicCode"	🟠 Procedente, mas por outro motivo	Existe mitigação (count + findUnique + 5 tentativas). O problema real é outro e é pior — ver SUG-030
+SUG-011 "sem deduplicação; subevento não usado"	🟡 Metade improcedente	createSubEvent existe e é usado. Mas descobri que ele faz algo inesperado — ver SUG-031
+SUG-001 capturedAt rejeitado	🔴 Confirmado e agravado	A rejeição está duplicada em create() e em createSubEvent(). No subevento é ainda pior: rejeita atualização de posição GPS de uma vítima em movimento
+Minhas desculpas pelo ruído, professor. A lição metodológica: nunca auditar regra de negócio em arquivo truncado. Daqui em diante, só afirmo o que tenho linha de código para sustentar — e cito a linha.
+
+PARTE II — Regras de negócio consolidadas (novas)
+Complementando as RN-001 a RN-025:
+
+ID	Regra	Evidência
+RN-026	Cadastro público só aceita 3 papéis: TITULAR, CONTATO, CUIDADOR	PUBLIC_SIGNUP_ROLES
+RN-027	service ∈ {HEALTH,BOTH} exige vínculo SIGS	serviceRequiresSigs()
+RN-028	publicCode = YYMMDD + sequência(4) + dígito verificador módulo 11 = 11 caracteres, fuso America/Sao_Paulo	panic-event-code.ts
+RN-029	Máximo de 9.999 eventos/dia (sequência clampada)	Math.min(9999, ...)
+RN-030	Contato só é notificado se EmergencyContact.status = 'ATIVO'	where: { status: 'ATIVO' }
+RN-031	Push Expo: 2 mensagens por contato (buildDualPushEntries), canal emergency-alerts-v3, só o token mais recente por usuário	latestExpoByUser
+RN-032	Token válido = regex ExponentPushToken[...] ou ExpoPushToken[...]	filtro de regex
+RN-033	Em CAMOUFLAGE, o push ao titular é disfarçado: "A sua pizza está a caminho!"	notifyOwnerOfReadReceipt
+RN-034	SMS leva deep link botaodopanico://received/<id>	buildImmediateSmsMessage
+RN-035	Sala é semeada com TITULAR + contatos ATIVO + cuidadores, respeitando roomToolEnabled (titular) e roomJoinEnabled (cada participante)	seed()
+RN-036	listRooms/openRoom exigem accountStatus = 'ACTIVE'	panic-event-room.service.ts
+RN-037	Cuidador só enxerga eventos HEALTH dos seus healthUsers	findCaregiverReceived
+RN-038	IMPORTADO = evento absorvido pelo TARM do SAMU, com samuProtocol	markImportedBySamu
+RN-039	Entrada de texto normalizada aceita PT-BR: SAUDE, PANICO, CAMUFLAGEM, DISFARCE, BAIXO, MEDIO, ALTO	normalizeText + normalizadores
+RN-040	responseTimeS = tempo entre criação e reconhecimento explícito	acknowledgeAlert
+Elogio técnico merecido: o normalizeText() com NFD + remoção de diacríticos + toUpperCase + colapso de espaços é uma defesa elegante contra divergência de payload entre app Android, iOS e integrações. E o dígito verificador módulo 11 no publicCode é um cuidado que poucos sistemas municipais têm — permite ao operador detectar código ditado errado por telefone.
+
+PARTE III — Achados críticos novos
+🔴 SUG-025 — Visualizar ≠ reconhecer: o markAsRead marca o evento como atendido
+O achado mais grave de toda a auditoria.
+
+Copiar
+const shouldAcknowledge = panicEvent.status === 'OPEN';
+await this.prisma.panicEvent.update({
+  data: {
+    status: shouldAcknowledge ? 'ACKNOWLEDGED' : panicEvent.status,
+    recognizedAt: shouldAcknowledge ? now : undefined,
+  },
+O contato abre a tela do alerta → o sistema conclui que o alerta foi reconhecido.
+
+Por que isso mata alguém
+Cenário real, 3h da manhã: a vítima aciona. O contato (irmã, em outra cidade) é acordado pelo push, toca na notificação por reflexo, a tela abre, ele volta a dormir sem entender. O sistema registra ACKNOWLEDGED + recognizedAt. No painel do operador o evento sai da fila de "não reconhecidos". Ninguém vai.
+
+Pior: existem duas rotas concorrentes de reconhecimento com semânticas diferentes:
+
+Rota	Gatilho	Grava responseTimeS?	Grava auditoria?	Permite recusar?
+markAsRead	abrir a tela (passivo)	❌	✅	❌
+acknowledgeAlert	botão explícito	✅	❌	✅ (REJECTED)
+E há um beco sem saída lógico: se markAsRead já pôs ACKNOWLEDGED, e o contato depois clica em "não posso atender" (acknowledgeAlert com REJECTED), o registro em panicEventAcknowledge fica REJECTED mas o status do evento permanece ACKNOWLEDGED:
+
+Copiar
+if (panicEvent.status === 'OPEN' && status === 'ACKNOWLEDGED') { ... }
+// REJECTED nunca rebaixa o status
+Resultado: o evento parece atendido e ninguém o está atendendo. Este é um estado inconsistente permanente.
+
+Correção
+Separar os três conceitos que hoje colidem em um único campo:
+
+NOTIFIED — saiu push/SMS;
+VIEWED — alguém abriu (hoje virando ACKNOWLEDGED indevidamente);
+ACKNOWLEDGED — alguém declarou que vai agir;
+IN_PROGRESS — socorro em deslocamento.
+Copiar
+// markAsRead: NÃO mexer em status. Apenas receipt + viewedAt.
+async markAsRead(contactUserId: string, panicEventId: string) {
+  // ... validações existentes ...
+  await this.prisma.panicEvent.update({
+    where: { id: panicEventId },
+    data: {
+      firstViewedAt: panicEvent.firstViewedAt ?? now,  // novo campo
+      // status: INTOCADO
+    },
+  });
+}
+
+// acknowledgeAlert: única autoridade sobre ACKNOWLEDGED
+if (status === 'ACKNOWLEDGED' && panicEvent.status === 'OPEN') {
+  data.status = 'ACKNOWLEDGED';
+  data.recognizedAt = now;
+} else if (status === 'REJECTED') {
+  // Se nenhum outro contato reconheceu, volta a OPEN e ESCALA
+  const outrosAck = await this.prisma.panicEventAcknowledge.count({
+    where: { panicEventId, status: 'ACKNOWLEDGED', NOT: { contactUserId } },
+  });
+  if (outrosAck === 0 && panicEvent.status === 'ACKNOWLEDGED') {
+    data.status = 'OPEN';
+    data.recognizedAt = null;
+    // → disparar escalonamento ao OPERADOR imediatamente
+  }
+}
+🔴 SUG-026 — getNotificationStatus mente para a vítima
+Copiar
+return contacts.map((contact) => ({
+  ...
+  received: true,        // ← LITERAL, sempre verdadeiro
+  readAt: readByUserId.get(contact.contactUserId) ?? null,
+}));
+A vítima abre a tela "status dos meus contatos" e vê ✅ recebido para todos os 5 contatos — inclusive para:
+
+o contato cujo telefone falhou (sms_no_valid_phone);
+o contato sem DeviceToken (contact_user_without_device_token);
+o contato cujo SMS o gateway recusou (sms_send_failed).
+O dado verdadeiro existe em panicNotificationLog, a 15 linhas de distância, e simplesmente não é consultado. A pessoa em situação de risco toma a decisão de esperar em vez de fugir ou ligar 190 com base numa informação falsa.
+
+Classifico isso como defeito de confiança — categoria mais perigosa que defeito funcional, porque induz comportamento errado.
+
+Correção
+Copiar
+async getNotificationStatus(ownerUserId: string, panicEventId: string) {
+  await this.ensureOwnedEvent(ownerUserId, panicEventId);
+  const contacts = await this.prisma.emergencyContact.findMany({ /* ... */ });
+
+  const logs = await this.prisma.panicNotificationLog.findMany({
+    where: { panicEventId, targetContactId: { in: contacts.map(c => c.id) } },
+    select: { targetContactId: true, attemptType: true, success: true, error: true, createdAt: true },
+  });
+
+  return contacts.map((c) => {
+    const meus = logs.filter(l => l.targetContactId === c.id);
+    const smsOk  = meus.some(l => l.attemptType === 'SMS_IMMEDIATE' && l.success);
+    const pushOk = meus.some(l => l.attemptType === 'PUSH' && l.success);
+    const semToken = meus.some(l => l.attemptType === 'TOKEN_LOOKUP' && !l.success);
+
+    return {
+      contactId: c.id,
+      contactName: c.displayName?.trim() || c.contactUser.name,
+      channels: { sms: smsOk, push: pushOk },
+      // status honesto para a UI
+      deliveryStatus: (smsOk || pushOk) ? 'DELIVERED'
+                     : semToken && !smsOk ? 'FAILED'
+                     : 'PENDING',
+      failureReason: (smsOk || pushOk) ? null
+                     : meus.find(l => !l.success)?.error ?? 'unknown',
+      readAt: readByUserId.get(c.contactUserId) ?? null,
+    };
+  });
+}
+Na interface: "⚠ Não conseguimos avisar João. Ligue 190." — isso é ergonomia que salva vida.
+
+🔴 SUG-027 — Importação pelo SAMU fecha a sala de comunicação
+Copiar
+// markImportedBySamu
+data: { status: 'IMPORTADO', samuProtocol, samuAttendanceId }
+Copiar
+// panic-event-room.rules.ts
+export function canWriteRoom(status: string): boolean {
+  return status === 'OPEN' || status === 'ACKNOWLEDGED';
+}
+'IMPORTADO' não está na lista. Logo, no instante em que o TARM do SAMU absorve o evento — ou seja, exatamente quando a ambulância está sendo despachada e a coordenação é mais necessária — acontece:
+
+openRoom passa a lançar BadRequestException('Evento encerrado. A sala nao aceita novas mensagens.');
+listRooms (filtro status in ['OPEN','ACKNOWLEDGED']) remove a sala da lista do titular e dos contatos;
+O titular, que está dando informações clínicas, é silenciado.
+Há ainda um segundo dano: IMPORTADO sobrescreve ACKNOWLEDGED, apagando a informação de que um contato humano já havia assumido o caso. Dois eixos de informação distintos (estado do atendimento × estado da integração SAMU) estão comprimidos num único campo status.
+
+Correção — separar os eixos
+Copiar
+model PanicEvent {
+  status        EventStatus  // OPEN | ACKNOWLEDGED | IN_PROGRESS | CLOSED | CANCELED
+  samuStatus    SamuStatus?  // NOT_SENT | SENT | IMPORTED | REFUSED | DISPATCHED | CONCLUDED
+  samuProtocol  String?
+}
+Copiar
+export function canWriteRoom(status: string): boolean {
+  return ['OPEN', 'ACKNOWLEDGED', 'IN_PROGRESS'].includes(status);
+}
+E em markImportedBySamu, não tocar em status:
+
+Copiar
+data: {
+  samuStatus: 'IMPORTED',
+  samuProtocol: dto.samuProtocol.trim(),
+  samuAttendanceId: dto.samuAttendanceId?.trim() || undefined,
+  status: event.status === 'OPEN' ? 'ACKNOWLEDGED' : event.status, // só sobe, nunca apaga
+}
+Nota: esta é a correção de maior retorno sobre esforço de toda a lista. São ~6 linhas e desbloqueia a comunicação no momento mais crítico.
+
+🔴 SUG-028 — Contato novo recebe o arquivo histórico completo da vítima
+Copiar
+private async findContactReceived(contactUserId: string) {
+  const ownerContacts = await this.prisma.emergencyContact.findMany({
+    where: { contactUserId, status: 'ATIVO' }, select: { userId: true },
+  });
+  return this.prisma.panicEvent.findMany({
+    where: { userId: { in: ownerIds } },   // ← sem filtro de data, sem filtro de status
+    select: panicEventSelectWithUser,       // ← inclui CPF, email, telefone
+  });
+}
+Três problemas somados:
+
+1. Retroatividade total. Um contato aceito hoje passa a ver todos os eventos desde sempre — com locationTrail completo. Ou seja: o histórico de deslocamentos da vítima em cada crise anterior, endereços de onde ela se escondeu, e a URL do áudio ambiente de cada acionamento.
+
+No contexto de violência doméstica isso é concreto: o agressor que consegue ser aceito como contato (reconciliação, pressão, engenharia social, ou um familiar que toma o lado dele) recebe um dossiê de rota de fuga.
+
+2. Vazamento de CPF. panicEventSelectWithUser inclui cpf: true. Nenhum contato de confiança precisa do CPF para socorrer. Dado sensível distribuído sem necessidade — viola minimização (LGPD, Art. 6º, III).
+
+3. Sem paginação. Titular com 300 eventos → resposta gigante no celular do contato.
+
+Correção
+Copiar
+const ownerContacts = await this.prisma.emergencyContact.findMany({
+  where: { contactUserId, status: 'ATIVO' },
+  select: { userId: true, createdAt: true, acceptedAt: true },  // marco temporal
+});
+
+const contactFacingSelect = {
+  ...panicEventSelect,
+  user: { select: { id: true, name: true, phone: true } },  // SEM cpf, SEM email
+};
+
+return this.prisma.panicEvent.findMany({
+  where: {
+    OR: ownerContacts.map(c => ({
+      userId: c.userId,
+      // só eventos POSTERIORES ao aceite do vínculo
+      createdAt: { gte: c.acceptedAt ?? c.createdAt },
+    })),
+  },
+  orderBy: { createdAt: 'desc' },
+  take: 50,
+  select: contactFacingSelect,
+});
+Regra de negócio proposta (RN-041): "Contato de confiança acessa apenas eventos ocorridos após o aceite do seu vínculo." Simples, defensável juridicamente e protege a vítima.
+
+🔴 SUG-029 — accountStatus não é verificado no acionamento
+Copiar
+const currentUser = await this.prisma.user.findUnique({
+  where: { id: userId },
+  select: { role: true, service: true },   // ← accountStatus ausente
+});
+if (!canTriggerOwnAlert(currentUser)) { throw new ForbiddenException(...); }
+E canTriggerOwnAlert é literalmente:
+
+Copiar
+export function canTriggerOwnAlert(u) { return isTitular(u); }
+Nenhum dos dois olha accountStatus. Mas o panic-event-room.service.ts olha, duas vezes:
+
+Copiar
+if (me?.accountStatus !== 'ACTIVE' || me.roomJoinEnabled === false) return [];
+if (actor?.accountStatus !== 'ACTIVE') throw new NotFoundException(...);
+Essa assimetria é a prova de que o JwtAuthGuard não valida accountStatus — se validasse, a sala não precisaria revalidar. Portanto:
+
+Um titular com conta PENDING, REJECTED ou INACTIVE, portando um JWT ainda válido, consegue criar eventos de pânico/saúde e acionar o SAMU municipal.
+
+Combinado com a SUG-007 (accountStatus @default(ACTIVE)), o vetor fica: auto-cadastro → conta ativa sem moderação → acionamento do SAMU. Risco de trote em massa contra serviço público essencial, com custo operacional real (ambulância deslocada) e desgaste institucional da Prefeitura.
+
+Correção — defesa em profundidade (3 camadas)
+Copiar
+// 1) profile.ts — regra de domínio explícita
+export function canTriggerOwnAlert(u: ProfileUser | null | undefined): boolean {
+  return isTitular(u) && u?.accountStatus === 'ACTIVE';
+}
+// (adicionar accountStatus ao type ProfileUser)
+
+// 2) create() — buscar o campo
+select: { role: true, service: true, accountStatus: true },
+
+// 3) JwtAuthGuard — barreira global (elimina a classe inteira de bug)
+//    e revogar refresh tokens ao desativar/rejeitar conta
+🟠 SUG-030 — allocatePublicCode: concorrência leva a HTTP 500 e alerta perdido
+Copiar
+for (let attempt = 0; attempt < 5; attempt += 1) {
+  const count = await this.prisma.panicEvent.count({ where: { publicCode: { startsWith: prefix } } });
+  const code = composePublicCode(prefix, count + 1 + attempt);
+  const taken = await this.prisma.panicEvent.findUnique({ where: { publicCode: code } });
+  if (!taken) return code;
+}
+throw new BadRequestException('Nao foi possivel gerar o codigo do evento');
+Três defeitos encadeados:
+
+(a) TOCTOU (Time-Of-Check To Time-Of-Use). O código é verificado como livre, devolvido, e só então usado no create(). Duas requisições simultâneas obtêm o mesmo código, ambas passam na verificação, e a segunda falha no INSERT com P2002 (violação de unicidade do Prisma) — sem tratamento. Resultado: HTTP 500 e o acionamento é perdido. Em acionamento coletivo (acidente com várias vítimas cadastradas, ou pânico em grupo) isso ocorre.
+
+(b) count como fonte de sequência é frágil. Se um evento for excluído (expurgo LGPD, limpeza de teste), count regride e passa a colidir sistematicamente com códigos já emitidos. As 5 tentativas incrementam de 1 em 1 — se houver 10 eventos expurgados, as 5 tentativas todas falham e o alerta é recusado.
+
+(c) Teto rígido. composePublicCode faz Math.min(9999, ...). No evento 10.000 do dia, a sequência trava em 9999, as 5 tentativas colidem e o sistema recusa salvar um pedido de socorro com BadRequestException. Hoje improvável; num desastre de massa (que é justamente quando o sistema importa), não é.
+
+Correção
+Copiar
+// 1) Sequência atômica no PostgreSQL — elimina TOCTOU e regressão por delete
+private async nextSeq(prefix: string): Promise<number> {
+  const [row] = await this.prisma.$queryRaw<{ seq: bigint }[]>`
+    INSERT INTO panic_code_counter (prefix, seq) VALUES (${prefix}, 1)
+    ON CONFLICT (prefix) DO UPDATE SET seq = panic_code_counter.seq + 1
+    RETURNING seq`;
+  return Number(row.seq);
+}
+
+// 2) Retry em P2002 na CRIAÇÃO (não na alocação)
+for (let i = 0; i < 3; i++) {
+  try {
+    return await this.prisma.panicEvent.create({ data: { publicCode: await this.build(prefix), ... } });
+  } catch (e: any) {
+    if (e?.code !== 'P2002') throw e;
+  }
+}
+// 3) NUNCA recusar: fallback irrecusável
+const fallback = `${prefix}${Date.now().toString(36).slice(-4).toUpperCase()}`;
+Princípio de projeto que proponho adotar formalmente, professor:
+
+Nenhuma falha de infraestrutura, formatação ou numeração pode impedir a persistência de um pedido de socorro. Degradar o dado é aceitável; perder o alerta nunca é.
+
+Isso vale para SUG-001, SUG-030 e SUG-034.
+
+🟠 SUG-031 — O subevento sobrescreve a coordenada original do acionamento
+Copiar
+// createSubEvent
+data: {
+  subEvent: { increment: 1 },
+  latitude: dto.latitude,          // ← SOBRESCREVE
+  longitude: dto.longitude,        // ← SOBRESCREVE
+  capturedAt: new Date(dto.capturedAt),  // ← SOBRESCREVE
+  locationTrail: { push: [ ... ] },
+}
+Entendi o desenho: createSubEvent é o mecanismo de rastreio contínuo — o app o chama periodicamente e os campos de topo passam a significar "última posição conhecida". Isso é conveniente para o painel.
+
+O custo, porém, é alto:
+
+O local do acionamento é perdido dos campos consultáveis. Para fins judiciais — e em violência doméstica isso vai a juízo — o ponto onde a vítima apertou o botão é a prova material. Ele sobrevive apenas dentro de um Json[], não indexável, não auditável, sem garantia de ordenação.
+Os campos de endereço (addressStreet, addressNeighborhood...) também são sobrescritos. O trail não guarda endereço, só lat/lon. Logo o endereço do acionamento é destruído sem backup.
+subEvent tem nome enganoso: não é "sub-evento", é "contador de atualizações de posição". Qualquer desenvolvedor novo (ou o próprio senhor em seis meses) lerá errado.
+Sem auditoria: createSubEvent não chama auditService. A cadeia de custódia do rastreio tem um buraco.
+Sem validação de coerência física: não há verificação de velocidade implícita. Um ponto espúrio de GPS joga a vítima a 40 km de distância no mapa do operador.
+Correção
+Copiar
+model PanicEvent {
+  // IMUTÁVEIS — nunca atualizados após a criação
+  trigg
+Seguindo as normas de SKILL anexadas, use/crie artfacts para download, gerando um plano completo (.md) com links para arquivos anexos e os respectivos arquivos anexos (.md) com detalhes e cortes de código (evidenciar o caminho e nomes dos arquivos onde os códigos deverão ser alterados ou inseridos no repositório), com todo o conteúdo da análise e contemplando as 5 ondas, filtrado com a atualização das duas rodadas.  
+Considere também analisar:
+Revisão corretiva:
+Mobile APK. Menu- Adicionar contato:
+- Busca parece não estar buscando por similaridade (sem lógica Fuzzi ou similar). 
+- A limitação de número de buscas está limitando também a inserção de três contatos. Melhor não limitar o número de buscas possíveis, Ja que agora a busca parte do nome.
+- Se não encontrar na base Postgree tabela USER, estender busca para o Sistema SIGS, tabela de pacientes, semelhante ao aplicado no sistema SAMU-operacional, mas esse recurso deve ser opcional ativado em checkbox no painel de configurações. 
+
+web: Painel Safe Vida:
+página de Login:
+-Ao tentar entrar como admin@admin.admin pela primeira vez no painel reinicializado, Mesmo após inicializar a página (Cntr+F5) o acesso foi negado primeiro por "e-mail ou senha inválidos" depois por: "ThrottlerException: Too Many Requests", mesmo tendo confirmado a existência do usuário e senhas na tabela USER do postgreeSQL Bot_Pan. 
+Depois:
+Seguindo as normas de SKILL anexadas, use/crie artfacts para download, gerando um plano completo (.md) com links para arquivos anexos e os respectivos arquivos anexos (.md) com detalhes e cortes de código (evidenciar o caminho e nomes dos arquivos onde os códigos deverão ser alterados ou inseridos no repositório), com todo o conteúdo da análise, contemplando as 5 ondas, filtrado com a atualização das duas rodadas mais os achada dessa última análise.  
+
+Monica
+Claude Opus 5
+Perfeito, professor Ricardo! Entendido. Vou gerar o pacote completo seguindo rigorosamente a SKILL.md e a regra planos-linha-producao.mdc, consolidando as duas rodadas de auditoria (com as retificações) mais os três achados novos que o senhor acabou de reportar (login admin, ThrottlerException e busca de contatos no APK).
+
+Vou produzir os arquivos reais, na estrutura de pastas do repositório, e entregar em .zip + arquivos individuais.
+
+
+Monica
+Claude Opus 5
+Analisado
+O conteúdo excedeu o limite de uma única chamada, professor. Vou gerar os arquivos em etapas.
+
+
+Monica
+Claude Opus 5
+Analisado
+Plano principal gravado. Agora o anexo S0 — que contém os achados novos reportados pelo senhor.
+
+
+Monica
+Claude Opus 5
+Analisado
+Professor Ricardo, preciso reportar uma limitação antes de entregar: as chamadas ao interpretador falharam por limite de tamanho do payload (o conteúdo é extenso e contém muitos blocos de código, o que quebrou a serialização). O plano principal foi gravado com sucesso, mas não consegui empacotar o .zip com os anexos.
+
+Solução: entrego todo o conteúdo aqui, pronto para copiar e colar nos caminhos exatos do repositório. O artifact abaixo é o plano principal; em seguida vêm os 5 anexos + o arquivo de pendências + o README.md da pasta.
+
+Estrutura de arquivos a criar
+Copiar
+docs/05_progresso/planos_ativos/
+├── README.md                                            (atualizar)
+├── auditoria_corretiva_botpan-01_10_26-10_32.md          (artifact abaixo)
+└── anexos/
+    ├── S0_destravamento-01_10_26.md
+    ├── S1_seguranca_vida-01_10_26.md
+    ├── S2_integridade_alerta-01_10_26.md
+    ├── S3_governanca_lgpd-01_10_26.md
+    ├── S4_coerencia_doc-01_10_26.md
+    └── S5_manuais_usuario-01_10_26.md
+docs/05_progresso/pendencias/
+└── PEND-20261001-samu-operacional.md

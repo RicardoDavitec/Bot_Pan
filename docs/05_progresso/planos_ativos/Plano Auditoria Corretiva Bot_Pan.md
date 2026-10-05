@@ -1,0 +1,337 @@
+# Plano: Auditoria Corretiva Bot_Pan - Onda 0 + 5 Ondas
+
+> Criado: 01/10/2026 10:32 · Modulo: `geral` (backend + web + mobile)
+> Arquivo: `auditoria_corretiva_botpan-01_10_26-10_32.md`
+> Requisitos: `docs/01_requisitos/DOMINIO_REGRAS_NEGOCIO.md` (consolidar em S4.P1)
+> Evidencia: leitura integral de `panic-events.service.ts`, `auth/profile.ts`, `auth/auth.constants.ts`,
+> `panic-events/panic-event-code.ts`, `panic-event-room.rules.ts`, `panic-event-room.service.ts` (parcial),
+> `panic-events.controller.ts` (parcial), `prisma/schema.prisma` (parcial), `ARQUITETURA.md`, `README.md`,
+> mais achados de teste manual de 01/10/2026 (painel web e APK).
+
+---
+
+
+
+## DECISAO PENDENTE - linha de producao
+
+A regra `.cursor/rules/planos-linha-producao.mdc` declara linha vigente: **OSRM + rastro Bot_Pan**.
+Este plano nao foi declarado vigente. Pela SKILL `documente-o-plano`, so pode permanecer em
+`planos_ativos/` se for (a) a nova linha vigente ou (b) segunda linha concorrente e explicita.
+
+
+| Opcao               | Significado                            | Acao                                                                                                                           |
+| ------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **A** (recomendada) | Este plano passa a ser a linha vigente | `git mv docs/05_progresso/planos_ativos/<plano_osrm>.md docs/05_progresso/legados/` e mover anexos OSRM para `legados/anexos/` |
+| **B**               | Segunda linha concorrente e explicita  | Manter ambos; registrar a concorrencia no `planos_ativos/README.md`                                                            |
+| **C**               | Apenas insumo                          | `git mv` deste plano + anexos para `docs/05_progresso/legados/`                                                                |
+
+
+> Justificativa de A: S0 contem bloqueadores que impedem o proprio ciclo de teste; S1 contem risco a vida
+> e exposicao de dado sensivel. Ambos precedem o refinamento de rastro OSRM, parcialmente absorvido por
+> S2.P4 e S2.P7.
+
+---
+
+
+
+## Objetivo
+
+Corrigir, em ordem de risco, os 39 achados da auditoria (SUG-001..SUG-039), destravar os bloqueadores de
+teste de 01/10/2026 (login do painel, ThrottlerException, busca de contatos no APK), harmonizar codigo e
+documentacao, e publicar manual de usuario segmentado por perfil.
+
+**Principio transversal adotado:**
+
+> Nenhuma falha de infraestrutura, formatacao, relogio ou numeracao pode impedir a persistencia de um
+> pedido de socorro. Degradar o dado e aceitavel; perder o alerta nunca e.
+
+Governa SUG-001, SUG-030 e SUG-034.
+
+---
+
+
+
+## Requisitos de negocio (vinculo)
+
+- `docs/01_requisitos/` nao possui hoje documento consolidado de regras de negocio do Bot_Pan.
+- **ACAO (S4.P1):** publicar `docs/01_requisitos/DOMINIO_REGRAS_NEGOCIO.md` com RN-001..RN-041, cada uma
+com arquivo e trecho de codigo de origem.
+- Nenhuma RN foi inventada.
+- `ARQUITETURA.md` descreve 4 blocos; o codigo tem 17 dominios (defasagem de ~2 geracoes).
+
+---
+
+
+
+## Retificacoes da 1a rodada de auditoria
+
+
+| Item                                      | Veredito revisado                | Motivo                                                                                                                                                                                             |
+| ----------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SUG-006 notificacao sem rede de seguranca | Em grande parte **improcedente** | Existem `panicNotificationLog` e `panicEscalationLog` com `attemptType`, `stage`, `slaSeconds`, `scheduledFor`, dedupe `userId:phone`, SMS imediato paralelo ao push. Falta so o worker -> SUG-039 |
+| SUG-008 race em `locationTrail`           | **Parcialmente improcedente**    | `locationTrail: { push: [...] }` compila para `array_append` (atomico). Permanece: nao indexavel, crescimento sem limite                                                                           |
+| SUG-010 colisao de `publicCode`           | **Procedente por outro motivo**  | Ha mitigacao (count + findUnique + 5 tentativas). Defeito real: TOCTOU e regressao de `count` -> SUG-030                                                                                           |
+| SUG-011 subevento nao usado               | **Metade improcedente**          | `createSubEvent` existe e e usado como rastreio; o defeito e sobrescrever a origem -> SUG-031                                                                                                      |
+| SUG-001 `capturedAt` rejeitado            | **Confirmado e agravado**        | Rejeicao duplicada em `create()` e `createSubEvent()`; no subevento recusa atualizacao de GPS de vitima em movimento                                                                               |
+
+
+---
+
+
+
+## Inventario de achados por onda
+
+
+| Onda   | Fase | Achados                                    |
+| ------ | ---- | ------------------------------------------ |
+| Onda 0 | S0   | SUG-032, 033, 034, 035, 036                |
+| Onda 1 | S1   | SUG-001, 002, 003, 004, 014, 029, 030      |
+| Onda 2 | S2   | SUG-025, 026, 027, 031, 037, 039, 009      |
+| Onda 3 | S3   | SUG-028, 007, 012, 022, 023, 024           |
+| Onda 4 | S4   | SUG-015, 016, 017, 018, 019, 020, 021, 038 |
+| Onda 5 | S5   | Manuais por perfil                         |
+
+
+---
+
+
+
+## Organograma (resumo)
+
+
+| Code  | Titulo                                         | Status | Plan ini         | Plan fim         |
+| ----- | ---------------------------------------------- | ------ | ---------------- | ---------------- |
+| S0    | Destravamento imediato                         | [~]    | 2026-10-01 11:00 | 2026-10-03 18:00 |
+| S0.P1 | Login admin negado (SUG-032)                   | [x]    | 2026-10-01 11:00 | 2026-10-01 16:00 |
+| S0.P2 | ThrottlerException no login (SUG-033)          | [x]    | 2026-10-01 16:00 | 2026-10-02 12:00 |
+| S0.P3 | Busca por similaridade (SUG-034)               | [ ]    | 2026-10-02 13:00 | 2026-10-02 18:00 |
+| S0.P4 | Quota de busca x limite de vinculos (SUG-035)  | [ ]    | 2026-10-03 09:00 | 2026-10-03 13:00 |
+| S0.P5 | Busca estendida ao SIGS por checkbox (SUG-036) | [ ]    | 2026-10-03 13:00 | 2026-10-03 18:00 |
+| S1    | Onda 1 - Seguranca e vida                      | [ ]    | 2026-10-06 09:00 | 2026-10-10 18:00 |
+| S1.P1 | Nunca recusar por relogio (SUG-001)            | [ ]    | 2026-10-06 09:00 | 2026-10-06 14:00 |
+| S1.P2 | Audio autenticado (SUG-002)                    | [ ]    | 2026-10-06 14:00 | 2026-10-07 18:00 |
+| S1.P3 | Host Header Injection (SUG-003)                | [ ]    | 2026-10-08 09:00 | 2026-10-08 12:00 |
+| S1.P4 | Allowlist + MIME real (SUG-004)                | [ ]    | 2026-10-08 13:00 | 2026-10-08 18:00 |
+| S1.P5 | Volume Docker para uploads (SUG-014)           | [ ]    | 2026-10-09 09:00 | 2026-10-09 13:00 |
+| S1.P6 | accountStatus no acionamento (SUG-029)         | [ ]    | 2026-10-09 13:00 | 2026-10-09 18:00 |
+| S1.P7 | publicCode atomico (SUG-030)                   | [ ]    | 2026-10-10 09:00 | 2026-10-10 18:00 |
+| S2    | Onda 2 - Integridade do alerta                 | [ ]    | 2026-10-13 09:00 | 2026-10-24 18:00 |
+| S2.P1 | Visualizar != reconhecer (SUG-025)             | [ ]    | 2026-10-13 09:00 | 2026-10-15 18:00 |
+| S2.P2 | getNotificationStatus honesto (SUG-026)        | [ ]    | 2026-10-16 09:00 | 2026-10-17 18:00 |
+| S2.P3 | IMPORTADO nao fecha a sala (SUG-027)           | [ ]    | 2026-10-20 09:00 | 2026-10-21 13:00 |
+| S2.P4 | Imutabilidade da origem (SUG-031)              | [ ]    | 2026-10-21 13:00 | 2026-10-22 18:00 |
+| S2.P5 | Auditoria e coerencia fisica (SUG-037)         | [ ]    | 2026-10-23 09:00 | 2026-10-23 13:00 |
+| S2.P6 | Worker de escalonamento SLA (SUG-039)          | [ ]    | 2026-10-23 13:00 | 2026-10-24 13:00 |
+| S2.P7 | SSE multi-replica (SUG-009)                    | [ ]    | 2026-10-24 13:00 | 2026-10-24 18:00 |
+| S3    | Onda 3 - Governanca e LGPD                     | [ ]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
+| S3.P1 | Historico anterior ao vinculo (SUG-028)        | [ ]    | 2026-10-27 09:00 | 2026-10-28 18:00 |
+| S3.P2 | Default PENDING e aprovacao (SUG-007)          | [ ]    | 2026-10-29 09:00 | 2026-10-30 18:00 |
+| S3.P3 | email/cpf opcionais (SUG-012)                  | [ ]    | 2026-11-03 09:00 | 2026-11-04 18:00 |
+| S3.P4 | Consentimento e retencao (SUG-022/023)         | [ ]    | 2026-11-05 09:00 | 2026-11-06 18:00 |
+| S3.P5 | Auditoria com origem (SUG-024)                 | [ ]    | 2026-11-07 09:00 | 2026-11-07 18:00 |
+| S4    | Onda 4 - Coerencia codigo x doc                | [ ]    | 2026-11-10 09:00 | 2026-11-21 18:00 |
+| S4.P1 | Publicar DOMINIO_REGRAS_NEGOCIO.md             | [ ]    | 2026-11-10 09:00 | 2026-11-12 18:00 |
+| S4.P2 | Reescrever ARQUITETURA.md                      | [ ]    | 2026-11-13 09:00 | 2026-11-14 18:00 |
+| S4.P3 | recognizedAt -> acknowledgedAt (SUG-015)       | [ ]    | 2026-11-17 09:00 | 2026-11-18 13:00 |
+| S4.P4 | Constantes, enums, indices (016/017/020/021)   | [ ]    | 2026-11-18 13:00 | 2026-11-19 18:00 |
+| S4.P5 | Separar criacao x upload de audio (SUG-019)    | [ ]    | 2026-11-20 09:00 | 2026-11-20 18:00 |
+| S4.P6 | Decisao: cuidador pode acionar? (SUG-018)      | [ ]    | 2026-11-21 09:00 | 2026-11-21 18:00 |
+| S5    | Onda 5 - Manuais por perfil                    | [ ]    | 2026-11-24 09:00 | 2026-12-05 18:00 |
+| S5.P1 | Manual Titular Panico                          | [ ]    | 2026-11-24 09:00 | 2026-11-26 18:00 |
+| S5.P2 | Manual Titular Saude                           | [ ]    | 2026-11-27 09:00 | 2026-11-30 18:00 |
+| S5.P3 | Manual Contato de Confianca                    | [ ]    | 2026-12-01 09:00 | 2026-12-02 13:00 |
+| S5.P4 | Manual Cuidador                                | [ ]    | 2026-12-02 13:00 | 2026-12-03 18:00 |
+| S5.P5 | Manual Operador e Admin Master                 | [ ]    | 2026-12-04 09:00 | 2026-12-05 18:00 |
+
+
+---
+
+
+
+## Fases e tarefas
+
+
+
+### S0 - Destravamento imediato (bloqueadores de teste)
+
+- [ ] **S0** Destravamento imediato
+  Remover os tres bloqueadores reportados em 01/10/2026 que impedem o proprio ciclo de teste: acesso ao
+  painel web (`admin@admin.admin` negado e depois `ThrottlerException: Too Many Requests`) e o fluxo
+  "Adicionar contato" do APK (busca sem similaridade, quota de busca bloqueando a insercao dos tres
+  contatos e ausencia de fallback para o SIGS).
+  Aceite: login admin funcional em ambiente reinicializado sem bloqueio por rate limit; busca por nome
+  parcial e acentuado retornando resultados; tres contatos inseriveis sem erro de quota; checkbox de busca
+  SIGS operando como feature flag por usuario.
+  Detalhe: `[anexos/S0_destravamento-01_10_26.md](./anexos/S0_destravamento-01_10_26.md)`
+  - [x] **S0.P1** Login admin negado (SUG-032)
+    Criterio: diagnostico SQL conclusivo (hash, normalizacao de e-mail, accountStatus); seed idempotente;
+    log interno com motivo distinto e mensagem generica ao cliente.
+  - [x] **S0.P2** ThrottlerException no login (SUG-033)
+    Criterio: `trust proxy` habilitado; tracker por `ip+email`; login bem-sucedido zera contador;
+    `Retry-After` exibido na UI; limite relaxado por variavel de ambiente em dev.
+  - [ ] **S0.P3** Busca por similaridade (SUG-034)
+    Criterio: extensoes `pg_trgm` e `unaccent` instaladas; indice GIN criado; "jose silva" encontra
+    "Jose da Silva"; ranking por similaridade decrescente.
+  - [ ] **S0.P4** Quota de busca x limite de vinculos (SUG-035)
+    Criterio: quota de busca nao impede convite nem vinculo; codigos de erro distintos; tres contatos
+    inseriveis.
+  - [ ] **S0.P5** Busca estendida ao SIGS por checkbox (SUG-036)
+    Criterio: flag `sigsSearchEnabled` persistida; timeout 2500 ms; circuit breaker; retorno minimizado
+    (nome e CPF mascarado); `ContactSearchLog.source = 'SIGS'`.
+
+
+
+### S1 - Onda 1 - Seguranca e vida
+
+- [ ] **S1** Seguranca e vida
+  Correcoes pontuais de baixo risco de regressao e impacto maximo: deixar de recusar acionamento por
+  desvio de relogio, fechar a exposicao publica do audio ambiente da vitima, eliminar Host Header
+  Injection, validar o arquivo recebido, persistir o audio fora do ciclo de vida do container e impedir
+  que conta inativa acione o SAMU municipal.
+  Aceite: nenhum caminho de `create()` ou `createSubEvent()` retorna erro por relogio; audio inacessivel
+  sem token com vinculo; `BASE_URL` obrigatoria em producao; upload de `.svg` ou `.html` rejeitado com
+  415; audio sobrevive a `docker compose up --build`; titular PENDING, REJECTED ou INACTIVE recebe 403.
+  Detalhe: `[anexos/S1_seguranca_vida-01_10_26.md](./anexos/S1_seguranca_vida-01_10_26.md)`
+  - [ ] **S1.P1** Nunca recusar por relogio (SUG-001)
+    Criterio: `capturedAt` clampado ao horario do servidor; `capturedAtDeviceRaw` e `clockSkewS`
+    persistidos; auditoria `clock_skew_detected`; remocao das duas guardas que lancam excecao.
+  - [ ] **S1.P2** Audio autenticado (SUG-002)
+    Criterio: `/uploads` fora do servir estatico; `GET /panic-events/:id/audio` com verificacao de
+    vinculo (titular, contato ATIVO, cuidador do HEALTH, staff, SAMU M2M); cada escuta em `AuditLog`.
+  - [ ] **S1.P3** Host Header Injection (SUG-003)
+    Criterio: `BASE_URL` como unica fonte; boot falha em producao se ausente; `X-Forwarded-Host` ignorado.
+  - [ ] **S1.P4** Allowlist e MIME real (SUG-004)
+    Criterio: extensao derivada do MIME validado; nome por UUID sem herdar nada do cliente; 415 para tipo
+    nao suportado; limite de 15 MB mantido.
+  - [ ] **S1.P5** Volume Docker para uploads (SUG-014)
+    Criterio: volume nomeado em `docker-compose.yml`; teste de restart preservando o arquivo; politica de
+    retencao documentada.
+  - [ ] **S1.P6** accountStatus no acionamento (SUG-029)
+    Criterio: `canTriggerOwnAlert` exige ACTIVE; `JwtAuthGuard` valida status globalmente; refresh tokens
+    revogados ao desativar ou rejeitar conta.
+  - [ ] **S1.P7** publicCode atomico (SUG-030)
+    Criterio: tabela `panic_code_counter` com UPSERT atomico; retry em `P2002` na criacao; fallback
+    irrecusavel; teste de 50 acionamentos simultaneos sem 500 e sem duplicata.
+
+
+
+### S2 - Onda 2 - Integridade do alerta
+
+- [ ] **S2** Integridade do alerta
+  Corrigir a cadeia logica que hoje pode marcar um evento como atendido sem que ninguem o atenda: separar
+  visualizacao de reconhecimento, tratar `REJECTED`, dizer a verdade a vitima sobre a entrega das
+  notificacoes, impedir que a importacao pelo SAMU silencie a sala, preservar a coordenada de origem do
+  acionamento e ativar o worker de escalonamento por SLA que a modelagem ja preve.
+  Aceite: abrir a tela nao altera `status`; `REJECTED` sem outro reconhecimento devolve o evento a OPEN e
+  escala; `getNotificationStatus` reflete `panicNotificationLog`; sala escrevivel em IMPORTADO; campos
+  `trigger*` imutaveis; alerta sem reconhecimento em 60 s escala ao operador.
+  Detalhe: `[anexos/S2_integridade_alerta-01_10_26.md](./anexos/S2_integridade_alerta-01_10_26.md)`
+  - [ ] **S2.P1** Visualizar != reconhecer (SUG-025)
+    Criterio: `markAsRead` nao toca `status`, grava `firstViewedAt`; `acknowledgeAlert` e autoridade unica
+    sobre ACKNOWLEDGED; `REJECTED` sem outro ack rebaixa para OPEN e escala ao operador.
+  - [ ] **S2.P2** getNotificationStatus honesto (SUG-026)
+    Criterio: `received: true` literal removido; `deliveryStatus` derivado dos logs; UI mostra falha por
+    canal e orienta ligar 190 ou 192.
+  - [ ] **S2.P3** IMPORTADO nao fecha a sala (SUG-027)
+    Criterio: eixo `samuStatus` separado de `status`; `canWriteRoom` aceita IN_PROGRESS; `listRooms`
+    ajustado; `markImportedBySamu` nunca rebaixa ACKNOWLEDGED.
+  - [ ] **S2.P4** Imutabilidade da origem (SUG-031)
+    Criterio: `triggerLatitude`, `triggerLongitude`, `triggerCapturedAt` e `triggerAddress*` nunca
+    atualizados; `last*` para posicao corrente; endereco de origem preservado.
+  - [ ] **S2.P5** Auditoria e coerencia fisica no rastreio (SUG-037)
+    Criterio: `createSubEvent` chama `auditService`; ponto com velocidade implicita acima de 200 km/h
+    gravado com flag `suspect` e sinalizado no painel.
+  - [ ] **S2.P6** Worker de escalonamento SLA (SUG-039)
+    Criterio: cron a cada 15 s; backoff exponencial; escalonamento contato -> operador -> 192;
+    `panicEscalationLog` alimentado com `stage` e `slaSeconds`.
+  - [ ] **S2.P7** SSE multi-replica (SUG-009)
+    Criterio: barramento `LISTEN/NOTIFY` do PostgreSQL ou Redis Pub/Sub; `Last-Event-ID`; polling de
+    reconciliacao de 30 s no painel.
+
+
+
+### S3 - Onda 3 - Governanca, privacidade e LGPD
+
+- [ ] **S3** Governanca, privacidade e LGPD
+  Fechar o vazamento retroativo de historico e de dado sensivel para contatos recem-vinculados, instituir
+  trilha de aprovacao de conta, destravar o cadastro assistido de pessoas sem e-mail ou CPF, e
+  instrumentar consentimento, retencao e auditoria com origem - insumos diretos do RIPD.
+  Aceite: contato acessa somente eventos posteriores ao aceite do vinculo; `cpf` e `email` fora do payload
+  destinado a contato; conta nova nasce PENDING com `approvedById`; campos de consentimento populados;
+  expurgo automatizado de `ContactSearchLog`.
+  Detalhe: `[anexos/S3_governanca_lgpd-01_10_26.md](./anexos/S3_governanca_lgpd-01_10_26.md)`
+  - [ ] **S3.P1** Historico anterior ao vinculo (SUG-028)
+    Criterio: filtro `createdAt >= acceptedAt`; `contactFacingSelect` sem `cpf` e sem `email`; paginacao.
+  - [ ] **S3.P2** Default PENDING e trilha de aprovacao (SUG-007)
+    Criterio: `accountStatus @default(PENDING)`; `approvedById` e `approvedAt`; ACTIVE apenas por
+    ASSISTED_PANEL ou aprovacao de staff.
+  - [ ] **S3.P3** email e cpf opcionais (SUG-012)
+    Criterio: campos `String?` com unicidade parcial `WHERE ... IS NOT NULL`; `phone` como identificador
+    alternativo; CPF exigido so para TITULAR.
+  - [ ] **S3.P4** Consentimento e retencao (SUG-022/023)
+    Criterio: `consentVersion`, `consentAt`, `consentIp`, `dataRetentionUntil`, `anonymizedAt`; job de
+    expurgo de `ContactSearchLog` e de audios vencidos.
+  - [ ] **S3.P5** Auditoria com origem (SUG-024)
+    Criterio: `ip`, `userAgent` e `requestId` em `AuditLog`, propagados do middleware.
+
+
+
+### S4 - Onda 4 - Coerencia codigo x documentacao
+
+- [ ] **S4** Coerencia codigo x documentacao
+  Transformar as RN extraidas do codigo em fonte de verdade unica, reescrever a arquitetura para os 17
+  dominios reais, padronizar nomenclatura e eliminar numeros magicos e tipos divergentes.
+  Aceite: `DOMINIO_REGRAS_NEGOCIO.md` publicado e referenciado pelos testes; `ARQUITETURA.md` cobrindo
+  salas, cuidadores, estacoes e SIGS; `recognizedAt` renomeado; `Station.service` como enum.
+  Detalhe: `[anexos/S4_coerencia_doc-01_10_26.md](./anexos/S4_coerencia_doc-01_10_26.md)`
+  - [ ] **S4.P1** Publicar DOMINIO_REGRAS_NEGOCIO.md
+    Criterio: RN-001..RN-041 com arquivo e trecho de origem; revisado pelo professor Ricardo.
+  - [ ] **S4.P2** Reescrever ARQUITETURA.md
+    Criterio: 17 dominios documentados, incluindo salas, cuidadores, estacoes, SIGS e app-releases.
+  - [ ] **S4.P3** recognizedAt para acknowledgedAt (SUG-015)
+    Criterio: migration com alias temporario; web e mobile atualizados; nenhuma referencia remanescente.
+  - [ ] **S4.P4** Constantes, enums e indices (SUG-016/017/020/021)
+    Criterio: `PANIC_AUDIO_DURATION_S` em config; `Station.service` como enum; unicidade de
+    `Device.deviceIdentifier` conferida; campo `source` no ponto de rastro.
+  - [ ] **S4.P5** Separar criacao x upload de audio (SUG-019)
+    Criterio: `POST /panic-events` em JSON e `POST /panic-events/:id/audio` em multipart; alerta criado
+    antes do upload para nao depender de rede boa.
+  - [ ] **S4.P6** Decisao: cuidador pode acionar? (SUG-018)
+    Criterio: decisao registrada; se afirmativa, modelar `triggeredByUserId` distinto de `userId`.
+
+
+
+### S5 - Onda 5 - Manual de usuario segmentado
+
+- [ ] **S5** Manual de usuario segmentado
+  Publicar cinco manuais, um por perfil, porque cada perfil enxerga um sistema diferente e manual unico em
+  servico de emergencia nao e lido. Produzir somente depois de S1 e S2, para o manual nao nascer defasado.
+  Aceite: cinco manuais revisados, com linguagem para leigo, telas anotadas e secao "o que fazer se nao
+  funcionar"; versao resumida de uma pagina para impressao no cadastro assistido.
+  Detalhe: `[anexos/S5_manuais_usuario-01_10_26.md](./anexos/S5_manuais_usuario-01_10_26.md)`
+  - [ ] **S5.P1** Manual Titular Panico
+    Criterio: acionamento normal e camuflado, o que acontece apos apertar, como ler o status dos contatos.
+  - [ ] **S5.P2** Manual Titular Saude
+    Criterio: perfil de risco, modo saude no aparelho, vinculo SIGS, fluxo SAMU e protocolo.
+  - [ ] **S5.P3** Manual Contato de Confianca
+    Criterio: diferenca entre visualizar e reconhecer, como recusar, limites do que se pode ver.
+  - [ ] **S5.P4** Manual Cuidador
+    Criterio: vinculo com assistido, escopo HEALTH, agenda e mensagens diretas.
+  - [ ] **S5.P5** Manual Operador e Admin Master
+    Criterio: fila, reconhecimento, sala, importacao SAMU, estacoes, aprovacao de contas e auditoria.
+
+---
+
+
+
+## Pendencias para exportar ao samu-operacional
+
+Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
+
+---
+
+
+
+## Proximo passo sugerido
+
+Rodar `glpi-retro-scan` apos a decisao de linha de producao (nao executar sem pedido).
