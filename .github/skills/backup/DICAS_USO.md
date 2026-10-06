@@ -20,3 +20,6 @@
 ## Destino nesta maquina
 
 Padrao: **`F:\VS-WSL-Backup`** (WSL: `/mnt/f/VS-WSL-Backup`). Nao usar o drive **E:** quando F: estiver montado.
+## Entrada minima
+
+Opcional: informar se quer commit/push antes do backup.

@@ -6,3 +6,4 @@
 | [`legados/`](legados/) | Planos encerrados, substituídos ou paralelos |
 | [`geral/`](geral/) | Sessões (`SESSAO_*`), checklists, fluxos |
 | `frontend/`, `mobile/`, `infra/` | Notas de módulo (não são `planos_ativos`) |
+Pasta do esqueleto **pmf-dev-kit**. Substitua este README pelo conteúdo do produto ao aplicar o bootstrap.

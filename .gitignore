@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Dependencies
 node_modules/
 .pnpm-store/
@@ -57,3 +58,16 @@ fcm-service-account.json
 # Binarios de release mobile (locais; registrar SHA256 e REGISTRO_VERSOES.md)
 releases/mobile/**/*.apk
 releases/mobile/**/*.aab
+=======
+.glpi/state-project-*.json
+.glpi/project.yaml
+.glpi/workspace.yaml
+.glpi/instance.yaml
+**/__pycache__/
+*.pyc
+.env
+*.log
+docs/06_glpi/retro-scans/*.json
+docs/06_glpi/retro-scans/*.md
+!docs/06_glpi/retro-scans/README.md
+>>>>>>> api-vscode-glpi/main
