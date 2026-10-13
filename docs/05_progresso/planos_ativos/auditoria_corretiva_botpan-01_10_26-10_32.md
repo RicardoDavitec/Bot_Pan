@@ -220,6 +220,10 @@ com arquivo e trecho de codigo de origem.
     vazia) -> `null` (lista vazia) e conta falha no breaker; `op=starts` responde em ~0,2 s.
     Correcao: `starts` primeiro dentro do timeout e `contains` so se vier vazio e houver orcamento,
     sem contar "0 itens" como falha. Novo aceite com nome presente no SIGS e ausente na base local.
+    Correcao entregue 13/10/2026: `ContactsSigsSearchService` faz `op=starts` (2500 ms) e, se vazio e
+    restarem >= 800 ms, `op=contains` com o orcamento restante; falha/timeout do `contains` devolve
+    vazio sem contar no breaker. Spec +3 casos; jest `src/contacts` 43/43; tsc limpo. Aceite
+    (deploy + APK) adiado para o fechamento da S1 por decisao do PO: **PEND-20261013-001**.
 
 
 
@@ -233,6 +237,7 @@ com arquivo e trecho de codigo de origem.
   Aceite: nenhum caminho de `create()` ou `createSubEvent()` retorna erro por relogio; audio inacessivel
   sem token com vinculo; `BASE_URL` obrigatoria em producao; upload de `.svg` ou `.html` rejeitado com
   415; audio sobrevive a `docker compose up --build`; titular PENDING, REJECTED ou INACTIVE recebe 403.
+  Inclui no teste de fechamento da S1 o aceite da busca SIGS da S0.P5 (**PEND-20261013-001**).
   Detalhe: `[anexos/S1_seguranca_vida-01_10_26.md](./anexos/S1_seguranca_vida-01_10_26.md)`
   - [ ] **S1.P1** Nunca recusar por relogio (SUG-001)
     Criterio: `capturedAt` clampado ao horario do servidor; `capturedAtDeviceRaw` e `clockSkewS`

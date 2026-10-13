@@ -1,4 +1,9 @@
-import { ContactsSigsSearchService, maskCpf, SIGS_CONTACT_SEARCH_TIMEOUT_MS } from './contacts-sigs-search.service';
+import {
+  ContactsSigsSearchService,
+  maskCpf,
+  SIGS_CONTACT_SEARCH_TIMEOUT_MS,
+  SIGS_CONTAINS_MIN_BUDGET_MS,
+} from './contacts-sigs-search.service';
 import { ContactsService } from './contacts.service';
 
 /** S0.P5 (SUG-036): flag persistida, timeout 2500 ms, circuit breaker, retorno minimizado, log SIGS. */
@@ -27,8 +32,9 @@ describe('ContactsSigsSearchService (S0.P5)', () => {
       { ok: true, status: 200, data: { items: [sigsRow('JOSÉ DA SILVA', '12345678909'), sigsRow('MARIA SEM CPF')] } },
     ]);
     const out = await service.searchByName('jose silva');
+    expect(samuApi.fetchJson).toHaveBeenCalledTimes(1);
     expect(samuApi.fetchJson).toHaveBeenCalledWith(
-      expect.stringContaining('type=nome'),
+      expect.stringMatching(/type=nome.*op=starts/),
       undefined,
       SIGS_CONTACT_SEARCH_TIMEOUT_MS,
     );
@@ -57,7 +63,7 @@ describe('ContactsSigsSearchService (S0.P5)', () => {
   it('sucesso zera as falhas (circuito fecha)', async () => {
     const { service } = setupSigs([
       { ok: false, status: 500 },
-      { ok: true, status: 200, data: { items: [] } },
+      { ok: true, status: 200, data: { items: [sigsRow('B')] } },
       { ok: false, status: 500 },
       { ok: false, status: 500 },
     ]);
@@ -66,6 +72,53 @@ describe('ContactsSigsSearchService (S0.P5)', () => {
     await service.searchByName('c');
     await service.searchByName('d');
     expect(service.breakerOpen()).toBe(false);
+  });
+
+  it('starts vazio: tenta contains com o orçamento restante e usa o resultado', async () => {
+    const { service, samuApi } = setupSigs([
+      { ok: true, status: 200, data: { items: [sigsRow('ANA MARIA SOUZA', '12345678909')] } },
+    ]);
+    let now = 1_000;
+    service.clock = () => now;
+    samuApi.fetchJson.mockImplementationOnce(() => {
+      now += 200; // starts levou 200 ms
+      return Promise.resolve({ ok: true, status: 200, data: { items: [] } });
+    });
+    const out = await service.searchByName('maria souza');
+    expect(samuApi.fetchJson).toHaveBeenCalledTimes(2);
+    expect(samuApi.fetchJson).toHaveBeenLastCalledWith(
+      expect.stringMatching(/op=contains/),
+      undefined,
+      SIGS_CONTACT_SEARCH_TIMEOUT_MS - 200,
+    );
+    expect(out).toEqual([{ source: 'SIGS', name: 'ANA MARIA SOUZA', cpfMasked: '***.***.***-09' }]);
+  });
+
+  it('timeout do contains não conta falha no breaker: devolve vazio, não null', async () => {
+    const { service } = setupSigs([
+      { ok: true, status: 200, data: { items: [] } },
+      { ok: false, status: 408 },
+      { ok: true, status: 200, data: { items: [] } },
+      { ok: false, status: 408 },
+      { ok: true, status: 200, data: { items: [] } },
+      { ok: false, status: 408 },
+    ]);
+    expect(await service.searchByName('nome raro')).toEqual([]);
+    expect(await service.searchByName('nome raro')).toEqual([]);
+    expect(await service.searchByName('nome raro')).toEqual([]);
+    expect(service.breakerOpen()).toBe(false);
+  });
+
+  it('sem orçamento para o contains (starts lento): só o starts e devolve vazio', async () => {
+    const { service, samuApi } = setupSigs();
+    let now = 0;
+    service.clock = () => now;
+    samuApi.fetchJson.mockImplementationOnce(() => {
+      now += SIGS_CONTACT_SEARCH_TIMEOUT_MS - SIGS_CONTAINS_MIN_BUDGET_MS + 1;
+      return Promise.resolve({ ok: true, status: 200, data: { items: [] } });
+    });
+    expect(await service.searchByName('maria souza')).toEqual([]);
+    expect(samuApi.fetchJson).toHaveBeenCalledTimes(1);
   });
 });
 

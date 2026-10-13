@@ -34,6 +34,7 @@
 | PEND-20260925-007 | [ ] | mobile+backend | 2026-09-25 09:40 | — | Roadmap 6.3: SMS, wearable, dead-man, custodia ICP |
 | PEND-20260925-008 | [x] | web+backend | 2026-09-25 11:31 | 2026-09-25 13:45 | Cadastro publico: celular e perfil preferencial |
 | PEND-20260925-009 | [x] | backend+web | 2026-09-25 11:31 | 2026-09-25 13:45 | Aviso SMS e e-mail apos aprovar cadastro |
+| PEND-20261013-001 | [ ] | backend+mobile | 2026-10-13 14:58 | — | Aceite da busca SIGS (S0.P5) no fechamento da S1 |
 
 ## Pendências
 
@@ -337,6 +338,21 @@
   Evidência: `PATCH /users/:id/status` em `users.service.ts` sem notificação. SMS Twilio já existe (`SmsNotificationService`); **não há** envio de e-mail no backend. Tela: `apps/web/src/pages/admin/pending-users-page.tsx`. Pedido do operador 25/09/2026 11:31.
   Refs: **PEND-20260925-008** (celular no cadastro). Portal `/portal/app`.
   <!-- glpi: plan_start="2026-09-25 11:31" plan_end="2026-10-17 18:00" real_start="2026-09-25 13:32" real_end="2026-09-25 13:45" -->
+
+- [ ] **PEND-20261013-001** Aceite da busca SIGS (S0.P5) no fechamento da S1
+  Módulo: `backend+mobile`
+  Inserido em: `2026-10-13 14:58`
+  Corrigido em: `—`
+  Contexto: O aceite da S0.P5 reprovou em 13/10/2026. O diagnóstico achou o defeito: `op=contains` sem acerto leva 2,2–2,7 s no SIGS e estoura o timeout de 2500 ms justamente quando a base local vem vazia. A correção (`starts` primeiro, `contains` só com orçamento restante, sem contar "0 itens" no breaker) foi commitada sem deploy. Por decisão do PO, o teste roda junto com os testes de fechamento da S1.
+  Critério:
+  1. Deploy no VM067 com a correção; jest completo verde.
+  2. Titular com o checkbox SIGS ligado busca um nome presente no SIGS e ausente na base local (ex.: "Maria Aparecida"): o APK lista candidatos com nome e CPF mascarado em menos de 3 s.
+  3. Nome inexistente no SIGS volta vazio sem erro, e o log do backend não abre o circuito após 3 buscas assim.
+  4. `ContactSearchLog` registra `source = 'SIGS'` nessas buscas. Respeitar a quota de 2 buscas a cada 15 min por titular.
+  5. Com o aceite OK, marcar **S0.P5** e **S0** `[x]` no plano vigente.
+  Evidência: diagnóstico na S0.P5 de `docs/05_progresso/planos_ativos/auditoria_corretiva_botpan-01_10_26-10_32.md`; `apps/backend/src/contacts/contacts-sigs-search.service.ts`; spec `contacts-sigs-search.spec.ts` (43/43 em `src/contacts`).
+  Refs: S0.P5 (SUG-036) e fechamento da S1 da Auditoria Corretiva.
+  <!-- glpi: plan_start="2026-10-13 14:58" plan_end="2026-10-23 18:00" -->
 
 ## Histórico (concluídas)
 
