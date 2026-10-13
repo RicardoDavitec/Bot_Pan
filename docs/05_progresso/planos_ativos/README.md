@@ -6,7 +6,7 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 
 | Documento | Papel |
 |-----------|--------|
-| [`auditoria_corretiva_botpan-01_10_26-10_32.md`](auditoria_corretiva_botpan-01_10_26-10_32.md) | **Linha 1 (vigente desde 13/10/2026, decisão A)** — Auditoria corretiva S0–S5: **S0 `[~]`** (S0.P1–P4 `[x]`; **S0.P5 `[~]`** busca SIGS reprovada no aceite 13/10) · S1–S5 `[ ]`. Próximo: **S0.P5** diagnóstico da busca SIGS |
+| [`auditoria_corretiva_botpan-01_10_26-10_32.md`](auditoria_corretiva_botpan-01_10_26-10_32.md) | **Linha 1 (vigente desde 13/10/2026, decisão A)** — Auditoria corretiva S0–S5: **S0 `[~]`** (S0.P1–P4 `[x]`; **S0.P5 `[~]`** busca SIGS reprovada no aceite 13/10) · S1–S5 `[ ]`. Próximo: **S0.P5** correção do timeout da busca SIGS (`contains` lento) |
 | [`refinamento_cadastro_sigs_perfis-18_09_26-09_53.md`](refinamento_cadastro_sigs_perfis-18_09_26-09_53.md) | **Linha 2 (concorrente explícita)** — **RF1–RF5 `[x]`** (opção B SIGS; APK vc51) |
 | [`contingencia_operadores_cuidador_chat-21_09_26-11_57.md`](contingencia_operadores_cuidador_chat-21_09_26-11_57.md) | **Linha 3 (concorrente explícita)** — **CO0–CO2 `[x]`** · **CO3 `[~]`** (CO3.P5 chat APK = PEND-20260922-002) |
 | [`sala_mensagens_evento_socorro-22_09_26-15_06.md`](sala_mensagens_evento_socorro-22_09_26-15_06.md) | **Linha 4 (concorrente explícita)** — **SL0–SL3 `[x]`** · **SL4 `[~]`** · pendências 009–012 no código 24/09 · mural SAMU em **PEND-20260923-002** |

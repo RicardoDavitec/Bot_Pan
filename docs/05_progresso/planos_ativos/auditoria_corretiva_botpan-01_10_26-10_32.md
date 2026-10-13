@@ -210,9 +210,16 @@ com arquivo e trecho de codigo de origem.
     Aceite 13/10/2026: **reprovado** — busca no SIGS nao retorna no APK. Backend no ar com
     `samuIntegration=on`, jest 39/39 e M2M `samu-operacional` sincronizado, mas o log do backend nao
     registra nenhuma chamada `ContactsSigsSearchService` (nem falha nem breaker): o fallback nao
-    chegou a disparar. Investigar: APK sem o build novo, checkbox nao enviado/persistido
-    (`sigs_search_enabled`), base local nao vazia bloqueando o fallback, ou escopo M2M sem
-    `sigs`. Pendente: diagnostico e correcao, depois novo aceite.
+    chegou a disparar.
+    Diagnostico 13/10/2026 14:50: checkbox OK (`glaucia@teste.com` com `sigs_search_enabled=t`); M2M
+    OK (token 150 ms; mapeamento `displayName`/`nome`/`cpf` confere). As buscas do teste nunca
+    passaram pelo fallback: as de 12:27/13:50 UTC rodaram no backend antigo (antes do deploy das
+    16:25 UTC) e as de 17:40 ("Jose silva") tiveram 2 resultados locais. "Hugo Cesar Junqueira" nao
+    existe no SIGS (nenhuma variante). **Defeito real:** `op=contains` sem acerto leva 2,2–2,7 s
+    no SIGS (varredura), estourando o timeout de 2500 ms justamente no caso do fallback (base local
+    vazia) -> `null` (lista vazia) e conta falha no breaker; `op=starts` responde em ~0,2 s.
+    Correcao: `starts` primeiro dentro do timeout e `contains` so se vier vazio e houver orcamento,
+    sem contar "0 itens" como falha. Novo aceite com nome presente no SIGS e ausente na base local.
 
 
 
