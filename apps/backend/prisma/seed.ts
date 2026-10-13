@@ -133,11 +133,19 @@ async function seedTestProfiles() {
       state: 'SP',
       sigsMatricula: p.sigsMatricula ?? null,
     };
-    const user = await prisma.user.upsert({
-      where: { email },
-      create: { ...data, email, cpf: `900000000${seq}` },
-      update: data,
-    });
+    const cpf = `900000000${seq}`;
+    // Upsert manual: se o e-mail nao existe mas o CPF sim (residuo de teste manual na base
+    // descartavel), adota a linha existente — preserva o id e os vinculos ja criados no UAT.
+    const byEmail = await prisma.user.findUnique({ where: { email } });
+    const byCpf = byEmail ? null : await prisma.user.findUnique({ where: { cpf } });
+    if (byCpf) {
+      console.warn(`[seed] cpf ${cpf} em uso por ${byCpf.email}: adotando como ${email}`);
+    }
+    const user = byEmail
+      ? await prisma.user.update({ where: { id: byEmail.id }, data })
+      : byCpf
+        ? await prisma.user.update({ where: { id: byCpf.id }, data: { ...data, email } })
+        : await prisma.user.create({ data: { ...data, email, cpf } });
     ids.set(p.key, user.id);
     if (p.role === 'CUIDADOR') {
       await prisma.caregiverProfile.upsert({ where: { userId: user.id }, create: { userId: user.id }, update: {} });
