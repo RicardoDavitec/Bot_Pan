@@ -6,12 +6,14 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 
 | Documento | Papel |
 |-----------|--------|
-| [`auditoria_corretiva_botpan-01_10_26-10_32.md`](auditoria_corretiva_botpan-01_10_26-10_32.md) | **Linha 1 (vigente desde 13/10/2026, decisão A)** — Auditoria corretiva S0–S5: **S0 `[~]`** (S0.P1–P2 `[x]`; **S0.P3–P5 `[ ]`**) · S1–S5 `[ ]`. Próximo: **S0.P3** busca por similaridade |
+| [`auditoria_corretiva_botpan-01_10_26-10_32.md`](auditoria_corretiva_botpan-01_10_26-10_32.md) | **Linha 1 (vigente desde 13/10/2026, decisão A)** — Auditoria corretiva S0–S5: **S0 `[~]`** (S0.P1–P4 `[x]`; **S0.P5 `[~]`** busca SIGS reprovada no aceite 13/10) · S1–S5 `[ ]`. Próximo: **S0.P5** diagnóstico da busca SIGS |
 | [`refinamento_cadastro_sigs_perfis-18_09_26-09_53.md`](refinamento_cadastro_sigs_perfis-18_09_26-09_53.md) | **Linha 2 (concorrente explícita)** — **RF1–RF5 `[x]`** (opção B SIGS; APK vc51) |
 | [`contingencia_operadores_cuidador_chat-21_09_26-11_57.md`](contingencia_operadores_cuidador_chat-21_09_26-11_57.md) | **Linha 3 (concorrente explícita)** — **CO0–CO2 `[x]`** · **CO3 `[~]`** (CO3.P5 chat APK = PEND-20260922-002) |
 | [`sala_mensagens_evento_socorro-22_09_26-15_06.md`](sala_mensagens_evento_socorro-22_09_26-15_06.md) | **Linha 4 (concorrente explícita)** — **SL0–SL3 `[x]`** · **SL4 `[~]`** · pendências 009–012 no código 24/09 · mural SAMU em **PEND-20260923-002** |
 | [`correcao_perfis_contato_cuidador-29_09_26-16_47.md`](correcao_perfis_contato_cuidador-29_09_26-16_47.md) | **Linha 5 (concorrente explícita)** — **PF0–PF4, PF6 `[x]`** · **PF5 `[ ]`** (distribuição controlada do APK) · **PF7 `[~]`** (PF7.P2 `[x]`; faltam UAT PF7.P1 e arquivamento PF7.P3). Revisa CO1.P1 (opção A → B) |
 | [`anexos/`](anexos/) | `S0`–`S5` (auditoria) · `RF1` · `RF3`–`RF5` · `CO1`–`CO4` · `SL1_sala_evento_socorro-22_09_26.md` · `PF0`, `PF3`–`PF6` |
+
+**Nesta sessão (13/10/2026 14:45):** deploy S0 na VM067 OK após fix de import circular `SamuModule` (`36d2474`). Aceite: busca por similaridade (S0.P3) aprovada; busca SIGS (S0.P5) não retorna — sem chamada SIGS no log. Achado fora da S0: `GET /stations/me` → 500 (`Unknown field active` em `User`).
 
 **Nesta sessão (13/10/2026):** decisão A da linha de produção — Auditoria Corretiva vira a linha vigente e OSRM + rastro (PR/PH) é arquivado em [`../legados/`](../legados/). Plano GLPI F/S/P removido desta pasta (fonte no pmf-dev-kit). GLPI: validador de árvore F/S/P (`tools/glpi/bin/glpi-tree-validate`, commit `6935d84`) e sync `origin`/`gitness` — [`SESSAO_2026-10-13_linha_producao_auditoria_glpi.md`](../geral/SESSAO_2026-10-13_linha_producao_auditoria_glpi.md).
 

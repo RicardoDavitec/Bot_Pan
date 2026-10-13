@@ -110,9 +110,9 @@ com arquivo e trecho de codigo de origem.
 | S0    | Destravamento imediato                         | [~]    | 2026-10-01 11:00 | 2026-10-03 18:00 |
 | S0.P1 | Login admin negado (SUG-032)                   | [x]    | 2026-10-01 11:00 | 2026-10-01 16:00 |
 | S0.P2 | ThrottlerException no login (SUG-033)          | [x]    | 2026-10-01 16:00 | 2026-10-02 12:00 |
-| S0.P3 | Busca por similaridade (SUG-034)               | [ ]    | 2026-10-02 13:00 | 2026-10-02 18:00 |
-| S0.P4 | Quota de busca x limite de vinculos (SUG-035)  | [ ]    | 2026-10-03 09:00 | 2026-10-03 13:00 |
-| S0.P5 | Busca estendida ao SIGS por checkbox (SUG-036) | [ ]    | 2026-10-03 13:00 | 2026-10-03 18:00 |
+| S0.P3 | Busca por similaridade (SUG-034)               | [x]    | 2026-10-02 13:00 | 2026-10-02 18:00 |
+| S0.P4 | Quota de busca x limite de vinculos (SUG-035)  | [x]    | 2026-10-03 09:00 | 2026-10-03 13:00 |
+| S0.P5 | Busca estendida ao SIGS por checkbox (SUG-036) | [~]    | 2026-10-03 13:00 | 2026-10-03 18:00 |
 | S1    | Onda 1 - Seguranca e vida                      | [ ]    | 2026-10-06 09:00 | 2026-10-10 18:00 |
 | S1.P1 | Nunca recusar por relogio (SUG-001)            | [ ]    | 2026-10-06 09:00 | 2026-10-06 14:00 |
 | S1.P2 | Audio autenticado (SUG-002)                    | [ ]    | 2026-10-06 14:00 | 2026-10-07 18:00 |
@@ -181,8 +181,9 @@ com arquivo e trecho de codigo de origem.
     "Jose da Silva"; ranking por similaridade decrescente.
     Entrega: migration `20261013120000_s0p3_unaccent_busca_nome` (unaccent de verdade + REINDEX do
     GIN); seed com "José da Silva" e "José Silva Neto"; aceite no servidor em
-    `scripts/s0p3-aceite-busca-similaridade.sql`. `tsc` limpo. Aceite SQL pendente de execucao na
-    VM067 (fechamento da S0).
+    `scripts/s0p3-aceite-busca-similaridade.sql`. `tsc` limpo.
+    Aceite 13/10/2026 na VM067 (`scripts/deploy-s0-auditoria.sh`): SQL 6/6 ("jose silva" ->
+    José da Silva 0.786, José Silva Neto 0.688; controle negativo 0 linhas) e busca no APK OK.
   - [x] **S0.P4** Quota de busca x limite de vinculos (SUG-035)
     <!-- glpi: plan_start="2026-10-13 08:00:00" plan_end="2026-10-13 18:00:00" real_start="2026-10-13 08:09:40" real_end="2026-10-13 08:11:01" temporal_source="manual" -->
     Criterio: quota de busca nao impede convite nem vinculo; codigos de erro distintos; tres contatos
@@ -193,7 +194,7 @@ com arquivo e trecho de codigo de origem.
     `contacts-quota-s0p4.spec.ts`: quota esgotada nao impede convite nem vinculo e 3 contatos
     inseriveis em sequencia. Jest `src/contacts` 32/32; tsc backend limpo (erro mobile em
     `evento-salas.tsx` e pre-existente, linha SL).
-  - [x] **S0.P5** Busca estendida ao SIGS por checkbox (SUG-036)
+  - [~] **S0.P5** Busca estendida ao SIGS por checkbox (SUG-036)
     <!-- glpi: plan_start="2026-10-13 08:00:00" plan_end="2026-10-13 18:00:00" real_start="2026-10-13 08:11:20" real_end="2026-10-13 08:13:59" temporal_source="manual" -->
     Criterio: flag `sigsSearchEnabled` persistida; timeout 2500 ms; circuit breaker; retorno minimizado
     (nome e CPF mascarado); `ContactSearchLog.source = 'SIGS'`.
@@ -206,6 +207,12 @@ com arquivo e trecho de codigo de origem.
     `contacts-sigs-search.spec.ts` (flag, timeout, breaker, minimizacao, source). Jest
     `src/contacts` 40/40; tsc backend limpo; erros mobile pre-existentes (`buscar-cuidador.tsx`,
     `evento-salas.tsx`, linhas CO/SL). Aceite ponta a ponta na VM067 no fechamento da S0.
+    Aceite 13/10/2026: **reprovado** — busca no SIGS nao retorna no APK. Backend no ar com
+    `samuIntegration=on`, jest 39/39 e M2M `samu-operacional` sincronizado, mas o log do backend nao
+    registra nenhuma chamada `ContactsSigsSearchService` (nem falha nem breaker): o fallback nao
+    chegou a disparar. Investigar: APK sem o build novo, checkbox nao enviado/persistido
+    (`sigs_search_enabled`), base local nao vazia bloqueando o fallback, ou escopo M2M sem
+    `sigs`. Pendente: diagnostico e correcao, depois novo aceite.
 
 
 
