@@ -28,3 +28,4 @@ Registrar tentativas, falhas, diagnósticos e correções do projeto.
 - [Mobile alarme background FSI — Planos A–I e permissoes vc35 (mal sucedido)](TENTATIVA_2026-06-22_MOBILE_ALARM_BACKGROUND_FSI_PLANOS_A_I_VC35.md)
 - [Docker backend apt 404 bullseye-slim → bookworm-slim](TENTATIVA_2026-09-16_DOCKER_BACKEND_BULLSEYE_APT_404.md)
 - [APK vc51 — JSX inválido no ternário BOTH de profile.tsx](TENTATIVA_2026-09-18_APK_RF5_PROFILE_JSX_TERNARIO.md)
+- [e2e S0 — SamuModule com import circular (forwardRef AuthModule)](TENTATIVA_2026-10-13_E2E_SAMUMODULE_IMPORT_CIRCULAR_S0.md)
