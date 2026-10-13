@@ -175,9 +175,14 @@ com arquivo e trecho de codigo de origem.
   - [x] **S0.P2** ThrottlerException no login (SUG-033)
     Criterio: `trust proxy` habilitado; tracker por `ip+email`; login bem-sucedido zera contador;
     `Retry-After` exibido na UI; limite relaxado por variavel de ambiente em dev.
-  - [ ] **S0.P3** Busca por similaridade (SUG-034)
+  - [x] **S0.P3** Busca por similaridade (SUG-034)
+    <!-- glpi: plan_start="2026-10-13 08:00:00" plan_end="2026-10-13 18:00:00" real_start="2026-10-13 08:08:54" real_end="2026-10-13 08:09:23" temporal_source="manual" -->
     Criterio: extensoes `pg_trgm` e `unaccent` instaladas; indice GIN criado; "jose silva" encontra
     "Jose da Silva"; ranking por similaridade decrescente.
+    Entrega: migration `20261013120000_s0p3_unaccent_busca_nome` (unaccent de verdade + REINDEX do
+    GIN); seed com "José da Silva" e "José Silva Neto"; aceite no servidor em
+    `scripts/s0p3-aceite-busca-similaridade.sql`. `tsc` limpo. Aceite SQL pendente de execucao na
+    VM067 (fechamento da S0).
   - [ ] **S0.P4** Quota de busca x limite de vinculos (SUG-035)
     Criterio: quota de busca nao impede convite nem vinculo; codigos de erro distintos; tres contatos
     inseriveis.

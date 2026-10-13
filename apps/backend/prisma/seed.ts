@@ -100,6 +100,9 @@ const TEST_PROFILES: TestProfile[] = [
   { key: 'operador.saude', name: 'Operador Saude', role: 'OPERADOR', service: 'HEALTH', contact: false },
   { key: 'operador.ambos', name: 'Operador Ambos', role: 'OPERADOR', service: 'BOTH', contact: false },
   { key: 'master', name: 'Master Teste', role: 'ADMIN_MASTER', service: null, contact: false },
+  // S0.P3 (SUG-034): nomes reais para o aceite da busca por similaridade ("jose silva" -> "José da Silva").
+  { key: 'contato.jose', name: 'José da Silva', role: 'CONTATO', service: null, contact: true },
+  { key: 'titular.joseneto', name: 'José Silva Neto', role: 'TITULAR', service: 'PANIC', contact: false },
 ];
 
 async function seedTestProfiles() {
