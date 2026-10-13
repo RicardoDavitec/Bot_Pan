@@ -183,9 +183,16 @@ com arquivo e trecho de codigo de origem.
     GIN); seed com "José da Silva" e "José Silva Neto"; aceite no servidor em
     `scripts/s0p3-aceite-busca-similaridade.sql`. `tsc` limpo. Aceite SQL pendente de execucao na
     VM067 (fechamento da S0).
-  - [ ] **S0.P4** Quota de busca x limite de vinculos (SUG-035)
+  - [x] **S0.P4** Quota de busca x limite de vinculos (SUG-035)
+    <!-- glpi: plan_start="2026-10-13 08:00:00" plan_end="2026-10-13 18:00:00" real_start="2026-10-13 08:09:40" real_end="2026-10-13 08:11:01" temporal_source="manual" -->
     Criterio: quota de busca nao impede convite nem vinculo; codigos de erro distintos; tres contatos
     inseriveis.
+    Entrega: `CONTACT_ERROR` com codigos distintos (`SEARCH_QUOTA_EXCEEDED` 429, `CONTACT_ALREADY_LINKED`
+    409, `CONTACT_SELF`/`CONTACT_TARGET_NOT_FOUND`/`SEARCH_NAME_TOO_SHORT` 400) mantendo as mensagens;
+    `api.ts` propaga `code`/`status` (`ApiError`) e o APK chaveia por codigo (regex so fallback).
+    `contacts-quota-s0p4.spec.ts`: quota esgotada nao impede convite nem vinculo e 3 contatos
+    inseriveis em sequencia. Jest `src/contacts` 32/32; tsc backend limpo (erro mobile em
+    `evento-salas.tsx` e pre-existente, linha SL).
   - [ ] **S0.P5** Busca estendida ao SIGS por checkbox (SUG-036)
     Criterio: flag `sigsSearchEnabled` persistida; timeout 2500 ms; circuit breaker; retorno minimizado
     (nome e CPF mascarado); `ContactSearchLog.source = 'SIGS'`.

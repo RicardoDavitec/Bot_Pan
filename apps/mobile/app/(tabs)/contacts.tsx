@@ -207,7 +207,9 @@ export default function ContactsScreen() {
       setSearchesUsed((n) => n + 1);
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : 'Erro na busca';
-      if (/limite/i.test(message)) {
+      // S0.P4: chavear pelo código do backend; texto da mensagem só como fallback.
+      const code = (e as { code?: string } | null)?.code;
+      if (code === 'SEARCH_QUOTA_EXCEEDED' || /limite/i.test(message)) {
         setSearchesUsed(MAX_SEARCHES);
         openManual();
       }

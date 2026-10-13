@@ -28,12 +28,24 @@ const INVITE_NEUTRAL_MESSAGE = 'Convite enviado. A pessoa recebe o aviso por SMS
 
 export type ContactSearchResult = { id: string; name: string; city: string | null };
 
+/** S0.P4 (SUG-035): códigos de erro distintos no fluxo "Adicionar contato" (APK chaveia por `code`). */
+export const CONTACT_ERROR = {
+  SEARCH_QUOTA_EXCEEDED: 'SEARCH_QUOTA_EXCEEDED',
+  SEARCH_NAME_TOO_SHORT: 'SEARCH_NAME_TOO_SHORT',
+  CONTACT_SELF: 'CONTACT_SELF',
+  CONTACT_ALREADY_LINKED: 'CONTACT_ALREADY_LINKED',
+  CONTACT_TARGET_NOT_FOUND: 'CONTACT_TARGET_NOT_FOUND',
+} as const;
+
 /** Nome para busca: pelo menos duas palavras ou cinco letras. */
 export function normalizeSearchName(raw: string | undefined): string {
   const name = (raw ?? '').trim().replace(/\s+/g, ' ');
   const letters = name.replace(/[^\p{L}]/gu, '').length;
   if (name.split(' ').length < 2 && letters < 5) {
-    throw new BadRequestException('Digite pelo menos duas palavras ou cinco letras do nome.');
+    throw new BadRequestException({
+      code: CONTACT_ERROR.SEARCH_NAME_TOO_SHORT,
+      message: 'Digite pelo menos duas palavras ou cinco letras do nome.',
+    });
   }
   return name.slice(0, 120);
 }
@@ -153,7 +165,10 @@ export class ContactsService {
     });
     if (recent >= CONTACT_SEARCH_MAX_PER_WINDOW) {
       throw new HttpException(
-        'Limite de duas buscas atingido. Use a entrada manual do contato.',
+        {
+          code: CONTACT_ERROR.SEARCH_QUOTA_EXCEEDED,
+          message: 'Limite de duas buscas atingido. Use a entrada manual do contato.',
+        },
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
@@ -215,7 +230,12 @@ export class ContactsService {
       where: { id: dto.contactUserId, accountStatus: { in: ['ACTIVE', 'PENDING'] } },
       select: { id: true, phone: true },
     });
-    if (!target) throw new BadRequestException('Pessoa não encontrada');
+    if (!target) {
+      throw new BadRequestException({
+        code: CONTACT_ERROR.CONTACT_TARGET_NOT_FOUND,
+        message: 'Pessoa não encontrada',
+      });
+    }
     const link = await this.createPendingLink(ownerUserId, target.id, dto.displayName);
     await this.notifyLinkInvite(link.id, owner.name, target.phone, actorId ?? ownerUserId);
     return toContactView(link);
@@ -681,7 +701,10 @@ export class ContactsService {
 
   private async createPendingLink(ownerUserId: string, contactUserId: string, displayName?: string) {
     if (contactUserId === ownerUserId) {
-      throw new BadRequestException('Usuário não pode cadastrar a si mesmo como contato');
+      throw new BadRequestException({
+        code: CONTACT_ERROR.CONTACT_SELF,
+        message: 'Usuário não pode cadastrar a si mesmo como contato',
+      });
     }
 
     const open = await this.prisma.emergencyContact.findFirst({
@@ -689,7 +712,10 @@ export class ContactsService {
       select: { id: true },
     });
     if (open) {
-      throw new ConflictException('Esta pessoa já é seu contato ou tem convite pendente');
+      throw new ConflictException({
+        code: CONTACT_ERROR.CONTACT_ALREADY_LINKED,
+        message: 'Esta pessoa já é seu contato ou tem convite pendente',
+      });
     }
 
     try {
@@ -703,7 +729,10 @@ export class ContactsService {
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new ConflictException('Esta pessoa já é seu contato ou tem convite pendente');
+        throw new ConflictException({
+          code: CONTACT_ERROR.CONTACT_ALREADY_LINKED,
+          message: 'Esta pessoa já é seu contato ou tem convite pendente',
+        });
       }
       throw error;
     }

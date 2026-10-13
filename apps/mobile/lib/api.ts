@@ -208,6 +208,9 @@ async function attemptSilentReAuth(): Promise<string | null> {
   return null;
 }
 
+/** Erro de API com código legível por máquina (S0.P4) e status HTTP. */
+export type ApiError = Error & { code?: string; status?: number };
+
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = await getTokenAsync();
   const headers: Record<string, string> = {
@@ -280,7 +283,12 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
     if (res.status === 403 && err.code === 'PASSWORD_CHANGE_REQUIRED') {
       runPasswordChangeRequired();
     }
-    throw new Error(err.message || 'Erro na requisição');
+    // S0.P4: propagar o código de erro do backend (ex.: SEARCH_QUOTA_EXCEEDED) para a tela chavear
+    // por código, não por texto da mensagem.
+    const error = new Error(err.message || 'Erro na requisição') as ApiError;
+    if (typeof err.code === 'string') error.code = err.code;
+    error.status = res.status;
+    throw error;
   }
 
   const text = await res.text();
