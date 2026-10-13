@@ -42,6 +42,7 @@ const userSelect = {
   roomJoinEnabled: true,
   roomPrivateEnabled: true,
   sigsMatricula: true,
+  sigsSearchEnabled: true,
   createdAt: true,
 } as const;
 
@@ -395,6 +396,12 @@ export class UsersService {
     if (typeof body.roomPrivateEnabled === 'boolean') data.roomPrivateEnabled = body.roomPrivateEnabled;
     if (Object.keys(data).length === 0) return this.findOne(id);
     return this.prisma.user.update({ where: { id }, data, select: userSelect });
+  }
+
+  /** S0.P5 (SUG-036): checkbox "buscar também no SIGS" do próprio titular. */
+  async patchSigsSearchEnabled(id: string, enabled: unknown) {
+    if (typeof enabled !== 'boolean') return this.findOne(id);
+    return this.prisma.user.update({ where: { id }, data: { sigsSearchEnabled: enabled }, select: userSelect });
   }
 
   async roomToolOpenFor(user: {

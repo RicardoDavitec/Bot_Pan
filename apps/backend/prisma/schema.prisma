@@ -64,6 +64,7 @@ model User {
   state                  String?
   sigsMatricula          String?            @map("sigs_matricula")
   sigsCadastroImportedAt DateTime?          @map("sigs_cadastro_imported_at")
+  sigsSearchEnabled      Boolean            @default(false) @map("sigs_search_enabled")
   createdAt              DateTime           @default(now()) @map("created_at")
 
   emergencyContacts          EmergencyContact[]       @relation("OwnerContacts")
@@ -485,6 +486,7 @@ model ContactSearchLog {
   ownerUserId String   @map("owner_user_id")
   query       String
   resultCount Int      @map("result_count")
+  source      String   @default("LOCAL")
   createdAt   DateTime @default(now()) @map("created_at")
 
   owner User @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)

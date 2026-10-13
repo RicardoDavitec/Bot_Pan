@@ -210,6 +210,7 @@ export class AuthController {
       roomJoinEnabled: body?.roomJoinEnabled,
       roomPrivateEnabled: body?.roomPrivateEnabled,
     });
+    await this.usersService.patchSigsSearchEnabled(req.user.id, body?.sigsSearchEnabled);
     return this.presentUser(req.user.id);
   }
 

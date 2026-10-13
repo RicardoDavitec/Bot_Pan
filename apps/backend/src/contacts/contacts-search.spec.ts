@@ -37,7 +37,7 @@ describe('ContactsService.search (PF3.P1)', () => {
     ]);
     expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
     expect(prisma.contactSearchLog.create).toHaveBeenCalledWith({
-      data: { ownerUserId: 't1', query: 'maria souza', resultCount: 1 },
+      data: { ownerUserId: 't1', query: 'maria souza', resultCount: 1, source: 'LOCAL' },
     });
   });
 
@@ -45,7 +45,7 @@ describe('ContactsService.search (PF3.P1)', () => {
     const { service, prisma } = setup({ similar: [row('b', 'Mariana Souza'), row('c', 'Maria Sousa')] });
     const result = await service.search('t1', 'Maria Souza');
     expect(prisma.$queryRaw).toHaveBeenCalledTimes(2);
-    expect(result.map((r) => r.id)).toEqual(['b', 'c']);
+    expect(result.map((r) => ('id' in r ? r.id : null))).toEqual(['b', 'c']);
   });
 
   it('resultado nunca traz CPF, telefone ou e-mail', async () => {

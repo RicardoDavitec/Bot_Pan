@@ -57,6 +57,7 @@ export interface User {
   roomToolEnabled?: boolean;
   roomJoinEnabled?: boolean;
   roomPrivateEnabled?: boolean;
+  sigsSearchEnabled?: boolean;
   roomToolOpen?: boolean;
   cep?: string;
   street?: string;
@@ -566,7 +567,14 @@ export type MyContact = {
   expiresAt?: string | null;
 };
 
-export type ContactSearchResult = { id: string; name: string; city: string | null };
+/** S0.P5: itens locais têm `id`; candidatos do SIGS vêm sem conta (source 'SIGS', CPF mascarado). */
+export type ContactSearchResult = {
+  id?: string;
+  name: string;
+  city?: string | null;
+  source?: 'LOCAL' | 'SIGS';
+  cpfMasked?: string | null;
+};
 
 export type ContactPreview = { id: string; name: string; phone: string; email: string | null };
 

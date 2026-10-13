@@ -14,6 +14,7 @@ import { isTitular } from '../auth/profile';
 import { normalizePhoneDigits } from '../common/phone.util';
 import { UserMessageService } from '../notifications/user-message.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { ContactsSigsSearchService, SigsContactCandidate } from './contacts-sigs-search.service';
 import { CreateContactDto, InviteContactDto, UpdateContactDto } from './dto';
 import { LeaveContactRoleDto } from './dto/leave-contact-role.dto';
 
@@ -149,15 +150,21 @@ export class ContactsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly messages: UserMessageService,
+    private readonly sigsSearch?: ContactsSigsSearchService,
   ) {}
 
   /**
    * Busca por nome em toda a base ativa (exceto o próprio e quem já tem vínculo aberto):
    * exato sem acento/caixa primeiro; senão similaridade `pg_trgm`. No máximo duas buscas
    * por titular a cada 15 min. Devolve só nome e município.
+   * S0.P5: sem resultado local e checkbox `sigsSearchEnabled` ligado, cai no SIGS
+   * (nome + CPF mascarado) e o log sai com `source = 'SIGS'`.
    */
-  async search(ownerUserId: string, rawName: string | undefined): Promise<ContactSearchResult[]> {
-    await this.ensureTitular(ownerUserId);
+  async search(
+    ownerUserId: string,
+    rawName: string | undefined,
+  ): Promise<(ContactSearchResult | SigsContactCandidate)[]> {
+    const owner = await this.ensureTitular(ownerUserId);
     const name = normalizeSearchName(rawName);
 
     const recent = await this.prisma.contactSearchLog.count({
@@ -195,8 +202,18 @@ export class ContactsService {
         LIMIT ${CONTACT_SEARCH_LIMIT}`;
     }
 
+    // S0.P5 (SUG-036): fallback ao SIGS quando o titular ligou o checkbox e a base
+    // local não achou nada. Log com source = 'SIGS' mesmo sem resultado (audita uso/indisponibilidade).
+    if (results.length === 0 && owner.sigsSearchEnabled && this.sigsSearch) {
+      const sigsResults = await this.sigsSearch.searchByName(name);
+      await this.prisma.contactSearchLog.create({
+        data: { ownerUserId, query: name, resultCount: sigsResults?.length ?? 0, source: 'SIGS' },
+      });
+      return sigsResults ?? [];
+    }
+
     await this.prisma.contactSearchLog.create({
-      data: { ownerUserId, query: name, resultCount: results.length },
+      data: { ownerUserId, query: name, resultCount: results.length, source: 'LOCAL' },
     });
     return results.map((r) => ({ id: r.id, name: r.name, city: r.city ?? null }));
   }
@@ -741,7 +758,7 @@ export class ContactsService {
   private async ensureTitular(ownerUserId: string) {
     const owner = await this.prisma.user.findUnique({
       where: { id: ownerUserId },
-      select: { name: true, role: true },
+      select: { name: true, role: true, sigsSearchEnabled: true },
     });
     if (!owner) throw new NotFoundException('Usuário não encontrado');
     if (!isTitular(owner)) {

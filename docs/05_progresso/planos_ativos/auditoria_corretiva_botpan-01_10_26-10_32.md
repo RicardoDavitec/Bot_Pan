@@ -193,9 +193,19 @@ com arquivo e trecho de codigo de origem.
     `contacts-quota-s0p4.spec.ts`: quota esgotada nao impede convite nem vinculo e 3 contatos
     inseriveis em sequencia. Jest `src/contacts` 32/32; tsc backend limpo (erro mobile em
     `evento-salas.tsx` e pre-existente, linha SL).
-  - [ ] **S0.P5** Busca estendida ao SIGS por checkbox (SUG-036)
+  - [x] **S0.P5** Busca estendida ao SIGS por checkbox (SUG-036)
+    <!-- glpi: plan_start="2026-10-13 08:00:00" plan_end="2026-10-13 18:00:00" real_start="2026-10-13 08:11:20" real_end="2026-10-13 08:13:59" temporal_source="manual" -->
     Criterio: flag `sigsSearchEnabled` persistida; timeout 2500 ms; circuit breaker; retorno minimizado
     (nome e CPF mascarado); `ContactSearchLog.source = 'SIGS'`.
+    Entrega: migration `20261013140000_s0p5_sigs_search_flag` (`User.sigs_search_enabled` +
+    `ContactSearchLog.source`); `ContactsSigsSearchService` (M2M SAMU, timeout 2500 ms, breaker
+    3 falhas/5 min, `maskCpf` so com digitos verificadores); fallback em `ContactsService.search`
+    quando a base local vem vazia e o checkbox esta ligado; PATCH `/auth/me` persiste a flag;
+    `SamuModule` exporta `SamuApiClient` (ContactsModule via forwardRef). APK: checkbox persistido
+    na tela de adicionar contato e candidatos SIGS alimentam a entrada manual. Spec
+    `contacts-sigs-search.spec.ts` (flag, timeout, breaker, minimizacao, source). Jest
+    `src/contacts` 40/40; tsc backend limpo; erros mobile pre-existentes (`buscar-cuidador.tsx`,
+    `evento-salas.tsx`, linhas CO/SL). Aceite ponta a ponta na VM067 no fechamento da S0.
 
 
 

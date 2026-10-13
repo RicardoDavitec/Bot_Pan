@@ -82,6 +82,7 @@ export default function ContactsScreen() {
   const [searchResults, setSearchResults] = useState<ContactSearchResult[] | null>(null);
   const [searchesUsed, setSearchesUsed] = useState(0);
   const [searching, setSearching] = useState(false);
+  const [sigsSearch, setSigsSearch] = useState(false);
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [inviteCpf, setInviteCpf] = useState('');
   const [saving, setSaving] = useState(false);
@@ -103,6 +104,7 @@ export default function ContactsScreen() {
     else setRefreshing(true);
     auth.me()
       .then(async (user) => {
+        setSigsSearch(Boolean(user.sigsSearchEnabled));
         const onlyContato = isContatoOnly(user);
         setContatoOnly(onlyContato);
         const healthSelf = isTitular(user) && hasHealth(user);
@@ -219,7 +221,28 @@ export default function ContactsScreen() {
     }
   }
 
+  /** S0.P5: checkbox persistido no backend (User.sigsSearchEnabled). */
+  async function toggleSigsSearch() {
+    const next = !sigsSearch;
+    setSigsSearch(next);
+    try {
+      await auth.updateMe({ sigsSearchEnabled: next });
+    } catch {
+      setSigsSearch(!next);
+      setError('Não foi possível salvar a opção de busca no SIGS.');
+    }
+  }
+
   async function handleChoose(person: ContactSearchResult) {
+    // S0.P5: candidato do cadastro da saúde não tem conta no app — segue pela entrada manual
+    // com o nome preenchido (CPF vem mascarado e não é aproveitável).
+    if (person.source === 'SIGS' || !person.id) {
+      setChosenId(null);
+      setInviteName(person.name);
+      setError('');
+      setStep('form');
+      return;
+    }
     setSearching(true);
     setError('');
     try {
@@ -532,6 +555,18 @@ export default function ContactsScreen() {
                     <Ionicons name="search" size={20} color={colors.link} style={{ marginRight: 8 }} />
                     <Text style={styles.buttonSecondaryText}>{searching ? 'Buscando...' : 'Buscar'}</Text>
                   </TouchableOpacity>
+                  <TouchableOpacity
+                    style={{ flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md }}
+                    onPress={() => void toggleSigsSearch()}
+                  >
+                    <Ionicons
+                      name={sigsSearch ? 'checkbox' : 'square-outline'}
+                      size={22}
+                      color={colors.link}
+                      style={{ marginRight: 8 }}
+                    />
+                    <Text style={styles.modalHint}>Buscar também no cadastro da saúde (SIGS)</Text>
+                  </TouchableOpacity>
                   {searchResults?.length === 0 ? (
                     <View style={styles.notFoundBox}>
                       <Ionicons name="information-circle-outline" size={20} color={colors.gray} style={{ marginRight: 6 }} />
@@ -539,9 +574,19 @@ export default function ContactsScreen() {
                     </View>
                   ) : null}
                   {searchResults?.map((person) => (
-                    <TouchableOpacity key={person.id} style={styles.foundBox} onPress={() => handleChoose(person)}>
+                    <TouchableOpacity
+                      key={person.id ?? `sigs-${person.name}`}
+                      style={styles.foundBox}
+                      onPress={() => handleChoose(person)}
+                    >
                       <Text style={styles.foundName}>{person.name}</Text>
-                      {person.city ? <Text style={styles.foundEmail}>{person.city}</Text> : null}
+                      {person.source === 'SIGS' ? (
+                        <Text style={styles.foundEmail}>
+                          Cadastro da saúde (SIGS){person.cpfMasked ? ` · CPF ${person.cpfMasked}` : ''} — toque para convidar
+                        </Text>
+                      ) : person.city ? (
+                        <Text style={styles.foundEmail}>{person.city}</Text>
+                      ) : null}
                     </TouchableOpacity>
                   ))}
                   {error ? <Text style={styles.error}>{error}</Text> : null}
