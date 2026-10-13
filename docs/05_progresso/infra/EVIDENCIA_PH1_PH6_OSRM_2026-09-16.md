@@ -1,6 +1,6 @@
 # Evidencia PH1–PH6 — OSRM Bot_Pan (16/09/2026)
 
-> Execucao operacional na VM067 · Plano humano [`../planos_ativos/tarefas_humanas_osrm_botpan-16_09_26-10_40.md`](../planos_ativos/tarefas_humanas_osrm_botpan-16_09_26-10_40.md)
+> Execucao operacional na VM067 · Plano humano [`../legados/tarefas_humanas_osrm_botpan-16_09_26-10_40.md`](../legados/tarefas_humanas_osrm_botpan-16_09_26-10_40.md) (legado desde 13/10/2026)
 
 ## PH1 — Preparacao
 

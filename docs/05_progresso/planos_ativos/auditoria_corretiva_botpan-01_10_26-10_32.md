@@ -12,9 +12,15 @@
 
 
 
-## DECISAO PENDENTE - linha de producao
+## DECISAO TOMADA (13/10/2026) - OPCAO A APLICADA
 
-A regra `.cursor/rules/planos-linha-producao.mdc` declara linha vigente: **OSRM + rastro Bot_Pan**.
+**Este plano e a linha vigente desde 13/10/2026 (decisao A do PO).** Executado neste ciclo:
+plano OSRM + rastro (PR1-PR5 `[x]`) e paridade humana PH movidos para `../legados/` (anexos
+`PR1_rede_osrm.md` e `PH4_visto_runbook.md` juntos); regra `.cursor/rules/planos-linha-producao.mdc`
+atualizada; este arquivo renomeado para o nome canonico do cabecalho. Abaixo, o texto original da
+decisao, preservado como historico.
+
+A regra `.cursor/rules/planos-linha-producao.mdc` declarava linha vigente: **OSRM + rastro Bot_Pan**.
 Este plano nao foi declarado vigente. Pela SKILL `documente-o-plano`, so pode permanecer em
 `planos_ativos/` se for (a) a nova linha vigente ou (b) segunda linha concorrente e explicita.
 
@@ -154,7 +160,7 @@ com arquivo e trecho de codigo de origem.
 
 ### S0 - Destravamento imediato (bloqueadores de teste)
 
-- [ ] **S0** Destravamento imediato
+- [~] **S0** Destravamento imediato
   Remover os tres bloqueadores reportados em 01/10/2026 que impedem o proprio ciclo de teste: acesso ao
   painel web (`admin@admin.admin` negado e depois `ThrottlerException: Too Many Requests`) e o fluxo
   "Adicionar contato" do APK (busca sem similaridade, quota de busca bloqueando a insercao dos tres

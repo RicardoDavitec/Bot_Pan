@@ -9,7 +9,7 @@ alwaysApply: true
 
 ## Obrigatório
 
-1. **Uma linha de produção.** Trabalho novo segue o plano no `README.md` de `planos_ativos/`. Hoje: OSRM + rastro Bot_Pan.
+1. **Uma linha de produção.** Trabalho novo segue o plano no `README.md` de `planos_ativos/`. Hoje: Auditoria Corretiva Bot_Pan (S0–S5), desde 13/10/2026 (decisão A do PO; OSRM + rastro em `legados/`).
 2. **Anexos viajam com o plano.** `planos_ativos/anexos/` só detalha fases do vigente. Anexo de plano encerrado → `legados/` (ou `legados/anexos/`).
 3. **Encerrar = mover.** Plano `[x]`, substituído, paralelo ou de ideias → `git mv` para `docs/05_progresso/legados/` no mesmo ciclo da decisão. Atualizar índices e links.
 4. **Não reabrir legado como fonte.** Consultar histórico; checkbox novo só no vigente.

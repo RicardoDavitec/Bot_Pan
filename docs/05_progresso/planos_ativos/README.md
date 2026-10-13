@@ -6,13 +6,14 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 
 | Documento | Papel |
 |-----------|--------|
-| [`roteamento_osrm_rastro_botpan-16_09_26-10_40.md`](roteamento_osrm_rastro_botpan-16_09_26-10_40.md) | **Linha 1 (vigente)** — PR1–PR5 `[x]` (OSRM + rastro, espelho SAMU) |
-| [`tarefas_humanas_osrm_botpan-16_09_26-10_40.md`](tarefas_humanas_osrm_botpan-16_09_26-10_40.md) | Paridade humana da linha 1 — PH1/PH3–PH5 `[x]` · **PH2 `[~]`** (billing GCP) · **PH6 `[~]`** (APK USB ok; falta console + canario) |
+| [`auditoria_corretiva_botpan-01_10_26-10_32.md`](auditoria_corretiva_botpan-01_10_26-10_32.md) | **Linha 1 (vigente desde 13/10/2026, decisão A)** — Auditoria corretiva S0–S5: **S0 `[~]`** (S0.P1–P2 `[x]`; **S0.P3–P5 `[ ]`**) · S1–S5 `[ ]`. Próximo: **S0.P3** busca por similaridade |
 | [`refinamento_cadastro_sigs_perfis-18_09_26-09_53.md`](refinamento_cadastro_sigs_perfis-18_09_26-09_53.md) | **Linha 2 (concorrente explícita)** — **RF1–RF5 `[x]`** (opção B SIGS; APK vc51) |
 | [`contingencia_operadores_cuidador_chat-21_09_26-11_57.md`](contingencia_operadores_cuidador_chat-21_09_26-11_57.md) | **Linha 3 (concorrente explícita)** — **CO0–CO2 `[x]`** · **CO3 `[~]`** (CO3.P5 chat APK = PEND-20260922-002) |
 | [`sala_mensagens_evento_socorro-22_09_26-15_06.md`](sala_mensagens_evento_socorro-22_09_26-15_06.md) | **Linha 4 (concorrente explícita)** — **SL0–SL3 `[x]`** · **SL4 `[~]`** · pendências 009–012 no código 24/09 · mural SAMU em **PEND-20260923-002** |
-| [`correcao_perfis_contato_cuidador-29_09_26-16_47.md`](correcao_perfis_contato_cuidador-29_09_26-16_47.md) | **Linha 5 (concorrente explícita)** — **PF0–PF7 `[ ]`** (revisado 30/09): base de teste recriada com schema final; perfis opção B (`role` = tipo de conta, `service` = escopo) + papel `contact` agregável; Contato e Cuidador no «Solicitar cadastro»; busca de contato por nome e convite; SOS com paciente explícito; download com login, log e aprovação com justificativa; limpeza de legados. Revisa CO1.P1 (opção A → B) |
-| [`anexos/`](anexos/) | `PR1_rede_osrm.md` · `PH4_visto_runbook.md` · `RF1` · `RF3`–`RF5` · `CO1`–`CO4` · `SL1_sala_evento_socorro-22_09_26.md` · `PF0`, `PF3`–`PF6` |
+| [`correcao_perfis_contato_cuidador-29_09_26-16_47.md`](correcao_perfis_contato_cuidador-29_09_26-16_47.md) | **Linha 5 (concorrente explícita)** — **PF0–PF4, PF6 `[x]`** · **PF5 `[ ]`** (distribuição controlada do APK) · **PF7 `[~]`** (PF7.P2 `[x]`; faltam UAT PF7.P1 e arquivamento PF7.P3). Revisa CO1.P1 (opção A → B) |
+| [`anexos/`](anexos/) | `S0`–`S5` (auditoria) · `RF1` · `RF3`–`RF5` · `CO1`–`CO4` · `SL1_sala_evento_socorro-22_09_26.md` · `PF0`, `PF3`–`PF6` |
+
+**Nesta sessão (13/10/2026):** decisão A da linha de produção — Auditoria Corretiva vira a linha vigente e OSRM + rastro (PR/PH) é arquivado em [`../legados/`](../legados/). Plano GLPI F/S/P removido desta pasta (fonte no pmf-dev-kit). GLPI: validador de árvore F/S/P (`tools/glpi/bin/glpi-tree-validate`, commit `6935d84`) e sync `origin`/`gitness` — [`SESSAO_2026-10-13_linha_producao_auditoria_glpi.md`](../geral/SESSAO_2026-10-13_linha_producao_auditoria_glpi.md).
 
 **Nesta sessao (22/09/2026):** Sobre + plano SL — [`SESSAO_2026-09-22_sobre_sala_socorro.md`](../geral/SESSAO_2026-09-22_sobre_sala_socorro.md). APK USB 2.14 vc55 — [`SESSAO_2026-09-22_apk_usb_vitaguard.md`](../geral/SESSAO_2026-09-22_apk_usb_vitaguard.md).
 
