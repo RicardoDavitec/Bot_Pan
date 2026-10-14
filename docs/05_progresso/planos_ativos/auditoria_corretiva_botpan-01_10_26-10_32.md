@@ -238,6 +238,10 @@ com arquivo e trecho de codigo de origem.
   sem token com vinculo; `BASE_URL` obrigatoria em producao; upload de `.svg` ou `.html` rejeitado com
   415; audio sobrevive a `docker compose up --build`; titular PENDING, REJECTED ou INACTIVE recebe 403.
   Inclui no teste de fechamento da S1 o aceite da busca SIGS da S0.P5 (**PEND-20261013-001**).
+  Estado 14/10: P1–P7 com codigo commitado (jest 225/225 na VM067). S1 fica `[~]` ate o servidor:
+  `scripts/deploy-s1-auditoria.sh` (migrations, jest, up, aceites automatizados; `S1_STRESS=1` para os
+  50 acionamentos simultaneos da P7) e, depois, aceite manual com o APK novo (build no WSL: P2 audio
+  com token, P1/P6 mensagens, PEND-20261013-001).
   Detalhe: `[anexos/S1_seguranca_vida-01_10_26.md](./anexos/S1_seguranca_vida-01_10_26.md)`
   - [x] **S1.P1** Nunca recusar por relogio (SUG-001)
     <!-- glpi: plan_start="2026-10-14 06:50:00" plan_end="2026-10-14 18:00:00" real_start="2026-10-14 06:50:00" real_end="2026-10-14 07:20:00" temporal_source="manual" -->
