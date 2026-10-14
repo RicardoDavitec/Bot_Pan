@@ -27,25 +27,14 @@ A ProjectTask fecha o ciclo **plano local (S/P) ↔ gestão de entrega** no Proj
 ./tools/glpi/glpi ticket followup - "[S4.P5] resumo da entrega + commit/sha + proximo passo"
 ```
 
-<<<<<<< HEAD
-Skills: `.github/skills/glpi-task-upsert/SKILL.md`, `.github/skills/acompanhar-chamado/SKILL.md` (alias: `glpi-followup`).  
-=======
-Skills: `.github/skills/commit/SKILL.md`, `.github/skills/glpi-task-upsert/SKILL.md`, `.github/skills/acompanhar-chamado/SKILL.md` (alias: `glpi-followup`).  
->>>>>>> api-vscode-glpi/main
+Skills: `.cursor/skills/commit/SKILL.md`, `.cursor/skills/glpi-task-upsert/SKILL.md`, `.cursor/skills/acompanhar-chamado/SKILL.md` (alias: `glpi-followup`).
 Hierarquia: `docs/06_glpi/HIERARQUIA_S_P_GLPI.md`.
 
 ## Comandos rápidos
 
 ```bash
-<<<<<<< HEAD
 npm run build:backend
 npm run build:web
 curl http://localhost:3700/health
-=======
-# Ajuste aos scripts do produto
-npm run build:backend   # se existir
-npm run build:web       # se existir
-curl http://localhost:3700/health   # se API local
->>>>>>> api-vscode-glpi/main
 ./tools/glpi/glpi ticket get
 ```
