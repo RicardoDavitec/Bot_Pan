@@ -84,7 +84,11 @@ else
   ko "arquivo sumiu no restart"
 fi
 docker exec bot_pan_backend sh -c 'rm -f "$PANIC_AUDIO_DIR/.s1p5-sentinela"'
-docker logs bot_pan_backend 2>&1 | grep -m1 "Retencao de audio" || ko "worker de retencao nao iniciou"
+if docker logs bot_pan_backend 2>&1 | grep -q "Retencao de audio"; then
+  ok "worker de retencao iniciado"
+else
+  ko "worker de retencao nao iniciou"
+fi
 
 echo "-- S1.P7 contador atomico do publicCode"
 "${PSQL[@]}" -c "SELECT prefix, seq FROM panic_code_counter ORDER BY prefix DESC LIMIT 3" || ko "tabela panic_code_counter ausente"
