@@ -64,6 +64,9 @@ services:
       SAMU_TIMEOUT_MS: ${SAMU_TIMEOUT_MS:-3000}
       SAMU_SIGS_TIMEOUT_MS: ${SAMU_SIGS_TIMEOUT_MS:-20000}
       CLOCK_SKEW_TOLERANCE_S: ${CLOCK_SKEW_TOLERANCE_S:-60}
+      # S1.P5 (SUG-014): audio de emergencia no volume nomeado backend_uploads (sobrevive a rebuild)
+      PANIC_AUDIO_DIR: /app/uploads/panic-audio
+      AUDIO_RETENTION_DAYS: ${AUDIO_RETENTION_DAYS:-365}
     command: ["node", "apps/backend/dist/src/main"]
     volumes:
       - backend_uploads:/app/uploads
