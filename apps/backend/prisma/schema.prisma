@@ -560,6 +560,10 @@ model PanicEvent {
   longitude           Float
   accuracyM           Float     @map("accuracy_m")
   capturedAt          DateTime  @map("captured_at")
+  /// S1.P1 (SUG-001): valor original do aparelho, para perícia e correlação com o SAMU.
+  capturedAtDeviceRaw DateTime? @map("captured_at_device_raw")
+  /// S1.P1: desvio de relógio em segundos (positivo = aparelho adiantado).
+  clockSkewS          Int?      @map("clock_skew_s")
   audioUrl            String?   @map("audio_url")
   audioDurationS      Int       @default(30) @map("audio_duration_s")
   addressStreet       String?   @map("address_street")

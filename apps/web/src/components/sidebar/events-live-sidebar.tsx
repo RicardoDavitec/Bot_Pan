@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { DisplayLiveEvent } from '../../lib/group-live-events';
 import { uiGlyph } from '../../lib/ui-glyphs';
-import { eventTypeLabel, statusLabel, urgencyClass } from '../../pages/admin/live-events-types';
+import { clockSkewWarning, eventTypeLabel, statusLabel, urgencyClass } from '../../pages/admin/live-events-types';
 
 type EventFilter = 'ALL' | 'PANIC' | 'HEALTH';
 
@@ -178,6 +178,11 @@ export function EventsLiveSidebar({
                     {event.occurrenceCount > 1 && (
                       <span className="badge badge-pending" title="Ocorrencias do mesmo incidente">
                         x{event.occurrenceCount}
+                      </span>
+                    )}
+                    {clockSkewWarning(event.clockSkewS) && (
+                      <span className="badge badge-pending" title={clockSkewWarning(event.clockSkewS) ?? undefined}>
+                        Horário do aparelho desajustado
                       </span>
                     )}
                   </div>

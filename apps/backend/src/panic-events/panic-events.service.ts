@@ -9,6 +9,7 @@ import { SmsNotificationService } from '../notifications/sms-notification.servic
 import { CreatePanicEventDto, CreateSubEventDto } from './dto';
 import { PanicEventRoomService } from './panic-event-room.service';
 import { composePublicCode, yymmddPrefix } from './panic-event-code';
+import { ClockSkewResult, resolveCapturedAt } from './clock-skew.util';
 
 const panicEventSelect = {
   id: true,
@@ -31,6 +32,7 @@ const panicEventSelect = {
   longitude: true,
   accuracyM: true,
   capturedAt: true,
+  clockSkewS: true,
   audioUrl: true,
   audioDurationS: true,
   addressStreet: true,
@@ -77,16 +79,9 @@ export class PanicEventsService {
       throw new ForbiddenException('Somente o perfil titular pode acionar eventos de panico ou saude.');
     }
 
-    // Rejeitar capturedAt no futuro (tolerância de 60 s para desvio de relógio entre dispositivos)
-    const capturedAtMs = new Date(dto.capturedAt).getTime();
-    if (capturedAtMs > Date.now() + 60_000) {
-      const diffS = Math.round((capturedAtMs - Date.now()) / 1000);
-      this.logger.warn(
-        `create: userId=${userId} capturedAt no futuro (+${diffS}s) — evento rejeitado`,
-      );
-      throw new BadRequestException(
-        `capturedAt nao pode ser no futuro (recebido ${diffS}s a frente do servidor).`,
-      );
+    const skew = resolveCapturedAt(dto.capturedAt);
+    if (skew.suspect) {
+      this.logger.warn(`create: userId=${userId} clockSkewS=${skew.clockSkewS} (evento ACEITO)`);
     }
 
     const deviceContext = await this.resolveDeviceContext(userId, dto.deviceIdentifier);
@@ -128,17 +123,25 @@ export class PanicEventsService {
         latitude: dto.latitude,
         longitude: dto.longitude,
         accuracyM: dto.accuracyM,
-        capturedAt: new Date(dto.capturedAt),
+        capturedAt: skew.capturedAt,
+        capturedAtDeviceRaw: skew.capturedAtDeviceRaw,
+        clockSkewS: skew.clockSkewS,
         audioUrl: audioUrl ?? dto.audioUrl,
         audioDurationS: dto.audioDurationS ?? 30,
         addressStreet: dto.addressStreet,
         addressNeighborhood: dto.addressNeighborhood,
         addressCity: dto.addressCity,
         addressState: dto.addressState,
-        locationTrail: [{ latitude: dto.latitude, longitude: dto.longitude, capturedAt: dto.capturedAt }],
+        locationTrail: [
+          { latitude: dto.latitude, longitude: dto.longitude, capturedAt: skew.capturedAt.toISOString() },
+        ],
       },
       select: panicEventSelect,
     });
+
+    if (skew.suspect) {
+      await this.auditClockSkew(userId, panicEvent.id, skew);
+    }
 
     await this.auditService.create(userId, {
       action: eventType === 'HEALTH' ? 'health_event_created' : 'panic_event_created',
@@ -817,12 +820,9 @@ export class PanicEventsService {
       throw new BadRequestException('Evento encerrado nao permite novo sub-evento.');
     }
 
-    const capturedAtMs = new Date(dto.capturedAt).getTime();
-    if (capturedAtMs > Date.now() + 60_000) {
-      const diffS = Math.round((capturedAtMs - Date.now()) / 1000);
-      throw new BadRequestException(
-        `capturedAt nao pode ser no futuro (recebido ${diffS}s a frente do servidor).`,
-      );
+    const skew = resolveCapturedAt(dto.capturedAt);
+    if (skew.suspect) {
+      this.logger.warn(`createSubEvent: event=${id} clockSkewS=${skew.clockSkewS} (rastro ACEITO)`);
     }
 
     const updated = await this.prisma.panicEvent.update({
@@ -832,21 +832,46 @@ export class PanicEventsService {
         latitude: dto.latitude,
         longitude: dto.longitude,
         accuracyM: dto.accuracyM,
-        capturedAt: new Date(dto.capturedAt),
+        capturedAt: skew.capturedAt,
+        capturedAtDeviceRaw: skew.capturedAtDeviceRaw,
+        clockSkewS: skew.clockSkewS,
         addressStreet: dto.addressStreet,
         addressNeighborhood: dto.addressNeighborhood,
         addressCity: dto.addressCity,
         addressState: dto.addressState,
         locationTrail: {
-          push: [{ latitude: dto.latitude, longitude: dto.longitude, capturedAt: dto.capturedAt }],
+          push: [{ latitude: dto.latitude, longitude: dto.longitude, capturedAt: skew.capturedAt.toISOString() }],
         },
       },
       select: panicEventSelect,
     });
 
+    if (skew.suspect) {
+      await this.auditClockSkew(userId, id, skew);
+    }
+
     this.emitLiveEvent(updated);
 
     return updated;
+  }
+
+  /** Auditoria best-effort: falha ao auditar nunca derruba o alerta já gravado. */
+  private async auditClockSkew(userId: string, eventId: string, skew: ClockSkewResult) {
+    try {
+      await this.auditService.create(userId, {
+        action: 'clock_skew_detected',
+        entityType: 'PanicEvent',
+        entityId: eventId,
+        metadata: {
+          clockSkewS: skew.clockSkewS,
+          deviceRaw: skew.capturedAtDeviceRaw?.toISOString() ?? null,
+          applied: skew.capturedAt.toISOString(),
+        },
+      });
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Falha ao auditar desvio de relogio do evento ${eventId}: ${msg}`);
+    }
   }
 
   private async ensureOwnedEvent(userId: string, id: string) {

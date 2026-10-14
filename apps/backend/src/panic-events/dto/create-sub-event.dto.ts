@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsDateString, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import { IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
 
 export class CreateSubEventDto {
   @Type(() => Number)
@@ -15,8 +15,11 @@ export class CreateSubEventDto {
   @Min(0, { message: 'accuracyM deve ser maior ou igual a zero' })
   accuracyM!: number;
 
-  @IsDateString({}, { message: 'capturedAt deve ser uma data ISO valida' })
-  capturedAt!: string;
+  /** S1.P1 (SUG-001): ilegível ou ausente vira o horário do servidor; nunca recusa socorro. */
+  @IsOptional()
+  @IsString({ message: 'capturedAt deve ser uma string' })
+  @MaxLength(64)
+  capturedAt?: string;
 
   @IsOptional()
   @IsString({ message: 'addressStreet deve ser uma string' })

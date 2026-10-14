@@ -113,8 +113,8 @@ com arquivo e trecho de codigo de origem.
 | S0.P3 | Busca por similaridade (SUG-034)               | [x]    | 2026-10-02 13:00 | 2026-10-02 18:00 |
 | S0.P4 | Quota de busca x limite de vinculos (SUG-035)  | [x]    | 2026-10-03 09:00 | 2026-10-03 13:00 |
 | S0.P5 | Busca estendida ao SIGS por checkbox (SUG-036) | [~]    | 2026-10-03 13:00 | 2026-10-03 18:00 |
-| S1    | Onda 1 - Seguranca e vida                      | [ ]    | 2026-10-06 09:00 | 2026-10-10 18:00 |
-| S1.P1 | Nunca recusar por relogio (SUG-001)            | [ ]    | 2026-10-06 09:00 | 2026-10-06 14:00 |
+| S1    | Onda 1 - Seguranca e vida                      | [~]    | 2026-10-06 09:00 | 2026-10-10 18:00 |
+| S1.P1 | Nunca recusar por relogio (SUG-001)            | [x]    | 2026-10-06 09:00 | 2026-10-06 14:00 |
 | S1.P2 | Audio autenticado (SUG-002)                    | [ ]    | 2026-10-06 14:00 | 2026-10-07 18:00 |
 | S1.P3 | Host Header Injection (SUG-003)                | [ ]    | 2026-10-08 09:00 | 2026-10-08 12:00 |
 | S1.P4 | Allowlist + MIME real (SUG-004)                | [ ]    | 2026-10-08 13:00 | 2026-10-08 18:00 |
@@ -229,7 +229,7 @@ com arquivo e trecho de codigo de origem.
 
 ### S1 - Onda 1 - Seguranca e vida
 
-- [ ] **S1** Seguranca e vida
+- [~] **S1** Seguranca e vida
   Correcoes pontuais de baixo risco de regressao e impacto maximo: deixar de recusar acionamento por
   desvio de relogio, fechar a exposicao publica do audio ambiente da vitima, eliminar Host Header
   Injection, validar o arquivo recebido, persistir o audio fora do ciclo de vida do container e impedir
@@ -239,9 +239,18 @@ com arquivo e trecho de codigo de origem.
   415; audio sobrevive a `docker compose up --build`; titular PENDING, REJECTED ou INACTIVE recebe 403.
   Inclui no teste de fechamento da S1 o aceite da busca SIGS da S0.P5 (**PEND-20261013-001**).
   Detalhe: `[anexos/S1_seguranca_vida-01_10_26.md](./anexos/S1_seguranca_vida-01_10_26.md)`
-  - [ ] **S1.P1** Nunca recusar por relogio (SUG-001)
+  - [x] **S1.P1** Nunca recusar por relogio (SUG-001)
+    <!-- glpi: plan_start="2026-10-14 06:50:00" plan_end="2026-10-14 18:00:00" real_start="2026-10-14 06:50:00" real_end="2026-10-14 07:20:00" temporal_source="manual" -->
     Criterio: `capturedAt` clampado ao horario do servidor; `capturedAtDeviceRaw` e `clockSkewS`
     persistidos; auditoria `clock_skew_detected`; remocao das duas guardas que lancam excecao.
+    Entrega: `clock-skew.util.ts` (`resolveCapturedAt`, nunca lanca; ilegivel/ausente -> servidor);
+    migration `20261014090000_s1p1_clock_skew`; `create()` e `createSubEvent()` sem as guardas, com
+    auditoria best-effort `clock_skew_detected`; DTOs com `capturedAt` opcional (`@IsDateString`
+    recusava "abc" com 400 antes do servico); `clockSkewS` no select e badge "Horario do aparelho
+    desajustado" na sidebar ao vivo do painel (o `PainelEventos.tsx` do anexo nao existe);
+    `CLOCK_SKEW_TOLERANCE_S` no compose e `.env.example`. NTP: host VM067 `NTPSynchronized=yes`
+    (containers herdam o relogio do kernel). Jest `src/panic-events` 21/21; tsc backend e web limpos
+    (web: so erros pre-existentes de Storybook ausente localmente).
   - [ ] **S1.P2** Audio autenticado (SUG-002)
     Criterio: `/uploads` fora do servir estatico; `GET /panic-events/:id/audio` com verificacao de
     vinculo (titular, contato ATIVO, cuidador do HEALTH, staff, SAMU M2M); cada escuta em `AuditLog`.

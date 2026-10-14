@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { PanicEventsService } from './panic-events.service';
@@ -23,12 +23,14 @@ function buildService(users: Record<string, { role: string; service: string | nu
       findUnique: jest.fn().mockResolvedValue({ id: 'ev', userId: 'tb', eventType: 'PANIC' }),
     },
     caregiverHealthUser: { findFirst: jest.fn().mockResolvedValue(null) },
+    // Sentinela: passou do bloqueio de perfil e chegou ao contexto do aparelho.
+    device: { findFirst: jest.fn().mockRejectedValue(new Error('PASSOU_DO_PERFIL')) },
   };
   const service = new PanicEventsService(prisma as never, {} as never, sms as never, {} as never, {} as never);
   return { service, prisma, sms };
 }
 
-const FUTURE_DTO = { capturedAt: new Date(Date.now() + 10 * 60_000).toISOString() } as never;
+const DTO = { capturedAt: new Date().toISOString() } as never;
 
 describe('PF1.P3 — pânico bloqueado só por perfil', () => {
   const users = {
@@ -42,15 +44,14 @@ describe('PF1.P3 — pânico bloqueado só por perfil', () => {
 
   it('titular A que é contato ativo do titular B aciona pânico (passa do bloqueio de perfil)', async () => {
     const { service, prisma } = buildService(users, [{ userId: 'tb', contactUserId: 'ta', status: 'ATIVO' }]);
-    // capturedAt no futuro: a primeira validação depois do bloqueio de perfil recusa com 400.
-    await expect(service.create('ta', FUTURE_DTO)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.create('ta', DTO)).rejects.toThrow('PASSOU_DO_PERFIL');
     expect(prisma.emergencyContact.findFirst).not.toHaveBeenCalled();
     expect(prisma.emergencyContact.findMany).not.toHaveBeenCalled();
   });
 
   it.each(['contato', 'cuidador', 'operador', 'master'])('%s não aciona pânico próprio', async (userId) => {
     const { service } = buildService(users, []);
-    await expect(service.create(userId, FUTURE_DTO)).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(service.create(userId, DTO)).rejects.toBeInstanceOf(ForbiddenException);
   });
 });
 
@@ -93,5 +94,60 @@ describe('PF1.P4 — notificações só para vínculos ativos', () => {
         expect({ file, where: where.includes("status: 'ATIVO'") }).toEqual({ file, where: true });
       }
     }
+  });
+});
+
+describe('S1.P1 — relógio do aparelho nunca recusa socorro', () => {
+  function buildCreateService() {
+    const created: Record<string, unknown>[] = [];
+    const audit = { create: jest.fn().mockResolvedValue({}) };
+    const prisma = {
+      user: { findUnique: jest.fn().mockResolvedValue({ role: 'TITULAR', service: 'PANIC' }) },
+      device: { findFirst: jest.fn().mockResolvedValue(null) },
+      emergencyContact: { findMany: jest.fn().mockResolvedValue([]) },
+      panicEvent: {
+        count: jest.fn().mockResolvedValue(0),
+        findUnique: jest.fn().mockResolvedValue(null),
+        findFirst: jest.fn().mockResolvedValue({ id: 'ev', userId: 'ta', status: 'OPEN' }),
+        create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+          created.push(data);
+          return { id: 'ev', status: 'OPEN', eventType: 'PANIC', ...data };
+        }),
+        update: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+          created.push(data);
+          return { id: 'ev', status: 'OPEN', eventType: 'PANIC', ...data };
+        }),
+      },
+      $queryRaw: jest.fn().mockResolvedValue([{ seq: 1 }]),
+    };
+    const room = { seed: jest.fn().mockResolvedValue(undefined) };
+    const service = new PanicEventsService(prisma as never, audit as never, { sendSms: jest.fn() } as never, {} as never, room as never);
+    return { service, prisma, audit, created };
+  }
+  const base = { latitude: -20.5, longitude: -47.4, accuracyM: 10 };
+
+  it('aparelho +10 min: cria o evento, grava horário do servidor e audita clock_skew_detected', async () => {
+    const { service, audit, created } = buildCreateService();
+    const before = Date.now();
+    await service.create('ta', { ...base, capturedAt: new Date(Date.now() + 10 * 60_000).toISOString() } as never);
+    const data = created[0];
+    expect((data.capturedAt as Date).getTime()).toBeLessThanOrEqual(Date.now());
+    expect((data.capturedAt as Date).getTime()).toBeGreaterThanOrEqual(before);
+    expect(data.clockSkewS).toBeGreaterThanOrEqual(599);
+    expect(audit.create).toHaveBeenCalledWith('ta', expect.objectContaining({ action: 'clock_skew_detected' }));
+  });
+
+  it('capturedAt ilegível: cria com o horário do servidor', async () => {
+    const { service, created } = buildCreateService();
+    await service.create('ta', { ...base, capturedAt: 'abc' } as never);
+    expect(created[0].capturedAtDeviceRaw).toBeNull();
+    expect(created[0].clockSkewS).toBe(0);
+  });
+
+  it('subevento com relógio adiantado atualiza o rastro (não recusa)', async () => {
+    const { service, created } = buildCreateService();
+    await service.createSubEvent('ta', 'ev', { ...base, capturedAt: new Date(Date.now() + 3_600_000).toISOString() } as never);
+    expect(created[0].clockSkewS).toBeGreaterThanOrEqual(3599);
+    expect((created[0].capturedAt as Date).getTime()).toBeLessThanOrEqual(Date.now());
   });
 });

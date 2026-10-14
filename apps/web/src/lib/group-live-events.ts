@@ -81,6 +81,7 @@ function mergeIntoCluster(cluster: DisplayLiveEvent, event: LiveEvent) {
   cluster.locationTrail = event.locationTrail ?? cluster.locationTrail;
   cluster.createdAt = event.createdAt;
   cluster.capturedAt = event.capturedAt;
+  cluster.clockSkewS = event.clockSkewS ?? cluster.clockSkewS;
 }
 
 export function groupLiveEvents(events: LiveEvent[]): DisplayLiveEvent[] {

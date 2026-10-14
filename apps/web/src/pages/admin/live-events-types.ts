@@ -14,9 +14,21 @@ export type LiveEvent = {
   latitude?: number;
   longitude?: number;
   capturedAt?: string;
+  /** S1.P1: desvio do relógio do aparelho em segundos (positivo = adiantado). */
+  clockSkewS?: number | null;
   createdAt: string;
   user?: { id: string; name: string; email: string; cpf: string } | null;
 };
+
+/** S1.P1 (SUG-001): mesma tolerância padrão do backend (`CLOCK_SKEW_TOLERANCE_S`). */
+export const CLOCK_SKEW_WARN_S = 60;
+
+export function clockSkewWarning(clockSkewS?: number | null): string | null {
+  if (clockSkewS == null || Math.abs(clockSkewS) <= CLOCK_SKEW_WARN_S) return null;
+  const minutes = Math.round(Math.abs(clockSkewS) / 60);
+  const sentido = clockSkewS > 0 ? 'adiantado' : 'atrasado';
+  return `Relógio do aparelho ${sentido} ~${minutes} min (${clockSkewS}s). Horário gravado = servidor.`;
+}
 
 export function eventTypeLabel(type: string) {
   if (type === 'HEALTH') return { label: 'Saúde', cls: 'badge-pending' };
