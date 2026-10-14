@@ -129,6 +129,7 @@ com arquivo e trecho de codigo de origem.
 | S2.P5 | Auditoria e coerencia fisica (SUG-037)         | [ ]    | 2026-10-23 09:00 | 2026-10-23 13:00 |
 | S2.P6 | Worker de escalonamento SLA (SUG-039)          | [ ]    | 2026-10-23 13:00 | 2026-10-24 13:00 |
 | S2.P7 | SSE multi-replica (SUG-009)                    | [ ]    | 2026-10-24 13:00 | 2026-10-24 18:00 |
+| S2.P8 | Hotfix mic + Guia Xiaomi (alarme app morto) | [ ]    | 2026-10-14 12:39 | 2026-10-17 18:00 |
 | S3    | Onda 3 - Governanca e LGPD                     | [ ]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
 | S3.P1 | Historico anterior ao vinculo (SUG-028)        | [ ]    | 2026-10-27 09:00 | 2026-10-28 18:00 |
 | S3.P2 | Default PENDING e aprovacao (SUG-007)          | [ ]    | 2026-10-29 09:00 | 2026-10-30 18:00 |
@@ -338,8 +339,10 @@ com arquivo e trecho de codigo de origem.
   acionamento e ativar o worker de escalonamento por SLA que a modelagem ja preve.
   Aceite: abrir a tela nao altera `status`; `REJECTED` sem outro reconhecimento devolve o evento a OPEN e
   escala; `getNotificationStatus` reflete `panicNotificationLog`; sala escrevivel em IMPORTADO; campos
-  `trigger*` imutaveis; alerta sem reconhecimento em 60 s escala ao operador.
-  Detalhe: `[anexos/S2_integridade_alerta-01_10_26.md](./anexos/S2_integridade_alerta-01_10_26.md)`
+  `trigger*` imutaveis; alerta sem reconhecimento em 60 s escala ao operador; **S2.P8** fecha hotfix de
+  mic + guia Xiaomi/Poco (alarme com app morto — fatia absorvida do plano OEM).
+  Detalhe: `[anexos/S2_integridade_alerta-01_10_26.md](./anexos/S2_integridade_alerta-01_10_26.md)` ·
+  OEM S2.P8: `[anexos/OEM_alarme_background-14_10_26.md](./anexos/OEM_alarme_background-14_10_26.md)`
   - [ ] **S2.P1** Visualizar != reconhecer (SUG-025)
     Criterio: `markAsRead` nao toca `status`, grava `firstViewedAt`; `acknowledgeAlert` e autoridade unica
     sobre ACKNOWLEDGED; `REJECTED` sem outro ack rebaixa para OPEN e escala ao operador.
@@ -361,6 +364,21 @@ com arquivo e trecho de codigo de origem.
   - [ ] **S2.P7** SSE multi-replica (SUG-009)
     Criterio: barramento `LISTEN/NOTIFY` do PostgreSQL ou Redis Pub/Sub; `Last-Event-ID`; polling de
     reconciliacao de 30 s no painel.
+  - [ ] **S2.P8** Hotfix mic + Guia Xiaomi (alarme do contato com app morto)
+    Decisao PO 14/10/2026: **B parcial** — absorver S0 + Guia Xiaomi aqui; restante OEM fica na Linha 6
+    concorrente [`protecao_oem_alarme_background-14_10_26-11_51.md`](./protecao_oem_alarme_background-14_10_26-11_51.md).
+    Aceite: (1) `requestMicrophonePermission` com `denied` retorna `false` e alerta; (2) bootstrap de
+    background sem unhandled rejection; (3) baseline Poco F5 documentada no anexo OEM; (4) tela/guia
+    Xiaomi-Poco com passos (autostart, bateria sem restricao, FSI, notificacoes), botao Abrir
+    configuracao (fallback detalhes do app), "Ja fiz" nos passos nao verificaveis, botao Testar
+    protecao minimo; camuflagem respeitada; (5) APK vitaguard com o guia instalavel.
+    Atomos (nao viram ProjectTask):
+    - [ ] mic — corrigir `apps/mobile/lib/permissions.ts` + teste
+    - [ ] catch — `.catch` em `register-panic-background.ts`
+    - [ ] baseline — nota Poco (app morto / background / outro app) em `anexos/OEM_alarme_background-14_10_26.md`
+    - [ ] guia — UI Xiaomi/Poco (estender `alert-permissions` ou tela Protecao do aparelho)
+    Detalhe: [`anexos/OEM_alarme_background-14_10_26.md`](./anexos/OEM_alarme_background-14_10_26.md)
+    <!-- glpi: code="S2.P8" plan_start="2026-10-14 12:39" plan_end="2026-10-17 18:00" -->
 
 
 
