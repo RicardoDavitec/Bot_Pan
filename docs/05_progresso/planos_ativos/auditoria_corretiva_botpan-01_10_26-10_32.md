@@ -116,7 +116,7 @@ com arquivo e trecho de codigo de origem.
 | S1    | Onda 1 - Seguranca e vida                      | [~]    | 2026-10-06 09:00 | 2026-10-10 18:00 |
 | S1.P1 | Nunca recusar por relogio (SUG-001)            | [x]    | 2026-10-06 09:00 | 2026-10-06 14:00 |
 | S1.P2 | Audio autenticado (SUG-002)                    | [x]    | 2026-10-06 14:00 | 2026-10-07 18:00 |
-| S1.P3 | Host Header Injection (SUG-003)                | [ ]    | 2026-10-08 09:00 | 2026-10-08 12:00 |
+| S1.P3 | Host Header Injection (SUG-003)                | [x]    | 2026-10-08 09:00 | 2026-10-08 12:00 |
 | S1.P4 | Allowlist + MIME real (SUG-004)                | [ ]    | 2026-10-08 13:00 | 2026-10-08 18:00 |
 | S1.P5 | Volume Docker para uploads (SUG-014)           | [ ]    | 2026-10-09 09:00 | 2026-10-09 13:00 |
 | S1.P6 | accountStatus no acionamento (SUG-029)         | [ ]    | 2026-10-09 13:00 | 2026-10-09 18:00 |
@@ -264,8 +264,15 @@ com arquivo e trecho de codigo de origem.
     `authenticatedAudioSource` (`expo-av` com `headers`) em `received/[id]` e `history/[id]`. APKs antigos
     deixam de tocar audio ate o APK novo (fechamento da S1). Spec `panic-audio.service.spec.ts` (7
     casos); jest `src/panic-events` + e2e 36/36; tsc backend/web/mobile sem erro novo.
-  - [ ] **S1.P3** Host Header Injection (SUG-003)
+  - [x] **S1.P3** Host Header Injection (SUG-003)
+    <!-- glpi: plan_start="2026-10-14 07:55:00" plan_end="2026-10-14 18:00:00" real_start="2026-10-14 07:55:00" real_end="2026-10-14 08:05:00" temporal_source="manual" -->
     Criterio: `BASE_URL` como unica fonte; boot falha em producao se ausente; `X-Forwarded-Host` ignorado.
+    Entrega: `common/base-url.ts` (`resolveBaseUrl`: obrigatoria em producao, exige `http(s)://`);
+    `main.ts` chama no boot e liga `trust proxy` 1 (nginx do frontend; nao estava no codigo apesar
+    da S0.P2). `buildAudioUrl` ja saiu na S1.P2, entao nenhum codigo monta URL por cabecalho; spec
+    varre o backend contra `x-forwarded-host`/`headers.host`. Compose repassa `BASE_URL` (padrao
+    `https://api-panico.franca.sp.gov.br`); o `.env` do VM067 tem `http://localhost:3690` (vale so como
+    trava de boot; ajustar para o dominio publico). Jest `src/common` 13/13; tsc limpo.
   - [ ] **S1.P4** Allowlist e MIME real (SUG-004)
     Criterio: extensao derivada do MIME validado; nome por UUID sem herdar nada do cliente; 415 para tipo
     nao suportado; limite de 15 MB mantido.

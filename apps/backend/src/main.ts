@@ -3,13 +3,18 @@ import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
+import { resolveBaseUrl } from './common/base-url';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter';
 import { requestIdMiddleware } from './common/middleware/request-id.middleware';
 
 const logger = new Logger('Bootstrap');
 
 async function bootstrap() {
+  // S1.P3 (SUG-003): falha no boot se BASE_URL faltar em produção.
+  resolveBaseUrl();
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // Um proxy (nginx do frontend) à frente: req.ip vem do X-Forwarded-For desse salto.
+  app.set('trust proxy', 1);
   app.use(
     helmet({
       contentSecurityPolicy: false,

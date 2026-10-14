@@ -35,6 +35,7 @@ services:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: 3690
+      BASE_URL: ${BASE_URL:-https://api-panico.franca.sp.gov.br}
       DATABASE_URL: postgresql://${POSTGRES_USER:-botpan}:${POSTGRES_PASSWORD:-botpan}@db:5432/${POSTGRES_DB:-botpan}
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-production}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3691,https://panico.franca.sp.gov.br,https://api-panico.franca.sp.gov.br}
