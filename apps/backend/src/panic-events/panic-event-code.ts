@@ -1,3 +1,5 @@
+import { randomInt } from 'crypto';
+
 /** Código público do evento: AAMMDD + sequência do dia (4) + dígito, 11 caracteres. */
 
 const PREFIX_RE = /^\d{6}$/;
@@ -30,6 +32,21 @@ export function checkDigit(num10: string): number {
   let digit = 11 - (sum % 11);
   if (digit > 9) digit = 0;
   return digit;
+}
+
+export const MAX_DAILY_SEQ = 9999;
+
+/**
+ * Código de contingência (S1.P7): AAMMDD + `X` + 4 base36 aleatórios, 11 caracteres, sem dígito
+ * verificador. Só quando a sequência do dia estoura ou colide: o socorro nunca é recusado.
+ */
+export function contingencyPublicCode(prefix: string): string {
+  const suffix = randomInt(36 ** 4).toString(36).toUpperCase().padStart(4, '0');
+  return `${prefix}X${suffix}`;
+}
+
+export function isContingencyCode(code: string | null | undefined): boolean {
+  return typeof code === 'string' && /^\d{6}X[0-9A-Z]{4}$/.test(code);
 }
 
 export function composePublicCode(prefix: string, seq: number): string {

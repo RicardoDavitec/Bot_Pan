@@ -23,6 +23,11 @@ export type LiveEvent = {
 /** S1.P1 (SUG-001): mesma tolerância padrão do backend (`CLOCK_SKEW_TOLERANCE_S`). */
 export const CLOCK_SKEW_WARN_S = 60;
 
+/** S1.P7: código de contingência (AAMMDD + X + 4 base36) não tem dígito verificador. */
+export function isContingencyCode(code: string | null | undefined): boolean {
+  return typeof code === 'string' && /^\d{6}X[0-9A-Z]{4}$/.test(code);
+}
+
 export function clockSkewWarning(clockSkewS?: number | null): string | null {
   if (clockSkewS == null || Math.abs(clockSkewS) <= CLOCK_SKEW_WARN_S) return null;
   const minutes = Math.round(Math.abs(clockSkewS) / 60);

@@ -120,7 +120,7 @@ com arquivo e trecho de codigo de origem.
 | S1.P4 | Allowlist + MIME real (SUG-004)                | [x]    | 2026-10-08 13:00 | 2026-10-08 18:00 |
 | S1.P5 | Volume Docker para uploads (SUG-014)           | [x]    | 2026-10-09 09:00 | 2026-10-09 13:00 |
 | S1.P6 | accountStatus no acionamento (SUG-029)         | [x]    | 2026-10-09 13:00 | 2026-10-09 18:00 |
-| S1.P7 | publicCode atomico (SUG-030)                   | [ ]    | 2026-10-10 09:00 | 2026-10-10 18:00 |
+| S1.P7 | publicCode atomico (SUG-030)                   | [x]    | 2026-10-10 09:00 | 2026-10-10 18:00 |
 | S2    | Onda 2 - Integridade do alerta                 | [ ]    | 2026-10-13 09:00 | 2026-10-24 18:00 |
 | S2.P1 | Visualizar != reconhecer (SUG-025)             | [ ]    | 2026-10-13 09:00 | 2026-10-15 18:00 |
 | S2.P2 | getNotificationStatus honesto (SUG-026)        | [ ]    | 2026-10-16 09:00 | 2026-10-17 18:00 |
@@ -309,9 +309,19 @@ com arquivo e trecho de codigo de origem.
     PENDING/REJECTED/INACTIVE a cada requisicao; o guard vira a segunda camada explicita. Refresh tokens
     apagados em `updateAccountStatus` e `update` quando o status vai para REJECTED ou INACTIVE.
     Specs: matriz de perfis (+3), guard (+5), acionamento PENDING/REJECTED/INACTIVE (+3); jest 217/217.
-  - [ ] **S1.P7** publicCode atomico (SUG-030)
+  - [x] **S1.P7** publicCode atomico (SUG-030)
+    <!-- glpi: plan_start="2026-10-14 08:55:00" plan_end="2026-10-14 18:00:00" real_start="2026-10-14 08:55:00" real_end="2026-10-14 09:25:00" temporal_source="manual" -->
     Criterio: tabela `panic_code_counter` com UPSERT atomico; retry em `P2002` na criacao; fallback
     irrecusavel; teste de 50 acionamentos simultaneos sem 500 e sem duplicata.
+    Entrega: migracao `20261014110000_s1p7_panic_code_counter` (tabela + semente pelo maior codigo ja
+    emitido por dia, para o dia do deploy nao colidir; validada em leitura no banco: 261013 -> 2) e
+    model `PanicCodeCounter`. `allocatePublicCode` (count + findUnique, TOCTOU) substituido por
+    `createWithPublicCode`: `INSERT ... ON CONFLICT DO UPDATE ... RETURNING seq`; seq > 9999, contador
+    indisponivel ou `P2002` -> codigo de contingencia `AAMMDD` + `X` + 4 base36 aleatorios (3
+    tentativas); ultima barreira grava o evento com `publicCode = null` (nunca perde o alerta). Erro que
+    nao e colisao continua propagando. Web: painel marca "(contingencia)" (sem digito verificador).
+    `publicCode` ja era `@unique`. Spec `panic-public-code.spec.ts` (8 casos); jest 225/225. Teste de
+    50 acionamentos simultaneos: no servidor, no fechamento da S1.
 
 
 

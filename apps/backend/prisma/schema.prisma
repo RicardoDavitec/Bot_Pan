@@ -533,6 +533,15 @@ model DeviceToken {
   @@index([deviceId])
 }
 
+/// S1.P7 (SUG-030): sequencia atomica do publicCode por dia (AAMMDD, America/Sao_Paulo).
+model PanicCodeCounter {
+  prefix    String   @id @db.Char(6)
+  seq       Int      @default(0)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  @@map("panic_code_counter")
+}
+
 model PanicEvent {
   id                  String    @id @default(uuid())
   publicCode          String?   @unique @map("public_code")

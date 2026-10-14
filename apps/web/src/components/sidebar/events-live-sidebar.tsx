@@ -2,7 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
 import { DisplayLiveEvent } from '../../lib/group-live-events';
 import { uiGlyph } from '../../lib/ui-glyphs';
-import { clockSkewWarning, eventTypeLabel, statusLabel, urgencyClass } from '../../pages/admin/live-events-types';
+import {
+  clockSkewWarning,
+  eventTypeLabel,
+  isContingencyCode,
+  statusLabel,
+  urgencyClass,
+} from '../../pages/admin/live-events-types';
 
 type EventFilter = 'ALL' | 'PANIC' | 'HEALTH';
 
@@ -218,7 +224,19 @@ export function EventsLiveSidebar({
                   </div>
                   <div className="events-live-item-user">
                     <span>
-                      {event.publicCode ? `${event.publicCode} · ` : ''}
+                      {event.publicCode && (
+                        <span
+                          title={
+                            isContingencyCode(event.publicCode)
+                              ? 'Codigo de contingencia (sem digito verificador)'
+                              : undefined
+                          }
+                        >
+                          {event.publicCode}
+                          {isContingencyCode(event.publicCode) ? ' (contingência)' : ''}
+                          {' · '}
+                        </span>
+                      )}
                       {event.user?.name ?? event.userId}
                     </span>
                     {event.audioUrl && (

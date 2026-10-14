@@ -59,8 +59,11 @@ describe('AudioRetentionWorkerService (S1.P5 / SUG-014)', () => {
   });
 
   it('não sobe o timer em NODE_ENV=test', () => {
+    const prevEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'test';
     const worker = new AudioRetentionWorkerService({} as never, {} as never);
     worker.onModuleInit();
     expect((worker as unknown as { timer: unknown }).timer).toBeNull();
+    process.env.NODE_ENV = prevEnv;
   });
 });

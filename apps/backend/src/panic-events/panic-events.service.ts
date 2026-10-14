@@ -1,4 +1,5 @@
 import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import { Subject } from 'rxjs';
 import { resolveEmergencyContactPhone } from '../common/phone.util';
@@ -9,7 +10,12 @@ import { EmergencyExpoPushService } from '../notifications/emergency-expo-push.s
 import { SmsNotificationService } from '../notifications/sms-notification.service';
 import { CreatePanicEventDto, CreateSubEventDto } from './dto';
 import { PanicEventRoomService } from './panic-event-room.service';
-import { composePublicCode, yymmddPrefix } from './panic-event-code';
+import {
+  composePublicCode,
+  contingencyPublicCode,
+  MAX_DAILY_SEQ,
+  yymmddPrefix,
+} from './panic-event-code';
 import { ClockSkewResult, resolveCapturedAt } from './clock-skew.util';
 import { panicAudioApiPath } from './panic-audio.paths';
 
@@ -115,37 +121,32 @@ export class PanicEventsService {
         : null;
     const deviceId = deviceContext?.id ?? null;
 
-    const publicCode = await this.allocatePublicCode();
     const eventId = randomUUID();
-    const panicEvent = await this.prisma.panicEvent.create({
-      data: {
-        id: eventId,
-        publicCode,
-        userId,
-        deviceId,
-        subEvent: 0,
-        status: 'OPEN',
-        eventType,
-        triggerMode,
-        healthRiskProfile,
-        latitude: dto.latitude,
-        longitude: dto.longitude,
-        accuracyM: dto.accuracyM,
-        capturedAt: skew.capturedAt,
-        capturedAtDeviceRaw: skew.capturedAtDeviceRaw,
-        clockSkewS: skew.clockSkewS,
-        audioFilename: audioFilename ?? null,
-        audioUrl: audioFilename ? panicAudioApiPath(eventId) : null,
-        audioDurationS: dto.audioDurationS ?? 30,
-        addressStreet: dto.addressStreet,
-        addressNeighborhood: dto.addressNeighborhood,
-        addressCity: dto.addressCity,
-        addressState: dto.addressState,
-        locationTrail: [
-          { latitude: dto.latitude, longitude: dto.longitude, capturedAt: skew.capturedAt.toISOString() },
-        ],
-      },
-      select: panicEventSelect,
+    const panicEvent = await this.createWithPublicCode({
+      id: eventId,
+      userId,
+      deviceId,
+      subEvent: 0,
+      status: 'OPEN',
+      eventType,
+      triggerMode,
+      healthRiskProfile,
+      latitude: dto.latitude,
+      longitude: dto.longitude,
+      accuracyM: dto.accuracyM,
+      capturedAt: skew.capturedAt,
+      capturedAtDeviceRaw: skew.capturedAtDeviceRaw,
+      clockSkewS: skew.clockSkewS,
+      audioFilename: audioFilename ?? null,
+      audioUrl: audioFilename ? panicAudioApiPath(eventId) : null,
+      audioDurationS: dto.audioDurationS ?? 30,
+      addressStreet: dto.addressStreet,
+      addressNeighborhood: dto.addressNeighborhood,
+      addressCity: dto.addressCity,
+      addressState: dto.addressState,
+      locationTrail: [
+        { latitude: dto.latitude, longitude: dto.longitude, capturedAt: skew.capturedAt.toISOString() },
+      ],
     });
 
     if (skew.suspect) {
@@ -1094,20 +1095,50 @@ export class PanicEventsService {
     return [];
   }
 
-  private async allocatePublicCode(): Promise<string> {
+  /** UPSERT atômico por dia: sem janela entre ler e incrementar; expurgo não faz a sequência regredir. */
+  private async nextPublicCodeSeq(prefix: string): Promise<number> {
+    const rows = await this.prisma.$queryRaw<{ seq: number }[]>`
+      INSERT INTO panic_code_counter (prefix, seq) VALUES (${prefix}, 1)
+      ON CONFLICT (prefix)
+        DO UPDATE SET seq = panic_code_counter.seq + 1, updated_at = now()
+      RETURNING seq`;
+    return Number(rows[0]?.seq);
+  }
+
+  /**
+   * S1.P7 (SUG-030): grava o evento com código público sem nunca perder o alerta. Sequência atômica;
+   * colisão (P2002) ou estouro de 9999 vão para o código de contingência; em último caso, sem código.
+   */
+  private async createWithPublicCode(data: Omit<Prisma.PanicEventUncheckedCreateInput, 'publicCode'>) {
     const prefix = yymmddPrefix();
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      const count = await this.prisma.panicEvent.count({
-        where: { publicCode: { startsWith: prefix } },
-      });
-      const code = composePublicCode(prefix, count + 1 + attempt);
-      const taken = await this.prisma.panicEvent.findUnique({
-        where: { publicCode: code },
-        select: { id: true },
-      });
-      if (!taken) return code;
+    const candidates: Array<() => Promise<string>> = [
+      async () => {
+        const seq = await this.nextPublicCodeSeq(prefix);
+        return Number.isInteger(seq) && seq >= 1 && seq <= MAX_DAILY_SEQ
+          ? composePublicCode(prefix, seq)
+          : contingencyPublicCode(prefix);
+      },
+      async () => contingencyPublicCode(prefix),
+      async () => contingencyPublicCode(prefix),
+    ];
+
+    for (const [attempt, nextCode] of candidates.entries()) {
+      let publicCode: string | null = null;
+      try {
+        publicCode = await nextCode();
+        return await this.prisma.panicEvent.create({ data: { ...data, publicCode }, select: panicEventSelect });
+      } catch (error: unknown) {
+        const code = (error as { code?: string } | null)?.code;
+        if (publicCode && code !== 'P2002') throw error;
+        this.logger.warn(
+          `createWithPublicCode: ${publicCode ? `colisao em ${publicCode}` : 'contador indisponivel'} ` +
+            `(tentativa ${attempt + 1}/${candidates.length})`,
+        );
+      }
     }
-    throw new BadRequestException('Nao foi possivel gerar o codigo do evento');
+
+    this.logger.error('createWithPublicCode: evento gravado SEM codigo publico (contingencia final)');
+    return this.prisma.panicEvent.create({ data: { ...data, publicCode: null }, select: panicEventSelect });
   }
 
   private emitLiveEvent(event: Record<string, unknown> | null | undefined) {
