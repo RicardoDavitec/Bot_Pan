@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  Logger,
   MessageEvent,
   Param,
   Patch,
@@ -26,10 +27,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import type { Request as ExpressRequest, Response as ExpressResponse } from 'express';
-import { extname } from 'path';
-import { mkdirSync } from 'fs';
+import type { Response as ExpressResponse } from 'express';
+import { rmSync } from 'fs';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -38,12 +37,21 @@ import { CreatePanicEventDto, CreateSubEventDto, AcknowledgeAlertDto, SamuImport
 import { PanicEventsService } from './panic-events.service';
 import { PanicEventRoomService } from './panic-event-room.service';
 import { AudioViewer, PanicAudioService } from './panic-audio.service';
-import { panicAudioDir } from './panic-audio.paths';
+import {
+  PANIC_AUDIO_MAX_BYTES,
+  panicAudioStorage,
+  rejectUnsupportedAudio,
+  skipUnsupportedAudio,
+  unsupportedAudio,
+} from './audio-upload.config';
+import { isAudioFile } from './audio-magic.util';
 
-function ensurePanicAudioDir() {
-  const dir = panicAudioDir();
-  mkdirSync(dir, { recursive: true });
-  return dir;
+/** S1.P4: arquivo sem assinatura de áudio é apagado do disco. */
+function keepOnlyRealAudio(file?: { path?: string; filename?: string }): string | undefined {
+  if (!file?.path || !file.filename) return undefined;
+  if (isAudioFile(file.path)) return file.filename;
+  rmSync(file.path, { force: true });
+  return undefined;
 }
 
 @ApiTags('panic-events')
@@ -51,6 +59,8 @@ function ensurePanicAudioDir() {
 @UseGuards(JwtAuthGuard)
 @Controller('panic-events')
 export class PanicEventsController {
+  private readonly logger = new Logger(PanicEventsController.name);
+
   constructor(
     private readonly panicEventsService: PanicEventsService,
     private readonly room: PanicEventRoomService,
@@ -60,25 +70,9 @@ export class PanicEventsController {
   @Post()
   @UseInterceptors(
     FileInterceptor('audio', {
-      storage: diskStorage({
-        destination: (
-          _req: ExpressRequest,
-          _file: any,
-          cb: (error: Error | null, destination: string) => void,
-        ) => {
-          cb(null, ensurePanicAudioDir());
-        },
-        filename: (
-          _req: ExpressRequest,
-          file: any,
-          cb: (error: Error | null, filename: string) => void,
-        ) => {
-          const suffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-          const extension = extname(file.originalname || '') || '.m4a';
-          cb(null, `panic-${suffix}${extension}`);
-        },
-      }),
-      limits: { fileSize: 15 * 1024 * 1024 },
+      storage: panicAudioStorage,
+      fileFilter: skipUnsupportedAudio,
+      limits: { fileSize: PANIC_AUDIO_MAX_BYTES },
     }),
   )
   @ApiConsumes('application/json', 'multipart/form-data')
@@ -111,7 +105,11 @@ export class PanicEventsController {
     @Body() dto: CreatePanicEventDto,
     @UploadedFile() file?: any,
   ) {
-    return this.panicEventsService.create(req.user.id, dto, file?.filename);
+    const audioFilename = keepOnlyRealAudio(file);
+    if (file && !audioFilename) {
+      this.logger.warn(`create: audio descartado (mime=${file.mimetype}); evento segue sem audio`);
+    }
+    return this.panicEventsService.create(req.user.id, dto, audioFilename);
   }
 
   @Get()
@@ -322,25 +320,9 @@ export class PanicEventsController {
   @Patch(':id/audio')
   @UseInterceptors(
     FileInterceptor('audio', {
-      storage: diskStorage({
-        destination: (
-          _req: ExpressRequest,
-          _file: any,
-          cb: (error: Error | null, destination: string) => void,
-        ) => {
-          cb(null, ensurePanicAudioDir());
-        },
-        filename: (
-          _req: ExpressRequest,
-          file: any,
-          cb: (error: Error | null, filename: string) => void,
-        ) => {
-          const suffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-          const extension = extname(file.originalname || '') || '.m4a';
-          cb(null, `panic-${suffix}${extension}`);
-        },
-      }),
-      limits: { fileSize: 15 * 1024 * 1024 },
+      storage: panicAudioStorage,
+      fileFilter: rejectUnsupportedAudio,
+      limits: { fileSize: PANIC_AUDIO_MAX_BYTES },
     }),
   )
   @ApiConsumes('multipart/form-data')
@@ -356,7 +338,9 @@ export class PanicEventsController {
     if (!file?.filename) {
       throw new BadRequestException('Arquivo de áudio obrigatório');
     }
-    return this.panicEventsService.updateAudio(req.user.id, id, file.filename);
+    const audioFilename = keepOnlyRealAudio(file);
+    if (!audioFilename) throw unsupportedAudio(file.mimetype);
+    return this.panicEventsService.updateAudio(req.user.id, id, audioFilename);
   }
 
 }

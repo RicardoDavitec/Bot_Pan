@@ -117,7 +117,7 @@ com arquivo e trecho de codigo de origem.
 | S1.P1 | Nunca recusar por relogio (SUG-001)            | [x]    | 2026-10-06 09:00 | 2026-10-06 14:00 |
 | S1.P2 | Audio autenticado (SUG-002)                    | [x]    | 2026-10-06 14:00 | 2026-10-07 18:00 |
 | S1.P3 | Host Header Injection (SUG-003)                | [x]    | 2026-10-08 09:00 | 2026-10-08 12:00 |
-| S1.P4 | Allowlist + MIME real (SUG-004)                | [ ]    | 2026-10-08 13:00 | 2026-10-08 18:00 |
+| S1.P4 | Allowlist + MIME real (SUG-004)                | [x]    | 2026-10-08 13:00 | 2026-10-08 18:00 |
 | S1.P5 | Volume Docker para uploads (SUG-014)           | [ ]    | 2026-10-09 09:00 | 2026-10-09 13:00 |
 | S1.P6 | accountStatus no acionamento (SUG-029)         | [ ]    | 2026-10-09 13:00 | 2026-10-09 18:00 |
 | S1.P7 | publicCode atomico (SUG-030)                   | [ ]    | 2026-10-10 09:00 | 2026-10-10 18:00 |
@@ -273,9 +273,17 @@ com arquivo e trecho de codigo de origem.
     varre o backend contra `x-forwarded-host`/`headers.host`. Compose repassa `BASE_URL` (padrao
     `https://api-panico.franca.sp.gov.br`); o `.env` do VM067 tem `http://localhost:3690` (vale so como
     trava de boot; ajustar para o dominio publico). Jest `src/common` 13/13; tsc limpo.
-  - [ ] **S1.P4** Allowlist e MIME real (SUG-004)
+  - [x] **S1.P4** Allowlist e MIME real (SUG-004)
+    <!-- glpi: plan_start="2026-10-14 08:05:00" plan_end="2026-10-14 18:00:00" real_start="2026-10-14 08:05:00" real_end="2026-10-14 08:20:00" temporal_source="manual" -->
     Criterio: extensao derivada do MIME validado; nome por UUID sem herdar nada do cliente; 415 para tipo
     nao suportado; limite de 15 MB mantido.
+    Entrega: `audio-upload.config.ts` (allowlist; extensao do MIME; `panic-<uuid>.<ext>`; 15 MB) e
+    `audio-magic.util.ts` (ftyp, OggS, RIFF/WAVE, WebM, ID3, frame MP3/ADTS). Allowlist inclui
+    `audio/m4a`, que e o MIME que o APK envia (`(tabs)/index.tsx`) e nao constava no anexo, e
+    `audio/3gpp`. `PATCH /:id/audio`: MIME fora da lista ou assinatura invalida -> 415 e arquivo
+    apagado. `POST` de acionamento: pelo principio da onda o socorro nunca e recusado; audio invalido
+    e descartado (arquivo apagado, log) e o evento e criado sem audio. Limite de 15 MB segue 413 pelo
+    multer nos dois. Spec `audio-upload.spec.ts` (5 casos); jest `src/panic-events` + e2e 41/41.
   - [ ] **S1.P5** Volume Docker para uploads (SUG-014)
     Criterio: volume nomeado em `docker-compose.yml`; teste de restart preservando o arquivo; politica de
     retencao documentada.
