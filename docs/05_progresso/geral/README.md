@@ -19,6 +19,7 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 
 | Data | Arquivo |
 |------|---------|
+| 2026-10-14 | [`SESSAO_2026-10-14_wsl_apk_plano_oem.md`](SESSAO_2026-10-14_wsl_apk_plano_oem.md) |
 | 2026-10-14 | [`SESSAO_2026-10-14_s1_seguranca_vida_codigo.md`](SESSAO_2026-10-14_s1_seguranca_vida_codigo.md) |
 | 2026-10-13 | [`SESSAO_2026-10-13_deploy_aceite_s0_sigs.md`](SESSAO_2026-10-13_deploy_aceite_s0_sigs.md) |
 | 2026-10-13 | [`SESSAO_2026-10-13_linha_producao_auditoria_glpi.md`](SESSAO_2026-10-13_linha_producao_auditoria_glpi.md) |
