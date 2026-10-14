@@ -10,7 +10,7 @@ function context(method: string, url: string, user: Record<string, unknown>): Ex
 
 describe('JwtAuthGuard com troca de senha pendente (PF4.P2)', () => {
   const guard = new JwtAuthGuard();
-  const pending = { id: 'u1', mustChangePassword: true, passwordChangedAt: new Date() };
+  const pending = { id: 'u1', accountStatus: 'ACTIVE', mustChangePassword: true, passwordChangedAt: new Date() };
 
   beforeAll(() => {
     jest.spyOn(AuthGuard('jwt').prototype, 'canActivate').mockResolvedValue(true);
@@ -38,15 +38,33 @@ describe('JwtAuthGuard com troca de senha pendente (PF4.P2)', () => {
 
   it('sem pendência ou token de serviço passa direto', async () => {
     await expect(
-      guard.canActivate(context('GET', '/contacts', { id: 'u1', mustChangePassword: false, passwordChangedAt: new Date() })),
+      guard.canActivate(context('GET', '/contacts', { id: 'u1', accountStatus: 'ACTIVE', mustChangePassword: false, passwordChangedAt: new Date() })),
     ).resolves.toBe(true);
     await expect(guard.canActivate(context('GET', '/samu/x', { id: 'svc', typ: 'service' }))).resolves.toBe(true);
   });
 
   it('senha vencida pela rotação bloqueia como a marca manual', async () => {
     process.env.PASSWORD_MAX_AGE_DAYS = '1';
-    const old = { id: 'u1', mustChangePassword: false, passwordChangedAt: new Date(Date.now() - 2 * 86_400_000) };
+    const old = { id: 'u1', accountStatus: 'ACTIVE', mustChangePassword: false, passwordChangedAt: new Date(Date.now() - 2 * 86_400_000) };
     await expect(guard.canActivate(context('GET', '/contacts', old))).rejects.toBeInstanceOf(ForbiddenException);
+  });
+});
+
+describe('JwtAuthGuard barra conta fora de ACTIVE (S1.P6 / SUG-029)', () => {
+  const guard = new JwtAuthGuard();
+
+  beforeAll(() => {
+    jest.spyOn(AuthGuard('jwt').prototype, 'canActivate').mockResolvedValue(true);
+  });
+
+  it.each(['PENDING', 'REJECTED', 'INACTIVE', undefined])('conta %s recebe 403 em qualquer rota', async (accountStatus) => {
+    const user = { id: 'u1', accountStatus, mustChangePassword: false, passwordChangedAt: new Date() };
+    await expect(guard.canActivate(context('POST', '/panic-events', user))).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(guard.canActivate(context('GET', '/auth/me', user))).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('token de serviço M2M não tem status e passa', async () => {
+    await expect(guard.canActivate(context('GET', '/samu/x', { id: 'svc', typ: 'service' }))).resolves.toBe(true);
   });
 });
 

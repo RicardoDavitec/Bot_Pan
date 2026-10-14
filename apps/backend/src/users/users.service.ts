@@ -220,6 +220,10 @@ export class UsersService {
       select: userSelect,
     });
 
+    if (status === 'REJECTED' || status === 'INACTIVE') {
+      await this.revokeSessions(id);
+    }
+
     await this.auditService.create(approver.id, {
       action: status === 'ACTIVE' ? 'APPROVE_USER' : 'REJECT_USER',
       entityType: 'USER',
@@ -340,10 +344,18 @@ export class UsersService {
       data,
       select: userSelect,
     });
+    if (nextStatus !== existing.accountStatus && (nextStatus === 'REJECTED' || nextStatus === 'INACTIVE')) {
+      await this.revokeSessions(id);
+    }
     if (nextRole === 'CUIDADOR') {
       await this.prisma.caregiverProfile.upsert({ where: { userId: id }, create: { userId: id }, update: {} });
     }
     return updated;
+  }
+
+  /** Conta rejeitada/desativada não renova sessão: refresh tokens apagados (S1.P6). */
+  private async revokeSessions(userId: string) {
+    await this.prisma.refreshToken.deleteMany({ where: { userId } });
   }
 
   /** Contingência: usuário só volta a usar o sistema depois de trocar a senha. */

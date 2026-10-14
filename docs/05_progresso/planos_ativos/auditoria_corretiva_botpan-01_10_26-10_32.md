@@ -119,7 +119,7 @@ com arquivo e trecho de codigo de origem.
 | S1.P3 | Host Header Injection (SUG-003)                | [x]    | 2026-10-08 09:00 | 2026-10-08 12:00 |
 | S1.P4 | Allowlist + MIME real (SUG-004)                | [x]    | 2026-10-08 13:00 | 2026-10-08 18:00 |
 | S1.P5 | Volume Docker para uploads (SUG-014)           | [x]    | 2026-10-09 09:00 | 2026-10-09 13:00 |
-| S1.P6 | accountStatus no acionamento (SUG-029)         | [ ]    | 2026-10-09 13:00 | 2026-10-09 18:00 |
+| S1.P6 | accountStatus no acionamento (SUG-029)         | [x]    | 2026-10-09 13:00 | 2026-10-09 18:00 |
 | S1.P7 | publicCode atomico (SUG-030)                   | [ ]    | 2026-10-10 09:00 | 2026-10-10 18:00 |
 | S2    | Onda 2 - Integridade do alerta                 | [ ]    | 2026-10-13 09:00 | 2026-10-24 18:00 |
 | S2.P1 | Visualizar != reconhecer (SUG-025)             | [ ]    | 2026-10-13 09:00 | 2026-10-15 18:00 |
@@ -297,9 +297,18 @@ com arquivo e trecho de codigo de origem.
     e audita `panic_audio_purged` no titular do evento (FK de `AuditLog.userId`); lotes de 200; nao
     roda em `NODE_ENV=test`. Spec `audio-retention.worker.spec.ts` (3 casos); jest 44/44. Teste de
     restart preservando arquivo: no fechamento da S1, no servidor (script de deploy).
-  - [ ] **S1.P6** accountStatus no acionamento (SUG-029)
+  - [x] **S1.P6** accountStatus no acionamento (SUG-029)
+    <!-- glpi: plan_start="2026-10-14 08:35:00" plan_end="2026-10-14 18:00:00" real_start="2026-10-14 08:35:00" real_end="2026-10-14 08:55:00" temporal_source="manual" -->
     Criterio: `canTriggerOwnAlert` exige ACTIVE; `JwtAuthGuard` valida status globalmente; refresh tokens
     revogados ao desativar ou rejeitar conta.
+    Entrega: `profile.ts` ganha `accountStatus` e `isActive()`; `canTriggerOwnAlert` = titular ATIVO
+    (status ausente = nao ativo, entao quem chama seleciona `accountStatus`: `create()` e
+    `userCadastroSelect` do SOS SAMU). Titular PENDING recebe 403 "Cadastro em analise. Em emergencia,
+    ligue 190 (Policia) ou 192 (SAMU)." `JwtAuthGuard.canActivate` responde 403 para conta de pessoa
+    fora de ACTIVE (token M2M `typ:'service'` isento). Nota: `validateJwt` ja recusava (401) contas
+    PENDING/REJECTED/INACTIVE a cada requisicao; o guard vira a segunda camada explicita. Refresh tokens
+    apagados em `updateAccountStatus` e `update` quando o status vai para REJECTED ou INACTIVE.
+    Specs: matriz de perfis (+3), guard (+5), acionamento PENDING/REJECTED/INACTIVE (+3); jest 217/217.
   - [ ] **S1.P7** publicCode atomico (SUG-030)
     Criterio: tabela `panic_code_counter` com UPSERT atomico; retry em `P2002` na criacao; fallback
     irrecusavel; teste de 50 acionamentos simultaneos sem 500 e sem duplicata.

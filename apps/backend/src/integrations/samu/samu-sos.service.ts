@@ -35,6 +35,7 @@ const userCadastroSelect = {
   name: true,
   phone: true,
   role: true,
+  accountStatus: true,
   cpf: true,
   service: true,
   street: true,

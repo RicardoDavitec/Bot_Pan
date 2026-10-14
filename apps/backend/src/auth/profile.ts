@@ -4,6 +4,7 @@ export type ProfileUser = {
   role: UserRole | string;
   service?: UserService | string | null;
   contact?: boolean | null;
+  accountStatus?: string | null;
 };
 
 export function isTitular(u: ProfileUser | null | undefined): boolean {
@@ -45,9 +46,14 @@ export function hasHealth(u: ProfileUser | null | undefined): boolean {
   return u.service === 'HEALTH' || u.service === 'BOTH';
 }
 
-/** Alerta próprio (pânico/saúde): só titular; o tipo é limitado por `service`. */
+/** Conta aprovada. Quem chama precisa selecionar `accountStatus` (ausente = não ativa). */
+export function isActive(u: ProfileUser | null | undefined): boolean {
+  return u?.accountStatus === 'ACTIVE';
+}
+
+/** Alerta próprio (pânico/saúde): só titular ATIVO; o tipo é limitado por `service`. */
 export function canTriggerOwnAlert(u: ProfileUser | null | undefined): boolean {
-  return isTitular(u);
+  return isTitular(u) && isActive(u);
 }
 
 /** Normaliza `service` conforme o perfil (CHECK user_role_service_ck). */

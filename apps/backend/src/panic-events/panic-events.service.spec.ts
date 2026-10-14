@@ -9,7 +9,7 @@ function matchesLink(link: Link, where: Partial<Link>): boolean {
   return (Object.keys(where) as Array<keyof Link>).every((key) => where[key] === undefined || link[key] === where[key]);
 }
 
-function buildService(users: Record<string, { role: string; service: string | null }>, links: Link[]) {
+function buildService(users: Record<string, { role: string; service: string | null; accountStatus?: string }>, links: Link[]) {
   const sms = { sendSms: jest.fn() };
   const prisma = {
     user: {
@@ -34,8 +34,8 @@ const DTO = { capturedAt: new Date().toISOString() } as never;
 
 describe('PF1.P3 — pânico bloqueado só por perfil', () => {
   const users = {
-    ta: { role: 'TITULAR', service: 'PANIC' },
-    tb: { role: 'TITULAR', service: 'BOTH' },
+    ta: { role: 'TITULAR', service: 'PANIC', accountStatus: 'ACTIVE' },
+    tb: { role: 'TITULAR', service: 'BOTH', accountStatus: 'ACTIVE' },
     contato: { role: 'CONTATO', service: null },
     cuidador: { role: 'CUIDADOR', service: null },
     operador: { role: 'OPERADOR', service: 'PANIC' },
@@ -55,8 +55,20 @@ describe('PF1.P3 — pânico bloqueado só por perfil', () => {
   });
 });
 
+describe('S1.P6 — titular fora de ACTIVE não aciona (SUG-029)', () => {
+  it('PENDING recebe 403 com orientação 190/192', async () => {
+    const { service } = buildService({ tp: { role: 'TITULAR', service: 'PANIC', accountStatus: 'PENDING' } }, []);
+    await expect(service.create('tp', DTO)).rejects.toThrow(/190.*192/);
+  });
+
+  it.each(['REJECTED', 'INACTIVE'])('%s recebe 403', async (accountStatus) => {
+    const { service } = buildService({ tx: { role: 'TITULAR', service: 'PANIC', accountStatus } }, []);
+    await expect(service.create('tx', DTO)).rejects.toBeInstanceOf(ForbiddenException);
+  });
+});
+
 describe('PF1.P4 — notificações só para vínculos ativos', () => {
-  const users = { tb: { role: 'TITULAR', service: 'PANIC' }, ta: { role: 'TITULAR', service: 'PANIC' } };
+  const users = { tb: { role: 'TITULAR', service: 'PANIC', accountStatus: 'ACTIVE' }, ta: { role: 'TITULAR', service: 'PANIC', accountStatus: 'ACTIVE' } };
 
   it.each(['PENDENTE', 'ENCERRADO'] as const)('vínculo %s não recebe push/SMS do evento', async (status) => {
     const { service, prisma, sms } = buildService(users, [{ userId: 'tb', contactUserId: 'ta', status }]);
@@ -102,7 +114,7 @@ describe('S1.P1 — relógio do aparelho nunca recusa socorro', () => {
     const created: Record<string, unknown>[] = [];
     const audit = { create: jest.fn().mockResolvedValue({}) };
     const prisma = {
-      user: { findUnique: jest.fn().mockResolvedValue({ role: 'TITULAR', service: 'PANIC' }) },
+      user: { findUnique: jest.fn().mockResolvedValue({ role: 'TITULAR', service: 'PANIC', accountStatus: 'ACTIVE' }) },
       device: { findFirst: jest.fn().mockResolvedValue(null) },
       emergencyContact: { findMany: jest.fn().mockResolvedValue([]) },
       panicEvent: {

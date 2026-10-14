@@ -32,8 +32,8 @@ describe('samu-sos (I4.P1)', () => {
 });
 
 
-type U = { id: string; name: string; role: string; service: string | null; cpf: string; phone: null };
-const u = (id: string, role: string, service: string | null): U => ({ id, name: id, role, service, cpf: id, phone: null });
+type U = { id: string; name: string; role: string; accountStatus: string; service: string | null; cpf: string; phone: null };
+const u = (id: string, role: string, service: string | null): U => ({ id, name: id, role, accountStatus: 'ACTIVE', service, cpf: id, phone: null });
 
 function sosFixture(
   users: U[],

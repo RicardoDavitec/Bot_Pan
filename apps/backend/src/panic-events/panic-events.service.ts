@@ -75,10 +75,14 @@ export class PanicEventsService {
   async create(userId: string, dto: CreatePanicEventDto, audioFilename?: string) {
     const currentUser = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { role: true, service: true },
+      select: { role: true, service: true, accountStatus: true },
     });
     if (!canTriggerOwnAlert(currentUser)) {
-      throw new ForbiddenException('Somente o perfil titular pode acionar eventos de panico ou saude.');
+      throw new ForbiddenException(
+        currentUser?.role === 'TITULAR' && currentUser.accountStatus === 'PENDING'
+          ? 'Cadastro em analise. Em emergencia, ligue 190 (Policia) ou 192 (SAMU).'
+          : 'Somente o perfil titular ativo pode acionar eventos de panico ou saude.',
+      );
     }
 
     const skew = resolveCapturedAt(dto.capturedAt);
