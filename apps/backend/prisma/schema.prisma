@@ -564,7 +564,10 @@ model PanicEvent {
   capturedAtDeviceRaw DateTime? @map("captured_at_device_raw")
   /// S1.P1: desvio de relógio em segundos (positivo = aparelho adiantado).
   clockSkewS          Int?      @map("clock_skew_s")
+  /// S1.P2 (SUG-002): caminho da API autenticada (`/panic-events/:id/audio`), nunca URL pública.
   audioUrl            String?   @map("audio_url")
+  /// S1.P2: nome do arquivo no diretório de áudio; só o backend lê.
+  audioFilename       String?   @map("audio_filename")
   audioDurationS      Int       @default(30) @map("audio_duration_s")
   addressStreet       String?   @map("address_street")
   addressNeighborhood String?   @map("address_neighborhood")

@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../../auth/auth-context';
 import { DisplayLiveEvent } from '../../lib/group-live-events';
 import { uiGlyph } from '../../lib/ui-glyphs';
 import { clockSkewWarning, eventTypeLabel, statusLabel, urgencyClass } from '../../pages/admin/live-events-types';
@@ -54,10 +55,39 @@ export function EventsLiveSidebar({
     }
   }, [listScrollTop, events.length]);
 
-  const openAudio = (url: string) => {
-    const w = window.open(url, '_blank', 'noopener,noreferrer');
-    if (!w) {
-      window.location.href = url;
+  const { apiClient } = useAuth();
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
+
+  const stopAudio = () => {
+    const audio = audioRef.current;
+    if (audio) {
+      audio.pause();
+      if (audio.src.startsWith('blob:')) URL.revokeObjectURL(audio.src);
+      audioRef.current = null;
+    }
+    setPlayingAudioId(null);
+  };
+
+  useEffect(() => () => stopAudio(), []);
+
+  // S1.P2 (SUG-002): áudio só pelo endpoint autenticado, com o token no header.
+  const toggleAudio = async (eventId: string, url: string) => {
+    if (playingAudioId === eventId) {
+      stopAudio();
+      return;
+    }
+    stopAudio();
+    try {
+      const src = url.startsWith('/') ? URL.createObjectURL(await apiClient.requestBlob(url)) : url;
+      const audio = new Audio(src);
+      audio.onended = () => stopAudio();
+      audioRef.current = audio;
+      setPlayingAudioId(eventId);
+      await audio.play();
+    } catch (error) {
+      stopAudio();
+      window.alert(error instanceof Error ? error.message : 'Falha ao tocar o áudio do evento');
     }
   };
 
@@ -195,11 +225,12 @@ export function EventsLiveSidebar({
                       <button
                         type="button"
                         className="btn-icon-tiny btn-icon-audio"
-                        title="Ouvir áudio do evento"
-                        aria-label="Ouvir áudio do evento"
+                        title={playingAudioId === event.id ? 'Parar áudio do evento' : 'Ouvir áudio do evento'}
+                        aria-label={playingAudioId === event.id ? 'Parar áudio do evento' : 'Ouvir áudio do evento'}
+                        aria-pressed={playingAudioId === event.id}
                         onClick={(e) => {
                           e.stopPropagation();
-                          openAudio(event.audioUrl as string);
+                          void toggleAudio(event.id, event.audioUrl as string);
                         }}
                       >
                         {uiGlyph('audioOn')}

@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ActivityIndicator, ScrollView, TouchableOpacity
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Audio } from 'expo-av';
-import { panicEvents, type PanicEventReceived, type NotificationStatusItem } from '@/lib/api';
+import { authenticatedAudioSource, panicEvents, type PanicEventReceived, type NotificationStatusItem } from '@/lib/api';
 import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
 
 export default function HistoryDetailScreen() {
@@ -60,7 +60,7 @@ export default function HistoryDetailScreen() {
       if (sound) {
         await sound.unloadAsync().catch(() => {});
       }
-      const { sound: createdSound } = await Audio.Sound.createAsync({ uri: event.audioUrl });
+      const { sound: createdSound } = await Audio.Sound.createAsync(await authenticatedAudioSource(event.audioUrl));
       setSound(createdSound);
       setIsPlaying(true);
       createdSound.setOnPlaybackStatusUpdate((status) => {

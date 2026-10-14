@@ -9,6 +9,7 @@ import {
   Post,
   Query,
   Request,
+  Res,
   Sse,
   UploadedFile,
   UseGuards,
@@ -26,8 +27,8 @@ import {
 } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
-import type { Request as ExpressRequest } from 'express';
-import { extname, join } from 'path';
+import type { Request as ExpressRequest, Response as ExpressResponse } from 'express';
+import { extname } from 'path';
 import { mkdirSync } from 'fs';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
@@ -36,26 +37,13 @@ import { Scopes } from '../auth/scopes.decorator';
 import { CreatePanicEventDto, CreateSubEventDto, AcknowledgeAlertDto, SamuImportDto } from './dto';
 import { PanicEventsService } from './panic-events.service';
 import { PanicEventRoomService } from './panic-event-room.service';
-
-const panicAudioUploadDir = join(process.cwd(), 'uploads', 'panic-audio');
+import { AudioViewer, PanicAudioService } from './panic-audio.service';
+import { panicAudioDir } from './panic-audio.paths';
 
 function ensurePanicAudioDir() {
-  mkdirSync(panicAudioUploadDir, { recursive: true });
-}
-
-function buildAudioUrl(req: any, filename: string) {
-  const forwardedProtoHeader = req.headers['x-forwarded-proto'];
-  const forwardedProto = Array.isArray(forwardedProtoHeader)
-    ? forwardedProtoHeader[0]
-    : forwardedProtoHeader;
-  const forwardedHostHeader = req.headers['x-forwarded-host'];
-  const forwardedHost = Array.isArray(forwardedHostHeader)
-    ? forwardedHostHeader[0]
-    : forwardedHostHeader;
-  const protocol = forwardedProto || req.protocol || 'http';
-  const host = forwardedHost || req.headers.host;
-  const baseUrl = process.env.BASE_URL || `${protocol}://${host}`;
-  return `${baseUrl}/uploads/panic-audio/${filename}`;
+  const dir = panicAudioDir();
+  mkdirSync(dir, { recursive: true });
+  return dir;
 }
 
 @ApiTags('panic-events')
@@ -66,6 +54,7 @@ export class PanicEventsController {
   constructor(
     private readonly panicEventsService: PanicEventsService,
     private readonly room: PanicEventRoomService,
+    private readonly panicAudio: PanicAudioService,
   ) {}
 
   @Post()
@@ -77,8 +66,7 @@ export class PanicEventsController {
           _file: any,
           cb: (error: Error | null, destination: string) => void,
         ) => {
-          ensurePanicAudioDir();
-          cb(null, panicAudioUploadDir);
+          cb(null, ensurePanicAudioDir());
         },
         filename: (
           _req: ExpressRequest,
@@ -123,8 +111,7 @@ export class PanicEventsController {
     @Body() dto: CreatePanicEventDto,
     @UploadedFile() file?: any,
   ) {
-    const audioUrl = file?.filename ? buildAudioUrl(req, file.filename) : undefined;
-    return this.panicEventsService.create(req.user.id, dto, audioUrl);
+    return this.panicEventsService.create(req.user.id, dto, file?.filename);
   }
 
   @Get()
@@ -257,6 +244,23 @@ export class PanicEventsController {
     return this.panicEventsService.findOne(req.user.id, id);
   }
 
+  @Get(':id/audio')
+  @ApiOperation({ summary: 'Transmite o audio do evento (exige vinculo com o evento)' })
+  @ApiResponse({ status: 200, description: 'Audio do acionamento' })
+  @ApiResponse({ status: 404, description: 'Sem audio ou sem vinculo com o evento' })
+  async getAudio(
+    @Request() req: { user: AudioViewer },
+    @Param('id') id: string,
+    @Res() res: ExpressResponse,
+  ) {
+    const { stream, contentType } = await this.panicAudio.open(req.user, id);
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'no-store, private');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    stream.on('error', () => res.destroy());
+    stream.pipe(res);
+  }
+
   @Get(':id/notification-status')
   @ApiOperation({ summary: 'Retorna status de notificacao por contato do evento de pânico' })
   @ApiResponse({ status: 200, description: 'Status por contato' })
@@ -324,8 +328,7 @@ export class PanicEventsController {
           _file: any,
           cb: (error: Error | null, destination: string) => void,
         ) => {
-          ensurePanicAudioDir();
-          cb(null, panicAudioUploadDir);
+          cb(null, ensurePanicAudioDir());
         },
         filename: (
           _req: ExpressRequest,
@@ -353,8 +356,7 @@ export class PanicEventsController {
     if (!file?.filename) {
       throw new BadRequestException('Arquivo de áudio obrigatório');
     }
-    const audioUrl = buildAudioUrl(req, file.filename);
-    return this.panicEventsService.updateAudio(req.user.id, id, audioUrl);
+    return this.panicEventsService.updateAudio(req.user.id, id, file.filename);
   }
 
 }

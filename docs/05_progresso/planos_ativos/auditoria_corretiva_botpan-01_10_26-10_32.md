@@ -115,7 +115,7 @@ com arquivo e trecho de codigo de origem.
 | S0.P5 | Busca estendida ao SIGS por checkbox (SUG-036) | [~]    | 2026-10-03 13:00 | 2026-10-03 18:00 |
 | S1    | Onda 1 - Seguranca e vida                      | [~]    | 2026-10-06 09:00 | 2026-10-10 18:00 |
 | S1.P1 | Nunca recusar por relogio (SUG-001)            | [x]    | 2026-10-06 09:00 | 2026-10-06 14:00 |
-| S1.P2 | Audio autenticado (SUG-002)                    | [ ]    | 2026-10-06 14:00 | 2026-10-07 18:00 |
+| S1.P2 | Audio autenticado (SUG-002)                    | [x]    | 2026-10-06 14:00 | 2026-10-07 18:00 |
 | S1.P3 | Host Header Injection (SUG-003)                | [ ]    | 2026-10-08 09:00 | 2026-10-08 12:00 |
 | S1.P4 | Allowlist + MIME real (SUG-004)                | [ ]    | 2026-10-08 13:00 | 2026-10-08 18:00 |
 | S1.P5 | Volume Docker para uploads (SUG-014)           | [ ]    | 2026-10-09 09:00 | 2026-10-09 13:00 |
@@ -251,9 +251,19 @@ com arquivo e trecho de codigo de origem.
     `CLOCK_SKEW_TOLERANCE_S` no compose e `.env.example`. NTP: host VM067 `NTPSynchronized=yes`
     (containers herdam o relogio do kernel). Jest `src/panic-events` 21/21; tsc backend e web limpos
     (web: so erros pre-existentes de Storybook ausente localmente).
-  - [ ] **S1.P2** Audio autenticado (SUG-002)
+  - [x] **S1.P2** Audio autenticado (SUG-002)
+    <!-- glpi: plan_start="2026-10-14 07:20:00" plan_end="2026-10-14 18:00:00" real_start="2026-10-14 07:20:00" real_end="2026-10-14 07:55:00" temporal_source="manual" -->
     Criterio: `/uploads` fora do servir estatico; `GET /panic-events/:id/audio` com verificacao de
     vinculo (titular, contato ATIVO, cuidador do HEALTH, staff, SAMU M2M); cada escuta em `AuditLog`.
+    Entrega: `main.ts` sem `useStaticAssets('/uploads')`; `PanicAudioService` (vinculo; sem vinculo =
+    404; `basename` contra path traversal; auditoria `panic_audio_listened`, M2M auditado no titular
+    pois `AuditLog.userId` e FK de `User`); `GET /panic-events/:id/audio` com `no-store` e `nosniff`.
+    Banco guarda `audioFilename`; `audioUrl` passa a ser o caminho relativo da API (sem host, fecha a
+    parte de audio da S1.P3). Migration `20261014100000_s1p2_audio_filename` com backfill dos eventos
+    antigos. Clientes: web toca via `ApiClient.requestBlob` (token no header) e o APK via
+    `authenticatedAudioSource` (`expo-av` com `headers`) em `received/[id]` e `history/[id]`. APKs antigos
+    deixam de tocar audio ate o APK novo (fechamento da S1). Spec `panic-audio.service.spec.ts` (7
+    casos); jest `src/panic-events` + e2e 36/36; tsc backend/web/mobile sem erro novo.
   - [ ] **S1.P3** Host Header Injection (SUG-003)
     Criterio: `BASE_URL` como unica fonte; boot falha em producao se ausente; `X-Forwarded-Host` ignorado.
   - [ ] **S1.P4** Allowlist e MIME real (SUG-004)

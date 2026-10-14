@@ -67,4 +67,22 @@ export class ApiClient {
 
     return JSON.parse(text) as T;
   }
+
+  /** Binário autenticado (ex.: áudio do evento, S1.P2): token no header, nunca na URL. */
+  async requestBlob(path: string, retried = false): Promise<Blob> {
+    const headers = new Headers();
+    const token = this.getAccessToken();
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+
+    const response = await fetch(`/api${path}`, { headers, credentials: 'include' });
+    if (response.status === 401 && !retried) {
+      if (await this.refreshAccessToken()) return this.requestBlob(path, true);
+      this.onUnauthorized();
+      throw new Error('Sessao expirada');
+    }
+    if (!response.ok) {
+      throw new Error(response.status === 404 ? 'Áudio indisponível' : `Erro HTTP ${response.status}`);
+    }
+    return response.blob();
+  }
 }

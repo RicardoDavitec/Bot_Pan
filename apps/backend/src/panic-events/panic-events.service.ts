@@ -1,4 +1,5 @@
 import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 import { Subject } from 'rxjs';
 import { resolveEmergencyContactPhone } from '../common/phone.util';
 import { PrismaService } from '../prisma/prisma.service';
@@ -10,6 +11,7 @@ import { CreatePanicEventDto, CreateSubEventDto } from './dto';
 import { PanicEventRoomService } from './panic-event-room.service';
 import { composePublicCode, yymmddPrefix } from './panic-event-code';
 import { ClockSkewResult, resolveCapturedAt } from './clock-skew.util';
+import { panicAudioApiPath } from './panic-audio.paths';
 
 const panicEventSelect = {
   id: true,
@@ -70,7 +72,7 @@ export class PanicEventsService {
     private readonly room: PanicEventRoomService,
   ) {}
 
-  async create(userId: string, dto: CreatePanicEventDto, audioUrl?: string) {
+  async create(userId: string, dto: CreatePanicEventDto, audioFilename?: string) {
     const currentUser = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { role: true, service: true },
@@ -110,8 +112,10 @@ export class PanicEventsService {
     const deviceId = deviceContext?.id ?? null;
 
     const publicCode = await this.allocatePublicCode();
+    const eventId = randomUUID();
     const panicEvent = await this.prisma.panicEvent.create({
       data: {
+        id: eventId,
         publicCode,
         userId,
         deviceId,
@@ -126,7 +130,8 @@ export class PanicEventsService {
         capturedAt: skew.capturedAt,
         capturedAtDeviceRaw: skew.capturedAtDeviceRaw,
         clockSkewS: skew.clockSkewS,
-        audioUrl: audioUrl ?? dto.audioUrl,
+        audioFilename: audioFilename ?? null,
+        audioUrl: audioFilename ? panicAudioApiPath(eventId) : null,
         audioDurationS: dto.audioDurationS ?? 30,
         addressStreet: dto.addressStreet,
         addressNeighborhood: dto.addressNeighborhood,
@@ -885,11 +890,11 @@ export class PanicEventsService {
 
     return panicEvent;
   }
-  async updateAudio(userId: string, id: string, audioUrl: string) {
+  async updateAudio(userId: string, id: string, audioFilename: string) {
     await this.ensureOwnedEvent(userId, id);
     return this.prisma.panicEvent.update({
       where: { id },
-      data: { audioUrl },
+      data: { audioFilename, audioUrl: panicAudioApiPath(id) },
       select: panicEventSelect,
     });
   }

@@ -37,6 +37,15 @@ async function getTokenAsync(): Promise<string | null> {
   return null;
 }
 
+/** S1.P2 (SUG-002): áudio do evento só pelo endpoint autenticado; token no header, nunca na URL. */
+export async function authenticatedAudioSource(
+  audioUrl: string,
+): Promise<{ uri: string; headers?: Record<string, string> }> {
+  const uri = audioUrl.startsWith('/') ? `${API_URL}${audioUrl}` : audioUrl;
+  const token = await getTokenAsync();
+  return token ? { uri, headers: { Authorization: `Bearer ${token}` } } : { uri };
+}
+
 export function setToken(token: string | null) {
   try {
     (global as unknown as { __token?: string }).__token = token ?? undefined;

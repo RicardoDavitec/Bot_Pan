@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ActivityIndicator, Linking, TouchableOpacity, A
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Audio } from 'expo-av';
-import { panicEvents, type CoContact, type PanicEventReceived } from '@/lib/api';
+import { authenticatedAudioSource, panicEvents, type CoContact, type PanicEventReceived } from '@/lib/api';
 import {
   formatReceivedEventStatus,
   formatReceivedAlertTitle,
@@ -97,7 +97,7 @@ export default function ReceivedDetailScreen() {
         await soundRef.current.unloadAsync().catch(() => {});
         soundRef.current = null;
       }
-      const { sound } = await Audio.Sound.createAsync({ uri: event.audioUrl });
+      const { sound } = await Audio.Sound.createAsync(await authenticatedAudioSource(event.audioUrl));
       soundRef.current = sound;
       setIsPlaying(true);
       sound.setOnPlaybackStatusUpdate((status) => {
