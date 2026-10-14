@@ -35,6 +35,7 @@
 | PEND-20260925-008 | [x] | web+backend | 2026-09-25 11:31 | 2026-09-25 13:45 | Cadastro publico: celular e perfil preferencial |
 | PEND-20260925-009 | [x] | backend+web | 2026-09-25 11:31 | 2026-09-25 13:45 | Aviso SMS e e-mail apos aprovar cadastro |
 | PEND-20261013-001 | [ ] | backend+mobile | 2026-10-13 14:58 | — | Aceite da busca SIGS (S0.P5) no fechamento da S1 |
+| PEND-20261014-001 | [x] | backend | 2026-10-14 06:35 | 2026-10-14 06:45 | GET /stations/me 500: select de User.active removido no PF0 |
 
 ## Pendências
 
@@ -353,6 +354,16 @@
   Evidência: diagnóstico na S0.P5 de `docs/05_progresso/planos_ativos/auditoria_corretiva_botpan-01_10_26-10_32.md`; `apps/backend/src/contacts/contacts-sigs-search.service.ts`; spec `contacts-sigs-search.spec.ts` (43/43 em `src/contacts`).
   Refs: S0.P5 (SUG-036) e fechamento da S1 da Auditoria Corretiva.
   <!-- glpi: plan_start="2026-10-13 14:58" plan_end="2026-10-23 18:00" -->
+
+- [x] **PEND-20261014-001** GET /stations/me 500: select de User.active removido no PF0
+  Módulo: `backend`
+  Inserido em: `2026-10-14 06:35`
+  Corrigido em: `2026-10-14 06:45`
+  Contexto: Log do backend em 13/10/2026 mostrou `GET /stations/me` -> 500 (`Unknown field active for select statement on model User`). O PF0.P1 (`4409050`, 30/09) trocou `User.active` por `accountStatus`, mas `trackerUserSelect` em `stations.service.ts` seguiu com `active: true`. Como o select é um objeto `as const` separado, o `tsc` não acusou. Afetava toda consulta de estação com `trackerUser` (`/stations/me`, listagem do painel, `/stations/map`).
+  Critério: select só com campos do model `User`; regressão detectada em compile time e em teste.
+  Evidência: `trackerUserSelect` agora com `accountStatus` e `satisfies Prisma.UserSelect`; spec `stations-tracker-select.spec.ts` confere cada chave contra `Prisma.UserScalarFieldEnum`. `tsc` limpo; jest `src/stations` 6/6. Validação no servidor no fechamento da S1.
+  Refs: PF0.P1; achado no aceite da S0 (sessão 2026-10-13 tarde).
+  <!-- glpi: plan_start="2026-10-14 06:35" plan_end="2026-10-14 12:00" real_start="2026-10-14 06:35" real_end="2026-10-14 06:45" -->
 
 ## Histórico (concluídas)
 

@@ -16,14 +16,14 @@ import { SnapService } from '../snap/snap.service';
 import { StationGpsMetricsService } from './station-gps-metrics.service';
 import { StationsStreamService } from './stations-stream.service';
 
-const trackerUserSelect = {
+export const trackerUserSelect = {
   id: true,
   name: true,
   email: true,
   phone: true,
   role: true,
-  active: true,
-} as const;
+  accountStatus: true,
+} as const satisfies Prisma.UserSelect;
 
 const stationInclude = {
   trackerUser: { select: trackerUserSelect },
