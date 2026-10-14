@@ -1,3 +1,6 @@
+# DEPRECATED (kit v2.0.0): template de 7 fases do modelo v1.
+# Substituto: lifecycle-5-phases (F1..F5). Mantido apenas para leitura/migracao.
+# Ver docs/06_glpi/MIGRACAO_V1_V2.md
 # Template corporativo PMF — Discovery → Evolução
 template_id: corporate-phases
 defaults:

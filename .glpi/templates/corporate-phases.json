@@ -57,5 +57,9 @@
       "content": "Fase Evolução.\nMelhorias, telemetria avançada, estatísticas e estabilização.\nMapa SAMU: S4–S7 (GPS/AVL, frota, estatísticas)",
       "samu_map": "S4–S7 (GPS/AVL, frota, estatísticas)"
     }
-  ]
+  ],
+  "deprecated": true,
+  "deprecated_since": "kit v2.0.0",
+  "replaced_by": "lifecycle-5-phases",
+  "migration_doc": "docs/06_glpi/MIGRACAO_V1_V2.md"
 }

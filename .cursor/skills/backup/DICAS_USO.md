@@ -17,6 +17,6 @@
 - "gere backup do repositorio"
 - "salve um backup agora"
 
-## Destino nesta maquina
+## Entrada minima
 
-Padrao: **`F:\VS-WSL-Backup`** (WSL: `/mnt/f/VS-WSL-Backup`). Nao usar o drive **E:** quando F: estiver montado.
+Opcional: informar se quer commit/push antes do backup.

@@ -1,29 +1,19 @@
 ---
 name: glpi-project-create
-description: "Cria Project no GLPI (nome, codigo, estado GEP, datas). Dry-run por padrao."
+description: "DEPRECATED alias de glpi-project-upsert. Redireciona para a skill primaria; nao usar em novos fluxos."
 ---
 
-# Skill: glpi-project-create
+# Skill: glpi-project-create (deprecated)
 
-Cria um **Project** novo na API GLPI. Usar quando o produto ainda nao tem `project_id` no `.glpi/project.yaml`.
+**Deprecated desde o kit v2.0.0 (modelo F/S/P, schema 2).**
 
-## Comando
+Preferir **`glpi-project-upsert`**.
 
-```bash
-./tools/glpi/bin/glpi-project-create --name="Nome do produto" --code=CODIGO \
-  --state=gep1 --priority=3 --content="Descricao"
-# grava:
-./tools/glpi/bin/glpi-project-create --name="..." --code=... --state=gep1 --apply
-```
+Se esta skill for acionada pelo nome legado, carregar e seguir **integralmente**
+[`.cursor/skills/glpi-project-upsert/SKILL.md`](../glpi-project-upsert/SKILL.md).
 
-Apos criar, atualizar `.glpi/project.yaml` com o `project_id` retornado, depois:
+Motivo: o modelo passou de 3 niveis (Projeto -> S -> P) para 4 niveis
+(Projeto -> **F** -> S -> P), com as 5 fases
+F1 Planejamento · F2 Implementacao · F3 Testes Internos · F4 Homologacao · F5 Aprovacao.
 
-1. `./tools/glpi/bin/glpi-seed-phases --template=samu-s-phases`
-2. `./tools/glpi/bin/glpi-retro-scan`
-3. `./tools/glpi/bin/glpi-retro-apply --from=JSON` (depois `--apply`)
-
-## Referencias
-
-- `docs/06_glpi/HIERARQUIA_S_P_GLPI.md`
-- `.glpi/maps/states.json`
-- `docs/06_glpi/MANUAL_USO_GLPI.md`
+Migracao de codes: `./tools/glpi/bin/glpi-migrate-codes --dry-run`

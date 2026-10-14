@@ -1,3 +1,6 @@
+# DEPRECATED (kit v2.0.0): template de 7 fases do modelo v1.
+# Substituto: lifecycle-5-phases (F1..F5). Mantido apenas para leitura/migracao.
+# Ver docs/06_glpi/MIGRACAO_V1_V2.md
 # Template corporativo de fases Discovery → Evolução
 # Origem: hierarquia GLPI Botão de Pânico (projetos 12, 27, 28, 29, 24, 25, 30)
 # Uso: seed de ProjectTasks sob um Project alvo (ex.: SAMU id 72)

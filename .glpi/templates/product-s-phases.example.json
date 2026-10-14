@@ -75,5 +75,9 @@
       "state": "gep1",
       "content": "Fase S7 — Produção regulatória, estatísticas, painéis."
     }
-  ]
+  ],
+  "deprecated": true,
+  "deprecated_since": "kit v2.0.0",
+  "replaced_by": "lifecycle-5-phases",
+  "migration_doc": "docs/06_glpi/MIGRACAO_V1_V2.md"
 }

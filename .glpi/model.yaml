@@ -1,0 +1,31 @@
+# ============================================================
+#  MODELO DO PRODUTO — camada 3 (precedencia MAXIMA)
+#  Declare aqui SOMENTE os deltas sobre:
+#    .glpi/model.defaults.yaml            (camada 1 — kit)
+#    .glpi/presets/<preset>/model.overlay.yaml (camada 2 — instituicao)
+#
+#  Resolucao:  V(k) = produto  >  preset  >  kit
+#  Listas (ex.: lifecycle.phases) sao mescladas por 'code', nao por posicao.
+#  Este arquivo e PRODUCT-OWNED: o upgrade do kit nunca o sobrescreve.
+# ============================================================
+schema: 2
+layer: product
+
+# Exemplos (descomente o que precisar):
+#
+# topology:
+#   phase_as: subproject        # subproject | projecttask
+#
+# lifecycle:
+#   phases:
+#     - { code: F2, weight: 0.50 }
+#     - { code: F3, weight: 0.10 }
+#
+# sessions:
+#   window: sprint
+#
+# rollup:
+#   mode: simple
+#
+# effort:
+#   task_hours_default: 3

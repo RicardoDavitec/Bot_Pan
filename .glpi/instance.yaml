@@ -10,8 +10,8 @@ glpi:
   require_app_token: true
 
 secrets:
-  file: "~/.secrets/GLPI-tokens.txt"
-  format: pmf
+  file: "~/.secrets/glpi.env"
+  format: dotenv
 
 states:
   map_file: ".glpi/maps/states.json"

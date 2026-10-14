@@ -1,16 +1,19 @@
 ---
 name: glpi-followup
-description: "DEPRECATED alias de acompanhar-chamado. Use acompanhar-chamado (acompanhar chamado / registrar acompanhamento / follow-up GLPI). Redireciona para a skill primaria."
+description: "DEPRECATED alias de acompanhar-chamado. Redireciona para a skill primaria; nao usar em novos fluxos."
 ---
 
 # Skill: glpi-followup (deprecated)
 
-**Deprecated.** Preferir a skill **`acompanhar-chamado`**.
+**Deprecated desde o kit v2.0.0 (modelo F/S/P, schema 2).**
 
-Se esta skill for acionada (nome legado `glpi-followup`), carregar e seguir **integralmente** [`.github/skills/acompanhar-chamado/SKILL.md`](../acompanhar-chamado/SKILL.md) — titulo sugerido + edicao/default, envio `ITILFollowup`, anexo opcional.
+Preferir **`acompanhar-chamado`**.
 
-CLI (inalterado):
+Se esta skill for acionada pelo nome legado, carregar e seguir **integralmente**
+[`.cursor/skills/acompanhar-chamado/SKILL.md`](../acompanhar-chamado/SKILL.md).
 
-```bash
-./tools/glpi/bin/glpi-followup - "<texto>"
-```
+Motivo: o modelo passou de 3 niveis (Projeto -> S -> P) para 4 niveis
+(Projeto -> **F** -> S -> P), com as 5 fases
+F1 Planejamento · F2 Implementacao · F3 Testes Internos · F4 Homologacao · F5 Aprovacao.
+
+Migracao de codes: `./tools/glpi/bin/glpi-migrate-codes --dry-run`

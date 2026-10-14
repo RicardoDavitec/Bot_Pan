@@ -1,20 +1,19 @@
 ---
 name: glpi-task-upsert
-description: >-
-  Cria ou atualiza ProjectTask S/P no GLPI (GEP, %, datas). Opcional
-  --attach=arquivo (md vira PDF se o CLI converter). Use em glpi-task-upsert.
+description: "DEPRECATED alias de glpi-node-upsert. Redireciona para a skill primaria; nao usar em novos fluxos."
 ---
 
-# Skill: glpi-task-upsert
+# Skill: glpi-task-upsert (deprecated)
 
-```bash
-./tools/glpi/bin/glpi-task-upsert --code=S4 --name="..." --state=gep3 --percent=60
-./tools/glpi/bin/glpi-task-upsert --code=S4.P5 --parent-code=S4 --name="..." --apply
-./tools/glpi/bin/glpi-task-upsert --code=S4.P5 --parent-code=S4 --attach=docs/.../SESSAO_....md --apply
-```
+**Deprecated desde o kit v2.0.0 (modelo F/S/P, schema 2).**
 
-Dry-run por padrao; `--apply` so com confirmacao. `GLPI_DRY_RUN=1` forca dry-run.
+Preferir **`glpi-node-upsert`**.
 
-GEP: `gep7` feito (real_* se houver); `gep3` em andamento (`real_end` vazio salvo confirmado); `gep1` nao iniciado (reais vazios).
+Se esta skill for acionada pelo nome legado, carregar e seguir **integralmente**
+[`.cursor/skills/glpi-node-upsert/SKILL.md`](../glpi-node-upsert/SKILL.md).
 
-Anexo avulso: `glpi-document-attach --file=PATH --code=S4.P5 --apply`. `.md` → PDF se o conversor existir (`--raw` mantem Markdown).
+Motivo: o modelo passou de 3 niveis (Projeto -> S -> P) para 4 niveis
+(Projeto -> **F** -> S -> P), com as 5 fases
+F1 Planejamento · F2 Implementacao · F3 Testes Internos · F4 Homologacao · F5 Aprovacao.
+
+Migracao de codes: `./tools/glpi/bin/glpi-migrate-codes --dry-run`

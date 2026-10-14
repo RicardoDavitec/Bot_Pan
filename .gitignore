@@ -68,3 +68,11 @@ releases/mobile/**/*.aab
 docs/06_glpi/retro-scans/*.json
 docs/06_glpi/retro-scans/*.md
 !docs/06_glpi/retro-scans/README.md
+
+# --- GLPI kit (upgrade-into.sh v2.0.0 em 20261014-070725) ---
+.glpi/index.json
+.glpi/.backups/
+.glpi/*.bak-*
+GLPI-tokens.txt
+.secrets/
+*.env
