@@ -30,27 +30,24 @@ Centralizar a documentação do projeto em camadas claras, com acesso rápido pa
 - [Plano de retomada do deploy](05-gestao-projeto/infra/PLANO_RETOMADA_DEPLOY.md)
 - [Pontos para discutir com a Infra](05-gestao-projeto/infra/PONTOS_PARA_DISCUTIR_COM_INFRA.md)
 - [Camada de orientação para IA](ia/README.md)
-- [Comprovação do DNS público](03-compilacao/problemas-e-solucoes/TENTATIVA_2026-04-07_COMPROVACAO_DNS_PUBLICO_172_21_28_255.md)
-- [Diagnóstico de alternância do DNS/proxy](03-compilacao/problemas-e-solucoes/TENTATIVA_2026-04-07_ALTERNANCIA_DNS_PROXY_ROUBO_ACESSO.md)
+- [Comprovação do DNS público](03_implementacao/compilacao/problemas-e-solucoes/TENTATIVA_2026-04-07_COMPROVACAO_DNS_PUBLICO_172_21_28_255.md)
+- [Diagnóstico de alternância do DNS/proxy](03_implementacao/compilacao/problemas-e-solucoes/TENTATIVA_2026-04-07_ALTERNANCIA_DNS_PROXY_ROUBO_ACESSO.md)
 
-## Estrutura sugerida
-- 01-arquitetura
-- 03-compilacao
-- 05-gestao-projeto
-- 06-guias-rapidos
-- 08-setup
-- 09-visao-e-escopo
-- 10-imagens
-- ia
+## Estrutura canônica
+Índice com underscore. Pastas com hífen foram mescladas aqui.
 
-## Estrutura física criada
-- [01-arquitetura](01-arquitetura/README.md)
-- [03-compilacao](03-compilacao/README.md)
-- [05-gestao-projeto](05-gestao-projeto/README.md)
-- [06-guias-rapidos](06-guias-rapidos/README.md)
-- [08-setup](08-setup/README.md)
-- [09-visao-e-escopo](09-visao-e-escopo/README.md)
-- [10-imagens](10-imagens/README.md)
+- [00_visao_geral](00_visao_geral/README.md)
+- [01_requisitos](01_requisitos/README.md)
+- [02_arquitetura](02_arquitetura/README.md)
+- [03_implementacao](03_implementacao/README.md) — compilação em [compilacao](03_implementacao/compilacao/README.md)
+- [04_operacao](04_operacao/README.md) — guias em [guias_rapidos](04_operacao/guias_rapidos/README.md)
+- [05_progresso](05_progresso/README.md)
+- [06_glpi](06_glpi/README.md)
+- [07_doc_academica](07_doc_academica/README.md)
+- [08_imagens](08_imagens/README.md)
+- [09_dados_e_tabelas](09_dados_e_tabelas/README.md)
+- [10_setup](10_setup/README.md)
+- [11_ia](11_ia/README.md)
 
 ## Regra
 A documentação deve ajudar a executar, acompanhar e recuperar o projeto sem depender de memória informal.
