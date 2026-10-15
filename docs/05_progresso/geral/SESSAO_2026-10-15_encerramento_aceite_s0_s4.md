@@ -51,3 +51,5 @@ Detalhe técnico das etapas:
 
 1. S5.P1: manual do titular para o fluxo de pânico, já com as mudanças de S3/S4.
 2. PEND-20261015-002: medir a baseline do alarme no Poco F5 com o push restaurado.
+3. 16/10 cedo, com o PO: anexar este `SESSAO_*` ao GLPI (fase de Implementação, projeto 24 ou 25) e
+   registrar o acompanhamento. Adiado em 15/10: estação sem `~/.secrets/glpi.env`.
