@@ -130,16 +130,16 @@ com arquivo e trecho de codigo de origem.
 | S2.P6 | Worker de escalonamento SLA (SUG-039)          | [x]    | 2026-10-23 13:00 | 2026-10-24 13:00 |
 | S2.P7 | SSE multi-replica (SUG-009)                    | [x]    | 2026-10-24 13:00 | 2026-10-24 18:00 |
 | S2.P8 | Hotfix mic + Guia Xiaomi (alarme app morto) | [x]    | 2026-10-14 12:39 | 2026-10-17 18:00 |
-| S3    | Onda 3 - Governanca e LGPD                     | [x]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
+| S3    | Onda 3 - Governanca e LGPD                     | [~]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
 | S3.P1 | Historico anterior ao vinculo (SUG-028)        | [x]    | 2026-10-27 09:00 | 2026-10-28 18:00 |
 | S3.P2 | Default PENDING e aprovacao (SUG-007)          | [x]    | 2026-10-29 09:00 | 2026-10-30 18:00 |
 | S3.P3 | email/cpf opcionais (SUG-012)                  | [x]    | 2026-11-03 09:00 | 2026-11-04 18:00 |
 | S3.P4 | Consentimento e retencao (SUG-022/023)         | [x]    | 2026-11-05 09:00 | 2026-11-06 18:00 |
 | S3.P5 | Auditoria com origem (SUG-024)                 | [x]    | 2026-11-07 09:00 | 2026-11-07 18:00 |
-| S4    | Onda 4 - Coerencia codigo x doc                | [ ]    | 2026-11-10 09:00 | 2026-11-21 18:00 |
+| S4    | Onda 4 - Coerencia codigo x doc                | [~]    | 2026-11-10 09:00 | 2026-11-21 18:00 |
 | S4.P1 | Publicar DOMINIO_REGRAS_NEGOCIO.md             | [ ]    | 2026-11-10 09:00 | 2026-11-12 18:00 |
 | S4.P2 | Reescrever ARQUITETURA.md                      | [ ]    | 2026-11-13 09:00 | 2026-11-14 18:00 |
-| S4.P3 | recognizedAt -> acknowledgedAt (SUG-015)       | [ ]    | 2026-11-17 09:00 | 2026-11-18 13:00 |
+| S4.P3 | recognizedAt -> acknowledgedAt (SUG-015)       | [x]    | 2026-11-17 09:00 | 2026-11-18 13:00 |
 | S4.P4 | Constantes, enums, indices (016/017/020/021)   | [ ]    | 2026-11-18 13:00 | 2026-11-19 18:00 |
 | S4.P5 | Separar criacao x upload de audio (SUG-019)    | [ ]    | 2026-11-20 09:00 | 2026-11-20 18:00 |
 | S4.P6 | Decisao: cuidador pode acionar? (SUG-018)      | [ ]    | 2026-11-21 09:00 | 2026-11-21 18:00 |
@@ -491,7 +491,7 @@ com arquivo e trecho de codigo de origem.
 
 ### S3 - Onda 3 - Governanca, privacidade e LGPD
 
-- [x] **S3** Governanca, privacidade e LGPD
+- [~] **S3** Governanca, privacidade e LGPD
   Fechar o vazamento retroativo de historico e de dado sensivel para contatos recem-vinculados, instituir
   trilha de aprovacao de conta, destravar o cadastro assistido de pessoas sem e-mail ou CPF, e
   instrumentar consentimento, retencao e auditoria com origem - insumos diretos do RIPD.
@@ -555,7 +555,7 @@ com arquivo e trecho de codigo de origem.
 
 ### S4 - Onda 4 - Coerencia codigo x documentacao
 
-- [ ] **S4** Coerencia codigo x documentacao
+- [~] **S4** Coerencia codigo x documentacao
   Transformar as RN extraidas do codigo em fonte de verdade unica, reescrever a arquitetura para os 17
   dominios reais, padronizar nomenclatura e eliminar numeros magicos e tipos divergentes.
   Aceite: `DOMINIO_REGRAS_NEGOCIO.md` publicado e referenciado pelos testes; `ARQUITETURA.md` cobrindo
@@ -565,8 +565,14 @@ com arquivo e trecho de codigo de origem.
     Criterio: RN-001..RN-041 com arquivo e trecho de origem; revisado pelo professor Ricardo.
   - [ ] **S4.P2** Reescrever ARQUITETURA.md
     Criterio: 17 dominios documentados, incluindo salas, cuidadores, estacoes, SIGS e app-releases.
-  - [ ] **S4.P3** recognizedAt para acknowledgedAt (SUG-015)
+  - [x] **S4.P3** recognizedAt para acknowledgedAt (SUG-015)
     Criterio: migration com alias temporario; web e mobile atualizados; nenhuma referencia remanescente.
+    Entregue 15/10: colunas `recognized_at`/`recognized_by_id` renomeadas para `acknowledged_at`/`acknowledged_by_id`
+    (migration `20261015170000_s4p3_acknowledged_at`; 401 eventos, 128 reconhecidos preservados) + visao estreita
+    temporaria `panic_event_recognized_compat` (so id e as 2 colunas, para SQL avulso; remover na S5). Prisma,
+    `panic-events.service.ts`, spec e web (`live-events-types.ts`, `group-live-events.ts`) usam `acknowledgedAt`;
+    APK nao lia o campo. Nenhuma referencia remanescente ao campo (sobram so nomes de classe CSS de UI).
+    <!-- glpi: code="S4.P3" plan_start="2026-10-15 11:42" plan_end="2026-10-15 11:39" -->
   - [ ] **S4.P4** Constantes, enums e indices (SUG-016/017/020/021)
     Criterio: `PANIC_AUDIO_DURATION_S` em config; `Station.service` como enum; unicidade de
     `Device.deviceIdentifier` conferida; campo `source` no ponto de rastro.

@@ -18,7 +18,7 @@ export type LiveEvent = {
   clockSkewS?: number | null;
   /** S2.P1: visualizar e reconhecer sao eixos separados. */
   firstViewedAt?: string | null;
-  recognizedAt?: string | null;
+  acknowledgedAt?: string | null;
   /** S2.P4: origem do acionamento (imutavel); latitude/longitude sao a posicao corrente. */
   triggerLatitude?: number | null;
   triggerLongitude?: number | null;
@@ -45,10 +45,10 @@ export function clockSkewWarning(clockSkewS?: number | null): string | null {
 }
 
 /** S2.P1 (SUG-025): o operador ve os dois eixos; visualizado sem reconhecimento continua na fila. */
-export function viewAckLabel(event: Pick<LiveEvent, 'firstViewedAt' | 'recognizedAt' | 'status'>): string | null {
+export function viewAckLabel(event: Pick<LiveEvent, 'firstViewedAt' | 'acknowledgedAt' | 'status'>): string | null {
   const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   const visto = event.firstViewedAt ? `Visualizado ${hora(event.firstViewedAt)}` : 'Nao visualizado';
-  if (event.recognizedAt) return `${visto} · Reconhecido ${hora(event.recognizedAt)}`;
+  if (event.acknowledgedAt) return `${visto} · Reconhecido ${hora(event.acknowledgedAt)}`;
   if (event.status === 'OPEN') return `${visto} · NAO RECONHECIDO`;
   return null;
 }

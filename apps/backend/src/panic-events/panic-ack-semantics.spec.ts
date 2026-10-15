@@ -1,6 +1,6 @@
 import { PanicEventsService } from './panic-events.service';
 
-type Ev = { id: string; userId: string; status: string; eventType: string; recognizedById: string | null };
+type Ev = { id: string; userId: string; status: string; eventType: string; acknowledgedById: string | null };
 
 function build(ev: Ev, otherAcks = 0) {
   const updates: Array<Record<string, unknown>> = [];
@@ -41,7 +41,7 @@ function build(ev: Ev, otherAcks = 0) {
   return { service, prisma, audit, updates, escalations };
 }
 
-const base: Ev = { id: 'ev1', userId: 'titular', status: 'OPEN', eventType: 'PANIC', recognizedById: null };
+const base: Ev = { id: 'ev1', userId: 'titular', status: 'OPEN', eventType: 'PANIC', acknowledgedById: null };
 
 describe('S2.P1 — visualizar != reconhecer (SUG-025)', () => {
   it('abrir a tela não altera status; grava firstViewedAt', async () => {
@@ -56,7 +56,7 @@ describe('S2.P1 — visualizar != reconhecer (SUG-025)', () => {
   it('"Estou indo" reconhece, guarda quem reconheceu e audita', async () => {
     const { service, updates, audit } = build(base);
     const res = await service.acknowledgeAlert('irma', 'ev1', 'ACKNOWLEDGED');
-    expect(updates[0]).toMatchObject({ status: 'ACKNOWLEDGED', recognizedById: 'irma' });
+    expect(updates[0]).toMatchObject({ status: 'ACKNOWLEDGED', acknowledgedById: 'irma' });
     expect(res.responseTimeS).toBeGreaterThanOrEqual(29);
     expect(audit.create).toHaveBeenCalledWith(
       'irma',
@@ -65,9 +65,9 @@ describe('S2.P1 — visualizar != reconhecer (SUG-025)', () => {
   });
 
   it('único contato recusa após reconhecer: volta a OPEN e escala ao operador', async () => {
-    const { service, updates, escalations, audit } = build({ ...base, status: 'ACKNOWLEDGED', recognizedById: 'irma' });
+    const { service, updates, escalations, audit } = build({ ...base, status: 'ACKNOWLEDGED', acknowledgedById: 'irma' });
     await service.acknowledgeAlert('irma', 'ev1', 'REJECTED');
-    expect(updates[0]).toEqual({ status: 'OPEN', recognizedAt: null, recognizedById: null });
+    expect(updates[0]).toEqual({ status: 'OPEN', acknowledgedAt: null, acknowledgedById: null });
     expect(escalations[0]).toMatchObject({ stage: 'ALL_CONTACTS_REJECTED', status: 'READY_FOR_FALLBACK' });
     expect(audit.create).toHaveBeenCalledWith(
       'irma',
@@ -79,21 +79,21 @@ describe('S2.P1 — visualizar != reconhecer (SUG-025)', () => {
   });
 
   it('evento legado (leitura antiga marcou ACKNOWLEDGED sem autor): recusa devolve a OPEN', async () => {
-    const { service, updates, escalations } = build({ ...base, status: 'ACKNOWLEDGED', recognizedById: null });
+    const { service, updates, escalations } = build({ ...base, status: 'ACKNOWLEDGED', acknowledgedById: null });
     await service.acknowledgeAlert('irma', 'ev1', 'REJECTED');
     expect(updates[0]).toMatchObject({ status: 'OPEN' });
     expect(escalations).toHaveLength(1);
   });
 
   it('outro contato reconheceu: recusa não rebaixa', async () => {
-    const { service, updates, escalations } = build({ ...base, status: 'ACKNOWLEDGED', recognizedById: 'primo' }, 1);
+    const { service, updates, escalations } = build({ ...base, status: 'ACKNOWLEDGED', acknowledgedById: 'primo' }, 1);
     await service.acknowledgeAlert('irma', 'ev1', 'REJECTED');
     expect(updates).toHaveLength(0);
     expect(escalations).toHaveLength(0);
   });
 
   it('operador reconheceu no painel: recusa do contato não desfaz', async () => {
-    const { service, updates, escalations } = build({ ...base, status: 'ACKNOWLEDGED', recognizedById: 'operador' });
+    const { service, updates, escalations } = build({ ...base, status: 'ACKNOWLEDGED', acknowledgedById: 'operador' });
     await service.acknowledgeAlert('irma', 'ev1', 'REJECTED');
     expect(updates).toHaveLength(0);
     expect(escalations).toHaveLength(0);

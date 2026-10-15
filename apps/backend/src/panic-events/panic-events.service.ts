@@ -29,8 +29,8 @@ const panicEventSelect = {
   createdAt: true,
   subEvent: true,
   status: true,
-  recognizedAt: true,
-  recognizedById: true,
+  acknowledgedAt: true,
+  acknowledgedById: true,
   firstViewedAt: true,
   samuStatus: true,
   closedAt: true,
@@ -655,8 +655,8 @@ export class PanicEventsService {
       where: { id: panicEventId },
       data: {
         status: shouldAcknowledge ? 'ACKNOWLEDGED' : panicEvent.status,
-        recognizedAt: shouldAcknowledge ? now : undefined,
-        recognizedById: shouldAcknowledge ? adminUserId : undefined,
+        acknowledgedAt: shouldAcknowledge ? now : undefined,
+        acknowledgedById: shouldAcknowledge ? adminUserId : undefined,
       },
       select: panicEventSelect,
     });
@@ -1064,7 +1064,7 @@ export class PanicEventsService {
         status: true,
         createdAt: true,
         eventType: true,
-        recognizedById: true,
+        acknowledgedById: true,
         samuStatus: true,
       },
     });
@@ -1118,8 +1118,8 @@ export class PanicEventsService {
         where: { id: panicEventId },
         data: {
           status: 'ACKNOWLEDGED',
-          recognizedAt: now,
-          recognizedById: contactUserId,
+          acknowledgedAt: now,
+          acknowledgedById: contactUserId,
         },
       });
     }
@@ -1163,7 +1163,7 @@ export class PanicEventsService {
       id: string;
       status: string;
       eventType: string;
-      recognizedById: string | null;
+      acknowledgedById: string | null;
       samuStatus?: string | null;
     },
     contactUserId: string,
@@ -1175,11 +1175,11 @@ export class PanicEventsService {
     if (otherAcks > 0) return false;
 
     if (panicEvent.status === 'ACKNOWLEDGED') {
-      const byStaffOrOther = panicEvent.recognizedById !== null && panicEvent.recognizedById !== contactUserId;
+      const byStaffOrOther = panicEvent.acknowledgedById !== null && panicEvent.acknowledgedById !== contactUserId;
       if (byStaffOrOther) return false;
       await this.prisma.panicEvent.update({
         where: { id: panicEvent.id },
-        data: { status: 'OPEN', recognizedAt: null, recognizedById: null },
+        data: { status: 'OPEN', acknowledgedAt: null, acknowledgedById: null },
       });
     } else if (panicEvent.status !== 'OPEN') {
       return false;
@@ -1223,7 +1223,7 @@ export class PanicEventsService {
         samuStatus: 'IMPORTED',
         samuProtocol: dto.samuProtocol.trim(),
         samuAttendanceId: dto.samuAttendanceId?.trim() || undefined,
-        ...(promote ? { status: 'ACKNOWLEDGED', recognizedAt: new Date() } : {}),
+        ...(promote ? { status: 'ACKNOWLEDGED', acknowledgedAt: new Date() } : {}),
       },
       select: panicEventSelectWithUser,
     });
