@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+# Deploy S3+S4 (Auditoria Corretiva — Ondas 3 governanca/LGPD e 4 coerencia codigo x doc) — executar NO
+# SERVIDOR no clone do Bot_Pan. Aplica as migrations S3.P2 (aprovacao), S3.P3 (email/cpf opcionais),
+# S3.P4 (consentimento/retencao), S3.P5 (origem na auditoria), S4.P3 (acknowledged_at), S4.P4 (enum de
+# servico da estacao) e S4.P6 (quem acionou), roda os testes no estagio builder, sobe backend+frontend
+# e executa os aceites automatizaveis. Para antes de S5 (rebuild completo + testes manuais).
+set -euo pipefail
+
+set -a
+# shellcheck disable=SC1091
+[ -f .env ] && . ./.env
+set +a
+
+API="http://localhost:3690"
+PSQL=(docker exec -i bot_pan_postgres psql -U "${POSTGRES_USER:-botpan}" -d "${POSTGRES_DB:-botpan}" -At)
+DB_URL="postgresql://${POSTGRES_USER:-botpan}:${POSTGRES_PASSWORD:-botpan}@db:5432/${POSTGRES_DB:-botpan}"
+NET="$(docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' bot_pan_postgres | awk '{print $1}')"
+FAIL=0
+ok() { echo "  OK   $*"; }
+ko() { echo "  FALHA $*"; FAIL=1; }
+
+echo "==> git pull"
+git pull origin main
+
+echo "==> pre-requisitos de dados (S3.P3: CHECK de titular com CPF e de email ou telefone)"
+semcpf="$("${PSQL[@]}" -c "SELECT count(*) FROM \"User\" WHERE role = 'TITULAR' AND (cpf IS NULL OR cpf = '')")"
+semcontato="$("${PSQL[@]}" -c "SELECT count(*) FROM \"User\" WHERE coalesce(email, '') = '' AND coalesce(phone, '') = ''")"
+if [ "$semcpf" != "0" ] || [ "$semcontato" != "0" ]; then
+  echo "ERRO: $semcpf titular(es) sem CPF e $semcontato usuario(s) sem email nem telefone; a migration S3.P3 falharia." >&2
+  exit 1
+fi
+ok "titulares com CPF e usuarios com email ou telefone"
+
+echo "==> build builder + backend + frontend"
+docker build --network=host --target builder -f Dockerfile.backend -t bot_pan-backend-builder:s3s4 .
+docker compose build backend || docker build --network=host -f Dockerfile.backend -t bot_pan-backend:latest .
+docker compose build frontend || docker build --network=host -f Dockerfile.frontend -t bot_pan-frontend:latest .
+
+run_builder() {
+  docker run --rm --network "$NET" -e DATABASE_URL="$DB_URL" \
+    -w /app/apps/backend bot_pan-backend-builder:s3s4 sh -c "$1"
+}
+
+echo "==> migrate status (aborta se a init aparecer pendente: base sem baseline)"
+STATUS="$(run_builder "npx prisma migrate status" 2>&1 || true)"
+echo "$STATUS" | tail -12
+if echo "$STATUS" | grep -q "00000000000000_init"; then
+  echo "ERRO: init pendente — base nao baselined. Nao prosseguir; ver anexo PF0." >&2
+  exit 1
+fi
+
+echo "==> migrate deploy (S3.P2..P5, S4.P3, S4.P4, S4.P6)"
+run_builder "npx prisma migrate deploy"
+
+echo "==> testes unitarios + e2e (S3 + S4)"
+run_builder "npx jest"
+
+echo "==> up backend + frontend"
+docker compose up -d backend frontend
+sleep 15
+curl -fsS "$API/health" | head -c 500
+echo ""
+
+echo "==> aceites automatizados"
+col() { "${PSQL[@]}" -c "SELECT count(*) FROM information_schema.columns WHERE table_name='$1' AND column_name IN ($2)"; }
+
+echo "-- S3.P2 conta nasce PENDING e guarda quem aprovou"
+d="$("${PSQL[@]}" -c "SELECT column_default FROM information_schema.columns WHERE table_name='User' AND column_name='account_status'")"
+echo "$d" | grep -q PENDING && ok "default account_status = PENDING" || ko "default account_status = $d"
+[ "$(col User "'approved_by_id','approved_at','rejected_reason'")" = "3" ] && ok "colunas de aprovacao" || ko "colunas de aprovacao ausentes"
+echo "  aprovacoes reconstituidas: $("${PSQL[@]}" -c "SELECT count(approved_at) || ' de ' || count(*) FROM \"User\" WHERE account_status = 'ACTIVE'")"
+
+echo "-- S3.P3 email/cpf opcionais"
+n="$("${PSQL[@]}" -c "SELECT count(*) FROM information_schema.columns WHERE table_name='User' AND column_name IN ('email','cpf') AND is_nullable='YES'")"
+[ "$n" = "2" ] && ok "email e cpf aceitam nulo" || ko "email/cpf ainda NOT NULL ($n/2)"
+c="$("${PSQL[@]}" -c "SELECT count(*) FROM pg_constraint WHERE conname IN ('user_titular_cpf_ck','user_email_or_phone_ck')")"
+[ "$c" = "2" ] && ok "CHECKs titular com CPF e email ou telefone" || ko "CHECKs S3.P3 ausentes ($c/2)"
+
+echo "-- S3.P4 consentimento e retencao"
+[ "$(col User "'consent_version','consent_at','consent_ip'")" = "3" ] && ok "colunas de consentimento" || ko "colunas de consentimento ausentes"
+if docker logs bot_pan_backend 2>&1 | grep -q "Retencao ContactSearchLog"; then
+  ok "worker de retencao de buscas iniciado"
+else
+  ko "worker de retencao de buscas nao iniciou"
+fi
+
+echo "-- S3.P5 auditoria com origem"
+[ "$(col AuditLog "'ip','user_agent','request_id'")" = "3" ] && ok "colunas de origem na auditoria" || ko "colunas de origem ausentes"
+
+echo "-- S4.P3 acknowledgedAt"
+[ "$(col PanicEvent "'acknowledged_at','acknowledged_by_id'")" = "2" ] && ok "colunas acknowledged_*" || ko "rename S4.P3 nao aplicado"
+reg="$("${PSQL[@]}" -c "SELECT to_regclass('panic_event_recognized_compat') IS NOT NULL")"
+[ "$reg" = "t" ] && ok "view de compatibilidade panic_event_recognized_compat" || ko "view de compatibilidade ausente"
+
+echo "-- S4.P4 servico da estacao como enum"
+t="$("${PSQL[@]}" -c "SELECT udt_name FROM information_schema.columns WHERE table_name='Station' AND column_name='service'")"
+[ "$t" = "StationService" ] && ok "Station.service = StationService" || ko "Station.service tipo $t"
+
+echo "-- S4.P5 upload de audio por POST"
+code="$(curl -s -m 3 -o /dev/null -w '%{http_code}' -X POST "$API/panic-events/x/audio" || true)"
+[ "$code" = "401" ] && ok "POST /panic-events/:id/audio existe (sem token -> 401)" || ko "POST audio respondeu $code (esperado 401)"
+
+echo "-- S4.P6 quem acionou"
+[ "$(col PanicEvent "'triggered_by_user_id','triggered_by_role'")" = "2" ] && ok "colunas triggered_by_*" || ko "colunas S4.P6 ausentes"
+echo "  eventos com acionador registrado: $("${PSQL[@]}" -c "SELECT count(triggered_by_user_id) || ' de ' || count(*) FROM \"PanicEvent\"")"
+
+if [ -n "${SEED_DEFAULT_PASSWORD:-}" ]; then
+  echo "-- S3.P3/S3.P5 login por e-mail grava auditoria com request_id"
+  RID="deploy-s3s4-$(date +%s)"
+  code="$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -H "x-request-id: $RID" \
+    -d "{\"email\":\"titular.panico@bot-pan.teste\",\"password\":\"${SEED_DEFAULT_PASSWORD}\"}" "$API/auth/login" || true)"
+  [ "$code" = "200" ] || [ "$code" = "201" ] && ok "login do titular de teste ($code)" || ko "login do titular de teste respondeu $code"
+  sleep 1
+  a="$("${PSQL[@]}" -c "SELECT count(*) FROM \"AuditLog\" WHERE request_id = '$RID' AND ip IS NOT NULL")"
+  [ "$a" -ge 1 ] 2>/dev/null && ok "auditoria do login com request_id e ip" || ko "auditoria do login sem origem ($a)"
+else
+  echo "  (sem SEED_DEFAULT_PASSWORD: validar login e request_id na auditoria manualmente)"
+fi
+
+echo ""
+if [ "$FAIL" = "0" ]; then
+  echo "S3+S4 backend ok. Falta o aceite manual com o APK novo (build no WSL) e o painel:"
+else
+  echo "S3+S4 com FALHAS acima. Corrigir antes do aceite manual:"
+fi
+echo "  S3.P1 contato recem-aceito NAO ve alertas anteriores ao aceite; historico pagina de 50 em 50;"
+echo "  S3.P2 cadastro publico nasce PENDENTE; aprovar no painel grava quem aprovou; recusar pede motivo;"
+echo "  S3.P3 login por CPF e por celular (unico); cadastro assistido sem e-mail funciona;"
+echo "  S3.P4 login pelo APK novo grava consent_version=2026-10 no usuario;"
+echo "  S3.P5 acoes no painel aparecem na auditoria com IP e request_id;"
+echo "  S4.P3 painel mostra 'Reconhecido' com data/operador como antes;"
+echo "  S4.P4 deslocar o aparelho offline e voltar: pontos chegam com source=OFFLINE_SYNC sem mover a posicao atual;"
+echo "  S4.P5 alerta sem rede: audio entra na fila e sobe sozinho quando a rede volta;"
+echo "  S4.P6 cuidador na aba SAMU aciona SAUDE/PANICO pelo titular; painel mostra 'Acionado por: cuidador'."
+exit "$FAIL"
