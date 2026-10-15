@@ -1,7 +1,6 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import * as fs from 'fs';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { resolveEmergencyContactPhone } from '../common/phone.util';
-import { SETTINGS_PATH } from '../admin/config-path';
+import { ConfigAdminService } from '../admin/config.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { EmergencyExpoPushService } from './emergency-expo-push.service';
 import {
@@ -36,6 +35,7 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
     private readonly smsNotificationService: SmsNotificationService,
     private readonly voiceNotificationService: VoiceNotificationService,
     private readonly expoPush: EmergencyExpoPushService,
+    @Optional() private readonly settings?: ConfigAdminService,
   ) {}
 
   onModuleInit() {
@@ -278,12 +278,7 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
   }
 
   private readSettings(): AppSettings {
-    try {
-      const raw = fs.readFileSync(SETTINGS_PATH, 'utf-8');
-      return JSON.parse(raw) as AppSettings;
-    } catch {
-      return {};
-    }
+    return this.settings?.read() ?? {};
   }
 
   private normalizeSla(value: number | undefined, fallback: number) {

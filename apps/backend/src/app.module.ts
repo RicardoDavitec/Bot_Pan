@@ -4,8 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { HealthController } from './health/health.controller';
-import { ConfigAdminService } from './admin/config.service';
-import { ConfigController } from './admin/config.controller';
+import { AdminConfigModule } from './admin/admin-config.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { AuditModule } from './audit/audit.module';
@@ -32,6 +31,7 @@ import { PrivacyModule } from './privacy/privacy.module';
       },
     ]),
     PrismaModule,
+    AdminConfigModule,
     AuthModule,
     AuditModule,
     ContactsModule,
@@ -47,9 +47,8 @@ import { PrivacyModule } from './privacy/privacy.module';
     SamuModule,
     PrivacyModule,
   ],
-  controllers: [AppController, HealthController, ConfigController],
+  controllers: [AppController, HealthController],
   providers: [
-    ConfigAdminService,
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,

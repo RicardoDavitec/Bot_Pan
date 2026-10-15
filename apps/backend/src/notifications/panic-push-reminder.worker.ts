@@ -1,12 +1,11 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import * as fs from 'fs';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import {
   mergeAppSettings,
   normalizePushReminderIntervalSeconds,
   normalizePushReminderMaxCount,
   type AppSettings,
 } from '../admin/app-settings.types';
-import { SETTINGS_PATH } from '../admin/config-path';
+import { ConfigAdminService } from '../admin/config.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { EmergencyExpoPushService } from './emergency-expo-push.service';
 
@@ -33,6 +32,7 @@ export class PanicPushReminderWorkerService implements OnModuleInit, OnModuleDes
   constructor(
     private readonly prisma: PrismaService,
     private readonly emergencyExpoPush: EmergencyExpoPushService,
+    @Optional() private readonly settings?: ConfigAdminService,
   ) {}
 
   onModuleInit() {
@@ -204,11 +204,6 @@ export class PanicPushReminderWorkerService implements OnModuleInit, OnModuleDes
   }
 
   private readSettings(): AppSettings {
-    try {
-      const raw = fs.readFileSync(SETTINGS_PATH, 'utf-8');
-      return mergeAppSettings(JSON.parse(raw) as AppSettings);
-    } catch {
-      return mergeAppSettings();
-    }
+    return this.settings?.read() ?? mergeAppSettings();
   }
 }

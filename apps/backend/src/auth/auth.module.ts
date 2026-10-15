@@ -12,7 +12,6 @@ import { UsersModule } from '../users/users.module';
 import { ContactsModule } from '../contacts/contacts.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { PasswordRecoveryService } from './password-recovery.service';
-import { ConfigAdminService } from '../admin/config.service';
 import { SamuApiClient } from '../integrations/samu/samu-api.client';
 import { SamuSigsProxyService } from '../integrations/samu/samu-sigs-proxy.service';
 import { SigsCadastroImportService } from '../integrations/samu/sigs-cadastro-import.service';
@@ -42,7 +41,6 @@ import { SigsCadastroImportService } from '../integrations/samu/sigs-cadastro-im
     JwtStrategy,
     JwtAuthGuard,
     ServiceClientsBootstrap,
-    ConfigAdminService,
     SamuApiClient,
     SamuSigsProxyService,
     SigsCadastroImportService,

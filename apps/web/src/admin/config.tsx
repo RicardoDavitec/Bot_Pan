@@ -5,6 +5,8 @@ import {
   saveAlarmLocalSettings,
   type AlarmLocalSettings,
 } from './local-settings';
+
+type PanelPreference = { alarmSoundEnabled: boolean; alarmVisualEnabled: boolean };
 import { SamuIntegrationBadge } from '../components/admin/samu-integration-badge';
 
 type AppSettings = {
@@ -40,6 +42,7 @@ type AppSettings = {
   caregiverTransitGapMinutes?: number;
   importSigsCadastroEnabled?: boolean;
   autoApprovePanicSignup?: boolean;
+  operatorCloseInactivityMinutes?: number;
 };
 
 function BoolCheck({
@@ -85,6 +88,15 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
       .then((r) => r.json())
       .then(setSettings)
       .catch((e) => setError(String(e)));
+    fetch('/api/admin/config/me', { credentials: 'include', headers })
+      .then((r) => (r.ok ? (r.json() as Promise<PanelPreference>) : null))
+      .then((pref) => {
+        if (!pref) return;
+        const next = { soundEnabled: pref.alarmSoundEnabled, visualEnabled: pref.alarmVisualEnabled };
+        saveAlarmLocalSettings(next);
+        setAlarmSettings(next);
+      })
+      .catch(() => {});
   }, [accessToken]);
 
   function updateField<K extends keyof AppSettings>(key: K, value: AppSettings[K]) {
@@ -95,6 +107,15 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
     setAlarmSettings((prev) => {
       const next = { ...prev, [key]: value };
       saveAlarmLocalSettings(next);
+      void fetch('/api/admin/config/me', {
+        method: 'PUT',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
+        body: JSON.stringify({ alarmSoundEnabled: next.soundEnabled, alarmVisualEnabled: next.visualEnabled }),
+      }).catch(() => {});
       return next;
     });
   }
@@ -126,7 +147,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
     <div>
       <div className="page-header">
         <h2>Configurações do Sistema</h2>
-        <p>Configurações locais de alarme e parâmetros técnicos do sistema.</p>
+        <p>Alarme do seu usuário e parâmetros técnicos do sistema, gravados no banco (valem em qualquer navegador e sobrevivem a atualizações).</p>
       </div>
       {error && <div className="alert alert-error">{error}</div>}
       <div className="card" style={{ maxWidth: 640, marginBottom: 16 }}>
@@ -245,6 +266,18 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
               max={180}
               value={settings.caregiverTransitGapMinutes ?? 10}
               onChange={(e) => updateField('caregiverTransitGapMinutes', Number(e.target.value))}
+            />
+          </label>
+
+          <label>
+            Encerramento pela central: minutos sem atividade no evento:
+            <input
+              type="number"
+              className="input-numeric-5"
+              min={30}
+              max={1440}
+              value={settings.operatorCloseInactivityMinutes ?? 120}
+              onChange={(e) => updateField('operatorCloseInactivityMinutes', Number(e.target.value))}
             />
           </label>
 

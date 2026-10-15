@@ -1,64 +1,153 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import * as fs from 'fs';
-import * as path from 'path';
-import {
-  DEFAULT_APP_SETTINGS,
-  mergeAppSettings,
-  type AppSettings,
-} from './app-settings.types';
+import { PrismaService } from '../prisma/prisma.service';
+import { auditOrigin } from '../common/request-context';
+import { DEFAULT_APP_SETTINGS, mergeAppSettings, type AppSettings } from './app-settings.types';
 import { SETTINGS_PATH } from './config-path';
 
 export type { AppSettings } from './app-settings.types';
 
+export type PanelPreference = { alarmSoundEnabled: boolean; alarmVisualEnabled: boolean };
+
+const DEFAULT_PANEL_PREFERENCE: PanelPreference = { alarmSoundEnabled: true, alarmVisualEnabled: true };
+
+/** Replicas releem o banco neste intervalo; a replica que grava atualiza o proprio cache na hora. */
+export function settingsRefreshMs(): number {
+  const parsed = Number(process.env.APP_SETTINGS_REFRESH_MS);
+  return Number.isFinite(parsed) && parsed >= 5_000 ? parsed : 30_000;
+}
+
+/** Snap pago (Google Roads) so liga com GOOGLE_ROADS_API_ENABLED=true, qualquer que seja o valor salvo. */
+export function applySettingsGuards(settings: AppSettings): AppSettings {
+  const merged = mergeAppSettings(settings);
+  if (process.env.GOOGLE_ROADS_API_ENABLED !== 'true') merged.gpsSnapToRoadsEnabled = false;
+  return merged;
+}
+
+export function changedSettings(before: AppSettings, after: AppSettings) {
+  const changes: Record<string, { from: unknown; to: unknown }> = {};
+  for (const key of Object.keys(after) as Array<keyof AppSettings>) {
+    if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) changes[key] = { from: before[key] ?? null, to: after[key] };
+  }
+  return changes;
+}
+
+/**
+ * S4.P10: configuracoes do painel gravadas na tabela `app_setting` (uma linha por chave, com autor e data).
+ * `read()` continua sincrono e serve o cache carregado do banco; sem banco (testes) usa os padroes.
+ */
 @Injectable()
-export class ConfigAdminService {
+export class ConfigAdminService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(ConfigAdminService.name);
+  private cache: AppSettings = applySettingsGuards({});
+  private timer?: ReturnType<typeof setInterval>;
 
-  constructor() {
-    this.ensureFileExists();
+  constructor(@Optional() private readonly prisma?: PrismaService) {}
+
+  async onModuleInit() {
+    await this.reload(true);
+    const timer = setInterval(() => void this.reload(false), settingsRefreshMs());
+    (timer as { unref?: () => void }).unref?.();
+    this.timer = timer;
   }
 
-  private ensureFileExists() {
-    const dir = path.dirname(SETTINGS_PATH);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    if (!fs.existsSync(SETTINGS_PATH)) {
-      fs.writeFileSync(SETTINGS_PATH, JSON.stringify(DEFAULT_APP_SETTINGS, null, 2), 'utf-8');
-    }
-    this.forceSnapOffUnlessEnv();
+  onModuleDestroy() {
+    if (this.timer) clearInterval(this.timer);
   }
 
-  /** JSON no disco pode ter snap true de deploys antigos — não esperar o admin clicar Desligado. */
-  private forceSnapOffUnlessEnv() {
-    if (process.env.GOOGLE_ROADS_API_ENABLED === 'true') return;
+  /** Banco vazio: semeia com o arquivo legado (se houver) sobre os padroes. */
+  private legacyFileSettings(): AppSettings {
     try {
-      const raw = JSON.parse(fs.readFileSync(SETTINGS_PATH, 'utf-8')) as AppSettings;
-      if (raw.gpsSnapToRoadsEnabled) {
-        raw.gpsSnapToRoadsEnabled = false;
-        fs.writeFileSync(SETTINGS_PATH, JSON.stringify(mergeAppSettings(raw), null, 2), 'utf-8');
-        this.logger.warn(
-          'Snap to Roads forçado OFF (custo GCP). Para religar: GOOGLE_ROADS_API_ENABLED=true + toggle admin.',
-        );
-      }
+      return JSON.parse(fs.readFileSync(SETTINGS_PATH, 'utf-8')) as AppSettings;
     } catch {
-      /* arquivo ilegível: read() já cai nos defaults */
+      return {};
     }
+  }
+
+  async reload(seedIfEmpty = false): Promise<AppSettings> {
+    if (!this.prisma?.appSetting) return this.cache;
+    try {
+      let rows = await this.prisma.appSetting.findMany();
+      const known = new Set(Object.keys(DEFAULT_APP_SETTINGS));
+      const stored = new Set(rows.map((r) => r.key));
+      const missing = [...known].filter((key) => !stored.has(key));
+      if (missing.length > 0 && seedIfEmpty) {
+        const seed = applySettingsGuards(rows.length === 0 ? this.legacyFileSettings() : {}) as Record<string, unknown>;
+        await this.prisma.appSetting.createMany({
+          data: missing.map((key) => ({ key, value: seed[key] as Prisma.InputJsonValue })),
+          skipDuplicates: true,
+        });
+        this.logger.log(`Configuracoes semeadas no banco (${missing.length} chaves novas)`);
+        rows = await this.prisma.appSetting.findMany();
+      }
+      const fromDb = Object.fromEntries(rows.filter((r) => known.has(r.key)).map((r) => [r.key, r.value])) as AppSettings;
+      this.cache = applySettingsGuards(fromDb);
+    } catch (err) {
+      this.logger.error(`Falha ao ler configuracoes do banco; mantendo as ultimas carregadas: ${String(err)}`);
+    }
+    return this.cache;
   }
 
   read(): AppSettings {
-    try {
-      const raw = fs.readFileSync(SETTINGS_PATH, 'utf-8');
-      return mergeAppSettings(JSON.parse(raw) as AppSettings);
-    } catch (err) {
-      this.logger.error('Erro lendo app-settings.json, retornando defaults');
-      return mergeAppSettings();
-    }
+    return { ...this.cache };
   }
 
-  write(next: AppSettings): AppSettings {
-    const merged = mergeAppSettings({ ...this.read(), ...next });
-    fs.writeFileSync(SETTINGS_PATH, JSON.stringify(merged, null, 2), 'utf-8');
-    return merged;
+  async write(next: AppSettings, actorId?: string): Promise<AppSettings> {
+    const before = this.read();
+    const merged = applySettingsGuards({ ...before, ...next });
+    const changes = changedSettings(before, merged);
+    const keys = Object.keys(changes);
+    if (keys.length === 0) return merged;
+    if (this.prisma?.appSetting) {
+      await this.prisma.$transaction([
+        ...keys.map((key) =>
+          this.prisma!.appSetting.upsert({
+            where: { key },
+            create: { key, value: merged[key as keyof AppSettings] as Prisma.InputJsonValue, updatedById: actorId ?? null },
+            update: { value: merged[key as keyof AppSettings] as Prisma.InputJsonValue, updatedById: actorId ?? null },
+          }),
+        ),
+        ...(actorId
+          ? [
+              this.prisma.auditLog.create({
+                data: {
+                  ...auditOrigin(),
+                  userId: actorId,
+                  action: 'app_settings_updated',
+                  entityType: 'AppSetting',
+                  metadata: changes as Prisma.InputJsonValue,
+                },
+              }),
+            ]
+          : []),
+      ]);
+    }
+    this.cache = merged;
+    return this.read();
+  }
+
+  /** Quando e por quem cada chave foi alterada pela ultima vez. */
+  async history() {
+    if (!this.prisma?.appSetting) return [];
+    return this.prisma.appSetting.findMany({
+      select: { key: true, updatedAt: true, updatedById: true },
+      orderBy: { updatedAt: 'desc' },
+    });
+  }
+
+  async panelPreference(userId: string): Promise<PanelPreference> {
+    const row = await this.prisma?.userPanelPreference.findUnique({ where: { userId } });
+    return row ? { alarmSoundEnabled: row.alarmSoundEnabled, alarmVisualEnabled: row.alarmVisualEnabled } : { ...DEFAULT_PANEL_PREFERENCE };
+  }
+
+  async savePanelPreference(userId: string, patch: Partial<PanelPreference>): Promise<PanelPreference> {
+    if (!this.prisma) return { ...DEFAULT_PANEL_PREFERENCE, ...patch };
+    const row = await this.prisma.userPanelPreference.upsert({
+      where: { userId },
+      create: { userId, ...DEFAULT_PANEL_PREFERENCE, ...patch },
+      update: patch,
+    });
+    return { alarmSoundEnabled: row.alarmSoundEnabled, alarmVisualEnabled: row.alarmVisualEnabled };
   }
 }

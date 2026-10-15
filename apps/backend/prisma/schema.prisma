@@ -828,3 +828,23 @@ model PanicEventContactAttempt {
   @@index([panicEventId, createdAt])
   @@map("panic_event_contact_attempt")
 }
+
+/// S4.P10: configuracoes do painel no banco (uma linha por chave; sobrevive a rebuild).
+model AppSetting {
+  key         String   @id
+  value       Json
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  updatedById String?  @map("updated_by_id")
+
+  @@map("app_setting")
+}
+
+/// S4.P10: preferencias do painel por operador (antes so no navegador).
+model UserPanelPreference {
+  userId             String   @id @map("user_id")
+  alarmSoundEnabled  Boolean  @default(true) @map("alarm_sound_enabled")
+  alarmVisualEnabled Boolean  @default(true) @map("alarm_visual_enabled")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@map("user_panel_preference")
+}

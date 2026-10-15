@@ -146,7 +146,7 @@ com arquivo e trecho de codigo de origem.
 | S4.P7 | Termos da API em PT-BR (RN-039)                | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
 | S4.P8 | Consentimento especifico do audio (RN-014)     | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
 | S4.P9 | Operador encerra evento com aviso ao grupo     | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
-| S4.P10 | Configuracoes do painel no banco              | [ ]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
+| S4.P10 | Configuracoes do painel no banco              | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
 | S5    | Onda 5 - Manuais por perfil                    | [ ]    | 2026-11-24 09:00 | 2026-12-05 18:00 |
 | S5.P1 | Manual Titular Panico                          | [ ]    | 2026-11-24 09:00 | 2026-11-26 18:00 |
 | S5.P2 | Manual Titular Saude                           | [ ]    | 2026-11-27 09:00 | 2026-11-30 18:00 |
@@ -635,8 +635,14 @@ com arquivo e trecho de codigo de origem.
     - Painel: botao "Encerrar selecionado" + modal com o grupo, botoes Atendeu/Nao atendeu, motivo e observacao. RN-042 criada.
     - Spec `operator-close.spec.ts` (8 casos); jest 323/323; tsc web sem erro novo.
     <!-- glpi: code=S4.P9 plan_start=2026-10-15T13:17 plan_end=2026-10-15T13:30 -->
-  - [ ] **S4.P10** Configuracoes do painel no banco
+  - [x] **S4.P10** Configuracoes do painel no banco
     Criterio: decisao PO 15/10 — configuracoes do painel gravadas no banco (sobrevivem a rebuild), com autor e data da alteracao.
+    - Tabelas `app_setting` (chave, valor, updated_at, updated_by_id) e `user_panel_preference` (alarme sonoro/visual por operador), migration `20261015220000_s4p10_app_settings_db`.
+    - `ConfigAdminService` unico (`AdminConfigModule` global): cache do banco, releitura a cada 30 s (`APP_SETTINGS_REFRESH_MS`), semeia chaves faltantes; gravacao audita `app_settings_updated` (de/para) com autor; `GET /admin/config/history`; `GET/PUT /admin/config/me`.
+    - Workers de escalonamento e de lembrete de push deixam de ler o arquivo do disco. Painel: alarme do operador lido/gravado no servidor; campo da janela de inatividade (S4.P9).
+    - Deploy copia o `app-settings.json` do conteiner em uso para `app_setting` antes da troca. Constatado: o arquivo em producao foi recriado com padroes no rebuild de 15/10.
+    - Spec `config-db.spec.ts` (7 casos); jest 330/330; tsc web sem erro novo.
+    <!-- glpi: code=S4.P10 plan_start=2026-10-15T13:20 plan_end=2026-10-15T13:30 -->
 
 
 

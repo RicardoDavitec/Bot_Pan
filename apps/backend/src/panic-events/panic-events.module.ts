@@ -11,7 +11,6 @@ import { PanicEventsController } from './panic-events.controller';
 import { PanicEventsService } from './panic-events.service';
 import { OperatorCloseController } from './operator-close.controller';
 import { OperatorCloseService } from './operator-close.service';
-import { ConfigAdminService } from '../admin/config.service';
 
 @Module({
   imports: [PrismaModule, AuditModule, NotificationsModule, SamuModule],
@@ -23,7 +22,6 @@ import { ConfigAdminService } from '../admin/config.service';
     AudioRetentionWorkerService,
     LiveEventBusService,
     OperatorCloseService,
-    ConfigAdminService,
   ],
   exports: [PanicEventsService],
 })

@@ -91,9 +91,16 @@ transversal** (`prisma`, `common`, `config`). Existem 15 módulos Nest (`*.modul
 
 ### Configuração administrativa (`admin/`)
 
-`GET/PUT /admin/config` (OPERADOR e ADMIN_MASTER) lê e grava `app-settings.json`. Os SLAs de
-escalonamento (`panicEscalationSlaSeconds`, `healthEscalationSlaSeconds`), a escalada por voz e os
-parâmetros de rastreamento de GPS vêm desse arquivo. `admin-scope.ts` define o ramo do operador (PANIC,
+`GET/PUT /admin/config` (OPERADOR e ADMIN_MASTER) lê e grava as configurações na tabela `app_setting`
+(S4.P10: uma linha por chave, com `updated_at` e `updated_by_id`; cada alteração audita
+`app_settings_updated` com valor anterior e novo; `GET /admin/config/history` mostra a última alteração de
+cada chave). `ConfigAdminService` é único (`AdminConfigModule` global), serve `read()` de um cache e relê o
+banco a cada `APP_SETTINGS_REFRESH_MS` (padrão 30 s) para as demais réplicas; banco vazio ou chave nova é
+semeado com o antigo `app-settings.json` ou com os padrões. As preferências de alarme de cada operador ficam
+em `user_panel_preference` (`GET/PUT /admin/config/me`). Os SLAs de escalonamento
+(`panicEscalationSlaSeconds`, `healthEscalationSlaSeconds`), a escalada por voz, a janela de inatividade do
+encerramento pela central (`operatorCloseInactivityMinutes`) e os parâmetros de rastreamento de GPS vêm
+dessas configurações. `admin-scope.ts` define o ramo do operador (PANIC,
 HEALTH ou BOTH) e quem ele pode gerenciar. O Snap to Roads do Google é forçado a desligado se
 `GOOGLE_ROADS_API_ENABLED` não for `true`, por custo.
 
@@ -405,7 +412,4 @@ SAMU, suporte, perfil), `(caregiver)` do cuidador e `(station-tracker)` do rastr
 - **SSE de estações só na réplica local.** `StationsStreamService` usa um `Subject` em memória, sem
   outbox; o barramento entre réplicas existe apenas para eventos de pânico. A janela de GPS cru do snap
   também é por processo.
-- **Configuração administrativa fora de volume.** `app-settings.json` fica em
-  `apps/backend/dist/config` dentro do contêiner, que não está montado em volume; um rebuild pode
-  restaurar os padrões.
 - **Token no parâmetro de URL.** O SSE recebe o JWT por `?token=`, que pode aparecer em logs de proxy.

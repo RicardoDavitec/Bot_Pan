@@ -2,8 +2,10 @@
 # Deploy S3+S4 (Auditoria Corretiva — Ondas 3 governanca/LGPD e 4 coerencia codigo x doc) — executar NO
 # SERVIDOR no clone do Bot_Pan. Aplica as migrations S3.P2 (aprovacao), S3.P3 (email/cpf opcionais),
 # S3.P4 (consentimento/retencao), S3.P5 (origem na auditoria), S4.P3 (acknowledged_at), S4.P4 (enum de
-# servico da estacao) e S4.P6 (quem acionou), roda os testes no estagio builder, sobe backend+frontend
+# servico da estacao), S4.P6 (quem acionou), S4.P8 (consentimento de audio), S4.P9 (encerramento pelo
+# operador) e S4.P10 (configuracoes no banco), roda os testes no estagio builder, sobe backend+frontend
 # e executa os aceites automatizaveis. Para antes de S5 (rebuild completo + testes manuais).
+# S4.P10: antes de trocar o conteiner, copia o app-settings.json em uso para a tabela app_setting.
 set -euo pipefail
 
 set -a
@@ -31,6 +33,16 @@ if [ "$semcpf" != "0" ] || [ "$semcontato" != "0" ]; then
 fi
 ok "titulares com CPF e usuarios com email ou telefone"
 
+echo "==> S4.P10: copia das configuracoes do painel em uso (arquivo dentro do conteiner atual)"
+SETTINGS_BACKUP="$(mktemp)"
+if docker exec bot_pan_backend cat /app/apps/backend/dist/config/app-settings.json > "$SETTINGS_BACKUP" 2>/dev/null \
+  && [ -s "$SETTINGS_BACKUP" ]; then
+  echo "  $(grep -c ':' "$SETTINGS_BACKUP") chaves copiadas"
+else
+  echo "  sem arquivo no conteiner atual; o backend semeia com os padroes"
+  : > "$SETTINGS_BACKUP"
+fi
+
 echo "==> build builder + backend + frontend"
 docker build --network=host --target builder -f Dockerfile.backend -t bot_pan-backend-builder:s3s4 .
 docker compose build backend || docker build --network=host -f Dockerfile.backend -t bot_pan-backend:latest .
@@ -49,8 +61,16 @@ if echo "$STATUS" | grep -q "00000000000000_init"; then
   exit 1
 fi
 
-echo "==> migrate deploy (S3.P2..P5, S4.P3, S4.P4, S4.P6)"
+echo "==> migrate deploy (S3.P2..P5, S4.P3, S4.P4, S4.P6, S4.P8, S4.P9, S4.P10)"
 run_builder "npx prisma migrate deploy"
+
+if [ -s "$SETTINGS_BACKUP" ]; then
+  echo "==> S4.P10: grava as configuracoes copiadas em app_setting (nao sobrescreve chave ja gravada)"
+  { printf 'INSERT INTO app_setting (key, value, updated_at) SELECT key, value, now() FROM jsonb_each($cfg$'
+    cat "$SETTINGS_BACKUP"
+    printf '$cfg$::jsonb) ON CONFLICT (key) DO NOTHING;\n'; } | "${PSQL[@]}"
+fi
+rm -f "$SETTINGS_BACKUP"
 
 echo "==> testes unitarios + e2e (S3 + S4)"
 run_builder "npx jest"
@@ -109,6 +129,23 @@ echo "  eventos com acionador registrado: $("${PSQL[@]}" -c "SELECT count(trigge
 echo "-- S3.P3/S3.P5 tentativa de login (senha errada) por e-mail e por CPF auditada com origem"
 TEST_ID="$("${PSQL[@]}" -c "SELECT id FROM \"User\" WHERE email = 'titular.panico@bot-pan.teste'")"
 TEST_CPF="$("${PSQL[@]}" -c "SELECT cpf FROM \"User\" WHERE email = 'titular.panico@bot-pan.teste'")"
+echo "-- S4.P8 consentimento especifico de audio"
+[ "$(col User "'audio_consent_version','audio_consent_at','audio_consent_ip','audio_consent_revoked_at'")" = "4" ] \
+  && ok "colunas audio_consent_*" || ko "colunas de consentimento de audio ausentes"
+
+echo "-- S4.P9 encerramento pelo operador"
+reg="$("${PSQL[@]}" -c "SELECT to_regclass('panic_event_contact_attempt') IS NOT NULL")"
+[ "$reg" = "t" ] && ok "tabela panic_event_contact_attempt" || ko "tabela panic_event_contact_attempt ausente"
+[ "$(col PanicEvent "'closed_by_id','close_reason','close_note','close_notified_at'")" = "4" ] && ok "colunas close_*" || ko "colunas close_* ausentes"
+code="$(curl -s -m 3 -o /dev/null -w '%{http_code}' "$API/panic-events/x/operator-close" || true)"
+[ "$code" = "401" ] && ok "GET /panic-events/:id/operator-close existe (sem token -> 401)" || ko "operator-close respondeu $code (esperado 401)"
+
+echo "-- S4.P10 configuracoes no banco"
+n="$("${PSQL[@]}" -c "SELECT count(*) FROM app_setting")"
+[ "$n" -ge 33 ] 2>/dev/null && ok "app_setting com $n chaves" || ko "app_setting com $n chaves (esperado >= 33)"
+reg="$("${PSQL[@]}" -c "SELECT to_regclass('user_panel_preference') IS NOT NULL")"
+[ "$reg" = "t" ] && ok "tabela user_panel_preference" || ko "tabela user_panel_preference ausente"
+
 if [ -n "$TEST_ID" ]; then
   for ident in "titular.panico@bot-pan.teste" "$TEST_CPF"; do
     [ -n "$ident" ] || continue
@@ -139,5 +176,9 @@ echo "  S3.P5 acoes no painel aparecem na auditoria com IP e request_id;"
 echo "  S4.P3 painel mostra 'Reconhecido' com data/operador como antes;"
 echo "  S4.P4 deslocar o aparelho offline e voltar: pontos chegam com source=OFFLINE_SYNC sem mover a posicao atual;"
 echo "  S4.P5 alerta sem rede: audio entra na fila e sobe sozinho quando a rede volta;"
-echo "  S4.P6 cuidador na aba SAMU aciona SAUDE/PANICO pelo titular; painel mostra 'Acionado por: cuidador'."
+echo "  S4.P6 cuidador na aba SAMU aciona SAUDE/PANICO pelo titular; painel mostra 'Acionado por: cuidador';"
+echo "  S4.P7 POST /panic-events com eventType=saude e healthRiskProfile=alto cria evento HEALTH/HIGH;"
+echo "  S4.P8 APK novo pergunta o consentimento de audio; com 'Agora nao' o alerta sai sem gravar; Perfil liga/desliga;"
+echo "  S4.P9 painel: 'Encerrar selecionado' -> registrar Atendeu/Nao atendeu -> encerrar; grupo recebe SMS e e-mail;"
+echo "  S4.P10 mudar uma configuracao no painel, rodar o rebuild de novo e conferir que o valor permaneceu."
 exit "$FAIL"

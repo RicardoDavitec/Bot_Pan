@@ -5,10 +5,13 @@ import {
   stopEmergencyAlarm,
 } from './emergency-alarm';
 import {
+  fetchAlarmSettings,
   loadAlarmLocalSettings,
+  pushAlarmSettings,
   saveAlarmLocalSettings,
   type AlarmLocalSettings,
 } from './local-settings';
+import { useAuth } from '../auth/auth-context';
 
 type AlarmEvent = {
   id: string;
@@ -24,6 +27,11 @@ export function useLiveEventAlarm() {
 
   const alarmSettingsRef = useRef(alarmSettings);
   alarmSettingsRef.current = alarmSettings;
+  const { apiClient } = useAuth();
+
+  useEffect(() => {
+    void fetchAlarmSettings(apiClient).then((remote) => remote && setAlarmSettings(remote));
+  }, [apiClient]);
 
   useEffect(() => {
     const syncAudioReady = () => {
@@ -44,12 +52,13 @@ export function useLiveEventAlarm() {
     setAlarmSettings((prev) => {
       const next = { ...prev, ...patch };
       saveAlarmLocalSettings(next);
+      pushAlarmSettings(apiClient, next);
       if (patch.soundEnabled === false) {
         stopEmergencyAlarm();
       }
       return next;
     });
-  }, []);
+  }, [apiClient]);
 
   const dismissAlarm = useCallback(() => {
     stopEmergencyAlarm();
