@@ -1,5 +1,5 @@
-// S2.P8: testes das funções puras de permissão e perfil OEM (o mobile não tem jest).
-// Uso: node scripts/test-oem-protection.mjs
+// Testes das funções puras do APK (o mobile não tem jest): S2.P8 permissão/OEM, S2.P2 entrega.
+// Uso: npm run test:libs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -68,3 +68,23 @@ it('protecao completa so com todos OK', () => {
 });
 
 console.log(`\n${n} testes ok`);
+
+// S2.P2: textos de entrega honestos
+const del = await load('lib/delivery-status.ts');
+it('S2.P2 entrega: backend antigo so com received cai em DELIVERED/PENDING', () => {
+  assert.equal(del.deliveryOf({ received: true }), 'DELIVERED');
+  assert.equal(del.deliveryOf({ received: false }), 'PENDING');
+});
+it('S2.P2 entrega: falha diz o nome e todos falharam liga 190 (192 em saude)', () => {
+  const failed = { received: false, deliveryStatus: 'FAILED', failureReason: 'sms_send_failed' };
+  assert.equal(del.deliveryLine(failed, 'Ana'), '✗ Nao conseguimos avisar Ana');
+  assert.equal(del.nobodyReached([failed, failed]), true);
+  assert.equal(del.nobodyReached([failed, { deliveryStatus: 'DELIVERED' }]), false);
+  assert.equal(del.nobodyReached([]), false);
+  assert.equal(del.emergencyNumber('HEALTH'), '192');
+  assert.equal(del.emergencyNumber('PANIC'), '190');
+});
+it('S2.P2 entrega: canal informado', () => {
+  assert.equal(del.deliveryLine({ deliveryStatus: 'DELIVERED', channels: { push: true, sms: true } }, 'Ana'), '✓ Avisado por app e SMS');
+});
+console.log(`${n} testes ok (total)`);

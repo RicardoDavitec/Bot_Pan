@@ -28,6 +28,7 @@ import {
   subscribeHealthRiskProfile,
 } from '@/lib/settings';
 import { camouflageCopy } from '@/lib/camouflage-copy';
+import { deliveryLine, deliveryOf, emergencyNumber, nobodyReached } from '@/lib/delivery-status';
 import {
   PANIC_ACTIVE_EVENT_ID_KEY,
   PANIC_ACTIVE_KEY,
@@ -666,14 +667,12 @@ export default function PanicScreen() {
                     <Text style={styles.statusCardName}>
                       {disguiseMode ? camouflageCopy.statusItem(idx + 1) : s.contactName}
                     </Text>
-                    <Text style={styles.statusRow}>
-                      {s.received
-                        ? disguiseMode
+                    <Text style={[styles.statusRow, !disguiseMode && deliveryOf(s) === 'FAILED' && styles.statusFailed]}>
+                      {disguiseMode
+                        ? deliveryOf(s) === 'DELIVERED'
                           ? camouflageCopy.statusReceived
-                          : '✓ Notificação recebida'
-                        : disguiseMode
-                          ? camouflageCopy.statusPending
-                          : '✗ Notificação não recebida'}
+                          : camouflageCopy.statusPending
+                        : deliveryLine(s, s.contactName)}
                     </Text>
                     <Text style={styles.statusRow}>
                       {s.readAt
@@ -689,6 +688,19 @@ export default function PanicScreen() {
               )}
             </ScrollView>
           )}
+          {nobodyReached(statusList) ? (
+            <TouchableOpacity
+              style={styles.callEmergency}
+              onPress={() => Linking.openURL(`tel:${emergencyNumber(lastEvent?.eventType ?? (healthUi ? 'HEALTH' : 'PANIC'))}`)}
+            >
+              <Ionicons name="call" size={20} color={colors.onPrimary} style={{ marginRight: 8 }} />
+              <Text style={styles.callEmergencyText}>
+                {disguiseMode
+                  ? 'Falar com o atendimento'
+                  : `Ninguem foi avisado. LIGAR ${emergencyNumber(lastEvent?.eventType ?? (healthUi ? 'HEALTH' : 'PANIC'))} AGORA`}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
           <TouchableOpacity style={styles.statusRefresh} onPress={refreshStatus} disabled={statusLoading}>
             <Ionicons name="refresh" size={20} color={colors.link} style={{ marginRight: 6 }} />
             <Text style={styles.statusRefreshText}>
@@ -864,6 +876,17 @@ const styles = StyleSheet.create({
   },
   statusCardName: { ...typography.body, fontWeight: '600', color: colors.text, marginBottom: 6 },
   statusRow: { ...typography.bodySmall, color: colors.gray, marginBottom: 2 },
+  statusFailed: { color: colors.error, fontWeight: '700' },
+  callEmergency: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.error,
+    borderRadius: radius.sm,
+    paddingVertical: spacing.md,
+    marginTop: spacing.sm,
+  },
+  callEmergencyText: { ...typography.button, color: colors.onPrimary },
   statusRefresh: {
     flexDirection: 'row',
     padding: spacing.sm,

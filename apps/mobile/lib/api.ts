@@ -744,7 +744,12 @@ export interface NotificationStatusItem {
   contactId: string;
   contactName: string;
   contactUserId: string | null;
+  /** Honesto desde S2.P2: true so com entrega comprovada. */
   received: boolean;
+  deliveryStatus?: 'DELIVERED' | 'PENDING' | 'FAILED';
+  channels?: { sms: boolean; push: boolean };
+  failureReason?: string | null;
+  answer?: 'ACKNOWLEDGED' | 'REJECTED' | null;
   readAt: string | null;
 }
 

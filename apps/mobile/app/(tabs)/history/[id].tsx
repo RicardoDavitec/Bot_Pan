@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Audio } from 'expo-av';
 import { authenticatedAudioSource, panicEvents, type PanicEventReceived, type NotificationStatusItem } from '@/lib/api';
+import { deliveryLine } from '@/lib/delivery-status';
 import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
 
 export default function HistoryDetailScreen() {
@@ -138,13 +139,12 @@ export default function HistoryDetailScreen() {
           <Text style={styles.meta}>Nenhum contato cadastrado para este chamado.</Text>
         ) : (
           statusList.map((s) => {
-            const delivered = s.received;
             const read = !!s.readAt;
             return (
               <View key={s.contactId} style={styles.statusCard}>
                 <Text style={styles.statusName}>{s.contactName}</Text>
                 <Text style={styles.statusLine}>
-                  {delivered ? '✓ Notificação entregue' : 'Sem informação de entrega'}
+                  {deliveryLine(s, s.contactName)}
                 </Text>
                 <Text style={styles.statusLine}>
                   {read

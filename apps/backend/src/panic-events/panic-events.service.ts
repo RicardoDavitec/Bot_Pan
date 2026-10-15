@@ -17,6 +17,7 @@ import {
   yymmddPrefix,
 } from './panic-event-code';
 import { ClockSkewResult, resolveCapturedAt } from './clock-skew.util';
+import { deriveContactDelivery } from './notification-delivery.util';
 import { panicAudioApiPath } from './panic-audio.paths';
 
 const panicEventSelect = {
@@ -784,13 +785,44 @@ export class PanicEventsService {
 
     const readByUserId = new Map(readReceipts.map((r) => [r.contactUserId, r.readAt]));
 
-    return contacts.map((contact) => ({
-      contactId: contact.id,
-      contactName: contact.displayName?.trim() || contact.contactUser.name,
-      contactUserId: contact.contactUserId,
-      received: true,
-      readAt: readByUserId.get(contact.contactUserId) ?? null,
-    }));
+    const [logs, answers] = contacts.length
+      ? await Promise.all([
+          this.prisma.panicNotificationLog.findMany({
+            where: {
+              panicEventId,
+              OR: [
+                { targetContactId: { in: contacts.map((c) => c.id) } },
+                { targetUserId: { in: linkedUserIds } },
+              ],
+            },
+            select: { targetUserId: true, targetContactId: true, attemptType: true, success: true, error: true },
+          }),
+          this.prisma.panicEventAcknowledge.findMany({
+            where: { panicEventId, contactUserId: { in: linkedUserIds } },
+            select: { contactUserId: true, status: true },
+          }),
+        ])
+      : [[], []];
+    const answerByUserId = new Map(answers.map((a) => [a.contactUserId, a.status]));
+
+    // S2.P2 (SUG-026): entrega derivada dos logs; `received` segue para APKs antigos, agora honesto.
+    return contacts.map((contact) => {
+      const readAt = readByUserId.get(contact.contactUserId) ?? null;
+      const delivery = deriveContactDelivery(
+        logs,
+        { contactId: contact.id, contactUserId: contact.contactUserId },
+        readAt,
+      );
+      return {
+        contactId: contact.id,
+        contactName: contact.displayName?.trim() || contact.contactUser.name,
+        contactUserId: contact.contactUserId,
+        received: delivery.deliveryStatus === 'DELIVERED',
+        ...delivery,
+        readAt,
+        answer: answerByUserId.get(contact.contactUserId) ?? null,
+      };
+    });
   }
 
   async findOne(userId: string, id: string) {

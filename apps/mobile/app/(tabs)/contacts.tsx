@@ -28,6 +28,7 @@ import {
 import { canBeContact, hasHealth, isContatoOnly, isTitular } from '@/lib/user-profile';
 import { CaregiverAssignments } from '@/components/CaregiverAssignments';
 import { colors, spacing, radius, typography, cardStyle, primaryButtonStyle } from '@/lib/theme';
+import { deliveryLine } from '@/lib/delivery-status';
 
 function stripDigits(s: string) {
   return s.replace(/\D/g, '');
@@ -476,7 +477,7 @@ export default function ContactsScreen() {
               <>
                 <Text style={styles.cardDetail}>
                   Último chamado:{' '}
-                  {statusByContact[item.id]?.received ? 'notificação entregue' : 'não entregue'}
+                  {deliveryLine(statusByContact[item.id]!, item.name)}
                 </Text>
                 <Text style={styles.cardDetail}>
                   {statusByContact[item.id]?.readAt

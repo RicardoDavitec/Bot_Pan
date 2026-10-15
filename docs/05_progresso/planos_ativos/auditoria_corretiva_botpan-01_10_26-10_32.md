@@ -123,7 +123,7 @@ com arquivo e trecho de codigo de origem.
 | S1.P7 | publicCode atomico (SUG-030)                   | [x]    | 2026-10-10 09:00 | 2026-10-10 18:00 |
 | S2    | Onda 2 - Integridade do alerta                 | [~]    | 2026-10-13 09:00 | 2026-10-24 18:00 |
 | S2.P1 | Visualizar != reconhecer (SUG-025)             | [x]    | 2026-10-13 09:00 | 2026-10-15 18:00 |
-| S2.P2 | getNotificationStatus honesto (SUG-026)        | [ ]    | 2026-10-16 09:00 | 2026-10-17 18:00 |
+| S2.P2 | getNotificationStatus honesto (SUG-026)        | [x]    | 2026-10-16 09:00 | 2026-10-17 18:00 |
 | S2.P3 | IMPORTADO nao fecha a sala (SUG-027)           | [ ]    | 2026-10-20 09:00 | 2026-10-21 13:00 |
 | S2.P4 | Imutabilidade da origem (SUG-031)              | [ ]    | 2026-10-21 13:00 | 2026-10-22 18:00 |
 | S2.P5 | Auditoria e coerencia fisica (SUG-037)         | [ ]    | 2026-10-23 09:00 | 2026-10-23 13:00 |
@@ -360,9 +360,19 @@ com arquivo e trecho de codigo de origem.
     estou ciente" marcava ACKNOWLEDGED). Painel: "Visualizado hh:mm · NAO RECONHECIDO" / "Reconhecido
     hh:mm" na sidebar ao vivo (o `PainelEventos.tsx` do anexo nao existe). Spec
     `panic-ack-semantics.spec.ts` (7 casos); jest 232/232; tsc backend/web/mobile sem erro novo.
-  - [ ] **S2.P2** getNotificationStatus honesto (SUG-026)
+  - [x] **S2.P2** getNotificationStatus honesto (SUG-026)
+    <!-- glpi: plan_start="2026-10-15 08:40:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:40:00" real_end="2026-10-15 09:05:00" temporal_source="manual" -->
     Criterio: `received: true` literal removido; `deliveryStatus` derivado dos logs; UI mostra falha por
     canal e orienta ligar 190 ou 192.
+    Entrega: `notification-delivery.util.ts` (`deriveContactDelivery`): casa logs por `targetContactId`
+    (SMS/TOKEN_LOOKUP) **ou** `targetUserId` (push grava so o usuario); push conta com `success` (o
+    worker de recibos reescreve em erro); leitura confirmada prova entrega; sem tentativa = PENDING.
+    `getNotificationStatus` devolve `deliveryStatus`, `channels {sms,push}`, `failureReason`, `answer`
+    (ACK/recusa do contato) e mantem `received` para APKs antigos, agora = DELIVERED. APK
+    (`lib/delivery-status.ts`): "Avisado por app e SMS" / "Enviando aviso..." / "Nao conseguimos avisar
+    X" (vermelho) no status do acionamento, historico e contatos; se ninguem foi avisado, botao "LIGAR
+    190 AGORA" (192 em HEALTH; modo discreto: "Falar com o atendimento"). Spec
+    `notification-delivery.spec.ts` (7 casos); `npm run test:libs` 12/12; tsc sem erro novo.
   - [ ] **S2.P3** IMPORTADO nao fecha a sala (SUG-027)
     Criterio: eixo `samuStatus` separado de `status`; `canWriteRoom` aceita IN_PROGRESS; `listRooms`
     ajustado; `markImportedBySamu` nunca rebaixa ACKNOWLEDGED.
@@ -388,14 +398,14 @@ com arquivo e trecho de codigo de origem.
     protecao minimo; camuflagem respeitada; (5) APK vitaguard com o guia instalavel.
     Atomos (nao viram ProjectTask):
     - [x] mic — `lib/permission-result.ts` (`isPermissionGranted`: `granted === true || status === 'granted'`)
-      usado em `permissions.ts` e `alert-permissions.ts`; teste `npm run test:oem` (denied -> false)
+      usado em `permissions.ts` e `alert-permissions.ts`; teste `npm run test:libs` (denied -> false)
     - [x] catch — `.catch` com `console.warn` nos tres bootstraps de `register-panic-background.ts`
     - [~] baseline — roteiro e tabela no anexo OEM; medicao no Poco F5 no aceite da S2 (aparelho)
     - [x] guia — tela `app/device-protection.tsx` (link em Permissoes de alerta): perfis
       `lib/oem-profiles.ts` (xiaomi/generico, estado OK/FALTA/NAO_VERIFICAVEL, falha nativa nunca vira
       OK), "Abrir configuracao" via `OverlayPermission.openOemSettings` (candidatos MIUI + fallback
       detalhes do app), "Ja fiz" nos nao verificaveis, "Testar protecao" (alarme local 20 s no canal de
-      emergencia; texto neutro no modo discreto). `npm run test:oem` 9/9; tsc mobile sem erro novo
+      emergencia; texto neutro no modo discreto). `npm run test:libs` 9/9; tsc mobile sem erro novo
     - [ ] APK vitaguard com o guia — build no WSL no fechamento da S2
     Detalhe: [`anexos/OEM_alarme_background-14_10_26.md`](./anexos/OEM_alarme_background-14_10_26.md)
     <!-- glpi: code="S2.P8" plan_start="2026-10-14 12:39" plan_end="2026-10-17 18:00" -->
