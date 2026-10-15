@@ -22,8 +22,8 @@ import {
 type UserItem = {
   id: string;
   name: string;
-  email: string;
-  cpf: string;
+  email: string | null;
+  cpf: string | null;
   phone?: string;
   role: UserRole;
   accountStatus: AccountStatus;
@@ -169,8 +169,8 @@ export function AdminUsersPage() {
             item.id,
             {
               name: item.name,
-              email: item.email,
-              cpf: item.cpf,
+              email: item.email ?? '',
+              cpf: item.cpf ?? '',
               phone: item.phone ?? '',
               profile: userToProfileOption(item),
               contact: item.contact === true,
@@ -204,8 +204,8 @@ export function AdminUsersPage() {
 
       const matchesQuery = !normalized ||
         u.name.toLowerCase().includes(normalized) ||
-        u.email.toLowerCase().includes(normalized) ||
-        u.cpf.includes(normalized) ||
+        (u.email ?? '').toLowerCase().includes(normalized) ||
+        (u.cpf ?? '').includes(normalized) ||
         (u.phone ?? '').toLowerCase().includes(normalized);
 
       const matchesStatus = statusFilter === 'ALL' || u.accountStatus === statusFilter;
@@ -216,8 +216,8 @@ export function AdminUsersPage() {
 
     return filtered.sort((a, b) => {
       if (sortBy === 'name') return compareText(a.name, b.name, sortDir);
-      if (sortBy === 'email') return compareText(a.email, b.email, sortDir);
-      if (sortBy === 'cpf') return compareText(a.cpf, b.cpf, sortDir);
+      if (sortBy === 'email') return compareText(a.email ?? '', b.email ?? '', sortDir);
+      if (sortBy === 'cpf') return compareText(a.cpf ?? '', b.cpf ?? '', sortDir);
       return sortDir === 'asc'
         ? new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
         : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
@@ -234,7 +234,7 @@ export function AdminUsersPage() {
       users
         .slice()
         .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
-        .map((item) => ({ id: item.id, name: item.name, email: item.email })),
+        .map((item) => ({ id: item.id, name: item.name, email: item.email ?? '' })),
     [users],
   );
 
@@ -273,8 +273,8 @@ export function AdminUsersPage() {
         method: 'POST',
         body: JSON.stringify({
           name: newUser.name,
-          email: newUser.email.trim().toLowerCase(),
-          cpf: newUser.cpf,
+          email: newUser.email.trim().toLowerCase() || undefined,
+          cpf: newUser.cpf.replace(/\D/g, '') || undefined,
           phone: newUser.phone || undefined,
           password: newUser.password,
           role: profilePayload.role,
@@ -322,8 +322,8 @@ export function AdminUsersPage() {
         method: 'PATCH',
         body: JSON.stringify({
           name: draft.name,
-          email: draft.email,
-          cpf: draft.cpf,
+          email: draft.email.trim() || undefined,
+          cpf: draft.cpf.replace(/\D/g, '') || undefined,
           phone: draft.phone || undefined,
           role: profilePayload.role,
           service: profilePayload.service,
@@ -866,14 +866,14 @@ export function AdminUsersPage() {
                       <td className="cell-email">
                         <input
                           type="email"
-                          value={draft?.email ?? item.email}
+                          value={draft?.email ?? item.email ?? ''}
                           onChange={(e) => updateDraft(item.id, { email: e.target.value })}
                           disabled={disabled}
                         />
                       </td>
                       <td className="cell-cpf">
                         <input
-                          value={draft?.cpf ?? item.cpf}
+                          value={draft?.cpf ?? item.cpf ?? ''}
                           onChange={(e) => updateDraft(item.id, { cpf: e.target.value })}
                           maxLength={11}
                           inputMode="numeric"
@@ -953,7 +953,7 @@ export function AdminUsersPage() {
                               className="btn btn-sm"
                               disabled={disabled}
                               type="button"
-                              onClick={() => void resetUserPassword(item.id, item.email)}
+                              onClick={() => void resetUserPassword(item.id, item.email ?? item.name)}
                             >
                               Redefinir senha
                             </button>
@@ -962,7 +962,7 @@ export function AdminUsersPage() {
                             className="btn btn-sm"
                             disabled={disabled}
                             type="button"
-                            onClick={() => void forcePasswordChange(item.id, item.email)}
+                            onClick={() => void forcePasswordChange(item.id, item.email ?? item.name)}
                           >
                             Forçar troca de senha
                           </button>

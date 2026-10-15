@@ -17,6 +17,7 @@ import { buildWebProfile } from '../auth/web-profile';
 import { AccountApprovalNoticeService } from '../notifications/account-approval-notice.service';
 import { CreateUserDto, UpdateUserDto } from './dto';
 import { approvalTrail, initialAccountStatus } from './account-approval';
+import { assertMinimumIdentity, optionalCpf, optionalEmail } from '../auth/identity';
 
 const userSelect = {
   id: true,
@@ -70,7 +71,10 @@ export class UsersService {
     const source = dto.registrationSource ?? 'ASSISTED_PANEL';
     const accountStatus = initialAccountStatus(source, actor, dto.accountStatus);
     const approvedById = accountStatus === 'ACTIVE' ? actor?.id ?? null : null;
-    await this.ensureUniqueFields(dto.email, dto.cpf);
+    const email = optionalEmail(dto.email);
+    const cpf = optionalCpf(dto.cpf);
+    assertMinimumIdentity({ role, email, cpf, phone: dto.phone });
+    await this.ensureUniqueFields(email ?? undefined, cpf ?? undefined);
 
     if (source === 'ASSISTED_PANEL') {
       if (!dto.cep?.trim() || !dto.street?.trim() || !dto.number?.trim() || !dto.city?.trim() || !dto.state?.trim()) {
@@ -85,8 +89,8 @@ export class UsersService {
     const created = await this.prisma.user.create({
       data: {
         name: dto.name,
-        email: normalizeEmail(dto.email),
-        cpf: dto.cpf,
+        email,
+        cpf,
         passwordHash,
         passwordChangedAt: new Date(),
         mustChangePassword: true,

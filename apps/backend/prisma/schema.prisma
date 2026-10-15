@@ -38,8 +38,10 @@ enum AccountStatus {
 model User {
   id                     String             @id @default(uuid())
   name                   String
-  email                  String             @unique
-  cpf                    String             @unique
+  /// S3.P3: opcionais (unico quando presente; lower(email) unico). CPF exigido so do TITULAR (CHECK user_titular_cpf_ck);
+  /// sem e-mail exige telefone (CHECK user_email_or_phone_ck).
+  email                  String?            @unique
+  cpf                    String?            @unique
   passwordHash           String             @map("password_hash")
   passwordChangedAt      DateTime           @default(now()) @map("password_changed_at")
   mustChangePassword     Boolean            @default(false) @map("must_change_password")

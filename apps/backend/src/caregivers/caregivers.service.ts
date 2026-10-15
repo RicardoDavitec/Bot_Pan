@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
+import { optionalCpf, optionalEmail } from '../auth/identity';
 import { normalizeEmail } from '../auth/auth-credentials.util';
 import { isValidBrazilPhone, normalizePhoneDigits } from '../common/phone.util';
 import { CreateCaregiverDto, UpdateCaregiverDto } from './dto';
@@ -58,8 +59,8 @@ function mapCaregiver(profile: {
   user: {
     id: string;
     name: string;
-    email: string;
-    cpf: string;
+    email: string | null;
+    cpf: string | null;
     phone: string | null;
     role: string;
     accountStatus: string;
@@ -79,8 +80,8 @@ function mapCaregiver(profile: {
     healthUser: {
       id: string;
       name: string;
-      email: string;
-      cpf: string;
+      email: string | null;
+      cpf: string | null;
       phone: string | null;
       role: string;
       service: string | null;
@@ -177,8 +178,8 @@ export class CaregiversService {
       const user = await tx.user.create({
         data: {
           name: dto.name,
-          email: normalizeEmail(dto.email),
-          cpf: dto.cpf,
+          email: optionalEmail(dto.email),
+          cpf: optionalCpf(dto.cpf),
           phone,
           passwordHash,
           role: 'CUIDADOR',

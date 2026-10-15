@@ -5,7 +5,7 @@ import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import { isValidBrazilPhone } from '../common/phone.util';
 import { UserMessageService } from '../notifications/user-message.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { normalizeCpf, normalizeEmail } from './auth-credentials.util';
+import { findUserByLoginIdentifier, parseLoginIdentifier } from './identity';
 
 export const RECOVERY_CODE_TTL_MS = 10 * 60 * 1000;
 export const RECOVERY_RESEND_MS = 60 * 1000;
@@ -123,17 +123,14 @@ export class PasswordRecoveryService {
   }
 
   private async findByIdentifier(raw: string) {
-    const identifier = raw.trim();
-    const select = { id: true, phone: true, accountStatus: true } as const;
-    if (identifier.includes('@')) {
-      return this.prisma.user.findFirst({
-        where: { email: { equals: normalizeEmail(identifier), mode: 'insensitive' } },
-        select,
-      });
+    if (parseLoginIdentifier(raw).by === 'invalid') {
+      throw new BadRequestException('Informe e-mail, CPF ou telefone válido');
     }
-    const cpf = normalizeCpf(identifier);
-    if (cpf.length !== 11) throw new BadRequestException('Informe um e-mail ou CPF válido');
-    return this.prisma.user.findUnique({ where: { cpf }, select });
+    return findUserByLoginIdentifier<{ id: string; phone: string | null; accountStatus: string }>(
+      this.prisma,
+      raw,
+      { id: true, phone: true, accountStatus: true },
+    );
   }
 
   private hash(userId: string, code: string): string {

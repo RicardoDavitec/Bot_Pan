@@ -135,7 +135,7 @@ export function AdminAccessPage() {
       const matchesQuery =
         !normalized ||
         admin.name.toLowerCase().includes(normalized) ||
-        admin.email.toLowerCase().includes(normalized);
+        (admin.email ?? '').toLowerCase().includes(normalized);
 
       const matchesFunction =
         functionFilter === 'ALL' ||

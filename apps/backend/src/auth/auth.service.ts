@@ -15,7 +15,9 @@ import {
   ChangePasswordDto,
   ServiceTokenDto,
 } from './dto';
-import { normalizeCpf, normalizeEmail, isBcryptHash } from './auth-credentials.util';
+import { normalizeEmail, isBcryptHash } from './auth-credentials.util';
+import { assertMinimumIdentity, findUserByLoginIdentifier, optionalCpf, optionalEmail } from './identity';
+import type { User } from '@prisma/client';
 import { SigsCadastroImportService } from '../integrations/samu/sigs-cadastro-import.service';
 import { ConfigAdminService } from '../admin/config.service';
 import { contactForRole, serviceForRole } from './profile';
@@ -66,7 +68,7 @@ export class AuthService {
    * Valida credenciais e retorna access token + refresh token
    */
   async login(dto: LoginDto) {
-    const user = await this.findUserByEmail(dto.email);
+    const user = await findUserByLoginIdentifier<User>(this.prisma, dto.email);
 
     if (!user) {
       throw new UnauthorizedException('Email ou senha inválidos');
@@ -116,17 +118,18 @@ export class AuthService {
    * e-mail ou CPF já cadastrado → 409 orientando «Esqueci minha senha».
    */
   async register(dto: RegisterDto) {
-    const email = normalizeEmail(dto.email);
-    const cpf = normalizeCpf(dto.cpf);
+    const email = optionalEmail(dto.email);
+    const cpf = optionalCpf(dto.cpf);
     const role = this.signupRole(dto);
     const service = serviceForRole(role, dto.service);
     // S3.P2 (SUG-007): rota publica nunca nasce ACTIVE pela origem declarada; so pela politica
     // de autoaprovacao de PANIC configurada pelo staff (auditada como account_auto_approved).
     const startsActive = this.publicSignupStartsActive(role, service);
     const phone = this.signupPhone(dto, role, true);
+    assertMinimumIdentity({ role, email, cpf, phone });
 
-    const existingEmail = await this.findUserByEmail(email);
-    const existingCpf = await this.prisma.user.findUnique({ where: { cpf } });
+    const existingEmail = email ? await this.findUserByEmail(email) : null;
+    const existingCpf = cpf ? await this.prisma.user.findUnique({ where: { cpf } }) : null;
     if (existingEmail || existingCpf) {
       throw new ConflictException(
         `${existingEmail ? 'E-mail' : 'CPF'} já cadastrado. Use «Esqueci minha senha» para recuperar ou reativar a conta.`,

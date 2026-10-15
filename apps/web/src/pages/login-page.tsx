@@ -110,13 +110,13 @@ export function LoginPage() {
       <p>Safe Vida — area autenticada para usuarios e administradores.</p>
       <form className="form" onSubmit={handleSubmit}>
         <label>
-          Email
+          E-mail, CPF ou telefone
           <input
-            autoComplete="email"
+            autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            type="email"
+            type="text"
           />
         </label>
         <label>

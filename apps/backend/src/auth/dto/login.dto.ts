@@ -1,12 +1,13 @@
-import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { IsNotEmpty, IsString, MinLength } from 'class-validator';
 
 /**
  * DTO para validação de credenciais de login
  * Email e senha obrigatórios
  */
 export class LoginDto {
-  @IsEmail({}, { message: 'Email deve ser um endereço de email válido' })
-  @IsNotEmpty({ message: 'Email é obrigatório' })
+  /** S3.P3: e-mail, CPF ou telefone celular (campo mantem o nome por compatibilidade com o APK). */
+  @IsString({ message: 'Informe e-mail, CPF ou telefone' })
+  @IsNotEmpty({ message: 'Informe e-mail, CPF ou telefone' })
   email!: string;
 
   @IsString({ message: 'Senha deve ser uma string' })

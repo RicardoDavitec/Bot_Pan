@@ -147,8 +147,8 @@ export class SigsCadastroImportService {
     return { mode: 'choose', candidates };
   }
 
-  private async findSigsByCpf(cpf: string): Promise<SigsCadastroFields | null> {
-    const digits = cpf.replace(/\D/g, '');
+  private async findSigsByCpf(cpf: string | null): Promise<SigsCadastroFields | null> {
+    const digits = (cpf ?? '').replace(/\D/g, '');
     if (digits.length !== 11) return null;
     const result = await this.sigs.search({ type: 'cpf', q: digits, op: 'eq' });
     const items = (result as SearchResult).items ?? [];

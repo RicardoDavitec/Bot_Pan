@@ -133,7 +133,7 @@ com arquivo e trecho de codigo de origem.
 | S3    | Onda 3 - Governanca e LGPD                     | [~]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
 | S3.P1 | Historico anterior ao vinculo (SUG-028)        | [x]    | 2026-10-27 09:00 | 2026-10-28 18:00 |
 | S3.P2 | Default PENDING e aprovacao (SUG-007)          | [x]    | 2026-10-29 09:00 | 2026-10-30 18:00 |
-| S3.P3 | email/cpf opcionais (SUG-012)                  | [ ]    | 2026-11-03 09:00 | 2026-11-04 18:00 |
+| S3.P3 | email/cpf opcionais (SUG-012)                  | [x]    | 2026-11-03 09:00 | 2026-11-04 18:00 |
 | S3.P4 | Consentimento e retencao (SUG-022/023)         | [ ]    | 2026-11-05 09:00 | 2026-11-06 18:00 |
 | S3.P5 | Auditoria com origem (SUG-024)                 | [ ]    | 2026-11-07 09:00 | 2026-11-07 18:00 |
 | S4    | Onda 4 - Coerencia codigo x doc                | [ ]    | 2026-11-10 09:00 | 2026-11-21 18:00 |
@@ -518,9 +518,18 @@ com arquivo e trecho de codigo de origem.
     `PATCH /users/:id/status` aceita `rejectedReason`. Cuidador assistido grava aprovador.
     Spec `account-approval.spec.ts` (7 casos); jest 276/276; SQL validado com ROLLBACK.
     <!-- glpi: code="S3.P2" plan_start="2026-10-15 11:29" plan_end="2026-10-15 11:30" -->
-  - [ ] **S3.P3** email e cpf opcionais (SUG-012)
+  - [x] **S3.P3** email e cpf opcionais (SUG-012)
     Criterio: campos `String?` com unicidade parcial `WHERE ... IS NOT NULL`; `phone` como identificador
     alternativo; CPF exigido so para TITULAR.
+    Entregue 15/10: `email`/`cpf` `String?` (UNIQUE do Postgres aceita varios NULL) + `user_email_lower_uk`
+    (lower(email) parcial), CHECK `user_titular_cpf_ck` e `user_email_or_phone_ck` (migration
+    `20261015140000_s3p3_optional_email_cpf`; banco atual: todos com e-mail e CPF, sem violacao).
+    `auth/identity.ts`: `assertMinimumIdentity` (TITULAR exige CPF; todos exigem e-mail ou celular),
+    `findUserByLoginIdentifier` (login e recuperacao por e-mail, CPF ou telefone; telefone compartilhado
+    nao autentica). DTOs register/users/cuidador com e-mail e CPF opcionais. Web: listas null-safe, login
+    "E-mail, CPF ou telefone"; APK: campo de login "E-mail, CPF ou celular" (vale no proximo APK).
+    Spec `identity.spec.ts` (7 casos); jest 283/283; tsc backend/web ok; SQL validado com ROLLBACK.
+    <!-- glpi: code="S3.P3" plan_start="2026-10-15 11:31" plan_end="2026-10-15 11:34" -->
   - [ ] **S3.P4** Consentimento e retencao (SUG-022/023)
     Criterio: `consentVersion`, `consentAt`, `consentIp`, `dataRetentionUntil`, `anonymizedAt`; job de
     expurgo de `ContactSearchLog` e de audios vencidos.

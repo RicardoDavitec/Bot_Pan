@@ -85,7 +85,7 @@ export function UserSearchField({
       .filter(
         (user) =>
           user.name.toLowerCase().includes(normalized) ||
-          user.email.toLowerCase().includes(normalized),
+          (user.email ?? '').toLowerCase().includes(normalized),
       )
       .slice(0, 15);
   }, [query, sourceUsers]);

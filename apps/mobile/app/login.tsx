@@ -176,11 +176,11 @@ export default function LoginScreen() {
           {error ? <Text style={styles.error}>{error}</Text> : null}
           <AppTextInput
             style={styles.input}
-            placeholder="E-mail"
+            placeholder="E-mail, CPF ou celular"
             placeholderTextColor={colors.gray}
             value={email}
             onChangeText={setEmail}
-            keyboardType="email-address"
+            keyboardType="default"
             autoCapitalize="none"
             autoCorrect={false}
           />

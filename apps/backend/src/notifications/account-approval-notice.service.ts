@@ -5,7 +5,7 @@ import { UserMessageService } from './user-message.service';
 export class AccountApprovalNoticeService {
   constructor(private readonly messages: UserMessageService) {}
 
-  async notify(user: { id: string; email: string; phone: string | null }): Promise<string> {
+  async notify(user: { id: string; email: string | null; phone: string | null }): Promise<string> {
     const origin = this.messages.publicOrigin();
     const text =
       `Seu cadastro no Botão do Pânico foi aprovado. Entre em ${origin}/login e baixe o aplicativo em ${origin}/portal/app.`;

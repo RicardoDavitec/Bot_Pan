@@ -362,14 +362,16 @@ export class ContactsService {
   }
 
   /** No cadastro: convites abertos para o celular ou CPF do novo usuário viram vínculos PENDENTE. */
-  async consumeInvitesFor(contactUserId: string, phone: string | null | undefined, cpf: string) {
+  async consumeInvitesFor(contactUserId: string, phone: string | null | undefined, cpf: string | null) {
     const digits = phone ? normalizePhoneDigits(phone) : '';
+    const match = [...(cpf ? [{ cpf }] : []), ...(digits ? [{ phone: digits }] : [])];
+    if (match.length === 0) return 0;
     const invites = await this.prisma.contactInvite.findMany({
       where: {
         consumedAt: null,
         expiresAt: { gt: new Date() },
         ownerUserId: { not: contactUserId },
-        OR: [{ cpf }, ...(digits ? [{ phone: digits }] : [])],
+        OR: match,
       },
       select: { id: true, ownerUserId: true, name: true, displayName: true },
     });

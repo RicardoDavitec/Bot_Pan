@@ -67,15 +67,18 @@ export class CreateCaregiverDto {
   @MaxLength(120)
   name!: string;
 
+  /** S3.P3: opcional; o telefone (obrigatorio) identifica o cuidador. */
+  @IsOptional()
   @IsString()
   @MinLength(5)
   @MaxLength(120)
-  email!: string;
+  email?: string;
 
+  @IsOptional()
   @IsString()
   @MinLength(11)
   @MaxLength(11)
-  cpf!: string;
+  cpf?: string;
 
   @IsString()
   @MinLength(8)

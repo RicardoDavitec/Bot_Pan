@@ -15,14 +15,16 @@ import { PUBLIC_SIGNUP_ROLES, USER_SERVICES } from '../../auth/auth.constants';
  * Email, CPF, senha e nome obrigatórios
  */
 export class RegisterDto {
+  /** S3.P3: opcional; sem e-mail o telefone identifica. */
+  @IsOptional()
   @IsEmail({}, { message: 'Email deve ser um endereço de email válido' })
-  @IsNotEmpty({ message: 'Email é obrigatório' })
-  email!: string;
+  email?: string;
 
+  /** S3.P3: obrigatorio so para TITULAR (validado no servico). */
+  @IsOptional()
   @IsString({ message: 'CPF deve ser uma string' })
-  @IsNotEmpty({ message: 'CPF é obrigatório' })
   @Matches(/^\d{11}$/, { message: 'CPF deve conter 11 dígitos' })
-  cpf!: string;
+  cpf?: string;
 
   @IsString({ message: 'Nome deve ser uma string' })
   @IsNotEmpty({ message: 'Nome é obrigatório' })

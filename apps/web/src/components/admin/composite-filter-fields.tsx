@@ -148,8 +148,8 @@ export function matchesCompositeFilter(
   const phoneQuery = values.phone.replace(/\D/g, '');
 
   if (nameQuery && !contact.name.toLowerCase().includes(nameQuery)) return false;
-  if (emailQuery && !contact.email.toLowerCase().includes(emailQuery)) return false;
-  if (cpfQuery && !contact.cpf.replace(/\D/g, '').includes(cpfQuery)) return false;
+  if (emailQuery && !(contact.email ?? '').toLowerCase().includes(emailQuery)) return false;
+  if (cpfQuery && !(contact.cpf ?? '').replace(/\D/g, '').includes(cpfQuery)) return false;
   if (phoneQuery && !contact.phone.replace(/\D/g, '').includes(phoneQuery)) return false;
 
   return true;

@@ -21,14 +21,15 @@ export class CreateUserDto {
   @IsNotEmpty({ message: 'Nome é obrigatório' })
   name!: string;
 
+  @IsOptional()
   @IsEmail({}, { message: 'Email deve ser um endereço de email válido' })
-  @IsNotEmpty({ message: 'Email é obrigatório' })
-  email!: string;
+  email?: string;
 
+  /** Obrigatorio so para TITULAR (validado no servico). */
+  @IsOptional()
   @IsString({ message: 'CPF deve ser uma string' })
-  @IsNotEmpty({ message: 'CPF é obrigatório' })
   @Matches(/^\d{11}$/, { message: 'CPF deve conter 11 dígitos' })
-  cpf!: string;
+  cpf?: string;
 
   @IsString({ message: 'Senha deve ser uma string' })
   @IsNotEmpty({ message: 'Senha é obrigatória' })
