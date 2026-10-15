@@ -34,6 +34,15 @@ Snap operacional: **OSRM local** (compartilhado com SAMU) na gravação GPS — 
 - `apps/mobile/google-services.json` — Firebase Android (`AIzaSy...` embutida no JSON)
 - Package: `br.gov.sp.franca.vitaguard`
 
+> **Nunca** restringir a chave Android do Firebase por HTTP referrer (sites). O app nao envia referrer:
+> Firebase Installations responde `API_KEY_HTTP_REFERRER_BLOCKED`, o aparelho ve `FIS_AUTH_ERROR`,
+> nao obtem token de push e **nenhum contato recebe push** (incidente 01/07–15/10/2026, S2.P8).
+> Restricao permitida: **Apps Android** (pacote + SHA-1 da upload key, da chave do WSL e do
+> App Signing do Play) ou **Nenhuma**; restricao de API deve incluir Firebase Installations API e
+> Firebase Cloud Messaging API. Conferir apos mexer em chaves:
+> `POST https://firebaseinstallations.googleapis.com/v1/projects/vitaguard-franca/installations`
+> com `x-goog-api-key`, `X-Android-Package` e `X-Android-Cert` deve dar HTTP 200.
+
 ## Projetos legados (descontinuar)
 
 | Projeto | Numero | Status |

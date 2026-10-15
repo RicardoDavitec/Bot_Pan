@@ -469,6 +469,11 @@ com arquivo e trecho de codigo de origem.
       rejeitado ou permissao de notificacao. Sem token nao ha push, logo nenhum ajuste OEM faz tocar
       com app morto. Proximo: logcat `[Push]`/Firebase no Poco, corrigir causa, tornar a falha visivel
       na tela Protecao do aparelho, depois medir a baseline.
+      **Causa confirmada 15/10 10:05:** logcat do Poco `FIS_AUTH_ERROR`; teste direto no
+      Firebase Installations com a chave do `google-services.json` -> 403
+      `API_KEY_HTTP_REFERRER_BLOCKED` (com e sem SHA-1): a chave Android do Firebase esta restrita a
+      sites. Nao e assinatura. Correcao no GCP (restricao = Apps Android ou Nenhuma), sem rebuild.
+      Alerta registrado em `docs/05_progresso/infra/GCP_VITAGUARD_FRANCA_CHAVES.md`.
     Detalhe: [`anexos/OEM_alarme_background-14_10_26.md`](./anexos/OEM_alarme_background-14_10_26.md)
     <!-- glpi: code="S2.P8" plan_start="2026-10-14 12:39" plan_end="2026-10-17 18:00" -->
 
