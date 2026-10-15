@@ -121,7 +121,7 @@ com arquivo e trecho de codigo de origem.
 | S1.P5 | Volume Docker para uploads (SUG-014)           | [x]    | 2026-10-09 09:00 | 2026-10-09 13:00 |
 | S1.P6 | accountStatus no acionamento (SUG-029)         | [x]    | 2026-10-09 13:00 | 2026-10-09 18:00 |
 | S1.P7 | publicCode atomico (SUG-030)                   | [x]    | 2026-10-10 09:00 | 2026-10-10 18:00 |
-| S2    | Onda 2 - Integridade do alerta                 | [ ]    | 2026-10-13 09:00 | 2026-10-24 18:00 |
+| S2    | Onda 2 - Integridade do alerta                 | [~]    | 2026-10-13 09:00 | 2026-10-24 18:00 |
 | S2.P1 | Visualizar != reconhecer (SUG-025)             | [ ]    | 2026-10-13 09:00 | 2026-10-15 18:00 |
 | S2.P2 | getNotificationStatus honesto (SUG-026)        | [ ]    | 2026-10-16 09:00 | 2026-10-17 18:00 |
 | S2.P3 | IMPORTADO nao fecha a sala (SUG-027)           | [ ]    | 2026-10-20 09:00 | 2026-10-21 13:00 |
@@ -129,7 +129,7 @@ com arquivo e trecho de codigo de origem.
 | S2.P5 | Auditoria e coerencia fisica (SUG-037)         | [ ]    | 2026-10-23 09:00 | 2026-10-23 13:00 |
 | S2.P6 | Worker de escalonamento SLA (SUG-039)          | [ ]    | 2026-10-23 13:00 | 2026-10-24 13:00 |
 | S2.P7 | SSE multi-replica (SUG-009)                    | [ ]    | 2026-10-24 13:00 | 2026-10-24 18:00 |
-| S2.P8 | Hotfix mic + Guia Xiaomi (alarme app morto) | [ ]    | 2026-10-14 12:39 | 2026-10-17 18:00 |
+| S2.P8 | Hotfix mic + Guia Xiaomi (alarme app morto) | [~]    | 2026-10-14 12:39 | 2026-10-17 18:00 |
 | S3    | Onda 3 - Governanca e LGPD                     | [ ]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
 | S3.P1 | Historico anterior ao vinculo (SUG-028)        | [ ]    | 2026-10-27 09:00 | 2026-10-28 18:00 |
 | S3.P2 | Default PENDING e aprovacao (SUG-007)          | [ ]    | 2026-10-29 09:00 | 2026-10-30 18:00 |
@@ -332,7 +332,7 @@ com arquivo e trecho de codigo de origem.
 
 ### S2 - Onda 2 - Integridade do alerta
 
-- [ ] **S2** Integridade do alerta
+- [~] **S2** Integridade do alerta
   Corrigir a cadeia logica que hoje pode marcar um evento como atendido sem que ninguem o atenda: separar
   visualizacao de reconhecimento, tratar `REJECTED`, dizer a verdade a vitima sobre a entrega das
   notificacoes, impedir que a importacao pelo SAMU silencie a sala, preservar a coordenada de origem do
@@ -364,7 +364,7 @@ com arquivo e trecho de codigo de origem.
   - [ ] **S2.P7** SSE multi-replica (SUG-009)
     Criterio: barramento `LISTEN/NOTIFY` do PostgreSQL ou Redis Pub/Sub; `Last-Event-ID`; polling de
     reconciliacao de 30 s no painel.
-  - [ ] **S2.P8** Hotfix mic + Guia Xiaomi (alarme do contato com app morto)
+  - [~] **S2.P8** Hotfix mic + Guia Xiaomi (alarme do contato com app morto)
     Decisao PO 14/10/2026: **B parcial** — absorver S0 + Guia Xiaomi aqui; restante OEM fica na Linha 6
     concorrente [`protecao_oem_alarme_background-14_10_26-11_51.md`](./protecao_oem_alarme_background-14_10_26-11_51.md).
     Aceite: (1) `requestMicrophonePermission` com `denied` retorna `false` e alerta; (2) bootstrap de
@@ -373,10 +373,16 @@ com arquivo e trecho de codigo de origem.
     configuracao (fallback detalhes do app), "Ja fiz" nos passos nao verificaveis, botao Testar
     protecao minimo; camuflagem respeitada; (5) APK vitaguard com o guia instalavel.
     Atomos (nao viram ProjectTask):
-    - [ ] mic — corrigir `apps/mobile/lib/permissions.ts` + teste
-    - [ ] catch — `.catch` em `register-panic-background.ts`
-    - [ ] baseline — nota Poco (app morto / background / outro app) em `anexos/OEM_alarme_background-14_10_26.md`
-    - [ ] guia — UI Xiaomi/Poco (estender `alert-permissions` ou tela Protecao do aparelho)
+    - [x] mic — `lib/permission-result.ts` (`isPermissionGranted`: `granted === true || status === 'granted'`)
+      usado em `permissions.ts` e `alert-permissions.ts`; teste `npm run test:oem` (denied -> false)
+    - [x] catch — `.catch` com `console.warn` nos tres bootstraps de `register-panic-background.ts`
+    - [~] baseline — roteiro e tabela no anexo OEM; medicao no Poco F5 no aceite da S2 (aparelho)
+    - [x] guia — tela `app/device-protection.tsx` (link em Permissoes de alerta): perfis
+      `lib/oem-profiles.ts` (xiaomi/generico, estado OK/FALTA/NAO_VERIFICAVEL, falha nativa nunca vira
+      OK), "Abrir configuracao" via `OverlayPermission.openOemSettings` (candidatos MIUI + fallback
+      detalhes do app), "Ja fiz" nos nao verificaveis, "Testar protecao" (alarme local 20 s no canal de
+      emergencia; texto neutro no modo discreto). `npm run test:oem` 9/9; tsc mobile sem erro novo
+    - [ ] APK vitaguard com o guia — build no WSL no fechamento da S2
     Detalhe: [`anexos/OEM_alarme_background-14_10_26.md`](./anexos/OEM_alarme_background-14_10_26.md)
     <!-- glpi: code="S2.P8" plan_start="2026-10-14 12:39" plan_end="2026-10-17 18:00" -->
 

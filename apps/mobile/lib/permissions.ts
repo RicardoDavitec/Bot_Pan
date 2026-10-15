@@ -1,6 +1,7 @@
 import { Linking, Alert, Platform, NativeModules } from 'react-native';
 import * as Location from 'expo-location';
 import { Audio } from 'expo-av';
+import { canAskPermissionAgain, isPermissionGranted } from '@/lib/permission-result';
 
 const { OverlayPermission } = NativeModules;
 
@@ -50,21 +51,16 @@ export async function requestLocationPermission(): Promise<boolean> {
 
 export async function requestMicrophonePermission(): Promise<boolean> {
   const result = await Audio.requestPermissionsAsync();
-  const status = result.status ?? (result as { granted?: boolean }).granted ? 'granted' : 'denied';
-  if (status === 'granted') return true;
-  const canAskAgain = (result as { canAskAgain?: boolean }).canAskAgain !== false;
-  if (status === 'denied') {
-    Alert.alert(
-      'Permissão negada',
-      canAskAgain
-        ? 'O app precisa do microfone para gravar audio em caso de emergencia. Voce pode tentar novamente ou abrir as configuracoes.'
-        : 'Abra as configurações do app para permitir o uso do microfone.',
-      [
-        { text: 'Abrir configurações', onPress: () => Linking.openSettings() },
-        { text: 'Cancelar', style: 'cancel' },
-      ]
-    );
-    return false;
-  }
+  if (isPermissionGranted(result)) return true;
+  Alert.alert(
+    'Permissão negada',
+    canAskPermissionAgain(result)
+      ? 'O app precisa do microfone para gravar audio em caso de emergencia. Voce pode tentar novamente ou abrir as configuracoes.'
+      : 'Abra as configurações do app para permitir o uso do microfone.',
+    [
+      { text: 'Abrir configurações', onPress: () => Linking.openSettings() },
+      { text: 'Cancelar', style: 'cancel' },
+    ]
+  );
   return false;
 }

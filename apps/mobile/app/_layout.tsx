@@ -217,6 +217,7 @@ function RootLayoutContent() {
         <Stack.Screen name="register" options={{ title: 'Cadastro' }} />
         <Stack.Screen name="change-password" options={{ title: 'Nova senha' }} />
         <Stack.Screen name="alert-permissions" options={{ title: 'Permissoes de alerta' }} />
+        <Stack.Screen name="device-protection" options={{ title: 'Protecao do aparelho' }} />
         <Stack.Screen name="buscar-cuidador" options={{ title: 'Buscar cuidador' }} />
         <Stack.Screen name="cuidador-chat" options={{ title: 'Chat com cuidador' }} />
         <Stack.Screen name="evento-sala" options={{ title: 'Sala do socorro' }} />

@@ -133,6 +133,30 @@ Usar no aceite S0.P3 e S2.P4:
 - [ ] Tela bloqueada: acende / abre FSI?
 - [ ] Apos Forcar parada: so heartbeat (S3) detecta
 
+## Baseline Poco F5 (S2.P8)
+
+Roteiro fixo para medir antes e depois do guia (mesmo aparelho, mesma conta contato, alerta disparado
+pelo titular de teste). Preencher no aceite da S2 com o APK do guia instalado.
+
+| Cenario | Antes do guia (APK vc65) | Depois do guia | Observacao |
+|---------|--------------------------|----------------|------------|
+| App em 1o plano | | | |
+| App em background (outro app aberto) | | | |
+| App morto (arrastado dos recentes) | relato UAT 14/10: nao toca | | |
+| Tela bloqueada, app morto | | | |
+| Botao "Testar protecao" (alarme local 20 s, app morto) | n/a | | |
+
+Versao HyperOS/Android, data e quem testou: ____.
+
+Guia entregue (S2.P8): tela `Protecao do aparelho` (`app/device-protection.tsx`, acesso em Permissoes
+de alerta). Perfil `xiaomi` (Xiaomi/Redmi/Poco): notificacoes, FSI, bateria (verificaveis), inicio
+automatico e travar nos recentes ("Ja fiz"), pop-up em segundo plano e tela de bloqueio (best-effort,
+"Ja fiz"). Perfil `generico` para os demais. `OverlayPermission.openOemSettings(kind)` tenta os
+componentes MIUI (`AutoStartManagementActivity`, `PermissionsEditorActivity`, `HiddenAppsConfigActivity`)
+com `startActivity` + `catch` e cai nos detalhes do app. "Testar protecao" agenda alarme local no canal
+`emergency-alerts-v3`; no modo discreto o texto e de lembrete de refeicao. Limite: o teste local nao
+prova a entrega do push FCM com app morto (isso e Linha 6, heartbeat S3).
+
 ## Relacao com Auditoria S2
 
 | Auditoria S2 | Este plano |

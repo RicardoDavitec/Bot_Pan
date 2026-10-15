@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { currentOemProfile } from '@/lib/oem-protection';
 import {
   configureAlertPermission,
   loadAlertPermissionRows,
@@ -90,6 +91,19 @@ export default function AlertPermissionsScreen() {
           </Text>
         ) : null}
       </View>
+
+      {Platform.OS === 'android' ? (
+        <TouchableOpacity style={styles.card} onPress={() => router.push('/device-protection')}>
+          <View style={styles.rowHeader}>
+            <Text style={styles.title}>Protecao do aparelho ({currentOemProfile().label})</Text>
+            <Ionicons name="chevron-forward" size={20} color={colors.primary} />
+          </View>
+          <Text style={styles.hint}>
+            Passo a passo para o alarme tocar com o app fechado: inicio automatico, bateria sem
+            restricoes e teste de protecao.
+          </Text>
+        </TouchableOpacity>
+      ) : null}
 
       {rows.map((row) => (
         <View key={row.id} style={styles.card}>

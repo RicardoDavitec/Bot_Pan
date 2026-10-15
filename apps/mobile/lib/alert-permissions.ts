@@ -2,6 +2,7 @@ import { Audio } from 'expo-av';
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
 import { Linking, NativeModules, Platform } from 'react-native';
+import { isPermissionGranted } from '@/lib/permission-result';
 
 const { OverlayPermission } = NativeModules;
 
@@ -47,7 +48,7 @@ export async function loadAlertPermissionRows(): Promise<AlertPermissionRow[]> {
 
   const notifGranted = notif.status === 'granted';
   const locationGranted = location.status === 'granted';
-  const micGranted = (microphone.status ?? (microphone.granted ? 'granted' : 'denied')) === 'granted';
+  const micGranted = isPermissionGranted(microphone);
 
   const rows: AlertPermissionRow[] = [
     {

@@ -10,11 +10,17 @@ import { promptEmergencyAndroidPermissionsIfNeeded } from '@/lib/emergency-permi
 import { bootstrapEmergencyNotifications } from '@/lib/panic-notification';
 import { getStoredUser } from '@/lib/storage';
 
-void bootstrapEmergencyNotifications();
-void registerBackgroundNotificationTask();
+function warnBootstrap(step: string) {
+  return (error: unknown) => {
+    console.warn(`[panic-background] ${step} falhou:`, error instanceof Error ? error.message : error);
+  };
+}
+
+void bootstrapEmergencyNotifications().catch(warnBootstrap('canal de emergencia'));
+void registerBackgroundNotificationTask().catch(warnBootstrap('task de notificacao'));
 void getStoredUser()
   .then((raw) => {
     if (!raw) return;
     return promptEmergencyAndroidPermissionsIfNeeded();
   })
-  .catch(() => undefined);
+  .catch(warnBootstrap('permissoes de emergencia'));
