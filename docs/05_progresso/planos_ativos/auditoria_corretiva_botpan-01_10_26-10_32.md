@@ -137,7 +137,7 @@ com arquivo e trecho de codigo de origem.
 | S3.P4 | Consentimento e retencao (SUG-022/023)         | [x]    | 2026-11-05 09:00 | 2026-11-06 18:00 |
 | S3.P5 | Auditoria com origem (SUG-024)                 | [x]    | 2026-11-07 09:00 | 2026-11-07 18:00 |
 | S4    | Onda 4 - Coerencia codigo x doc                | [~]    | 2026-11-10 09:00 | 2026-11-21 18:00 |
-| S4.P1 | Publicar DOMINIO_REGRAS_NEGOCIO.md             | [ ]    | 2026-11-10 09:00 | 2026-11-12 18:00 |
+| S4.P1 | Publicar DOMINIO_REGRAS_NEGOCIO.md             | [x]    | 2026-11-10 09:00 | 2026-11-12 18:00 |
 | S4.P2 | Reescrever ARQUITETURA.md                      | [ ]    | 2026-11-13 09:00 | 2026-11-14 18:00 |
 | S4.P3 | recognizedAt -> acknowledgedAt (SUG-015)       | [x]    | 2026-11-17 09:00 | 2026-11-18 13:00 |
 | S4.P4 | Constantes, enums, indices (016/017/020/021)   | [x]    | 2026-11-18 13:00 | 2026-11-19 18:00 |
@@ -561,8 +561,11 @@ com arquivo e trecho de codigo de origem.
   Aceite: `DOMINIO_REGRAS_NEGOCIO.md` publicado e referenciado pelos testes; `ARQUITETURA.md` cobrindo
   salas, cuidadores, estacoes e SIGS; `recognizedAt` renomeado; `Station.service` como enum.
   Detalhe: `[anexos/S4_coerencia_doc-01_10_26.md](./anexos/S4_coerencia_doc-01_10_26.md)`
-  - [ ] **S4.P1** Publicar DOMINIO_REGRAS_NEGOCIO.md
+  - [x] **S4.P1** Publicar DOMINIO_REGRAS_NEGOCIO.md
     Criterio: RN-001..RN-041 com arquivo e trecho de origem; revisado pelo professor Ricardo.
+        - `docs/01_requisitos/DOMINIO_REGRAS_NEGOCIO.md`: RN-001..RN-041 por dominio, cada regra com origem no codigo, trecho e teste; RN-006 revisada por S4.P6.
+        - Indice em `docs/01_requisitos/README.md`.
+        <!-- glpi: code=S4.P1 plan_start=2026-10-15T11:30 plan_end=2026-10-15T11:55 -->
   - [ ] **S4.P2** Reescrever ARQUITETURA.md
     Criterio: 17 dominios documentados, incluindo salas, cuidadores, estacoes, SIGS e app-releases.
   - [x] **S4.P3** recognizedAt para acknowledgedAt (SUG-015)
