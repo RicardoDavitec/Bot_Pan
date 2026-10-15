@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Get, Patch, UseGuards, Request, Req } from '@nestjs/common';
+import { Body, Controller, Post, Get, Patch, Put, UseGuards, Request, Req } from '@nestjs/common';
 import type { Request as ExpressRequest } from 'express';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
@@ -15,6 +15,7 @@ import {
   PasswordStartDto,
   DeactivateAccountDto,
   ServiceTokenDto,
+  AudioConsentDto,
 } from './dto';
 import { UsersService } from '../users/users.service';
 import { PasswordRecoveryService } from './password-recovery.service';
@@ -159,6 +160,16 @@ export class AuthController {
   @ApiOperation({ summary: 'Retorna dados do usuário autenticado' })
   @ApiResponse({ status: 200, description: 'Dados do usuário' })
   async me(@Request() req: any) {
+    return this.presentUser(req.user.id);
+  }
+
+  /** S4.P8 (RN-014): concede ou revoga o consentimento especifico de gravacao de audio no alerta. */
+  @Put('me/audio-consent')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Concede ou revoga o consentimento de gravação de áudio no alerta' })
+  async audioConsent(@Request() req: any, @Body() dto: AudioConsentDto) {
+    await this.authService.setAudioConsent(req.user.id, dto, requestOrigin(req));
     return this.presentUser(req.user.id);
   }
 

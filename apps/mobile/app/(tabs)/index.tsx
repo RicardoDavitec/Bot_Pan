@@ -14,7 +14,15 @@ import * as Location from 'expo-location';
 import { Audio } from 'expo-av';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { auth, sendPanicEvent, panicEvents, type NotificationStatusItem, type PanicEventReceived } from '@/lib/api';
+import {
+  audioConsentUndecided,
+  auth,
+  hasAudioConsent,
+  sendPanicEvent,
+  panicEvents,
+  type NotificationStatusItem,
+  type PanicEventReceived,
+} from '@/lib/api';
 import { uploadPanicAudioOrQueue } from '@/lib/panic-audio-queue';
 import { canTriggerOwnAlert } from '@/lib/user-profile';
 import { requestLocationPermission, requestMicrophonePermission } from '@/lib/permissions';
@@ -66,6 +74,8 @@ export default function PanicScreen() {
   const recordingRef = useRef<Audio.Recording | null>(null);
   const statusPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const submittingRef = useRef(false);
+  const audioConsentRef = useRef(false);
+  const audioConsentAskedRef = useRef(false);
   const panicSwitchOnRef = useRef(false);
   const [panicSwitchOn, setPanicSwitchOn] = useState(false);
   const [subCycleStatus, setSubCycleStatus] = useState('Interruptor desativado.');
@@ -109,6 +119,11 @@ export default function PanicScreen() {
           setNoOwnAlert(!canTriggerOwnAlert(u));
           const service = u.service === 'HEALTH' || u.service === 'BOTH' ? u.service : 'PANIC';
           setTitularService(service);
+          audioConsentRef.current = hasAudioConsent(u);
+          if (canTriggerOwnAlert(u) && audioConsentUndecided(u) && !audioConsentAskedRef.current) {
+            audioConsentAskedRef.current = true;
+            askAudioConsent();
+          }
         })
         .catch(() => setNoOwnAlert(false));
       getDisguiseMode().then(setDisguiseMode).catch(() => {});
@@ -291,9 +306,31 @@ export default function PanicScreen() {
     }
   }, [panicSwitchOn, deactivatePanic, startCountdown]);
 
+  function askAudioConsent() {
+    const answer = (granted: boolean) => {
+      auth
+        .setAudioConsent(granted)
+        .then((u) => {
+          audioConsentRef.current = hasAudioConsent(u);
+        })
+        .catch(() => {
+          audioConsentAskedRef.current = false;
+        });
+    };
+    Alert.alert(
+      'Gravar áudio no alerta?',
+      `Ao acionar o alerta, o app pode gravar ${RECORD_SECONDS} segundos de áudio do ambiente. O áudio só é ouvido pela central e pelos seus contatos de confiança e é apagado no prazo de retenção. O alerta funciona com ou sem áudio, e você pode mudar isso no Perfil.`,
+      [
+        { text: 'Agora não', style: 'cancel', onPress: () => answer(false) },
+        { text: 'Permitir', onPress: () => answer(true) },
+      ],
+    );
+  }
+
   async function triggerPanic() {
     let createdEventId: string | null = null;
-    setPhase('recording');
+    const withAudio = audioConsentRef.current;
+    setPhase(withAudio ? 'recording' : 'sending');
     setRecordSecondsLeft(RECORD_SECONDS);
 
     try {
@@ -311,7 +348,7 @@ export default function PanicScreen() {
         return;
       }
 
-      const micOk = await requestMicrophonePermission();
+      const micOk = withAudio ? await requestMicrophonePermission() : true;
       if (!micOk) {
         submittingRef.current = false;
         Alert.alert(
@@ -332,29 +369,31 @@ export default function PanicScreen() {
       const accuracy = location.coords.accuracy ?? 0;
       const capturedAt = new Date().toISOString();
 
-      await Audio.setAudioModeAsync({
-        allowsRecordingIOS: true,
-        playsInSilentModeIOS: true,
-        staysActiveInBackground: true,
-        shouldDuckAndroid: true,
-        playThroughEarpieceAndroid: false,
-      });
+      if (withAudio) {
+        await Audio.setAudioModeAsync({
+          allowsRecordingIOS: true,
+          playsInSilentModeIOS: true,
+          staysActiveInBackground: true,
+          shouldDuckAndroid: true,
+          playThroughEarpieceAndroid: false,
+        });
 
-      const { recording } = await Audio.Recording.createAsync(
-        Audio.RecordingOptionsPresets.HIGH_QUALITY
-      );
-      recordingRef.current = recording;
+        const { recording } = await Audio.Recording.createAsync(
+          Audio.RecordingOptionsPresets.HIGH_QUALITY
+        );
+        recordingRef.current = recording;
 
-      let secLeft = RECORD_SECONDS;
-      setRecordSecondsLeft(secLeft);
-      recordRef.current = setInterval(() => {
-        secLeft -= 1;
+        let secLeft = RECORD_SECONDS;
         setRecordSecondsLeft(secLeft);
-        if (secLeft <= 0 && recordRef.current) {
-          clearInterval(recordRef.current);
-          recordRef.current = null;
-        }
-      }, 1000);
+        recordRef.current = setInterval(() => {
+          secLeft -= 1;
+          setRecordSecondsLeft(secLeft);
+          if (secLeft <= 0 && recordRef.current) {
+            clearInterval(recordRef.current);
+            recordRef.current = null;
+          }
+        }, 1000);
+      }
 
       setPhase('sending');
       const event = await sendPanicEvent({
@@ -378,7 +417,7 @@ export default function PanicScreen() {
           titularService === 'HEALTH' || (titularService === 'BOTH' && healthModeEnabled)
             ? healthRiskProfile
             : undefined,
-        audioDurationS: RECORD_SECONDS,
+        audioDurationS: withAudio ? RECORD_SECONDS : undefined,
       });
       createdEventId = event.id;
       setLastEventId(event.id);
@@ -406,7 +445,7 @@ export default function PanicScreen() {
         setStatusLoading(false);
       }
 
-      await new Promise<void>((r) => setTimeout(r, RECORD_SECONDS * 1000));
+      if (withAudio) await new Promise<void>((r) => setTimeout(r, RECORD_SECONDS * 1000));
       const activeRecording = recordingRef.current;
       if (activeRecording) {
         await activeRecording.stopAndUnloadAsync();

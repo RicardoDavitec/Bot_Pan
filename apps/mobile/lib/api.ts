@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { clearStorage, getStoredRefreshToken, setStoredToken, setStoredRefreshToken } from '@/lib/storage';
 import { runPasswordChangeRequired, runUnauthorizedHandler } from '@/lib/unauthorized';
 import { getDeviceSigninToken } from '@/lib/device-signin';
-import { TERMS_VERSION } from '@/lib/settings';
+import { AUDIO_CONSENT_VERSION, TERMS_VERSION } from '@/lib/settings';
 
 const TOKEN_KEY = '@panico_token';
 
@@ -53,6 +53,16 @@ export function setToken(token: string | null) {
   } catch {}
 }
 
+/** RN-014 (S4.P8): audio so e gravado com consentimento especifico, concedido e nao revogado. */
+export function hasAudioConsent(u: Pick<User, 'audioConsentAt' | 'audioConsentRevokedAt'> | null | undefined): boolean {
+  return Boolean(u?.audioConsentAt && !u.audioConsentRevokedAt);
+}
+
+/** Titular ainda nao respondeu ao pedido de consentimento de audio. */
+export function audioConsentUndecided(u: Pick<User, 'audioConsentAt' | 'audioConsentRevokedAt'> | null | undefined): boolean {
+  return Boolean(u && !u.audioConsentAt && !u.audioConsentRevokedAt);
+}
+
 export interface User {
   id: string;
   name: string;
@@ -69,6 +79,9 @@ export interface User {
   roomPrivateEnabled?: boolean;
   sigsSearchEnabled?: boolean;
   roomToolOpen?: boolean;
+  audioConsentVersion?: string | null;
+  audioConsentAt?: string | null;
+  audioConsentRevokedAt?: string | null;
   cep?: string;
   street?: string;
   number?: string;
@@ -518,6 +531,11 @@ export const auth = {
     }),
   me: () => api<User>('/auth/me'),
   updateMe: (data: Partial<User>) => api<User>('/auth/me', { method: 'PATCH', body: JSON.stringify(data) }),
+  setAudioConsent: (granted: boolean) =>
+    api<User>('/auth/me/audio-consent', {
+      method: 'PUT',
+      body: JSON.stringify({ granted, version: AUDIO_CONSENT_VERSION }),
+    }),
   lookupSigsCadastro: () =>
     api<SigsCadastroLookup>('/auth/me/sigs-cadastro', { method: 'POST' }),
 };

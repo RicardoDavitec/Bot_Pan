@@ -270,15 +270,22 @@ return { speedKmh: Math.round(speedKmh), suspect: speedKmh > limitKmh };
 
 **Regra:** A gravação tem duração padrão de 30 s (app `RECORD_SECONDS = 30`; backend grava
 `audioDurationS ?? 30`). Só são aceitos formatos de áudio da lista permitida, até 15 MB, com extensão
-derivada do MIME e nunca do nome enviado. O consentimento hoje se dá em duas camadas: a permissão de
-microfone do sistema operacional, pedida pelo app, e o aceite dos termos versionados (RN-024); **não há
-campo de consentimento específico para áudio** no backend. O áudio e sua referência são expurgados após
+derivada do MIME e nunca do nome enviado. **Consentimento específico (S4.P8, decisão do PO em 15/10/2026):**
+gravar áudio exige um consentimento próprio, separado do aceite dos termos (RN-024), versionado
+(`AUDIO_CONSENT_VERSION`, padrão `2026-10-audio`) e revogável. O app pergunta uma vez ao titular e oferece o
+interruptor "Gravar áudio ao acionar o alerta" no Perfil; a decisão vai para `PUT /auth/me/audio-consent`,
+que grava versão, data e IP (`audio_consent_*`) e audita `AUDIO_CONSENT_GRANTED` ou `AUDIO_CONSENT_REVOKED`.
+Sem consentimento o app não liga o microfone, `POST /panic-events/:id/audio` responde 403 e apaga o arquivo,
+e o áudio enviado junto com a criação é descartado — **o alerta nunca é recusado por falta de áudio**. A
+permissão de microfone do sistema continua sendo pedida antes de gravar. O áudio e sua referência são expurgados após
 `AUDIO_RETENTION_DAYS` (padrão 365 dias), com verificação a cada 6 h e auditoria de cada expurgo.
 
 **Origem:** `apps/backend/src/panic-events/panic-events.service.ts` - `create` (`audioDurationS: dto.audioDurationS ?? 30`);
 `apps/backend/src/panic-events/audio-upload.config.ts` - `PANIC_AUDIO_MIME`, `PANIC_AUDIO_MAX_BYTES`;
 `apps/backend/src/panic-events/audio-retention.worker.ts` - `audioRetentionDays`, `AudioRetentionWorkerService`;
 `apps/mobile/lib/permissions.ts` - `Audio.requestPermissionsAsync`.
+`apps/backend/src/privacy/audio-consent.ts` - `hasAudioConsent`, `audioConsentFields`;
+`apps/backend/src/panic-events/panic-events.controller.ts` - `attachAudio`, `create`.
 
 ```ts
 const DEFAULT_RETENTION_DAYS = 365;
@@ -286,7 +293,7 @@ export function audioRetentionDays(): number {
   const parsed = Number(process.env.AUDIO_RETENTION_DAYS);
 ```
 
-**Teste:** `apps/backend/src/panic-events/audio-retention.worker.spec.ts`;
+**Teste:** `apps/backend/src/privacy/audio-consent.spec.ts`; `apps/backend/src/panic-events/audio-upload-route.spec.ts`; `apps/backend/src/panic-events/audio-retention.worker.spec.ts`;
 `apps/backend/src/panic-events/audio-upload.spec.ts`.
 
 ### RN-040 - Quem pode ouvir o áudio, e toda escuta é auditada

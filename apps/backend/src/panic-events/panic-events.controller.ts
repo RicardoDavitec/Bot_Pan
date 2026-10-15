@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Body,
   Controller,
   Get,
@@ -104,14 +105,19 @@ export class PanicEventsController {
   })
   @ApiOperation({ summary: 'Cria um evento PANIC ou HEALTH do usuário autenticado' })
   @ApiResponse({ status: 201, description: 'Evento criado com sucesso' })
-  create(
+  async create(
     @Request() req: any,
     @Body() dto: CreatePanicEventDto,
     @UploadedFile() file?: any,
   ) {
-    const audioFilename = keepOnlyRealAudio(file);
+    let audioFilename = keepOnlyRealAudio(file);
     if (file && !audioFilename) {
       this.logger.warn(`create: audio descartado (mime=${file.mimetype}); evento segue sem audio`);
+    }
+    if (audioFilename && !(await this.panicEventsService.hasAudioConsent(req.user.id))) {
+      rmSync(file.path, { force: true });
+      audioFilename = undefined;
+      this.logger.warn('create: audio descartado sem consentimento de gravacao (RN-014); evento segue sem audio');
     }
     return this.panicEventsService.create(req.user.id, dto, audioFilename);
   }
@@ -377,12 +383,16 @@ export class PanicEventsController {
     return this.attachAudio(req.user.id, id, file);
   }
 
-  private attachAudio(userId: string, id: string, file?: any) {
+  private async attachAudio(userId: string, id: string, file?: any) {
     if (!file?.filename) {
       throw new BadRequestException('Arquivo de áudio obrigatório');
     }
     const audioFilename = keepOnlyRealAudio(file);
     if (!audioFilename) throw unsupportedAudio(file.mimetype);
+    if (!(await this.panicEventsService.hasAudioConsent(userId))) {
+      rmSync(file.path, { force: true });
+      throw new ForbiddenException('Consentimento de gravação de áudio não concedido');
+    }
     return this.panicEventsService.updateAudio(userId, id, audioFilename);
   }
 

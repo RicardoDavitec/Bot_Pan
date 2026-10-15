@@ -20,6 +20,7 @@ import { assertMinimumIdentity, findUserByLoginIdentifier, optionalCpf, optional
 import type { User } from '@prisma/client';
 import type { RequestOrigin } from '../common/request-origin';
 import { consentFields } from '../privacy/consent';
+import { audioConsentFields } from '../privacy/audio-consent';
 import { SigsCadastroImportService } from '../integrations/samu/sigs-cadastro-import.service';
 import { ConfigAdminService } from '../admin/config.service';
 import { contactForRole, serviceForRole } from './profile';
@@ -134,6 +135,21 @@ export class AuthService {
       ...tokens,
       mustChangePassword: requiresPasswordChange(user),
     };
+  }
+
+  async setAudioConsent(userId: string, dto: { granted: boolean; version?: string }, origin?: RequestOrigin) {
+    const data = audioConsentFields(dto.granted, dto.version, origin?.ip ?? null);
+    await this.prisma.user.update({ where: { id: userId }, data });
+    await this.prisma.auditLog.create({
+      data: {
+        ...auditOrigin(),
+        userId,
+        action: dto.granted ? 'AUDIO_CONSENT_GRANTED' : 'AUDIO_CONSENT_REVOKED',
+        entityType: 'USER',
+        entityId: userId,
+        metadata: dto.granted ? { version: (data as { audioConsentVersion: string }).audioConsentVersion } : undefined,
+      },
+    });
   }
 
   lookupSigsCadastro(userId: string) {

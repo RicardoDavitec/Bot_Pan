@@ -16,7 +16,7 @@ import {
   Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { auth, contacts, devices, setToken, stations, type SigsCadastroFields, type StationProfile, type SupportLink, type User, type UserDevice } from '@/lib/api';
+import { auth, contacts, devices, hasAudioConsent, setToken, stations, type SigsCadastroFields, type StationProfile, type SupportLink, type User, type UserDevice } from '@/lib/api';
 import { canBeContact, isContatoOnly } from '@/lib/user-profile';
 import { notifyProfileChanged } from '@/lib/profile-events';
 import { fetchAddressByCep } from '@/lib/viacep';
@@ -94,6 +94,7 @@ export default function ProfileScreen() {
   const [roomJoinEnabled, setRoomJoinEnabled] = useState(true);
   const [roomPrivateEnabled, setRoomPrivateEnabled] = useState(true);
   const [roomToolOpen, setRoomToolOpen] = useState(true);
+  const [audioConsent, setAudioConsentState] = useState(false);
   const [healthModeEnabled, setHealthModeEnabledState] = useState(false);
   const [healthRiskProfile, setHealthRiskProfileState] = useState<'LOW' | 'MEDIUM' | 'HIGH'>('HIGH');
   const [deviceList, setDeviceList] = useState<UserDevice[]>([]);
@@ -125,6 +126,7 @@ export default function ProfileScreen() {
         setRoomJoinEnabled(u.roomJoinEnabled !== false);
         setRoomPrivateEnabled(u.roomPrivateEnabled !== false);
         setRoomToolOpen(u.roomToolOpen !== false);
+        setAudioConsentState(hasAudioConsent(u));
         setDeviceList(loadedDevices);
         if (canBeContact(u)) {
           contacts.listMySupportLinks().then(setSupportLinks).catch(() => setSupportLinks([]));
@@ -587,6 +589,29 @@ export default function ProfileScreen() {
             }}
           />
         </View>
+        {user && !isContatoOnly(user) ? (
+          <View style={[styles.row, { marginTop: spacing.md }]}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.label}>Gravar áudio ao acionar o alerta</Text>
+              <Text style={styles.hint}>
+                Grava alguns segundos do ambiente para a central e seus contatos. O alerta funciona com ou sem áudio.
+              </Text>
+            </View>
+            <Switch
+              value={audioConsent}
+              onValueChange={(value) => {
+                setAudioConsentState(value);
+                auth
+                  .setAudioConsent(value)
+                  .then((u) => setAudioConsentState(hasAudioConsent(u)))
+                  .catch(() => {
+                    setAudioConsentState(!value);
+                    Alert.alert('Erro', 'Não foi possível salvar sua escolha. Tente novamente.');
+                  });
+              }}
+            />
+          </View>
+        ) : null}
         {user && !isContatoOnly(user) ? (
           <View style={[styles.row, { marginTop: spacing.md }]}>
             <View style={{ flex: 1 }}>

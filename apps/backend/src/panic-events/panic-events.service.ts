@@ -1,5 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { MODO_ACIONAMENTO, PERFIL_RISCO, TIPO_EVENTO, traduzirTermo } from '../common/termos-ptbr';
+import { hasAudioConsent } from '../privacy/audio-consent';
 import { Prisma } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import { resolveEmergencyContactPhone } from '../common/phone.util';
@@ -1046,6 +1047,15 @@ export class PanicEventsService {
 
     return panicEvent;
   }
+  /** RN-014 (S4.P8): audio so e guardado com consentimento especifico de quem gravou. */
+  async hasAudioConsent(userId: string): Promise<boolean> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { audioConsentVersion: true, audioConsentAt: true, audioConsentRevokedAt: true },
+    });
+    return hasAudioConsent(user);
+  }
+
   async updateAudio(userId: string, id: string, audioFilename: string) {
     await this.ensureOwnedEvent(userId, id);
     return this.prisma.panicEvent.update({

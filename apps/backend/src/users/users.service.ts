@@ -48,6 +48,9 @@ const userSelect = {
   roomPrivateEnabled: true,
   sigsMatricula: true,
   sigsSearchEnabled: true,
+  audioConsentVersion: true,
+  audioConsentAt: true,
+  audioConsentRevokedAt: true,
   createdAt: true,
 } as const;
 

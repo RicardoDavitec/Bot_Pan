@@ -17,6 +17,8 @@ export const APP_DOWNLOAD_URL = `${WEB_BASE_URL}/portal/app`;
 export const PRIVACY_POLICY_URL = `${WEB_BASE_URL}/politicas/privacidade/`;
 /** Versao dos termos aceitos no checkbox de login/cadastro; o backend grava consentAt/consentIp. */
 export const TERMS_VERSION = '2026-10';
+/** RN-014 (S4.P8): versao do termo especifico de gravacao de audio no alerta. */
+export const AUDIO_CONSENT_VERSION = '2026-10-audio';
 export const UNSUBSCRIBE_URL = `${WEB_BASE_URL}/politicas/exclusao-conta/`;
 export const CSAE_STANDARDS_URL = `${WEB_BASE_URL}/politicas/csae/`;
 

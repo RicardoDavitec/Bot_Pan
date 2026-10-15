@@ -7,3 +7,4 @@ export * from './change-password.dto';
 export * from './password-recovery.dto';
 export * from './deactivate-account.dto';
 export * from './service-token.dto';
+export * from './audio-consent.dto';

@@ -144,7 +144,7 @@ com arquivo e trecho de codigo de origem.
 | S4.P5 | Separar criacao x upload de audio (SUG-019)    | [x]    | 2026-11-20 09:00 | 2026-11-20 18:00 |
 | S4.P6 | Decisao: cuidador pode acionar? (SUG-018)      | [x]    | 2026-11-21 09:00 | 2026-11-21 18:00 |
 | S4.P7 | Termos da API em PT-BR (RN-039)                | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
-| S4.P8 | Consentimento especifico do audio (RN-014)     | [ ]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
+| S4.P8 | Consentimento especifico do audio (RN-014)     | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
 | S4.P9 | Operador encerra evento com aviso ao grupo     | [ ]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
 | S4.P10 | Configuracoes do painel no banco              | [ ]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
 | S5    | Onda 5 - Manuais por perfil                    | [ ]    | 2026-11-24 09:00 | 2026-12-05 18:00 |
@@ -620,8 +620,13 @@ com arquivo e trecho de codigo de origem.
     - Aplicado em CreatePanicEvent, AcknowledgeAlert, SyncDevice, RequestSamuSos, Register, CreateUser, UpdateUser; servico de eventos usa os mesmos glossarios. RN-039 reescrita.
     - Spec `termos-ptbr.spec.ts` (ValidationPipe real); jest 311/311.
     <!-- glpi: code=S4.P7 plan_start=2026-10-15T13:10 plan_end=2026-10-15T13:15 -->
-  - [ ] **S4.P8** Consentimento especifico do audio (RN-014)
+  - [x] **S4.P8** Consentimento especifico do audio (RN-014)
     Criterio: decisao PO 15/10 — gravar audio exige consentimento proprio, versionado e revogavel; sem ele o APK nao grava e o backend recusa o upload (o alerta nunca e recusado).
+    - `User.audio_consent_version/at/ip/revoked_at` (migration `20261015200000_s4p8_audio_consent`); `PUT /auth/me/audio-consent` concede/revoga e audita `AUDIO_CONSENT_GRANTED/REVOKED`; versao `AUDIO_CONSENT_VERSION` (padrao `2026-10-audio`).
+    - Sem consentimento: `POST|PATCH /panic-events/:id/audio` -> 403 e apaga o arquivo; audio multipart na criacao e descartado e o alerta segue (nunca recusa socorro).
+    - APK: pergunta uma vez ao titular, interruptor no Perfil, nao liga microfone sem consentimento. APK antigo perde o audio ate o titular consentir no APK novo.
+    - RN-014 reescrita; specs `audio-consent.spec.ts` + `audio-upload-route.spec.ts` (consentimento); jest 315/315; tsc mobile sem erro novo.
+    <!-- glpi: code=S4.P8 plan_start=2026-10-15T13:15 plan_end=2026-10-15T13:25 -->
   - [ ] **S4.P9** Operador encerra evento com aviso ao grupo
     Criterio: decisao PO 15/10 — operador encerra apos tentativa frustrada com titular, contatos e cuidadores do grupo, ou contato efetivo com qualquer um deles, ou 2 h sem atividade interativa; o encerramento envia SMS e e-mail ao grupo.
   - [ ] **S4.P10** Configuracoes do painel no banco
