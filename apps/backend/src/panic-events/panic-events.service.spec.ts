@@ -16,11 +16,14 @@ function buildService(users: Record<string, { role: string; service: string | nu
       findUnique: jest.fn(async ({ where }: { where: { id: string } }) => users[where.id] ?? null),
     },
     emergencyContact: {
-      findFirst: jest.fn(async ({ where }: { where: Partial<Link> }) => links.find((l) => matchesLink(l, where)) ?? null),
+      findFirst: jest.fn(async ({ where }: { where: Partial<Link> }) => {
+        const link = links.find((l) => matchesLink(l, where));
+        return link ? { ...link, createdAt: new Date(0), acceptedAt: null } : null;
+      }),
       findMany: jest.fn(async ({ where }: { where: Partial<Link> }) => links.filter((l) => matchesLink(l, where))),
     },
     panicEvent: {
-      findUnique: jest.fn().mockResolvedValue({ id: 'ev', userId: 'tb', eventType: 'PANIC' }),
+      findUnique: jest.fn().mockResolvedValue({ id: 'ev', userId: 'tb', eventType: 'PANIC', createdAt: new Date() }),
     },
     caregiverHealthUser: { findFirst: jest.fn().mockResolvedValue(null) },
     // Sentinela: passou do bloqueio de perfil e chegou ao contexto do aparelho.

@@ -130,8 +130,8 @@ com arquivo e trecho de codigo de origem.
 | S2.P6 | Worker de escalonamento SLA (SUG-039)          | [x]    | 2026-10-23 13:00 | 2026-10-24 13:00 |
 | S2.P7 | SSE multi-replica (SUG-009)                    | [x]    | 2026-10-24 13:00 | 2026-10-24 18:00 |
 | S2.P8 | Hotfix mic + Guia Xiaomi (alarme app morto) | [x]    | 2026-10-14 12:39 | 2026-10-17 18:00 |
-| S3    | Onda 3 - Governanca e LGPD                     | [ ]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
-| S3.P1 | Historico anterior ao vinculo (SUG-028)        | [ ]    | 2026-10-27 09:00 | 2026-10-28 18:00 |
+| S3    | Onda 3 - Governanca e LGPD                     | [~]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
+| S3.P1 | Historico anterior ao vinculo (SUG-028)        | [x]    | 2026-10-27 09:00 | 2026-10-28 18:00 |
 | S3.P2 | Default PENDING e aprovacao (SUG-007)          | [ ]    | 2026-10-29 09:00 | 2026-10-30 18:00 |
 | S3.P3 | email/cpf opcionais (SUG-012)                  | [ ]    | 2026-11-03 09:00 | 2026-11-04 18:00 |
 | S3.P4 | Consentimento e retencao (SUG-022/023)         | [ ]    | 2026-11-05 09:00 | 2026-11-06 18:00 |
@@ -491,7 +491,7 @@ com arquivo e trecho de codigo de origem.
 
 ### S3 - Onda 3 - Governanca, privacidade e LGPD
 
-- [ ] **S3** Governanca, privacidade e LGPD
+- [~] **S3** Governanca, privacidade e LGPD
   Fechar o vazamento retroativo de historico e de dado sensivel para contatos recem-vinculados, instituir
   trilha de aprovacao de conta, destravar o cadastro assistido de pessoas sem e-mail ou CPF, e
   instrumentar consentimento, retencao e auditoria com origem - insumos diretos do RIPD.
@@ -499,8 +499,14 @@ com arquivo e trecho de codigo de origem.
   destinado a contato; conta nova nasce PENDING com `approvedById`; campos de consentimento populados;
   expurgo automatizado de `ContactSearchLog`.
   Detalhe: `[anexos/S3_governanca_lgpd-01_10_26.md](./anexos/S3_governanca_lgpd-01_10_26.md)`
-  - [ ] **S3.P1** Historico anterior ao vinculo (SUG-028)
+  - [x] **S3.P1** Historico anterior ao vinculo (SUG-028)
     Criterio: filtro `createdAt >= acceptedAt`; `contactFacingSelect` sem `cpf` e sem `email`; paginacao.
+    Entregue 15/10: `contactFacingSelect` (user id/name/phone) em lista, detalhe e cuidador;
+    `findContactReceived` filtra por vinculo `createdAt >= acceptedAt ?? createdAt` (RN-041, `contactAccessSince`);
+    `findReceivedOne` (e co-contatos) responde 404 a evento anterior ao aceite; `GET /panic-events/received`
+    com `?limit=` (50, teto 100) e `?before=ISO`, resposta segue array (APK antigo compativel).
+    Banco: 5 vinculos ATIVO, todos com `accepted_at`. Spec `received-history.spec.ts` (6 casos).
+    <!-- glpi: code="S3.P1" plan_start="2026-10-15 11:25" plan_end="2026-10-15 11:28" -->
   - [ ] **S3.P2** Default PENDING e trilha de aprovacao (SUG-007)
     Criterio: `accountStatus @default(PENDING)`; `approvedById` e `approvedAt`; ACTIVE apenas por
     ASSISTED_PANEL ou aprovacao de staff.

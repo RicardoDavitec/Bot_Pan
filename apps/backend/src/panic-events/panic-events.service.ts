@@ -78,6 +78,22 @@ const panicEventSelectWithUser = {
       },
 } as const;
 
+/** S3.P1 (SUG-028): payload destinado a contato/cuidador. Sem cpf, sem email (LGPD art. 6o, III). */
+const contactFacingSelect = {
+  ...panicEventSelect,
+  user: { select: { id: true, name: true, phone: true } },
+} as const;
+
+export const RECEIVED_PAGE_DEFAULT = 50;
+export const RECEIVED_PAGE_MAX = 100;
+
+export type ReceivedPage = { limit?: number; before?: Date };
+
+/** RN-041: marco de acesso do contato = aceite do vinculo (ou criacao, em vinculos legados sem aceite). */
+export function contactAccessSince(link: { acceptedAt: Date | null; createdAt: Date }): Date {
+  return link.acceptedAt ?? link.createdAt;
+}
+
 @Injectable()
 export class PanicEventsService {
   private readonly logger = new Logger(PanicEventsService.name);
@@ -675,40 +691,48 @@ export class PanicEventsService {
     });
   }
 
-  async findReceived(viewerUserId: string) {
+  async findReceived(viewerUserId: string, page: ReceivedPage = {}) {
+    const take = Math.min(Math.max(Math.trunc(page.limit ?? RECEIVED_PAGE_DEFAULT), 1), RECEIVED_PAGE_MAX);
+    const before = page.before && !Number.isNaN(page.before.getTime()) ? page.before : undefined;
     const viewer = await this.prisma.user.findUnique({
       where: { id: viewerUserId },
       select: { role: true },
     });
 
     const [asContact, asCaregiver] = await Promise.all([
-      this.findContactReceived(viewerUserId),
-      isCuidador(viewer) ? this.findCaregiverReceived(viewerUserId) : Promise.resolve([]),
+      this.findContactReceived(viewerUserId, take, before),
+      isCuidador(viewer) ? this.findCaregiverReceived(viewerUserId, take, before) : Promise.resolve([]),
     ]);
 
     const byId = new Map([...asContact, ...asCaregiver].map((e) => [e.id, e]));
-    return [...byId.values()].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    return [...byId.values()]
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, take);
   }
 
-  private async findContactReceived(contactUserId: string) {
-    const ownerContacts = await this.prisma.emergencyContact.findMany({
+  private async findContactReceived(contactUserId: string, take: number, before?: Date) {
+    const links = await this.prisma.emergencyContact.findMany({
       where: { contactUserId, status: 'ATIVO' },
-      select: { userId: true },
+      select: { userId: true, createdAt: true, acceptedAt: true },
     });
-
-    const ownerIds = Array.from(new Set(ownerContacts.map((c) => c.userId)));
-    if (ownerIds.length === 0) {
+    if (links.length === 0) {
       return [];
     }
 
     return this.prisma.panicEvent.findMany({
-      where: { userId: { in: ownerIds } },
+      where: {
+        OR: links.map((link) => ({
+          userId: link.userId,
+          createdAt: { gte: contactAccessSince(link), ...(before ? { lt: before } : {}) },
+        })),
+      },
       orderBy: { createdAt: 'desc' },
-      select: panicEventSelectWithUser,
+      take,
+      select: contactFacingSelect,
     });
   }
 
-  private async findCaregiverReceived(caregiverUserId: string) {
+  private async findCaregiverReceived(caregiverUserId: string, take: number, before?: Date) {
     const profile = await this.prisma.caregiverProfile.findUnique({
       where: { userId: caregiverUserId },
       select: { healthUsers: { select: { healthUserId: true } } },
@@ -723,27 +747,29 @@ export class PanicEventsService {
       where: {
         userId: { in: healthUserIds },
         eventType: 'HEALTH',
+        ...(before ? { createdAt: { lt: before } } : {}),
       },
       orderBy: { createdAt: 'desc' },
-      select: panicEventSelectWithUser,
+      take,
+      select: contactFacingSelect,
     });
   }
 
   async findReceivedOne(viewerUserId: string, panicEventId: string) {
     const panicEvent = await this.prisma.panicEvent.findUnique({
       where: { id: panicEventId },
-      select: panicEventSelectWithUser,
+      select: contactFacingSelect,
     });
 
     if (!panicEvent) {
       throw new NotFoundException('Evento de emergencia nao encontrado');
     }
 
-    const isLinkedContact = await this.prisma.emergencyContact.findFirst({
+    const link = await this.prisma.emergencyContact.findFirst({
       where: { userId: panicEvent.userId, contactUserId: viewerUserId, status: 'ATIVO' },
-      select: { id: true },
+      select: { id: true, createdAt: true, acceptedAt: true },
     });
-    if (isLinkedContact) {
+    if (link && new Date(panicEvent.createdAt).getTime() >= contactAccessSince(link).getTime()) {
       return panicEvent;
     }
 

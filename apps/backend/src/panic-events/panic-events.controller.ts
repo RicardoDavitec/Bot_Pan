@@ -124,9 +124,16 @@ export class PanicEventsController {
 
   @Get('received')
   @ApiOperation({ summary: 'Lista eventos de pânico recebidos por contatos de confiança' })
-  @ApiResponse({ status: 200, description: 'Lista de eventos recebidos' })
-  findReceived(@Request() req: { user: { id: string } }) {
-    return this.panicEventsService.findReceived(req.user.id);
+  @ApiResponse({ status: 200, description: 'Lista de eventos recebidos (so apos o aceite do vinculo; 50 por pagina; ?before=ISO para paginar)' })
+  findReceived(
+    @Request() req: { user: { id: string } },
+    @Query('limit') limit?: string,
+    @Query('before') before?: string,
+  ) {
+    return this.panicEventsService.findReceived(req.user.id, {
+      limit: limit ? Number(limit) || undefined : undefined,
+      before: before ? new Date(before) : undefined,
+    });
   }
 
   @Get('received/:id')
