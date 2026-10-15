@@ -37,6 +37,7 @@
 | PEND-20261013-001 | [ ] | backend+mobile | 2026-10-13 14:58 | — | Aceite da busca SIGS (S0.P5) no fechamento da S1 |
 | PEND-20261014-001 | [x] | backend | 2026-10-14 06:35 | 2026-10-14 06:45 | GET /stations/me 500: select de User.active removido no PF0 |
 | PEND-20261015-001 | [ ] | backend+mobile+infra | 2026-10-15 11:17 | — | Contato confirma o alerta respondendo o SMS (Estou indo / Nao posso) |
+| PEND-20261015-002 | [ ] | mobile+infra | 2026-10-15 11:21 | — | Xiaomi/Poco: alarme do contato so toca com o app ativo |
 
 ## Pendências
 
@@ -375,6 +376,16 @@
   Evidência: `PanicNotificationLog` 15/10 so com `SMS_IMMEDIATE` de saida; nenhum controller de SMS de entrada em `apps/backend/src/notifications/` (so `voice-webhook.controller.ts`).
   Refs: plano vigente `docs/05_progresso/planos_ativos/auditoria_corretiva_botpan-01_10_26-10_32.md` (S2.P1, S2.P8); decisao do PO 15/10: registrar como pendencia.
   <!-- glpi: plan_start="2026-10-15 11:17" plan_end="2026-11-30 18:00" -->
+
+- [ ] **PEND-20261015-002** Xiaomi/Poco: alarme do contato so toca com o app ativo
+  Módulo: `mobile+infra`
+  Inserido em: `2026-10-15 11:21`
+  Corrigido em: `—`
+  Contexto: aceite S2.P8 em 15/10 no Poco F5 (HyperOS, APK 2.25). Apos restaurar o push (chave Android do Firebase estava restrita por referrer; tokens voltaram as 10:59 e o FCM confirma entrega com recibo `ok`), o alarme ainda so toca com o app ativo; em segundo plano/fechado nada toca. Hipotese principal: MIUI encerra o app ao arrastar dos recentes sem Inicio automatico (estado "parado": o Android descarta o push, `result=CANCELLED`). Hipotese alternativa: o push chega mas o apresentador nativo (`PanicNotificationPresenter.kt`) nao toca.
+  Critério: logcat do Poco com app em segundo plano e com app arrastado dos recentes (`c2dm|CANCELLED|FirebaseMessaging|PanicNotification`); causa identificada; com guia "Protecao do aparelho" aplicado (inicio automatico, bateria sem restricao, cadeado nos recentes) o alarme toca em segundo plano, app arrastado e tela bloqueada; baseline preenchida no anexo OEM; se a causa for o APK, correcao no apresentador nativo.
+  Evidência: `PanicNotificationLog` 15/10 10:59–11:11 com `EXPO_RESPONSE` recibo `ok`; relato do PO 11:14 "Xiaomi responde alarmes ainda somente quando ativo".
+  Refs: `docs/05_progresso/planos_ativos/auditoria_corretiva_botpan-01_10_26-10_32.md` (S2.P8); `docs/05_progresso/planos_ativos/protecao_oem_alarme_background-14_10_26-11_51.md` (Linha 6 OEM); anexo `OEM_alarme_background-14_10_26.md`.
+  <!-- glpi: plan_start="2026-10-15 11:21" plan_end="2026-10-31 18:00" -->
 
 ## Histórico (concluídas)
 

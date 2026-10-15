@@ -129,7 +129,7 @@ com arquivo e trecho de codigo de origem.
 | S2.P5 | Auditoria e coerencia fisica (SUG-037)         | [x]    | 2026-10-23 09:00 | 2026-10-23 13:00 |
 | S2.P6 | Worker de escalonamento SLA (SUG-039)          | [x]    | 2026-10-23 13:00 | 2026-10-24 13:00 |
 | S2.P7 | SSE multi-replica (SUG-009)                    | [x]    | 2026-10-24 13:00 | 2026-10-24 18:00 |
-| S2.P8 | Hotfix mic + Guia Xiaomi (alarme app morto) | [~]    | 2026-10-14 12:39 | 2026-10-17 18:00 |
+| S2.P8 | Hotfix mic + Guia Xiaomi (alarme app morto) | [x]    | 2026-10-14 12:39 | 2026-10-17 18:00 |
 | S3    | Onda 3 - Governanca e LGPD                     | [ ]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
 | S3.P1 | Historico anterior ao vinculo (SUG-028)        | [ ]    | 2026-10-27 09:00 | 2026-10-28 18:00 |
 | S3.P2 | Default PENDING e aprovacao (SUG-007)          | [ ]    | 2026-10-29 09:00 | 2026-10-30 18:00 |
@@ -441,7 +441,7 @@ com arquivo e trecho de codigo de origem.
     qualquer usuario autenticado (titular via todos os eventos com CPF); agora `@Roles('OPERADOR',
     'ADMIN_MASTER')` + `events:read` (APK nao usa o stream). SQL validado no banco com ROLLBACK.
     Spec `live-event-bus.spec.ts` (5 casos); jest 263/263; tsc backend/web ok.
-  - [~] **S2.P8** Hotfix mic + Guia Xiaomi (alarme do contato com app morto)
+  - [x] **S2.P8** Hotfix mic + Guia Xiaomi (alarme do contato com app morto)
     Decisao PO 14/10/2026: **B parcial** — absorver S0 + Guia Xiaomi aqui; restante OEM fica na Linha 6
     concorrente [`protecao_oem_alarme_background-14_10_26-11_51.md`](./protecao_oem_alarme_background-14_10_26-11_51.md).
     Aceite: (1) `requestMicrophonePermission` com `denied` retorna `false` e alerta; (2) bootstrap de
@@ -453,7 +453,7 @@ com arquivo e trecho de codigo de origem.
     - [x] mic — `lib/permission-result.ts` (`isPermissionGranted`: `granted === true || status === 'granted'`)
       usado em `permissions.ts` e `alert-permissions.ts`; teste `npm run test:libs` (denied -> false)
     - [x] catch — `.catch` com `console.warn` nos tres bootstraps de `register-panic-background.ts`
-    - [~] baseline — roteiro e tabela no anexo OEM; medicao no Poco F5 no aceite da S2 (aparelho)
+    - [x] baseline — roteiro e tabela no anexo OEM; medicao movida para **PEND-20261015-002** (decisao PO 15/10)
     - [x] guia — tela `app/device-protection.tsx` (link em Permissoes de alerta): perfis
       `lib/oem-profiles.ts` (xiaomi/generico, estado OK/FALTA/NAO_VERIFICAVEL, falha nativa nunca vira
       OK), "Abrir configuracao" via `OverlayPermission.openOemSettings` (candidatos MIUI + fallback
@@ -481,6 +481,9 @@ com arquivo e trecho de codigo de origem.
       a camada OEM (MIUI encerra o app ao arrastar dos recentes) — medir com logcat `c2dm`/`CANCELLED`.
       Resposta por SMS ("Estou indo...") **nao existe** no sistema: o SMS e so de ida ("Abra o app"),
       sem webhook de entrada Twilio. Funcionalidade nova, fora da S2 (decisao do PO).
+      **Fechamento 15/10 (PO):** hotfix, guia e push restaurado entregues; alarme com app fechado no Xiaomi
+      segue em **PEND-20261015-002**; resposta por SMS em **PEND-20261015-001**. Proxima linha: S3 e S4,
+      pausa antes de S5 para rebuild completo e testes.
     Detalhe: [`anexos/OEM_alarme_background-14_10_26.md`](./anexos/OEM_alarme_background-14_10_26.md)
     <!-- glpi: code="S2.P8" plan_start="2026-10-14 12:39" plan_end="2026-10-17 18:00" -->
 
