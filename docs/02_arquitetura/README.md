@@ -21,11 +21,11 @@ Concentrar a visão técnica e os critérios estruturais do projeto.
 
 | Camada | Situação atual | Referência principal |
 | --- | --- | --- |
-| Backend | consolidado, com módulos e health check integrados | [Arquitetura geral](../ARQUITETURA.md) |
+| Backend | consolidado, com módulos e health check integrados | [Arquitetura geral](ARQUITETURA.md) |
 | Web | em construção, com foco no painel administrativo | [Estrutura do projeto](../ESTRUTURA_PROJETO.md) |
-| Mobile | em construção, priorizando o fluxo de emergência | [Arquitetura geral](../ARQUITETURA.md) |
-| Segurança | validada na base, com CORS, validação e tratamento de erros | [Arquitetura geral](../ARQUITETURA.md) |
-| Observabilidade | em consolidação, com health, logs e rastreabilidade | [Arquitetura geral](../ARQUITETURA.md) |
+| Mobile | em construção, priorizando o fluxo de emergência | [Arquitetura geral](ARQUITETURA.md) |
+| Segurança | validada na base, com CORS, validação e tratamento de erros | [Arquitetura geral](ARQUITETURA.md) |
+| Observabilidade | em consolidação, com health, logs e rastreabilidade | [Arquitetura geral](ARQUITETURA.md) |
 | Infraestrutura | em validação, com proxy, DNS e deploy em curso | [Infraestrutura e migração](../05-gestao-projeto/infra/README.md) |
 
 ## Leitura rápida da integração
