@@ -4,7 +4,7 @@
 Concentrar a visão técnica e os critérios estruturais do projeto.
 
 ## Documentos base
-- [Arquitetura geral](../ARQUITETURA.md)
+- [Arquitetura geral](ARQUITETURA.md) (atualizada em 15/10/2026, S4.P2)
 - [Estrutura do projeto](../ESTRUTURA_PROJETO.md)
 - [Backend — Modo cuidador (regras de negócio)](backend/MODO_CUIDADOR_REGRAS_NEGOCIO.md)
 - [Glifos UI (Unicode / Lucide / Ionicons)](UI_GLYPHS.md)

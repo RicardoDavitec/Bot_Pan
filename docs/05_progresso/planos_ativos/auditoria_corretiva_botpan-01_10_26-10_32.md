@@ -138,7 +138,7 @@ com arquivo e trecho de codigo de origem.
 | S3.P5 | Auditoria com origem (SUG-024)                 | [x]    | 2026-11-07 09:00 | 2026-11-07 18:00 |
 | S4    | Onda 4 - Coerencia codigo x doc                | [~]    | 2026-11-10 09:00 | 2026-11-21 18:00 |
 | S4.P1 | Publicar DOMINIO_REGRAS_NEGOCIO.md             | [x]    | 2026-11-10 09:00 | 2026-11-12 18:00 |
-| S4.P2 | Reescrever ARQUITETURA.md                      | [ ]    | 2026-11-13 09:00 | 2026-11-14 18:00 |
+| S4.P2 | Reescrever ARQUITETURA.md                      | [x]    | 2026-11-13 09:00 | 2026-11-14 18:00 |
 | S4.P3 | recognizedAt -> acknowledgedAt (SUG-015)       | [x]    | 2026-11-17 09:00 | 2026-11-18 13:00 |
 | S4.P4 | Constantes, enums, indices (016/017/020/021)   | [x]    | 2026-11-18 13:00 | 2026-11-19 18:00 |
 | S4.P5 | Separar criacao x upload de audio (SUG-019)    | [x]    | 2026-11-20 09:00 | 2026-11-20 18:00 |
@@ -566,8 +566,11 @@ com arquivo e trecho de codigo de origem.
         - `docs/01_requisitos/DOMINIO_REGRAS_NEGOCIO.md`: RN-001..RN-041 por dominio, cada regra com origem no codigo, trecho e teste; RN-006 revisada por S4.P6.
         - Indice em `docs/01_requisitos/README.md`.
         <!-- glpi: code=S4.P1 plan_start=2026-10-15T11:30 plan_end=2026-10-15T11:55 -->
-  - [ ] **S4.P2** Reescrever ARQUITETURA.md
+  - [x] **S4.P2** Reescrever ARQUITETURA.md
     Criterio: 17 dominios documentados, incluindo salas, cuidadores, estacoes, SIGS e app-releases.
+        - `docs/02_arquitetura/ARQUITETURA.md` reescrito a partir do codigo: dominios do backend, diagrama de componentes, fluxo do alerta, seguranca, dados/retencao LGPD, web, mobile, deploy e lacunas conhecidas.
+        - Ja reflete S3 (aprovacao, identidade opcional, consentimento, origem na auditoria) e S4.P3..P6.
+        <!-- glpi: code=S4.P2 plan_start=2026-10-15T11:30 plan_end=2026-10-15T11:55 -->
   - [x] **S4.P3** recognizedAt para acknowledgedAt (SUG-015)
     Criterio: migration com alias temporario; web e mobile atualizados; nenhuma referencia remanescente.
     Entregue 15/10: colunas `recognized_at`/`recognized_by_id` renomeadas para `acknowledged_at`/`acknowledged_by_id`
