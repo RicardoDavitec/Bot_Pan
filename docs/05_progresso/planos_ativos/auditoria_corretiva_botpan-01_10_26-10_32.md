@@ -130,12 +130,12 @@ com arquivo e trecho de codigo de origem.
 | S2.P6 | Worker de escalonamento SLA (SUG-039)          | [x]    | 2026-10-23 13:00 | 2026-10-24 13:00 |
 | S2.P7 | SSE multi-replica (SUG-009)                    | [x]    | 2026-10-24 13:00 | 2026-10-24 18:00 |
 | S2.P8 | Hotfix mic + Guia Xiaomi (alarme app morto) | [x]    | 2026-10-14 12:39 | 2026-10-17 18:00 |
-| S3    | Onda 3 - Governanca e LGPD                     | [~]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
+| S3    | Onda 3 - Governanca e LGPD                     | [x]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
 | S3.P1 | Historico anterior ao vinculo (SUG-028)        | [x]    | 2026-10-27 09:00 | 2026-10-28 18:00 |
 | S3.P2 | Default PENDING e aprovacao (SUG-007)          | [x]    | 2026-10-29 09:00 | 2026-10-30 18:00 |
 | S3.P3 | email/cpf opcionais (SUG-012)                  | [x]    | 2026-11-03 09:00 | 2026-11-04 18:00 |
 | S3.P4 | Consentimento e retencao (SUG-022/023)         | [x]    | 2026-11-05 09:00 | 2026-11-06 18:00 |
-| S3.P5 | Auditoria com origem (SUG-024)                 | [ ]    | 2026-11-07 09:00 | 2026-11-07 18:00 |
+| S3.P5 | Auditoria com origem (SUG-024)                 | [x]    | 2026-11-07 09:00 | 2026-11-07 18:00 |
 | S4    | Onda 4 - Coerencia codigo x doc                | [ ]    | 2026-11-10 09:00 | 2026-11-21 18:00 |
 | S4.P1 | Publicar DOMINIO_REGRAS_NEGOCIO.md             | [ ]    | 2026-11-10 09:00 | 2026-11-12 18:00 |
 | S4.P2 | Reescrever ARQUITETURA.md                      | [ ]    | 2026-11-13 09:00 | 2026-11-14 18:00 |
@@ -491,7 +491,7 @@ com arquivo e trecho de codigo de origem.
 
 ### S3 - Onda 3 - Governanca, privacidade e LGPD
 
-- [~] **S3** Governanca, privacidade e LGPD
+- [x] **S3** Governanca, privacidade e LGPD
   Fechar o vazamento retroativo de historico e de dado sensivel para contatos recem-vinculados, instituir
   trilha de aprovacao de conta, destravar o cadastro assistido de pessoas sem e-mail ou CPF, e
   instrumentar consentimento, retencao e auditoria com origem - insumos diretos do RIPD.
@@ -542,8 +542,14 @@ com arquivo e trecho de codigo de origem.
     ficam como marcos para o processo de anonimizacao do RIPD (sem job ainda). Banco: 8 buscas, 0 vencidas.
     Spec `privacy.spec.ts` (5 casos); jest 288/288; SQL validado com ROLLBACK.
     <!-- glpi: code="S3.P4" plan_start="2026-10-15 11:34" plan_end="2026-10-15 11:36" -->
-  - [ ] **S3.P5** Auditoria com origem (SUG-024)
+  - [x] **S3.P5** Auditoria com origem (SUG-024)
     Criterio: `ip`, `userAgent` e `requestId` em `AuditLog`, propagados do middleware.
+    Entregue 15/10: `AuditLog.ip`, `userAgent`, `requestId` (+ indice; migration `20261015160000_s3p5_audit_origin`).
+    `common/request-context.ts` (AsyncLocalStorage) aberto pelo `requestIdMiddleware` existente (x-request-id
+    truncado em 100); `auditOrigin()` em `AuditService.create` e nas 11 escritas diretas (contatos, auth,
+    recuperacao). Workers gravam sem origem. Contexto validado atraves do body-parser com 3 requisicoes
+    concorrentes. Spec `audit-origin.spec.ts` (3 casos, inclui varredura das escritas); jest 291/291.
+    <!-- glpi: code="S3.P5" plan_start="2026-10-15 11:36" plan_end="2026-10-15 11:37" -->
 
 
 

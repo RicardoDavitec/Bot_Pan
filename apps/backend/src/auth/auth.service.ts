@@ -24,6 +24,7 @@ import { SigsCadastroImportService } from '../integrations/samu/sigs-cadastro-im
 import { ConfigAdminService } from '../admin/config.service';
 import { contactForRole, serviceForRole } from './profile';
 import { requiresPasswordChange } from './password-policy';
+import { auditOrigin } from '../common/request-context';
 
 /**
  * AuthService gerencia autenticação, JWT, refresh tokens e registros
@@ -189,6 +190,7 @@ export class AuthService {
       await this.prisma.auditLog
         .create({
           data: {
+            ...auditOrigin(),
             userId,
             action: 'account_auto_approved',
             entityType: 'USER',
@@ -370,6 +372,7 @@ export class AuthService {
       this.prisma.deviceToken.deleteMany({ where: { userId } }),
       this.prisma.auditLog.create({
         data: {
+          ...auditOrigin(),
           userId,
           action: 'DEACTIVATE_ACCOUNT',
           entityType: 'USER',

@@ -17,6 +17,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ContactsSigsSearchService, SigsContactCandidate } from './contacts-sigs-search.service';
 import { CreateContactDto, InviteContactDto, UpdateContactDto } from './dto';
 import { LeaveContactRoleDto } from './dto/leave-contact-role.dto';
+import { auditOrigin } from '../common/request-context';
 
 const OPEN_STATUSES = ['PENDENTE', 'ATIVO'] as const;
 
@@ -231,6 +232,7 @@ export class ContactsService {
     if (!user) throw new NotFoundException('Pessoa não encontrada');
     await this.prisma.auditLog.create({
       data: {
+        ...auditOrigin(),
         userId: ownerUserId,
         action: 'CONTACT_DATA_IMPORTED',
         entityType: 'USER',
@@ -446,6 +448,7 @@ export class ContactsService {
       }),
       this.prisma.auditLog.create({
         data: {
+          ...auditOrigin(),
           userId: contactUserId,
           action: 'CONTACT_INVITE_ACCEPTED',
           entityType: 'EmergencyContact',
@@ -482,6 +485,7 @@ export class ContactsService {
       }),
       this.prisma.auditLog.create({
         data: {
+          ...auditOrigin(),
           userId: contactUserId,
           action: 'CONTACT_ROLE_LEFT',
           entityType: 'EmergencyContact',
@@ -521,6 +525,7 @@ export class ContactsService {
       }),
       this.prisma.auditLog.create({
         data: {
+          ...auditOrigin(),
           userId: contactUserId,
           action: 'CONTACT_ROLE_RETIRED',
           entityType: 'User',
@@ -615,6 +620,7 @@ export class ContactsService {
       }),
       this.prisma.auditLog.create({
         data: {
+          ...auditOrigin(),
           userId: contactUserId,
           action: 'CONTACT_INVITE_DECLINED',
           entityType: 'EmergencyContact',
@@ -641,6 +647,7 @@ export class ContactsService {
         this.prisma.contactInvite.update({ where: { id }, data: { expiresAt: new Date() } }),
         this.prisma.auditLog.create({
           data: {
+            ...auditOrigin(),
             userId: opts.actorId,
             action: 'CONTACT_INVITE_CANCELLED',
             entityType: 'ContactInvite',
@@ -664,6 +671,7 @@ export class ContactsService {
       }),
       this.prisma.auditLog.create({
         data: {
+          ...auditOrigin(),
           userId: opts.actorId,
           action: 'CONTACT_LINK_ENDED',
           entityType: 'EmergencyContact',
@@ -714,7 +722,7 @@ export class ContactsService {
 
   private async auditInviteSent(actorId: string, entityType: string, entityId: string, metadata: Prisma.InputJsonObject) {
     await this.prisma.auditLog.create({
-      data: { userId: actorId, action: 'CONTACT_INVITE_SENT', entityType, entityId, metadata },
+      data: { ...auditOrigin(), userId: actorId, action: 'CONTACT_INVITE_SENT', entityType, entityId, metadata },
     });
   }
 

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma, AuditLog } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateAuditLogDto } from './dto';
+import { auditOrigin } from '../common/request-context';
 
 const auditLogSelect = {
   id: true,
@@ -10,6 +11,9 @@ const auditLogSelect = {
   entityType: true,
   entityId: true,
   metadata: true,
+  ip: true,
+  userAgent: true,
+  requestId: true,
   createdAt: true,
 } as const;
 
@@ -20,6 +24,7 @@ export class AuditService {
   async create(userId: string, dto: CreateAuditLogDto) {
     return this.prisma.auditLog.create({
       data: {
+        ...auditOrigin(),
         userId,
         action: dto.action,
         entityType: dto.entityType,

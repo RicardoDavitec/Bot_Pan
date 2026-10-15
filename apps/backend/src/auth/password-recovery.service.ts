@@ -6,6 +6,7 @@ import { isValidBrazilPhone } from '../common/phone.util';
 import { UserMessageService } from '../notifications/user-message.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { findUserByLoginIdentifier, parseLoginIdentifier } from './identity';
+import { auditOrigin } from '../common/request-context';
 
 export const RECOVERY_CODE_TTL_MS = 10 * 60 * 1000;
 export const RECOVERY_RESEND_MS = 60 * 1000;
@@ -109,6 +110,7 @@ export class PasswordRecoveryService {
       this.prisma.refreshToken.deleteMany({ where: { userId: user.id } }),
       this.prisma.auditLog.create({
         data: {
+          ...auditOrigin(),
           userId: user.id,
           action: reactivate ? 'ACCOUNT_REACTIVATED_BY_CODE' : 'PASSWORD_RESET_BY_CODE',
           entityType: 'USER',
