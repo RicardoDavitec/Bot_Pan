@@ -15,6 +15,7 @@ import { Test } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { requestIdMiddleware } from '../src/common/middleware/request-id.middleware';
 
 type PrismaMock = {
   $queryRaw: jest.Mock;
@@ -34,6 +35,9 @@ type PrismaMock = {
   };
   contactInvite: {
     findMany: jest.Mock;
+  };
+  auditLog: {
+    create: jest.Mock;
   };
 };
 
@@ -61,6 +65,9 @@ describe('Backend e2e', () => {
     contactInvite: {
       findMany: jest.fn().mockResolvedValue([]),
     },
+    auditLog: {
+      create: jest.fn().mockResolvedValue({}),
+    },
   };
 
   beforeAll(async () => {
@@ -80,6 +87,7 @@ describe('Backend e2e', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
+    app.use(requestIdMiddleware);
     await app.listen(0);
 
     const address = app.getHttpServer().address();
@@ -243,6 +251,9 @@ describe('Backend e2e', () => {
       where: { email: 'maria@example.com' },
     });
     expect(prismaMock.refreshToken.create).toHaveBeenCalledTimes(1);
+    expect(prismaMock.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ userId: 'user-1', action: 'LOGIN_SUCCESS' }),
+    });
   });
 
   it('POST /auth/login blocks pending users after approval flow password check', async () => {
@@ -268,6 +279,14 @@ describe('Backend e2e', () => {
     expect(response.status).toBe(401);
     await expect(response.json()).resolves.toMatchObject({
       message: 'Conta pendente de aprovação',
+    });
+    expect(prismaMock.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        userId: 'user-1',
+        action: 'LOGIN_FAILED',
+        metadata: { reason: 'conta_pending' },
+        requestId: expect.any(String),
+      }),
     });
   });
 

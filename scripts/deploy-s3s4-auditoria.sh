@@ -104,17 +104,25 @@ echo "-- S4.P6 quem acionou"
 [ "$(col PanicEvent "'triggered_by_user_id','triggered_by_role'")" = "2" ] && ok "colunas triggered_by_*" || ko "colunas S4.P6 ausentes"
 echo "  eventos com acionador registrado: $("${PSQL[@]}" -c "SELECT count(triggered_by_user_id) || ' de ' || count(*) FROM \"PanicEvent\"")"
 
-if [ -n "${SEED_DEFAULT_PASSWORD:-}" ]; then
-  echo "-- S3.P3/S3.P5 login por e-mail grava auditoria com request_id"
-  RID="deploy-s3s4-$(date +%s)"
-  code="$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -H "x-request-id: $RID" \
-    -d "{\"email\":\"titular.panico@bot-pan.teste\",\"password\":\"${SEED_DEFAULT_PASSWORD}\"}" "$API/auth/login" || true)"
-  [ "$code" = "200" ] || [ "$code" = "201" ] && ok "login do titular de teste ($code)" || ko "login do titular de teste respondeu $code"
-  sleep 1
-  a="$("${PSQL[@]}" -c "SELECT count(*) FROM \"AuditLog\" WHERE request_id = '$RID' AND ip IS NOT NULL")"
-  [ "$a" -ge 1 ] 2>/dev/null && ok "auditoria do login com request_id e ip" || ko "auditoria do login sem origem ($a)"
+# Senha propositalmente errada: valida resolucao do identificador (e-mail e CPF) e a auditoria de
+# origem sem depender da senha real dos usuarios de teste.
+echo "-- S3.P3/S3.P5 tentativa de login (senha errada) por e-mail e por CPF auditada com origem"
+TEST_ID="$("${PSQL[@]}" -c "SELECT id FROM \"User\" WHERE email = 'titular.panico@bot-pan.teste'")"
+TEST_CPF="$("${PSQL[@]}" -c "SELECT cpf FROM \"User\" WHERE email = 'titular.panico@bot-pan.teste'")"
+if [ -n "$TEST_ID" ]; then
+  for ident in "titular.panico@bot-pan.teste" "$TEST_CPF"; do
+    [ -n "$ident" ] || continue
+    RID="deploy-s3s4-$(date +%s%N)"
+    code="$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -H "x-request-id: $RID" \
+      -d "{\"email\":\"$ident\",\"password\":\"senha-errada-de-teste\"}" "$API/auth/login" || true)"
+    sleep 1
+    a="$("${PSQL[@]}" -c "SELECT count(*) FROM \"AuditLog\" WHERE request_id = '$RID' AND action = 'LOGIN_FAILED' AND user_id = '$TEST_ID' AND ip IS NOT NULL")"
+    label="$( [ "$ident" = "$TEST_CPF" ] && echo CPF || echo e-mail )"
+    [ "$code" = "401" ] && [ "$a" = "1" ] && ok "login por $label resolve o usuario e audita LOGIN_FAILED com ip e request_id" \
+      || ko "login por $label: http $code, auditoria $a (esperado 401 e 1)"
+  done
 else
-  echo "  (sem SEED_DEFAULT_PASSWORD: validar login e request_id na auditoria manualmente)"
+  echo "  (titular.panico@bot-pan.teste ausente: validar login e auditoria manualmente)"
 fi
 
 echo ""

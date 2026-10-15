@@ -55,6 +55,24 @@ export class AuthService {
     return this.appSettings.read().autoApprovePanicSignup !== false;
   }
 
+  /** Auditoria de login nunca impede nem atrasa a resposta por falha propria. */
+  private async auditLogin(userId: string, action: 'LOGIN_SUCCESS' | 'LOGIN_FAILED', reason?: string) {
+    try {
+      await this.prisma.auditLog.create({
+        data: {
+          ...auditOrigin(),
+          userId,
+          action,
+          entityType: 'USER',
+          entityId: userId,
+          metadata: reason ? { reason } : undefined,
+        },
+      });
+    } catch (err: unknown) {
+      this.logger.warn(`${action}: ${String(err)}`);
+    }
+  }
+
   private signupPhone(dto: RegisterDto, role: string, isPublicSignup: boolean): string | undefined {
     const required = role === 'CUIDADOR' || role === 'CONTATO' || (isPublicSignup && role === 'TITULAR');
     if (!required) {
@@ -79,6 +97,7 @@ export class AuthService {
 
     if (!isBcryptHash(user.passwordHash)) {
       this.logger.warn(`Login bloqueado: hash de senha invalido para usuario ${user.id}`);
+      await this.auditLogin(user.id, 'LOGIN_FAILED', 'hash_invalido');
       throw new UnauthorizedException('Email ou senha inválidos');
     }
 
@@ -89,20 +108,20 @@ export class AuthService {
     );
 
     if (!isPasswordValid) {
+      await this.auditLogin(user.id, 'LOGIN_FAILED', 'senha_incorreta');
       throw new UnauthorizedException('Email ou senha inválidos');
     }
 
-    if (user.accountStatus === 'PENDING') {
-      throw new UnauthorizedException('Conta pendente de aprovação');
+    const blocked: Record<string, string> = {
+      PENDING: 'Conta pendente de aprovação',
+      REJECTED: 'Conta rejeitada',
+      INACTIVE: 'Conta cancelada. Use «Esqueci minha senha» para reativar.',
+    };
+    if (blocked[user.accountStatus]) {
+      await this.auditLogin(user.id, 'LOGIN_FAILED', `conta_${user.accountStatus.toLowerCase()}`);
+      throw new UnauthorizedException(blocked[user.accountStatus]);
     }
-
-    if (user.accountStatus === 'REJECTED') {
-      throw new UnauthorizedException('Conta rejeitada');
-    }
-
-    if (user.accountStatus === 'INACTIVE') {
-      throw new UnauthorizedException('Conta cancelada. Use «Esqueci minha senha» para reativar.');
-    }
+    await this.auditLogin(user.id, 'LOGIN_SUCCESS');
 
     const consent = consentFields(dto.consentVersion, user, origin?.ip ?? null);
     if (consent) {
