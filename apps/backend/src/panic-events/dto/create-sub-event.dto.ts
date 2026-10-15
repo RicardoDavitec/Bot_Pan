@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
-import { IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { IsIn, IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { TRAIL_SOURCES, type TrailSource } from '../../config/panic.config';
 
 export class CreateSubEventDto {
   @Type(() => Number)
@@ -36,4 +37,9 @@ export class CreateSubEventDto {
   @IsOptional()
   @IsString({ message: 'addressState deve ser uma string' })
   addressState?: string;
+
+  /** S4.P4 (SUG-021): LIVE (padrao), OFFLINE_SYNC (fila do APK) ou MANUAL. */
+  @IsOptional()
+  @IsIn(TRAIL_SOURCES, { message: 'source deve ser LIVE, OFFLINE_SYNC ou MANUAL' })
+  source?: TrailSource;
 }

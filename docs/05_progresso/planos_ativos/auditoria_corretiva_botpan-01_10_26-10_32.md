@@ -140,7 +140,7 @@ com arquivo e trecho de codigo de origem.
 | S4.P1 | Publicar DOMINIO_REGRAS_NEGOCIO.md             | [ ]    | 2026-11-10 09:00 | 2026-11-12 18:00 |
 | S4.P2 | Reescrever ARQUITETURA.md                      | [ ]    | 2026-11-13 09:00 | 2026-11-14 18:00 |
 | S4.P3 | recognizedAt -> acknowledgedAt (SUG-015)       | [x]    | 2026-11-17 09:00 | 2026-11-18 13:00 |
-| S4.P4 | Constantes, enums, indices (016/017/020/021)   | [ ]    | 2026-11-18 13:00 | 2026-11-19 18:00 |
+| S4.P4 | Constantes, enums, indices (016/017/020/021)   | [x]    | 2026-11-18 13:00 | 2026-11-19 18:00 |
 | S4.P5 | Separar criacao x upload de audio (SUG-019)    | [ ]    | 2026-11-20 09:00 | 2026-11-20 18:00 |
 | S4.P6 | Decisao: cuidador pode acionar? (SUG-018)      | [ ]    | 2026-11-21 09:00 | 2026-11-21 18:00 |
 | S5    | Onda 5 - Manuais por perfil                    | [ ]    | 2026-11-24 09:00 | 2026-12-05 18:00 |
@@ -572,10 +572,19 @@ com arquivo e trecho de codigo de origem.
     temporaria `panic_event_recognized_compat` (so id e as 2 colunas, para SQL avulso; remover na S5). Prisma,
     `panic-events.service.ts`, spec e web (`live-events-types.ts`, `group-live-events.ts`) usam `acknowledgedAt`;
     APK nao lia o campo. Nenhuma referencia remanescente ao campo (sobram so nomes de classe CSS de UI).
-    <!-- glpi: code="S4.P3" plan_start="2026-10-15 11:42" plan_end="2026-10-15 11:39" -->
-  - [ ] **S4.P4** Constantes, enums e indices (SUG-016/017/020/021)
+    <!-- glpi: code="S4.P3" plan_start="2026-10-15 11:37" plan_end="2026-10-15 11:39" -->
+  - [x] **S4.P4** Constantes, enums e indices (SUG-016/017/020/021)
     Criterio: `PANIC_AUDIO_DURATION_S` em config; `Station.service` como enum; unicidade de
     `Device.deviceIdentifier` conferida; campo `source` no ponto de rastro.
+    Entregue 15/10: `config/panic.config.ts` com `PANIC_AUDIO_DURATION_S` (30) e `HEALTH_AUDIO_DURATION_S` (45) por
+    tipo de evento (fim do `?? 30`). `Station.service` vira enum proprio `StationService` (PANIC, HEALTH,
+    ADMINISTRATIVE - o `UserService` nao tem ADMINISTRATIVE; migration `20261015180000_s4p4_station_service_enum`,
+    4 estacoes convertidas). `Device @@unique([userId, deviceIdentifier])` conferido no schema e no banco.
+    Sub-evento aceita `source` (LIVE/OFFLINE_SYNC/MANUAL) gravado no ponto do rastro; APK marca a fila offline
+    como OFFLINE_SYNC. Ponto atrasado (capturedAt anterior a posicao corrente) entra no rastro mas **nao move**
+    a posicao do evento (o operador nao corre para onde a vitima estava ha horas).
+    Spec `trail-source.spec.ts` (4 casos); jest 295/295; SQL validado com ROLLBACK.
+    <!-- glpi: code="S4.P4" plan_start="2026-10-15 11:39" plan_end="2026-10-15 11:41" -->
   - [ ] **S4.P5** Separar criacao x upload de audio (SUG-019)
     Criterio: `POST /panic-events` em JSON e `POST /panic-events/:id/audio` em multipart; alerta criado
     antes do upload para nao depender de rede boa.

@@ -106,6 +106,12 @@ model User {
   appReleaseDownloads        AppReleaseDownload[]
 }
 
+enum StationService {
+  PANIC
+  HEALTH
+  ADMINISTRATIVE
+}
+
 enum StationKind {
   FIXED
   MOBILE
@@ -130,7 +136,8 @@ model Station {
   id                   String                @id @default(uuid())
   name                 String
   kind                 StationKind           @default(FIXED)
-  service              String                @default("PANIC")
+  /// S4.P4 (SUG-017): enum proprio (inclui ADMINISTRATIVE); impede "panic"/"Panic" no banco.
+  service              StationService        @default(PANIC)
   description          String?
   contactName          String?               @map("contact_name")
   contactPhone         String?               @map("contact_phone")

@@ -20,6 +20,7 @@ import { deriveContactDelivery } from './notification-delivery.util';
 import { assessCoherence } from './geo-coherence.util';
 import { panicAudioApiPath } from './panic-audio.paths';
 import { LiveEventBusService } from './live-event-bus.service';
+import { defaultAudioDurationS, type TrailSource } from '../config/panic.config';
 
 const panicEventSelect = {
   id: true,
@@ -168,7 +169,7 @@ export class PanicEventsService {
       clockSkewS: skew.clockSkewS,
       audioFilename: audioFilename ?? null,
       audioUrl: audioFilename ? panicAudioApiPath(eventId) : null,
-      audioDurationS: dto.audioDurationS ?? 30,
+      audioDurationS: dto.audioDurationS ?? defaultAudioDurationS(eventType),
       addressStreet: dto.addressStreet,
       addressNeighborhood: dto.addressNeighborhood,
       addressCity: dto.addressCity,
@@ -932,6 +933,7 @@ export class PanicEventsService {
       { latitude: ownedEvent.latitude, longitude: ownedEvent.longitude, capturedAt: ownedEvent.capturedAt },
       { latitude: dto.latitude, longitude: dto.longitude, capturedAt: skew.capturedAt },
     );
+    const source: TrailSource = dto.source ?? 'LIVE';
     const point = {
       latitude: dto.latitude,
       longitude: dto.longitude,
@@ -939,7 +941,10 @@ export class PanicEventsService {
       capturedAt: skew.capturedAt.toISOString(),
       speedKmh: coherence.speedKmh,
       suspect: coherence.suspect,
+      source,
     };
+    // S4.P4 (SUG-021): ponto atrasado (fila offline) entra no rastro mas nao vira a posicao corrente.
+    const stale = ownedEvent.capturedAt != null && skew.capturedAt.getTime() < ownedEvent.capturedAt.getTime();
     await this.prisma.$executeRaw`
       UPDATE "PanicEvent"
       SET "location_trail" =
@@ -951,16 +956,20 @@ export class PanicEventsService {
       where: { id },
       data: {
         subEvent: { increment: 1 },
-        latitude: dto.latitude,
-        longitude: dto.longitude,
-        accuracyM: dto.accuracyM,
-        capturedAt: skew.capturedAt,
-        capturedAtDeviceRaw: skew.capturedAtDeviceRaw,
-        clockSkewS: skew.clockSkewS,
-        addressStreet: dto.addressStreet,
-        addressNeighborhood: dto.addressNeighborhood,
-        addressCity: dto.addressCity,
-        addressState: dto.addressState,
+        ...(stale
+          ? {}
+          : {
+              latitude: dto.latitude,
+              longitude: dto.longitude,
+              accuracyM: dto.accuracyM,
+              capturedAt: skew.capturedAt,
+              capturedAtDeviceRaw: skew.capturedAtDeviceRaw,
+              clockSkewS: skew.clockSkewS,
+              addressStreet: dto.addressStreet,
+              addressNeighborhood: dto.addressNeighborhood,
+              addressCity: dto.addressCity,
+              addressState: dto.addressState,
+            }),
       },
       select: panicEventSelect,
     });
@@ -1268,7 +1277,7 @@ export class PanicEventsService {
 
   private normalizeLocationTrail(
     value: unknown,
-  ): Array<{ latitude: number; longitude: number; capturedAt?: string; suspect?: boolean }> {
+  ): Array<{ latitude: number; longitude: number; capturedAt?: string; suspect?: boolean; source?: unknown }> {
     if (value == null) return [];
 
     let candidate: unknown = value;
@@ -1285,6 +1294,7 @@ export class PanicEventsService {
       longitude: Number(point.longitude),
       capturedAt: typeof point.capturedAt === 'string' ? point.capturedAt : undefined,
       ...(point.suspect === true ? { suspect: true } : {}),
+      ...(typeof point.source === 'string' ? { source: point.source } : {}),
     });
 
     const isPoint = (point: unknown): point is Record<string, unknown> => {

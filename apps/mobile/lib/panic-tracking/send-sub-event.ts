@@ -120,13 +120,14 @@ export async function sendPanicSubEvent(
   payload: SubEventPayload,
   options?: { fromDrain?: boolean },
 ): Promise<void> {
+  const body: SubEventPayload = { ...payload, source: options?.fromDrain ? 'OFFLINE_SYNC' : 'LIVE' };
   try {
     let token = await resolveToken();
-    let res = await postSubEvent(token, eventId, payload);
+    let res = await postSubEvent(token, eventId, body);
     if (res.status === 401) {
       const renewed = await refreshAccessToken();
       if (renewed) {
-        res = await postSubEvent(renewed, eventId, payload);
+        res = await postSubEvent(renewed, eventId, body);
       }
     }
 

@@ -10,6 +10,8 @@ export type SubEventPayload = {
   addressNeighborhood?: string;
   addressCity?: string;
   addressState?: string;
+  /** S4.P4: LIVE ou OFFLINE_SYNC (fila); o servidor nao move a posicao corrente para ponto atrasado. */
+  source?: 'LIVE' | 'OFFLINE_SYNC' | 'MANUAL';
 };
 
 export type QueuedSubEvent = {
