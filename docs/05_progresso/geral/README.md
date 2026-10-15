@@ -23,6 +23,7 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 | 2026-10-14 | [`SESSAO_2026-10-14_s1_seguranca_vida_codigo.md`](SESSAO_2026-10-14_s1_seguranca_vida_codigo.md) |
 | 2026-10-15 | [`SESSAO_2026-10-15_s2_integridade_alerta_codigo.md`](SESSAO_2026-10-15_s2_integridade_alerta_codigo.md) |
 | 2026-10-15 | [`SESSAO_2026-10-15_s3s4_governanca_coerencia_codigo.md`](SESSAO_2026-10-15_s3s4_governanca_coerencia_codigo.md) |
+| 2026-10-15 | [`SESSAO_2026-10-15_encerramento_aceite_s0_s4.md`](SESSAO_2026-10-15_encerramento_aceite_s0_s4.md) |
 | 2026-10-13 | [`SESSAO_2026-10-13_deploy_aceite_s0_sigs.md`](SESSAO_2026-10-13_deploy_aceite_s0_sigs.md) |
 | 2026-10-13 | [`SESSAO_2026-10-13_linha_producao_auditoria_glpi.md`](SESSAO_2026-10-13_linha_producao_auditoria_glpi.md) |
 | 2026-09-30 | [`SESSAO_2026-09-30_pf0_schema_perfis.md`](SESSAO_2026-09-30_pf0_schema_perfis.md) |
