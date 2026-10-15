@@ -145,7 +145,7 @@ com arquivo e trecho de codigo de origem.
 | S4.P6 | Decisao: cuidador pode acionar? (SUG-018)      | [x]    | 2026-11-21 09:00 | 2026-11-21 18:00 |
 | S4.P7 | Termos da API em PT-BR (RN-039)                | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
 | S4.P8 | Consentimento especifico do audio (RN-014)     | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
-| S4.P9 | Operador encerra evento com aviso ao grupo     | [ ]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
+| S4.P9 | Operador encerra evento com aviso ao grupo     | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
 | S4.P10 | Configuracoes do painel no banco              | [ ]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
 | S5    | Onda 5 - Manuais por perfil                    | [ ]    | 2026-11-24 09:00 | 2026-12-05 18:00 |
 | S5.P1 | Manual Titular Panico                          | [ ]    | 2026-11-24 09:00 | 2026-11-26 18:00 |
@@ -627,8 +627,14 @@ com arquivo e trecho de codigo de origem.
     - APK: pergunta uma vez ao titular, interruptor no Perfil, nao liga microfone sem consentimento. APK antigo perde o audio ate o titular consentir no APK novo.
     - RN-014 reescrita; specs `audio-consent.spec.ts` + `audio-upload-route.spec.ts` (consentimento); jest 315/315; tsc mobile sem erro novo.
     <!-- glpi: code=S4.P8 plan_start=2026-10-15T13:15 plan_end=2026-10-15T13:25 -->
-  - [ ] **S4.P9** Operador encerra evento com aviso ao grupo
+  - [x] **S4.P9** Operador encerra evento com aviso ao grupo
     Criterio: decisao PO 15/10 — operador encerra apos tentativa frustrada com titular, contatos e cuidadores do grupo, ou contato efetivo com qualquer um deles, ou 2 h sem atividade interativa; o encerramento envia SMS e e-mail ao grupo.
+    - Tabela `panic_event_contact_attempt` (ATENDEU/NAO_ATENDEU por membro) + `PanicEvent.closed_by_id/close_reason/close_note/close_notified_at` (migration `20261015210000_s4p9_operator_close`, enums em PT-BR).
+    - `GET /panic-events/:id/operator-close` (grupo = titular + contatos ATIVO + cuidadores, tentativas, ultima atividade, motivos liberados); `POST :id/contact-attempts`; `POST :id/operator-close` (TENTATIVA_FRUSTRADA | CONTATO_EFETIVO | INATIVIDADE) so OPERADOR/ADMIN_MASTER.
+    - Inatividade = sem acionamento, rastro, sala, leitura ou resposta ha `operatorCloseInactivityMinutes` (padrao 120, Configuracoes). Encerramento avisa todo o grupo por SMS e e-mail (titular com texto neutro), audita e atualiza o painel ao vivo.
+    - Painel: botao "Encerrar selecionado" + modal com o grupo, botoes Atendeu/Nao atendeu, motivo e observacao. RN-042 criada.
+    - Spec `operator-close.spec.ts` (8 casos); jest 323/323; tsc web sem erro novo.
+    <!-- glpi: code=S4.P9 plan_start=2026-10-15T13:17 plan_end=2026-10-15T13:30 -->
   - [ ] **S4.P10** Configuracoes do painel no banco
     Criterio: decisao PO 15/10 — configuracoes do painel gravadas no banco (sobrevivem a rebuild), com autor e data da alteracao.
 

@@ -18,7 +18,7 @@ Configurações; o nome da variável ou chave aparece junto da regra.
 
 | Domínio | Regras |
 |---|---|
-| Acionamento e ciclo do evento | RN-001, RN-002, RN-003, RN-005, RN-006, RN-010, RN-028, RN-029, RN-039 |
+| Acionamento e ciclo do evento | RN-001, RN-002, RN-003, RN-005, RN-006, RN-010, RN-028, RN-029, RN-039, RN-042 |
 | Localização e rastro | RN-004, RN-008 |
 | Áudio de emergência | RN-014, RN-040 |
 | Reconhecimento e SAMU | RN-009, RN-011, RN-012 |
@@ -225,6 +225,25 @@ export const TIPO_EVENTO: Glossario<'PANIC' | 'HEALTH'> = {
 ```
 
 **Teste:** `apps/backend/src/common/termos-ptbr.spec.ts` (passa pelo `ValidationPipe` real).
+
+### RN-042 - Operador encerra o evento e avisa o grupo
+
+**Regra (S4.P9, decisão do PO em 15/10/2026):** OPERADOR ou ADMIN_MASTER encerra o evento em três situações:
+tentativa frustrada de contato com todo o grupo do titular (titular, contatos com vínculo ATIVO e cuidadores
+vinculados, cada um com ao menos uma tentativa "Não atendeu" e ninguém "Atendeu"); contato efetivo com o
+titular ou com alguém do grupo (uma tentativa "Atendeu"); ou inatividade — nenhuma atividade interativa
+(acionamento, ponto de rastro, mensagem na sala, leitura ou resposta de contato) há
+`operatorCloseInactivityMinutes` (padrão 120 min, nas Configurações do painel). O encerramento grava quem
+encerrou, o motivo e a observação, e envia SMS e e-mail a todos do grupo. O titular recebe texto neutro
+(pode estar sob coação); o grupo recebe o motivo e a orientação de ligar 190 ou 192. Fora dessas situações o
+pedido é recusado com 400 e a mensagem diz o que falta.
+
+**Origem:** `apps/backend/src/panic-events/operator-close.rules.ts` - `closeEligibility`, `closeMessage`;
+`apps/backend/src/panic-events/operator-close.service.ts` - `status`, `registerAttempt`, `close`;
+rotas `GET /panic-events/:id/operator-close`, `POST /panic-events/:id/contact-attempts`,
+`POST /panic-events/:id/operator-close`; painel: `apps/web/src/components/admin/operator-close-modal.tsx`.
+
+**Teste:** `apps/backend/src/panic-events/operator-close.spec.ts`.
 
 ---
 

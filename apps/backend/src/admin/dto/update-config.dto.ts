@@ -159,4 +159,10 @@ export class UpdateConfigDto {
   @IsOptional()
   @IsBoolean()
   autoApprovePanicSignup?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(30)
+  @Max(1440)
+  operatorCloseInactivityMinutes?: number;
 }

@@ -3,6 +3,7 @@ import { useAuth } from '../../auth/auth-context';
 import { ensureEmergencyAlarmAudio, startEmergencyAlarm, stopEmergencyAlarm } from '../../admin/emergency-alarm';
 import { useLiveEventAlarm } from '../../admin/use-live-event-alarm';
 import { EmergencyAlarmBanner } from '../../components/admin/emergency-alarm-banner';
+import { OperatorCloseModal } from '../../components/admin/operator-close-modal';
 import { EventsLiveMap, type LiveMapStation } from '../../components/map/events-live-map';
 import { EventsMapControls } from '../../components/map/events-map-controls';
 import { EventsLiveSidebar } from '../../components/sidebar/events-live-sidebar';
@@ -231,6 +232,7 @@ function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: num
 
 export function EventsMapPage() {
   const { accessToken, apiClient } = useAuth();
+  const [closingEventId, setClosingEventId] = useState<string | null>(null);
   const breakpoint = useBreakpoint();
   const enableHover = useFinePointerHover();
   const isDesktop = breakpoint === 'desktop';
@@ -808,6 +810,15 @@ export function EventsMapPage() {
           >
             Reconhecer selecionado
           </button>
+          <button
+            className="btn btn-sm btn-danger"
+            type="button"
+            onClick={() => selectedEvent && setClosingEventId(selectedEvent.id)}
+            disabled={!selectedEvent || selectedEvent.status === 'CLOSED'}
+            title={!selectedEvent ? 'Selecione um evento para encerrar' : 'Encerrar pela central e avisar o grupo'}
+          >
+            Encerrar selecionado
+          </button>
           <select
             className="select-sm"
             value={historyFilter}
@@ -1027,6 +1038,16 @@ export function EventsMapPage() {
           </div>
         )}
       </div>
+      {closingEventId && (
+        <OperatorCloseModal
+          eventId={closingEventId}
+          apiClient={apiClient}
+          onClose={() => setClosingEventId(null)}
+          onClosed={(id) =>
+            setEvents((prev) => prev.map((event) => (event.id === id ? { ...event, status: 'CLOSED' } : event)))
+          }
+        />
+      )}
       {viewUserId && (
         <UserDetailModal
           userId={viewUserId}

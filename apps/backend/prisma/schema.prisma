@@ -581,71 +581,77 @@ model LiveEventOutbox {
 }
 
 model PanicEvent {
-  id                         String    @id @default(uuid())
-  publicCode                 String?   @unique @map("public_code")
-  userId                     String    @map("user_id")
+  id                         String               @id @default(uuid())
+  publicCode                 String?              @unique @map("public_code")
+  userId                     String               @map("user_id")
   /// S4.P6 (SUG-018): quem apertou o botao (titular ou cuidador vinculado); userId e sempre a vitima.
-  triggeredByUserId          String?   @map("triggered_by_user_id")
-  triggeredByRole            UserRole? @map("triggered_by_role")
-  deviceId                   String?   @map("device_id")
-  createdAt                  DateTime  @default(now()) @map("created_at")
-  subEvent                   Int       @default(0) @map("sub_event")
-  status                     String    @default("OPEN")
-  roomOpenedAt               DateTime? @map("room_opened_at")
-  roomOpenedByUserId         String?   @map("room_opened_by_user_id")
-  acknowledgedAt             DateTime? @map("acknowledged_at")
+  triggeredByUserId          String?              @map("triggered_by_user_id")
+  triggeredByRole            UserRole?            @map("triggered_by_role")
+  deviceId                   String?              @map("device_id")
+  createdAt                  DateTime             @default(now()) @map("created_at")
+  subEvent                   Int                  @default(0) @map("sub_event")
+  status                     String               @default("OPEN")
+  roomOpenedAt               DateTime?            @map("room_opened_at")
+  roomOpenedByUserId         String?              @map("room_opened_by_user_id")
+  acknowledgedAt             DateTime?            @map("acknowledged_at")
   /// S2.P1 (SUG-025): quem reconheceu (contato ou operador). Visualizar NAO altera status.
-  acknowledgedById           String?   @map("acknowledged_by_id")
-  firstViewedAt              DateTime? @map("first_viewed_at")
-  firstViewedById            String?   @map("first_viewed_by_id")
-  closedAt                   DateTime? @map("closed_at")
+  acknowledgedById           String?              @map("acknowledged_by_id")
+  firstViewedAt              DateTime?            @map("first_viewed_at")
+  firstViewedById            String?              @map("first_viewed_by_id")
+  closedAt                   DateTime?            @map("closed_at")
+  /// S4.P9: encerramento pelo operador (quem, motivo, observacao e quando o grupo foi avisado).
+  closedById                 String?              @map("closed_by_id")
+  closeReason                OperatorCloseReason? @map("close_reason")
+  closeNote                  String?              @map("close_note")
+  closeNotifiedAt            DateTime?            @map("close_notified_at")
   /// I3.P3 — protocolo SAMU após importação TARM
-  samuProtocol               String?   @map("samu_protocol")
-  samuAttendanceId           String?   @map("samu_attendance_id")
+  samuProtocol               String?              @map("samu_protocol")
+  samuAttendanceId           String?              @map("samu_attendance_id")
   /// S2.P3 (SUG-027): eixo SAMU (IMPORTED...) separado de `status` (atendimento).
-  samuStatus                 String?   @map("samu_status")
-  eventType                  String    @default("PANIC") @map("event_type")
-  triggerMode                String?   @map("trigger_mode")
-  healthRiskProfile          String?   @map("health_risk_profile")
-  incidentSeverity           String?   @map("incident_severity")
-  assistanceType             String?   @map("assistance_type")
-  incidentOutcome            String?   @map("incident_outcome")
-  assistanceNotes            String?   @map("assistance_notes")
-  locationTrail              Json?     @map("location_trail")
+  samuStatus                 String?              @map("samu_status")
+  eventType                  String               @default("PANIC") @map("event_type")
+  triggerMode                String?              @map("trigger_mode")
+  healthRiskProfile          String?              @map("health_risk_profile")
+  incidentSeverity           String?              @map("incident_severity")
+  assistanceType             String?              @map("assistance_type")
+  incidentOutcome            String?              @map("incident_outcome")
+  assistanceNotes            String?              @map("assistance_notes")
+  locationTrail              Json?                @map("location_trail")
   latitude                   Float
   longitude                  Float
-  accuracyM                  Float     @map("accuracy_m")
-  capturedAt                 DateTime  @map("captured_at")
+  accuracyM                  Float                @map("accuracy_m")
+  capturedAt                 DateTime             @map("captured_at")
   /// S1.P1 (SUG-001): valor original do aparelho, para perícia e correlação com o SAMU.
-  capturedAtDeviceRaw        DateTime? @map("captured_at_device_raw")
+  capturedAtDeviceRaw        DateTime?            @map("captured_at_device_raw")
   /// S1.P1: desvio de relógio em segundos (positivo = aparelho adiantado).
-  clockSkewS                 Int?      @map("clock_skew_s")
+  clockSkewS                 Int?                 @map("clock_skew_s")
   /// S1.P2 (SUG-002): caminho da API autenticada (`/panic-events/:id/audio`), nunca URL pública.
-  audioUrl                   String?   @map("audio_url")
+  audioUrl                   String?              @map("audio_url")
   /// S1.P2: nome do arquivo no diretório de áudio; só o backend lê.
-  audioFilename              String?   @map("audio_filename")
-  audioDurationS             Int       @default(30) @map("audio_duration_s")
-  addressStreet              String?   @map("address_street")
-  addressNeighborhood        String?   @map("address_neighborhood")
-  addressCity                String?   @map("address_city")
-  addressState               String?   @map("address_state")
+  audioFilename              String?              @map("audio_filename")
+  audioDurationS             Int                  @default(30) @map("audio_duration_s")
+  addressStreet              String?              @map("address_street")
+  addressNeighborhood        String?              @map("address_neighborhood")
+  addressCity                String?              @map("address_city")
+  addressState               String?              @map("address_state")
   /// S2.P4 (SUG-031): origem do acionamento, gravada na criacao e NUNCA atualizada.
   /// Os campos de topo (latitude, longitude, capturedAt, address*) sao a posicao corrente.
-  triggerLatitude            Float?    @map("trigger_latitude")
-  triggerLongitude           Float?    @map("trigger_longitude")
-  triggerAccuracyM           Float?    @map("trigger_accuracy_m")
-  triggerCapturedAt          DateTime? @map("trigger_captured_at")
-  triggerAddressStreet       String?   @map("trigger_address_street")
-  triggerAddressNeighborhood String?   @map("trigger_address_neighborhood")
-  triggerAddressCity         String?   @map("trigger_address_city")
-  triggerAddressState        String?   @map("trigger_address_state")
+  triggerLatitude            Float?               @map("trigger_latitude")
+  triggerLongitude           Float?               @map("trigger_longitude")
+  triggerAccuracyM           Float?               @map("trigger_accuracy_m")
+  triggerCapturedAt          DateTime?            @map("trigger_captured_at")
+  triggerAddressStreet       String?              @map("trigger_address_street")
+  triggerAddressNeighborhood String?              @map("trigger_address_neighborhood")
+  triggerAddressCity         String?              @map("trigger_address_city")
+  triggerAddressState        String?              @map("trigger_address_state")
 
-  user             User                    @relation("PanicEventOwner", fields: [userId], references: [id], onDelete: Cascade)
-  triggeredBy      User?                   @relation("PanicEventTriggeredBy", fields: [triggeredByUserId], references: [id], onDelete: SetNull)
-  device           Device?                 @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  user             User                       @relation("PanicEventOwner", fields: [userId], references: [id], onDelete: Cascade)
+  triggeredBy      User?                      @relation("PanicEventTriggeredBy", fields: [triggeredByUserId], references: [id], onDelete: SetNull)
+  device           Device?                    @relation(fields: [deviceId], references: [id], onDelete: SetNull)
   notificationLogs PanicNotificationLog[]
   readReceipts     PanicEventReadReceipt[]
   acknowledgements PanicEventAcknowledge[]
+  contactAttempts  PanicEventContactAttempt[]
   escalationLogs   PanicEscalationLog[]
   roomParticipants PanicEventParticipant[]
   roomMessages     PanicEventRoomMessage[]
@@ -791,4 +797,34 @@ model ServiceClient {
   updatedAt  DateTime @updatedAt @map("updated_at")
 
   @@map("ServiceClient")
+}
+
+/// S4.P9: motivo do encerramento pelo operador (termos em PT-BR, RN-039).
+enum OperatorCloseReason {
+  TENTATIVA_FRUSTRADA
+  CONTATO_EFETIVO
+  INATIVIDADE
+}
+
+enum ContactAttemptOutcome {
+  ATENDEU
+  NAO_ATENDEU
+}
+
+/// S4.P9: tentativa de contato do operador com um membro do grupo do titular.
+model PanicEventContactAttempt {
+  id           String                @id @default(uuid())
+  panicEventId String                @map("panic_event_id")
+  operatorId   String                @map("operator_id")
+  targetUserId String                @map("target_user_id")
+  targetRole   String                @map("target_role")
+  channel      String                @default("TELEFONE")
+  outcome      ContactAttemptOutcome
+  note         String?
+  createdAt    DateTime              @default(now()) @map("created_at")
+
+  panicEvent PanicEvent @relation(fields: [panicEventId], references: [id], onDelete: Cascade)
+
+  @@index([panicEventId, createdAt])
+  @@map("panic_event_contact_attempt")
 }

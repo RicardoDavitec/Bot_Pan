@@ -9,16 +9,21 @@ import { PanicAudioService } from './panic-audio.service';
 import { PanicEventRoomService } from './panic-event-room.service';
 import { PanicEventsController } from './panic-events.controller';
 import { PanicEventsService } from './panic-events.service';
+import { OperatorCloseController } from './operator-close.controller';
+import { OperatorCloseService } from './operator-close.service';
+import { ConfigAdminService } from '../admin/config.service';
 
 @Module({
   imports: [PrismaModule, AuditModule, NotificationsModule, SamuModule],
-  controllers: [PanicEventsController],
+  controllers: [PanicEventsController, OperatorCloseController],
   providers: [
     PanicEventsService,
     PanicEventRoomService,
     PanicAudioService,
     AudioRetentionWorkerService,
     LiveEventBusService,
+    OperatorCloseService,
+    ConfigAdminService,
   ],
   exports: [PanicEventsService],
 })

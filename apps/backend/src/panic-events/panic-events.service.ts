@@ -1378,6 +1378,13 @@ export class PanicEventsService {
     return this.prisma.panicEvent.create({ data: { ...data, publicCode: null }, select: panicEventSelect });
   }
 
+  /** Republica o evento no painel ao vivo depois de mudanca feita fora deste servico. */
+  async publishLive(id: string) {
+    const event = await this.prisma.panicEvent.findUnique({ where: { id }, select: panicEventSelect });
+    this.emitLiveEvent(event);
+    return event;
+  }
+
   private emitLiveEvent(event: Record<string, unknown> | null | undefined) {
     if (!event) return;
     void this.liveBus?.publish({

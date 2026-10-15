@@ -214,6 +214,10 @@ com cache de no máximo 60 s do último payload válido. Sem resposta válida, t
   `GET /panic-events/:id/audio`, autenticado, para staff ativo ou contato com vínculo ATIVO; sem vínculo a
   resposta é 404. Cada escuta é auditada. `AudioRetentionWorkerService` apaga arquivos de eventos mais
   antigos que `AUDIO_RETENTION_DAYS` (padrão 365 dias) e audita o expurgo.
+- **Encerramento pela central (RN-042):** o operador registra tentativas de contato com o grupo
+  (`panic_event_contact_attempt`) e encerra por contato efetivo, tentativa frustrada ou inatividade
+  (`OperatorCloseService`); o grupo recebe SMS e e-mail e o evento guarda `closed_by_id`, `close_reason` e
+  `close_note`.
 - **Reconhecimento:** leitura (`PanicEventReadReceipt`), "Estou indo" do contato
   (`PanicEventAcknowledge`, com tempo de resposta) e reconhecimento do operador. Visualizar não altera o
   status. O eixo SAMU (`samuStatus`) é separado do status do atendimento.

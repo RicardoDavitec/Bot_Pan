@@ -39,6 +39,8 @@ export type AppSettings = {
   importSigsCadastroEnabled?: boolean;
   /** Cadastro público com perfil Usuário pânico entra ativo, sem fila de aprovação. */
   autoApprovePanicSignup?: boolean;
+  /** S4.P9: minutos sem atividade interativa que liberam o encerramento pelo operador. */
+  operatorCloseInactivityMinutes?: number;
 };
 
 export type GpsTrackingConfig = Required<
@@ -92,6 +94,7 @@ export const DEFAULT_APP_SETTINGS: Required<
     | 'caregiverTransitGapMinutes'
     | 'importSigsCadastroEnabled'
     | 'autoApprovePanicSignup'
+    | 'operatorCloseInactivityMinutes'
   >
 > = {
   deviceSigninTokenExpirationDays: 270,
@@ -126,6 +129,7 @@ export const DEFAULT_APP_SETTINGS: Required<
   caregiverTransitGapMinutes: 10,
   importSigsCadastroEnabled: false,
   autoApprovePanicSignup: true,
+  operatorCloseInactivityMinutes: 120,
 };
 
 export function mergeAppSettings(partial?: AppSettings | null): AppSettings {
