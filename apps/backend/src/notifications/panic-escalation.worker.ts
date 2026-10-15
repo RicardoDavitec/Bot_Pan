@@ -74,10 +74,11 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
         const dueAt = new Date(event.createdAt.getTime() + slaSeconds * 1000);
         if (Date.now() < dueAt.getTime()) continue;
 
-        const readReceiptCount = await this.prisma.panicEventReadReceipt.count({
-          where: { panicEventId: event.id },
+        // S2.P1 (SUG-025): so reconhecimento declarado interrompe o SLA; visualizar nao.
+        const acknowledgedCount = await this.prisma.panicEventAcknowledge.count({
+          where: { panicEventId: event.id, status: 'ACKNOWLEDGED' },
         });
-        if (readReceiptCount > 0) continue;
+        if (acknowledgedCount > 0) continue;
 
         const alreadyQueued = await escalationLogs.findFirst({
           where: {
@@ -102,8 +103,8 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
             status: 'READY_FOR_FALLBACK',
             details: {
               nextChannel: 'SMS',
-              reason: 'no_read_receipt_before_sla',
-              readReceiptCount,
+              reason: 'no_acknowledge_before_sla',
+              acknowledgedCount,
               escalationWindowSeconds: slaSeconds,
             },
           },

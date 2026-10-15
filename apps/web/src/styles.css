@@ -1943,6 +1943,12 @@ tbody tr:last-child td { border-bottom: none; }
   font-weight: 600;
 }
 
+.events-live-item-ack {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
 .events-live-item-location {
   font-size: 0.78rem;
   color: var(--muted);

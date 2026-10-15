@@ -8,6 +8,7 @@ import {
   isContingencyCode,
   statusLabel,
   urgencyClass,
+  viewAckLabel,
 } from '../../pages/admin/live-events-types';
 
 type EventFilter = 'ALL' | 'PANIC' | 'HEALTH';
@@ -222,6 +223,11 @@ export function EventsLiveSidebar({
                       </span>
                     )}
                   </div>
+                  {viewAckLabel(event) && (
+                    <div className="events-live-item-ack" title="Visualizar nao e reconhecer (S2.P1)">
+                      {viewAckLabel(event)}
+                    </div>
+                  )}
                   <div className="events-live-item-user">
                     <span>
                       {event.publicCode && (

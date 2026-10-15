@@ -118,7 +118,9 @@ export class PanicPushReminderWorkerService implements OnModuleInit, OnModuleDes
     const owner = { name: event.user.name, phone: event.user.phone };
 
     for (const tokenRow of expoTokens) {
-      const readReceipt = await this.prisma.panicEventReadReceipt.findUnique({
+      // S2.P1 (SUG-025): so a resposta declarada (reconhecer ou recusar) encerra os lembretes;
+      // quem apenas abriu a tela continua sendo chamado.
+      const answered = await this.prisma.panicEventAcknowledge.findUnique({
         where: {
           panicEventId_contactUserId: {
             panicEventId: event.id,
@@ -127,7 +129,7 @@ export class PanicPushReminderWorkerService implements OnModuleInit, OnModuleDes
         },
         select: { id: true },
       });
-      if (readReceipt) continue;
+      if (answered) continue;
 
       const sentCount = await this.prisma.panicNotificationLog.count({
         where: {

@@ -553,6 +553,10 @@ model PanicEvent {
   roomOpenedAt        DateTime? @map("room_opened_at")
   roomOpenedByUserId  String?   @map("room_opened_by_user_id")
   recognizedAt        DateTime? @map("recognized_at")
+  /// S2.P1 (SUG-025): quem reconheceu (contato ou operador). Visualizar NAO altera status.
+  recognizedById      String?   @map("recognized_by_id")
+  firstViewedAt       DateTime? @map("first_viewed_at")
+  firstViewedById     String?   @map("first_viewed_by_id")
   closedAt            DateTime? @map("closed_at")
   /// I3.P3 — protocolo SAMU após importação TARM
   samuProtocol        String?   @map("samu_protocol")

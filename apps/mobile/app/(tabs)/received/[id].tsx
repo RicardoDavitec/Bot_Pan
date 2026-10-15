@@ -21,6 +21,8 @@ export default function ReceivedDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [readError, setReadError] = useState('');
+  const [answering, setAnswering] = useState(false);
+  const [myAnswer, setMyAnswer] = useState<'ACKNOWLEDGED' | 'REJECTED' | null>(null);
   const [audioLoading, setAudioLoading] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const soundRef = useRef<Audio.Sound | null>(null);
@@ -44,14 +46,20 @@ export default function ReceivedDetailScreen() {
     }
   }
 
-  async function markEventAsRead(eventId: string) {
+  // S2.P1 (SUG-025): abrir a tela so registra a visualizacao; reconhecer e uma declaracao explicita.
+  async function answerAlert(eventId: string, answer: 'ACKNOWLEDGED' | 'REJECTED') {
+    setAnswering(true);
     try {
-      await panicEvents.markRead(eventId);
+      await panicEvents.acknowledgeAlert(eventId, answer);
       setReadError('');
-      setEvent((prev) => (prev ? { ...prev, status: 'ACKNOWLEDGED' } : prev));
+      setMyAnswer(answer);
+      const refreshed = await loadReceivedEvent(eventId).catch(() => null);
+      if (refreshed) setEvent(refreshed);
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
-      setReadError(message || 'Falha ao confirmar leitura do alerta.');
+      setReadError(message || 'Falha ao enviar sua resposta.');
+    } finally {
+      setAnswering(false);
     }
   }
 
@@ -68,6 +76,7 @@ export default function ReceivedDetailScreen() {
       .then(([loadedEvent, peers]) => {
         setEvent(loadedEvent);
         setCoContacts(peers);
+        void panicEvents.markRead(normalizedId).catch(() => undefined);
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
@@ -214,11 +223,28 @@ export default function ReceivedDetailScreen() {
             </View>
           );
         })()}
-        {readError ? <Text style={styles.readError}>Falha ao confirmar leitura: {readError}</Text> : null}
-        {event.status === 'OPEN' ? (
-          <TouchableOpacity style={styles.readButton} onPress={() => markEventAsRead(normalizedId!)}>
-            <Text style={styles.readButtonText}>Confirmar que estou ciente do alerta</Text>
-          </TouchableOpacity>
+        {readError ? <Text style={styles.readError}>Falha ao enviar resposta: {readError}</Text> : null}
+        {myAnswer === 'ACKNOWLEDGED' ? (
+          <Text style={styles.answerNote}>Voce avisou que esta indo ajudar.</Text>
+        ) : myAnswer === 'REJECTED' ? (
+          <Text style={styles.answerNote}>Voce avisou que nao pode atender. A central foi acionada.</Text>
+        ) : event.status === 'OPEN' || event.status === 'ACKNOWLEDGED' ? (
+          <>
+            <TouchableOpacity
+              style={[styles.readButton, answering && { opacity: 0.6 }]}
+              disabled={answering}
+              onPress={() => answerAlert(normalizedId!, 'ACKNOWLEDGED')}
+            >
+              <Text style={styles.readButtonText}>Estou indo ajudar</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.rejectButton, answering && { opacity: 0.6 }]}
+              disabled={answering}
+              onPress={() => answerAlert(normalizedId!, 'REJECTED')}
+            >
+              <Text style={styles.rejectButtonText}>Nao posso atender agora</Text>
+            </TouchableOpacity>
+          </>
         ) : null}
         {hasValidCoords && (
           <TouchableOpacity
@@ -326,6 +352,16 @@ const styles = StyleSheet.create({
   },
   error: { ...typography.body, color: colors.error, textAlign: 'center' },
   readError: { ...typography.bodySmall, color: colors.error, marginTop: spacing.sm },
+  answerNote: { ...typography.bodySmall, color: colors.text, fontWeight: '600', marginTop: spacing.md },
+  rejectButton: {
+    marginTop: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.error,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+  },
+  rejectButtonText: { ...typography.body, color: colors.error, fontWeight: '700' },
   readButton: {
     marginTop: spacing.md,
     paddingVertical: 12,

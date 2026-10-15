@@ -28,6 +28,8 @@ const panicEventSelect = {
   subEvent: true,
   status: true,
   recognizedAt: true,
+  recognizedById: true,
+  firstViewedAt: true,
   closedAt: true,
   eventType: true,
   triggerMode: true,
@@ -462,7 +464,15 @@ export class PanicEventsService {
   async markAsRead(contactUserId: string, panicEventId: string) {
     const panicEvent = await this.prisma.panicEvent.findUnique({
       where: { id: panicEventId },
-      select: { id: true, userId: true, status: true, eventType: true, triggerMode: true },
+      select: {
+        id: true,
+        userId: true,
+        status: true,
+        eventType: true,
+        triggerMode: true,
+        firstViewedAt: true,
+        firstViewedById: true,
+      },
     });
 
     if (!panicEvent) {
@@ -501,14 +511,12 @@ export class PanicEventsService {
       },
     });
 
-    const shouldAcknowledge = panicEvent.status === 'OPEN';
-
+    // S2.P1 (SUG-025): visualizar nao e reconhecer. Status intocado; so a primeira visualizacao.
     const updatedEvent = await this.prisma.panicEvent.update({
       where: { id: panicEventId },
       data: {
-        // Contato visualizou o evento: sai de OPEN para ACKNOWLEDGED (sem fechar o evento).
-        status: shouldAcknowledge ? 'ACKNOWLEDGED' : panicEvent.status,
-        recognizedAt: shouldAcknowledge ? now : undefined,
+        firstViewedAt: panicEvent.firstViewedAt ?? now,
+        firstViewedById: panicEvent.firstViewedById ?? contactUserId,
       },
       select: panicEventSelect,
     });
@@ -537,10 +545,10 @@ export class PanicEventsService {
       },
     });
 
-    // Atualiza painel ao vivo (SSE) para refletir ACKNOWLEDGED/leituras em tempo real.
+    // Atualiza painel ao vivo (SSE) para refletir a visualizacao em tempo real.
     this.emitLiveEvent(updatedEvent);
 
-    // Push reverso ao dono do evento: notifica que o contato reconheceu o alerta.
+    // Push reverso ao dono do evento: avisa que o contato visualizou o alerta.
     this.notifyOwnerOfReadReceipt(panicEvent.userId, contact.contactUser.name, panicEvent.triggerMode, panicEventId).catch(() => {});
 
     return receipt;
@@ -564,10 +572,10 @@ export class PanicEventsService {
       if (expoTokens.length === 0) return;
 
       const isCamouflage = triggerMode === 'CAMOUFLAGE';
-      const title = isCamouflage ? 'Atualizacao do pedido' : 'Alerta reconhecido';
+      const title = isCamouflage ? 'Atualizacao do pedido' : 'Alerta visualizado';
       const body = isCamouflage
         ? 'A sua pizza esta a caminho!'
-        : `${contactName} reconheceu o seu alerta.`;
+        : `${contactName} visualizou o seu alerta.`;
 
       const messages = expoTokens.map((token) => ({
         to: token,
@@ -608,6 +616,7 @@ export class PanicEventsService {
       data: {
         status: shouldAcknowledge ? 'ACKNOWLEDGED' : panicEvent.status,
         recognizedAt: shouldAcknowledge ? now : undefined,
+        recognizedById: shouldAcknowledge ? adminUserId : undefined,
       },
       select: panicEventSelect,
     });
@@ -924,7 +933,7 @@ export class PanicEventsService {
   async acknowledgeAlert(contactUserId: string, panicEventId: string, status: 'ACKNOWLEDGED' | 'REJECTED' = 'ACKNOWLEDGED') {
     const panicEvent = await this.prisma.panicEvent.findUnique({
       where: { id: panicEventId },
-      select: { id: true, userId: true, status: true, createdAt: true },
+      select: { id: true, userId: true, status: true, createdAt: true, eventType: true, recognizedById: true },
     });
 
     if (!panicEvent) {
@@ -970,15 +979,29 @@ export class PanicEventsService {
       },
     });
 
+    // S2.P1 (SUG-025): esta rota e a autoridade unica do contato sobre ACKNOWLEDGED.
     if (panicEvent.status === 'OPEN' && status === 'ACKNOWLEDGED') {
       await this.prisma.panicEvent.update({
         where: { id: panicEventId },
         data: {
           status: 'ACKNOWLEDGED',
           recognizedAt: now,
+          recognizedById: contactUserId,
         },
       });
     }
+
+    let escalated = false;
+    if (status === 'REJECTED') {
+      escalated = await this.handleContactRejection(panicEvent, contactUserId);
+    }
+
+    await this.auditService.create(contactUserId, {
+      action: status === 'REJECTED' ? 'panic_event_rejected_by_contact' : 'panic_event_acknowledged_by_contact',
+      entityType: panicEvent.eventType === 'HEALTH' ? 'HealthEvent' : 'PanicEvent',
+      entityId: panicEventId,
+      metadata: { ownerUserId: panicEvent.userId, responseTimeS, status, escalated },
+    });
 
     // Notifica que houve reconhecimento
     const updatedEvent = await this.prisma.panicEvent.findUnique({
@@ -996,6 +1019,47 @@ export class PanicEventsService {
       acknowledgedAt: acknowledge.acknowledgedAt,
       responseTimeS: acknowledge.responseTimeS,
     };
+  }
+
+  /**
+   * S2.P1: recusa sem nenhum outro contato reconhecendo devolve o evento a OPEN (se o reconhecimento
+   * nao veio do operador) e escala ao operador. Retorna true quando escalou.
+   */
+  private async handleContactRejection(
+    panicEvent: { id: string; status: string; eventType: string; recognizedById: string | null },
+    contactUserId: string,
+  ): Promise<boolean> {
+    const otherAcks = await this.prisma.panicEventAcknowledge.count({
+      where: { panicEventId: panicEvent.id, status: 'ACKNOWLEDGED', NOT: { contactUserId } },
+    });
+    if (otherAcks > 0) return false;
+
+    if (panicEvent.status === 'ACKNOWLEDGED') {
+      const byStaffOrOther = panicEvent.recognizedById !== null && panicEvent.recognizedById !== contactUserId;
+      if (byStaffOrOther) return false;
+      await this.prisma.panicEvent.update({
+        where: { id: panicEvent.id },
+        data: { status: 'OPEN', recognizedAt: null, recognizedById: null },
+      });
+    } else if (panicEvent.status !== 'OPEN') {
+      return false;
+    }
+
+    await (this.prisma as any).panicEscalationLog.create({
+      data: {
+        panicEventId: panicEvent.id,
+        eventType: panicEvent.eventType,
+        channel: 'INTERNAL',
+        stage: 'ALL_CONTACTS_REJECTED',
+        slaSeconds: 0,
+        scheduledFor: new Date(),
+        executedAt: new Date(),
+        status: 'READY_FOR_FALLBACK',
+        details: { nextChannel: 'OPERATOR', reason: 'all_contacts_rejected', rejectedBy: contactUserId },
+      },
+    });
+    this.logger.warn(`Evento ${panicEvent.id}: todos os contatos recusaram; escalado ao operador`);
+    return true;
   }
 
   async markImportedBySamu(

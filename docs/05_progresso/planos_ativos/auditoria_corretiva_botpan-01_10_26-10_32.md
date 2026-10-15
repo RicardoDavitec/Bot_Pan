@@ -122,7 +122,7 @@ com arquivo e trecho de codigo de origem.
 | S1.P6 | accountStatus no acionamento (SUG-029)         | [x]    | 2026-10-09 13:00 | 2026-10-09 18:00 |
 | S1.P7 | publicCode atomico (SUG-030)                   | [x]    | 2026-10-10 09:00 | 2026-10-10 18:00 |
 | S2    | Onda 2 - Integridade do alerta                 | [~]    | 2026-10-13 09:00 | 2026-10-24 18:00 |
-| S2.P1 | Visualizar != reconhecer (SUG-025)             | [ ]    | 2026-10-13 09:00 | 2026-10-15 18:00 |
+| S2.P1 | Visualizar != reconhecer (SUG-025)             | [x]    | 2026-10-13 09:00 | 2026-10-15 18:00 |
 | S2.P2 | getNotificationStatus honesto (SUG-026)        | [ ]    | 2026-10-16 09:00 | 2026-10-17 18:00 |
 | S2.P3 | IMPORTADO nao fecha a sala (SUG-027)           | [ ]    | 2026-10-20 09:00 | 2026-10-21 13:00 |
 | S2.P4 | Imutabilidade da origem (SUG-031)              | [ ]    | 2026-10-21 13:00 | 2026-10-22 18:00 |
@@ -343,9 +343,23 @@ com arquivo e trecho de codigo de origem.
   mic + guia Xiaomi/Poco (alarme com app morto — fatia absorvida do plano OEM).
   Detalhe: `[anexos/S2_integridade_alerta-01_10_26.md](./anexos/S2_integridade_alerta-01_10_26.md)` ·
   OEM S2.P8: `[anexos/OEM_alarme_background-14_10_26.md](./anexos/OEM_alarme_background-14_10_26.md)`
-  - [ ] **S2.P1** Visualizar != reconhecer (SUG-025)
+  - [x] **S2.P1** Visualizar != reconhecer (SUG-025)
+    <!-- glpi: plan_start="2026-10-15 08:05:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:05:00" real_end="2026-10-15 08:40:00" temporal_source="manual" -->
     Criterio: `markAsRead` nao toca `status`, grava `firstViewedAt`; `acknowledgeAlert` e autoridade unica
     sobre ACKNOWLEDGED; `REJECTED` sem outro ack rebaixa para OPEN e escala ao operador.
+    Entrega: migration `20261015090000_s2p1_first_viewed` (`first_viewed_at`, `first_viewed_by_id`,
+    `recognized_by_id`; backfill da primeira leitura). `markAsRead` grava so a visualizacao; push ao
+    titular diz "visualizou" (nao "reconheceu"). `acknowledgeAlert` grava `recognizedById`, audita
+    (`panic_event_acknowledged_by_contact` / `_rejected_by_contact`, faltava) e, na recusa sem outro
+    contato reconhecendo, devolve a OPEN e registra `panicEscalationLog` `ALL_CONTACTS_REJECTED`
+    (`READY_FOR_FALLBACK`). Reconhecimento do operador (`acknowledgeByAdmin` grava `recognizedById`)
+    nao e desfeito por recusa de contato; eventos legados sem autor voltam a OPEN. Mesmo defeito nos
+    workers: SLA parava com qualquer leitura e lembrete push parava para quem so abriu a tela; agora
+    SLA para so com ACK declarado e lembrete para so com resposta (ACK ou recusa). APK: abrir a tela
+    registra visualizacao; botoes "Estou indo ajudar" / "Nao posso atender agora" (antes "Confirmar que
+    estou ciente" marcava ACKNOWLEDGED). Painel: "Visualizado hh:mm · NAO RECONHECIDO" / "Reconhecido
+    hh:mm" na sidebar ao vivo (o `PainelEventos.tsx` do anexo nao existe). Spec
+    `panic-ack-semantics.spec.ts` (7 casos); jest 232/232; tsc backend/web/mobile sem erro novo.
   - [ ] **S2.P2** getNotificationStatus honesto (SUG-026)
     Criterio: `received: true` literal removido; `deliveryStatus` derivado dos logs; UI mostra falha por
     canal e orienta ligar 190 ou 192.
