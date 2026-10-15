@@ -130,13 +130,13 @@ com arquivo e trecho de codigo de origem.
 | S2.P6 | Worker de escalonamento SLA (SUG-039)          | [x]    | 2026-10-23 13:00 | 2026-10-24 13:00 |
 | S2.P7 | SSE multi-replica (SUG-009)                    | [x]    | 2026-10-24 13:00 | 2026-10-24 18:00 |
 | S2.P8 | Hotfix mic + Guia Xiaomi (alarme app morto) | [x]    | 2026-10-14 12:39 | 2026-10-17 18:00 |
-| S3    | Onda 3 - Governanca e LGPD                     | [~]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
+| S3    | Onda 3 - Governanca e LGPD                     | [x]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
 | S3.P1 | Historico anterior ao vinculo (SUG-028)        | [x]    | 2026-10-27 09:00 | 2026-10-28 18:00 |
 | S3.P2 | Default PENDING e aprovacao (SUG-007)          | [x]    | 2026-10-29 09:00 | 2026-10-30 18:00 |
 | S3.P3 | email/cpf opcionais (SUG-012)                  | [x]    | 2026-11-03 09:00 | 2026-11-04 18:00 |
 | S3.P4 | Consentimento e retencao (SUG-022/023)         | [x]    | 2026-11-05 09:00 | 2026-11-06 18:00 |
 | S3.P5 | Auditoria com origem (SUG-024)                 | [x]    | 2026-11-07 09:00 | 2026-11-07 18:00 |
-| S4    | Onda 4 - Coerencia codigo x doc                | [~]    | 2026-11-10 09:00 | 2026-11-21 18:00 |
+| S4    | Onda 4 - Coerencia codigo x doc                | [x]    | 2026-11-10 09:00 | 2026-11-21 18:00 |
 | S4.P1 | Publicar DOMINIO_REGRAS_NEGOCIO.md             | [x]    | 2026-11-10 09:00 | 2026-11-12 18:00 |
 | S4.P2 | Reescrever ARQUITETURA.md                      | [x]    | 2026-11-13 09:00 | 2026-11-14 18:00 |
 | S4.P3 | recognizedAt -> acknowledgedAt (SUG-015)       | [x]    | 2026-11-17 09:00 | 2026-11-18 13:00 |
@@ -495,7 +495,9 @@ com arquivo e trecho de codigo de origem.
 
 ### S3 - Onda 3 - Governanca, privacidade e LGPD
 
-- [~] **S3** Governanca, privacidade e LGPD
+- [x] **S3** Governanca, privacidade e LGPD
+  Aceite 15/10/2026 14:42: `deploy-s3s4-auditoria.sh` no servidor sem falhas (20 checagens OK) e teste manual
+  do PO com APK novo e painel: P1..P5 operacionais.
   Fechar o vazamento retroativo de historico e de dado sensivel para contatos recem-vinculados, instituir
   trilha de aprovacao de conta, destravar o cadastro assistido de pessoas sem e-mail ou CPF, e
   instrumentar consentimento, retencao e auditoria com origem - insumos diretos do RIPD.
@@ -559,7 +561,9 @@ com arquivo e trecho de codigo de origem.
 
 ### S4 - Onda 4 - Coerencia codigo x documentacao
 
-- [~] **S4** Coerencia codigo x documentacao
+- [x] **S4** Coerencia codigo x documentacao
+  Aceite 15/10/2026 14:42: `deploy-s3s4-auditoria.sh` no servidor sem falhas e teste manual do PO:
+  P1..P10 operacionais (inclui P7..P10, decisoes do PO de 15/10).
   Transformar as RN extraidas do codigo em fonte de verdade unica, reescrever a arquitetura para os 17
   dominios reais, padronizar nomenclatura e eliminar numeros magicos e tipos divergentes.
   Aceite: `DOMINIO_REGRAS_NEGOCIO.md` publicado e referenciado pelos testes; `ARQUITETURA.md` cobrindo
