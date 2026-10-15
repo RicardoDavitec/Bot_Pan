@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   Logger,
   MessageEvent,
   Param,
@@ -36,6 +37,7 @@ import { Scopes } from '../auth/scopes.decorator';
 import { CreatePanicEventDto, CreateSubEventDto, AcknowledgeAlertDto, SamuImportDto } from './dto';
 import { PanicEventsService } from './panic-events.service';
 import { PanicEventRoomService } from './panic-event-room.service';
+import { LiveEventBusService } from './live-event-bus.service';
 import { AudioViewer, PanicAudioService } from './panic-audio.service';
 import {
   PANIC_AUDIO_MAX_BYTES,
@@ -65,6 +67,7 @@ export class PanicEventsController {
     private readonly panicEventsService: PanicEventsService,
     private readonly room: PanicEventRoomService,
     private readonly panicAudio: PanicAudioService,
+    private readonly liveBus: LiveEventBusService,
   ) {}
 
   @Post()
@@ -146,10 +149,18 @@ export class PanicEventsController {
   }
 
   @Sse('stream')
-  @ApiOperation({ summary: 'Stream SSE de novos eventos de pânico/saúde em tempo real' })
-  stream(): Observable<MessageEvent> {
-    return this.panicEventsService.events$.pipe(
-      map((event) => ({ data: event }) as MessageEvent),
+  @UseGuards(RolesGuard)
+  @Roles('OPERADOR', 'ADMIN_MASTER')
+  @Scopes('events:read')
+  @ApiOperation({ summary: 'Stream SSE de eventos em tempo real (replay por Last-Event-ID)' })
+  stream(
+    @Headers('last-event-id') lastEventIdHeader?: string,
+    @Query('lastEventId') lastEventIdQuery?: string,
+  ): Observable<MessageEvent> {
+    // EventSource recriado pelo painel perde o header; a query cobre a reconexao manual.
+    const lastEventId = Number(lastEventIdHeader ?? lastEventIdQuery);
+    return this.liveBus.stream(Number.isFinite(lastEventId) && lastEventId > 0 ? lastEventId : 0).pipe(
+      map((msg) => ({ ...(msg.seq != null ? { id: String(msg.seq) } : {}), data: msg.data }) as MessageEvent),
     );
   }
 

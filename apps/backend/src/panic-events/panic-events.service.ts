@@ -1,7 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { randomUUID } from 'crypto';
-import { Subject } from 'rxjs';
 import { resolveEmergencyContactPhone } from '../common/phone.util';
 import { PrismaService } from '../prisma/prisma.service';
 import { canTriggerOwnAlert, isCuidador } from '../auth/profile';
@@ -20,6 +19,7 @@ import { ClockSkewResult, resolveCapturedAt } from './clock-skew.util';
 import { deriveContactDelivery } from './notification-delivery.util';
 import { assessCoherence } from './geo-coherence.util';
 import { panicAudioApiPath } from './panic-audio.paths';
+import { LiveEventBusService } from './live-event-bus.service';
 
 const panicEventSelect = {
   id: true,
@@ -81,7 +81,6 @@ const panicEventSelectWithUser = {
 @Injectable()
 export class PanicEventsService {
   private readonly logger = new Logger(PanicEventsService.name);
-  readonly events$ = new Subject<Record<string, unknown>>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -89,6 +88,7 @@ export class PanicEventsService {
     private readonly smsNotificationService: SmsNotificationService,
     private readonly emergencyExpoPush: EmergencyExpoPushService,
     private readonly room: PanicEventRoomService,
+    private readonly liveBus?: LiveEventBusService,
   ) {}
 
   async create(userId: string, dto: CreatePanicEventDto, audioFilename?: string) {
@@ -1326,7 +1326,7 @@ export class PanicEventsService {
 
   private emitLiveEvent(event: Record<string, unknown> | null | undefined) {
     if (!event) return;
-    this.events$.next({
+    void this.liveBus?.publish({
       ...event,
       locationTrail: this.normalizeLocationTrail(event.locationTrail),
     });

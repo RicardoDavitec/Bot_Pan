@@ -128,7 +128,7 @@ com arquivo e trecho de codigo de origem.
 | S2.P4 | Imutabilidade da origem (SUG-031)              | [x]    | 2026-10-21 13:00 | 2026-10-22 18:00 |
 | S2.P5 | Auditoria e coerencia fisica (SUG-037)         | [x]    | 2026-10-23 09:00 | 2026-10-23 13:00 |
 | S2.P6 | Worker de escalonamento SLA (SUG-039)          | [x]    | 2026-10-23 13:00 | 2026-10-24 13:00 |
-| S2.P7 | SSE multi-replica (SUG-009)                    | [ ]    | 2026-10-24 13:00 | 2026-10-24 18:00 |
+| S2.P7 | SSE multi-replica (SUG-009)                    | [x]    | 2026-10-24 13:00 | 2026-10-24 18:00 |
 | S2.P8 | Hotfix mic + Guia Xiaomi (alarme app morto) | [~]    | 2026-10-14 12:39 | 2026-10-17 18:00 |
 | S3    | Onda 3 - Governanca e LGPD                     | [ ]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
 | S3.P1 | Historico anterior ao vinculo (SUG-028)        | [ ]    | 2026-10-27 09:00 | 2026-10-28 18:00 |
@@ -419,9 +419,22 @@ com arquivo e trecho de codigo de origem.
     escalam (os 49 OPEN de teste do S1 nao disparam). Corrigido de quebra: a ligacao de voz so era
     avaliada no mesmo ciclo do `SLA_DUE` e nunca disparava depois. `sendEntries` devolve quantas
     mensagens o Expo aceitou. Spec `escalation-policy.spec.ts` (9 casos).
-  - [ ] **S2.P7** SSE multi-replica (SUG-009)
+  - [x] **S2.P7** SSE multi-replica (SUG-009)
+    <!-- glpi: plan_start="2026-10-15 08:15:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:15:00" real_end="2026-10-15 08:17:39" temporal_source="manual" -->
     Criterio: barramento `LISTEN/NOTIFY` do PostgreSQL ou Redis Pub/Sub; `Last-Event-ID`; polling de
     reconciliacao de 30 s no painel.
+    Entrega: barramento no PostgreSQL por **outbox** (`live_event_outbox`, migration
+    `20261015120000_s2p7_live_event_outbox`) em vez de LISTEN/NOTIFY: o backend nao tem o driver `pg`
+    e o Prisma nao faz LISTEN; a outbox da replay de graca. `LiveEventBusService`: `publish` grava e
+    emite local na hora (outbox fora = so local, nunca perde); outras replicas leem por polling de 1 s
+    (`LIVE_BUS_POLL_MS`, janela de 30 s com dedupe, cobre commit fora de ordem); `id` bigserial = SSE
+    `id` = `Last-Event-ID` global (header ou `?lastEventId=`, pois o painel recria o EventSource);
+    retencao 10 min (`LIVE_BUS_RETENTION_S`), purga a cada 60 s. Painel (mapa ao vivo e eventos):
+    guarda o ultimo id, reenvia na reconexao, reconcilia `GET /panic-events/admin?limit=50` a cada 30 s
+    (so alarma OPEN desconhecido com ate 10 min). **Seguranca:** `GET /panic-events/stream` aceitava
+    qualquer usuario autenticado (titular via todos os eventos com CPF); agora `@Roles('OPERADOR',
+    'ADMIN_MASTER')` + `events:read` (APK nao usa o stream). SQL validado no banco com ROLLBACK.
+    Spec `live-event-bus.spec.ts` (5 casos); jest 263/263; tsc backend/web ok.
   - [~] **S2.P8** Hotfix mic + Guia Xiaomi (alarme do contato com app morto)
     Decisao PO 14/10/2026: **B parcial** — absorver S0 + Guia Xiaomi aqui; restante OEM fica na Linha 6
     concorrente [`protecao_oem_alarme_background-14_10_26-11_51.md`](./protecao_oem_alarme_background-14_10_26-11_51.md).

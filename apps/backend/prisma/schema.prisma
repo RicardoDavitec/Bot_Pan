@@ -542,6 +542,17 @@ model PanicCodeCounter {
   @@map("panic_code_counter")
 }
 
+/// S2.P7 (SUG-009): barramento SSE entre replicas (outbox); `id` e o Last-Event-ID.
+model LiveEventOutbox {
+  id        BigInt   @id @default(autoincrement())
+  origin    String
+  payload   Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@map("live_event_outbox")
+}
+
 model PanicEvent {
   id                  String    @id @default(uuid())
   publicCode          String?   @unique @map("public_code")

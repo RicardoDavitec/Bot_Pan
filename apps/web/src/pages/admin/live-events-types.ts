@@ -90,3 +90,12 @@ export function triggerOriginLabel(event: LiveEvent): string | null {
   const coords = `${event.triggerLatitude.toFixed(5)}, ${event.triggerLongitude.toFixed(5)}`;
   return place ? `${place} (${coords})` : coords;
 }
+
+/** S2.P7: reconciliacao so alarma evento OPEN recente que o stream perdeu; o resto entra calado. */
+export const RECONCILE_ALARM_WINDOW_MS = 10 * 60_000;
+
+export function shouldAlarmOnReconcile(event: { status: string; createdAt: string }, now = Date.now()): boolean {
+  if (event.status !== 'OPEN') return false;
+  const created = Date.parse(event.createdAt);
+  return Number.isFinite(created) && now - created <= RECONCILE_ALARM_WINDOW_MS;
+}

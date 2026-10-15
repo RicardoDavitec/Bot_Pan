@@ -22,7 +22,7 @@ import {
   mapPoiFlagsFromSettings,
   type MapPoiFlags,
 } from '../../lib/google-map-poi-styles';
-import { LiveEvent, canAdminAcknowledgeStatus, statusLabel } from './live-events-types';
+import { LiveEvent, canAdminAcknowledgeStatus, shouldAlarmOnReconcile, statusLabel } from './live-events-types';
 import { EventsLiveSamuColumn } from '../../components/samu/events-live-samu-column';
 import { useSamuCapabilities } from '../../hooks/use-samu-capabilities';
 
@@ -149,6 +149,7 @@ type PersistedLiveEventsUiState = {
 const MAX_EVENTS = 50;
 const RECONNECT_DELAY_MS = 5000;
 const MAX_RECONNECTS = 3;
+const RECONCILE_INTERVAL_MS = 30_000;
 const REF_CENTER = { lat: -20.5386, lng: -47.4008 };
 const UI_STATE_SESSION_KEY = 'events_live_ui_state_v3';
 
@@ -306,9 +307,20 @@ export function EventsMapPage() {
 
   const reconnectCount = useRef(0);
   const esRef = useRef<EventSource | null>(null);
+  /** S2.P7: replay do que chegou enquanto o stream estava caido. */
+  const lastEventIdRef = useRef<string | null>(null);
   const stationsEsRef = useRef<EventSource | null>(null);
   const [stationsSseConnected, setStationsSseConnected] = useState(false);
   const knownEventIdsRef = useRef<Set<string>>(new Set());
+
+  function reconcile(data: LiveEvent[]) {
+    for (const item of data) {
+      if (!knownEventIdsRef.current.has(item.id) && !shouldAlarmOnReconcile(item)) {
+        knownEventIdsRef.current.add(item.id);
+      }
+      ingestEvent(item);
+    }
+  }
 
   function ingestEvent(rawEvent: LiveEvent) {
     const event: LiveEvent = {
@@ -458,7 +470,8 @@ export function EventsMapPage() {
 
       const token = accessToken;
       if (!token) return;
-      const url = `/api/panic-events/stream?token=${encodeURIComponent(token)}`;
+      const resume = lastEventIdRef.current ? `&lastEventId=${encodeURIComponent(lastEventIdRef.current)}` : '';
+      const url = `/api/panic-events/stream?token=${encodeURIComponent(token)}${resume}`;
       const es = new EventSource(url);
       esRef.current = es;
 
@@ -470,6 +483,7 @@ export function EventsMapPage() {
 
       es.onmessage = (e) => {
         try {
+          if (e.lastEventId) lastEventIdRef.current = e.lastEventId;
           const data = JSON.parse(e.data as string) as LiveEvent;
           ingestEvent(data);
         } catch {
@@ -495,6 +509,18 @@ export function EventsMapPage() {
       esRef.current?.close();
     };
   }, [accessToken]);
+
+  // S2.P7 (SUG-009): reconciliacao de 30 s mesmo com SSE ativo; evento perdido entra e dispara alarme.
+  useEffect(() => {
+    if (!accessToken || historyFilter !== 'live') return;
+    const id = setInterval(() => {
+      apiClient
+        .request<LiveEvent[]>('/panic-events/admin?limit=50')
+        .then((data) => reconcile(data))
+        .catch(() => undefined);
+    }, RECONCILE_INTERVAL_MS);
+    return () => clearInterval(id);
+  }, [accessToken, apiClient, historyFilter]);
 
   useEffect(() => {
     if (!fallbackPolling) return;

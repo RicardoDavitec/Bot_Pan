@@ -5,6 +5,7 @@ import { useLiveEventAlarm } from '../../admin/use-live-event-alarm';
 import { EmergencyAlarmBanner } from '../../components/admin/emergency-alarm-banner';
 import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 import { uiGlyph } from '../../lib/ui-glyphs';
+import { shouldAlarmOnReconcile } from './live-events-types';
 
 type LiveEvent = {
   id: string;
@@ -23,6 +24,7 @@ type LiveEvent = {
 const MAX_EVENTS = 50;
 const RECONNECT_DELAY_MS = 5000;
 const MAX_RECONNECTS = 3;
+const RECONCILE_INTERVAL_MS = 30_000;
 
 function eventTypeLabel(type: string) {
   if (type === 'HEALTH') return { label: 'Saúde', cls: 'badge-pending' };
@@ -52,7 +54,18 @@ export function AdminEventsPage() {
   } = useLiveEventAlarm();
   const reconnectCount = useRef(0);
   const esRef = useRef<EventSource | null>(null);
+  /** S2.P7: replay do que chegou enquanto o stream estava caido. */
+  const lastEventIdRef = useRef<string | null>(null);
   const knownEventIdsRef = useRef<Set<string>>(new Set());
+
+  function reconcile(data: LiveEvent[]) {
+    for (const item of data) {
+      if (!knownEventIdsRef.current.has(item.id) && !shouldAlarmOnReconcile(item)) {
+        knownEventIdsRef.current.add(item.id);
+      }
+      ingestEvent(item);
+    }
+  }
 
   function ingestEvent(event: LiveEvent) {
     const alreadyKnown = knownEventIdsRef.current.has(event.id);
@@ -85,7 +98,8 @@ export function AdminEventsPage() {
       if (!token) {
         return;
       }
-      const url = `/api/panic-events/stream?token=${encodeURIComponent(token)}`;
+      const resume = lastEventIdRef.current ? `&lastEventId=${encodeURIComponent(lastEventIdRef.current)}` : '';
+      const url = `/api/panic-events/stream?token=${encodeURIComponent(token)}${resume}`;
       const es = new EventSource(url);
       esRef.current = es;
 
@@ -97,6 +111,7 @@ export function AdminEventsPage() {
 
       es.onmessage = (e) => {
         try {
+          if (e.lastEventId) lastEventIdRef.current = e.lastEventId;
           const data = JSON.parse(e.data as string) as LiveEvent;
           ingestEvent(data);
         } catch (_) {}
@@ -122,6 +137,23 @@ export function AdminEventsPage() {
       }
       esRef.current?.close();
     };
+  }, [accessToken]);
+
+  // S2.P7 (SUG-009): reconciliacao de 30 s mesmo com SSE ativo; evento perdido entra e dispara alarme.
+  useEffect(() => {
+    if (!accessToken) return;
+    const id = setInterval(async () => {
+      try {
+        const res = await fetch('/api/panic-events/admin?limit=50', {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        if (res.ok) {
+          const data = (await res.json()) as LiveEvent[];
+          reconcile(data);
+        }
+      } catch (_) {}
+    }, RECONCILE_INTERVAL_MS);
+    return () => clearInterval(id);
   }, [accessToken]);
 
   useEffect(() => {
