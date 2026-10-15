@@ -163,7 +163,7 @@ export class CaregiversService {
     return mapCaregiver(profile);
   }
 
-  async create(dto: CreateCaregiverDto) {
+  async create(dto: CreateCaregiverDto, actorId?: string) {
     const schedules = this.normalizeSchedules(dto.schedules ?? []);
     this.validateSchedules(schedules);
     const healthUserIds = this.normalizeHealthUserIds(dto.healthUserIds);
@@ -183,6 +183,7 @@ export class CaregiversService {
           passwordHash,
           role: 'CUIDADOR',
           accountStatus: dto.active === false ? 'INACTIVE' : 'ACTIVE',
+          ...(dto.active !== false && actorId ? { approvedById: actorId, approvedAt: new Date() } : {}),
           passwordChangedAt: new Date(),
           mustChangePassword: true,
           registrationSource: 'ASSISTED_PANEL',

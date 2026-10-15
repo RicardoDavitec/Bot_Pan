@@ -120,9 +120,10 @@ export class AuthService {
     const cpf = normalizeCpf(dto.cpf);
     const role = this.signupRole(dto);
     const service = serviceForRole(role, dto.service);
-    const isPublicSignup = (dto.registrationSource ?? 'SELF_REGISTERED') === 'SELF_REGISTERED';
-    const startsActive = !isPublicSignup || this.publicSignupStartsActive(role, service);
-    const phone = this.signupPhone(dto, role, isPublicSignup);
+    // S3.P2 (SUG-007): rota publica nunca nasce ACTIVE pela origem declarada; so pela politica
+    // de autoaprovacao de PANIC configurada pelo staff (auditada como account_auto_approved).
+    const startsActive = this.publicSignupStartsActive(role, service);
+    const phone = this.signupPhone(dto, role, true);
 
     const existingEmail = await this.findUserByEmail(email);
     const existingCpf = await this.prisma.user.findUnique({ where: { cpf } });
@@ -143,6 +144,7 @@ export class AuthService {
       service,
       contact: contactForRole(role),
       accountStatus: startsActive ? ('ACTIVE' as const) : ('PENDING' as const),
+      approvedAt: startsActive ? new Date() : null,
       registrationSource: dto.registrationSource ?? 'SELF_REGISTERED',
       mustChangePassword: false,
       signupJustification: dto.signupJustification?.trim() || null,
@@ -172,6 +174,19 @@ export class AuthService {
       throw new BadRequestException('Erro ao registrar usuário');
     }
 
+    if (startsActive) {
+      await this.prisma.auditLog
+        .create({
+          data: {
+            userId,
+            action: 'account_auto_approved',
+            entityType: 'USER',
+            entityId: userId,
+            metadata: { policy: 'autoApprovePanicSignup', role, service },
+          },
+        })
+        .catch((err: unknown) => this.logger.warn(`account_auto_approved: ${String(err)}`));
+    }
     await this.sigsCadastro.importIfEnabled(userId);
     if (dto.inviteCode?.trim()) {
       await this.contactsService.consumeInviteCode(dto.inviteCode, userId);

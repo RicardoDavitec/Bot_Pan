@@ -204,10 +204,10 @@ export class CaregiversController {
   @ApiOperation({ summary: 'Cadastra cuidador com horários semanais' })
   create(
     @Body() dto: CreateCaregiverDto,
-    @Request() req: { user: { role: string; service?: string } },
+    @Request() req: { user: { id: string; role: string; service?: string } },
   ) {
     this.assertCaregiverAdmin(req.user);
-    return this.caregiversService.create(dto);
+    return this.caregiversService.create(dto, req.user.id);
   }
 
   @Patch(':id')

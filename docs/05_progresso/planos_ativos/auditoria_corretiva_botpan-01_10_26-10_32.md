@@ -132,7 +132,7 @@ com arquivo e trecho de codigo de origem.
 | S2.P8 | Hotfix mic + Guia Xiaomi (alarme app morto) | [x]    | 2026-10-14 12:39 | 2026-10-17 18:00 |
 | S3    | Onda 3 - Governanca e LGPD                     | [~]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
 | S3.P1 | Historico anterior ao vinculo (SUG-028)        | [x]    | 2026-10-27 09:00 | 2026-10-28 18:00 |
-| S3.P2 | Default PENDING e aprovacao (SUG-007)          | [ ]    | 2026-10-29 09:00 | 2026-10-30 18:00 |
+| S3.P2 | Default PENDING e aprovacao (SUG-007)          | [x]    | 2026-10-29 09:00 | 2026-10-30 18:00 |
 | S3.P3 | email/cpf opcionais (SUG-012)                  | [ ]    | 2026-11-03 09:00 | 2026-11-04 18:00 |
 | S3.P4 | Consentimento e retencao (SUG-022/023)         | [ ]    | 2026-11-05 09:00 | 2026-11-06 18:00 |
 | S3.P5 | Auditoria com origem (SUG-024)                 | [ ]    | 2026-11-07 09:00 | 2026-11-07 18:00 |
@@ -507,9 +507,17 @@ com arquivo e trecho de codigo de origem.
     com `?limit=` (50, teto 100) e `?before=ISO`, resposta segue array (APK antigo compativel).
     Banco: 5 vinculos ATIVO, todos com `accepted_at`. Spec `received-history.spec.ts` (6 casos).
     <!-- glpi: code="S3.P1" plan_start="2026-10-15 11:25" plan_end="2026-10-15 11:28" -->
-  - [ ] **S3.P2** Default PENDING e trilha de aprovacao (SUG-007)
+  - [x] **S3.P2** Default PENDING e trilha de aprovacao (SUG-007)
     Criterio: `accountStatus @default(PENDING)`; `approvedById` e `approvedAt`; ACTIVE apenas por
     ASSISTED_PANEL ou aprovacao de staff.
+    Entregue 15/10: `@default(PENDING)` + `approvedById` (FK SetNull), `approvedAt`, `rejectedReason`
+    (migration `20261015130000_s3p2_account_approval`; legado: ultima `APPROVE_USER` do AuditLog preenche a
+    trilha, 2 de 21 contas). `initialAccountStatus`: ACTIVE so com ator staff (ASSISTED_PANEL); sem staff
+    sempre PENDING. `/auth/register` deixa de ativar por `registrationSource=OPEN_APP` (furo: qualquer um
+    pulava a moderacao); so a politica `autoApprovePanicSignup` (PO) ativa, auditada `account_auto_approved`.
+    `PATCH /users/:id/status` aceita `rejectedReason`. Cuidador assistido grava aprovador.
+    Spec `account-approval.spec.ts` (7 casos); jest 276/276; SQL validado com ROLLBACK.
+    <!-- glpi: code="S3.P2" plan_start="2026-10-15 11:29" plan_end="2026-10-15 11:30" -->
   - [ ] **S3.P3** email e cpf opcionais (SUG-012)
     Criterio: campos `String?` com unicidade parcial `WHERE ... IS NOT NULL`; `phone` como identificador
     alternativo; CPF exigido so para TITULAR.

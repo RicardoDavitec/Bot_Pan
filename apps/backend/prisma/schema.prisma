@@ -48,7 +48,11 @@ model User {
   service                UserService?
   /// Papel agregável: pode ser alvo ATIVO de EmergencyContact. CONTATO exige true (CHECK user_contato_contact_ck).
   contact                Boolean            @default(false)
-  accountStatus          AccountStatus      @default(ACTIVE) @map("account_status")
+  /// S3.P2: conta nasce PENDING; ACTIVE so por cadastro assistido de staff ou aprovacao (approvedById/approvedAt).
+  accountStatus          AccountStatus      @default(PENDING) @map("account_status")
+  approvedById           String?            @map("approved_by_id")
+  approvedAt             DateTime?          @map("approved_at")
+  rejectedReason         String?            @map("rejected_reason")
   signupJustification    String?            @map("signup_justification")
   registrationSource     RegistrationSource @default(OPEN_APP) @map("registration_source")
   phone                  String?
@@ -67,6 +71,8 @@ model User {
   sigsSearchEnabled      Boolean            @default(false) @map("sigs_search_enabled")
   createdAt              DateTime           @default(now()) @map("created_at")
 
+  approvedBy                 User?                    @relation("UserApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedUsers              User[]                   @relation("UserApprovedBy")
   emergencyContacts          EmergencyContact[]       @relation("OwnerContacts")
   panicEvents                PanicEvent[]
   devices                    Device[]

@@ -1,4 +1,4 @@
-import { IsBoolean, IsIn, IsOptional, IsString, Matches } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 import {
   ACCOUNT_STATUSES,
   USER_ROLES,
@@ -29,4 +29,9 @@ export class UpdateAccountStatusDto {
   @IsString()
   @Matches(/^\d{0,12}$/, { message: 'sigsMatricula deve conter so digitos' })
   sigsMatricula?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500, { message: 'rejectedReason deve ter no maximo 500 caracteres' })
+  rejectedReason?: string;
 }

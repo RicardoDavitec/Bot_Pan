@@ -16,10 +16,14 @@ import { normalizeEmail } from '../auth/auth-credentials.util';
 import { buildWebProfile } from '../auth/web-profile';
 import { AccountApprovalNoticeService } from '../notifications/account-approval-notice.service';
 import { CreateUserDto, UpdateUserDto } from './dto';
+import { approvalTrail, initialAccountStatus } from './account-approval';
 
 const userSelect = {
   id: true,
   name: true,
+  approvedById: true,
+  approvedAt: true,
+  rejectedReason: true,
   email: true,
   cpf: true,
   role: true,
@@ -54,7 +58,7 @@ export class UsersService {
     private readonly approvalNotice: AccountApprovalNoticeService,
   ) {}
 
-  async create(dto: CreateUserDto, actor?: ScopedUser) {
+  async create(dto: CreateUserDto, actor?: ScopedUser & { id?: string }) {
     const role: UserRole = dto.role ?? 'TITULAR';
     const service = serviceForRole(role, dto.service);
     if (actor && isStaff({ role }) && !isMaster(actor)) {
@@ -63,10 +67,12 @@ export class UsersService {
     if (actor && !isStaff({ role }) && !canActorManageTitular(actor, { role, service })) {
       throw new ForbiddenException('Sem permissao para cadastrar este perfil de titular');
     }
-    const accountStatus: AccountStatus = dto.accountStatus ?? 'ACTIVE';
+    const source = dto.registrationSource ?? 'ASSISTED_PANEL';
+    const accountStatus = initialAccountStatus(source, actor, dto.accountStatus);
+    const approvedById = accountStatus === 'ACTIVE' ? actor?.id ?? null : null;
     await this.ensureUniqueFields(dto.email, dto.cpf);
 
-    if ((dto.registrationSource ?? 'ASSISTED_PANEL') === 'ASSISTED_PANEL') {
+    if (source === 'ASSISTED_PANEL') {
       if (!dto.cep?.trim() || !dto.street?.trim() || !dto.number?.trim() || !dto.city?.trim() || !dto.state?.trim()) {
         throw new BadRequestException('Endereco completo e obrigatorio no cadastro assistido Web');
       }
@@ -86,9 +92,11 @@ export class UsersService {
         mustChangePassword: true,
         role,
         accountStatus,
+        approvedById,
+        approvedAt: approvedById ? new Date() : null,
         service,
         contact: contactForRole(role, dto.contact),
-        registrationSource: dto.registrationSource ?? 'ASSISTED_PANEL',
+        registrationSource: source,
         cep: dto.cep,
         street: dto.street,
         number: dto.number,
@@ -176,6 +184,7 @@ export class UsersService {
       contact?: boolean;
       service?: UserService;
       sigsMatricula?: string;
+      rejectedReason?: string;
     },
   ) {
     const current = await this.prisma.user.findUnique({
@@ -212,6 +221,7 @@ export class UsersService {
       where: { id },
       data: {
         accountStatus: status,
+        ...approvalTrail(status, current.accountStatus, approver.id, extra?.rejectedReason),
         ...(status === 'ACTIVE' ? { role: nextRole, service: nextService, contact: nextContact } : {}),
         ...(extra?.sigsMatricula != null
           ? { sigsMatricula: normalizeSigsMatricula(extra.sigsMatricula) || null }
@@ -228,7 +238,11 @@ export class UsersService {
       action: status === 'ACTIVE' ? 'APPROVE_USER' : 'REJECT_USER',
       entityType: 'USER',
       entityId: id,
-      metadata: { targetStatus: status, targetUserId: id },
+      metadata: {
+        targetStatus: status,
+        targetUserId: id,
+        ...(extra?.rejectedReason ? { rejectedReason: extra.rejectedReason } : {}),
+      },
     });
 
     let approvalNotice: string | undefined;
@@ -306,6 +320,7 @@ export class UsersService {
       cpf: dto.cpf,
       role: nextRole,
       accountStatus: nextStatus,
+      ...(actor?.id ? approvalTrail(nextStatus, existing.accountStatus, actor.id) : {}),
       service: nextService,
       contact: nextContact,
       registrationSource: dto.registrationSource,

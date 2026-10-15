@@ -34,7 +34,7 @@ export class UsersController {
   @ApiOperation({ summary: 'Cria um usuário' })
   @ApiResponse({ status: 201, description: 'Usuário criado com sucesso' })
   @ApiResponse({ status: 409, description: 'Email ou CPF já registrado' })
-  create(@Body() dto: CreateUserDto, @Request() req: { user: { role: string; service?: string } }) {
+  create(@Body() dto: CreateUserDto, @Request() req: { user: { id: string; role: string; service?: string } }) {
     return this.usersService.create(dto, req.user);
   }
 
@@ -114,6 +114,7 @@ export class UsersController {
       contact: dto.contact,
       service: dto.service,
       sigsMatricula: dto.sigsMatricula,
+      rejectedReason: dto.rejectedReason,
     });
   }
 
