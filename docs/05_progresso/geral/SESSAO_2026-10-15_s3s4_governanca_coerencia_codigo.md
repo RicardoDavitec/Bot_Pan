@@ -73,3 +73,32 @@ Todas tem padrao no codigo; so declarar no `.env` do servidor se quiser mudar.
 1. **Servidor** (`172.21.31.167`, no clone): `./scripts/deploy-s3s4-auditoria.sh` (pull, 7 migrations, jest, build/up, aceites automaticos).
 2. **WSL**: pull + APK release (skill `build-mobile`) — S3.P4, S4.P4, S4.P5 e S4.P6 mudaram o app.
 3. Aceite manual de S3 e S4 (roteiro no fim do script), junto com os aceites pendentes de S1/S2. Com tudo OK, marcar S1–S4 `[x]` e liberar S5.
+
+## Tarde (13h) — falha do deploy e decisões do PO sobre S4
+
+O `deploy-s3s4-auditoria.sh` rodou no servidor: todas as migrations e checagens de schema passaram e só
+falharam 2 aceites, os dois de login. Causa: os usuários de teste não usam a senha `SEED_DEFAULT_PASSWORD`
+do `.env`, e o login nem gravava auditoria. Correção (`7415f78`): o login passa a auditar `LOGIN_SUCCESS` e
+`LOGIN_FAILED` (com motivo) e o script valida com senha propositalmente errada, por e-mail e por CPF, sem
+depender da senha real.
+
+Decisões do PO (15/10, 13h08), entregues como novos itens da S4:
+
+| P | Decisão | Commit |
+|---|---------|--------|
+| S4.P7 | Termos aceitos e regras em português brasileiro (RN-039) | `64cdb54` |
+| S4.P8 | Consentimento específico para gravar áudio (RN-014) | `cc8c85a` |
+| S4.P9 | Operador encerra o evento (tentativa frustrada com o grupo, contato efetivo ou 2 h sem atividade) e avisa o grupo por SMS e e-mail (RN-042) | `33f2cb6` |
+| S4.P10 | Configurações do painel gravadas no banco | `9f5bb5e` |
+
+- **S4.P8:** o APK antigo perde o áudio até o titular consentir no APK novo (o alerta nunca é recusado).
+- **S4.P10:** confirmado em produção que o `app-settings.json` foi recriado com os padrões no rebuild de
+  15/10; o deploy agora copia o arquivo em uso para `app_setting` antes de trocar o contêiner.
+- Validação: jest backend 330/330; `tsc` backend e web sem erro novo; `vite build` ok; mobile só com os 14 erros
+  antigos; migrations S4.P8, S4.P9 e S4.P10 (com a cópia real das configurações) testadas no banco com ROLLBACK.
+
+Variáveis novas (opcionais): `AUDIO_CONSENT_VERSION` (padrão `2026-10-audio`) e `APP_SETTINGS_REFRESH_MS`
+(padrão 30000).
+
+**Próxima ação:** rodar de novo `./scripts/deploy-s3s4-auditoria.sh` no servidor (10 migrations no total; as 7
+já aplicadas são puladas), gerar o APK novo e fazer os aceites manuais listados no fim do script.
