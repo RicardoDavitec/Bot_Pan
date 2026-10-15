@@ -107,13 +107,13 @@ com arquivo e trecho de codigo de origem.
 
 | Code  | Titulo                                         | Status | Plan ini         | Plan fim         |
 | ----- | ---------------------------------------------- | ------ | ---------------- | ---------------- |
-| S0    | Destravamento imediato                         | [~]    | 2026-10-01 11:00 | 2026-10-03 18:00 |
+| S0    | Destravamento imediato                         | [x]    | 2026-10-01 11:00 | 2026-10-03 18:00 |
 | S0.P1 | Login admin negado (SUG-032)                   | [x]    | 2026-10-01 11:00 | 2026-10-01 16:00 |
 | S0.P2 | ThrottlerException no login (SUG-033)          | [x]    | 2026-10-01 16:00 | 2026-10-02 12:00 |
 | S0.P3 | Busca por similaridade (SUG-034)               | [x]    | 2026-10-02 13:00 | 2026-10-02 18:00 |
 | S0.P4 | Quota de busca x limite de vinculos (SUG-035)  | [x]    | 2026-10-03 09:00 | 2026-10-03 13:00 |
-| S0.P5 | Busca estendida ao SIGS por checkbox (SUG-036) | [~]    | 2026-10-03 13:00 | 2026-10-03 18:00 |
-| S1    | Onda 1 - Seguranca e vida                      | [~]    | 2026-10-06 09:00 | 2026-10-10 18:00 |
+| S0.P5 | Busca estendida ao SIGS por checkbox (SUG-036) | [x]    | 2026-10-03 13:00 | 2026-10-03 18:00 |
+| S1    | Onda 1 - Seguranca e vida                      | [x]    | 2026-10-06 09:00 | 2026-10-10 18:00 |
 | S1.P1 | Nunca recusar por relogio (SUG-001)            | [x]    | 2026-10-06 09:00 | 2026-10-06 14:00 |
 | S1.P2 | Audio autenticado (SUG-002)                    | [x]    | 2026-10-06 14:00 | 2026-10-07 18:00 |
 | S1.P3 | Host Header Injection (SUG-003)                | [x]    | 2026-10-08 09:00 | 2026-10-08 12:00 |
@@ -121,7 +121,7 @@ com arquivo e trecho de codigo de origem.
 | S1.P5 | Volume Docker para uploads (SUG-014)           | [x]    | 2026-10-09 09:00 | 2026-10-09 13:00 |
 | S1.P6 | accountStatus no acionamento (SUG-029)         | [x]    | 2026-10-09 13:00 | 2026-10-09 18:00 |
 | S1.P7 | publicCode atomico (SUG-030)                   | [x]    | 2026-10-10 09:00 | 2026-10-10 18:00 |
-| S2    | Onda 2 - Integridade do alerta                 | [~]    | 2026-10-13 09:00 | 2026-10-24 18:00 |
+| S2    | Onda 2 - Integridade do alerta                 | [x]    | 2026-10-13 09:00 | 2026-10-24 18:00 |
 | S2.P1 | Visualizar != reconhecer (SUG-025)             | [x]    | 2026-10-13 09:00 | 2026-10-15 18:00 |
 | S2.P2 | getNotificationStatus honesto (SUG-026)        | [x]    | 2026-10-16 09:00 | 2026-10-17 18:00 |
 | S2.P3 | IMPORTADO nao fecha a sala (SUG-027)           | [x]    | 2026-10-20 09:00 | 2026-10-21 13:00 |
@@ -165,7 +165,8 @@ com arquivo e trecho de codigo de origem.
 
 ### S0 - Destravamento imediato (bloqueadores de teste)
 
-- [~] **S0** Destravamento imediato
+- [x] **S0** Destravamento imediato
+  Aceite PO 15/10/2026 14:49: S0.P5 (busca SIGS, PEND-20261013-001) OK no APK; P1..P5 concluidos.
   Remover os tres bloqueadores reportados em 01/10/2026 que impedem o proprio ciclo de teste: acesso ao
   painel web (`admin@admin.admin` negado e depois `ThrottlerException: Too Many Requests`) e o fluxo
   "Adicionar contato" do APK (busca sem similaridade, quota de busca bloqueando a insercao dos tres
@@ -199,7 +200,7 @@ com arquivo e trecho de codigo de origem.
     `contacts-quota-s0p4.spec.ts`: quota esgotada nao impede convite nem vinculo e 3 contatos
     inseriveis em sequencia. Jest `src/contacts` 32/32; tsc backend limpo (erro mobile em
     `evento-salas.tsx` e pre-existente, linha SL).
-  - [~] **S0.P5** Busca estendida ao SIGS por checkbox (SUG-036)
+  - [x] **S0.P5** Busca estendida ao SIGS por checkbox (SUG-036)
     <!-- glpi: plan_start="2026-10-13 08:00:00" plan_end="2026-10-13 18:00:00" real_start="2026-10-13 08:11:20" real_end="2026-10-13 08:13:59" temporal_source="manual" -->
     Criterio: flag `sigsSearchEnabled` persistida; timeout 2500 ms; circuit breaker; retorno minimizado
     (nome e CPF mascarado); `ContactSearchLog.source = 'SIGS'`.
@@ -234,7 +235,8 @@ com arquivo e trecho de codigo de origem.
 
 ### S1 - Onda 1 - Seguranca e vida
 
-- [~] **S1** Seguranca e vida
+- [x] **S1** Seguranca e vida
+  Aceite PO 15/10/2026 14:49: deploy-s1 no servidor e aceite manual com o APK novo: P1..P7 OK.
   Correcoes pontuais de baixo risco de regressao e impacto maximo: deixar de recusar acionamento por
   desvio de relogio, fechar a exposicao publica do audio ambiente da vitima, eliminar Host Header
   Injection, validar o arquivo recebido, persistir o audio fora do ciclo de vida do container e impedir
@@ -336,7 +338,9 @@ com arquivo e trecho de codigo de origem.
 
 ### S2 - Onda 2 - Integridade do alerta
 
-- [~] **S2** Integridade do alerta
+- [x] **S2** Integridade do alerta
+  Aceite PO 15/10/2026 14:49: P3 (sala em IMPORTADO) e P7 (SSE multi-replica) OK; com o aceite de
+  15/10 (P1, P2, P4, P5, P6) e P8 fechado (medicao Xiaomi em PEND-20261015-002), S2 concluida.
   Corrigir a cadeia logica que hoje pode marcar um evento como atendido sem que ninguem o atenda: separar
   visualizacao de reconhecimento, tratar `REJECTED`, dizer a verdade a vitima sobre a entrega das
   notificacoes, impedir que a importacao pelo SAMU silencie a sala, preservar a coordenada de origem do

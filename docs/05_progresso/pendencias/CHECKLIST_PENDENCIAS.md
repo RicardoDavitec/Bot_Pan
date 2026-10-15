@@ -34,7 +34,7 @@
 | PEND-20260925-007 | [ ] | mobile+backend | 2026-09-25 09:40 | — | Roadmap 6.3: SMS, wearable, dead-man, custodia ICP |
 | PEND-20260925-008 | [x] | web+backend | 2026-09-25 11:31 | 2026-09-25 13:45 | Cadastro publico: celular e perfil preferencial |
 | PEND-20260925-009 | [x] | backend+web | 2026-09-25 11:31 | 2026-09-25 13:45 | Aviso SMS e e-mail apos aprovar cadastro |
-| PEND-20261013-001 | [ ] | backend+mobile | 2026-10-13 14:58 | — | Aceite da busca SIGS (S0.P5) no fechamento da S1 |
+| PEND-20261013-001 | [x] | backend+mobile | 2026-10-13 14:58 | 2026-10-15 14:49 | Aceite da busca SIGS (S0.P5) no fechamento da S1 |
 | PEND-20261014-001 | [x] | backend | 2026-10-14 06:35 | 2026-10-14 06:45 | GET /stations/me 500: select de User.active removido no PF0 |
 | PEND-20261015-001 | [ ] | backend+mobile+infra | 2026-10-15 11:17 | — | Contato confirma o alerta respondendo o SMS (Estou indo / Nao posso) |
 | PEND-20261015-002 | [ ] | mobile+infra | 2026-10-15 11:21 | — | Xiaomi/Poco: alarme do contato so toca com o app ativo |
@@ -342,10 +342,10 @@
   Refs: **PEND-20260925-008** (celular no cadastro). Portal `/portal/app`.
   <!-- glpi: plan_start="2026-09-25 11:31" plan_end="2026-10-17 18:00" real_start="2026-09-25 13:32" real_end="2026-09-25 13:45" -->
 
-- [ ] **PEND-20261013-001** Aceite da busca SIGS (S0.P5) no fechamento da S1
+- [x] **PEND-20261013-001** Aceite da busca SIGS (S0.P5) no fechamento da S1
   Módulo: `backend+mobile`
   Inserido em: `2026-10-13 14:58`
-  Corrigido em: `—`
+  Corrigido em: `2026-10-15 14:49` (aceite PO no APK junto do fechamento da S1)
   Contexto: O aceite da S0.P5 reprovou em 13/10/2026. O diagnóstico achou o defeito: `op=contains` sem acerto leva 2,2–2,7 s no SIGS e estoura o timeout de 2500 ms justamente quando a base local vem vazia. A correção (`starts` primeiro, `contains` só com orçamento restante, sem contar "0 itens" no breaker) foi commitada sem deploy. Por decisão do PO, o teste roda junto com os testes de fechamento da S1.
   Critério:
   1. Deploy no VM067 com a correção; jest completo verde.
