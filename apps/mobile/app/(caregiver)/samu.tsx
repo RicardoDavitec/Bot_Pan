@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, Touchable
 import { useFocusEffect } from 'expo-router';
 import { CommunicationDesk } from '@/components/CommunicationDesk';
 import { SamuCruActions } from '@/components/SamuCruActions';
+import { CaregiverTriggerAlert } from '@/components/CaregiverTriggerAlert';
 import { caregivers, type CaregiverHealthUser } from '@/lib/api';
 import { useSamuCapabilities } from '@/lib/use-samu-capabilities';
 import { colors, spacing, typography, cardStyle } from '@/lib/theme';
@@ -44,7 +45,7 @@ export default function CaregiverSamuScreen() {
       >
         <Text style={styles.title}>Chat</Text>
         <Text style={styles.subtitle}>
-          Pedido de socorro em nome do titular saúde vinculado. Pânico local não está disponível no modo cuidador.
+          Pedido de socorro em nome do titular vinculado: alerta de saúde ou pânico (conforme o perfil do titular) e chat com a central.
         </Text>
         <CommunicationDesk />
 
@@ -70,6 +71,8 @@ export default function CaregiverSamuScreen() {
             ))
           )}
         </View>
+
+        {selected ? <CaregiverTriggerAlert titular={selected} /> : null}
 
         {selected ? (
           <SamuCruActions

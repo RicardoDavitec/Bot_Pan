@@ -26,6 +26,8 @@ const panicEventSelect = {
   id: true,
   publicCode: true,
   userId: true,
+  triggeredByUserId: true,
+  triggeredByRole: true,
   deviceId: true,
   createdAt: true,
   subEvent: true,
@@ -109,17 +111,11 @@ export class PanicEventsService {
   ) {}
 
   async create(userId: string, dto: CreatePanicEventDto, audioFilename?: string) {
-    const currentUser = await this.prisma.user.findUnique({
+    const actor = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { role: true, service: true, accountStatus: true },
     });
-    if (!canTriggerOwnAlert(currentUser)) {
-      throw new ForbiddenException(
-        currentUser?.role === 'TITULAR' && currentUser.accountStatus === 'PENDING'
-          ? 'Cadastro em analise. Em emergencia, ligue 190 (Policia) ou 192 (SAMU).'
-          : 'Somente o perfil titular ativo pode acionar eventos de panico ou saude.',
-      );
-    }
+    const { ownerId, owner: currentUser, onBehalf } = await this.resolveTrigger(userId, actor, dto.onBehalfOfUserId);
 
     const skew = resolveCapturedAt(dto.capturedAt);
     if (skew.suspect) {
@@ -135,7 +131,7 @@ export class PanicEventsService {
       normalizedEventType === 'HEALTH' ||
       normalizedTriggerMode === 'HEALTH' ||
       !!normalizedRiskProfile ||
-      !!deviceContext?.healthModeEnabled;
+      (!onBehalf && !!deviceContext?.healthModeEnabled);
 
     const hintedType = isHealthEvent ? 'HEALTH' : 'PANIC';
     const eventType =
@@ -144,17 +140,22 @@ export class PanicEventsService {
         : currentUser?.service === 'BOTH'
           ? hintedType
           : 'PANIC';
-    const triggerMode = normalizedTriggerMode ?? (eventType === 'HEALTH' ? 'HEALTH' : 'DEFAULT');
+    // Camuflagem protege quem esta em perigo no proprio aparelho; acionamento por cuidador nunca e disfarcado.
+    const requestedMode = onBehalf && normalizedTriggerMode === 'CAMOUFLAGE' ? undefined : normalizedTriggerMode;
+    const triggerMode = requestedMode ?? (eventType === 'HEALTH' ? 'HEALTH' : 'DEFAULT');
+    const healthRiskInput = onBehalf ? null : deviceContext?.healthRiskProfile;
     const healthRiskProfile =
       eventType === 'HEALTH'
-        ? normalizedRiskProfile ?? this.normalizeHealthRiskProfile(deviceContext?.healthRiskProfile) ?? null
+        ? normalizedRiskProfile ?? this.normalizeHealthRiskProfile(healthRiskInput) ?? null
         : null;
     const deviceId = deviceContext?.id ?? null;
 
     const eventId = randomUUID();
     const panicEvent = await this.createWithPublicCode({
       id: eventId,
-      userId,
+      userId: ownerId,
+      triggeredByUserId: userId,
+      triggeredByRole: actor?.role ?? null,
       deviceId,
       subEvent: 0,
       status: 'OPEN',
@@ -208,11 +209,12 @@ export class PanicEventsService {
         deviceId: panicEvent.deviceId,
         latitude: panicEvent.latitude,
         longitude: panicEvent.longitude,
+        ...(onBehalf ? { ownerUserId: ownerId, triggeredByRole: actor?.role } : {}),
       },
     });
 
     // Disparo de notificação é best-effort: falha de push não invalida a criação do evento.
-    this.notifyEmergencyContacts(userId, panicEvent).catch((error: unknown) => {
+    this.notifyEmergencyContacts(ownerId, panicEvent).catch((error: unknown) => {
       const msg = error instanceof Error ? error.message : String(error);
       this.logger.error(`Falha ao notificar contatos do evento ${panicEvent.id}: ${msg}`);
     });
@@ -225,6 +227,41 @@ export class PanicEventsService {
     });
 
     return panicEvent;
+  }
+
+  /**
+   * RN-006 revisada por S4.P6 (decisao PO 15/10/2026): titular ativo aciona o proprio alerta; cuidador
+   * ativo aciona SAUDE ou PANICO em nome de titular ativo a quem esta vinculado. O evento e do titular.
+   */
+  private async resolveTrigger(
+    actorId: string,
+    actor: { role: string; service: string | null; accountStatus: string } | null,
+    onBehalfOfUserId?: string,
+  ): Promise<{ ownerId: string; owner: { role: string; service: string | null; accountStatus: string } | null; onBehalf: boolean }> {
+    if (!onBehalfOfUserId || onBehalfOfUserId === actorId) {
+      if (!canTriggerOwnAlert(actor)) {
+        throw new ForbiddenException(
+          actor?.role === 'TITULAR' && actor.accountStatus === 'PENDING'
+            ? 'Cadastro em analise. Em emergencia, ligue 190 (Policia) ou 192 (SAMU).'
+            : 'Somente o perfil titular ativo pode acionar eventos de panico ou saude.',
+        );
+      }
+      return { ownerId: actorId, owner: actor, onBehalf: false };
+    }
+
+    if (!isCuidador(actor) || actor?.accountStatus !== 'ACTIVE') {
+      throw new ForbiddenException('Somente cuidador ativo aciona em nome de um titular.');
+    }
+    const link = await this.prisma.caregiverHealthUser.findFirst({
+      where: { healthUserId: onBehalfOfUserId, caregiverProfile: { userId: actorId } },
+      select: { healthUser: { select: { role: true, service: true, accountStatus: true } } },
+    });
+    if (!link || !canTriggerOwnAlert(link.healthUser)) {
+      throw new ForbiddenException(
+        'Titular nao vinculado a este cuidador ou inativo. Em emergencia, ligue 190 (Policia) ou 192 (SAMU).',
+      );
+    }
+    return { ownerId: onBehalfOfUserId, owner: link.healthUser, onBehalf: true };
   }
 
   private async notifyEmergencyContacts(
@@ -1027,9 +1064,10 @@ export class PanicEventsService {
     }
   }
 
+  /** Dono = titular do evento ou quem o acionou em nome dele (cuidador, S4.P6). */
   private async ensureOwnedEvent(userId: string, id: string) {
     const panicEvent = await this.prisma.panicEvent.findFirst({
-      where: { id, userId },
+      where: { id, OR: [{ userId }, { triggeredByUserId: userId }] },
     });
 
     if (!panicEvent) {

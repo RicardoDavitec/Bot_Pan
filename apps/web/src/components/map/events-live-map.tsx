@@ -17,7 +17,7 @@ import {
   stationTrailColor,
   type LiveMapStation,
 } from '../../lib/station-map-icons';
-import { statusLabel, triggerOriginLabel, urgencyClass } from '../../pages/admin/live-events-types';
+import { statusLabel, triggerOriginLabel, triggeredByLabel, urgencyClass } from '../../pages/admin/live-events-types';
 import { googleMapsLoaderOptions } from '../../lib/google-maps-loader';
 import { uiGlyph } from '../../lib/ui-glyphs';
 import {
@@ -351,6 +351,12 @@ export function EventsLiveMap({
                   : `${Number(infoEvent.latitude).toFixed(4)}, ${Number(infoEvent.longitude).toFixed(4)}`}
               </span>
             </div>
+            {triggeredByLabel(infoEvent) && (
+              <div className="map-info-window-row">
+                <span className="map-info-window-label">Acionado por</span>
+                <span>{triggeredByLabel(infoEvent)}</span>
+              </div>
+            )}
             {triggerOriginLabel(infoEvent) && (
               <div className="map-info-window-row">
                 <span className="map-info-window-label">Origem</span>

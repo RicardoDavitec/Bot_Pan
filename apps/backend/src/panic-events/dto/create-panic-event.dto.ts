@@ -2,6 +2,7 @@ import { Type } from 'class-transformer';
 import {
   IsIn,
   IsNumber,
+  IsUUID,
   IsOptional,
   IsString,
   MaxLength,
@@ -38,6 +39,11 @@ export class CreatePanicEventDto {
   @IsOptional()
   @IsString({ message: 'deviceIdentifier deve ser uma string' })
   deviceIdentifier?: string;
+
+  /** S4.P6 (SUG-018): cuidador aciona em nome do titular vinculado (o evento pertence ao titular). */
+  @IsOptional()
+  @IsUUID('4', { message: 'onBehalfOfUserId deve ser um UUID' })
+  onBehalfOfUserId?: string;
 
   @IsOptional()
   @IsString({ message: 'triggerMode deve ser uma string' })

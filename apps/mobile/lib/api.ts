@@ -672,6 +672,8 @@ export async function sendPanicEvent(payload: {
   triggerMode?: 'DEFAULT' | 'CAMOUFLAGE' | 'HEALTH';
   healthRiskProfile?: 'LOW' | 'MEDIUM' | 'HIGH';
   audioDurationS?: number;
+  /** S4.P6: cuidador aciona em nome do titular vinculado. */
+  onBehalfOfUserId?: string;
   addressStreet?: string;
   addressNeighborhood?: string;
   addressCity?: string;

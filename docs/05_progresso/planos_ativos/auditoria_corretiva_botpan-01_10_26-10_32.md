@@ -142,7 +142,7 @@ com arquivo e trecho de codigo de origem.
 | S4.P3 | recognizedAt -> acknowledgedAt (SUG-015)       | [x]    | 2026-11-17 09:00 | 2026-11-18 13:00 |
 | S4.P4 | Constantes, enums, indices (016/017/020/021)   | [x]    | 2026-11-18 13:00 | 2026-11-19 18:00 |
 | S4.P5 | Separar criacao x upload de audio (SUG-019)    | [x]    | 2026-11-20 09:00 | 2026-11-20 18:00 |
-| S4.P6 | Decisao: cuidador pode acionar? (SUG-018)      | [ ]    | 2026-11-21 09:00 | 2026-11-21 18:00 |
+| S4.P6 | Decisao: cuidador pode acionar? (SUG-018)      | [x]    | 2026-11-21 09:00 | 2026-11-21 18:00 |
 | S5    | Onda 5 - Manuais por perfil                    | [ ]    | 2026-11-24 09:00 | 2026-12-05 18:00 |
 | S5.P1 | Manual Titular Panico                          | [ ]    | 2026-11-24 09:00 | 2026-11-26 18:00 |
 | S5.P2 | Manual Titular Saude                           | [ ]    | 2026-11-27 09:00 | 2026-11-30 18:00 |
@@ -595,8 +595,14 @@ com arquivo e trecho de codigo de origem.
     reenvio ao voltar a rede ou ao abrir o app, ate 8 tentativas) e upload via POST.
     Spec `audio-upload-route.spec.ts` (4 casos); jest 299/299; tsc mobile sem erro novo (14 preexistentes).
     <!-- glpi: code="S4.P5" plan_start="2026-10-15 11:41" plan_end="2026-10-15 11:43" -->
-  - [ ] **S4.P6** Decisao: cuidador pode acionar? (SUG-018)
+  - [x] **S4.P6** Decisao: cuidador pode acionar? (SUG-018)
     Criterio: decisao registrada; se afirmativa, modelar `triggeredByUserId` distinto de `userId`.
+        - Decisao PO 15/10/2026: **sim**, cuidador vinculado aciona SAUDE e PANICO em nome do titular que cuida (RN-006 revisada).
+        - `PanicEvent.triggered_by_user_id`/`triggered_by_role` (migration `20261015190000_s4p6_triggered_by`, backfill = dono); `user_id` segue sendo a vitima.
+        - `POST /panic-events` aceita `onBehalfOfUserId`: exige cuidador ACTIVE + vinculo `caregiverHealthUser` + titular apto; nunca CAMOUFLAGE; perfil de saude do aparelho do cuidador ignorado.
+        - Cuidador que acionou pode mandar sub-eventos/audio do evento; web mostra "Acionado por"; mobile: `CaregiverTriggerAlert` na aba SAMU do cuidador.
+        - Spec `caregiver-trigger.spec.ts` (7 casos); jest 306/306.
+        <!-- glpi: code=S4.P6 plan_start=2026-10-15T11:40 plan_end=2026-10-15T11:50 -->
 
 
 

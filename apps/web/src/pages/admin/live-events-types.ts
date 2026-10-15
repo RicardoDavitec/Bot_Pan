@@ -25,6 +25,9 @@ export type LiveEvent = {
   triggerAddressStreet?: string | null;
   triggerAddressCity?: string | null;
   triggerAddressState?: string | null;
+  /** S4.P6: quem apertou (titular ou cuidador vinculado); userId e a vitima. */
+  triggeredByUserId?: string | null;
+  triggeredByRole?: string | null;
   createdAt: string;
   user?: { id: string; name: string; email: string; cpf: string } | null;
 };
@@ -89,6 +92,12 @@ export function triggerOriginLabel(event: LiveEvent): string | null {
   const place = [event.triggerAddressStreet, event.triggerAddressCity].filter(Boolean).join(', ');
   const coords = `${event.triggerLatitude.toFixed(5)}, ${event.triggerLongitude.toFixed(5)}`;
   return place ? `${place} (${coords})` : coords;
+}
+
+/** S4.P6: aviso quando o alerta foi acionado por cuidador em nome do titular. */
+export function triggeredByLabel(event: Pick<LiveEvent, 'triggeredByRole' | 'triggeredByUserId' | 'userId'>): string | null {
+  if (!event.triggeredByUserId || event.triggeredByUserId === event.userId) return null;
+  return event.triggeredByRole === 'CUIDADOR' ? 'Cuidador, em nome do titular' : 'Terceiro, em nome do titular';
 }
 
 /** S2.P7: reconciliacao so alarma evento OPEN recente que o stream perdeu; o resto entra calado. */
