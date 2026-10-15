@@ -141,7 +141,7 @@ com arquivo e trecho de codigo de origem.
 | S4.P2 | Reescrever ARQUITETURA.md                      | [ ]    | 2026-11-13 09:00 | 2026-11-14 18:00 |
 | S4.P3 | recognizedAt -> acknowledgedAt (SUG-015)       | [x]    | 2026-11-17 09:00 | 2026-11-18 13:00 |
 | S4.P4 | Constantes, enums, indices (016/017/020/021)   | [x]    | 2026-11-18 13:00 | 2026-11-19 18:00 |
-| S4.P5 | Separar criacao x upload de audio (SUG-019)    | [ ]    | 2026-11-20 09:00 | 2026-11-20 18:00 |
+| S4.P5 | Separar criacao x upload de audio (SUG-019)    | [x]    | 2026-11-20 09:00 | 2026-11-20 18:00 |
 | S4.P6 | Decisao: cuidador pode acionar? (SUG-018)      | [ ]    | 2026-11-21 09:00 | 2026-11-21 18:00 |
 | S5    | Onda 5 - Manuais por perfil                    | [ ]    | 2026-11-24 09:00 | 2026-12-05 18:00 |
 | S5.P1 | Manual Titular Panico                          | [ ]    | 2026-11-24 09:00 | 2026-11-26 18:00 |
@@ -585,9 +585,16 @@ com arquivo e trecho de codigo de origem.
     a posicao do evento (o operador nao corre para onde a vitima estava ha horas).
     Spec `trail-source.spec.ts` (4 casos); jest 295/295; SQL validado com ROLLBACK.
     <!-- glpi: code="S4.P4" plan_start="2026-10-15 11:39" plan_end="2026-10-15 11:41" -->
-  - [ ] **S4.P5** Separar criacao x upload de audio (SUG-019)
+  - [x] **S4.P5** Separar criacao x upload de audio (SUG-019)
     Criterio: `POST /panic-events` em JSON e `POST /panic-events/:id/audio` em multipart; alerta criado
     antes do upload para nao depender de rede boa.
+    Entregue 15/10: o APK ja criava o alerta em JSON e mandava o audio depois (PATCH), mas falha de upload
+    perdia o audio (so console.warn). Agora: `POST /panic-events/:id/audio` (multipart, canonico) + PATCH
+    mantido como alias legado; Swagger de `POST /panic-events` documenta so JSON (multipart segue aceito para
+    APK antigo: nunca recusar alerta por formato). APK: `lib/panic-audio-queue.ts` (fila persistente,
+    reenvio ao voltar a rede ou ao abrir o app, ate 8 tentativas) e upload via POST.
+    Spec `audio-upload-route.spec.ts` (4 casos); jest 299/299; tsc mobile sem erro novo (14 preexistentes).
+    <!-- glpi: code="S4.P5" plan_start="2026-10-15 11:41" plan_end="2026-10-15 11:43" -->
   - [ ] **S4.P6** Decisao: cuidador pode acionar? (SUG-018)
     Criterio: decisao registrada; se afirmativa, modelar `triggeredByUserId` distinto de `userId`.
 

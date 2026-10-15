@@ -78,7 +78,9 @@ export class PanicEventsController {
       limits: { fileSize: PANIC_AUDIO_MAX_BYTES },
     }),
   )
-  @ApiConsumes('application/json', 'multipart/form-data')
+  // S4.P5 (SUG-019): contrato e JSON; o audio vai depois em POST /panic-events/:id/audio. O multipart
+  // continua aceito so para APK antigo (nunca recusar alerta por formato).
+  @ApiConsumes('application/json')
   @ApiBody({
     schema: {
       type: 'object',
@@ -92,7 +94,6 @@ export class PanicEventsController {
         triggerMode: { type: 'string', enum: ['DEFAULT', 'CAMOUFLAGE', 'HEALTH'] },
         healthRiskProfile: { type: 'string', enum: ['LOW', 'MEDIUM', 'HIGH'] },
         audioDurationS: { type: 'number' },
-        audio: { type: 'string', format: 'binary' },
         addressStreet: { type: 'string' },
         addressNeighborhood: { type: 'string' },
         addressCity: { type: 'string' },
@@ -335,6 +336,29 @@ export class PanicEventsController {
     return this.panicEventsService.close(req.user.id, id);
   }
 
+  @Post(':id/audio')
+  @UseInterceptors(
+    FileInterceptor('audio', {
+      storage: panicAudioStorage,
+      fileFilter: rejectUnsupportedAudio,
+      limits: { fileSize: PANIC_AUDIO_MAX_BYTES },
+    }),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ schema: { type: 'object', properties: { audio: { type: 'string', format: 'binary' } }, required: ['audio'] } })
+  @ApiOperation({ summary: 'Anexa o áudio a um evento já criado (o alerta não espera o upload)' })
+  @ApiResponse({ status: 201, description: 'Áudio anexado' })
+  @ApiResponse({ status: 400, description: 'Arquivo de áudio obrigatório' })
+  @ApiResponse({ status: 404, description: 'Evento não encontrado' })
+  uploadAudio(
+    @Request() req: any,
+    @Param('id') id: string,
+    @UploadedFile() file?: any,
+  ) {
+    return this.attachAudio(req.user.id, id, file);
+  }
+
+  /** Alias legado (APK ate 2.25) de POST :id/audio. */
   @Patch(':id/audio')
   @UseInterceptors(
     FileInterceptor('audio', {
@@ -344,21 +368,22 @@ export class PanicEventsController {
     }),
   )
   @ApiConsumes('multipart/form-data')
-  @ApiOperation({ summary: 'Anexa ou substitui o áudio de um evento de pânico existente' })
-  @ApiResponse({ status: 200, description: 'Áudio atualizado com sucesso' })
-  @ApiResponse({ status: 400, description: 'Arquivo de áudio obrigatório' })
-  @ApiResponse({ status: 404, description: 'Evento não encontrado' })
+  @ApiOperation({ summary: 'Legado: use POST /panic-events/:id/audio', deprecated: true })
   updateAudio(
     @Request() req: any,
     @Param('id') id: string,
     @UploadedFile() file?: any,
   ) {
+    return this.attachAudio(req.user.id, id, file);
+  }
+
+  private attachAudio(userId: string, id: string, file?: any) {
     if (!file?.filename) {
       throw new BadRequestException('Arquivo de áudio obrigatório');
     }
     const audioFilename = keepOnlyRealAudio(file);
     if (!audioFilename) throw unsupportedAudio(file.mimetype);
-    return this.panicEventsService.updateAudio(req.user.id, id, audioFilename);
+    return this.panicEventsService.updateAudio(userId, id, audioFilename);
   }
 
 }

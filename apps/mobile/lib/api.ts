@@ -684,8 +684,8 @@ export async function sendPanicEvent(payload: {
 }
 
 /**
- * Faz upload do áudio gravado para um evento já criado (PATCH).
- * Chamado após o disparo imediato, em background — falha não cancela o evento.
+ * Faz upload do áudio gravado para um evento já criado (POST /:id/audio; S4.P5).
+ * Chamado após o disparo imediato, em background — falha não cancela o evento (fila em panic-audio-queue).
  * Inclui retry automático via refresh token em caso de 401.
  */
 export async function updatePanicEventAudio(
@@ -704,7 +704,7 @@ export async function updatePanicEventAudio(
     const timeout = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
     try {
       return await fetch(`${API_URL}/panic-events/${eventId}/audio`, {
-        method: 'PATCH',
+        method: 'POST',
         headers: authHeaders,
         body: formData,
         signal: controller.signal,

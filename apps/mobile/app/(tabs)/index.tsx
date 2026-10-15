@@ -14,7 +14,8 @@ import * as Location from 'expo-location';
 import { Audio } from 'expo-av';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { auth, sendPanicEvent, updatePanicEventAudio, panicEvents, type NotificationStatusItem, type PanicEventReceived } from '@/lib/api';
+import { auth, sendPanicEvent, panicEvents, type NotificationStatusItem, type PanicEventReceived } from '@/lib/api';
+import { uploadPanicAudioOrQueue } from '@/lib/panic-audio-queue';
 import { canTriggerOwnAlert } from '@/lib/user-profile';
 import { requestLocationPermission, requestMicrophonePermission } from '@/lib/permissions';
 import { colors, spacing, radius, typography, cardStyle, shadows } from '@/lib/theme';
@@ -416,13 +417,11 @@ export default function PanicScreen() {
           recordRef.current = null;
         }
         if (uri) {
-          updatePanicEventAudio(event.id, {
+          void uploadPanicAudioOrQueue({
+            eventId: event.id,
             uri,
             name: uri.split('/').pop() || 'audio.m4a',
             type: 'audio/m4a',
-          }).catch((err: unknown) => {
-            const msg = err instanceof Error ? err.message : String(err);
-            console.warn('Falha ao enviar audio:', msg);
           });
         }
       }
