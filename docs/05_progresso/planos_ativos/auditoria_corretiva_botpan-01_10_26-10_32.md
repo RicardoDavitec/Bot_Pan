@@ -343,6 +343,10 @@ com arquivo e trecho de codigo de origem.
   mic + guia Xiaomi/Poco (alarme com app morto — fatia absorvida do plano OEM).
   Detalhe: `[anexos/S2_integridade_alerta-01_10_26.md](./anexos/S2_integridade_alerta-01_10_26.md)` ·
   OEM S2.P8: `[anexos/OEM_alarme_background-14_10_26.md](./anexos/OEM_alarme_background-14_10_26.md)`
+  Estado 15/10: P1–P7 `[x]` (codigo, jest 263/263); P8 `[~]`. Fecha `[x]` apos
+  `scripts/deploy-s2-auditoria.sh` no servidor, APK do WSL e baseline Poco F5. SLA do contato = config
+  do painel (90 s PANIC / 180 s HEALTH), nao 60 s. Sessao:
+  [SESSAO_2026-10-15_s2_integridade_alerta_codigo.md](../geral/SESSAO_2026-10-15_s2_integridade_alerta_codigo.md).
   - [x] **S2.P1** Visualizar != reconhecer (SUG-025)
     <!-- glpi: plan_start="2026-10-15 08:02:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:02:00" real_end="2026-10-15 08:05:00" temporal_source="manual" -->
     Criterio: `markAsRead` nao toca `status`, grava `firstViewedAt`; `acknowledgeAlert` e autoridade unica
