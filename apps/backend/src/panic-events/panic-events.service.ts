@@ -52,6 +52,14 @@ const panicEventSelect = {
   addressCity: true,
   addressState: true,
   locationTrail: true,
+  triggerLatitude: true,
+  triggerLongitude: true,
+  triggerAccuracyM: true,
+  triggerCapturedAt: true,
+  triggerAddressStreet: true,
+  triggerAddressNeighborhood: true,
+  triggerAddressCity: true,
+  triggerAddressState: true,
   samuProtocol: true,
   samuAttendanceId: true,
 } as const;
@@ -148,8 +156,21 @@ export class PanicEventsService {
       addressNeighborhood: dto.addressNeighborhood,
       addressCity: dto.addressCity,
       addressState: dto.addressState,
+      triggerLatitude: dto.latitude,
+      triggerLongitude: dto.longitude,
+      triggerAccuracyM: dto.accuracyM,
+      triggerCapturedAt: skew.capturedAt,
+      triggerAddressStreet: dto.addressStreet,
+      triggerAddressNeighborhood: dto.addressNeighborhood,
+      triggerAddressCity: dto.addressCity,
+      triggerAddressState: dto.addressState,
       locationTrail: [
-        { latitude: dto.latitude, longitude: dto.longitude, capturedAt: skew.capturedAt.toISOString() },
+        {
+          latitude: dto.latitude,
+          longitude: dto.longitude,
+          accuracyM: dto.accuracyM,
+          capturedAt: skew.capturedAt.toISOString(),
+        },
       ],
     });
 
@@ -877,6 +898,21 @@ export class PanicEventsService {
       this.logger.warn(`createSubEvent: event=${id} clockSkewS=${skew.clockSkewS} (rastro ACEITO)`);
     }
 
+    // S2.P4 (SUG-031): Json nao aceita `push` do Prisma (gravava `{ push: [...] }` e perdia o rastro).
+    // Anexo atomico no jsonb; trigger* nunca entram neste update.
+    const point = {
+      latitude: dto.latitude,
+      longitude: dto.longitude,
+      accuracyM: dto.accuracyM,
+      capturedAt: skew.capturedAt.toISOString(),
+    };
+    await this.prisma.$executeRaw`
+      UPDATE "PanicEvent"
+      SET "location_trail" =
+        (CASE WHEN jsonb_typeof("location_trail") = 'array' THEN "location_trail" ELSE '[]'::jsonb END)
+        || ${JSON.stringify([point])}::jsonb
+      WHERE "id" = ${id}`;
+
     const updated = await this.prisma.panicEvent.update({
       where: { id },
       data: {
@@ -891,9 +927,6 @@ export class PanicEventsService {
         addressNeighborhood: dto.addressNeighborhood,
         addressCity: dto.addressCity,
         addressState: dto.addressState,
-        locationTrail: {
-          push: [{ latitude: dto.latitude, longitude: dto.longitude, capturedAt: skew.capturedAt.toISOString() }],
-        },
       },
       select: panicEventSelect,
     });

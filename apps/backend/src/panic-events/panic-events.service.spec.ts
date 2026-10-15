@@ -131,6 +131,7 @@ describe('S1.P1 — relógio do aparelho nunca recusa socorro', () => {
         }),
       },
       $queryRaw: jest.fn().mockResolvedValue([{ seq: 1 }]),
+      $executeRaw: jest.fn().mockResolvedValue(1),
     };
     const room = { seed: jest.fn().mockResolvedValue(undefined) };
     const service = new PanicEventsService(prisma as never, audit as never, { sendSms: jest.fn() } as never, {} as never, room as never);
@@ -161,5 +162,47 @@ describe('S1.P1 — relógio do aparelho nunca recusa socorro', () => {
     await service.createSubEvent('ta', 'ev', { ...base, capturedAt: new Date(Date.now() + 3_600_000).toISOString() } as never);
     expect(created[0].clockSkewS).toBeGreaterThanOrEqual(3599);
     expect((created[0].capturedAt as Date).getTime()).toBeLessThanOrEqual(Date.now());
+  });
+});
+
+describe('S2.P4 — origem do acionamento imutavel (SUG-031)', () => {
+  function build() {
+    const writes: Record<string, unknown>[] = [];
+    const prisma = {
+      panicEvent: {
+        findFirst: jest.fn().mockResolvedValue({ id: 'ev', userId: 'ta', status: 'OPEN' }),
+        update: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+          writes.push(data);
+          return { id: 'ev', status: 'OPEN', eventType: 'PANIC', ...data };
+        }),
+      },
+      $executeRaw: jest.fn().mockResolvedValue(1),
+    };
+    const service = new PanicEventsService(prisma as never, { create: jest.fn() } as never, {} as never, {} as never, {} as never);
+    return { service, prisma, writes };
+  }
+
+  const dto = {
+    latitude: -20.6,
+    longitude: -47.4,
+    accuracyM: 8,
+    capturedAt: new Date().toISOString(),
+    addressStreet: 'Rua Nova',
+  };
+
+  it('subevento atualiza so a posicao corrente; trigger* intocados', async () => {
+    const { service, writes } = build();
+    await service.createSubEvent('ta', 'ev', dto as never);
+    expect(writes[0]).toMatchObject({ latitude: -20.6, addressStreet: 'Rua Nova' });
+    for (const key of Object.keys(writes[0])) expect(key.startsWith('trigger')).toBe(false);
+  });
+
+  it('rastro anexado no jsonb (nunca `{ push }` gravado como objeto)', async () => {
+    const { service, prisma, writes } = build();
+    await service.createSubEvent('ta', 'ev', dto as never);
+    expect(writes[0]).not.toHaveProperty('locationTrail');
+    expect(prisma.$executeRaw).toHaveBeenCalledTimes(1);
+    const sql = (prisma.$executeRaw.mock.calls[0][0] as string[]).join('?');
+    expect(sql).toContain('||');
   });
 });

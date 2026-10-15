@@ -19,6 +19,12 @@ export type LiveEvent = {
   /** S2.P1: visualizar e reconhecer sao eixos separados. */
   firstViewedAt?: string | null;
   recognizedAt?: string | null;
+  /** S2.P4: origem do acionamento (imutavel); latitude/longitude sao a posicao corrente. */
+  triggerLatitude?: number | null;
+  triggerLongitude?: number | null;
+  triggerAddressStreet?: string | null;
+  triggerAddressCity?: string | null;
+  triggerAddressState?: string | null;
   createdAt: string;
   user?: { id: string; name: string; email: string; cpf: string } | null;
 };
@@ -71,4 +77,16 @@ export function urgencyClass(createdAt: string, status: string) {
   if (ageMin > 15) return 'urgency-high';
   if (ageMin >= 5) return 'urgency-medium';
   return 'urgency-low';
+}
+
+/** S2.P4 (SUG-031): texto da origem quando a vitima se deslocou; null se origem desconhecida ou igual. */
+export function triggerOriginLabel(event: LiveEvent): string | null {
+  if (event.triggerLatitude == null || event.triggerLongitude == null) return null;
+  const moved =
+    Math.abs(event.triggerLatitude - Number(event.latitude)) > 1e-5 ||
+    Math.abs(event.triggerLongitude - Number(event.longitude)) > 1e-5;
+  if (!moved) return null;
+  const place = [event.triggerAddressStreet, event.triggerAddressCity].filter(Boolean).join(', ');
+  const coords = `${event.triggerLatitude.toFixed(5)}, ${event.triggerLongitude.toFixed(5)}`;
+  return place ? `${place} (${coords})` : coords;
 }

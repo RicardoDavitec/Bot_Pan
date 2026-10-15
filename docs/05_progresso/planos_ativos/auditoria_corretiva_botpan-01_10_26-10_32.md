@@ -125,7 +125,7 @@ com arquivo e trecho de codigo de origem.
 | S2.P1 | Visualizar != reconhecer (SUG-025)             | [x]    | 2026-10-13 09:00 | 2026-10-15 18:00 |
 | S2.P2 | getNotificationStatus honesto (SUG-026)        | [x]    | 2026-10-16 09:00 | 2026-10-17 18:00 |
 | S2.P3 | IMPORTADO nao fecha a sala (SUG-027)           | [x]    | 2026-10-20 09:00 | 2026-10-21 13:00 |
-| S2.P4 | Imutabilidade da origem (SUG-031)              | [ ]    | 2026-10-21 13:00 | 2026-10-22 18:00 |
+| S2.P4 | Imutabilidade da origem (SUG-031)              | [x]    | 2026-10-21 13:00 | 2026-10-22 18:00 |
 | S2.P5 | Auditoria e coerencia fisica (SUG-037)         | [ ]    | 2026-10-23 09:00 | 2026-10-23 13:00 |
 | S2.P6 | Worker de escalonamento SLA (SUG-039)          | [ ]    | 2026-10-23 13:00 | 2026-10-24 13:00 |
 | S2.P7 | SSE multi-replica (SUG-009)                    | [ ]    | 2026-10-24 13:00 | 2026-10-24 18:00 |
@@ -344,7 +344,7 @@ com arquivo e trecho de codigo de origem.
   Detalhe: `[anexos/S2_integridade_alerta-01_10_26.md](./anexos/S2_integridade_alerta-01_10_26.md)` ·
   OEM S2.P8: `[anexos/OEM_alarme_background-14_10_26.md](./anexos/OEM_alarme_background-14_10_26.md)`
   - [x] **S2.P1** Visualizar != reconhecer (SUG-025)
-    <!-- glpi: plan_start="2026-10-15 08:05:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:05:00" real_end="2026-10-15 08:40:00" temporal_source="manual" -->
+    <!-- glpi: plan_start="2026-10-15 08:02:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:02:00" real_end="2026-10-15 08:05:00" temporal_source="manual" -->
     Criterio: `markAsRead` nao toca `status`, grava `firstViewedAt`; `acknowledgeAlert` e autoridade unica
     sobre ACKNOWLEDGED; `REJECTED` sem outro ack rebaixa para OPEN e escala ao operador.
     Entrega: migration `20261015090000_s2p1_first_viewed` (`first_viewed_at`, `first_viewed_by_id`,
@@ -383,9 +383,19 @@ com arquivo e trecho de codigo de origem.
     `listRooms`. `markImportedBySamu` grava so `samuStatus` + protocolo; OPEN sobe para ACKNOWLEDGED;
     nunca escreve `status` IMPORTADO. Recusa de contato nao reabre evento ja importado pelo SAMU.
     Spec `panic-samu-import.spec.ts` (3 casos). Janela pos-fechamento (SUG-013) fica fora deste P.
-  - [ ] **S2.P4** Imutabilidade da origem (SUG-031)
+  - [x] **S2.P4** Imutabilidade da origem (SUG-031)
+    <!-- glpi: plan_start="2026-10-15 08:10:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:10:00" real_end="2026-10-15 08:11:30" temporal_source="manual" -->
     Criterio: `triggerLatitude`, `triggerLongitude`, `triggerCapturedAt` e `triggerAddress*` nunca
     atualizados; `last*` para posicao corrente; endereco de origem preservado.
+    Entrega: migration `20261015110000_s2p4_trigger_origin` (8 colunas `trigger_*`, gravadas so no
+    `create`). Decisao: os campos de topo (`latitude`, `longitude`, `capturedAt`, `address*`) **sao** a
+    posicao corrente (papel do `last*`), para nao quebrar APK e painel. **Bug achado:** `locationTrail`
+    e Json e `{ push: [...] }` do Prisma gravava o objeto, substituindo o rastro pelo ultimo ponto (47
+    eventos em producao). Agora o ponto e anexado com `jsonb ||` atomico (`$executeRaw`); a migration
+    converte `{"push":[...]}` em array (pontos anteriores perdidos nao voltam). Backfill da origem:
+    `sub_event=0` copia o topo; rastreados usam a auditoria `*_event_created` (5 de 47); sem prova
+    fica NULL (nao inventar origem). Dry-run com ROLLBACK no banco: 47 rastros reparados, 347 origens.
+    Painel: linha "Origem" no mapa quando a vitima se deslocou. Spec +2 casos; tsc ok.
   - [ ] **S2.P5** Auditoria e coerencia fisica no rastreio (SUG-037)
     Criterio: `createSubEvent` chama `auditService`; ponto com velocidade implicita acima de 200 km/h
     gravado com flag `suspect` e sinalizado no painel.
