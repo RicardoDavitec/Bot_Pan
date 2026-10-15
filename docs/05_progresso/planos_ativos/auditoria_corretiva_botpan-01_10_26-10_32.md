@@ -347,6 +347,8 @@ com arquivo e trecho de codigo de origem.
   `scripts/deploy-s2-auditoria.sh` no servidor, APK do WSL e baseline Poco F5. SLA do contato = config
   do painel (90 s PANIC / 180 s HEALTH), nao 60 s. Sessao:
   [SESSAO_2026-10-15_s2_integridade_alerta_codigo.md](../geral/SESSAO_2026-10-15_s2_integridade_alerta_codigo.md).
+  Aceite 15/10 (deploy-s2 ok no servidor; APK no Poco F5): P1, P2, P4, P5, P6 OK; P3 e P7 sem teste
+  ainda (SAMU e queda de rede do painel); P8 falhou: alarme nao toca com app fechado (ver P8).
   - [x] **S2.P1** Visualizar != reconhecer (SUG-025)
     <!-- glpi: plan_start="2026-10-15 08:02:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:02:00" real_end="2026-10-15 08:05:00" temporal_source="manual" -->
     Criterio: `markAsRead` nao toca `status`, grava `firstViewedAt`; `acknowledgeAlert` e autoridade unica
@@ -457,7 +459,16 @@ com arquivo e trecho de codigo de origem.
       OK), "Abrir configuracao" via `OverlayPermission.openOemSettings` (candidatos MIUI + fallback
       detalhes do app), "Ja fiz" nos nao verificaveis, "Testar protecao" (alarme local 20 s no canal de
       emergencia; texto neutro no modo discreto). `npm run test:libs` 9/9; tsc mobile sem erro novo
-    - [ ] APK vitaguard com o guia — build no WSL no fechamento da S2
+    - [x] APK vitaguard com o guia — instalado no Poco F5 em 15/10
+    - [ ] **bloqueio achado no aceite 15/10:** `DeviceToken` vazia no sistema inteiro. Ultimo push Expo
+      enviado em 01/07/2026; desde entao 127 acionamentos sairam so por SMS
+      (`contact_user_without_device_token`). O `Device` do Poco (2.25, `23049PCD8G`) sincroniza, mas
+      `registerPushTokenIfPossible` nunca grava token (erro engolido em `console.warn`). Suspeita
+      principal: assinatura de release adotada em 03/07 (`with-android-release-signing.js`) com SHA-1
+      nao autorizado no Firebase/chave Android (`vitaguard-franca`); alternativas: `POST /device-tokens`
+      rejeitado ou permissao de notificacao. Sem token nao ha push, logo nenhum ajuste OEM faz tocar
+      com app morto. Proximo: logcat `[Push]`/Firebase no Poco, corrigir causa, tornar a falha visivel
+      na tela Protecao do aparelho, depois medir a baseline.
     Detalhe: [`anexos/OEM_alarme_background-14_10_26.md`](./anexos/OEM_alarme_background-14_10_26.md)
     <!-- glpi: code="S2.P8" plan_start="2026-10-14 12:39" plan_end="2026-10-17 18:00" -->
 
