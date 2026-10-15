@@ -18,6 +18,8 @@ import {
 import { normalizeEmail, isBcryptHash } from './auth-credentials.util';
 import { assertMinimumIdentity, findUserByLoginIdentifier, optionalCpf, optionalEmail } from './identity';
 import type { User } from '@prisma/client';
+import type { RequestOrigin } from '../common/request-origin';
+import { consentFields } from '../privacy/consent';
 import { SigsCadastroImportService } from '../integrations/samu/sigs-cadastro-import.service';
 import { ConfigAdminService } from '../admin/config.service';
 import { contactForRole, serviceForRole } from './profile';
@@ -67,7 +69,7 @@ export class AuthService {
    * Faz login com email e senha
    * Valida credenciais e retorna access token + refresh token
    */
-  async login(dto: LoginDto) {
+  async login(dto: LoginDto, origin?: RequestOrigin) {
     const user = await findUserByLoginIdentifier<User>(this.prisma, dto.email);
 
     if (!user) {
@@ -101,6 +103,11 @@ export class AuthService {
       throw new UnauthorizedException('Conta cancelada. Use «Esqueci minha senha» para reativar.');
     }
 
+    const consent = consentFields(dto.consentVersion, user, origin?.ip ?? null);
+    if (consent) {
+      await this.prisma.user.update({ where: { id: user.id }, data: consent });
+    }
+
     await this.sigsCadastro.importIfEnabled(user.id);
     const tokens = await this.generateTokens(user.id);
     return {
@@ -117,7 +124,7 @@ export class AuthService {
    * Registra novo usuário (titular, contato ou cuidador). Nunca assume conta existente:
    * e-mail ou CPF já cadastrado → 409 orientando «Esqueci minha senha».
    */
-  async register(dto: RegisterDto) {
+  async register(dto: RegisterDto, origin?: RequestOrigin) {
     const email = optionalEmail(dto.email);
     const cpf = optionalCpf(dto.cpf);
     const role = this.signupRole(dto);
@@ -151,6 +158,7 @@ export class AuthService {
       registrationSource: dto.registrationSource ?? 'SELF_REGISTERED',
       mustChangePassword: false,
       signupJustification: dto.signupJustification?.trim() || null,
+      ...(consentFields(dto.consentVersion, null, origin?.ip ?? null) ?? {}),
       cep: dto.cep,
       street: dto.street,
       number: dto.number,

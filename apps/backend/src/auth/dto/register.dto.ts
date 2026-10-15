@@ -95,4 +95,10 @@ export class RegisterDto {
   @IsString({ message: 'inviteCode deve ser string' })
   @MaxLength(64, { message: 'inviteCode aceita no máximo 64 caracteres' })
   inviteCode?: string;
+
+  /** S3.P4: versao dos termos aceitos no cliente (checkbox do app/portal). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  consentVersion?: string;
 }

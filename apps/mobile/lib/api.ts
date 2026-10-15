@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { clearStorage, getStoredRefreshToken, setStoredToken, setStoredRefreshToken } from '@/lib/storage';
 import { runPasswordChangeRequired, runUnauthorizedHandler } from '@/lib/unauthorized';
 import { getDeviceSigninToken } from '@/lib/device-signin';
+import { TERMS_VERSION } from '@/lib/settings';
 
 const TOKEN_KEY = '@panico_token';
 
@@ -434,7 +435,7 @@ export const auth = {
   login: async (email: string, password: string) => {
     const res = await api<any>('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, consentVersion: TERMS_VERSION }),
     });
     const access: string = res?.access_token ?? res?.accessToken;
     const refresh: string | undefined = res?.refresh_token ?? res?.refreshToken;
@@ -487,7 +488,7 @@ export const auth = {
   }) =>
     api<RegisterResult>('/auth/register', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify({ ...data, consentVersion: TERMS_VERSION }),
     }),
   deviceSignin: (signinToken: string) =>
     api<any>('/auth/device-signin', {

@@ -19,6 +19,7 @@ import {
 import { UsersService } from '../users/users.service';
 import { PasswordRecoveryService } from './password-recovery.service';
 import { isPasswordExpired } from './password-policy';
+import { requestOrigin } from '../common/request-origin';
 
 /**
  * AuthController gerencia endpoints de autenticação
@@ -53,8 +54,8 @@ export class AuthController {
     },
   })
   @ApiResponse({ status: 401, description: 'Email ou senha inválidos' })
-  async login(@Body() dto: LoginDto) {
-    return this.authService.login(dto);
+  async login(@Body() dto: LoginDto, @Req() req: ExpressRequest) {
+    return this.authService.login(dto, requestOrigin(req));
   }
 
   @Post('password/start')
@@ -112,8 +113,8 @@ export class AuthController {
     },
   })
   @ApiResponse({ status: 409, description: 'Email ou CPF já registrado' })
-  async register(@Body() dto: RegisterDto) {
-    return this.authService.register(dto);
+  async register(@Body() dto: RegisterDto, @Req() req: ExpressRequest) {
+    return this.authService.register(dto, requestOrigin(req));
   }
 
   /**

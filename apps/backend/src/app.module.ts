@@ -20,6 +20,7 @@ import { CaregiversModule } from './caregivers/caregivers.module';
 import { StationsModule } from './stations/stations.module';
 import { SnapModule } from './snap/snap.module';
 import { SamuModule } from './integrations/samu/samu.module';
+import { PrivacyModule } from './privacy/privacy.module';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { SamuModule } from './integrations/samu/samu.module';
     StationsModule,
     SnapModule,
     SamuModule,
+    PrivacyModule,
   ],
   controllers: [AppController, HealthController, ConfigController],
   providers: [

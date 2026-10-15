@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 /**
  * DTO para validação de credenciais de login
@@ -14,4 +14,10 @@ export class LoginDto {
   @IsNotEmpty({ message: 'Senha é obrigatória' })
   @MinLength(6, { message: 'Senha deve ter no mínimo 6 caracteres' })
   password!: string;
+
+  /** S3.P4: versao dos termos aceitos no cliente (checkbox do app/portal). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  consentVersion?: string;
 }

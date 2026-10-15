@@ -55,6 +55,12 @@ model User {
   approvedById           String?            @map("approved_by_id")
   approvedAt             DateTime?          @map("approved_at")
   rejectedReason         String?            @map("rejected_reason")
+  /// S3.P4 (SUG-022): aceite dos termos (versao, quando, de onde) e marcos de retencao/anonimizacao (RIPD).
+  consentVersion         String?            @map("consent_version")
+  consentAt              DateTime?          @map("consent_at")
+  consentIp              String?            @map("consent_ip")
+  dataRetentionUntil     DateTime?          @map("data_retention_until")
+  anonymizedAt           DateTime?          @map("anonymized_at")
   signupJustification    String?            @map("signup_justification")
   registrationSource     RegistrationSource @default(OPEN_APP) @map("registration_source")
   phone                  String?

@@ -134,7 +134,7 @@ com arquivo e trecho de codigo de origem.
 | S3.P1 | Historico anterior ao vinculo (SUG-028)        | [x]    | 2026-10-27 09:00 | 2026-10-28 18:00 |
 | S3.P2 | Default PENDING e aprovacao (SUG-007)          | [x]    | 2026-10-29 09:00 | 2026-10-30 18:00 |
 | S3.P3 | email/cpf opcionais (SUG-012)                  | [x]    | 2026-11-03 09:00 | 2026-11-04 18:00 |
-| S3.P4 | Consentimento e retencao (SUG-022/023)         | [ ]    | 2026-11-05 09:00 | 2026-11-06 18:00 |
+| S3.P4 | Consentimento e retencao (SUG-022/023)         | [x]    | 2026-11-05 09:00 | 2026-11-06 18:00 |
 | S3.P5 | Auditoria com origem (SUG-024)                 | [ ]    | 2026-11-07 09:00 | 2026-11-07 18:00 |
 | S4    | Onda 4 - Coerencia codigo x doc                | [ ]    | 2026-11-10 09:00 | 2026-11-21 18:00 |
 | S4.P1 | Publicar DOMINIO_REGRAS_NEGOCIO.md             | [ ]    | 2026-11-10 09:00 | 2026-11-12 18:00 |
@@ -530,9 +530,18 @@ com arquivo e trecho de codigo de origem.
     "E-mail, CPF ou telefone"; APK: campo de login "E-mail, CPF ou celular" (vale no proximo APK).
     Spec `identity.spec.ts` (7 casos); jest 283/283; tsc backend/web ok; SQL validado com ROLLBACK.
     <!-- glpi: code="S3.P3" plan_start="2026-10-15 11:31" plan_end="2026-10-15 11:34" -->
-  - [ ] **S3.P4** Consentimento e retencao (SUG-022/023)
+  - [x] **S3.P4** Consentimento e retencao (SUG-022/023)
     Criterio: `consentVersion`, `consentAt`, `consentIp`, `dataRetentionUntil`, `anonymizedAt`; job de
     expurgo de `ContactSearchLog` e de audios vencidos.
+    Entregue 15/10: `consentVersion`, `consentAt`, `consentIp`, `dataRetentionUntil`, `anonymizedAt` em User
+    (migration `20261015150000_s3p4_consent_retention`). Login e cadastro aceitam `consentVersion`; o APK
+    envia `TERMS_VERSION='2026-10'` (checkbox ja existente) e o servidor grava versao, data e IP
+    (`privacy/consent.ts`, `common/request-origin.ts`); mesma versao nao regrava. `PrivacyModule` com
+    `DataRetentionWorkerService`: expurgo de `ContactSearchLog` apos `SEARCH_LOG_RETENTION_DAYS` (90) a cada
+    6 h; audio vencido segue no `AudioRetentionWorkerService` (S1.P5). `dataRetentionUntil`/`anonymizedAt`
+    ficam como marcos para o processo de anonimizacao do RIPD (sem job ainda). Banco: 8 buscas, 0 vencidas.
+    Spec `privacy.spec.ts` (5 casos); jest 288/288; SQL validado com ROLLBACK.
+    <!-- glpi: code="S3.P4" plan_start="2026-10-15 11:34" plan_end="2026-10-15 11:36" -->
   - [ ] **S3.P5** Auditoria com origem (SUG-024)
     Criterio: `ip`, `userAgent` e `requestId` em `AuditLog`, propagados do middleware.
 
