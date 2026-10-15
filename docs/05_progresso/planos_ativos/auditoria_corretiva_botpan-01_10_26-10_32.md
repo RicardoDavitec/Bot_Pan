@@ -474,6 +474,13 @@ com arquivo e trecho de codigo de origem.
       `API_KEY_HTTP_REFERRER_BLOCKED` (com e sem SHA-1): a chave Android do Firebase esta restrita a
       sites. Nao e assinatura. Correcao no GCP (restricao = Apps Android ou Nenhuma), sem rebuild.
       Alerta registrado em `docs/05_progresso/infra/GCP_VITAGUARD_FRANCA_CHAVES.md`.
+      **Push restaurado 15/10 10:59:** chave Android restrita a Apps Android (FC:97 + 71:F3); a chave
+      do servidor (`xaAo`, editada por engano) voltou para IP `170.231.100.200` + Directions/Geocoding.
+      Tokens de hugojunqueira e glaucia registrados; 8 acionamentos com `EXPO_RESPONSE` recibo `ok`
+      (FCM aceitou) e `EXPO_ESCALATION` (S2.P6) disparado. Alarme ainda so com app ativo: agora e
+      a camada OEM (MIUI encerra o app ao arrastar dos recentes) — medir com logcat `c2dm`/`CANCELLED`.
+      Resposta por SMS ("Estou indo...") **nao existe** no sistema: o SMS e so de ida ("Abra o app"),
+      sem webhook de entrada Twilio. Funcionalidade nova, fora da S2 (decisao do PO).
     Detalhe: [`anexos/OEM_alarme_background-14_10_26.md`](./anexos/OEM_alarme_background-14_10_26.md)
     <!-- glpi: code="S2.P8" plan_start="2026-10-14 12:39" plan_end="2026-10-17 18:00" -->
 
