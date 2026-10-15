@@ -4,6 +4,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { PERFIL_RISCO, TermoPtBr, termosAceitos } from '../../common/termos-ptbr';
 
 export class SyncDeviceDto {
   @IsString({ message: 'deviceIdentifier deve ser uma string' })
@@ -51,8 +52,9 @@ export class SyncDeviceDto {
 
   @IsOptional()
   @IsString({ message: 'healthRiskProfile deve ser uma string' })
-  @IsIn(['LOW', 'MEDIUM', 'HIGH'], {
-    message: 'healthRiskProfile deve ser LOW, MEDIUM ou HIGH',
+  @TermoPtBr(PERFIL_RISCO)
+  @IsIn(Object.keys(PERFIL_RISCO), {
+    message: `healthRiskProfile deve ser ${termosAceitos(PERFIL_RISCO)}`,
   })
   healthRiskProfile?: string;
 }

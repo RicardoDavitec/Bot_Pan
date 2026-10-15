@@ -1,9 +1,11 @@
 import { Type } from 'class-transformer';
 import { IsIn, IsNumber, IsOptional, IsString, IsUUID } from 'class-validator';
+import { TIPO_EVENTO, TermoPtBr, termosAceitos } from '../../../common/termos-ptbr';
 
 export class RequestSamuSosDto {
   @IsOptional()
-  @IsIn(['PANIC', 'HEALTH'])
+  @TermoPtBr(TIPO_EVENTO)
+  @IsIn(Object.keys(TIPO_EVENTO), { message: `eventType deve ser ${termosAceitos(TIPO_EVENTO)}` })
   eventType?: 'PANIC' | 'HEALTH';
 
   @IsOptional()

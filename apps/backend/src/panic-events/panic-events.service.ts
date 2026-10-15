@@ -1,4 +1,5 @@
 import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { MODO_ACIONAMENTO, PERFIL_RISCO, TIPO_EVENTO, traduzirTermo } from '../common/termos-ptbr';
 import { Prisma } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import { resolveEmergencyContactPhone } from '../common/phone.util';
@@ -489,46 +490,15 @@ export class PanicEventsService {
   }
 
   private normalizeEventType(value?: string | null): 'PANIC' | 'HEALTH' | null {
-    const normalized = this.normalizeText(value);
-    if (!normalized) return null;
-    if (normalized === 'HEALTH' || normalized === 'SAUDE' || normalized === 'EMERGENCIA_SAUDE') {
-      return 'HEALTH';
-    }
-    if (normalized === 'PANIC' || normalized === 'PANICO' || normalized === 'EMERGENCIA_PANICO') {
-      return 'PANIC';
-    }
-    return null;
+    return traduzirTermo(TIPO_EVENTO, value);
   }
 
   private normalizeTriggerMode(value?: string | null): 'DEFAULT' | 'CAMOUFLAGE' | 'HEALTH' | null {
-    const normalized = this.normalizeText(value);
-    if (!normalized) return null;
-    if (normalized === 'DEFAULT') return 'DEFAULT';
-    if (normalized === 'CAMOUFLAGE' || normalized === 'CAMUFLAGEM' || normalized === 'DISFARCE') {
-      return 'CAMOUFLAGE';
-    }
-    if (normalized === 'HEALTH' || normalized === 'SAUDE') return 'HEALTH';
-    return null;
+    return traduzirTermo(MODO_ACIONAMENTO, value);
   }
 
   private normalizeHealthRiskProfile(value?: string | null): 'LOW' | 'MEDIUM' | 'HIGH' | null {
-    const normalized = this.normalizeText(value);
-    if (!normalized) return null;
-    if (normalized === 'LOW' || normalized === 'BAIXO') return 'LOW';
-    if (normalized === 'MEDIUM' || normalized === 'MEDIO') return 'MEDIUM';
-    if (normalized === 'HIGH' || normalized === 'ALTO') return 'HIGH';
-    return null;
-  }
-
-  private normalizeText(value?: string | null): string | null {
-    if (!value) return null;
-    const normalized = value
-      .trim()
-      .toUpperCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/\s+/g, '_');
-    return normalized || null;
+    return traduzirTermo(PERFIL_RISCO, value);
   }
 
   private buildImmediateSmsMessage(eventType: string, ownerName?: string | null, panicEventId?: string) {

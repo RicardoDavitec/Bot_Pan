@@ -14,6 +14,7 @@ import {
   type AccountStatus,
   type UserRole,
 } from '../../auth/auth.constants';
+import { SERVICO, TermoPtBr, termosAceitos } from '../../common/termos-ptbr';
 
 export class UpdateUserDto {
   @IsOptional()
@@ -50,7 +51,8 @@ export class UpdateUserDto {
 
   @IsOptional()
   @IsString({ message: 'service deve ser uma string' })
-  @IsIn(USER_SERVICES, { message: 'service deve ser PANIC, HEALTH ou BOTH' })
+  @TermoPtBr(SERVICO)
+  @IsIn(USER_SERVICES, { message: `service deve ser ${termosAceitos(SERVICO)}` })
   service?: 'PANIC' | 'HEALTH' | 'BOTH';
 
   @IsOptional()

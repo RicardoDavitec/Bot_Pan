@@ -194,25 +194,37 @@ contingência").
 > Observação: o resumo do plano descrevia "máximo de 9.999 eventos por dia". O código limita a numeração,
 > não a quantidade de eventos.
 
-### RN-039 - Entrada normalizada aceita termos em português
+### RN-039 - Termos da API em português brasileiro
 
-**Regra:** Tipo de evento, modo de acionamento e perfil de risco passam por normalização (maiúsculas, sem
-acento, espaços viram `_`). São aceitos: `SAUDE`/`EMERGENCIA_SAUDE` (HEALTH), `PANICO`/`EMERGENCIA_PANICO`
-(PANIC), `CAMUFLAGEM`/`DISFARCE` (CAMOUFLAGE), `BAIXO`/`MEDIO`/`ALTO` (LOW/MEDIUM/HIGH), além dos termos em
-inglês.
+**Regra (S4.P7, decisão do PO em 15/10/2026):** os termos aceitos pela API e os nomes usados nas regras seguem o
+português brasileiro. A entrada aceita os termos em português com ou sem acento, em qualquer caixa, com espaço
+ou hífen, e os traduz para o valor gravado no banco. Os termos em inglês continuam aceitos por compatibilidade
+com APKs e integrações antigas. Termo desconhecido é recusado com 400 e a mensagem lista os termos em português.
 
-**Origem:** `apps/backend/src/panic-events/panic-events.service.ts` - `normalizeText`, `normalizeEventType`,
-`normalizeTriggerMode`, `normalizeHealthRiskProfile`.
+| Campo | Termos em português (principal primeiro) | Valor gravado |
+|-------|------------------------------------------|---------------|
+| Tipo do evento (`eventType`) | `PANICO`, `EMERGENCIA_PANICO`, `SEGURANCA` | `PANIC` |
+| | `SAUDE`, `EMERGENCIA_SAUDE`, `EMERGENCIA_MEDICA` | `HEALTH` |
+| Modo de acionamento (`triggerMode`) | `PADRAO`, `NORMAL` | `DEFAULT` |
+| | `CAMUFLAGEM`, `CAMUFLADO`, `DISFARCE`, `DISFARCADO` | `CAMOUFLAGE` |
+| | `SAUDE` | `HEALTH` |
+| Perfil de risco (`healthRiskProfile`) | `BAIXO` / `MEDIO`, `MODERADO` / `ALTO` | `LOW` / `MEDIUM` / `HIGH` |
+| Serviço do usuário (`service`) | `PANICO` / `SAUDE` / `AMBOS`, `PANICO_E_SAUDE` | `PANIC` / `HEALTH` / `BOTH` |
+| Resposta do contato (`status`) | `RECONHECIDO`, `ESTOU_INDO`, `VOU_AJUDAR` | `ACKNOWLEDGED` |
+| | `RECUSADO`, `NAO_POSSO`, `NAO_POSSO_ATENDER` | `REJECTED` |
+
+**Origem:** `apps/backend/src/common/termos-ptbr.ts` - glossários e decorator `TermoPtBr`, aplicado em
+`CreatePanicEventDto`, `AcknowledgeAlertDto`, `SyncDeviceDto`, `RequestSamuSosDto`, `RegisterDto`,
+`CreateUserDto` e `UpdateUserDto`. O serviço de eventos usa os mesmos glossários (`traduzirTermo`).
 
 ```ts
-.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '_');
+export const TIPO_EVENTO: Glossario<'PANIC' | 'HEALTH'> = {
+  PANIC: ['PANICO', 'EMERGENCIA_PANICO', 'SEGURANCA', 'PANIC'],
+  HEALTH: ['SAUDE', 'EMERGENCIA_SAUDE', 'EMERGENCIA_MEDICA', 'HEALTH'],
+};
 ```
 
-**Teste:** sem teste dedicado.
-
-> Divergência a confirmar: `CreatePanicEventDto` valida `eventType`, `triggerMode` e `healthRiskProfile` com
-> `@IsIn` só com os valores em inglês, e o `ValidationPipe` global (`main.ts`) roda antes do serviço. Na rota
-> HTTP de criação, `SAUDE` ou `panic` em minúsculas são recusados com 400 antes de chegar a `normalizeText`.
+**Teste:** `apps/backend/src/common/termos-ptbr.spec.ts` (passa pelo `ValidationPipe` real).
 
 ---
 

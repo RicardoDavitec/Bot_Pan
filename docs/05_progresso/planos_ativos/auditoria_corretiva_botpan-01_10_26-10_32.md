@@ -143,6 +143,10 @@ com arquivo e trecho de codigo de origem.
 | S4.P4 | Constantes, enums, indices (016/017/020/021)   | [x]    | 2026-11-18 13:00 | 2026-11-19 18:00 |
 | S4.P5 | Separar criacao x upload de audio (SUG-019)    | [x]    | 2026-11-20 09:00 | 2026-11-20 18:00 |
 | S4.P6 | Decisao: cuidador pode acionar? (SUG-018)      | [x]    | 2026-11-21 09:00 | 2026-11-21 18:00 |
+| S4.P7 | Termos da API em PT-BR (RN-039)                | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
+| S4.P8 | Consentimento especifico do audio (RN-014)     | [ ]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
+| S4.P9 | Operador encerra evento com aviso ao grupo     | [ ]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
+| S4.P10 | Configuracoes do painel no banco              | [ ]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
 | S5    | Onda 5 - Manuais por perfil                    | [ ]    | 2026-11-24 09:00 | 2026-12-05 18:00 |
 | S5.P1 | Manual Titular Panico                          | [ ]    | 2026-11-24 09:00 | 2026-11-26 18:00 |
 | S5.P2 | Manual Titular Saude                           | [ ]    | 2026-11-27 09:00 | 2026-11-30 18:00 |
@@ -609,6 +613,19 @@ com arquivo e trecho de codigo de origem.
         - Cuidador que acionou pode mandar sub-eventos/audio do evento; web mostra "Acionado por"; mobile: `CaregiverTriggerAlert` na aba SAMU do cuidador.
         - Spec `caregiver-trigger.spec.ts` (7 casos); jest 306/306.
         <!-- glpi: code=S4.P6 plan_start=2026-10-15T11:40 plan_end=2026-10-15T11:50 -->
+
+  - [x] **S4.P7** Termos da API em PT-BR (RN-039)
+    Criterio: decisao PO 15/10 — termos aceitos e regras em portugues brasileiro; ingles segue aceito por compatibilidade.
+    - Glossarios em `common/termos-ptbr.ts` (tipo de evento, modo, risco, servico, resposta do contato) + decorator `TermoPtBr` antes do `@IsIn`: aceita PT-BR com ou sem acento, caixa, espaco ou hifen; ingles segue aceito; mensagem de erro lista os termos em portugues.
+    - Aplicado em CreatePanicEvent, AcknowledgeAlert, SyncDevice, RequestSamuSos, Register, CreateUser, UpdateUser; servico de eventos usa os mesmos glossarios. RN-039 reescrita.
+    - Spec `termos-ptbr.spec.ts` (ValidationPipe real); jest 311/311.
+    <!-- glpi: code=S4.P7 plan_start=2026-10-15T13:10 plan_end=2026-10-15T13:15 -->
+  - [ ] **S4.P8** Consentimento especifico do audio (RN-014)
+    Criterio: decisao PO 15/10 — gravar audio exige consentimento proprio, versionado e revogavel; sem ele o APK nao grava e o backend recusa o upload (o alerta nunca e recusado).
+  - [ ] **S4.P9** Operador encerra evento com aviso ao grupo
+    Criterio: decisao PO 15/10 — operador encerra apos tentativa frustrada com titular, contatos e cuidadores do grupo, ou contato efetivo com qualquer um deles, ou 2 h sem atividade interativa; o encerramento envia SMS e e-mail ao grupo.
+  - [ ] **S4.P10** Configuracoes do painel no banco
+    Criterio: decisao PO 15/10 — configuracoes do painel gravadas no banco (sobrevivem a rebuild), com autor e data da alteracao.
 
 
 

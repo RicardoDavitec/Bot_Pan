@@ -9,6 +9,7 @@ import {
   IsIn,
 } from 'class-validator';
 import { PUBLIC_SIGNUP_ROLES, USER_SERVICES } from '../../auth/auth.constants';
+import { SERVICO, TermoPtBr, termosAceitos } from '../../common/termos-ptbr';
 
 /**
  * DTO para validação de registro de novo usuário
@@ -37,7 +38,8 @@ export class RegisterDto {
 
   @IsOptional()
   @IsString({ message: 'service deve ser uma string' })
-  @IsIn(USER_SERVICES, { message: 'service deve ser PANIC, HEALTH ou BOTH' })
+  @TermoPtBr(SERVICO)
+  @IsIn(USER_SERVICES, { message: `service deve ser ${termosAceitos(SERVICO)}` })
   service?: 'PANIC' | 'HEALTH' | 'BOTH';
 
   @IsOptional()

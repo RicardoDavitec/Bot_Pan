@@ -8,6 +8,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { MODO_ACIONAMENTO, PERFIL_RISCO, TIPO_EVENTO, TermoPtBr, termosAceitos } from '../../common/termos-ptbr';
 
 export class CreatePanicEventDto {
   @Type(() => Number)
@@ -30,9 +31,10 @@ export class CreatePanicEventDto {
   capturedAt?: string;
 
   @IsOptional()
+  @TermoPtBr(TIPO_EVENTO)
   @IsString({ message: 'eventType deve ser uma string' })
-  @IsIn(['PANIC', 'HEALTH'], {
-    message: 'eventType deve ser PANIC ou HEALTH',
+  @IsIn(Object.keys(TIPO_EVENTO), {
+    message: `eventType deve ser ${termosAceitos(TIPO_EVENTO)}`,
   })
   eventType?: string;
 
@@ -46,16 +48,18 @@ export class CreatePanicEventDto {
   onBehalfOfUserId?: string;
 
   @IsOptional()
+  @TermoPtBr(MODO_ACIONAMENTO)
   @IsString({ message: 'triggerMode deve ser uma string' })
-  @IsIn(['DEFAULT', 'CAMOUFLAGE', 'HEALTH'], {
-    message: 'triggerMode deve ser DEFAULT, CAMOUFLAGE ou HEALTH',
+  @IsIn(Object.keys(MODO_ACIONAMENTO), {
+    message: `triggerMode deve ser ${termosAceitos(MODO_ACIONAMENTO)}`,
   })
   triggerMode?: string;
 
   @IsOptional()
+  @TermoPtBr(PERFIL_RISCO)
   @IsString({ message: 'healthRiskProfile deve ser uma string' })
-  @IsIn(['LOW', 'MEDIUM', 'HIGH'], {
-    message: 'healthRiskProfile deve ser LOW, MEDIUM ou HIGH',
+  @IsIn(Object.keys(PERFIL_RISCO), {
+    message: `healthRiskProfile deve ser ${termosAceitos(PERFIL_RISCO)}`,
   })
   healthRiskProfile?: string;
 
