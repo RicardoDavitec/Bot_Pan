@@ -36,6 +36,7 @@
 | PEND-20260925-009 | [x] | backend+web | 2026-09-25 11:31 | 2026-09-25 13:45 | Aviso SMS e e-mail apos aprovar cadastro |
 | PEND-20261013-001 | [ ] | backend+mobile | 2026-10-13 14:58 | — | Aceite da busca SIGS (S0.P5) no fechamento da S1 |
 | PEND-20261014-001 | [x] | backend | 2026-10-14 06:35 | 2026-10-14 06:45 | GET /stations/me 500: select de User.active removido no PF0 |
+| PEND-20261015-001 | [ ] | backend+mobile+infra | 2026-10-15 11:17 | — | Contato confirma o alerta respondendo o SMS (Estou indo / Nao posso) |
 
 ## Pendências
 
@@ -364,6 +365,16 @@
   Evidência: `trackerUserSelect` agora com `accountStatus` e `satisfies Prisma.UserSelect`; spec `stations-tracker-select.spec.ts` confere cada chave contra `Prisma.UserScalarFieldEnum`. `tsc` limpo; jest `src/stations` 6/6. Validação no servidor no fechamento da S1.
   Refs: PF0.P1; achado no aceite da S0 (sessão 2026-10-13 tarde).
   <!-- glpi: plan_start="2026-10-14 06:35" plan_end="2026-10-14 12:00" real_start="2026-10-14 06:35" real_end="2026-10-14 06:45" -->
+
+- [ ] **PEND-20261015-001** Contato confirma o alerta respondendo o SMS (Estou indo / Nao posso)
+  Módulo: `backend+mobile+infra`
+  Inserido em: `2026-10-15 11:17`
+  Corrigido em: `—`
+  Contexto: no aceite da S2 (15/10) o contato respondeu "Estou indo..." ao SMS do alerta e nada apareceu no APK do titular nem no painel ao vivo. O SMS (`SMS_IMMEDIATE`, Twilio) e so de ida ("Abra o app") e o backend nao tem webhook de SMS de entrada. Hoje a confirmacao so existe no botao "Estou indo ajudar" do app (S2.P1). Util para contato sem internet ou com app sem push (Xiaomi com app parado).
+  Critério: avaliar viabilidade (numero Twilio que receba SMS no Brasil; Messaging Service com webhook de entrada); se aprovado: SMS do alerta orienta "responda 1 = Estou indo, 2 = Nao posso"; webhook valida assinatura Twilio, casa o remetente com contato ATIVO do evento aberto mais recente e chama `acknowledgeAlert` (ACKNOWLEDGED/REJECTED) com auditoria de origem SMS; resposta ambigua ou sem evento recebe SMS de orientacao; APK do titular e painel mostram a confirmacao como se fosse pelo app.
+  Evidência: `PanicNotificationLog` 15/10 so com `SMS_IMMEDIATE` de saida; nenhum controller de SMS de entrada em `apps/backend/src/notifications/` (so `voice-webhook.controller.ts`).
+  Refs: plano vigente `docs/05_progresso/planos_ativos/auditoria_corretiva_botpan-01_10_26-10_32.md` (S2.P1, S2.P8); decisao do PO 15/10: registrar como pendencia.
+  <!-- glpi: plan_start="2026-10-15 11:17" plan_end="2026-11-30 18:00" -->
 
 ## Histórico (concluídas)
 
