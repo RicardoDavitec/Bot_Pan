@@ -561,6 +561,8 @@ model PanicEvent {
   /// I3.P3 — protocolo SAMU após importação TARM
   samuProtocol        String?   @map("samu_protocol")
   samuAttendanceId    String?   @map("samu_attendance_id")
+  /// S2.P3 (SUG-027): eixo SAMU (IMPORTED...) separado de `status` (atendimento).
+  samuStatus          String?   @map("samu_status")
   eventType           String    @default("PANIC") @map("event_type")
   triggerMode         String?   @map("trigger_mode")
   healthRiskProfile   String?   @map("health_risk_profile")

@@ -124,7 +124,7 @@ com arquivo e trecho de codigo de origem.
 | S2    | Onda 2 - Integridade do alerta                 | [~]    | 2026-10-13 09:00 | 2026-10-24 18:00 |
 | S2.P1 | Visualizar != reconhecer (SUG-025)             | [x]    | 2026-10-13 09:00 | 2026-10-15 18:00 |
 | S2.P2 | getNotificationStatus honesto (SUG-026)        | [x]    | 2026-10-16 09:00 | 2026-10-17 18:00 |
-| S2.P3 | IMPORTADO nao fecha a sala (SUG-027)           | [ ]    | 2026-10-20 09:00 | 2026-10-21 13:00 |
+| S2.P3 | IMPORTADO nao fecha a sala (SUG-027)           | [x]    | 2026-10-20 09:00 | 2026-10-21 13:00 |
 | S2.P4 | Imutabilidade da origem (SUG-031)              | [ ]    | 2026-10-21 13:00 | 2026-10-22 18:00 |
 | S2.P5 | Auditoria e coerencia fisica (SUG-037)         | [ ]    | 2026-10-23 09:00 | 2026-10-23 13:00 |
 | S2.P6 | Worker de escalonamento SLA (SUG-039)          | [ ]    | 2026-10-23 13:00 | 2026-10-24 13:00 |
@@ -361,7 +361,7 @@ com arquivo e trecho de codigo de origem.
     hh:mm" na sidebar ao vivo (o `PainelEventos.tsx` do anexo nao existe). Spec
     `panic-ack-semantics.spec.ts` (7 casos); jest 232/232; tsc backend/web/mobile sem erro novo.
   - [x] **S2.P2** getNotificationStatus honesto (SUG-026)
-    <!-- glpi: plan_start="2026-10-15 08:40:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:40:00" real_end="2026-10-15 09:05:00" temporal_source="manual" -->
+    <!-- glpi: plan_start="2026-10-15 08:05:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:05:00" real_end="2026-10-15 08:08:00" temporal_source="manual" -->
     Criterio: `received: true` literal removido; `deliveryStatus` derivado dos logs; UI mostra falha por
     canal e orienta ligar 190 ou 192.
     Entrega: `notification-delivery.util.ts` (`deriveContactDelivery`): casa logs por `targetContactId`
@@ -373,9 +373,16 @@ com arquivo e trecho de codigo de origem.
     X" (vermelho) no status do acionamento, historico e contatos; se ninguem foi avisado, botao "LIGAR
     190 AGORA" (192 em HEALTH; modo discreto: "Falar com o atendimento"). Spec
     `notification-delivery.spec.ts` (7 casos); `npm run test:libs` 12/12; tsc sem erro novo.
-  - [ ] **S2.P3** IMPORTADO nao fecha a sala (SUG-027)
+  - [x] **S2.P3** IMPORTADO nao fecha a sala (SUG-027)
+    <!-- glpi: plan_start="2026-10-15 08:08:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:08:00" real_end="2026-10-15 08:09:38" temporal_source="manual" -->
     Criterio: eixo `samuStatus` separado de `status`; `canWriteRoom` aceita IN_PROGRESS; `listRooms`
     ajustado; `markImportedBySamu` nunca rebaixa ACKNOWLEDGED.
+    Entrega: migration `20261015100000_s2p3_samu_status` (coluna `samu_status` TEXT; backfill
+    IMPORTADO -> ACKNOWLEDGED/CLOSED + `samu_status=IMPORTED`; producao tinha 0 eventos IMPORTADO).
+    `ROOM_ACTIVE_STATUSES` (OPEN/ACKNOWLEDGED/IN_PROGRESS) em `canWriteRoom` e nos dois filtros de
+    `listRooms`. `markImportedBySamu` grava so `samuStatus` + protocolo; OPEN sobe para ACKNOWLEDGED;
+    nunca escreve `status` IMPORTADO. Recusa de contato nao reabre evento ja importado pelo SAMU.
+    Spec `panic-samu-import.spec.ts` (3 casos). Janela pos-fechamento (SUG-013) fica fora deste P.
   - [ ] **S2.P4** Imutabilidade da origem (SUG-031)
     Criterio: `triggerLatitude`, `triggerLongitude`, `triggerCapturedAt` e `triggerAddress*` nunca
     atualizados; `last*` para posicao corrente; endereco de origem preservado.

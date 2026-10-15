@@ -31,6 +31,7 @@ const panicEventSelect = {
   recognizedAt: true,
   recognizedById: true,
   firstViewedAt: true,
+  samuStatus: true,
   closedAt: true,
   eventType: true,
   triggerMode: true,
@@ -965,7 +966,15 @@ export class PanicEventsService {
   async acknowledgeAlert(contactUserId: string, panicEventId: string, status: 'ACKNOWLEDGED' | 'REJECTED' = 'ACKNOWLEDGED') {
     const panicEvent = await this.prisma.panicEvent.findUnique({
       where: { id: panicEventId },
-      select: { id: true, userId: true, status: true, createdAt: true, eventType: true, recognizedById: true },
+      select: {
+        id: true,
+        userId: true,
+        status: true,
+        createdAt: true,
+        eventType: true,
+        recognizedById: true,
+        samuStatus: true,
+      },
     });
 
     if (!panicEvent) {
@@ -1058,9 +1067,16 @@ export class PanicEventsService {
    * nao veio do operador) e escala ao operador. Retorna true quando escalou.
    */
   private async handleContactRejection(
-    panicEvent: { id: string; status: string; eventType: string; recognizedById: string | null },
+    panicEvent: {
+      id: string;
+      status: string;
+      eventType: string;
+      recognizedById: string | null;
+      samuStatus?: string | null;
+    },
     contactUserId: string,
   ): Promise<boolean> {
+    if (panicEvent.samuStatus === 'IMPORTED') return false;
     const otherAcks = await this.prisma.panicEventAcknowledge.count({
       where: { panicEventId: panicEvent.id, status: 'ACKNOWLEDGED', NOT: { contactUserId } },
     });
@@ -1106,12 +1122,16 @@ export class PanicEventsService {
       throw new NotFoundException('Evento nao encontrado');
     }
 
+    // S2.P3 (SUG-027): importar e eixo SAMU; o status de atendimento so sobe (OPEN -> ACKNOWLEDGED)
+    // e nunca apaga reconhecimento humano nem fecha a sala.
+    const promote = event.status === 'OPEN';
     const updated = await this.prisma.panicEvent.update({
       where: { id: panicEventId },
       data: {
-        status: 'IMPORTADO',
+        samuStatus: 'IMPORTED',
         samuProtocol: dto.samuProtocol.trim(),
         samuAttendanceId: dto.samuAttendanceId?.trim() || undefined,
+        ...(promote ? { status: 'ACKNOWLEDGED', recognizedAt: new Date() } : {}),
       },
       select: panicEventSelectWithUser,
     });

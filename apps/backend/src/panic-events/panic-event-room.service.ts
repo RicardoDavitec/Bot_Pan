@@ -2,7 +2,7 @@ import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundEx
 import { PrismaService } from '../prisma/prisma.service';
 import { SamuCapabilitiesService } from '../integrations/samu/samu-capabilities.service';
 import { SamuChatService } from '../integrations/samu/samu-chat.service';
-import { canWriteRoom, orderedPair, ROOM_BODY_MAX } from './panic-event-room.rules';
+import { canWriteRoom, orderedPair, ROOM_ACTIVE_STATUSES, ROOM_BODY_MAX } from './panic-event-room.rules';
 import { isStaff } from '../auth/profile';
 
 type Actor = { id: string; name: string; role: string };
@@ -73,7 +73,7 @@ export class PanicEventRoomService {
     const ownerIds = await this.ownerIdsFor(userId);
     const events = await this.prisma.panicEvent.findMany({
       where: {
-        status: { in: ['OPEN', 'ACKNOWLEDGED'] },
+        status: { in: [...ROOM_ACTIVE_STATUSES] },
         userId: { in: ownerIds },
         user: { roomToolEnabled: { not: false } },
       },
@@ -166,7 +166,7 @@ export class PanicEventRoomService {
     const rows = await this.prisma.panicEvent.findMany({
       where: {
         roomOpenedAt: { gt: since },
-        status: { in: ['OPEN', 'ACKNOWLEDGED'] },
+        status: { in: [...ROOM_ACTIVE_STATUSES] },
         NOT: { roomOpenedByUserId: userId },
         ...(operator ? {} : { userId: { in: owners } }),
       },
