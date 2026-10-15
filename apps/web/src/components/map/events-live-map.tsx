@@ -1,7 +1,7 @@
 import { GoogleMap, InfoWindow, MarkerF, useJsApiLoader } from '@react-google-maps/api';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GM_AUTH_FAILURE_EVENT, hasGoogleMapsAuthFailure } from '../../lib/google-maps-auth';
-import { toGoogleMapsPath } from '../../lib/location-trail';
+import { countSuspectPoints, toGoogleMapsPath } from '../../lib/location-trail';
 import { userAlertTrailStyle } from '../../lib/event-trail-styles';
 import {
   shouldShowStationTrail,
@@ -330,6 +330,15 @@ export function EventsLiveMap({
                 {infoEvent.occurrenceCount > 1 ? ` · ${infoEvent.occurrenceCount} atualizacoes` : ''}
               </span>
             </div>
+            {countSuspectPoints(infoEvent.locationTrail) > 0 && (
+              <div className="map-info-window-row">
+                <span className="map-info-window-label">GPS</span>
+                <span className="map-info-window-warn">
+                  {countSuspectPoints(infoEvent.locationTrail)} ponto(s) suspeito(s) (salto acima de 200 km/h),
+                  fora da linha
+                </span>
+              </div>
+            )}
             <div className="map-info-window-row">
               <span className="map-info-window-label">Hora</span>
               <span>{new Date(infoEvent.createdAt).toLocaleTimeString('pt-BR')}</span>

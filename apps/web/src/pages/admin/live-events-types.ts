@@ -4,7 +4,7 @@ export type LiveEvent = {
   userId: string;
   subEvent?: number;
   audioUrl?: string | null;
-  locationTrail?: Array<{ latitude: number; longitude: number; capturedAt?: string }> | null;
+  locationTrail?: Array<{ latitude: number; longitude: number; capturedAt?: string; suspect?: boolean }> | null;
   eventType: 'PANIC' | 'HEALTH' | string;
   status: 'OPEN' | 'ACKNOWLEDGED' | 'RESOLVED' | string;
   triggerMode?: string;

@@ -18,6 +18,7 @@ import {
 } from './panic-event-code';
 import { ClockSkewResult, resolveCapturedAt } from './clock-skew.util';
 import { deriveContactDelivery } from './notification-delivery.util';
+import { assessCoherence } from './geo-coherence.util';
 import { panicAudioApiPath } from './panic-audio.paths';
 
 const panicEventSelect = {
@@ -900,11 +901,18 @@ export class PanicEventsService {
 
     // S2.P4 (SUG-031): Json nao aceita `push` do Prisma (gravava `{ push: [...] }` e perdia o rastro).
     // Anexo atomico no jsonb; trigger* nunca entram neste update.
+    // S2.P5 (SUG-037): ponto incoerente (velocidade implicita > limite) e gravado e sinalizado.
+    const coherence = assessCoherence(
+      { latitude: ownedEvent.latitude, longitude: ownedEvent.longitude, capturedAt: ownedEvent.capturedAt },
+      { latitude: dto.latitude, longitude: dto.longitude, capturedAt: skew.capturedAt },
+    );
     const point = {
       latitude: dto.latitude,
       longitude: dto.longitude,
       accuracyM: dto.accuracyM,
       capturedAt: skew.capturedAt.toISOString(),
+      speedKmh: coherence.speedKmh,
+      suspect: coherence.suspect,
     };
     await this.prisma.$executeRaw`
       UPDATE "PanicEvent"
@@ -934,10 +942,35 @@ export class PanicEventsService {
     if (skew.suspect) {
       await this.auditClockSkew(userId, id, skew);
     }
+    if (coherence.suspect) {
+      this.logger.warn(`createSubEvent: event=${id} speedKmh=${coherence.speedKmh} (ponto SUSPEITO, aceito)`);
+    }
+    await this.auditLocationUpdate(userId, id, updated.subEvent, point, skew.clockSkewS);
 
     this.emitLiveEvent(updated);
 
     return updated;
+  }
+
+  /** S2.P5 (SUG-037): cadeia de custodia do rastreio; best-effort como as demais auditorias do alerta. */
+  private async auditLocationUpdate(
+    userId: string,
+    eventId: string,
+    trackingUpdates: number,
+    point: { latitude: number; longitude: number; accuracyM?: number; speedKmh: number | null; suspect: boolean },
+    clockSkewS: number,
+  ) {
+    try {
+      await this.auditService.create(userId, {
+        action: 'panic_event_location_updated',
+        entityType: 'PanicEvent',
+        entityId: eventId,
+        metadata: { trackingUpdates, ...point, clockSkewS },
+      });
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Falha ao auditar posicao do evento ${eventId}: ${msg}`);
+    }
   }
 
   /** Auditoria best-effort: falha ao auditar nunca derruba o alerta já gravado. */
@@ -1209,7 +1242,7 @@ export class PanicEventsService {
 
   private normalizeLocationTrail(
     value: unknown,
-  ): Array<{ latitude: number; longitude: number; capturedAt?: string }> {
+  ): Array<{ latitude: number; longitude: number; capturedAt?: string; suspect?: boolean }> {
     if (value == null) return [];
 
     let candidate: unknown = value;
@@ -1225,6 +1258,7 @@ export class PanicEventsService {
       latitude: Number(point.latitude),
       longitude: Number(point.longitude),
       capturedAt: typeof point.capturedAt === 'string' ? point.capturedAt : undefined,
+      ...(point.suspect === true ? { suspect: true } : {}),
     });
 
     const isPoint = (point: unknown): point is Record<string, unknown> => {

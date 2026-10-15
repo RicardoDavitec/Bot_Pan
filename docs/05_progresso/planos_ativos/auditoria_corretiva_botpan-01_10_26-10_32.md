@@ -126,7 +126,7 @@ com arquivo e trecho de codigo de origem.
 | S2.P2 | getNotificationStatus honesto (SUG-026)        | [x]    | 2026-10-16 09:00 | 2026-10-17 18:00 |
 | S2.P3 | IMPORTADO nao fecha a sala (SUG-027)           | [x]    | 2026-10-20 09:00 | 2026-10-21 13:00 |
 | S2.P4 | Imutabilidade da origem (SUG-031)              | [x]    | 2026-10-21 13:00 | 2026-10-22 18:00 |
-| S2.P5 | Auditoria e coerencia fisica (SUG-037)         | [ ]    | 2026-10-23 09:00 | 2026-10-23 13:00 |
+| S2.P5 | Auditoria e coerencia fisica (SUG-037)         | [x]    | 2026-10-23 09:00 | 2026-10-23 13:00 |
 | S2.P6 | Worker de escalonamento SLA (SUG-039)          | [ ]    | 2026-10-23 13:00 | 2026-10-24 13:00 |
 | S2.P7 | SSE multi-replica (SUG-009)                    | [ ]    | 2026-10-24 13:00 | 2026-10-24 18:00 |
 | S2.P8 | Hotfix mic + Guia Xiaomi (alarme app morto) | [~]    | 2026-10-14 12:39 | 2026-10-17 18:00 |
@@ -396,9 +396,15 @@ com arquivo e trecho de codigo de origem.
     `sub_event=0` copia o topo; rastreados usam a auditoria `*_event_created` (5 de 47); sem prova
     fica NULL (nao inventar origem). Dry-run com ROLLBACK no banco: 47 rastros reparados, 347 origens.
     Painel: linha "Origem" no mapa quando a vitima se deslocou. Spec +2 casos; tsc ok.
-  - [ ] **S2.P5** Auditoria e coerencia fisica no rastreio (SUG-037)
+  - [x] **S2.P5** Auditoria e coerencia fisica no rastreio (SUG-037)
+    <!-- glpi: plan_start="2026-10-15 08:11:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:11:00" real_end="2026-10-15 08:13:09" temporal_source="manual" -->
     Criterio: `createSubEvent` chama `auditService`; ponto com velocidade implicita acima de 200 km/h
     gravado com flag `suspect` e sinalizado no painel.
+    Entrega: `geo-coherence.util.ts` (haversine + `assessCoherence`, limite `TRACK_MAX_SPEED_KMH`
+    padrao 200). Ponto do rastro leva `accuracyM`, `speedKmh`, `suspect`; nunca descartado.
+    `createSubEvent` audita `panic_event_location_updated` (best-effort) com ponto, velocidade e
+    `clockSkewS`. Painel: ponto suspeito fica fora da linha do mapa e a janela mostra "N ponto(s)
+    suspeito(s)". Spec `geo-coherence.spec.ts` (5 casos); jest 249/249; tsc backend/web ok.
   - [ ] **S2.P6** Worker de escalonamento SLA (SUG-039)
     Criterio: cron a cada 15 s; backoff exponencial; escalonamento contato -> operador -> 192;
     `panicEscalationLog` alimentado com `stage` e `slaSeconds`.

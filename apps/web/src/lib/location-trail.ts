@@ -2,6 +2,8 @@ export type LocationTrailPoint = {
   latitude: number;
   longitude: number;
   capturedAt?: string;
+  /** S2.P5 (SUG-037): velocidade implicita acima do limite; gravado, mas fora da linha do mapa. */
+  suspect?: boolean;
 };
 
 function isTrailPoint(value: unknown): value is LocationTrailPoint {
@@ -31,6 +33,7 @@ export function normalizeLocationTrail(value: unknown): LocationTrailPoint[] {
         latitude: Number(point.latitude),
         longitude: Number(point.longitude),
         capturedAt: point.capturedAt,
+        ...(point.suspect === true ? { suspect: true } : {}),
       }));
   }
 
@@ -51,10 +54,16 @@ export type GoogleMapsPathPoint = { lat: number; lng: number };
 
 /** Converte trilha bruta (evento ou estacao) em path seguro para Polyline do Google Maps. */
 export function toGoogleMapsPath(value: unknown): GoogleMapsPathPoint[] {
-  return normalizeLocationTrail(value).map((point) => ({
-    lat: point.latitude,
-    lng: point.longitude,
-  }));
+  return normalizeLocationTrail(value)
+    .filter((point) => !point.suspect)
+    .map((point) => ({
+      lat: point.latitude,
+      lng: point.longitude,
+    }));
+}
+
+export function countSuspectPoints(value: unknown): number {
+  return normalizeLocationTrail(value).filter((point) => point.suspect).length;
 }
 
 export function isValidGoogleMapsPath(path: GoogleMapsPathPoint[]): boolean {
