@@ -127,7 +127,7 @@ com arquivo e trecho de codigo de origem.
 | S2.P3 | IMPORTADO nao fecha a sala (SUG-027)           | [x]    | 2026-10-20 09:00 | 2026-10-21 13:00 |
 | S2.P4 | Imutabilidade da origem (SUG-031)              | [x]    | 2026-10-21 13:00 | 2026-10-22 18:00 |
 | S2.P5 | Auditoria e coerencia fisica (SUG-037)         | [x]    | 2026-10-23 09:00 | 2026-10-23 13:00 |
-| S2.P6 | Worker de escalonamento SLA (SUG-039)          | [ ]    | 2026-10-23 13:00 | 2026-10-24 13:00 |
+| S2.P6 | Worker de escalonamento SLA (SUG-039)          | [x]    | 2026-10-23 13:00 | 2026-10-24 13:00 |
 | S2.P7 | SSE multi-replica (SUG-009)                    | [ ]    | 2026-10-24 13:00 | 2026-10-24 18:00 |
 | S2.P8 | Hotfix mic + Guia Xiaomi (alarme app morto) | [~]    | 2026-10-14 12:39 | 2026-10-17 18:00 |
 | S3    | Onda 3 - Governanca e LGPD                     | [ ]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
@@ -405,9 +405,20 @@ com arquivo e trecho de codigo de origem.
     `createSubEvent` audita `panic_event_location_updated` (best-effort) com ponto, velocidade e
     `clockSkewS`. Painel: ponto suspeito fica fora da linha do mapa e a janela mostra "N ponto(s)
     suspeito(s)". Spec `geo-coherence.spec.ts` (5 casos); jest 249/249; tsc backend/web ok.
-  - [ ] **S2.P6** Worker de escalonamento SLA (SUG-039)
+  - [x] **S2.P6** Worker de escalonamento SLA (SUG-039)
+    <!-- glpi: plan_start="2026-10-15 08:13:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:13:00" real_end="2026-10-15 08:15:05" temporal_source="manual" -->
     Criterio: cron a cada 15 s; backoff exponencial; escalonamento contato -> operador -> 192;
     `panicEscalationLog` alimentado com `stage` e `slaSeconds`.
+    Entrega: o worker existente (`panic-escalation.worker.ts`) ganhou a escada; regras puras em
+    `escalation-policy.ts`. Varredura padrao 15 s (`PANIC_ESCALATION_POLL_MS`). Estagios (canal
+    `ESCALATION`): no SLA do contato (painel: 90 s PANIC / 180 s HEALTH) SMS aos contatos (`SLA_DUE`,
+    como antes) + `OPERATOR_ALARM` (push aos OPERADOR ativos do servico; sem aparelho = SKIPPED, painel
+    segue); em `SLA_OPERATOR_ACK_S` (180 s) `EMERGENCY_NUMBER`: push "ligue 190" (PANIC) / "192" (HEALTH)
+    aos contatos que nao recusaram e texto neutro ao titular (agressor pode ver a tela). Falha grava
+    FAILED e retenta com 2*2^n s ate 5 vezes. Eventos com mais de `ESCALATION_MAX_AGE_S` (1 h) nao
+    escalam (os 49 OPEN de teste do S1 nao disparam). Corrigido de quebra: a ligacao de voz so era
+    avaliada no mesmo ciclo do `SLA_DUE` e nunca disparava depois. `sendEntries` devolve quantas
+    mensagens o Expo aceitou. Spec `escalation-policy.spec.ts` (9 casos).
   - [ ] **S2.P7** SSE multi-replica (SUG-009)
     Criterio: barramento `LISTEN/NOTIFY` do PostgreSQL ou Redis Pub/Sub; `Last-Event-ID`; polling de
     reconciliacao de 30 s no painel.

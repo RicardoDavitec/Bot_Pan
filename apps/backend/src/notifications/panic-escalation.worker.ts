@@ -3,8 +3,19 @@ import * as fs from 'fs';
 import { resolveEmergencyContactPhone } from '../common/phone.util';
 import { SETTINGS_PATH } from '../admin/config-path';
 import { PrismaService } from '../prisma/prisma.service';
+import { EmergencyExpoPushService } from './emergency-expo-push.service';
+import {
+  EscalationSlas,
+  EscalationStage,
+  canRetryStage,
+  dueStages,
+  emergencyNumberFor,
+  resolveEscalationSlas,
+} from './escalation-policy';
 import { SmsNotificationService } from './sms-notification.service';
 import { VoiceNotificationService } from './voice-notification.service';
+
+type StageOutcome = { status: 'DONE' | 'FAILED' | 'SKIPPED'; details: Record<string, unknown>; error?: string };
 
 type AppSettings = {
   panicEscalationSlaSeconds?: number;
@@ -24,11 +35,13 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
     private readonly prisma: PrismaService,
     private readonly smsNotificationService: SmsNotificationService,
     private readonly voiceNotificationService: VoiceNotificationService,
+    private readonly expoPush: EmergencyExpoPushService,
   ) {}
 
   onModuleInit() {
-    const intervalMs = Number(process.env.PANIC_ESCALATION_POLL_MS ?? 60_000);
-    const safeIntervalMs = Number.isFinite(intervalMs) && intervalMs >= 15_000 ? intervalMs : 60_000;
+    // S2.P6 (SUG-039): varredura a cada 15 s (minimo 5 s).
+    const intervalMs = Number(process.env.PANIC_ESCALATION_POLL_MS ?? 15_000);
+    const safeIntervalMs = Number.isFinite(intervalMs) && intervalMs >= 5_000 ? intervalMs : 15_000;
 
     void this.processPendingEscalations();
 
@@ -71,14 +84,19 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
 
       for (const event of openEvents) {
         const slaSeconds = event.eventType === 'HEALTH' ? healthSla : panicSla;
+        const slas = resolveEscalationSlas(slaSeconds);
+        const ageS = Math.floor((Date.now() - event.createdAt.getTime()) / 1000);
+        if (ageS < slaSeconds || ageS > slas.maxAgeS) continue;
         const dueAt = new Date(event.createdAt.getTime() + slaSeconds * 1000);
-        if (Date.now() < dueAt.getTime()) continue;
 
         // S2.P1 (SUG-025): so reconhecimento declarado interrompe o SLA; visualizar nao.
         const acknowledgedCount = await this.prisma.panicEventAcknowledge.count({
           where: { panicEventId: event.id, status: 'ACKNOWLEDGED' },
         });
         if (acknowledgedCount > 0) continue;
+
+        await this.processVoiceEscalation(event.id, event.eventType, event.createdAt, event.user.name, event.userId, settings);
+        await this.processStagedEscalation(event, ageS, slas);
 
         const alreadyQueued = await escalationLogs.findFirst({
           where: {
@@ -111,7 +129,6 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
         });
 
         await this.processSmsFallback(event.id, event.eventType, slaSeconds, event.user.name, event.userId);
-        await this.processVoiceEscalation(event.id, event.eventType, event.createdAt, event.user.name, event.userId, settings);
 
         this.logger.warn(
           `Evento ${event.id} sem leitura no SLA (${event.eventType}); fallback SMS executado`,
@@ -123,6 +140,141 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
     } finally {
       this.running = false;
     }
+  }
+
+  /** S2.P6: contato -> operador -> 190/192. Cada estagio roda uma vez; falha retenta com backoff. */
+  private async processStagedEscalation(
+    event: { id: string; eventType: string; userId: string; user: { name: string | null } },
+    ageS: number,
+    slas: EscalationSlas,
+  ) {
+    const escalationLogs = (this.prisma as any).panicEscalationLog;
+    const logs: Array<{ stage: string; status: string; executedAt: Date | null }> = await escalationLogs.findMany({
+      where: { panicEventId: event.id, channel: 'ESCALATION' },
+      select: { stage: true, status: true, executedAt: true },
+      orderBy: { executedAt: 'desc' },
+    });
+    const finished = new Set(logs.filter((l) => l.status !== 'FAILED').map((l) => l.stage));
+
+    for (const stage of dueStages(ageS, slas, finished)) {
+      const failures = logs.filter((l) => l.stage === stage && l.status === 'FAILED');
+      if (!canRetryStage(failures.length, failures[0]?.executedAt ?? null)) continue;
+
+      let outcome: StageOutcome;
+      try {
+        outcome =
+          stage === 'OPERATOR_ALARM'
+            ? await this.alarmOperators(event, slas.contactAckS)
+            : await this.adviseEmergencyNumber(event, slas.operatorAckS);
+      } catch (error: unknown) {
+        const msg = error instanceof Error ? error.message : String(error);
+        outcome = { status: 'FAILED', details: {}, error: msg };
+      }
+
+      await escalationLogs.create({
+        data: {
+          panicEventId: event.id,
+          eventType: event.eventType,
+          channel: 'ESCALATION',
+          stage,
+          slaSeconds: stage === 'OPERATOR_ALARM' ? slas.contactAckS : slas.operatorAckS,
+          scheduledFor: new Date(Date.now() - (ageS - (stage === 'OPERATOR_ALARM' ? slas.contactAckS : slas.operatorAckS)) * 1000),
+          executedAt: new Date(),
+          status: outcome.status,
+          details: { ...outcome.details, attempt: failures.length + 1, ageS },
+          error: outcome.error ?? null,
+        },
+      });
+      this.logger.warn(`Evento ${event.id}: escalonamento ${stage} -> ${outcome.status} (idade ${ageS}s)`);
+    }
+  }
+
+  private async alarmOperators(
+    event: { id: string; eventType: string; user: { name: string | null } },
+    slaSeconds: number,
+  ): Promise<StageOutcome> {
+    const service = event.eventType === 'HEALTH' ? 'HEALTH' : 'PANIC';
+    const tokens = await this.prisma.deviceToken.findMany({
+      where: { user: { role: 'OPERADOR', accountStatus: 'ACTIVE', service: { in: [service, 'BOTH'] } } },
+      select: { token: true, userId: true, platform: true },
+    });
+    if (tokens.length === 0) {
+      return { status: 'SKIPPED', details: { reason: 'no_operator_devices', panelOnly: true } };
+    }
+    const kind = event.eventType === 'HEALTH' ? 'saude' : 'panico';
+    const sent = await this.expoPush.sendEntries(
+      event.id,
+      tokens.map((t) => ({
+        token: t.token,
+        ownerId: t.userId,
+        platform: t.platform,
+        attemptType: 'EXPO_ESCALATION' as const,
+        message: {
+          to: t.token,
+          priority: 'high',
+          sound: 'default',
+          channelId: 'emergency-alerts-v3',
+          title: 'ESCALADO: alerta sem resposta',
+          body: `${event.user.name ?? 'Usuario'}: alerta de ${kind} sem confirmacao de contato em ${slaSeconds}s.`,
+          data: { type: 'escalation_operator', panicEventId: event.id },
+        },
+      })),
+    );
+    return sent > 0
+      ? { status: 'DONE', details: { operatorDevices: tokens.length, sent } }
+      : { status: 'FAILED', details: { operatorDevices: tokens.length }, error: 'operator_push_failed' };
+  }
+
+  private async adviseEmergencyNumber(
+    event: { id: string; eventType: string; userId: string; user: { name: string | null } },
+    slaSeconds: number,
+  ): Promise<StageOutcome> {
+    const number = emergencyNumberFor(event.eventType);
+    const rejected = await this.prisma.panicEventAcknowledge.findMany({
+      where: { panicEventId: event.id, status: 'REJECTED' },
+      select: { contactUserId: true },
+    });
+    const contacts = await this.prisma.emergencyContact.findMany({
+      where: { userId: event.userId, status: 'ATIVO' },
+      select: { contactUserId: true },
+    });
+    const skip = new Set(rejected.map((r) => r.contactUserId));
+    const contactIds = contacts.map((c) => c.contactUserId).filter((id): id is string => !!id && !skip.has(id));
+    const tokens = await this.prisma.deviceToken.findMany({
+      where: { userId: { in: [event.userId, ...contactIds] } },
+      select: { token: true, userId: true, platform: true },
+    });
+    if (tokens.length === 0) {
+      return { status: 'SKIPPED', details: { reason: 'no_devices', number } };
+    }
+    const owner = event.user.name ?? 'a pessoa';
+    const sent = await this.expoPush.sendEntries(
+      event.id,
+      tokens.map((t) => {
+        const isOwner = t.userId === event.userId;
+        return {
+          token: t.token,
+          ownerId: t.userId,
+          platform: t.platform,
+          attemptType: 'EXPO_ESCALATION' as const,
+          message: {
+            to: t.token,
+            priority: 'high',
+            sound: 'default',
+            channelId: 'emergency-alerts-v3',
+            // Titular pode estar sob vigilancia do agressor: texto neutro, numero so no app.
+            title: isOwner ? 'Atualizacao do atendimento' : `Ninguem assumiu: ligue ${number}`,
+            body: isOwner
+              ? 'Abra o app para ver as opcoes de atendimento.'
+              : `Ninguem confirmou o alerta de ${owner} em ${slaSeconds}s. Ligue ${number} agora.`,
+            data: { type: 'escalation_emergency_number', panicEventId: event.id, number },
+          },
+        };
+      }),
+    );
+    return sent > 0
+      ? { status: 'DONE', details: { number, devices: tokens.length, sent, contacts: contactIds.length } }
+      : { status: 'FAILED', details: { number, devices: tokens.length }, error: 'emergency_number_push_failed' };
   }
 
   private readSettings(): AppSettings {

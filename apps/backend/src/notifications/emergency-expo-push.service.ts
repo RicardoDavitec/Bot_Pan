@@ -18,7 +18,7 @@ export type ExpoPushSendEntry = {
   token: string;
   ownerId: string;
   platform?: string | null;
-  attemptType: 'EXPO_RESPONSE' | 'EXPO_REMINDER';
+  attemptType: 'EXPO_RESPONSE' | 'EXPO_REMINDER' | 'EXPO_ESCALATION';
   pushKind?: 'primary' | 'fallback' | 'reminder_primary' | 'reminder_fallback';
 };
 
@@ -104,8 +104,9 @@ export class EmergencyExpoPushService {
     };
   }
 
-  async sendEntries(panicEventId: string, entries: ExpoPushSendEntry[]): Promise<void> {
-    if (entries.length === 0) return;
+  /** Retorna quantas mensagens o Expo aceitou (0 em falha de rede). */
+  async sendEntries(panicEventId: string, entries: ExpoPushSendEntry[]): Promise<number> {
+    if (entries.length === 0) return 0;
 
     const body = entries.map((entry) => entry.message);
     this.logger.log(
@@ -142,7 +143,7 @@ export class EmergencyExpoPushService {
           }),
         ),
       );
-      return;
+      return 0;
     }
 
     let payload: any = {};
@@ -153,6 +154,7 @@ export class EmergencyExpoPushService {
     }
 
     const results = Array.isArray(payload.data) ? payload.data : [];
+    let accepted = 0;
 
     await Promise.all(
       entries.map((entry, index) => {
@@ -161,6 +163,7 @@ export class EmergencyExpoPushService {
         const expoTicketId = success && typeof result?.id === 'string' ? result.id : null;
         const error = success ? null : result?.message || `expo_http_${response.status}`;
         const receiptStatus = success ? 'PENDING' : 'ERROR';
+        if (success) accepted += 1;
 
         if (!success) {
           this.logger.warn(
@@ -192,6 +195,7 @@ export class EmergencyExpoPushService {
         });
       }),
     );
+    return accepted;
   }
 
   private buildNotificationContent(eventType: string, ownerName?: string | null) {
