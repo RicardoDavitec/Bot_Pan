@@ -1,0 +1,11 @@
+# Histórico de versões: Guia do Contato de Confiança
+
+Formato: versão · data · tipo · resumo · quem alterou · referência (commit/PR/plano)
+
+| Versão | Data | Tipo | Resumo | Autor | Referência |
+|---|---|---|---|---|---|
+| 0.5.0-homologacao | 2026-10-16 | MENOR | Módulo comum 0.3.0: cadastro como Contato, convite na aba Apoio, texto real do e-mail, endereço recomendado com aviso, aviso de nomes diferentes | Professor Ricardo / Monica / Cursor | S5.P15 |
+| 0.4.0-homologacao | 2026-10-16 | MENOR | Item 7 reescrito com passo a passo real (Solicitar cadastro, aprovação por SMS e e-mail, Baixar APK, termos, permissões de alerta, endereço); módulo comum 0.2.0 | Professor Ricardo / Monica / Cursor | S5.P15 |
+| 0.3.0 | 2026-10-16 | MENOR | Ordem real dos campos; perfis Contato e Cuidador no autocadastro; texto real do e-mail; botão Configurar; endereço com aviso de atraso; aviso de nomes diferentes; item 7.7 por perfil | Professor Ricardo / Monica / Cursor | S5.P15 |
+| 0.2.0-homologacao | 2026-10-16 | MENOR | Desvinculação, texto real do encerramento, versão do APK 2.27 | Professor Ricardo / Monica / Cursor | S5.P6 |
+| 0.1.0-homologacao | 2026-10-16 | MENOR | Rascunho piloto | Monica | S5.P6 |

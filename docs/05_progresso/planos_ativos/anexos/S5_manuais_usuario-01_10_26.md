@@ -61,3 +61,24 @@ Meus contatos: 1) ____________ 2) ____________ 3) ____________
 ## Checklist de qualidade
 
 - [ ] Nenhum termo tecnico sem explicacao entre parenteses
+
+## Decisões D27–D30 (S5.P15, 16/10/2026)
+
+| ID | Decisão | Efeito no manual / pendência |
+|----|---------|------------------------------|
+| **D27** | Endereço é **recomendado**, não obrigação absoluta: servidor não exige; no APK o formulário pede CEP, rua, número, bairro, cidade e UF, salvo se marcar **"NÃO quero informar…"**, com aviso de que o socorro pode demorar mais. | Fecha lacuna D26. Item 45 OK. Módulo comum 0.3.0. |
+| **D28** | Contato se cadastra no mesmo fluxo público escolhendo perfil **Contato**; aceita convite em **Apoio → Convites**. | Fecha D16. Itens 25, 43, 44. |
+| **D29** | Perfil Pânico: a aba do pedido de ajuda permanece rotulada **Saude**; o título da tela é **VitaGuard** (quando não está em modo saúde nem camuflagem). Não existe rótulo "Pânico" na aba. | Fecha D25 / item 47. |
+| **D30** | Em homologação coexistem três nomes: **Botão do Pânico** (SMS/e-mail), **VitaGuard** (app) e **Bot Pan** (encerramento). O nome público ainda será definido. | Módulo comum avisa o usuário. Unificação de marca = **PEND-E** (prioridade **alta**). |
+
+## Pendências locais do trabalho de manuais (letras)
+
+| ID | Prioridade | Descrição | Refs |
+|----|------------|-----------|------|
+| PEND-A | média | SMS/e-mail de encerramento assinados **"Bot Pan"** enquanto a marca pública não estiver definida | item 15; D30 |
+| PEND-B | alta | Conta em análise / PENDING: fluxo de vida deve orientar **190/192** (SUG-029); UI ainda falha em partes | item 8; amplia → PEND-F |
+| PEND-D | média | APK **2.27 (68)** testada sem aceite formal | frontmatter do guia |
+| **PEND-E** | **alta** | Três nomes em produção de teste: **Botão do Pânico**, **VitaGuard**, **Bot Pan** — unificar marca | D30; módulo 0.3.0 |
+| **PEND-F** | alta | Tela/mensagem de **conta pendente** e mensagem **pós-cadastro** (`Solicitação enviada…`) **sem** orientação 190/192; amplia **PEND-B** | `signup-page.tsx:77`; `auth.service.ts` ("Conta pendente de aprovação"); `login.tsx` notice pending |
+
+> PEND-C não usada neste pacote. Código datado (PEND-2026…) permanece em `docs/05_progresso/pendencias/`.
