@@ -153,7 +153,19 @@ com arquivo e trecho de codigo de origem.
 | S5.P3 | Manual Contato de Confianca                    | [ ]    | 2026-12-01 09:00 | 2026-12-02 13:00 |
 | S5.P4 | Manual Cuidador                                | [ ]    | 2026-12-02 13:00 | 2026-12-03 18:00 |
 | S5.P5 | Manual Operador e Admin Master                 | [ ]    | 2026-12-04 09:00 | 2026-12-05 18:00 |
-
+| S5.P6  | Fundacao: template, glossario, clausula, mapa fonte | [ ]    | 2026-11-24 09:00 | 2026-11-24 13:00 |
+| S5.P7  | Pipeline zero custo (MD -> HTML/PDF) e CI           | [ ]    | 2026-11-24 13:00 | 2026-11-24 17:00 |
+| S5.P8  | Kit de capturas e ilustracoes                       | [ ]    | 2026-11-25 09:00 | 2026-11-25 13:00 |
+| S5.P1  | Manual Titular Panico + cartao A5                   | [ ]    | 2026-11-25 13:00 | 2026-11-27 18:00 |
+| S5.P2  | Manual Titular Saude                                | [ ]    | 2026-11-30 09:00 | 2026-12-01 18:00 |
+| S5.P3  | Manual Contato de Confianca                         | [ ]    | 2026-12-02 09:00 | 2026-12-02 13:00 |
+| S5.P4  | Manual Cuidador                                     | [ ]    | 2026-12-02 13:00 | 2026-12-03 13:00 |
+| S5.P5  | Manual Operador e Admin Master (area restrita)      | [ ]    | 2026-12-03 13:00 | 2026-12-07 18:00 |
+| S5.P9  | Publicacao e descoberta por perfil                  | [ ]    | 2026-12-08 09:00 | 2026-12-08 13:00 |
+| S5.P11 | Ajuda contextual: catalogo ajuda.json e ancoras     | [ ]    | 2026-12-08 13:00 | 2026-12-08 17:00 |
+| S5.P12 | Ajuda contextual: icones no painel web              | [ ]    | 2026-12-09 09:00 | 2026-12-09 13:00 |
+| S5.P13 | Ajuda contextual: icones no APK (codigo)            | [ ]    | 2026-12-09 13:00 | 2026-12-09 17:00 |
+| S5.P10 | Aceite de homologacao e encerramento                | [ ]    | 2026-12-10 09:00 | 2026-12-11 18:00 |
 
 ---
 
@@ -657,21 +669,83 @@ com arquivo e trecho de codigo de origem.
 ### S5 - Onda 5 - Manual de usuario segmentado
 
 - [ ] **S5** Manual de usuario segmentado
-  Publicar cinco manuais, um por perfil, porque cada perfil enxerga um sistema diferente e manual unico em
-  servico de emergencia nao e lido. Produzir somente depois de S1 e S2, para o manual nao nascer defasado.
-  Aceite: cinco manuais revisados, com linguagem para leigo, telas anotadas e secao "o que fazer se nao
-  funcionar"; versao resumida de uma pagina para impressao no cadastro assistido.
+  Publicar cinco manuais (um por perfil) a partir de fonte unica Markdown em
+  `docs/07_doc_academica/manuais/`, com saidas HTML (leitura principal) e PDF A4/A5, distribuidos por
+  perfil: publicos (Portal de Download, Sobre, menu Ajuda e APK) e restrito (Operador, area autenticada),
+  mais cartao A5 para o cadastro assistido. Publicados em fase de homologacao com clausula padrao e canal
+  de feedback. Inclui fundacao de ajuda contextual (icones "?" nas telas criticas), alimentada pelos
+  proprios manuais. Escreve apenas o comportamento real apos S1-S4 e declara o que ainda nao existe
+  (PEND-20261015-001, PEND-20261015-002, PEND-20261013-001).
+  Aceite: cinco manuais em Linguagem Simples, telas anotadas com dados ficticios e secao "Se nao funcionar"
+  (190/192); clausula de homologacao em todo manual; cada afirmacao com fonte; build em um comando;
+  `index.json` com versao e SHA-256; Operador inacessivel sem perfil; cartao A5 aprovado; 6 icones de ajuda
+  funcionando no painel (e no APK apos o proximo build).
+  Decisoes D1-D10 (15-16/10/2026) registradas no anexo. Cobertura total de ajuda contextual: pendencia
+  futura. Ordem: P6 -> P7 -> P8 -> P1..P5 -> P9 -> P11 -> P12/P13 -> P10 (P6-P13 acrescentados para nao
+  renumerar P1-P5).
   Detalhe: `[anexos/S5_manuais_usuario-01_10_26.md](./anexos/S5_manuais_usuario-01_10_26.md)`
-  - [ ] **S5.P1** Manual Titular Panico
-    Criterio: acionamento normal e camuflado, o que acontece apos apertar, como ler o status dos contatos.
+  <!-- glpi: code="S5" plan_start="2026-11-24 09:00" plan_end="2026-12-11 18:00" -->
+  - [ ] **S5.P6** Fundacao: template, glossario, clausula e mapa de fontes
+    Criterio: pasta `docs/07_doc_academica/manuais/` criada e protegida contra sobrescrita pelo
+    `atualizar-kit`; template com frontmatter (perfil, versao do manual, versao minima do app, RN citadas,
+    revisor, status `homologacao`); clausula padrao; glossario; `_fontes.md` (afirmacao -> arquivo/trecho);
+    skills `estilo-ricardo-david` e `revisar-docs` lidas.
+    <!-- glpi: code="S5.P6" plan_start="2026-11-24 09:00" plan_end="2026-11-24 13:00" -->
+  - [ ] **S5.P7** Pipeline zero custo e CI
+    Criterio: `scripts/build-manuais.sh` gera HTML, PDF A4/A5 e `index.json` em um comando; markdownlint,
+    Vale e lychee no CI; roda local (WSL); sem servico pago; saida gitignored.
+    <!-- glpi: code="S5.P7" plan_start="2026-11-24 13:00" plan_end="2026-11-24 17:00" -->
+  - [ ] **S5.P8** Kit de capturas e ilustracoes
+    Criterio: manifesto `capturas.yml`; Playwright (painel) e adb (APK no Poco F5) com dados ficticios;
+    callouts numerados, texto alternativo, modo discreto capturado; nenhum dado real.
+    <!-- glpi: code="S5.P8" plan_start="2026-11-25 09:00" plan_end="2026-11-25 13:00" -->
+  - [ ] **S5.P1** Manual Titular Panico + cartao A5
+    Criterio: acionamento normal e camuflado; o que acontece apos apertar; ler "Avisado" / "Nao
+    conseguimos avisar" e ligar 190; consentimento do audio (S4.P8); conta em analise; relogio do aparelho;
+    cartao A5 discreto com QR; 7 secoes obrigatorias; blocos `ajuda:` marcados.
+    <!-- glpi: code="S5.P1" plan_start="2026-11-25 13:00" plan_end="2026-11-27 18:00" -->
   - [ ] **S5.P2** Manual Titular Saude
-    Criterio: perfil de risco, modo saude no aparelho, vinculo SIGS, fluxo SAMU e protocolo.
+    Criterio: perfil de risco, modo saude no aparelho, vinculo SIGS, fluxo SAMU e protocolo, audio de 45 s e
+    consentimento, cartao de bolso, blocos `ajuda:`.
+    <!-- glpi: code="S5.P2" plan_start="2026-11-30 09:00" plan_end="2026-12-01 18:00" -->
   - [ ] **S5.P3** Manual Contato de Confianca
-    Criterio: diferenca entre visualizar e reconhecer, como recusar, limites do que se pode ver.
+    Criterio: visualizar != reconhecer; "Estou indo ajudar" / "Nao posso atender agora"; limites do que se
+    ve (RN-041); aviso de encerramento (RN-042); 1 pagina; blocos `ajuda:`.
+    <!-- glpi: code="S5.P3" plan_start="2026-12-02 09:00" plan_end="2026-12-02 13:00" -->
   - [ ] **S5.P4** Manual Cuidador
-    Criterio: vinculo com assistido, escopo HEALTH, agenda e mensagens diretas.
-  - [ ] **S5.P5** Manual Operador e Admin Master
-    Criterio: fila, reconhecimento, sala, importacao SAMU, estacoes, aprovacao de contas e auditoria.
+    Criterio: vinculo com assistido, escopo HEALTH, acionar em nome do titular (S4.P6), agenda e mensagens
+    diretas; RN-037 conferida contra RN-006 revisada.
+    <!-- glpi: code="S5.P4" plan_start="2026-12-02 13:00" plan_end="2026-12-03 13:00" -->
+  - [ ] **S5.P5** Manual Operador e Admin Master (area restrita)
+    Criterio: fila, reconhecimento, sala, importacao SAMU, escalonamento (S2.P6), encerramento com aviso ao
+    grupo (S4.P9), configuracoes no banco (S4.P10), estacoes, aprovacao de contas (S3.P2) e auditoria;
+    servido apenas a OPERADOR/ADMIN_MASTER.
+    <!-- glpi: code="S5.P5" plan_start="2026-12-03 13:00" plan_end="2026-12-07 18:00" -->
+  - [ ] **S5.P9** Publicacao e descoberta por perfil
+    Criterio: Portal e Sobre leem `index.json`; pagina "Ajuda e Manuais" com cartoes por perfil; menu Ajuda
+    abre o manual do perfil logado (web e APK); link no e-mail de aprovacao; Operador em rota autenticada;
+    publicos sem `noindex` com titulos neutros; canal de feedback ({{URL_CANAL_FEEDBACK}}) confirmado ou
+    registrado como pendencia; deploy-web.
+    <!-- glpi: code="S5.P9" plan_start="2026-12-08 09:00" plan_end="2026-12-08 13:00" -->
+  - [ ] **S5.P11** Ajuda contextual: catalogo e ancoras
+    Criterio: extracao dos blocos `<!-- ajuda: id -->` gera `ajuda.json` (id, texto curto, perfil, manual,
+    ancora); ancoras estaveis testadas pelo lychee; contrato do catalogo documentado no anexo.
+    <!-- glpi: code="S5.P11" plan_start="2026-12-08 13:00" plan_end="2026-12-08 17:00" -->
+  - [ ] **S5.P12** Ajuda contextual: icones no painel web
+    Criterio: componente `AjudaIcone` acessivel (teclado, leitor de tela, foco); 6 telas prioritarias;
+    link "Saiba mais" na ancora; nenhuma tela de acionamento afetada.
+    <!-- glpi: code="S5.P12" plan_start="2026-12-09 09:00" plan_end="2026-12-09 13:00" -->
+  - [ ] **S5.P13** Ajuda contextual: icones no APK (codigo)
+    Criterio: componente equivalente, texto embutido offline; ausente da tela de acionamento; neutro/oculto
+    no modo camuflado; commit pronto, aceite no proximo build do APK.
+    <!-- glpi: code="S5.P13" plan_start="2026-12-09 13:00" plan_end="2026-12-09 17:00" -->
+  - [ ] **S5.P10** Aceite de homologacao e encerramento
+    Criterio: clausula presente em todos os formatos; link "Sugerir correcao" operante; axe/pa11y e veraPDF
+    sem erro grave; revisao de privacidade dos materiais publicos; leitura de teste por perfil (>= 1);
+    `revisar-docs`; `planos_ativos/README.md` atualizado; pendencia de cobertura total de ajuda registrada
+    (`inserir-pendencia`); `encerrar-sessao`.
+    <!-- glpi: code="S5.P10" plan_start="2026-12-10 09:00" plan_end="2026-12-11 18:00" -->
+
 
 ---
 
