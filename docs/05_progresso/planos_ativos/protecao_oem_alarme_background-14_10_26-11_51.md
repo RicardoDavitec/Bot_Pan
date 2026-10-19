@@ -71,7 +71,7 @@ Estimativa total MVP (S0–S3): **~12–15 dias uteis** de implementacao + aceit
 | S1.P4 | Enviar fabricante/modelo no registro do push | [ ] | 2026-10-20 13:00 | 2026-10-20 18:00 |
 | S2 | Protecao Xiaomi-first (L2–L5) | [ ] | 2026-10-21 09:00 | 2026-10-28 18:00 |
 | S2.P1 | Perfis OEM embutidos + generico | [ ] | 2026-10-21 09:00 | 2026-10-21 18:00 |
-| S2.P2 | Modulo nativo OemSettings | [ ] | 2026-10-22 09:00 | 2026-10-23 18:00 |
+| S2.P2 | Modulo nativo OemSettings | [~] | 2026-10-22 09:00 | 2026-10-23 18:00 |
 | S2.P3 | Maquina `protection-state` unificada | [ ] | 2026-10-24 09:00 | 2026-10-24 18:00 |
 | S2.P4 | UI guia Xiaomi MVP | [A] | — | — |
 | S2.P5 | Evoluir UI multi-OEM | [ ] | 2026-10-27 09:00 | 2026-10-28 18:00 |
@@ -132,9 +132,10 @@ Detalhe: [`anexos/OEM_alarme_background-14_10_26.md`](./anexos/OEM_alarme_backgr
     Criterio: match por manufacturer/brand; perfil generico (bateria + notificacoes + FSI); JSON embutido com gancho futuro remoto.
     <!-- glpi: code="S2.P1" plan_start="2026-10-21 09:00" plan_end="2026-10-21 18:00" -->
 
-  - [ ] **S2.P2** Modulo nativo OemSettings
+  - [~] **S2.P2** Modulo nativo OemSettings
     Criterio: battery exempt; openAutostart / openBackgroundLaunch / openAppDetails com try/catch e candidatos Xiaomi; fallback detalhes do app; manifesto `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` + queries.
-    <!-- glpi: code="S2.P2" plan_start="2026-10-22 09:00" plan_end="2026-10-23 18:00" -->
+    Em curso: `OverlayPermission.isIgnoringBatteryOptimizations` + `openOemSettings(kind)` (AUTOSTART, BG_POPUP, LOCKSCREEN, BATTERY_EXEMPT, FSI, NOTIFICATIONS) com candidatos MIUI e fallback detalhes do app.
+    <!-- glpi: code="S2.P2" plan_start="2026-10-22 09:00" plan_end="2026-10-23 18:00" real_start="2026-10-19 06:35" -->
 
   - [ ] **S2.P3** Maquina `protection-state`
     Criterio: unifica permissions / emergency / FSI / overlay / OEM; estados OK | FALTA | NAO_VERIFICAVEL; prompts so a partir de tela (nao no import do modulo); negar qualquer item **nao** bloqueia disparo do titular.
