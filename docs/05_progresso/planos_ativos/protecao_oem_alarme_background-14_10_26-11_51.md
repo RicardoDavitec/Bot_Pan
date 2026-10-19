@@ -177,6 +177,6 @@ Detalhe: [`anexos/OEM_alarme_background-14_10_26.md`](./anexos/OEM_alarme_backgr
 
 ## Proximo passo
 
-1. **Linha vigente (Auditoria):** executar **S2.P8** — comecar pelo atomo do microfone (`permissions.ts` inconsistente).
-2. **Linha 6 (este plano):** apos S2.P8 estabilizado no APK, iniciar **S1.P1** (`device-info`).
-3. Aceite Poco do S2.P8: checklist no anexo OEM + teste app morto documentado.
+1. **Portao minimo (Linha 7):** `demonstracao_panico_essencial` (checklist 1–9) — prova APK-only.
+2. **Portao completo (Linha 8):** `demonstracao_panico_basico_estendida` (checklist 1–4 e 6–10) — painel/chat/camuflagem.
+3. **Apos o portao escolhido:** **S1.P1** (`device-info`) e fechar **S2.P2** OemSettings (ja `[~]`).
