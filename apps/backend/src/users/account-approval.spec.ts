@@ -37,5 +37,6 @@ describe('S3.P2 — conta nasce PENDING; ACTIVE so por staff (SUG-007)', () => {
   it('rota publica nao confia em registrationSource para ativar', () => {
     const source = readFileSync(join(__dirname, '..', 'auth', 'auth.service.ts'), 'utf8');
     expect(source).toContain('const startsActive = this.publicSignupStartsActive(role, service);');
+    expect(source).toContain('autoApproveContactSignup');
   });
 });

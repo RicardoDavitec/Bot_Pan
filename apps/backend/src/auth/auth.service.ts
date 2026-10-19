@@ -50,10 +50,18 @@ export class AuthService {
     return 'TITULAR';
   }
 
-  /** Cadastro público de titular pânico pode entrar ativo, conforme Configurações. */
+  /** Cadastro público ativo na hora, conforme Configurações (titular pânico e/ou contato). */
   private publicSignupStartsActive(role: string, service: string | null): boolean {
-    if (role !== 'TITULAR' || service !== 'PANIC') return false;
-    return this.appSettings.read().autoApprovePanicSignup !== false;
+    const settings = this.appSettings.read();
+    if (role === 'CONTATO') return settings.autoApproveContactSignup === true;
+    if (role === 'TITULAR' && service === 'PANIC') return settings.autoApprovePanicSignup !== false;
+    return false;
+  }
+
+  private autoApprovePolicy(role: string, service: string | null): string | null {
+    if (role === 'CONTATO') return 'autoApproveContactSignup';
+    if (role === 'TITULAR' && service === 'PANIC') return 'autoApprovePanicSignup';
+    return null;
   }
 
   /** Auditoria de login nunca impede nem atrasa a resposta por falha propria. */
@@ -165,9 +173,10 @@ export class AuthService {
     const cpf = optionalCpf(dto.cpf);
     const role = this.signupRole(dto);
     const service = serviceForRole(role, dto.service);
-    // S3.P2 (SUG-007): rota publica nunca nasce ACTIVE pela origem declarada; so pela politica
-    // de autoaprovacao de PANIC configurada pelo staff (auditada como account_auto_approved).
+    // S3.P2 (SUG-007): rota publica nunca nasce ACTIVE pela origem declarada; so pelas politicas
+    // autoApprovePanicSignup / autoApproveContactSignup (auditadas como account_auto_approved).
     const startsActive = this.publicSignupStartsActive(role, service);
+    const autoPolicy = this.autoApprovePolicy(role, service);
     const phone = this.signupPhone(dto, role, true);
     assertMinimumIdentity({ role, email, cpf, phone });
 
@@ -230,7 +239,7 @@ export class AuthService {
             action: 'account_auto_approved',
             entityType: 'USER',
             entityId: userId,
-            metadata: { policy: 'autoApprovePanicSignup', role, service },
+            metadata: { policy: autoPolicy, role, service },
           },
         })
         .catch((err: unknown) => this.logger.warn(`account_auto_approved: ${String(err)}`));

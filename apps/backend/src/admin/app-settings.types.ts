@@ -39,6 +39,8 @@ export type AppSettings = {
   importSigsCadastroEnabled?: boolean;
   /** Cadastro público com perfil Usuário pânico entra ativo, sem fila de aprovação. */
   autoApprovePanicSignup?: boolean;
+  /** Cadastro público com perfil Contato entra ativo, sem fila de aprovação. */
+  autoApproveContactSignup?: boolean;
   /** S4.P9: minutos sem atividade interativa que liberam o encerramento pelo operador. */
   operatorCloseInactivityMinutes?: number;
 };
@@ -94,6 +96,7 @@ export const DEFAULT_APP_SETTINGS: Required<
     | 'caregiverTransitGapMinutes'
     | 'importSigsCadastroEnabled'
     | 'autoApprovePanicSignup'
+    | 'autoApproveContactSignup'
     | 'operatorCloseInactivityMinutes'
   >
 > = {
@@ -129,6 +132,7 @@ export const DEFAULT_APP_SETTINGS: Required<
   caregiverTransitGapMinutes: 10,
   importSigsCadastroEnabled: false,
   autoApprovePanicSignup: true,
+  autoApproveContactSignup: false,
   operatorCloseInactivityMinutes: 120,
 };
 

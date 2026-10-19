@@ -42,6 +42,7 @@ type AppSettings = {
   caregiverTransitGapMinutes?: number;
   importSigsCadastroEnabled?: boolean;
   autoApprovePanicSignup?: boolean;
+  autoApproveContactSignup?: boolean;
   operatorCloseInactivityMinutes?: number;
 };
 
@@ -198,14 +199,20 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
       <div className="card" style={{ maxWidth: 640, marginBottom: 16 }}>
         <p className="card-title">Opções de Cadastro</p>
         <p className="muted small" style={{ marginTop: -8, marginBottom: 12 }}>
-          Define se o cadastro público de Usuário pânico entra direto e se os dados vêm do SIGS.
+          Define se o cadastro público de Usuário pânico ou de Contato entra direto e se os dados vêm do SIGS.
         </p>
         <div className="form">
           <BoolCheck
             label='Autorizar automaticamente cadastros solicitados com perfil = "Usuário pânico"'
-            hint="Quando marcado, o cadastro público desse perfil fica ativo na hora. Saúde, pânico e saúde, cuidador e contato de apoio continuam na fila de aprovação."
+            hint="Quando marcado, o cadastro público desse perfil fica ativo na hora. Saúde, pânico e saúde e cuidador continuam na fila de aprovação."
             checked={settings.autoApprovePanicSignup !== false}
             onChange={(on) => updateField('autoApprovePanicSignup', on)}
+          />
+          <BoolCheck
+            label='Autorizar automaticamente cadastros solicitados com perfil = "Contato"'
+            hint="Quando marcado, o cadastro público desse perfil fica ativo na hora. Saúde, pânico e saúde e cuidador continuam na fila de aprovação."
+            checked={settings.autoApproveContactSignup === true}
+            onChange={(on) => updateField('autoApproveContactSignup', on)}
           />
           <BoolCheck
             label="Importar dados cadastrais do sistema SIGS"

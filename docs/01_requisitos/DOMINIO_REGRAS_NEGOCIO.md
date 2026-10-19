@@ -653,8 +653,10 @@ aciona").
 
 **Regra:** Cadastro sem staff identificado nasce `PENDING`, mesmo que o cliente declare origem
 "assistida". Cadastro assistido por staff no painel nasce `ACTIVE` (ou no status que o staff pedir). Na rota
-pública, a única exceção é a política `autoApprovePanicSignup` (padrão ligada): titular com serviço `PANIC`
-nasce `ACTIVE`, auditado como `account_auto_approved`. Ao aprovar, grava-se quem aprovou e quando; ao
+pública, as exceções são as políticas do painel: `autoApprovePanicSignup` (padrão ligada) — titular com
+serviço `PANIC` nasce `ACTIVE`; `autoApproveContactSignup` (padrão desligada) — perfil `CONTATO` nasce
+`ACTIVE`. Ambas auditadas como `account_auto_approved`. Saúde, pânico e saúde e cuidador continuam na fila.
+Ao aprovar, grava-se quem aprovou e quando; ao
 recusar, o motivo.
 
 **Origem:** `apps/backend/src/users/account-approval.ts` - `initialAccountStatus`, `approvalTrail`;

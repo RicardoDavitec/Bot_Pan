@@ -161,6 +161,10 @@ export class UpdateConfigDto {
   autoApprovePanicSignup?: boolean;
 
   @IsOptional()
+  @IsBoolean()
+  autoApproveContactSignup?: boolean;
+
+  @IsOptional()
   @IsInt()
   @Min(30)
   @Max(1440)
