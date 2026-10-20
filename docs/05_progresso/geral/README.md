@@ -19,6 +19,7 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 
 | Data | Arquivo |
 |------|---------|
+| 2026-10-20 | [`SESSAO_2026-10-20_cadeia_tls_convite_sms.md`](SESSAO_2026-10-20_cadeia_tls_convite_sms.md) |
 | 2026-10-16 | [`SESSAO_2026-10-16_s5_manuais_contato_0_5.md`](SESSAO_2026-10-16_s5_manuais_contato_0_5.md) |
 | 2026-10-14 | [`SESSAO_2026-10-14_wsl_apk_plano_oem.md`](SESSAO_2026-10-14_wsl_apk_plano_oem.md) |
 | 2026-10-14 | [`SESSAO_2026-10-14_s1_seguranca_vida_codigo.md`](SESSAO_2026-10-14_s1_seguranca_vida_codigo.md) |
