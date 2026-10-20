@@ -38,6 +38,7 @@
 | PEND-20261014-001 | [x] | backend | 2026-10-14 06:35 | 2026-10-14 06:45 | GET /stations/me 500: select de User.active removido no PF0 |
 | PEND-20261015-001 | [ ] | backend+mobile+infra | 2026-10-15 11:17 | — | Contato confirma o alerta respondendo o SMS (Estou indo / Nao posso) |
 | PEND-20261015-002 | [ ] | mobile+infra | 2026-10-15 11:21 | — | Xiaomi/Poco: alarme do contato so toca com o app ativo |
+| PEND-20261020-001 | [ ] | mobile+backend | 2026-10-20 14:24 | — | Convite SMS sai do celular do solicitante |
 
 ## Pendências
 
@@ -386,6 +387,21 @@
   Evidência: `PanicNotificationLog` 15/10 10:59–11:11 com `EXPO_RESPONSE` recibo `ok`; relato do PO 11:14 "Xiaomi responde alarmes ainda somente quando ativo".
   Refs: `docs/05_progresso/planos_ativos/auditoria_corretiva_botpan-01_10_26-10_32.md` (S2.P8); `docs/05_progresso/planos_ativos/protecao_oem_alarme_background-14_10_26-11_51.md` (Linha 6 OEM); anexo `OEM_alarme_background-14_10_26.md`.
   <!-- glpi: plan_start="2026-10-15 11:21" plan_end="2026-10-31 18:00" -->
+
+- [ ] **PEND-20261020-001** Convite SMS sai do celular do solicitante
+  Módulo: `mobile+backend`
+  Inserido em: `2026-10-20 14:24`
+  Corrigido em: `—`
+  Contexto: na demonstracao de 20/10 o convite de contato saiu pela Twilio. No final 8657 a operadora trocou o remetente americano (final 0861) pelo identificador 2650011; o texto curto ficou oculto e o texto longo de cadastro (185 caracteres, 3 segmentos) so apareceu na caixa normal quando o remetente foi 2650011. No final 6504 o mesmo texto longo saiu do numero americano e nao apareceu no aparelho, embora a Twilio marcasse delivered. O painel web nao alcanca o radio do celular. O aplicativo hoje so chama `POST /contacts/invite` e o backend envia pela Twilio (`sendSignupInvite` / `notifyLinkInvite` em `contacts.service.ts`). Nao ha envio pelo chip do solicitante nem pedido de app de SMS na instalacao ou nas permissoes.
+  Critério:
+  1. Convite feito no APK do usuario principal: o backend grava o convite e devolve o texto, sem chamar a Twilio quando o aparelho for enviar.
+  2. Se houver app de SMS e linha ativa, a mensagem parte do celular do solicitante (o destinatario ve o numero pessoal dele). O titular confirma o envio. Se a politica da loja permitir a permissao de enviar SMS, o aceite fica nas configuracoes do VitaGuard.
+  3. Na instalacao do APK, ou nesse aceite de permissao, o VitaGuard pede a instalacao de um app de SMS de terceiros quando o aparelho nao tiver um.
+  4. Sem app de SMS, sem linha ou se o titular cancelar, o backend envia pela Twilio como hoje. Convite feito no painel web continua pela Twilio.
+  5. O texto longo de cadastro e o aviso curto de conta ja existente seguem o mesmo criterio. Falha do envio no aparelho nao apaga o convite ja gravado.
+  Evidência: demonstracao 20/10 (Levi Santos convidou Ricardo David, final 8657, e Alan Aleixo, final 6504). Twilio: mensagem de 185 caracteres ao 8657 entregue como remetente 2650011; a do 6504 ficou com o numero americano final 0861. Relato do PO: a do 8657 chegou; a do 6504 nao apareceu no aparelho.
+  Refs: `apps/backend/src/contacts/contacts.service.ts`; `apps/mobile/app/(tabs)/contacts.tsx`; `apps/mobile/lib/api.ts` (`contactsApi.invite`). Fora do plano S5.
+  <!-- glpi: plan_start="2026-10-20 14:24" plan_end="2026-11-30 18:00" -->
 
 ## Histórico (concluídas)
 
