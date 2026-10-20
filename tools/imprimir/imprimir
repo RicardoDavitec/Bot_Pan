@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# imprimir — envia arquivo do WSL para a impressora do Windows
+# (padrao: primeira impressora contendo "Xerox"; compartilhamento de rede
+# precisa estar adicionado no Windows, ex.: \\PC\Xerox B210).
+#
+# Uso:
+#   imprimir <arquivo>                md, pdf, txt, docx, imagens...
+#   imprimir -p "Xerox B210" arquivo  escolhe a impressora
+#   imprimir --list                   lista impressoras do Windows
+#
+# Variaveis de ambiente:
+#   IMPRESSORA="Nome"        impressora padrao (equivale a -p)
+#   IMPRESSORA_MATCH="HP"    regex de autodeteccao (padrao: Xerox)
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PS1_FILE="$SCRIPT_DIR/imprimir.ps1"
+PRINTER="${IMPRESSORA:-}"
+MATCH="${IMPRESSORA_MATCH:-Xerox}"
+LIST=0
+FILE=""
+
+usage() {
+  cat <<'EOF'
+Uso: imprimir [opcoes] <arquivo>
+
+Opcoes:
+  -p, --printer NOME   imprime na impressora NOME (ver --list)
+      --list           lista as impressoras instaladas no Windows
+  -h, --help           esta ajuda
+
+Markdown (.md) e convertido para PDF automaticamente quando pandoc
+esta instalado; sem ele, imprime como texto puro.
+
+Exemplos:
+  imprimir docs/05_progresso/geral/SESSAO_2026-10-20.md
+  imprimir -p "Xerox B210" boleto.pdf
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -p|--printer) PRINTER="${2:?informe o nome da impressora}"; shift 2 ;;
+    --list)       LIST=1; shift ;;
+    -h|--help)    usage; exit 0 ;;
+    -*)           echo "Erro: opcao desconhecida: $1" >&2; usage; exit 1 ;;
+    *)            FILE="$1"; shift ;;
+  esac
+done
+
+if [[ "$LIST" == "1" ]]; then
+  powershell.exe -NoProfile -Command "Get-Printer | Select-Object -ExpandProperty Name" | tr -d '\r'
+  exit 0
+fi
+
+[[ -n "$FILE" ]] || { usage; exit 1; }
+[[ -f "$FILE" ]] || { echo "Erro: arquivo nao encontrado: $FILE" >&2; exit 1; }
+
+SRC="$(realpath "$FILE")"
+ext="$(tr '[:upper:]' '[:lower:]' <<< "${SRC##*.}")"
+TMP=""
+
+# md -> pdf (temporario) quando houver conversor
+if [[ "$ext" == "md" || "$ext" == "markdown" ]]; then
+  TMP="$(mktemp -d)"
+  base="$(basename "${SRC%.*}")"
+  if command -v pandoc >/dev/null 2>&1; then
+    engine_args=()
+    for e in weasyprint wkhtmltopdf pdflatex tectonic; do
+      if command -v "$e" >/dev/null 2>&1; then
+        engine_args=(--pdf-engine="$e")
+        break
+      fi
+    done
+    pandoc "$SRC" -o "$TMP/$base.pdf" "${engine_args[@]}" \
+      -V geometry:margin=2cm --metadata lang=pt-BR
+    SRC="$TMP/$base.pdf"
+    echo "Convertido para PDF: $(basename "$SRC")"
+  else
+    echo "Aviso: pandoc nao instalado; imprimindo markdown como texto puro." >&2
+    cp "$SRC" "$TMP/$base.txt"
+    SRC="$TMP/$base.txt"
+  fi
+fi
+
+trap '[[ -n "$TMP" ]] && rm -rf "$TMP"' EXIT
+
+WIN_FILE="$(wslpath -w "$SRC")"
+PS1_WIN="$(wslpath -w "$PS1_FILE")"
+
+ps_args=(-NoProfile -ExecutionPolicy Bypass -File "$PS1_WIN"
+         -FilePath "$WIN_FILE" -PrinterMatch "$MATCH")
+[[ -n "$PRINTER" ]] && ps_args+=(-PrinterName "$PRINTER")
+
+# timeout evita que uma eventual trava do lado Windows segure o terminal
+timeout 120 powershell.exe "${ps_args[@]}" | tr -d '\r'
+rc=${PIPESTATUS[0]}
+if [[ $rc -eq 124 ]]; then
+  echo "Erro: impressao excedeu 120s no Windows. Verifique a impressora/dialogos na tela." >&2
+  exit 1
+fi
+exit "$rc"
