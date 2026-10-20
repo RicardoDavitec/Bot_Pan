@@ -38,6 +38,7 @@
 | PEND-20261014-001 | [x] | backend | 2026-10-14 06:35 | 2026-10-14 06:45 | GET /stations/me 500: select de User.active removido no PF0 |
 | PEND-20261015-001 | [ ] | backend+mobile+infra | 2026-10-15 11:17 | — | Contato confirma o alerta respondendo o SMS (Estou indo / Nao posso) |
 | PEND-20261015-002 | [ ] | mobile+infra | 2026-10-15 11:21 | — | Xiaomi/Poco: alarme do contato so toca com o app ativo |
+| PEND-20261019-001 | [ ] | backend+web+infra | 2026-10-19 10:47 | — | Aviso, aprovacao remota e ciencia das autoaprovacoes |
 
 ## Pendências
 
@@ -386,6 +387,16 @@
   Evidência: `PanicNotificationLog` 15/10 10:59–11:11 com `EXPO_RESPONSE` recibo `ok`; relato do PO 11:14 "Xiaomi responde alarmes ainda somente quando ativo".
   Refs: `docs/05_progresso/planos_ativos/auditoria_corretiva_botpan-01_10_26-10_32.md` (S2.P8); `docs/05_progresso/planos_ativos/protecao_oem_alarme_background-14_10_26-11_51.md` (Linha 6 OEM); anexo `OEM_alarme_background-14_10_26.md`.
   <!-- glpi: plan_start="2026-10-15 11:21" plan_end="2026-10-31 18:00" -->
+
+- [ ] **PEND-20261019-001** Aviso, aprovacao remota e ciencia das autoaprovacoes
+  Módulo: `backend+web+infra`
+  Inserido em: `2026-10-19 10:47`
+  Corrigido em: `—`
+  Contexto: servico **opcional** em Configuracoes. Avisa um administrador especifico por SMS e/ou e-mail e, quando o cadastro ainda exige autorizacao, permite aprovar ou recusar **respondendo** o SMS ou o e-mail. Modo do aviso: (a) todos os cadastros novos que esperam autorizacao, ou (b) somente notificacao dos que entraram automaticos (Usuario panico e/ou Contato, conforme os checkboxes ligados). Refino 19/10 11:21: a autoaprovacao continua possivel, mas ha um **checkbox a parte** para exigir reconhecimento/ciencia, pelo administrador ou operador, das contas que nasceram ja aceitas. Nao substitui **PEND-20261015-001** (contato responde o SMS do **alerta**).
+  Critério: **antes de codar**, registrar no item (ou em decisao de RN) o modelo escolhido frente ao estado do sistema naquele momento. Hoje (19/10/2026) a conta autoaprovada nasce `ACTIVE` na hora (`accountStatus`, `approvedById`/`approvedAt` so na aprovacao humana; auditoria `account_auto_approved`; RN-007 libera login so em `ACTIVE`; nao existe campo de ciencia). Hipoteses em aberto, sem escolha previa: campo de ciencia na `User` (ex. `recognized`) com a conta ja util; autorizacao provisoria que exige ciencia do operador/administrador dentro de um prazo; ou outro modelo melhor. O estudo define efeito na conta (segue usando o sistema ou fica limitada), quem pode dar ciencia, prazo e o que ocorre se o prazo vencer, trilha de auditoria e o texto novo de RN-019 (e de RN-007, se o acesso mudar). So depois disso: em `/admin/config`, interruptor de aviso desligado por padrao; destinatario (celular e/ou e-mail); canais SMS, e-mail ou ambos; modo "fila de autorizacao" ou "so aviso de autoaprovados" (panico, contato ou os dois); checkbox de exigir ciencia das autoaprovacoes, tambem desligado por padrao. No modo fila, resposta valida aprova ou recusa a conta `PENDING` daquele aviso, com auditoria, sem login no painel. Com a ciencia exigida, o admin/operador registra o reconhecimento no painel ou pela mesma resposta (SMS/e-mail), no modelo que o estudo tiver fechado. Canal com falha nao impede o outro. Servico desligado ou sem destinatario: o cadastro segue como hoje.
+  Evidência: checkboxes em `apps/web/src/admin/config.tsx`; politica em `auth.service.ts` (`publicSignupStartsActive`); `User.accountStatus` / `approvedById` / `approvedAt` em `schema.prisma`. Nao ha envio ao admin nem campo de ciencia no cadastro publico.
+  Refs: Linha 7 `docs/05_progresso/planos_ativos/demonstracao_panico_essencial-19_10_26-09_53.md`; RN-019; RN-007; **PEND-20261015-001**.
+  <!-- glpi: plan_start="2026-10-19 10:47" plan_end="2026-11-14 18:00" -->
 
 ## Histórico (concluídas)
 

@@ -4,24 +4,33 @@
 > Plateia: **portal + APKs**. Painel funcional em background, **nao projetado**.
 > Evidencia: so este checklist.
 
-## Bastidores (fora de cena)
+## Prep (antes da plateia, sem narrar o painel)
 
-| Item | Responsavel | Nota |
-|------|-------------|------|
-| Auto-aprovar Contato | Config (antes da demo) | Ligar `autoApproveContactSignup` em Opcoes de Cadastro; default desligado |
-| Logs / fila do painel | Sistema | Sem narracao |
-| Tres nomes do sistema | Verbal na abertura | Botao do Panico / VitaGuard / Bot Pan |
+
+| Item                        | Responsavel        | Nota                                                             |
+| --------------------------- | ------------------ | ---------------------------------------------------------------- |
+| Auto-aprovar Usuario panico | Config             | `autoApprovePanicSignup` (padrao ligado) — conferir e salvar     |
+| Auto-aprovar Contato        | Config             | Ligar `autoApproveContactSignup` (padrao desligado) e **Salvar** |
+| Logs / fila do painel       | Sistema            | Sem narracao; operador nao entra na plateia                      |
+| Tres nomes do sistema       | Verbal na abertura | Botao do Panico / VitaGuard / Bot Pan                            |
+
+
+
 
 ## Elenco minimo
 
-| Codigo | Papel | Aparelho |
-|--------|-------|----------|
-| T | Titular panico | Celular + SMS |
-| C1 | Contato (C2 opcional) | Celular + SMS |
+
+| Codigo | Papel                 | Aparelho      |
+| ------ | --------------------- | ------------- |
+| T      | Titular panico        | Celular + SMS |
+| C1     | Contato (C2 opcional) | Celular + SMS |
+
 
 APK alvo: **2.27 (68)**.
 
 ## Roteiro (9 passos = checklist)
+
+
 
 ### 1. Autenticacao e cadastro do usuario principal (portal)
 
@@ -29,9 +38,13 @@ APK alvo: **2.27 (68)**.
 2. Com auto-aprovacao ligada: conta entra **ACTIVE** (ou SMS de aprovacao se política exigir).
 3. Login no portal.
 
+
+
 ### 2. Baixar APK (portal de download)
 
 1. Pos-login → **Download do App** → **Baixar APK**.
+
+
 
 ### 3. Instalar e configurar APK (titular)
 
@@ -39,9 +52,13 @@ APK alvo: **2.27 (68)**.
 2. Login + Termos + permissoes (notificacoes, localizacao).
 3. Preferencias basicas (atalho etc.); camuflagem **opcional** nesta fase (nao e obrigatoria no roteiro essencial).
 
+
+
 ### 4. Convidar contatos
 
 1. Aba Contatos → convidar C1 (e C2 se houver) com celular real → SMS de convite.
+
+
 
 ### 5. Contato: SMS, cadastro, autorizacao
 
@@ -49,21 +66,29 @@ APK alvo: **2.27 (68)**.
 2. Com `autoApproveContactSignup` ligado: conta entra **ACTIVE** na hora (sem operador).
 3. Se o checkbox estiver desligado: conta fica PENDING (fora do roteiro essencial).
 
+
+
 ### 6. Contato: APK, config, aceite do convite
 
 1. Portal → Download → instalar APK → login → Termos → permissoes.
 2. Preferencias (camuflagem no **contato** e cosmetico/local; o aviso ao contato **nao** e camuflado — RN-033 no titular).
 3. **Apoio → Convites → Aceitar**.
 
+
+
 ### 7. Titular dispara pedido de socorro
 
 1. T na home → pressiona botao → aguarda ~3 s (ou cancela se quiser mostrar) → evento criado.
 2. Nao abrir painel na plateia.
 
+
+
 ### 8. Contato(s) reconhecem
 
 1. C recebe push/SMS → abre o alerta no app.
 2. Ver ≠ responder: depois toca **Estou indo ajudar** (ou **Nao posso atender agora**).
+
+
 
 ### 9. Titular encerra o pedido
 
@@ -72,24 +97,31 @@ APK alvo: **2.27 (68)**.
 
 ---
 
+
+
 ## Checklist (9 itens)
 
-| # | Item | Passou | Falhou | Contornado | Observacao |
-|---|------|:------:|:------:|:----------:|------------|
-| 1 | Cadastro / autenticacao titular no portal | [ ] | [ ] | [ ] | |
-| 2 | Titular baixa APK do portal | [ ] | [ ] | [ ] | |
-| 3 | Titular instala e configura APK | [ ] | [ ] | [ ] | |
-| 4 | Titular convida contato(s) | [ ] | [ ] | [ ] | |
-| 5 | Contato: SMS + cadastro + ACTIVE (checkbox auto-aprovacao) | [ ] | [ ] | [ ] | |
-| 6 | Contato: APK + config + Aceitar em Apoio | [ ] | [ ] | [ ] | |
-| 7 | Titular dispara socorro | [ ] | [ ] | [ ] | |
-| 8 | Contato reconhece no app | [ ] | [ ] | [ ] | |
-| 9 | Titular encerra no APK | [ ] | [ ] | [ ] | |
+
+| #   | Item                                                       | Passou | Falhou | Contornado | Observacao |
+| --- | ---------------------------------------------------------- | ------ | ------ | ---------- | ---------- |
+| 1   | Cadastro / autenticacao titular no portal                  | [ ]    | [ ]    | [ ]        |            |
+| 2   | Titular baixa APK do portal                                | [ ]    | [ ]    | [ ]        |            |
+| 3   | Titular instala e configura APK                            | [ ]    | [ ]    | [ ]        |            |
+| 4   | Titular convida contato(s)                                 | [ ]    | [ ]    | [ ]        |            |
+| 5   | Contato: SMS + cadastro + ACTIVE (checkbox auto-aprovacao) | [ ]    | [ ]    | [ ]        |            |
+| 6   | Contato: APK + config + Aceitar em Apoio                   | [ ]    | [ ]    | [ ]        |            |
+| 7   | Titular dispara socorro                                    | [ ]    | [ ]    | [ ]        |            |
+| 8   | Contato reconhece no app                                   | [ ]    | [ ]    | [ ]        |            |
+| 9   | Titular encerra no APK                                     | [ ]    | [ ]    | [ ]        |            |
+
 
 **Aceite da fase:** itens **1–9** Passou (Contornado so se o PO aceitar na hora).
 
 ### Decisao PO
 
 - Data: _______________
+
 - [ ] Sim — fase essencial OK · [ ] Nao
+
 - Seguir para: [ ] Linha 8 estendida · [ ] OEM · [ ] Outro: _______________
+

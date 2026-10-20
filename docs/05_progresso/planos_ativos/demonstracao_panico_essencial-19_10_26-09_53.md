@@ -7,21 +7,19 @@
 ## A. Viabilidade (codigo)
 
 
-| Passo da demo                                        | Viavel?     | Evidencia / ressalva                                                                                                                                                                                                     |
-| ---------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1–3 Cadastro titular + APK + config                  | **Sim**     | Portal signup; `autoApprovePanicSignup` (default **true**) ativa so **TITULAR + PANIC** (`auth.service.ts` `publicSignupStartsActive`)                                                                                   |
-| 4 Convite de contatos                                | **Sim**     | APK Contatos → convite SMS                                                                                                                                                                                               |
-| 5 Contato: SMS → cadastro → autorizacao automatica | **Sim** (com checkbox) | `autoApproveContactSignup` (default **false**) no painel Opcoes de Cadastro; se ligado, Contato nasce ACTIVE sem operador |
-| 6 Contato: portal APK + config + aceite Apoio        | **Sim**     | Fluxo real: apos ACTIVE, download; aceite em **Apoio → Convites** (nao so no SMS)                                                                                                                                        |
-| 7 Titular dispara                                    | **Sim**     | Home panico / camuflagem                                                                                                                                                                                                 |
-| 8 Contato reconhece                                  | **Sim**     | `Estou indo ajudar` / `Nao posso atender agora` no APK (`acknowledge-alert`)                                                                                                                                             |
-| 9 Titular encerra                                    | **Sim**     | APK: `panicEvents.close` / interruptor (`index.tsx` `deactivatePanic`) — **nao** exige operador                                                                                                                          |
-| Painel em background                                 | **Sim**     | Continua registrando eventos/logs; plateia nao abre; O/A so se necessario off-stage (aprovacao Contato)                                                                                                                  |
+| Passo da demo                                      | Viavel?                | Evidencia / ressalva                                                                                                                                                                 |
+| -------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1–3 Cadastro titular + APK + config                | **Sim**                | Portal signup; `autoApprovePanicSignup` (default **true**) ativa so **TITULAR + PANIC** (`auth.service.ts` `publicSignupStartsActive`)                                               |
+| 4 Convite de contatos                              | **Sim**                | APK Contatos → convite SMS                                                                                                                                                           |
+| 5 Contato: SMS → cadastro → autorizacao automatica | **Sim** (com checkbox) | `autoApproveContactSignup` (default **false**) no painel Opcoes de Cadastro; se ligado, Contato nasce ACTIVE sem operador                                                            |
+| 6 Contato: portal APK + config + aceite Apoio      | **Sim**                | Fluxo real: apos ACTIVE, download; aceite em **Apoio → Convites** (nao so no SMS)                                                                                                    |
+| 7 Titular dispara                                  | **Sim**                | Home panico / camuflagem                                                                                                                                                             |
+| 8 Contato reconhece                                | **Sim**                | `Estou indo ajudar` / `Nao posso atender agora` no APK (`acknowledge-alert`)                                                                                                         |
+| 9 Titular encerra                                  | **Sim**                | APK: `panicEvents.close` / interruptor (`index.tsx` `deactivatePanic`) — **nao** exige operador                                                                                      |
+| Painel em background                               | **Sim**                | Continua registrando eventos/logs; plateia nao abre. Com os dois checkboxes ligados, nenhum operador aprova na hora. Aviso remoto ao admin = **PEND-20261019-001** (fora desta fase) |
 
 
-**Conclusao:** plano essencial e **viavel** sem operador na plateia se `autoApprovePanicSignup` e `autoApproveContactSignup` estiverem ligados. Default do Contato e **desligado** (opt-in na demo). Demais recursos permanecem no sistema mas **fora desta fase**.
-
-
+**Conclusao (19/10, apos** `40939cd`**):** a demo essencial e **viavel sem operador** se, **antes** da plateia, os dois checkboxes de Opcoes de Cadastro estiverem ligados: `autoApprovePanicSignup` (padrao ligado) e `autoApproveContactSignup` (padrao desligado — ligar e **Salvar**). Saude, panico e saude e cuidador continuam na fila e **nao** entram neste roteiro. Aviso/aprovacao remota do administrador ficou em **PEND-20261019-001**.
 
 ## Objetivo
 
@@ -45,25 +43,26 @@ Demonstrar o **Botao do Panico essencial** so com portal + APKs (titular e conta
 - Interacao ativa O/A na plateia (painel, fila, encerramento por operador, chat/sala)
 - Modo Saude / SIGS / cuidador
 - OEM app morto / Protecao do aparelho como roteiro
-- Resposta por SMS (**PEND-20261015-001**)
+- Resposta por SMS do contato ao alerta (**PEND-20261015-001**)
+- Aviso e aprovacao remota do administrador (**PEND-20261019-001**)
 
 
 
 ## Organograma
 
 
-| Code  | Titulo                                                           | Status | Plan ini         | Plan fim         |
-| ----- | ---------------------------------------------------------------- | ------ | ---------------- | ---------------- |
-| S0    | Prep bastidores (APK, auto-aprovacao titular, chips)             | [ ]    | 2026-10-19 10:00 | 2026-10-20 12:00 |
-| S0.P1 | Confirmar APK 2.27 no portal + `autoApprovePanicSignup`          | [ ]    | 2026-10-19 10:00 | 2026-10-19 12:00 |
-| S0.P2 | Elenco T + ≥1 contato; protocolo bastidores para Contato PENDING | [ ]    | 2026-10-19 13:00 | 2026-10-19 18:00 |
-| S0.P3 | Dry-run essencial (sem plateia)                                  | [ ]    | 2026-10-20 09:00 | 2026-10-20 12:00 |
-| S1    | Demonstracao essencial (checklist 9 itens)                       | [ ]    | 2026-10-20 13:00 | 2026-10-21 18:00 |
-| S1.P1 | Passos 1–3 titular                                               | [ ]    | 2026-10-20 13:00 | 2026-10-20 15:00 |
-| S1.P2 | Passos 4–6 contatos                                              | [ ]    | 2026-10-20 15:00 | 2026-10-21 12:00 |
-| S1.P3 | Passos 7–9 disparo, reconhecimento, encerramento titular         | [ ]    | 2026-10-21 13:00 | 2026-10-21 18:00 |
-| S2    | Aceite da fase essencial                                         | [ ]    | 2026-10-22 09:00 | 2026-10-22 12:00 |
-| S2.P1 | Checklist 1–9 Passou → liberar ensaio da Linha 8 ou OEM leve     | [ ]    | 2026-10-22 09:00 | 2026-10-22 12:00 |
+| Code  | Titulo                                                       | Status | Plan ini         | Plan fim         |
+| ----- | ------------------------------------------------------------ | ------ | ---------------- | ---------------- |
+| S0    | Prep (APK, os dois checkboxes de auto-aprovacao, chips)      | [ ]    | 2026-10-19 10:00 | 2026-10-20 12:00 |
+| S0.P1 | APK 2.27 no portal + ligar auto-aprovacao Panico e Contato   | [ ]    | 2026-10-19 10:00 | 2026-10-19 12:00 |
+| S0.P2 | Elenco T + ≥1 contato (SMS real); sem operador na plateia    | [ ]    | 2026-10-19 13:00 | 2026-10-19 18:00 |
+| S0.P3 | Dry-run essencial (sem plateia)                              | [ ]    | 2026-10-20 09:00 | 2026-10-20 12:00 |
+| S1    | Demonstracao essencial (checklist 9 itens)                   | [ ]    | 2026-10-20 13:00 | 2026-10-21 18:00 |
+| S1.P1 | Passos 1–3 titular                                           | [ ]    | 2026-10-20 13:00 | 2026-10-20 15:00 |
+| S1.P2 | Passos 4–6 contatos                                          | [ ]    | 2026-10-20 15:00 | 2026-10-21 12:00 |
+| S1.P3 | Passos 7–9 disparo, reconhecimento, encerramento titular     | [ ]    | 2026-10-21 13:00 | 2026-10-21 18:00 |
+| S2    | Aceite da fase essencial                                     | [ ]    | 2026-10-22 09:00 | 2026-10-22 12:00 |
+| S2.P1 | Checklist 1–9 Passou → liberar ensaio da Linha 8 ou OEM leve | [ ]    | 2026-10-22 09:00 | 2026-10-22 12:00 |
 
 
 Detalhe: `[anexos/DP_checklist_demonstracao_panico_essencial-19_10_26.md](./anexos/DP_checklist_demonstracao_panico_essencial-19_10_26.md)`
@@ -74,12 +73,12 @@ Detalhe: `[anexos/DP_checklist_demonstracao_panico_essencial-19_10_26.md](./anex
 
 ### S0 — Prep bastidores
 
-- [ ] **S0** Prep bastidores
-  APK no portal; titular panico auto-aprovado; combinado quem aprova Contato off-stage; dry-run.
-  - [ ] **S0.P1** Portal e config
-    Criterio: APK vitaguard 2.27 (68); Config com auto-aprovacao de Usuario panico ligada; painel sobe sozinho (sem roteiro de plateia).
-  - [ ] **S0.P2** Elenco e bastidores
-    Criterio: T + C1 (C2 opcional); chips SMS; pessoa off-stage pronta para ativar Contato PENDING em < 1 min.
+- [ ] **S0** Prep
+  APK no portal; os dois checkboxes de auto-aprovacao ligados e salvos; dry-run sem operador.
+  - [x] **S0.P1** Portal e config
+    Criterio: deploy com `40939cd` (backend + frontend); APK vitaguard 2.27 (68); em `/admin/config` → Opcoes de Cadastro, **Usuario panico** e **Contato** marcados e salvos.
+  - [ ] **S0.P2** Elenco
+    Criterio: T + C1 (C2 opcional); chips SMS; nenhum operador na plateia.
   - [ ] **S0.P3** Dry-run
     Criterio: percorrer os 9 passos do anexo uma vez.
 
@@ -107,7 +106,7 @@ Detalhe: `[anexos/DP_checklist_demonstracao_panico_essencial-19_10_26.md](./anex
 
 ## Proximo passo
 
-1. Confirmar com o PO o contorno **bastidores para Contato PENDING** (ou pedir mudanca de produto).
-2. Executar **S0.P1** e dry-run **S0.P3**.
-3. Demo formal **S1** com o checklist essencial.
+1. No servidor: `git pull` + `docker compose up -d --no-deps --build backend frontend` (se ainda nao rodou apos `40939cd`).
+2. **S0.P1:** ligar e salvar os dois checkboxes; conferir APK 2.27 no portal.
+3. Dry-run **S0.P3** e demo **S1**. Aviso remoto ao admin fica em **PEND-20261019-001**.
 

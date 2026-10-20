@@ -16,7 +16,11 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 | [`demonstracao_panico_basico_estendida-19_10_26-08_59.md`](demonstracao_panico_basico_estendida-19_10_26-08_59.md) | **Linha 8 (concorrente; ex-Linha 7 “básico”, renomeada 19/10 09:53)** — Demonstração **estendida** (painel, chat com evento aberto, camuflagem no ciclo, checklist 11 itens). **Portão OEM** completo. Anexo: [`anexos/DP_checklist_demonstracao_panico_estendida-19_10_26.md`](anexos/DP_checklist_demonstracao_panico_estendida-19_10_26.md) |
 | [`anexos/`](anexos/) | `S0`–`S5` (auditoria) · `OEM_alarme_background` · `DP_checklist_demonstracao_panico_essencial` · `DP_checklist_demonstracao_panico_estendida` · `RF1` · `RF3`–`RF5` · `CO1`–`CO4` · `SL1` · `PF0`, `PF3`–`PF6` |
 
-**Nesta sessao (19/10/2026 09:53):** Linha 7 **essencial** (sem painel na plateia) + Linha 8 **estendida** (ex-básico, renomeada). Viabilidade: titular encerra no APK OK; auto-aprovação só **Usuário pânico** — Contato precisa bastidores. Próximo: dry-run essencial S0.
+**Nesta sessao (19/10/2026 11:21):** **PEND-20261019-001** refinada: checkbox de ciencia das autoaprovacoes; modelo (campo, prazo ou outro) so depois de estudo, antes do codigo.
+
+**Nesta sessao (19/10/2026 10:47):** Linha 7 adaptada a `autoApproveContactSignup` (`40939cd`): demo sem operador se os dois checkboxes estiverem ligados. Aviso/aprovacao remota do admin = **PEND-20261019-001**.
+
+**Nesta sessao (19/10/2026 09:53):** Linha 7 **essencial** (sem painel na plateia) + Linha 8 **estendida** (ex-básico, renomeada).
 
 **Nesta sessao (19/10/2026 08:59):** primeira versão da demo básica (agora Linha 8 estendida). Produção-teste; SMS real; portão OEM 1–4 e 6–10.
 
