@@ -40,9 +40,9 @@
 | PEND-20261015-002 | [ ] | mobile+infra | 2026-10-15 11:21 | — | Xiaomi/Poco: alarme do contato so toca com o app ativo |
 | PEND-20261019-001 | [ ] | backend+web+infra | 2026-10-19 10:47 | — | Aviso, aprovacao remota e ciencia das autoaprovacoes |
 | PEND-20261020-001 | [ ] | mobile+backend | 2026-10-20 14:24 | — | Convite SMS sai do celular do solicitante |
-| PEND-20261021-001 | [ ] | glpi+docs | 2026-10-21 10:03 | — | Retro-scan e skills ainda geram arvore fora de C-R-F-S-P |
-| PEND-20261021-002 | [ ] | glpi+docs | 2026-10-21 10:14 | — | Nome do projeto raiz ainda nao usa o molde completo GEP |
-| PEND-20261021-003 | [ ] | glpi+docs | 2026-10-21 11:19 | — | Gerador ainda nao grava as quatro datas e duracoes |
+| PEND-20261021-001 | [x] | glpi+docs | 2026-10-21 10:03 | 2026-10-21 13:10 | Retro-scan e skills ainda geram arvore fora de C-R-F-S-P |
+| PEND-20261021-002 | [x] | glpi+docs | 2026-10-21 10:14 | 2026-10-21 13:10 | Nome do projeto raiz ainda nao usa o molde completo GEP |
+| PEND-20261021-003 | [x] | glpi+docs | 2026-10-21 11:19 | 2026-10-21 13:10 | Gerador ainda nao grava as quatro datas e duracoes |
 
 ## Pendências
 
@@ -417,35 +417,35 @@
   Refs: `apps/backend/src/contacts/contacts.service.ts`; `apps/mobile/app/(tabs)/contacts.tsx`; `apps/mobile/lib/api.ts` (`contactsApi.invite`). Fora do plano S5.
   <!-- glpi: plan_start="2026-10-20 14:24" plan_end="2026-11-30 18:00" -->
 
-- [ ] **PEND-20261021-001** Retro-scan e skills ainda geram arvore fora de C-R-F-S-P
+- [x] **PEND-20261021-001** Retro-scan e skills ainda geram arvore fora de C-R-F-S-P
   Módulo: `glpi+docs`
   Inserido em: `2026-10-21 10:03`
-  Corrigido em: `—`
+  Corrigido em: `2026-10-21 13:10`
   Contexto: No teste de homologação (chamado 11066, projeto 83, vínculo Itil_Project 64, só em suporte-homolog), o `glpi-retro-scan` gerou `docs/06_glpi/retro-scans/2026-10-21_0951_botpan_pack.md` com 458 candidatos. O relatório declara S = fase e P = pacote. Não há nível C (chamado) nem R (projeto vinculado). Os códigos misturam títulos antigos (`M.DOCS`, `8.2.A`, `R1`, `F0`, `FA`) em vez de `F#` / `F#.S#` / `F#.S#.P#`. A convenção vigente (`convencao-codigos-glpi`) deixa C e R só no cabeçalho, por id, e o corpo em Fase → Sessão → Tarefa. Corrigir skills e scripts só depois deste teste. A fonte da correção é o repositório template `toolkit-agentes-skills`; o Bot_Pan só recebe a cópia pelo upgrade do kit. O filtro paliativo deste teste não substitui essa correção.
   Critério: no template `toolkit-agentes-skills`, `glpi-retro-scan` (e o apply que o consome) emite árvore C (Ticket, só id) → R (Project ligado por Itil_Project, só id) → F1–F5 fixas → sessões `F#.S#` → tarefas `F#.S#.P#`; o validador recusa código que não seja esse; o relatório deixa de tratar S como fase e P como pacote; o R legado de markdown (`## R1`) não vira projeto. Depois, o Bot_Pan acompanha pelo sync do kit, sem editar a cópia local como fonte.
   Evidência: scan `2026-10-21_0951_botpan_pack` (projeto citado 12, 42 fases, 416 pacotes). Espelho no template: `PEND-20261021-001` em `docs/05_progresso/pendencias/CHECKLIST_PENDENCIAS.md` do toolkit-agentes-skills.
   Refs: template `tools/glpi/lib/retro_scan.py`, `tools/glpi/lib/retro_apply.py`, `.cursor/skills/glpi-retro-scan/SKILL.md`, `.cursor/skills/convencao-codigos-glpi/SKILL.md`.
-  <!-- glpi: plan_start="2026-10-21 10:03" plan_end="2026-10-31 18:00" -->
+  <!-- glpi: plan_start="2026-10-21 10:03" plan_end="2026-10-31 18:00" real_end="2026-10-21 13:10" -->
 
-- [ ] **PEND-20261021-002** Nome do projeto raiz ainda nao usa o molde completo GEP
+- [x] **PEND-20261021-002** Nome do projeto raiz ainda nao usa o molde completo GEP
   Módulo: `glpi+docs`
   Inserido em: `2026-10-21 10:14`
-  Corrigido em: `—`
+  Corrigido em: `2026-10-21 13:10`
   Contexto: O projeto 83 em homologação nasceu como "Botão do Pânico", sem o prefixo `GEP - `. O preset já declara `naming.root` = `GEP - {produto} - 0. [PAI]` em `.glpi/presets/api-vscode-glpi/model.overlay.yaml`, mas nenhum script lia esse molde. A skill `convencao-codigos-glpi`, os agentes GLPI e `glpi project create` (só o raiz, sem `--parent-project`) passaram a exigir o prefixo `GEP - `. O molde completo, com `{produto}` e o sufixo ` - 0. [PAI]`, ainda não é aplicado sozinho. A fonte da correção restante é o template `toolkit-agentes-skills`.
   Critério: criar Project raiz no preset PMF grava o nome pelo molde `naming.root`, sem prefixo duplicado; subprojeto de fase não recebe `GEP - `; agentes e o CLI usam o mesmo helper.
   Evidência: projeto homolog 83 renomeado para `GEP - Botão do Pânico` em 21/10/2026. Espelho no template: `PEND-20261021-002`.
   Refs: `tools/glpi/glpi` (`cmd_project_create`); `.glpi/presets/api-vscode-glpi/model.overlay.yaml`; `.cursor/skills/convencao-codigos-glpi/SKILL.md`.
-  <!-- glpi: plan_start="2026-10-21 10:14" plan_end="2026-10-31 18:00" -->
+  <!-- glpi: plan_start="2026-10-21 10:14" plan_end="2026-10-31 18:00" real_end="2026-10-21 13:10" -->
 
-- [ ] **PEND-20261021-003** Gerador ainda nao grava as quatro datas e duracoes
+- [x] **PEND-20261021-003** Gerador ainda nao grava as quatro datas e duracoes
   Módulo: `glpi+docs`
   Inserido em: `2026-10-21 11:19`
-  Corrigido em: `—`
+  Corrigido em: `2026-10-21 13:10`
   Contexto: Fase, sessão e tarefa no GLPI precisam de `plan_start_date`, `plan_end_date`, `planned_duration` e `effective_duration`. No realizado, os valores saem do comentário do plano ou do git. No planejado, início e fim são obrigatórios e a duração efetiva fica 0. A regra está nas skills, nos agentes, no `retro_apply` (envia as duas durações) e no `temporal_fill` (usa o intervalo real quando cabe em 8 h). O `glpi-retro-scan` ainda não garante as duas datas a partir do git em todo nó. No teste de homologação os registros do projeto 83 foram preenchidos à parte.
   Critério: criar ou atualizar F, S ou P grava os quatro campos; o realizado usa plano ou `git log`; o planejado não fica sem as duas datas; a duração efetiva do planejado é 0. A correção do gerador nasce no template `toolkit-agentes-skills`.
   Evidência: regra V23 do `glpi-tree-validate` ainda é aviso. Espelho no template: `PEND-20261021-003`.
   Refs: `.cursor/skills/glpi-retro-scan/SKILL.md`; `.cursor/agents/glpi-orquestrador.md`; `tools/glpi/lib/retro_scan.py`; `tools/glpi/lib/retro_apply.py`.
-  <!-- glpi: plan_start="2026-10-21 11:19" plan_end="2026-10-31 18:00" -->
+  <!-- glpi: plan_start="2026-10-21 11:19" plan_end="2026-10-31 18:00" real_end="2026-10-21 13:10" -->
 
 ## Histórico (concluídas)
 
