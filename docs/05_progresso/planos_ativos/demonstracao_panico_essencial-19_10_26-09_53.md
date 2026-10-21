@@ -67,6 +67,8 @@ Demonstrar o **Botao do Panico essencial** so com portal + APKs (titular e conta
 
 Detalhe: `[anexos/DP_checklist_demonstracao_panico_essencial-19_10_26.md](./anexos/DP_checklist_demonstracao_panico_essencial-19_10_26.md)`
 
+Guia da plateia (Usuário pânico e Contato, um só documento): `[../../07_doc_academica/manuais/demonstracao_essencial/guia_demonstracao_essencial.md](../../07_doc_academica/manuais/demonstracao_essencial/guia_demonstracao_essencial.md)` (0.1.0-homologacao, 21/10/2026). Folhas A4: `[usuario_principal.html](../../07_doc_academica/manuais/demonstracao_essencial/impressao/usuario_principal.html)` e `[contato.html](../../07_doc_academica/manuais/demonstracao_essencial/impressao/contato.html)`.
+
 ## Fases e tarefas
 
 

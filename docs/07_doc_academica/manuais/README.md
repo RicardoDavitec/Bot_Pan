@@ -15,6 +15,12 @@ docs/07_doc_academica/manuais/
 ├── _comum/
 │   ├── cadastro-instalacao.md         v0.3.0
 │   └── CHANGELOG.md
+├── demonstracao_essencial/            (id: demonstracao-essencial)
+│   ├── guia_demonstracao_essencial.md   v0.1.0-homologacao
+│   ├── CHANGELOG.md
+│   └── impressao/
+│       ├── usuario_principal.html       folha A4
+│       └── contato.html                 folha A4
 ├── contato_de_seguranca/              (id: contato-de-confianca)
 │   ├── guia_do_contato_de_confianca.md  v0.5.0-homologacao
 │   ├── CHANGELOG.md
