@@ -11,7 +11,13 @@ phase_template: botpan-phases
 #   Grupo   API-GLPI → App-Token
 followup_private: false
 
-# Overrides para --env=homolog
+# Overrides do ambiente real (--env=homolog). Reativado ao encerrar o teste de 21/10/2026.
 homolog:
   project_id: 12
   ticket_id: 5621
+
+# Overrides do teste em suporte-homolog.franca.sp.gov.br (21/10/2026). Reativar só se o ensaio continuar.
+# Chamado 11066 e projeto 83 (GEP - Botão do Pânico, BP-HML, Itil_Project 64). Nao usar em producao.
+# homolog:
+#   project_id: 83
+#   ticket_id: 11066

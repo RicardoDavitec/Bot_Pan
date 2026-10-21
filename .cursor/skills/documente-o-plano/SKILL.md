@@ -17,6 +17,20 @@ Planos Markdown para humanos **e** agentes, alinhados a `docs/01_requisitos`
 O plano e a fonte de verdade do que **vai** acontecer (`todo`); os commits sao a
 fonte do que **aconteceu** (`done`). As duas se encontram no mesmo code.
 
+C (chamado ITIL) e R (projeto/requisicao) entram **uma vez**, no cabecalho,
+somente quando o documento pertence a um chamado e a um projeto ja conhecidos.
+Itens usam `**F#.S#**` e `**F#.S#.P#**`. Comentario `glpi: code=` usa o mesmo
+code relativo. No GLPI, C e R vao por id (`tickets_id`, `projects_id`,
+`Itil_Project`), nunca no texto. Skill: `convencao-codigos-glpi`.
+
+~~~text
+> **Chamado ITIL (C):** 15817 (producao)
+> **Projeto/Requisicao (R):** 12 - "GEP - Botao de Panico - 0. [PAI]"
+> **Piloto:** Bot_Pan | **Data:** DD/MM/AAAA
+~~~
+
+Troque os ids pelos do documento. Sem chamado definido, omita as tres linhas.
+
 ## Linha de producao
 
 `docs/05_progresso/planos_ativos/` contem **só** o plano vigente + os anexos
@@ -83,7 +97,8 @@ proprios de "Testando" e "Fechado" que o modelo antigo nao usava.
 
 ## Regras duras
 
-- **Nao inventar `real_*`.** Sem dado -> omitir o atributo.
+- **Nao inventar `real_*`.** Sem evidencia (sessao, commit ou data ja gravada) -> omitir o atributo.
+- **Datas e duracoes no GLPI sao obrigatorias** em fase, sessao e tarefa: `plan_start_date`, `plan_end_date`, `planned_duration` e `effective_duration`. No realizado, as datas e a duracao efetiva saem do comentario do plano ou do `git log` (intervalo em segundos; 0 se o commit for um instante). No planejado, inicio e fim sao obrigatorios (data do plano ou bloco de 2 h estipulado na criacao) e a duracao efetiva fica 0. Sessao e fase usam a janela que cobre os filhos. O projeto-fase do GLPI nao tem coluna de duracao: o numero fica no conteudo. A data e a janela; a duracao e esse intervalo, em segundos.
 - **Nao inventar RN** (regra de negocio). Requisito faltante -> acao de documentar.
 - **Nao commitar secrets** no plano nem nos anexos.
 - Plano principal **curto** (organograma + 1 paragrafo por S); detalhe nos anexos.
