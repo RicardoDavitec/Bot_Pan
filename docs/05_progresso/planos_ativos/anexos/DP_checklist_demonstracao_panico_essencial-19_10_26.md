@@ -104,24 +104,24 @@ APK alvo: **2.27 (68)**.
 
 | #   | Item                                                       | Passou | Falhou | Contornado | Observacao |
 | --- | ---------------------------------------------------------- | ------ | ------ | ---------- | ---------- |
-| 1   | Cadastro / autenticacao titular no portal                  | [ ]    | [ ]    | [ ]        |            |
-| 2   | Titular baixa APK do portal                                | [ ]    | [ ]    | [ ]        |            |
-| 3   | Titular instala e configura APK                            | [ ]    | [ ]    | [ ]        |            |
-| 4   | Titular convida contato(s)                                 | [ ]    | [ ]    | [ ]        |            |
-| 5   | Contato: SMS + cadastro + ACTIVE (checkbox auto-aprovacao) | [ ]    | [ ]    | [ ]        |            |
-| 6   | Contato: APK + config + Aceitar em Apoio                   | [ ]    | [ ]    | [ ]        |            |
-| 7   | Titular dispara socorro                                    | [ ]    | [ ]    | [ ]        |            |
-| 8   | Contato reconhece no app                                   | [ ]    | [ ]    | [ ]        |            |
-| 9   | Titular encerra no APK                                     | [ ]    | [ ]    | [ ]        |            |
+| 1   | Cadastro / autenticacao titular no portal                  | [x]    | [ ]    | [ ]        | PO 26/10/2026 11:56 |
+| 2   | Titular baixa APK do portal                                | [x]    | [ ]    | [ ]        | PO 26/10/2026 11:56 |
+| 3   | Titular instala e configura APK                            | [x]    | [ ]    | [ ]        | PO 26/10/2026 11:56 |
+| 4   | Titular convida contato(s)                                 | [x]    | [ ]    | [ ]        | PO 26/10/2026 11:56 |
+| 5   | Contato: SMS + cadastro + ACTIVE (checkbox auto-aprovacao) | [x]    | [ ]    | [ ]        | PO 26/10/2026 11:56 |
+| 6   | Contato: APK + config + Aceitar em Apoio                   | [x]    | [ ]    | [ ]        | PO 26/10/2026 11:56 |
+| 7   | Titular dispara socorro                                    | [x]    | [ ]    | [ ]        | PO 26/10/2026 11:56 |
+| 8   | Contato reconhece no app                                   | [x]    | [ ]    | [ ]        | PO 26/10/2026 11:56 |
+| 9   | Titular encerra no APK                                     | [x]    | [ ]    | [ ]        | PO 26/10/2026 11:56 |
 
 
 **Aceite da fase:** itens **1–9** Passou (Contornado so se o PO aceitar na hora).
 
 ### Decisao PO
 
-- Data: _______________
+- Data: 26/10/2026 11:56
 
-- [ ] Sim — fase essencial OK · [ ] Nao
+- [x] Sim — fase essencial OK · [ ] Nao
 
 - Seguir para: [ ] Linha 8 estendida · [ ] OEM · [ ] Outro: _______________
 
