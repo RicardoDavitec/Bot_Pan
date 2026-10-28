@@ -43,11 +43,11 @@ Implementacao sugerida: helper unico `detectInstallTarget(): 'apk' | 'pwa'` + te
 - Botao/link **Usar no navegador / Abrir PWA** sempre visivel no Android (smoke / preferencia).
 - Preferencia opcional em `localStorage` (`installTargetOverride`) para nao brigar com o usuario a cada visita.
 
-### Copy minimo de ciencia (rascunho S0.P2)
+### Copy de ciencia (congelado S0.P2 — UI)
+
+Fonte: `docs/01_requisitos/GAP_PWA_CLIENTE_WEB.md`. Ajuste fino de tom so em S5.P2 (manuais).
 
 > No iPhone e em outros aparelhos sem o aplicativo Android, voce usa a versao web (PWA). Ela permite pedir socorro e responder alertas com o navegador aberto ou com o atalho na tela inicial. Recursos de protecao avancada (alarme com o app fechado, configuracoes do fabricante) existem **somente no aplicativo Android (APK)**.
-
-Ajuste fino de tom: PO / redacao dos manuais em S5.P2.
 
 ## 3. Checklist de homologacao (S5.P1)
 

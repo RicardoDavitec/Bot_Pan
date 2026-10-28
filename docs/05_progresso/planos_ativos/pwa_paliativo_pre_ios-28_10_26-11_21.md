@@ -65,7 +65,7 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 |------|--------|--------|----------|----------|
 | S0 | Contrato paliativo + matriz + aceite de limitacoes | [~] | 2026-10-28 13:00 | 2026-10-29 12:00 |
 | S0.P1 | Congelar matriz APK vs PWA (anexo) | [x] | 2026-10-28 13:00 | 2026-10-28 15:00 |
-| S0.P2 | Gap RN / texto de ciencia do usuario | [ ] | 2026-10-28 15:00 | 2026-10-28 18:00 |
+| S0.P2 | Gap RN / texto de ciencia do usuario | [x] | 2026-10-28 15:00 | 2026-10-28 18:00 |
 | S0.P3 | Criterios de deteccao de plataforma + override | [ ] | 2026-10-29 09:00 | 2026-10-29 12:00 |
 | S1 | Shell PWA no `apps/web` | [ ] | 2026-10-29 13:00 | 2026-10-31 18:00 |
 | S1.P1 | `manifest.webmanifest` + icones + HTTPS checklist | [ ] | 2026-10-29 13:00 | 2026-10-29 18:00 |
@@ -101,9 +101,10 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
     Cumprido: anexo marcado `CONGELADO` 28/10/2026 11:45; tres colunas mantidas.
     <!-- glpi: code="S0.P1" plan_start="2026-10-28 13:00" plan_end="2026-10-28 15:00" real_start="2026-10-28 11:45" real_end="2026-10-28 11:46" -->
 
-  - [ ] **S0.P2** Gap RN / texto de ciencia
+  - [x] **S0.P2** Gap RN / texto de ciencia
     Criterio: lista de lacunas em `docs/01_requisitos/`; rascunho de aviso na UI (1 paragrafo); **ACAO** documentar RN se PO exigir formalizacao.
-    <!-- glpi: code="S0.P2" plan_start="2026-10-28 15:00" plan_end="2026-10-28 18:00" -->
+    Cumprido: `GAP_PWA_CLIENTE_WEB.md` (GAP-PWA-01..06) + copy UI no anexo; RN formal fica a cargo do PO ate S5.
+    <!-- glpi: code="S0.P2" plan_start="2026-10-28 15:00" plan_end="2026-10-28 18:00" real_start="2026-10-28 11:47" real_end="2026-10-28 11:48" -->
 
   - [ ] **S0.P3** Deteccao + override
     Criterio: regras UA/heuristica + sempre botoes “Baixar APK” e “Usar no navegador (PWA)” documentados.
