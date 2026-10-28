@@ -19,6 +19,7 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 
 | Data | Arquivo |
 |------|---------|
+| 2026-10-28 | [`SESSAO_2026-10-28_pwa_s3_roteamento.md`](SESSAO_2026-10-28_pwa_s3_roteamento.md) |
 | 2026-10-28 | [`SESSAO_2026-10-28_pwa_s2_nucleo.md`](SESSAO_2026-10-28_pwa_s2_nucleo.md) |
 | 2026-10-28 | [`SESSAO_2026-10-28_pwa_s1_shell.md`](SESSAO_2026-10-28_pwa_s1_shell.md) |
 | 2026-10-28 | [`SESSAO_2026-10-28_pwa_s0_contrato.md`](SESSAO_2026-10-28_pwa_s0_contrato.md) |
