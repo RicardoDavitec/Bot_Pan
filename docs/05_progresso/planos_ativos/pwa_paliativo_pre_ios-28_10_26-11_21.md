@@ -111,11 +111,6 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
     Cumprido: `install-target.ts` + `npm run test:install-target`; UI dos botoes fica em S3 (contrato documentado).
     <!-- glpi: code="S0.P3" plan_start="2026-10-29 09:00" plan_end="2026-10-29 12:00" real_start="2026-10-28 11:48" real_end="2026-10-28 11:50" -->
 
-## Proximo passo (apos S0)
-
-1. **S1.P1** — `manifest.webmanifest` + icones + checklist HTTPS.
-2. Linha vigente Auditoria **S2.P8** permanece paralela.
-
 ### S1 — Shell PWA
 
 - [ ] **S1** Shell PWA no `apps/web`

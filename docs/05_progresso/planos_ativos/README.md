@@ -17,7 +17,9 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 | [`pwa_paliativo_pre_ios-28_10_26-11_21.md`](pwa_paliativo_pre_ios-28_10_26-11_21.md) | **Linha 9 (concorrente explícita desde 28/10/2026 11:21)** — **PWA paliativo pré-iOS**. **S0 `[x]`** · próximo **S1.P1**. Anexo: [`anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md`](anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md) |
 | [`anexos/`](anexos/) | `S0`–`S5` (auditoria) · `OEM_alarme_background` · `DP_checklist_demonstracao_panico_essencial` · `DP_checklist_demonstracao_panico_estendida` · `PWA_matriz_roteamento_aceitacao` · `RF1` · `RF3`–`RF5` · `CO1`–`CO4` · `SL1` · `PF0`, `PF3`–`PF6` |
 
-**Nesta sessao (28/10/2026 11:21):** PO pediu plano da **PWA paliativa** (nao AWS): usabilidade iOS/outras bases com recursos possiveis; APK permanece vertente Android completa; portal rotea Android→APK e iOS/incomum→PWA. Criada **Linha 9** concorrente. Proximo desta linha: **S0.P1** (congelar matriz do anexo). Linha vigente segue Auditoria (**S2.P8**).
+**Nesta sessao (28/10/2026 11:50):** Linha 9 **S0 `[x]`** (P1 matriz, P2 gap RN, P3 detectInstallTarget + 9 testes; build web OK). Sessao [`../geral/SESSAO_2026-10-28_pwa_s0_contrato.md`](../geral/SESSAO_2026-10-28_pwa_s0_contrato.md). Proximo: **S1.P1**. GLPI homolog ticket 5621.
+
+**Nesta sessao (28/10/2026 11:21):** PO pediu plano da **PWA paliativa** (nao AWS): usabilidade iOS/outras bases com recursos possiveis; APK permanece vertente Android completa; portal rotea Android→APK e iOS/incomum→PWA. Criada **Linha 9** concorrente. Linha vigente segue Auditoria (**S2.P8**).
 
 **Nesta sessao (26/10/2026 11:56):** teste da demonstração pânico essencial passou integralmente (checklist 1–9). Login no Android 10 do Motorola G8 Power Lite voltou depois do cruzamento Certum Trusted Network CA na cadeia do nginx. Próximo da Linha 7: **S2.P1** (Linha 8 ou OEM).
 
