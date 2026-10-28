@@ -1,0 +1,44 @@
+export type PanicEventStatus = 'OPEN' | 'ACKNOWLEDGED' | 'CLOSED' | string;
+
+export type PwaPanicEvent = {
+  id: string;
+  userId: string;
+  createdAt: string;
+  status: PanicEventStatus;
+  eventType?: 'PANIC' | 'HEALTH' | string;
+  latitude: number;
+  longitude: number;
+  accuracyM: number;
+  capturedAt?: string;
+  audioUrl?: string | null;
+  user?: { id: string; name: string; email?: string };
+};
+
+export type PwaAckStatus = 'ACKNOWLEDGED' | 'REJECTED';
+
+export type PwaInvite = {
+  id: string;
+  name?: string;
+  phone?: string;
+  email?: string | null;
+  displayName?: string | null;
+  status?: string;
+  user?: { id: string; name: string };
+  owner?: { id: string; name: string };
+};
+
+export type GeoFix = {
+  latitude: number;
+  longitude: number;
+  accuracyM: number;
+  capturedAt: string;
+  source: 'gps' | 'fallback';
+  warning?: string;
+};
+
+/** Centro aproximado de Franca-SP — so quando GPS falha (PWA nao bloqueia disparo). */
+export const PWA_FALLBACK_GEO: Omit<GeoFix, 'capturedAt' | 'source' | 'warning'> = {
+  latitude: -20.5386,
+  longitude: -47.4008,
+  accuracyM: 50000,
+};

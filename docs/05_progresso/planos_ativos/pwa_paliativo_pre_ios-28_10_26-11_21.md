@@ -71,8 +71,8 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 | S1.P1 | `manifest.webmanifest` + icones + HTTPS checklist | [x] | 2026-10-29 13:00 | 2026-10-29 18:00 |
 | S1.P2 | Service worker minimo (app shell / offline leve) | [x] | 2026-10-30 09:00 | 2026-10-30 18:00 |
 | S1.P3 | Rota `/pwa` (ou `/app`) + login reusando auth web | [x] | 2026-10-31 09:00 | 2026-10-31 18:00 |
-| S2 | Nucleo essencial titular/contato | [ ] | 2026-11-03 09:00 | 2026-11-06 18:00 |
-| S2.P1 | Home titular: disparar + estado ativo + encerrar | [ ] | 2026-11-03 09:00 | 2026-11-03 18:00 |
+| S2 | Nucleo essencial titular/contato | [~] | 2026-11-03 09:00 | 2026-11-06 18:00 |
+| S2.P1 | Home titular: disparar + estado ativo + encerrar | [x] | 2026-11-03 09:00 | 2026-11-03 18:00 |
 | S2.P2 | GPS + audio best-effort no disparo | [ ] | 2026-11-04 09:00 | 2026-11-04 18:00 |
 | S2.P3 | Contato: lista recebidos + acknowledge | [ ] | 2026-11-05 09:00 | 2026-11-05 18:00 |
 | S2.P4 | Convites (enviar/aceitar) no minimo do essencial | [ ] | 2026-11-06 09:00 | 2026-11-06 18:00 |
@@ -135,14 +135,15 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 
 ### S2 — Nucleo essencial
 
-- [ ] **S2** Nucleo essencial titular/contato
+- [~] **S2** Nucleo essencial titular/contato
   Reproduzir o nucleo da Linha 7 **dentro da PWA**, reusando APIs Nest.
   Aceite: dry-run T+C1 so na PWA (rede ok, apps em primeiro plano) completa disparo → ack → close.
-  <!-- glpi: code="S2" plan_start="2026-11-03 09:00" plan_end="2026-11-06 18:00" -->
+  <!-- glpi: code="S2" plan_start="2026-11-03 09:00" plan_end="2026-11-06 18:00" real_start="2026-10-28 12:06" -->
 
-  - [ ] **S2.P1** Disparo e encerramento titular
+  - [x] **S2.P1** Disparo e encerramento titular
     Criterio: criar evento PANIC e close pelo titular; feedback visual claro de ativo/inativo.
-    <!-- glpi: code="S2.P1" plan_start="2026-11-03 09:00" plan_end="2026-11-03 18:00" -->
+    Cumprido: `/pwa` botao SOS + encerrar; `createPanicEvent`/`closePanicEvent`; estado OPEN/ACKNOWLEDGED.
+    <!-- glpi: code="S2.P1" plan_start="2026-11-03 09:00" plan_end="2026-11-03 18:00" real_start="2026-10-28 12:06" real_end="2026-10-28 12:10" -->
 
   - [ ] **S2.P2** GPS + audio best-effort
     Criterio: tenta capturar; se negar permissao, dispara mesmo assim com aviso (alinhar regra do APK: nao bloquear titular).

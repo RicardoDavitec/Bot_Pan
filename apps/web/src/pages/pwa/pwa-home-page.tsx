@@ -1,32 +1,150 @@
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/auth-context';
+import { canBeContact, canTriggerOwnAlert } from '../../lib/profile';
+import { getBestEffortPosition } from '../../lib/pwa-geo';
+import {
+  closePanicEvent,
+  createPanicEvent,
+  findOpenOwnEvent,
+  listOwnPanicEvents,
+} from '../../lib/pwa-panic-api';
+import type { PwaPanicEvent } from '../../lib/pwa-panic-types';
 
-/** Shell autenticada S1.P3 — nucleo panico entra em S2. */
+/** Shell + disparo/encerrar titular (S2.P1). GPS/audio em S2.P2. */
 export function PwaHomePage() {
-  const { user } = useAuth();
+  const { user, apiClient } = useAuth();
+  const canTrigger = canTriggerOwnAlert(user);
+  const isContact = canBeContact(user);
+
+  const [active, setActive] = useState<PwaPanicEvent | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const refresh = useCallback(async () => {
+    if (!canTrigger) {
+      setLoading(false);
+      return;
+    }
+    try {
+      const events = await listOwnPanicEvents(apiClient);
+      setActive(findOpenOwnEvent(events));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao carregar eventos');
+    } finally {
+      setLoading(false);
+    }
+  }, [apiClient, canTrigger]);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  async function handleTrigger() {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const geo = await getBestEffortPosition();
+      if (geo.warning) setNotice(geo.warning);
+      const created = await createPanicEvent(apiClient, geo);
+      setActive(created);
+      setNotice((n) => (n ? `${n} Alerta enviado.` : 'Alerta enviado.'));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao disparar');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleClose() {
+    if (!active) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await closePanicEvent(apiClient, active.id);
+      setActive(null);
+      setNotice('Alerta encerrado.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao encerrar');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <section className="pwa-home">
       <header className="page-header">
         <h1>VitaGuard (web)</h1>
-        <p className="muted">
-          Sessão ativa{user ? ` como ${user.name}` : ''}. O disparo e o reconhecimento de alertas
-          entram na próxima entrega (S2).
-        </p>
+        <p className="muted">Sessão ativa{user ? ` como ${user.name}` : ''}.</p>
       </header>
 
-      <div className="card">
-        <h2>Próximos passos nesta versão</h2>
+      {error && <div className="alert alert-error">{error}</div>}
+      {notice && <div className="alert">{notice}</div>}
+
+      {canTrigger && (
+        <div className="card pwa-panic-card">
+          <h2>Pedido de socorro</h2>
+          {loading ? (
+            <p className="muted">Carregando estado…</p>
+          ) : active ? (
+            <>
+              <p className="pwa-status-active" role="status">
+                Alerta <strong>ativo</strong> ({active.status})
+              </p>
+              <p className="muted">Código: {active.id.slice(0, 8)}…</p>
+              <button
+                type="button"
+                className="btn btn-primary pwa-panic-btn pwa-panic-btn--close"
+                disabled={busy}
+                onClick={() => void handleClose()}
+              >
+                {busy ? 'Encerrando…' : 'Encerrar alerta'}
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="muted">Dispara um evento PANIC para seus contatos e a central.</p>
+              <button
+                type="button"
+                className="btn pwa-panic-btn"
+                disabled={busy}
+                onClick={() => void handleTrigger()}
+              >
+                {busy ? 'Enviando…' : 'SOS — Pedir socorro'}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
+      {!canTrigger && (
+        <div className="card">
+          <p className="muted">
+            Seu perfil não dispara alerta próprio nesta versão. Use os alertas recebidos se for
+            contato de apoio.
+          </p>
+        </div>
+      )}
+
+      <nav className="pwa-home-nav card">
+        <h2>Atalhos</h2>
         <ul>
-          <li>Disparar e encerrar pedido de socorro</li>
-          <li>Ver alertas recebidos e reconhecer</li>
-          <li>Convites de contatos</li>
+          {isContact && (
+            <li>
+              <Link to="/pwa/recebidos">Alertas recebidos</Link>
+            </li>
+          )}
+          <li>
+            <Link to="/pwa/convites">Convites</Link>
+          </li>
+          <li>
+            <Link to="/portal/app">Instalação (APK / PWA)</Link>
+          </li>
         </ul>
-        <p className="muted">
-          No Android, prefira o aplicativo completo:{' '}
-          <Link to="/portal/app">baixar APK</Link>.
-        </p>
-      </div>
+      </nav>
     </section>
   );
 }

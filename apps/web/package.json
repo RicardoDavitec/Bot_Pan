@@ -11,7 +11,8 @@
     "test:pwa-manifest": "node scripts/test-pwa-manifest.mjs",
     "test:pwa-sw": "node scripts/test-pwa-sw.mjs",
     "test:pwa-route": "node scripts/test-pwa-route.mjs",
-    "test:pwa": "npm run test:install-target && npm run test:pwa-manifest && npm run test:pwa-sw && npm run test:pwa-route",
+    "test:pwa-panic": "node scripts/test-pwa-panic-helpers.mjs",
+    "test:pwa": "npm run test:install-target && npm run test:pwa-manifest && npm run test:pwa-sw && npm run test:pwa-route && npm run test:pwa-panic",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },

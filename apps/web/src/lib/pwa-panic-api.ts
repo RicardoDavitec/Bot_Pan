@@ -1,0 +1,95 @@
+import type { ApiClient } from './api-client';
+import type { GeoFix, PwaAckStatus, PwaInvite, PwaPanicEvent } from './pwa-panic-types';
+
+export function findOpenOwnEvent(events: PwaPanicEvent[]): PwaPanicEvent | null {
+  return events.find((e) => e.status === 'OPEN' || e.status === 'ACKNOWLEDGED') ?? null;
+}
+
+export async function listOwnPanicEvents(api: ApiClient): Promise<PwaPanicEvent[]> {
+  return api.request<PwaPanicEvent[]>('/panic-events');
+}
+
+export async function createPanicEvent(
+  api: ApiClient,
+  geo: GeoFix,
+): Promise<PwaPanicEvent> {
+  return api.request<PwaPanicEvent>('/panic-events', {
+    method: 'POST',
+    body: JSON.stringify({
+      latitude: geo.latitude,
+      longitude: geo.longitude,
+      accuracyM: geo.accuracyM,
+      capturedAt: geo.capturedAt,
+      eventType: 'PANIC',
+      triggerMode: 'DEFAULT',
+      deviceIdentifier: 'pwa-web',
+    }),
+  });
+}
+
+export async function closePanicEvent(api: ApiClient, id: string): Promise<PwaPanicEvent> {
+  return api.request<PwaPanicEvent>(`/panic-events/${id}/close`, { method: 'PATCH' });
+}
+
+export async function listReceivedEvents(api: ApiClient): Promise<PwaPanicEvent[]> {
+  return api.request<PwaPanicEvent[]>('/panic-events/received?limit=30');
+}
+
+export async function acknowledgeAlert(
+  api: ApiClient,
+  id: string,
+  status: PwaAckStatus,
+): Promise<unknown> {
+  return api.request(`/panic-events/${id}/acknowledge-alert`, {
+    method: 'POST',
+    body: JSON.stringify({ status }),
+  });
+}
+
+/** Upload best-effort; falha nao cancela o evento (S2.P2). */
+export async function uploadPanicAudio(
+  api: ApiClient,
+  eventId: string,
+  blob: Blob,
+): Promise<boolean> {
+  try {
+    const form = new FormData();
+    form.append('audio', blob, 'pwa-alert.webm');
+    await api.request(`/panic-events/${eventId}/audio`, {
+      method: 'POST',
+      body: form,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function listMyInvites(api: ApiClient): Promise<PwaInvite[]> {
+  return api.request<PwaInvite[]>('/contacts/my-invites');
+}
+
+export async function acceptInvite(api: ApiClient, id: string): Promise<unknown> {
+  return api.request(`/contacts/invites/${id}/accept`, { method: 'POST' });
+}
+
+export async function declineInvite(api: ApiClient, id: string): Promise<unknown> {
+  return api.request(`/contacts/invites/${id}/decline`, {
+    method: 'POST',
+    body: JSON.stringify({ reason: 'Recusado pela PWA' }),
+  });
+}
+
+export async function inviteContact(
+  api: ApiClient,
+  payload: { name: string; phone: string; email?: string },
+): Promise<unknown> {
+  return api.request('/contacts/invite', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function listMyContacts(api: ApiClient): Promise<unknown[]> {
+  return api.request('/contacts');
+}
