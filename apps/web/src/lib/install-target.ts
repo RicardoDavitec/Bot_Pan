@@ -72,3 +72,33 @@ export function readInstallTargetOverride(
     return null;
   }
 }
+
+export function writeInstallTargetOverride(
+  target: InstallTarget | null,
+  storage?: Pick<Storage, 'setItem' | 'removeItem'> | null,
+): void {
+  if (!storage) return;
+  try {
+    if (!target) {
+      storage.removeItem(INSTALL_TARGET_OVERRIDE_KEY);
+      return;
+    }
+    storage.setItem(INSTALL_TARGET_OVERRIDE_KEY, target);
+  } catch {
+    /* ignore quota / private mode */
+  }
+}
+
+/** Deteccao no browser com override de localStorage (S3). */
+export function resolveBrowserInstallTarget(
+  storage?: Pick<Storage, 'getItem'> | null,
+): InstallTarget {
+  const nav = typeof navigator !== 'undefined' ? navigator : undefined;
+  return detectInstallTarget({
+    userAgent: nav?.userAgent,
+    uaPlatform: (nav as Navigator & { userAgentData?: { platform?: string } })?.userAgentData
+      ?.platform,
+    maxTouchPoints: nav?.maxTouchPoints ?? 0,
+    override: readInstallTargetOverride(storage ?? null),
+  });
+}
