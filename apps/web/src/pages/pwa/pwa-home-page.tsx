@@ -2,16 +2,18 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/auth-context';
 import { canBeContact, canTriggerOwnAlert } from '../../lib/profile';
+import { recordBestEffortAudio } from '../../lib/pwa-audio';
 import { getBestEffortPosition } from '../../lib/pwa-geo';
 import {
   closePanicEvent,
   createPanicEvent,
   findOpenOwnEvent,
   listOwnPanicEvents,
+  uploadPanicAudio,
 } from '../../lib/pwa-panic-api';
 import type { PwaPanicEvent } from '../../lib/pwa-panic-types';
 
-/** Shell + disparo/encerrar titular (S2.P1). GPS/audio em S2.P2. */
+/** Shell + disparo/encerrar (S2.P1) + GPS/audio best-effort (S2.P2). */
 export function PwaHomePage() {
   const { user, apiClient } = useAuth();
   const canTrigger = canTriggerOwnAlert(user);
@@ -48,10 +50,23 @@ export function PwaHomePage() {
     setNotice(null);
     try {
       const geo = await getBestEffortPosition();
-      if (geo.warning) setNotice(geo.warning);
+      const notes: string[] = [];
+      if (geo.warning) notes.push(geo.warning);
+      if (geo.source === 'gps') notes.push('GPS obtido.');
+
       const created = await createPanicEvent(apiClient, geo);
       setActive(created);
-      setNotice((n) => (n ? `${n} Alerta enviado.` : 'Alerta enviado.'));
+
+      // Audio apos o evento: falha nao desfaz o alerta (S2.P2).
+      setNotice([...notes, 'Alerta enviado. Gravando audio…'].join(' '));
+      const blob = await recordBestEffortAudio(8);
+      if (blob) {
+        const ok = await uploadPanicAudio(apiClient, created.id, blob);
+        notes.push(ok ? 'Audio anexado.' : 'Audio nao enviado (alerta permanece).');
+      } else {
+        notes.push('Sem audio (permissao ou suporte). Alerta permanece.');
+      }
+      setNotice([...notes, 'Pronto.'].join(' '));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao disparar');
     } finally {
