@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/auth-context';
 import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
+import { PwaSafariGuide } from '../../components/pwa/pwa-safari-guide';
 import {
   PWA_CIENCIA_LIMITACOES,
   resolveBrowserInstallTarget,
@@ -161,16 +162,11 @@ export function AppDownloadPage() {
             <Link to="/pwa" className="btn btn-primary">
               Abrir VitaGuard web
             </Link>
+            <Link to="/pwa/instalar" className="btn btn-ghost">
+              Guia iPhone e notificações
+            </Link>
           </div>
-          <details className="install-help">
-            <summary>Como adicionar à Tela de Início (iPhone)</summary>
-            <ol>
-              <li>Abra esta página no Safari.</li>
-              <li>Toque em Compartilhar.</li>
-              <li>Escolha &quot;Adicionar à Tela de Início&quot;.</li>
-              <li>Abra o atalho VitaGuard para usar em modo app.</li>
-            </ol>
-          </details>
+          <PwaSafariGuide />
         </div>
       )}
 

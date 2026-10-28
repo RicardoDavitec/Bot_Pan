@@ -3021,3 +3021,12 @@ tbody tr:last-child td { border-bottom: none; }
   flex-wrap: wrap;
   gap: 8px;
 }
+.pwa-safari-steps {
+  margin: 0 0 12px;
+  padding-left: 1.2rem;
+  line-height: 1.5;
+}
+.pwa-push-meta {
+  margin: 0 0 12px;
+  padding-left: 1.2rem;
+}

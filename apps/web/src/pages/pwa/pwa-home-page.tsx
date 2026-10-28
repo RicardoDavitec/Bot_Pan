@@ -156,6 +156,9 @@ export function PwaHomePage() {
             <Link to="/pwa/convites">Convites</Link>
           </li>
           <li>
+            <Link to="/pwa/instalar">Instalar no iPhone / notificações</Link>
+          </li>
+          <li>
             <Link to="/portal/app">Instalação (APK / PWA)</Link>
           </li>
         </ul>

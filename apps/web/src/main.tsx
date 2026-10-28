@@ -222,6 +222,13 @@ const router = createBrowserRouter([
                   return { Component: PwaInvitesPage };
                 },
               },
+              {
+                path: 'instalar',
+                lazy: async () => {
+                  const { PwaInstallPage } = await import('./pages/pwa/pwa-install-page');
+                  return { Component: PwaInstallPage };
+                },
+              },
             ],
           },
         ],
