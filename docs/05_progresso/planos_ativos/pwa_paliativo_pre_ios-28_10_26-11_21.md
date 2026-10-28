@@ -79,9 +79,9 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 | S3 | Roteamento portal na instalacao | [x] | 2026-11-07 09:00 | 2026-11-07 18:00 |
 | S3.P1 | Branch Android → APK / iOS-outro → PWA em `/portal/app` | [x] | 2026-11-07 09:00 | 2026-11-07 15:00 |
 | S3.P2 | Override manual + copy de limitacoes | [x] | 2026-11-07 15:00 | 2026-11-07 18:00 |
-| S4 | Instalacao iOS + Web Push best-effort | [ ] | 2026-11-10 09:00 | 2026-11-11 18:00 |
-| S4.P1 | Guia Safari “Adicionar a Tela de Inicio” | [ ] | 2026-11-10 09:00 | 2026-11-10 18:00 |
-| S4.P2 | Web Push opt-in (se suportado) + fallback SMS ja existente | [ ] | 2026-11-11 09:00 | 2026-11-11 18:00 |
+| S4 | Instalacao iOS + Web Push best-effort | [x] | 2026-11-10 09:00 | 2026-11-11 18:00 |
+| S4.P1 | Guia Safari “Adicionar a Tela de Inicio” | [x] | 2026-11-10 09:00 | 2026-11-10 18:00 |
+| S4.P2 | Web Push opt-in (se suportado) + fallback SMS ja existente | [x] | 2026-11-11 09:00 | 2026-11-11 18:00 |
 | S5 | Homologacao e aceite PO | [ ] | 2026-11-12 09:00 | 2026-11-13 18:00 |
 | S5.P1 | Checklist iPhone + 1 Android (PWA) + 1 Android (APK) | [ ] | 2026-11-12 09:00 | 2026-11-12 18:00 |
 | S5.P2 | Atualizar manuais / item “versao iOS” + decisao go/no-go | [ ] | 2026-11-13 09:00 | 2026-11-13 18:00 |
@@ -179,18 +179,20 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 
 ### S4 — iOS install + push
 
-- [ ] **S4** Instalacao iOS + Web Push best-effort
+- [x] **S4** Instalacao iOS + Web Push best-effort
   Guia de instalacao e push apenas onde o SO permitir; SMS continua canal de verdade do backend.
   Aceite: iPhone segue o guia e abre atalho; push documentado como opcional/best-effort.
-  <!-- glpi: code="S4" plan_start="2026-11-10 09:00" plan_end="2026-11-11 18:00" -->
+  <!-- glpi: code="S4" plan_start="2026-11-10 09:00" plan_end="2026-11-11 18:00" real_start="2026-10-28 12:12" real_end="2026-10-28 12:16" -->
 
-  - [ ] **S4.P1** Guia Safari
+  - [x] **S4.P1** Guia Safari
     Criterio: passos ilustrados/texto no portal e na PWA; sem exigir conta Apple Developer.
-    <!-- glpi: code="S4.P1" plan_start="2026-11-10 09:00" plan_end="2026-11-10 18:00" -->
+    Cumprido: `PwaSafariGuide` em `/pwa/instalar` e `/portal/app` (ramo PWA); detecta standalone.
+    <!-- glpi: code="S4.P1" plan_start="2026-11-10 09:00" plan_end="2026-11-10 18:00" real_start="2026-10-28 12:12" real_end="2026-10-28 12:14" -->
 
-  - [ ] **S4.P2** Web Push opt-in
+  - [x] **S4.P2** Web Push opt-in
     Criterio: se `PushManager` + instalado, registra; senao UI explica SMS/abrir PWA; **nao** quebra APK Expo/FCM.
-    <!-- glpi: code="S4.P2" plan_start="2026-11-11 09:00" plan_end="2026-11-11 18:00" -->
+    Cumprido: `tryWebPushOptIn` so com `VITE_VAPID_PUBLIC_KEY`; sem VAPID explica SMS; SW `push`/`notificationclick`; sem tocar DeviceToken Expo.
+    <!-- glpi: code="S4.P2" plan_start="2026-11-11 09:00" plan_end="2026-11-11 18:00" real_start="2026-10-28 12:14" real_end="2026-10-28 12:16" -->
 
 ### S5 — Homologacao
 
@@ -209,7 +211,7 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 
 ## Proximo passo
 
-1. **S4.P1** — guia Safari “Adicionar a Tela de Inicio” (portal ja tem rascunho; expandir na PWA).
+1. **S5.P1** — checklist triplo (iPhone PWA + Android PWA smoke + APK regressao).
 2. Linha vigente permanece Auditoria (**S2.P8** mic + Guia Xiaomi).
 
 ## Integracao GLPI
