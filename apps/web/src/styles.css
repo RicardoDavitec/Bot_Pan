@@ -3017,3 +3017,7 @@ tbody tr:last-child td { border-bottom: none; }
   background: var(--bg);
   color: var(--text);
 }
+.portal-install-switch .release-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}

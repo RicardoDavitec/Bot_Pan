@@ -76,9 +76,9 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 | S2.P2 | GPS + audio best-effort no disparo | [x] | 2026-11-04 09:00 | 2026-11-04 18:00 |
 | S2.P3 | Contato: lista recebidos + acknowledge | [x] | 2026-11-05 09:00 | 2026-11-05 18:00 |
 | S2.P4 | Convites (enviar/aceitar) no minimo do essencial | [x] | 2026-11-06 09:00 | 2026-11-06 18:00 |
-| S3 | Roteamento portal na instalacao | [ ] | 2026-11-07 09:00 | 2026-11-07 18:00 |
-| S3.P1 | Branch Android → APK / iOS-outro → PWA em `/portal/app` | [ ] | 2026-11-07 09:00 | 2026-11-07 15:00 |
-| S3.P2 | Override manual + copy de limitacoes | [ ] | 2026-11-07 15:00 | 2026-11-07 18:00 |
+| S3 | Roteamento portal na instalacao | [x] | 2026-11-07 09:00 | 2026-11-07 18:00 |
+| S3.P1 | Branch Android → APK / iOS-outro → PWA em `/portal/app` | [x] | 2026-11-07 09:00 | 2026-11-07 15:00 |
+| S3.P2 | Override manual + copy de limitacoes | [x] | 2026-11-07 15:00 | 2026-11-07 18:00 |
 | S4 | Instalacao iOS + Web Push best-effort | [ ] | 2026-11-10 09:00 | 2026-11-11 18:00 |
 | S4.P1 | Guia Safari “Adicionar a Tela de Inicio” | [ ] | 2026-11-10 09:00 | 2026-11-10 18:00 |
 | S4.P2 | Web Push opt-in (se suportado) + fallback SMS ja existente | [ ] | 2026-11-11 09:00 | 2026-11-11 18:00 |
@@ -162,18 +162,20 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 
 ### S3 — Roteamento portal
 
-- [ ] **S3** Roteamento portal na instalacao
+- [x] **S3** Roteamento portal na instalacao
   Momento de aceitacao/instalacao: Android → APK; iOS/incomum → PWA.
   Aceite: em emulacao UA Android mostra APK; UA iPhone mostra PWA; overrides funcionam.
-  <!-- glpi: code="S3" plan_start="2026-11-07 09:00" plan_end="2026-11-07 18:00" -->
+  <!-- glpi: code="S3" plan_start="2026-11-07 09:00" plan_end="2026-11-07 18:00" real_start="2026-10-28 12:10" real_end="2026-10-28 12:14" -->
 
-  - [ ] **S3.P1** Branch em `/portal/app`
+  - [x] **S3.P1** Branch em `/portal/app`
     Criterio: default por deteccao; Android mantem fluxo atual de download; iOS CTA para PWA.
-    <!-- glpi: code="S3.P1" plan_start="2026-11-07 09:00" plan_end="2026-11-07 15:00" -->
+    Cumprido: `resolveBrowserInstallTarget` + painel APK ou CTA `/pwa`.
+    <!-- glpi: code="S3.P1" plan_start="2026-11-07 09:00" plan_end="2026-11-07 15:00" real_start="2026-10-28 12:10" real_end="2026-10-28 12:12" -->
 
-  - [ ] **S3.P2** Override + copy
+  - [x] **S3.P2** Override + copy
     Criterio: links/botoes manuais; texto de limitacoes iOS visivel antes de “Abrir PWA”.
-    <!-- glpi: code="S3.P2" plan_start="2026-11-07 15:00" plan_end="2026-11-07 18:00" -->
+    Cumprido: botoes APK/PWA + limpar override; `PWA_CIENCIA_LIMITACOES` no ramo PWA.
+    <!-- glpi: code="S3.P2" plan_start="2026-11-07 15:00" plan_end="2026-11-07 18:00" real_start="2026-10-28 12:12" real_end="2026-10-28 12:14" -->
 
 ### S4 — iOS install + push
 
@@ -207,7 +209,7 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 
 ## Proximo passo
 
-1. **S3.P1** — branch Android→APK / iOS→PWA em `/portal/app`.
+1. **S4.P1** — guia Safari “Adicionar a Tela de Inicio” (portal ja tem rascunho; expandir na PWA).
 2. Linha vigente permanece Auditoria (**S2.P8** mic + Guia Xiaomi).
 
 ## Integracao GLPI

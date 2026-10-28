@@ -108,4 +108,33 @@ it('PWA_CIENCIA_LIMITACOES menciona APK', () => {
   assert.match(mod.PWA_CIENCIA_LIMITACOES, /PWA/);
 });
 
-console.log(`${n} testes ok (install-target S0.P3)`);
+it('write/read override em storage mock', () => {
+  const store = new Map();
+  const storage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, v),
+    removeItem: (k) => store.delete(k),
+  };
+  mod.writeInstallTargetOverride('apk', storage);
+  assert.equal(mod.readInstallTargetOverride(storage), 'apk');
+  assert.equal(
+    mod.detectInstallTarget({
+      userAgent: 'Mozilla/5.0 (iPhone)',
+      override: mod.readInstallTargetOverride(storage),
+    }),
+    'apk',
+  );
+  mod.writeInstallTargetOverride(null, storage);
+  assert.equal(mod.readInstallTargetOverride(storage), null);
+});
+
+const page = readFileSync(join(root, 'src/pages/portal/app-download-page.tsx'), 'utf8');
+it('portal /portal/app tem branch APK e PWA', () => {
+  assert.match(page, /resolveBrowserInstallTarget/);
+  assert.match(page, /PWA_CIENCIA_LIMITACOES/);
+  assert.match(page, /Baixar APK \(Android\)/);
+  assert.match(page, /Usar no navegador \(PWA\)/);
+  assert.match(page, /Abrir VitaGuard web/);
+});
+
+console.log(`${n} testes ok (install-target S0.P3+S3)`);
