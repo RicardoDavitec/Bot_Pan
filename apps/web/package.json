@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test:install-target": "node scripts/test-install-target.mjs",
     "test:pwa-manifest": "node scripts/test-pwa-manifest.mjs",
-    "test:pwa": "npm run test:install-target && npm run test:pwa-manifest",
+    "test:pwa-sw": "node scripts/test-pwa-sw.mjs",
+    "test:pwa": "npm run test:install-target && npm run test:pwa-manifest && npm run test:pwa-sw",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },

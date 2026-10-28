@@ -69,7 +69,7 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 | S0.P3 | Criterios de deteccao de plataforma + override | [x] | 2026-10-29 09:00 | 2026-10-29 12:00 |
 | S1 | Shell PWA no `apps/web` | [~] | 2026-10-29 13:00 | 2026-10-31 18:00 |
 | S1.P1 | `manifest.webmanifest` + icones + HTTPS checklist | [x] | 2026-10-29 13:00 | 2026-10-29 18:00 |
-| S1.P2 | Service worker minimo (app shell / offline leve) | [ ] | 2026-10-30 09:00 | 2026-10-30 18:00 |
+| S1.P2 | Service worker minimo (app shell / offline leve) | [x] | 2026-10-30 09:00 | 2026-10-30 18:00 |
 | S1.P3 | Rota `/pwa` (ou `/app`) + login reusando auth web | [ ] | 2026-10-31 09:00 | 2026-10-31 18:00 |
 | S2 | Nucleo essencial titular/contato | [ ] | 2026-11-03 09:00 | 2026-11-06 18:00 |
 | S2.P1 | Home titular: disparar + estado ativo + encerrar | [ ] | 2026-11-03 09:00 | 2026-11-03 18:00 |
@@ -123,9 +123,10 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
     Cumprido: `public/manifest.webmanifest` + icones 192/512/180; checklist [`anexos/PWA_https_checklist-28_10_26.md`](./anexos/PWA_https_checklist-28_10_26.md); `npm run test:pwa-manifest`.
     <!-- glpi: code="S1.P1" plan_start="2026-10-29 13:00" plan_end="2026-10-29 18:00" real_start="2026-10-28 11:52" real_end="2026-10-28 11:54" -->
 
-  - [ ] **S1.P2** Service worker minimo
+  - [x] **S1.P2** Service worker minimo
     Criterio: cache do shell; API de panico **nao** fica so offline-cego (falha explicita se rede cair no disparo).
-    <!-- glpi: code="S1.P2" plan_start="2026-10-30 09:00" plan_end="2026-10-30 18:00" -->
+    Cumprido: `public/sw.js` bypass `/api`; registro so em `isSecureContext`; `npm run test:pwa-sw`.
+    <!-- glpi: code="S1.P2" plan_start="2026-10-30 09:00" plan_end="2026-10-30 18:00" real_start="2026-10-28 11:54" real_end="2026-10-28 11:56" -->
 
   - [ ] **S1.P3** Rota + login
     Criterio: usuario autenticado no portal acessa a PWA com o mesmo JWT/sessao web; logout limpa estado.
