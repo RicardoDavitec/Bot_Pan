@@ -58,7 +58,10 @@ export function resolvePostLoginRedirect(
     return fallback;
   }
 
-  if (from.startsWith('/portal') && !hasCapability(user, 'portal.access')) {
+  if (
+    (from.startsWith('/portal') || from.startsWith('/pwa')) &&
+    !hasCapability(user, 'portal.access')
+  ) {
     return fallback;
   }
 

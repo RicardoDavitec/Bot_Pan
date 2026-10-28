@@ -189,6 +189,32 @@ const router = createBrowserRouter([
     ],
   },
   {
+    path: '/pwa',
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <RequireCapability capability="portal.access" />,
+        children: [
+          {
+            lazy: async () => {
+              const { PwaLayout } = await import('./layouts/pwa-layout');
+              return { Component: PwaLayout };
+            },
+            children: [
+              {
+                index: true,
+                lazy: async () => {
+                  const { PwaHomePage } = await import('./pages/pwa/pwa-home-page');
+                  return { Component: PwaHomePage };
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
     path: '/portal',
     element: <RequireAuth />,
     children: [

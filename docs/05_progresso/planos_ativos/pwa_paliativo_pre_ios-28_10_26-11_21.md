@@ -67,10 +67,10 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 | S0.P1 | Congelar matriz APK vs PWA (anexo) | [x] | 2026-10-28 13:00 | 2026-10-28 15:00 |
 | S0.P2 | Gap RN / texto de ciencia do usuario | [x] | 2026-10-28 15:00 | 2026-10-28 18:00 |
 | S0.P3 | Criterios de deteccao de plataforma + override | [x] | 2026-10-29 09:00 | 2026-10-29 12:00 |
-| S1 | Shell PWA no `apps/web` | [~] | 2026-10-29 13:00 | 2026-10-31 18:00 |
+| S1 | Shell PWA no `apps/web` | [x] | 2026-10-29 13:00 | 2026-10-31 18:00 |
 | S1.P1 | `manifest.webmanifest` + icones + HTTPS checklist | [x] | 2026-10-29 13:00 | 2026-10-29 18:00 |
 | S1.P2 | Service worker minimo (app shell / offline leve) | [x] | 2026-10-30 09:00 | 2026-10-30 18:00 |
-| S1.P3 | Rota `/pwa` (ou `/app`) + login reusando auth web | [ ] | 2026-10-31 09:00 | 2026-10-31 18:00 |
+| S1.P3 | Rota `/pwa` (ou `/app`) + login reusando auth web | [x] | 2026-10-31 09:00 | 2026-10-31 18:00 |
 | S2 | Nucleo essencial titular/contato | [ ] | 2026-11-03 09:00 | 2026-11-06 18:00 |
 | S2.P1 | Home titular: disparar + estado ativo + encerrar | [ ] | 2026-11-03 09:00 | 2026-11-03 18:00 |
 | S2.P2 | GPS + audio best-effort no disparo | [ ] | 2026-11-04 09:00 | 2026-11-04 18:00 |
@@ -113,10 +113,10 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 
 ### S1 — Shell PWA
 
-- [~] **S1** Shell PWA no `apps/web`
+- [x] **S1** Shell PWA no `apps/web`
   Base instalavel no mesmo front Vite/nginx, sem segundo deploy stack.
   Aceite: Lighthouse/instalar em Android Chrome e “Adicionar a Tela de Inicio” no Safari; login abre a shell.
-  <!-- glpi: code="S1" plan_start="2026-10-29 13:00" plan_end="2026-10-31 18:00" real_start="2026-10-28 11:52" -->
+  <!-- glpi: code="S1" plan_start="2026-10-29 13:00" plan_end="2026-10-31 18:00" real_start="2026-10-28 11:52" real_end="2026-10-28 11:58" -->
 
   - [x] **S1.P1** Manifest + icones
     Criterio: nome VitaGuard/Botao do Panico; `start_url` da PWA; icones; checklist HTTPS no servidor atual.
@@ -128,9 +128,10 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
     Cumprido: `public/sw.js` bypass `/api`; registro so em `isSecureContext`; `npm run test:pwa-sw`.
     <!-- glpi: code="S1.P2" plan_start="2026-10-30 09:00" plan_end="2026-10-30 18:00" real_start="2026-10-28 11:54" real_end="2026-10-28 11:56" -->
 
-  - [ ] **S1.P3** Rota + login
+  - [x] **S1.P3** Rota + login
     Criterio: usuario autenticado no portal acessa a PWA com o mesmo JWT/sessao web; logout limpa estado.
-    <!-- glpi: code="S1.P3" plan_start="2026-10-31 09:00" plan_end="2026-10-31 18:00" -->
+    Cumprido: `/pwa` com `RequireAuth` + `portal.access`; shell + ciencia + Sair; `npm run test:pwa-route`.
+    <!-- glpi: code="S1.P3" plan_start="2026-10-31 09:00" plan_end="2026-10-31 18:00" real_start="2026-10-28 11:56" real_end="2026-10-28 11:58" -->
 
 ### S2 — Nucleo essencial
 
@@ -202,7 +203,7 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 
 ## Proximo passo
 
-1. **S1.P1** — `manifest.webmanifest` + icones + checklist HTTPS.
+1. **S2.P1** — home titular: disparar + estado ativo + encerrar.
 2. Linha vigente permanece Auditoria (**S2.P8** mic + Guia Xiaomi).
 
 ## Integracao GLPI

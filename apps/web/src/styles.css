@@ -2891,3 +2891,58 @@ tbody tr:last-child td { border-bottom: none; }
   margin: 0;
   padding: 8px 10px;
 }
+
+/* ── PWA shell (Linha 9) ───────────────────────────────── */
+.pwa-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.pwa-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+}
+.pwa-brand {
+  font-weight: 800;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 1.1rem;
+}
+.pwa-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pwa-user {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pwa-ciencia {
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  background: #1a2332;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+.pwa-main {
+  flex: 1;
+  padding: 16px;
+  max-width: 640px;
+  width: 100%;
+  margin: 0 auto;
+}
+.pwa-home ul {
+  margin: 0 0 12px;
+  padding-left: 1.2rem;
+}
