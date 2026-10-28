@@ -1,0 +1,74 @@
+/** Destino default de instalacao no portal (Linha 9 · S0.P3). */
+export type InstallTarget = 'apk' | 'pwa';
+
+export const INSTALL_TARGET_OVERRIDE_KEY = 'installTargetOverride';
+
+/** Copy de ciencia (GAP_PWA_CLIENTE_WEB / anexo PWA). */
+export const PWA_CIENCIA_LIMITACOES =
+  'No iPhone e em outros aparelhos sem o aplicativo Android, voce usa a versao web (PWA). ' +
+  'Ela permite pedir socorro e responder alertas com o navegador aberto ou com o atalho na tela inicial. ' +
+  'Recursos de protecao avancada (alarme com o app fechado, configuracoes do fabricante) existem ' +
+  'somente no aplicativo Android (APK).';
+
+export type DetectInstallTargetInput = {
+  userAgent?: string;
+  /** Client Hint `sec-ch-ua-platform` quando disponivel (ex.: `"Android"`). */
+  uaPlatform?: string;
+  /** maxTouchPoints — ajuda iPad em modo desktop. */
+  maxTouchPoints?: number;
+  /** Override manual (`apk` | `pwa`); vazio/invalido ignora. */
+  override?: string | null;
+};
+
+/**
+ * Heuristica congelada S0.P3:
+ * - override manual vence;
+ * - Android (UA ou platform hint) → apk;
+ * - iPhone / iPod → pwa;
+ * - iPad (incl. Macintosh + touch) → pwa;
+ * - demais → pwa.
+ */
+export function detectInstallTarget(input: DetectInstallTargetInput = {}): InstallTarget {
+  const override = normalizeOverride(input.override);
+  if (override) return override;
+
+  const ua = input.userAgent ?? '';
+  const platform = (input.uaPlatform ?? '').replace(/"/g, '');
+  const touch = input.maxTouchPoints ?? 0;
+
+  if (/Android/i.test(platform) || /Android/i.test(ua)) {
+    return 'apk';
+  }
+
+  if (/iPhone|iPod/i.test(ua)) {
+    return 'pwa';
+  }
+
+  // iPadOS 13+ pode reportar Macintosh; touch > 1 indica iPad.
+  if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && touch > 1)) {
+    return 'pwa';
+  }
+
+  if (/iPad|iPhone|iPod/i.test(platform)) {
+    return 'pwa';
+  }
+
+  return 'pwa';
+}
+
+function normalizeOverride(value: string | null | undefined): InstallTarget | null {
+  if (value === 'apk' || value === 'pwa') return value;
+  return null;
+}
+
+/** Le override de storage (browser); fora do browser retorna null. */
+export function readInstallTargetOverride(
+  storage?: Pick<Storage, 'getItem'> | null,
+): InstallTarget | null {
+  if (!storage) return null;
+  try {
+    return normalizeOverride(storage.getItem(INSTALL_TARGET_OVERRIDE_KEY));
+  } catch {
+    return null;
+  }
+}

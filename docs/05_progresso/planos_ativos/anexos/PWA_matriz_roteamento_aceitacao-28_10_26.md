@@ -26,22 +26,24 @@
 
 ## 2. Roteamento na instalacao (`/portal/app`)
 
-### Deteccao (proposta S0.P3)
+### Deteccao (congelada S0.P3)
 
 | Sinal | Destino default |
 |-------|-----------------|
+| Override `localStorage` `installTargetOverride` = `apk`\|`pwa` | Vence a heuristica |
 | UA / Client Hints indica Android | **APK** (UI atual de download) |
 | iPhone / iPod | **PWA** |
-| iPad (incluindo “desktop” Safari) | **PWA** (iPadOS costuma mentir UA) |
+| iPad (incluindo Macintosh + `maxTouchPoints` > 1) | **PWA** |
 | Outro / desktop / desconhecido | **PWA** + aviso “Se for Android, baixe o APK” |
 
-Implementacao sugerida: helper unico `detectInstallTarget(): 'apk' | 'pwa'` + testes de string conhecidos; **nunca** esconder o outro caminho.
+Codigo: `apps/web/src/lib/install-target.ts` (`detectInstallTarget`).  
+Teste automatico: `npm run test:install-target` em `apps/web`.
 
-### Override obrigatorio
+### Override obrigatorio (UI em S3)
 
 - Botao/link **Baixar APK (Android)** sempre visivel (ou no `<details>` em iOS).
 - Botao/link **Usar no navegador / Abrir PWA** sempre visivel no Android (smoke / preferencia).
-- Preferencia opcional em `localStorage` (`installTargetOverride`) para nao brigar com o usuario a cada visita.
+- Preferencia opcional em `localStorage` (`installTargetOverride`) — chave `INSTALL_TARGET_OVERRIDE_KEY`.
 
 ### Copy de ciencia (congelado S0.P2 — UI)
 

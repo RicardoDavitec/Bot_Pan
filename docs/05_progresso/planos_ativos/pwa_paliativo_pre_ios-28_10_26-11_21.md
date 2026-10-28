@@ -63,10 +63,10 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 
 | Code | Titulo | Status | Plan ini | Plan fim |
 |------|--------|--------|----------|----------|
-| S0 | Contrato paliativo + matriz + aceite de limitacoes | [~] | 2026-10-28 13:00 | 2026-10-29 12:00 |
+| S0 | Contrato paliativo + matriz + aceite de limitacoes | [x] | 2026-10-28 13:00 | 2026-10-29 12:00 |
 | S0.P1 | Congelar matriz APK vs PWA (anexo) | [x] | 2026-10-28 13:00 | 2026-10-28 15:00 |
 | S0.P2 | Gap RN / texto de ciencia do usuario | [x] | 2026-10-28 15:00 | 2026-10-28 18:00 |
-| S0.P3 | Criterios de deteccao de plataforma + override | [ ] | 2026-10-29 09:00 | 2026-10-29 12:00 |
+| S0.P3 | Criterios de deteccao de plataforma + override | [x] | 2026-10-29 09:00 | 2026-10-29 12:00 |
 | S1 | Shell PWA no `apps/web` | [ ] | 2026-10-29 13:00 | 2026-10-31 18:00 |
 | S1.P1 | `manifest.webmanifest` + icones + HTTPS checklist | [ ] | 2026-10-29 13:00 | 2026-10-29 18:00 |
 | S1.P2 | Service worker minimo (app shell / offline leve) | [ ] | 2026-10-30 09:00 | 2026-10-30 18:00 |
@@ -90,11 +90,11 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 
 ### S0 — Contrato paliativo
 
-- [~] **S0** Contrato paliativo + matriz + aceite de limitacoes
+- [x] **S0** Contrato paliativo + matriz + aceite de limitacoes
   Congelar o que a PWA cobre, o que fica so no APK, e o texto de ciencia antes de codigo de produto.
   Aceite: anexo revisado pelo PO; sem ambiguidade “iOS = APK”.
   Detalhe: [`anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md`](./anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md)
-  <!-- glpi: code="S0" plan_start="2026-10-28 13:00" plan_end="2026-10-29 12:00" real_start="2026-10-28 11:45" -->
+  <!-- glpi: code="S0" plan_start="2026-10-28 13:00" plan_end="2026-10-29 12:00" real_start="2026-10-28 11:45" real_end="2026-10-28 11:50" -->
 
   - [x] **S0.P1** Congelar matriz APK vs PWA
     Criterio: tabela capacidade × plataforma no anexo; colunas Android-APK / iOS-PWA / desktop-PWA.
@@ -106,9 +106,15 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
     Cumprido: `GAP_PWA_CLIENTE_WEB.md` (GAP-PWA-01..06) + copy UI no anexo; RN formal fica a cargo do PO ate S5.
     <!-- glpi: code="S0.P2" plan_start="2026-10-28 15:00" plan_end="2026-10-28 18:00" real_start="2026-10-28 11:47" real_end="2026-10-28 11:48" -->
 
-  - [ ] **S0.P3** Deteccao + override
+  - [x] **S0.P3** Deteccao + override
     Criterio: regras UA/heuristica + sempre botoes “Baixar APK” e “Usar no navegador (PWA)” documentados.
-    <!-- glpi: code="S0.P3" plan_start="2026-10-29 09:00" plan_end="2026-10-29 12:00" -->
+    Cumprido: `install-target.ts` + `npm run test:install-target`; UI dos botoes fica em S3 (contrato documentado).
+    <!-- glpi: code="S0.P3" plan_start="2026-10-29 09:00" plan_end="2026-10-29 12:00" real_start="2026-10-28 11:48" real_end="2026-10-28 11:50" -->
+
+## Proximo passo (apos S0)
+
+1. **S1.P1** — `manifest.webmanifest` + icones + checklist HTTPS.
+2. Linha vigente Auditoria **S2.P8** permanece paralela.
 
 ### S1 — Shell PWA
 
@@ -199,9 +205,9 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 
 ## Proximo passo
 
-1. **S0.P1** — revisar/congelar a matriz do anexo com o PO.
-2. Linha vigente permanece Auditoria (**S2.P8** mic + Guia Xiaomi); esta linha so avanca com prioridade explicita do PO.
+1. **S1.P1** — `manifest.webmanifest` + icones + checklist HTTPS.
+2. Linha vigente permanece Auditoria (**S2.P8** mic + Guia Xiaomi).
 
-## Integracao GLPI (sugerido, nao executado)
+## Integracao GLPI
 
-Apos aceite do organograma: `glpi-retro-scan` → `glpi-tree-validate` → apply, se o PO quiser arvore F/S/P no chamado do projeto.
+Homologacao (`--homolog` / ticket 5621): retro-scan do plano → validate → apply sob pedido; followup ao fechar cada S.
