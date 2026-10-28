@@ -67,8 +67,8 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 | S0.P1 | Congelar matriz APK vs PWA (anexo) | [x] | 2026-10-28 13:00 | 2026-10-28 15:00 |
 | S0.P2 | Gap RN / texto de ciencia do usuario | [x] | 2026-10-28 15:00 | 2026-10-28 18:00 |
 | S0.P3 | Criterios de deteccao de plataforma + override | [x] | 2026-10-29 09:00 | 2026-10-29 12:00 |
-| S1 | Shell PWA no `apps/web` | [ ] | 2026-10-29 13:00 | 2026-10-31 18:00 |
-| S1.P1 | `manifest.webmanifest` + icones + HTTPS checklist | [ ] | 2026-10-29 13:00 | 2026-10-29 18:00 |
+| S1 | Shell PWA no `apps/web` | [~] | 2026-10-29 13:00 | 2026-10-31 18:00 |
+| S1.P1 | `manifest.webmanifest` + icones + HTTPS checklist | [x] | 2026-10-29 13:00 | 2026-10-29 18:00 |
 | S1.P2 | Service worker minimo (app shell / offline leve) | [ ] | 2026-10-30 09:00 | 2026-10-30 18:00 |
 | S1.P3 | Rota `/pwa` (ou `/app`) + login reusando auth web | [ ] | 2026-10-31 09:00 | 2026-10-31 18:00 |
 | S2 | Nucleo essencial titular/contato | [ ] | 2026-11-03 09:00 | 2026-11-06 18:00 |
@@ -113,14 +113,15 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 
 ### S1 — Shell PWA
 
-- [ ] **S1** Shell PWA no `apps/web`
+- [~] **S1** Shell PWA no `apps/web`
   Base instalavel no mesmo front Vite/nginx, sem segundo deploy stack.
   Aceite: Lighthouse/instalar em Android Chrome e “Adicionar a Tela de Inicio” no Safari; login abre a shell.
-  <!-- glpi: code="S1" plan_start="2026-10-29 13:00" plan_end="2026-10-31 18:00" -->
+  <!-- glpi: code="S1" plan_start="2026-10-29 13:00" plan_end="2026-10-31 18:00" real_start="2026-10-28 11:52" -->
 
-  - [ ] **S1.P1** Manifest + icones
+  - [x] **S1.P1** Manifest + icones
     Criterio: nome VitaGuard/Botao do Panico; `start_url` da PWA; icones; checklist HTTPS no servidor atual.
-    <!-- glpi: code="S1.P1" plan_start="2026-10-29 13:00" plan_end="2026-10-29 18:00" -->
+    Cumprido: `public/manifest.webmanifest` + icones 192/512/180; checklist [`anexos/PWA_https_checklist-28_10_26.md`](./anexos/PWA_https_checklist-28_10_26.md); `npm run test:pwa-manifest`.
+    <!-- glpi: code="S1.P1" plan_start="2026-10-29 13:00" plan_end="2026-10-29 18:00" real_start="2026-10-28 11:52" real_end="2026-10-28 11:54" -->
 
   - [ ] **S1.P2** Service worker minimo
     Criterio: cache do shell; API de panico **nao** fica so offline-cego (falha explicita se rede cair no disparo).
