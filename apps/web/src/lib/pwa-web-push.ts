@@ -1,7 +1,6 @@
 /**
- * Web Push best-effort (S4.P2).
- * - Nao altera tokens Expo/FCM do APK.
- * - Sem VITE_VAPID_PUBLIC_KEY no front, so reporta capacidade (SMS segue canal de verdade).
+ * Web Push (VAPID).
+ * A inscricao so vale depois de gravada no backend. Sem a chave publica, o SMS segue como canal de verdade.
  */
 
 export type WebPushCapability = {
@@ -71,8 +70,16 @@ export type WebPushOptInResult =
   | { ok: true; endpoint: string }
   | { ok: false; message: string };
 
-/** Pede permissao e assina PushManager se VAPID estiver configurado. */
-export async function tryWebPushOptIn(): Promise<WebPushOptInResult> {
+export type WebPushSubscriptionPayload = {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+};
+
+/** Pede permissao, assina o PushManager e grava a inscricao no backend. */
+export async function tryWebPushOptIn(
+  save: (subscription: WebPushSubscriptionPayload) => Promise<void>,
+): Promise<WebPushOptInResult> {
   const cap = getWebPushCapability();
   if (!cap.supported) {
     return { ok: false, message: cap.reason ?? 'Web Push indisponivel.' };
@@ -98,15 +105,21 @@ export async function tryWebPushOptIn(): Promise<WebPushOptInResult> {
       userVisibleOnly: true,
       applicationServerKey: urlBase64ToUint8Array(key) as BufferSource,
     });
+    const json = sub.toJSON();
+    const p256dh = json.keys?.p256dh;
+    const auth = json.keys?.auth;
+    if (!json.endpoint || !p256dh || !auth) {
+      return { ok: false, message: 'O navegador não entregou a inscrição completa. O SMS continua ativo.' };
+    }
 
-    // Persistencia local apenas — backend VAPID fica para backlog pos-MVP.
+    await save({ endpoint: json.endpoint, p256dh, auth });
     try {
-      localStorage.setItem('pwa.webPushEndpoint', sub.endpoint);
+      localStorage.setItem('pwa.webPushEndpoint', json.endpoint);
     } catch {
       /* ignore */
     }
 
-    return { ok: true, endpoint: sub.endpoint };
+    return { ok: true, endpoint: json.endpoint };
   } catch (e) {
     return {
       ok: false,

@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react';
+import { useAuth } from '../../auth/auth-context';
 import { getWebPushCapability, tryWebPushOptIn } from '../../lib/pwa-web-push';
+import { unlockPwaAlarm } from '../../lib/pwa-alarm';
 
 export function PwaPushOptIn() {
+  const { apiClient } = useAuth();
   const initial = useMemo(() => getWebPushCapability(), []);
   const [cap] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -10,8 +13,14 @@ export function PwaPushOptIn() {
   async function onEnable() {
     setBusy(true);
     setMessage(null);
-    const result = await tryWebPushOptIn();
-    setMessage(result.ok ? `Notificacoes web ativas (${result.endpoint.slice(0, 48)}…).` : result.message);
+    unlockPwaAlarm();
+    const result = await tryWebPushOptIn(async (subscription) => {
+      await apiClient.request('/web-push/subscriptions', {
+        method: 'POST',
+        body: JSON.stringify(subscription),
+      });
+    });
+    setMessage(result.ok ? 'Notificações web gravadas neste aparelho.' : result.message);
     setBusy(false);
   }
 
@@ -26,7 +35,7 @@ export function PwaPushOptIn() {
         <li>Suporte: {cap.supported ? 'sim' : 'não'}</li>
         <li>Permissão: {cap.permission}</li>
         <li>Modo app (standalone): {cap.standalone ? 'sim' : 'não'}</li>
-        <li>VAPID no front: {cap.vapidConfigured ? 'configurado' : 'ausente (esperado no MVP)'}</li>
+        <li>VAPID no front: {cap.vapidConfigured ? 'configurado' : 'ausente'}</li>
       </ul>
       {cap.reason && <p className="alert">{cap.reason}</p>}
       <button type="button" className="btn btn-primary" disabled={busy || !cap.supported} onClick={() => void onEnable()}>

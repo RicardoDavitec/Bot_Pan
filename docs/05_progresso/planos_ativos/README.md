@@ -17,6 +17,8 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 | [`pwa_paliativo_pre_ios-28_10_26-11_21.md`](pwa_paliativo_pre_ios-28_10_26-11_21.md) | **Linha 9 (concorrente explícita desde 28/10/2026 11:21)** — **PWA paliativo pré-iOS**. **S0–S4 `[x]`** · próximo **S5.P1** (homologação). Anexo: [`anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md`](anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md) |
 | [`anexos/`](anexos/) | `S0`–`S5` (auditoria) · `OEM_alarme_background` · `DP_checklist_*` · `PWA_matriz_roteamento_aceitacao` · `PWA_https_checklist` · `RF1` · `RF3`–`RF5` · `CO1`–`CO4` · `SL1` · `PF0`, `PF3`–`PF6` |
 
+**Nesta sessao (28/10/2026 16:30):** Linha 9 **S5.P1 parcial**. Reparos de convite, alarme do proprio disparo, instalacao desktop/tablet e VAPID prontos para rebuild. Sessao [`../geral/SESSAO_2026-10-28_pwa_s5_vapid.md`](../geral/SESSAO_2026-10-28_pwa_s5_vapid.md).
+
 **Nesta sessao (28/10/2026 12:16):** Linha 9 **S4 `[x]`** (Safari + Web Push best-effort). Sessao [`../geral/SESSAO_2026-10-28_pwa_s4_install_push.md`](../geral/SESSAO_2026-10-28_pwa_s4_install_push.md). Proximo: **S5.P1**.
 
 **Nesta sessao (28/10/2026 12:14):** Linha 9 **S3 `[x]`**. Sessao [`../geral/SESSAO_2026-10-28_pwa_s3_roteamento.md`](../geral/SESSAO_2026-10-28_pwa_s3_roteamento.md).

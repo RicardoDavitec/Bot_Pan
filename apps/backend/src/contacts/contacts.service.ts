@@ -699,10 +699,15 @@ export class ContactsService {
     });
   }
 
+  private portalInstallUrl() {
+    return `${this.messages.publicOrigin()}/portal/app`;
+  }
+
   private async notifyLinkInvite(linkId: string, ownerName: string, phone: string | null, actorId: string) {
+    const portal = this.portalInstallUrl();
     const sms = await this.messages.sendSms(
       phone,
-      `VitaGuard: ${ownerName} quer você como contato de emergência. Abra o app, aba Apoio, para aceitar ou recusar.`,
+      `VitaGuard: ${ownerName} quer você como contato. Abra no SAFARI: ${portal} . No app, aba Apoio, aceite ou recuse.`,
       { refId: linkId, eventType: 'CONTACT_INVITE' },
     );
     await this.auditInviteSent(actorId, 'EmergencyContact', linkId, { sms: sms.ok });
@@ -710,9 +715,10 @@ export class ContactsService {
 
   private async sendSignupInvite(invite: InviteRow & { code: string }, ownerName: string, actorId: string) {
     const url = `${this.messages.publicOrigin()}/signup?perfil=CONTATO&convite=${invite.code}`;
+    const portal = this.portalInstallUrl();
     const text =
-      `VitaGuard: ${ownerName} quer você como contato de emergência. ` +
-      `Cadastre-se em ${url} (código ${invite.code}, válido por 7 dias).`;
+      `VitaGuard: ${ownerName} convidou você. Abra no SAFARI: ${portal} . ` +
+      `Cadastro: ${url} código ${invite.code} (7 dias).`;
     const [sms, email] = await Promise.all([
       this.messages.sendSms(invite.phone, text, { refId: invite.id, eventType: 'CONTACT_INVITE' }),
       this.messages.sendEmail(invite.email, 'VitaGuard: convite para contato de emergência', text),

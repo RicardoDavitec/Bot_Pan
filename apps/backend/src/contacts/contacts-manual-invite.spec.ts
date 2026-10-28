@@ -51,6 +51,8 @@ describe('ContactsService.invite (PF3.P2)', () => {
     expect(data.phone).toBe('16999990000');
     expect(data.expiresAt.getTime() - Date.now()).toBeGreaterThan(6.9 * 24 * 3600_000);
     expect(messages.sendSms.mock.calls[0][1]).toContain(`/signup?perfil=CONTATO&convite=${data.code}`);
+    expect(messages.sendSms.mock.calls[0][1]).toContain('/portal/app');
+    expect(messages.sendSms.mock.calls[0][1]).toContain('SAFARI');
     expect(messages.sendEmail).toHaveBeenCalledWith('maria@teste.com', expect.any(String), expect.any(String));
     expect(res).toEqual({ message: expect.stringContaining('Convite enviado') });
   });

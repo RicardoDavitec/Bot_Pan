@@ -3030,3 +3030,18 @@ tbody tr:last-child td { border-bottom: none; }
   margin: 0 0 12px;
   padding-left: 1.2rem;
 }
+.pwa-alarm-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: #7f1d1d;
+  color: #fff;
+}
+.pwa-alarm-banner p {
+  margin: 0;
+}

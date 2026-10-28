@@ -8,6 +8,7 @@ import {
 import { ConfigAdminService } from '../admin/config.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { EmergencyExpoPushService } from './emergency-expo-push.service';
+import { WebPushService } from './web-push.service';
 
 type OpenPanicEvent = {
   id: string;
@@ -16,6 +17,7 @@ type OpenPanicEvent = {
   longitude: number;
   createdAt: Date;
   userId: string;
+  triggeredByUserId: string | null;
   addressStreet: string | null;
   addressNeighborhood: string | null;
   addressCity: string | null;
@@ -33,6 +35,7 @@ export class PanicPushReminderWorkerService implements OnModuleInit, OnModuleDes
     private readonly prisma: PrismaService,
     private readonly emergencyExpoPush: EmergencyExpoPushService,
     @Optional() private readonly settings?: ConfigAdminService,
+    @Optional() private readonly webPush?: WebPushService,
   ) {}
 
   onModuleInit() {
@@ -77,6 +80,7 @@ export class PanicPushReminderWorkerService implements OnModuleInit, OnModuleDes
           longitude: true,
           createdAt: true,
           userId: true,
+          triggeredByUserId: true,
           addressStreet: true,
           addressNeighborhood: true,
           addressCity: true,
@@ -103,9 +107,7 @@ export class PanicPushReminderWorkerService implements OnModuleInit, OnModuleDes
     intervalSeconds: number,
     maxCount: number,
   ) {
-    const expoTokens = await this.resolveContactExpoTokens(event.userId);
-    if (expoTokens.length === 0) return;
-
+    const expoTokens = await this.resolveContactExpoTokens(event.userId, [event.triggeredByUserId]);
     const formattedAddress = [
       event.addressStreet,
       event.addressNeighborhood,
@@ -170,15 +172,18 @@ export class PanicPushReminderWorkerService implements OnModuleInit, OnModuleDes
         `Reenvio push duplo evento=${event.id} contato=${tokenRow.userId} seq=${sentCount + 1}/${maxCount}`,
       );
     }
+
+    await this.remindWebPush(event, intervalSeconds, maxCount);
   }
 
-  private async resolveContactExpoTokens(ownerUserId: string) {
+  private async resolveContactExpoTokens(ownerUserId: string, extraSkip: Array<string | null> = []) {
     const links = await this.prisma.emergencyContact.findMany({
       where: { userId: ownerUserId, status: 'ATIVO' },
       select: { contactUserId: true },
     });
 
-    const contactUserIds = Array.from(new Set(links.map((c) => c.contactUserId)));
+    const skip = new Set([ownerUserId, ...extraSkip].filter((id): id is string => !!id));
+    const contactUserIds = Array.from(new Set(links.map((c) => c.contactUserId))).filter((id) => !skip.has(id));
     if (contactUserIds.length === 0) return [];
 
     const tokens = await this.prisma.deviceToken.findMany({
@@ -201,6 +206,58 @@ export class PanicPushReminderWorkerService implements OnModuleInit, OnModuleDes
     }
 
     return Array.from(latestExpoByUser.values());
+  }
+
+  /** Reenvio para PWA (VAPID). Sem inscricao, nao gera log. */
+  private async remindWebPush(event: OpenPanicEvent, intervalSeconds: number, maxCount: number) {
+    if (!this.webPush?.isConfigured()) return;
+
+    const links = await this.prisma.emergencyContact.findMany({
+      where: { userId: event.userId, status: 'ATIVO' },
+      select: { contactUserId: true },
+    });
+    const skip = new Set([event.userId, event.triggeredByUserId].filter((id): id is string => !!id));
+    const contactUserIds = Array.from(new Set(links.map((c) => c.contactUserId))).filter((id) => !skip.has(id));
+
+    for (const userId of contactUserIds) {
+      const answered = await this.prisma.panicEventAcknowledge.findUnique({
+        where: { panicEventId_contactUserId: { panicEventId: event.id, contactUserId: userId } },
+        select: { id: true },
+      });
+      if (answered) continue;
+
+      const sentCount = await this.prisma.panicNotificationLog.count({
+        where: {
+          panicEventId: event.id,
+          targetUserId: userId,
+          attemptType: 'WEB_PUSH_REMINDER',
+          success: true,
+        },
+      });
+      if (sentCount >= maxCount) continue;
+
+      const dueAtMs = event.createdAt.getTime() + (sentCount + 1) * intervalSeconds * 1000;
+      if (Date.now() < dueAtMs) continue;
+
+      const recent = await this.prisma.panicNotificationLog.findFirst({
+        where: {
+          panicEventId: event.id,
+          targetUserId: userId,
+          attemptType: 'WEB_PUSH_REMINDER',
+          createdAt: { gte: new Date(dueAtMs - 10_000) },
+        },
+        select: { id: true },
+      });
+      if (recent) continue;
+
+      await this.webPush.sendPanicAlert({
+        userIds: [userId],
+        panicEventId: event.id,
+        eventType: event.eventType,
+        ownerName: event.user.name,
+        attemptType: 'WEB_PUSH_REMINDER',
+      });
+    }
   }
 
   private readSettings(): AppSettings {

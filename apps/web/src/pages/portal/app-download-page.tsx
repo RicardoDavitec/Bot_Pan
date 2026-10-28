@@ -123,7 +123,7 @@ export function AppDownloadPage() {
         <p className="muted">
           {showApk
             ? 'Detectamos Android: use o aplicativo completo (APK).'
-            : 'Para iPhone e outros aparelhos: use a versão web (PWA).'}
+            : 'Para iPhone, tablet e computador: use a versão web (PWA).'}
         </p>
       </header>
 
@@ -163,7 +163,7 @@ export function AppDownloadPage() {
               Abrir VitaGuard web
             </Link>
             <Link to="/pwa/instalar" className="btn btn-ghost">
-              Guia iPhone e notificações
+              Guia de instalação e notificações
             </Link>
           </div>
           <PwaSafariGuide />

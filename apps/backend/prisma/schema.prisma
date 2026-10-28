@@ -106,6 +106,7 @@ model User {
   panicRoomParticipants      PanicEventParticipant[]
   panicRoomMessages          PanicEventRoomMessage[]
   deviceTokens               DeviceToken[]
+  webPushSubscriptions       WebPushSubscription[]
   contactInvites             ContactInvite[]
   contactSearchLogs          ContactSearchLog[]
   verificationCodes          VerificationCode[]
@@ -558,6 +559,23 @@ model DeviceToken {
   @@unique([userId, token])
   @@index([userId])
   @@index([deviceId])
+}
+
+/// Inscricao Web Push (VAPID). Separada de DeviceToken para nao misturar com Expo/FCM.
+model WebPushSubscription {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("WebPushSubscription")
 }
 
 /// S1.P7 (SUG-030): sequencia atomica do publicCode por dia (AAMMDD, America/Sao_Paulo).

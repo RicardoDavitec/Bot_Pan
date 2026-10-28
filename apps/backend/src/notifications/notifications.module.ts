@@ -12,12 +12,15 @@ import { UserMessageService } from './user-message.service';
 import { SmsNotificationService } from './sms-notification.service';
 import { VoiceNotificationService } from './voice-notification.service';
 import { NotificationsService } from './notifications.service';
+import { WebPushController } from './web-push.controller';
+import { WebPushService } from './web-push.service';
 
 @Module({
   imports: [PrismaModule, AuditModule],
-  controllers: [NotificationsController, VoiceWebhookController],
+  controllers: [NotificationsController, VoiceWebhookController, WebPushController],
   providers: [
     NotificationsService,
+    WebPushService,
     EmergencyExpoPushService,
     ExpoReceiptsWorkerService,
     PanicEscalationWorkerService,
@@ -27,6 +30,6 @@ import { NotificationsService } from './notifications.service';
     AccountApprovalNoticeService,
     UserMessageService,
   ],
-  exports: [NotificationsService, SmsNotificationService, VoiceNotificationService, EmergencyExpoPushService, AccountApprovalNoticeService, UserMessageService],
+  exports: [NotificationsService, SmsNotificationService, VoiceNotificationService, EmergencyExpoPushService, WebPushService, AccountApprovalNoticeService, UserMessageService],
 })
 export class NotificationsModule {}

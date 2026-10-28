@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { MODO_ACIONAMENTO, PERFIL_RISCO, TIPO_EVENTO, traduzirTermo } from '../common/termos-ptbr';
 import { hasAudioConsent } from '../privacy/audio-consent';
 import { Prisma } from '@prisma/client';
@@ -9,6 +9,7 @@ import { canTriggerOwnAlert, isCuidador } from '../auth/profile';
 import { AuditService } from '../audit/audit.service';
 import { EmergencyExpoPushService } from '../notifications/emergency-expo-push.service';
 import { SmsNotificationService } from '../notifications/sms-notification.service';
+import { WebPushService } from '../notifications/web-push.service';
 import { CreatePanicEventDto, CreateSubEventDto } from './dto';
 import { PanicEventRoomService } from './panic-event-room.service';
 import {
@@ -23,6 +24,7 @@ import { assessCoherence } from './geo-coherence.util';
 import { panicAudioApiPath } from './panic-audio.paths';
 import { LiveEventBusService } from './live-event-bus.service';
 import { defaultAudioDurationS, type TrailSource } from '../config/panic.config';
+import { isSelfAlertRecipient, samePhone } from './self-alert-recipients';
 
 const panicEventSelect = {
   id: true,
@@ -109,7 +111,8 @@ export class PanicEventsService {
     private readonly smsNotificationService: SmsNotificationService,
     private readonly emergencyExpoPush: EmergencyExpoPushService,
     private readonly room: PanicEventRoomService,
-    private readonly liveBus?: LiveEventBusService,
+    @Optional() private readonly liveBus?: LiveEventBusService,
+    @Optional() private readonly webPush?: WebPushService,
   ) {}
 
   async create(userId: string, dto: CreatePanicEventDto, audioFilename?: string) {
@@ -290,7 +293,17 @@ export class PanicEventsService {
       return;
     }
 
-    const contactResolutions = links.map((c) => ({
+    const alertLinks = links.filter((c) => {
+      if (isSelfAlertRecipient(c.contactUserId, ownerUserId, panicEvent.triggeredByUserId)) return false;
+      if (samePhone(c.contactUser.phone, owner?.phone)) return false;
+      return true;
+    });
+    if (alertLinks.length === 0) {
+      this.logger.log(`Evento ${panicEvent.id} sem contato externo: o proprio disparo nao recebe alarme`);
+      return;
+    }
+
+    const contactResolutions = alertLinks.map((c) => ({
       contactId: c.id,
       contactName: c.displayName?.trim() || c.contactUser.name,
       contactPhone: c.contactUser.phone,
@@ -428,6 +441,19 @@ export class PanicEventsService {
       }
     }
     const expoTokens = Array.from(latestExpoByUser.values());
+
+    await this.webPush
+      ?.sendPanicAlert({
+        userIds: contactUserIds,
+        panicEventId: panicEvent.id,
+        eventType: panicEvent.eventType,
+        ownerName: owner?.name,
+        attemptType: 'WEB_PUSH',
+      })
+      .catch((error: unknown) => {
+        const msg = error instanceof Error ? error.message : String(error);
+        this.logger.warn(`Web Push do evento ${panicEvent.id} falhou: ${msg}`);
+      });
 
     if (expoTokens.length === 0) {
       this.logger.log(`Evento ${panicEvent.id} sem device tokens Expo nos contatos vinculados`);

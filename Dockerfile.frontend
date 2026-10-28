@@ -1,6 +1,7 @@
 FROM node:20-bullseye AS builder
 
 ARG VITE_GOOGLE_MAPS_API_KEY=""
+ARG VITE_VAPID_PUBLIC_KEY=""
 
 WORKDIR /app
 
@@ -11,7 +12,7 @@ RUN npm ci --include=dev --no-audit --no-fund
 
 COPY . .
 
-RUN VITE_GOOGLE_MAPS_API_KEY="${VITE_GOOGLE_MAPS_API_KEY}" npm run build --workspace=@bot-pan/web
+RUN VITE_GOOGLE_MAPS_API_KEY="${VITE_GOOGLE_MAPS_API_KEY}" VITE_VAPID_PUBLIC_KEY="${VITE_VAPID_PUBLIC_KEY}" npm run build --workspace=@bot-pan/web
 
 FROM nginx:1.27-alpine
 

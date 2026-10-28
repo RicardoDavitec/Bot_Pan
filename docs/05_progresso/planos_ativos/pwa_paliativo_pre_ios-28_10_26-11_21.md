@@ -203,6 +203,7 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 
   - [ ] **S5.P1** Checklist triplo
     Criterio: iPhone PWA (essencial em foreground); Android PWA smoke; Android APK inalterado (regressao download).
+    Parcial em 28/10/2026: convite sem link do portal; alarme no celular de quem disparou; instalacao desktop/tablet opaca; iPhone recebe SMS e registra o pedido, sem sirene e sem aviso com a PWA em segundo plano. Reparos e par VAPID prontos no codigo, aguardando rebuild. Congelamento de botoes do APK (pior com icone flutuante) e anterior a PWA e fica fora deste rebuild.
     <!-- glpi: code="S5.P1" plan_start="2026-11-12 09:00" plan_end="2026-11-12 18:00" -->
 
   - [ ] **S5.P2** Manuais + go/no-go
@@ -211,8 +212,8 @@ Entregar um cliente web instalavel (PWA) focado no **panico essencial** (cadastr
 
 ## Proximo passo
 
-1. **S5.P1** — checklist triplo (iPhone PWA + Android PWA smoke + APK regressao).
-2. Linha vigente permanece Auditoria (**S2.P8** mic + Guia Xiaomi).
+1. **Rebuild neste servidor** (backend + frontend) e, em seguida, repetir **S5.P1**.
+2. Linha vigente permanece Auditoria (**S2.P8** mic + Guia Xiaomi). O congelamento de botoes do APK fica para um ciclo do aplicativo, nao deste rebuild.
 
 ## Integracao GLPI
 

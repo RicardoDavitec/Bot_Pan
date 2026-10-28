@@ -1,5 +1,6 @@
 import { Link, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
+import { PwaAlarmWatcher } from '../components/pwa/pwa-alarm-watcher';
 import { PWA_CIENCIA_LIMITACOES } from '../lib/install-target';
 
 export function PwaLayout() {
@@ -25,6 +26,7 @@ export function PwaLayout() {
         {PWA_CIENCIA_LIMITACOES}
       </p>
       <main className="pwa-main">
+        <PwaAlarmWatcher />
         <Outlet />
       </main>
     </div>

@@ -1,5 +1,5 @@
 /* VitaGuard PWA — service worker minimo (S1.P2). Nao cacheia /api. */
-const CACHE = 'vitaguard-pwa-shell-v1';
+const CACHE = 'vitaguard-pwa-shell-v2';
 const SHELL = [
   '/',
   '/index.html',
@@ -26,21 +26,34 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('push', (event) => {
   let title = 'VitaGuard';
   let body = 'Novo alerta. Abra o aplicativo.';
+  let url = '/pwa/recebidos';
+  let eventId = '';
   try {
     const data = event.data ? event.data.json() : null;
     if (data?.title) title = String(data.title);
     if (data?.body) body = String(data.body);
+    if (data?.url) url = String(data.url);
+    if (data?.eventId) eventId = String(data.eventId);
   } catch {
     const text = event.data?.text?.();
     if (text) body = text;
   }
+  const tag = eventId ? `panic-${eventId}` : 'vitaguard-panic';
   event.waitUntil(
-    self.registration.showNotification(title, {
-      body,
-      icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
-      data: { url: '/pwa/recebidos' },
-    }),
+    (async () => {
+      await self.registration.showNotification(title, {
+        body,
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
+        tag,
+        renotify: true,
+        data: { url, eventId },
+      });
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const client of windows) {
+        client.postMessage({ type: 'pwa-panic-alarm', eventId, title, body, url });
+      }
+    })(),
   );
 });
 

@@ -257,18 +257,24 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
           ownerId: t.userId,
           platform: t.platform,
           attemptType: 'EXPO_ESCALATION' as const,
-          message: {
-            to: t.token,
-            priority: 'high',
-            sound: 'default',
-            channelId: 'emergency-alerts-v3',
-            // Titular pode estar sob vigilancia do agressor: texto neutro, numero so no app.
-            title: isOwner ? 'Atualizacao do atendimento' : `Ninguem assumiu: ligue ${number}`,
-            body: isOwner
-              ? 'Abra o app para ver as opcoes de atendimento.'
-              : `Ninguem confirmou o alerta de ${owner} em ${slaSeconds}s. Ligue ${number} agora.`,
-            data: { type: 'escalation_emergency_number', panicEventId: event.id, number },
-          },
+          message: isOwner
+            ? {
+                to: t.token,
+                priority: 'high',
+                // Sem canal de sirene e sem panicEventId: o APK trata read_receipt como aviso mudo.
+                title: 'Atualizacao do atendimento',
+                body: 'Abra o app para ver as opcoes de atendimento.',
+                data: { type: 'read_receipt' },
+              }
+            : {
+                to: t.token,
+                priority: 'high',
+                sound: 'default',
+                channelId: 'emergency-alerts-v3',
+                title: `Ninguem assumiu: ligue ${number}`,
+                body: `Ninguem confirmou o alerta de ${owner} em ${slaSeconds}s. Ligue ${number} agora.`,
+                data: { type: 'escalation_emergency_number', panicEventId: event.id, number },
+              },
         };
       }),
     );

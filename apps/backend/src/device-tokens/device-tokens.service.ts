@@ -19,6 +19,12 @@ export class DeviceTokensService {
   async create(userId: string, dto: CreateDeviceTokenDto) {
     const deviceId = await this.resolveDeviceId(userId, dto);
 
+    // O mesmo aparelho nao pode continuar inscrito em outra conta: o alarme voltaria
+    // para quem acabou de disparar (modo camuflado).
+    await this.prisma.deviceToken.deleteMany({
+      where: { token: dto.token, userId: { not: userId } },
+    });
+
     const token = await this.prisma.deviceToken.upsert({
       where: { userId_token: { userId, token: dto.token } },
       update: { platform: dto.platform, deviceId },
