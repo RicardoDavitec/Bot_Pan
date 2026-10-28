@@ -61,8 +61,8 @@ Demonstrar o **Botao do Panico essencial** so com portal + APKs (titular e conta
 | S1.P1 | Passos 1–3 titular                                           | [x]    | 2026-10-20 13:00 | 2026-10-20 15:00 |
 | S1.P2 | Passos 4–6 contatos                                          | [x]    | 2026-10-20 15:00 | 2026-10-21 12:00 |
 | S1.P3 | Passos 7–9 disparo, reconhecimento, encerramento titular     | [x]    | 2026-10-21 13:00 | 2026-10-21 18:00 |
-| S2    | Aceite da fase essencial                                     | [ ]    | 2026-10-22 09:00 | 2026-10-22 12:00 |
-| S2.P1 | Checklist 1–9 Passou → liberar ensaio da Linha 8 ou OEM leve | [ ]    | 2026-10-22 09:00 | 2026-10-22 12:00 |
+| S2    | Aceite da fase essencial                                     | [x]    | 2026-10-22 09:00 | 2026-10-22 12:00 |
+| S2.P1 | Checklist 1–9 Passou → liberar ensaio da Linha 8 ou OEM leve | [x]    | 2026-10-22 09:00 | 2026-10-22 12:00 |
 
 
 Detalhe: `[anexos/DP_checklist_demonstracao_panico_essencial-19_10_26.md](./anexos/DP_checklist_demonstracao_panico_essencial-19_10_26.md)`
@@ -78,17 +78,14 @@ Guia da plateia (Usuário pânico e Contato, um só documento): `[../../07_doc_a
 - [x] **S0** Prep
   APK no portal; os dois checkboxes de auto-aprovacao ligados e salvos; dry-run sem operador.
   Aceite PO 26/10/2026 11:56: demonstração essencial integral.
-  <!-- glpi: code="S0" real_start="2026-10-26 11:25" real_end="2026-10-26 11:56" temporal_source="po" -->
   - [x] **S0.P1** Portal e config
     Criterio: deploy com `40939cd` (backend + frontend); APK vitaguard 2.27 (68); em `/admin/config` → Opcoes de Cadastro, **Usuario panico** e **Contato** marcados e salvos.
   - [x] **S0.P2** Elenco
     Criterio: T + C1 (C2 opcional); chips SMS; nenhum operador na plateia.
     Cumprido no teste integral de 26/10/2026 (titular e contato no roteiro).
-    <!-- glpi: code="S0.P2" real_start="2026-10-26 11:25" real_end="2026-10-26 11:56" temporal_source="po" -->
   - [x] **S0.P3** Dry-run
     Criterio: percorrer os 9 passos do anexo uma vez.
     PO 26/10/2026 11:56: os 9 passos passaram. Cadeia TLS com cruzamento Certum Trusted Network CA; login no Android 10 ok.
-    <!-- glpi: code="S0.P3" real_start="2026-10-26 11:25" real_end="2026-10-26 11:56" temporal_source="po" -->
 
 
 
@@ -97,14 +94,10 @@ Guia da plateia (Usuário pânico e Contato, um só documento): `[../../07_doc_a
 - [x] **S1** Demonstracao essencial
   Plateia ve so portal + APKs. Painel nao e projetado.
   Aceite PO 26/10/2026 11:56: checklist 1–9 Passou.
-  <!-- glpi: code="S1" real_start="2026-10-26 11:25" real_end="2026-10-26 11:56" temporal_source="po" -->
   - [x] **S1.P1** Titular (passos 1–3)
-    <!-- glpi: code="S1.P1" real_start="2026-10-26 11:25" real_end="2026-10-26 11:56" temporal_source="po" -->
   - [x] **S1.P2** Contatos (passos 4–6)
-    <!-- glpi: code="S1.P2" real_start="2026-10-26 11:25" real_end="2026-10-26 11:56" temporal_source="po" -->
   - [x] **S1.P3** Evento (passos 7–9)
     Criterio: T dispara; C reconhece no app; T encerra no APK.
-    <!-- glpi: code="S1.P3" real_start="2026-10-26 11:25" real_end="2026-10-26 11:56" temporal_source="po" -->
 
 
 
