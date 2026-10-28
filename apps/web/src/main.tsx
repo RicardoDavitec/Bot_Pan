@@ -208,6 +208,20 @@ const router = createBrowserRouter([
                   return { Component: PwaHomePage };
                 },
               },
+              {
+                path: 'recebidos',
+                lazy: async () => {
+                  const { PwaReceivedPage } = await import('./pages/pwa/pwa-received-page');
+                  return { Component: PwaReceivedPage };
+                },
+              },
+              {
+                path: 'convites',
+                lazy: async () => {
+                  const { PwaInvitesPage } = await import('./pages/pwa/pwa-invites-page');
+                  return { Component: PwaInvitesPage };
+                },
+              },
             ],
           },
         ],

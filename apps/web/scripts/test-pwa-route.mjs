@@ -10,6 +10,10 @@ const main = readFileSync(join(root, 'src/main.tsx'), 'utf8');
 assert.match(main, /path:\s*'\/pwa'/);
 assert.match(main, /PwaLayout/);
 assert.match(main, /PwaHomePage/);
+assert.match(main, /PwaReceivedPage/);
+assert.match(main, /PwaInvitesPage/);
+assert.match(main, /path:\s*'recebidos'/);
+assert.match(main, /path:\s*'convites'/);
 
 const layout = readFileSync(join(root, 'src/layouts/pwa-layout.tsx'), 'utf8');
 assert.match(layout, /PWA_CIENCIA_LIMITACOES/);
