@@ -2920,14 +2920,39 @@ tbody tr:last-child td { border-bottom: none; }
   justify-content: space-between;
   gap: 12px;
   padding: 12px 16px;
-  background: var(--bg2);
-  border-bottom: 1px solid var(--border);
+  background: #005BBB;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
 }
-.pwa-brand {
+.pwa-header .pwa-brand,
+.pwa-header .pwa-brand:link,
+.pwa-header .pwa-brand:visited,
+.pwa-header .pwa-brand:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-weight: 800;
-  color: var(--accent);
+  color: #ffffff;
   text-decoration: none;
   font-size: 1.1rem;
+}
+.pwa-header .pwa-brand img {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+}
+.pwa-header .pwa-user {
+  color: rgba(255, 255, 255, 0.9);
+}
+.pwa-header a.btn,
+.pwa-header a.btn:link,
+.pwa-header a.btn:visited,
+.pwa-header a.btn:hover,
+.pwa-header .btn-ghost,
+.pwa-header .btn-ghost:hover {
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.45);
+  background: transparent;
 }
 .pwa-header-actions {
   display: flex;
@@ -2994,14 +3019,17 @@ tbody tr:last-child td { border-bottom: none; }
   text-align: center;
 }
 .pwa-panic-btn {
-  width: 100%;
-  max-width: 320px;
+  width: 220px;
+  height: 220px;
+  max-width: 70vw;
   margin: 12px auto 0;
-  padding: 18px 20px;
-  font-size: 1.15rem;
+  padding: 16px;
+  font-size: 1.35rem;
   font-weight: 800;
+  line-height: 1.15;
+  white-space: normal;
   border: none;
-  border-radius: 999px;
+  border-radius: 50%;
   background: #dc2626;
   color: #fff;
   cursor: pointer;
@@ -3011,7 +3039,8 @@ tbody tr:last-child td { border-bottom: none; }
   cursor: wait;
 }
 .pwa-panic-btn--close {
-  background: #0ea5e9;
+  background: #005BBB;
+  color: #fff;
 }
 .pwa-status-active {
   color: var(--danger);

@@ -10,6 +10,7 @@ export function PwaLayout() {
     <div className="pwa-shell">
       <header className="pwa-header">
         <Link to="/pwa" className="pwa-brand">
+          <img src="/icons/icon-192.png" alt="" width={26} height={26} />
           VitaGuard
         </Link>
         <div className="pwa-header-actions">

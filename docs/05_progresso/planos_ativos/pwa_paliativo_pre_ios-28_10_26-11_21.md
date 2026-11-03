@@ -89,7 +89,7 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 | F2.S105 | Casca visual no padrao do APK | [~] | 2026-11-04 09:00 | 2026-11-04 18:00 |
 | F2.S105.P1 | Contraste dos links Atalhos e Voltar | [x] | 2026-11-04 09:00 | 2026-11-04 11:00 |
 | F2.S105.P2 | Tema claro isolado na shell PWA | [x] | 2026-11-04 11:00 | 2026-11-04 13:00 |
-| F2.S105.P3 | Cabecalho azul e botao circular de panico | [ ] | 2026-11-04 14:00 | 2026-11-04 16:00 |
+| F2.S105.P3 | Cabecalho azul e botao circular de panico | [x] | 2026-11-04 14:00 | 2026-11-04 16:00 |
 | F2.S105.P4 | Barra inferior no lugar da lista Atalhos | [ ] | 2026-11-04 16:00 | 2026-11-04 18:00 |
 | F2.S106 | Fluxo de socorro alinhado ao APK | [ ] | 2026-11-05 09:00 | 2026-11-06 12:00 |
 | F2.S106.P1 | Contagem de 3 s com cancelar | [ ] | 2026-11-05 09:00 | 2026-11-05 11:00 |
@@ -265,9 +265,10 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
     Cumprido: variaveis so em `.pwa-shell`; `:root` do admin segue `#07111f`.
     <!-- glpi: code="F2.S105.P2" plan_start="2026-11-04 11:00" plan_end="2026-11-04 13:00" real_start="2026-11-03 15:08" real_end="2026-11-03 15:08" -->
 
-  - [ ] **F2.S105.P3** Cabecalho e botao de panico
+  - [x] **F2.S105.P3** Cabecalho e botao de panico
     Criterio: cabecalho azul com icone VitaGuard; botao circular vermelho `#dc2626` no lugar do botao pilula “SOS”. Encerrar continua visivel com evento aberto.
-    <!-- glpi: code="F2.S105.P3" plan_start="2026-11-04 14:00" plan_end="2026-11-04 16:00" -->
+    Cumprido: cabecalho `#005BBB` com `/icons/icon-192.png`; botao `PÂNICO` circular; `ENCERRAR` no mesmo circulo quando ha evento aberto.
+    <!-- glpi: code="F2.S105.P3" plan_start="2026-11-04 14:00" plan_end="2026-11-04 16:00" real_start="2026-11-03 15:09" real_end="2026-11-03 15:09" -->
 
   - [ ] **F2.S105.P4** Barra inferior
     Criterio: barra fixa no rodape, fundo `#005BBB`, rotulo branco: Saude, Alerta, Contatos, Apoio, Configuracoes. Some a aba que o perfil nao tem (mesma regra de `showsAlertHome` / `showsReceivedAlerts` / `showsSupportTab`). Chat entra na barra em **F2.S109**. A lista “Atalhos” sai da home. Instalar fica em Configuracoes.
@@ -409,7 +410,7 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 
 ## Proximo passo
 
-1. **F2.S105.P3** — cabecalho azul e botao circular. Depois **F2.S105.P4**. **F2.S105.P1–P2** `[x]`.
+1. **F2.S105.P4** — barra inferior no lugar da lista Atalhos. **F2.S105.P1–P3** `[x]`.
 2. Homologacao **F4.S1.P1** so depois de **F2.S110**. Linha vigente de producao permanece a Auditoria. O congelamento de botoes do APK fica para um ciclo do aplicativo, nao desta extensao.
 
 ## Integracao GLPI

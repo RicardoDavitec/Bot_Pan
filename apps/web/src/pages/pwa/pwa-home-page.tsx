@@ -116,7 +116,7 @@ export function PwaHomePage() {
                 disabled={busy}
                 onClick={() => void handleClose()}
               >
-                {busy ? 'Encerrando…' : 'Encerrar alerta'}
+                {busy ? 'Encerrando…' : 'ENCERRAR'}
               </button>
             </>
           ) : (
@@ -128,7 +128,7 @@ export function PwaHomePage() {
                 disabled={busy}
                 onClick={() => void handleTrigger()}
               >
-                {busy ? 'Enviando…' : 'SOS — Pedir socorro'}
+                {busy ? 'Enviando…' : 'PÂNICO'}
               </button>
             </>
           )}

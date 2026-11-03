@@ -25,4 +25,13 @@ assert.match(shell, /#f8f9fa/);
 assert.match(shell, /#e0e0e0/);
 assert.match(css, /--bg:\s*#07111f/);
 
+const layout = readFileSync(join(root, 'src/layouts/pwa-layout.tsx'), 'utf8');
+const home = readFileSync(join(root, 'src/pages/pwa/pwa-home-page.tsx'), 'utf8');
+assert.match(layout, /icon-192\.png/);
+assert.match(css, /\.pwa-header\s*\{[^}]*#005BBB/);
+assert.match(css, /\.pwa-panic-btn\s*\{[^}]*border-radius:\s*50%/);
+assert.match(css, /\.pwa-panic-btn\s*\{[^}]*#dc2626/);
+assert.match(home, /pwa-panic-btn--close/);
+assert.match(home, /PÂNICO/);
+
 console.log('ok - F2.S105 casca visual PWA');
