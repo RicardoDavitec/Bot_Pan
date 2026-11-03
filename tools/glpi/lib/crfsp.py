@@ -295,17 +295,38 @@ def ensure_fsp(cands: list[dict], repo_root: Path) -> tuple[list[dict], list[dic
         if not parent or parent in have:
             continue
         phase = parent.split(".", 1)[0]
+        # Titulo sugerido a partir da 1ª tarefa filha (humanizacao leve)
+        sample = next(
+            (
+                str(c.get("title") or "")
+                for c in kept
+                if str(c.get("parent_code") or "").upper() == parent
+            ),
+            "",
+        )
+        human = parent
+        if sample:
+            # remove prefixo F#.S#.P# do titulo da tarefa
+            stripped = re.sub(
+                r"^F\d+\.S\d+(?:\.P\d+)?\s*[—\-–:]?\s*",
+                "",
+                sample,
+                flags=re.I,
+            ).strip()
+            if stripped:
+                human = f"{parent} {stripped}"[:200]
         kept.append(
             {
                 "kind": "item",
                 "level": "S",
                 "code": parent,
                 "parent_code": phase,
-                "title": parent,
+                "title": human,
                 "status_local": "pending",
                 "percent_done": 0,
                 "confidence": 1,
                 "phase": phase,
+                "phase_source": "explicit",
             }
         )
         have.add(parent)
@@ -329,6 +350,31 @@ def ensure_fsp(cands: list[dict], repo_root: Path) -> tuple[list[dict], list[dic
                 "sources": [],
             }
         )
+    # Dedupa por code (heading + checkbox do mesmo F#.S#). Prefere titulo mais longo.
+    by_code: dict[str, dict] = {}
+    order: list[str] = []
+    for cand in kept:
+        code = str(cand.get("code") or "").upper()
+        if not code:
+            continue
+        prev = by_code.get(code)
+        if prev is None:
+            by_code[code] = cand
+            order.append(code)
+            continue
+        prev_title = str(prev.get("title") or "")
+        new_title = str(cand.get("title") or "")
+        if len(new_title) > len(prev_title):
+            # preserva sources agregadas
+            srcs = list(prev.get("sources") or []) + list(cand.get("sources") or [])
+            cand = dict(cand)
+            cand["sources"] = srcs
+            by_code[code] = cand
+        else:
+            srcs = list(prev.get("sources") or []) + list(cand.get("sources") or [])
+            prev["sources"] = srcs
+    kept = [by_code[c] for c in order]
+
     _fill_dates(kept, repo_root)
     _rollup_windows(kept)
     return kept, legacy

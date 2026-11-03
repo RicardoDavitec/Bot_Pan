@@ -34,6 +34,12 @@ PHASE_HEADING_ALT_RE = re.compile(
     re.IGNORECASE,
 )
 S_CODE_RE = re.compile(r"\b(S[0-9]+(?:\.[Pp][0-9]+)?)\b")
+# Preferir v2; nao deixar S_CODE_RE casar o miolo de F2.S1.P1
+FSP_CODE_RE = re.compile(r"\b(F\d+(?:\.S\d+(?:\.P\d+)?)?)\b", re.I)
+FSP_HEADING_RE = re.compile(
+    r"^#{2,3}\s+(F\d+(?:\.S\d+)?)\s*[—\-–:]?\s*(.*)$",
+    re.I,
+)
 STATUS_CELL_RE = re.compile(r"^\[([ xX~])\]$")
 DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?)$")
 META_ROW_RE = re.compile(
@@ -529,10 +535,21 @@ def _item_from_enriched_row(cols: list[str], headers: list[str], current_phase: 
 
 
 def scan_plano_hierarchy(repo_path: Path, repo_id: str) -> list[dict]:
-    """Extrai fases (S/pai) e itens (P/filho) de PLANO_*.md — SAMU enriquecido + Bot_Pan."""
+    """Extrai F/S/P de PLANO_*.md e de docs/05_progresso/planos_ativos/."""
     out: list[dict] = []
-    files = sorted(repo_path.glob("**/PLANO*.md"))
-    files = [f for f in files if "node_modules" not in f.parts and ".git" not in f.parts]
+    files_set: set[Path] = set(repo_path.glob("**/PLANO*.md"))
+    ativos = repo_path / "docs" / "05_progresso" / "planos_ativos"
+    if ativos.is_dir():
+        # so planos raiz (nao anexos/: evita duplicar F/S/P do mesmo code)
+        files_set.update(p for p in ativos.glob("*.md"))
+    files = sorted(
+        f
+        for f in files_set
+        if "node_modules" not in f.parts
+        and ".git" not in f.parts
+        and ".backups" not in f.parts
+        and f.name.upper() != "README.MD"
+    )
 
     for f in files:
         try:
@@ -625,6 +642,19 @@ def scan_plano_hierarchy(repo_path: Path, repo_id: str) -> list[dict]:
                 item_idx = 0
                 continue
 
+            # Convenção v2: ### F2.S1 — Titulo / ## F2 — ...
+            fsp_h = FSP_HEADING_RE.match(line)
+            if fsp_h:
+                flush_phase()
+                current_phase = fsp_h.group(1).upper()
+                rest = (fsp_h.group(2) or "").strip()
+                current_phase_title = (
+                    f"{current_phase} {rest}".strip() if rest else current_phase
+                )
+                current_phase_line = i
+                item_idx = 0
+                continue
+
             # Bot_Pan: ## R1, ## P7.1, ## Prioridade N, ## Checklist …
             bp = _parse_botpan_phase_heading(line, file_prefix)
             if bp:
@@ -676,6 +706,19 @@ def scan_plano_hierarchy(repo_path: Path, repo_id: str) -> list[dict]:
                         item_idx = 0
                         continue
 
+            # Checkbox F/S/P v2 pode aparecer antes de heading de fase (code traz a fase)
+            mcode_early = CHECKBOX_WITH_CODE_RE.match(line) if not current_phase else None
+            if mcode_early:
+                code_early = mcode_early.group(2).upper()
+                if FSP_CODE_RE.fullmatch(code_early) or re.match(
+                    r"^F\d+\.S\d+(?:\.P\d+)?$", code_early, re.I
+                ):
+                    parent_early = _parent_code_from_item(code_early, None)
+                    # abre contexto na fase (F#) ou sessao (F#.S#)
+                    current_phase = parent_early or code_early.split(".")[0]
+                    current_phase_title = current_phase
+                    current_phase_line = i
+
             if not current_phase:
                 continue
 
@@ -723,14 +766,18 @@ def scan_plano_hierarchy(repo_path: Path, repo_id: str) -> list[dict]:
                         phase_items.append(botpan_row)
                         continue
 
-            # Checkbox com código inline: - [ ] **8.3.a** Título
+            # Checkbox com código inline: - [ ] **F2.S1.P1** Título / legado 8.3.a
             mcode = CHECKBOX_WITH_CODE_RE.match(line)
             if mcode:
                 st = status_from_mark(mcode.group(1))
                 code = mcode.group(2).upper()
                 title = _strip_glpi_html_comment(mcode.group(3))
+                # Titulo humanizado: prefixa o code quando ainda nao esta no texto
+                if code and code not in title:
+                    title = f"{code} {title}".strip()
                 parent = _parent_code_from_item(code, current_phase)
                 dates = _dates_from_checkbox_context(lines, i - 1)
+                # Sessao/tarefa FSP: kind inferido depois por ensure_fsp
                 phase_items.append(
                     _make_plan_item(
                         code=code,
@@ -741,7 +788,7 @@ def scan_plano_hierarchy(repo_path: Path, repo_id: str) -> list[dict]:
                         repo_path=repo_path,
                         repo_id=repo_id,
                         line_no=i,
-                        confidence=0.92 if dates else 0.88,
+                        confidence=1.0 if re.match(r"^F\d+\.S\d+", code) else (0.92 if dates else 0.88),
                         dates=dates,
                     )
                 )
@@ -889,7 +936,7 @@ def scan_other_markdown(repo_path: Path, repo_id: str) -> list[dict]:
         files.add(f)
 
     for f in sorted(files):
-        if "node_modules" in f.parts:
+        if "node_modules" in f.parts or ".backups" in f.parts:
             continue
         try:
             lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -902,21 +949,32 @@ def scan_other_markdown(repo_path: Path, repo_id: str) -> list[dict]:
             title = _strip_glpi_html_comment(m.group(2))
             st = status_from_mark(m.group(1))
             dates = _dates_from_checkbox_context(lines, i - 1) or _empty_dates()
-            sm = S_CODE_RE.search(title)
             parent = None
             code = None
             kind = "item"
-            if sm:
-                raw = sm.group(1).upper()
-                if re.match(r"^S\d+$", raw):
-                    parent = raw
-                    code = f"{raw}.P?"
-                else:
-                    # S1.5 → tratar como item sob S1
-                    parent = re.match(r"^(S\d+)", raw)
-                    parent = parent.group(1) if parent else None
-                    code = raw.replace(".", ".P") if parent else raw
-            conf = 0.9 if any(dates.get(k) for k in DATE_FIELDS) else 0.55
+            fm = FSP_CODE_RE.search(title)
+            if fm:
+                raw = fm.group(1).upper()
+                code = raw
+                parent = _parent_code_from_item(raw, None)
+                if code and code not in title:
+                    title = f"{code} {title}".strip()
+            else:
+                sm = S_CODE_RE.search(title)
+                if sm:
+                    raw = sm.group(1).upper()
+                    if re.match(r"^S\d+$", raw):
+                        parent = raw
+                        code = f"{raw}.P?"
+                    else:
+                        parent_m = re.match(r"^(S\d+)", raw)
+                        parent = parent_m.group(1) if parent_m else None
+                        code = raw.replace(".", ".P") if parent else raw
+            conf = (
+                1.0
+                if code and re.match(r"^F\d+\.S\d+", code or "")
+                else (0.9 if any(dates.get(k) for k in DATE_FIELDS) else 0.55)
+            )
             out.append(
                 {
                     "kind": kind,
@@ -2125,6 +2183,257 @@ def pack_candidates(
     return apply_cands, atoms_audit, meta
 
 
+_STATUS_SHORT = {
+    "pending": "Pend",
+    "done": "Done",
+    "partial": "Part",
+    "archived": "Arch",
+}
+# Largura maxima da linha da arvore (evita wrap no viewer / terminal)
+TREE_LINE_MAX = 111
+
+
+def _tree_status_label(c: dict) -> str:
+    st = _STATUS_SHORT.get(str(c.get("status_local") or "pending").lower(), "Pend")
+    pct = c.get("percent_done")
+    try:
+        pct_s = f"{int(pct)}%"
+    except (TypeError, ValueError):
+        pct_s = "0%"
+    return f"{st} - {pct_s}"
+
+
+def _tree_dates_label(c: dict) -> str:
+    parts: list[str] = []
+    plan = (c.get("plan_start") or "")[:10]
+    real = (c.get("real_end") or "")[:10]
+    if plan:
+        parts.append(f"Pln_ini: {plan}")
+    if real:
+        parts.append(f"Real_fim: {real}")
+    return " - ".join(parts)
+
+
+def _tree_title(c: dict) -> str:
+    code = (c.get("code") or "").strip()
+    title = re.sub(r"\s+", " ", (c.get("title") or "").strip())
+    if code:
+        # "F1. Planejamento" / "F2.S1 — Destravamento" / "F2.S1.P1 Login"
+        stripped = re.sub(
+            rf"^{re.escape(code)}\.?\s*[—\-–:]?\s*",
+            "",
+            title,
+            count=1,
+            flags=re.I,
+        )
+        title = stripped if stripped else title
+    title = title.replace("|", "/")
+    return title or code or "(sem titulo)"
+
+
+def _fit_tree_line(prefix: str, code: str, title: str, meta: str, dates: str,
+                    *, max_len: int = TREE_LINE_MAX) -> str:
+    """Monta a linha e encurta o titulo (depois datas) para caber em max_len."""
+    ell = "…"
+
+    def build(tit: str, dts: str) -> str:
+        tail = meta + (f" - {dts}" if dts else "")
+        return f"{prefix}{code} — {tit} - {tail}"
+
+    line = build(title, dates)
+    if len(line) <= max_len:
+        return line
+
+    # 1) Encurta titulo
+    overhead = len(build("", dates))  # sem titulo
+    # " — " + " - " ja entram no build; titulo vazio ainda tem " —  - "
+    room = max_len - overhead
+    if room >= 8:
+        tit = title[: room - 1].rstrip(" -—,.") + ell
+        line = build(tit, dates)
+        if len(line) <= max_len:
+            return line
+
+    # 2) Drop Real_fim, mantem so Pln_ini se houver
+    plan_only = ""
+    m = re.search(r"Pln_ini: \d{4}-\d{2}-\d{2}", dates or "")
+    if m:
+        plan_only = m.group(0)
+    overhead = len(build("", plan_only))
+    room = max_len - overhead
+    if room >= 8:
+        tit = title[: room - 1].rstrip(" -—,.") + ell
+        line = build(tit, plan_only)
+        if len(line) <= max_len:
+            return line
+
+    # 3) Sem datas
+    overhead = len(build("", ""))
+    room = max_len - overhead
+    if room >= 4:
+        tit = title[: max(1, room - 1)].rstrip(" -—,.") + ell
+        line = build(tit, "")
+        if len(line) <= max_len:
+            return line
+
+    # 4) Corte duro
+    return (build(title, dates)[: max_len - 1] + ell)[:max_len]
+
+
+def _code_sort_key(code: str) -> tuple:
+    m = re.match(r"^F(\d+)(?:\.S(\d+)(?:\.P(\d+))?)?$", (code or "").upper())
+    if not m:
+        return (9999, 9999, 9999, code or "")
+    return (
+        int(m.group(1)),
+        int(m.group(2) or 0),
+        int(m.group(3) or 0),
+        code or "",
+    )
+
+
+def format_fsp_tree_lines(cands: list[dict]) -> list[str]:
+    """Arvore monoespace F → S → P para o markdown do retro-scan."""
+    by_code: dict[str, dict] = {}
+    for c in cands:
+        code = (c.get("code") or "").strip().upper()
+        if not code:
+            continue
+        level = c.get("level")
+        if not level:
+            if c.get("kind") == "phase" or re.fullmatch(r"F\d+", code):
+                level = "F"
+            elif re.fullmatch(r"F\d+\.S\d+", code):
+                level = "S"
+            elif re.fullmatch(r"F\d+\.S\d+\.P\d+", code):
+                level = "P"
+            else:
+                continue
+        c = dict(c)
+        c["level"] = level
+        c["code"] = code
+        prev = by_code.get(code)
+        if prev is None or len(_tree_title(c)) > len(_tree_title(prev)):
+            by_code[code] = c
+
+    phases = sorted(
+        [c for c in by_code.values() if c.get("level") == "F"],
+        key=lambda c: _code_sort_key(c.get("code") or ""),
+    )
+    sessions = [c for c in by_code.values() if c.get("level") == "S"]
+    tasks = [c for c in by_code.values() if c.get("level") == "P"]
+
+    sess_by_phase: dict[str, list[dict]] = defaultdict(list)
+    for s in sessions:
+        parent = (s.get("parent_code") or "").upper()
+        if not parent:
+            m = re.match(r"^(F\d+)\.", s.get("code") or "")
+            parent = m.group(1) if m else ""
+        sess_by_phase[parent].append(s)
+    for lst in sess_by_phase.values():
+        lst.sort(key=lambda c: _code_sort_key(c.get("code") or ""))
+
+    task_by_sess: dict[str, list[dict]] = defaultdict(list)
+    for t in tasks:
+        parent = (t.get("parent_code") or "").upper()
+        if not parent:
+            m = re.match(r"^(F\d+\.S\d+)\.", t.get("code") or "")
+            parent = m.group(1) if m else ""
+        task_by_sess[parent].append(t)
+    for lst in task_by_sess.values():
+        lst.sort(key=lambda c: _code_sort_key(c.get("code") or ""))
+
+    def node_line(prefix: str, c: dict) -> str:
+        return _fit_tree_line(
+            prefix,
+            c.get("code") or "",
+            _tree_title(c),
+            _tree_status_label(c),
+            _tree_dates_label(c),
+            max_len=TREE_LINE_MAX,
+        )
+
+    out: list[str] = []
+    if not phases and not sessions and not tasks:
+        out.append("(sem candidatos F/S/P)")
+        return out
+
+    rendered_s: set[str] = set()
+    rendered_p: set[str] = set()
+
+    for phase in phases:
+        out.append(node_line("", phase))
+        pcode = phase.get("code") or ""
+        sess_list = sess_by_phase.get(pcode, [])
+        for si, sess in enumerate(sess_list):
+            s_last = si == len(sess_list) - 1
+            s_branch = "└─ " if s_last else "├─ "
+            s_pad = "   " if s_last else "│  "
+            out.append(node_line(s_branch, sess))
+            scode = sess.get("code") or ""
+            rendered_s.add(scode)
+            t_list = task_by_sess.get(scode, [])
+            for ti, task in enumerate(t_list):
+                t_last = ti == len(t_list) - 1
+                t_branch = "└─ " if t_last else "├─ "
+                out.append(node_line(f"{s_pad}{t_branch}", task))
+                rendered_p.add(task.get("code") or "")
+
+    # Sessoes orfas (pai F ausente)
+    orphan_s = [
+        s
+        for s in sorted(sessions, key=lambda c: _code_sort_key(c.get("code") or ""))
+        if (s.get("code") or "") not in rendered_s
+    ]
+    for si, sess in enumerate(orphan_s):
+        s_last = si == len(orphan_s) - 1
+        out.append(node_line("└─ " if s_last else "├─ ", sess))
+        scode = sess.get("code") or ""
+        rendered_s.add(scode)
+        t_list = task_by_sess.get(scode, [])
+        s_pad = "   " if s_last else "│  "
+        for ti, task in enumerate(t_list):
+            t_last = ti == len(t_list) - 1
+            out.append(node_line(f"{s_pad}{'└─ ' if t_last else '├─ '}", task))
+            rendered_p.add(task.get("code") or "")
+
+    orphan_p = [
+        t
+        for t in sorted(tasks, key=lambda c: _code_sort_key(c.get("code") or ""))
+        if (t.get("code") or "") not in rendered_p
+        and re.fullmatch(r"F\d+\.S\d+\.P\d+", t.get("code") or "")
+    ]
+    for task in orphan_p:
+        out.append(node_line("│  ├─ ", task))
+
+    # Pacotes do modo --pack (codes fora de F#.S#.P#)
+    orphan_pack = [
+        c
+        for c in by_code.values()
+        if not re.fullmatch(r"F\d+(?:\.S\d+(?:\.P\d+)?)?", c.get("code") or "")
+    ]
+    if orphan_pack:
+        out.append("")
+        out.append("# itens/pacotes fora de F#.S#.P#")
+        for c in sorted(
+            orphan_pack, key=lambda x: (x.get("module") or "", x.get("code") or "")
+        )[:200]:
+            mod = c.get("module") or ""
+            atoms = c.get("atom_count")
+            mins = c.get("effort_minutes")
+            extra = []
+            if mod:
+                extra.append(f"mod={mod}")
+            if atoms:
+                extra.append(f"atomos={atoms}")
+            if mins:
+                extra.append(f"min={mins}")
+            suffix = f" [{', '.join(extra)}]" if extra else ""
+            out.append(node_line("· ", c) + suffix)
+
+    return out
+
+
 def _finalize_candidate_actions(
     cands: list[dict],
     *,
@@ -2344,19 +2653,15 @@ def main() -> int:
         f"sessoes e tarefas={report['items']}; "
         f"NEW={report['new']}, SKIP={report['skip']})",
         "",
-        "| Acao | Kind | Level | Code | Parent | Modulo | Atomos | Min | Titulo | Status | % | Plan ini | Real fim |",
-        "|------|------|-------|------|--------|--------|--------|-----|--------|--------|---|----------|----------|",
+        "## Arvore F / S / P",
+        "",
+        "```",
     ]
-    for c in cands[:300]:
-        lines.append(
-            f"| {c['action']} | {c.get('kind')} | {c.get('level') or ('phase' if c.get('kind')=='phase' else 'item')} | "
-            f"{c.get('code') or ''} | {c.get('parent_code') or ''} | {c.get('module') or ''} | "
-            f"{c.get('atom_count') or ''} | {c.get('effort_minutes') or ''} | "
-            f"{c['title'][:36].replace('|', '/')} | {c['status_local']} | {c['percent_done']} | "
-            f"{(c.get('plan_start') or '')[:10]} | {(c.get('real_end') or '')[:10]} |"
-        )
+    lines.extend(format_fsp_tree_lines(cands))
+    lines.append("```")
+
+    lines.extend(["", "## Esforco por modulo (pacotes)", ""])
     if pack_meta and pack_meta.get("by_module"):
-        lines.extend(["", "## Esforco por modulo (pacotes)", ""])
         lines.append("| Modulo | Pacotes | Atomos | Horas |")
         lines.append("|--------|---------|--------|-------|")
         for mod, stats in sorted(pack_meta["by_module"].items()):
@@ -2364,6 +2669,11 @@ def main() -> int:
             lines.append(
                 f"| {mod} | {stats['packages']} | {stats['atoms']} | {hours} |"
             )
+    else:
+        lines.append(
+            "_Pack off — sem agregacao por modulo. Rode com `--pack` para preencher "
+            "Pacotes / Atomos / Horas._"
+        )
     lines.extend(
         [
             "",
