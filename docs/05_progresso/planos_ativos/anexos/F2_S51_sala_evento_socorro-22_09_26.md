@@ -1,4 +1,4 @@
-# SL1 — Sala do evento de socorro
+# F2.S51 — Sala do evento de socorro
 
 > Plano: `../sala_mensagens_evento_socorro-22_09_26-15_06.md` · 22/09/2026
 
@@ -26,7 +26,7 @@ Duas tabelas novas no Botão do Pânico (nomes sugeridos, ajustar na migration):
 
 Texto 1–2000 caracteres. Listagem paginada por data. Sem anexo, sem apagar, sem confirmação de leitura nesta entrega.
 
-Escrita recusada quando `status = CLOSED`. Leitura do histórico após o fechamento pode permanecer para auditoria; SL4 confirma com o PO.
+Escrita recusada quando `status = CLOSED`. Leitura do histórico após o fechamento pode permanecer para auditoria; F2.S54 confirma com o PO.
 
 ## Onde aparece
 

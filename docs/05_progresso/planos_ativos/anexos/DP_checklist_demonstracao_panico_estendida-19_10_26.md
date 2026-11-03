@@ -70,7 +70,7 @@ Versao alvo do APK: **2.27 (68)** · Portal: `/portal/app` · Aviso de abertura:
 ### Ato 7 — Fecho
 
 1. Preencher a tabela abaixo.
-2. Decisao do **portao OEM** (plano S2.P1).
+2. Decisao do **portao OEM** (plano F4.S22.P1).
 
 ---
 

@@ -1,9 +1,9 @@
-# Anexo PF6 — Limpeza de código legado
+# Anexo F2.S66 — Limpeza de código legado
 
-> Fase **PF6** · Plano: [`../correcao_perfis_contato_cuidador-29_09_26-16_47.md`](../correcao_perfis_contato_cuidador-29_09_26-16_47.md)
-> Revisão 30/09/2026: as colunas saem já na migration de PF0 (base de teste recriada). Aqui fica só o código que sobrou.
+> Fase **F2.S66** · Plano: [`../correcao_perfis_contato_cuidador-29_09_26-16_47.md`](../correcao_perfis_contato_cuidador-29_09_26-16_47.md)
+> Revisão 30/09/2026: as colunas saem já na migration de F2.S60 (base de teste recriada). Aqui fica só o código que sobrou.
 
-## Colunas removidas em PF0 (referência)
+## Colunas removidas em F2.S60 (referência)
 
 | Tabela | Coluna | Substituída por |
 |--------|--------|-----------------|

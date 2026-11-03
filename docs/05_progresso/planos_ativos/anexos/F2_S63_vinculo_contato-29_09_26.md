@@ -1,6 +1,6 @@
-# Anexo PF3 — Vínculo de contato com papel agregável
+# Anexo F2.S63 — Vínculo de contato com papel agregável
 
-> Fase **PF3** · Plano: [`../correcao_perfis_contato_cuidador-29_09_26-16_47.md`](../correcao_perfis_contato_cuidador-29_09_26-16_47.md)
+> Fase **F2.S63** · Plano: [`../correcao_perfis_contato_cuidador-29_09_26-16_47.md`](../correcao_perfis_contato_cuidador-29_09_26-16_47.md)
 > Revisão 30/09/2026: qualquer perfil pode ser contato (`User.contact`); busca por nome em toda a base; entrada manual com convite. Aceite do convite liga `contact = true`.
 
 ## Papel da tabela
@@ -83,7 +83,7 @@ CREATE INDEX user_name_trgm_idx ON "User" USING gin (unaccent(lower(name)) gin_t
 
 Se `unaccent` não for `IMMUTABLE` no Postgres do VM067, criar a função wrapper `f_unaccent` imutável e indexar por ela.
 
-## Busca por nome (PF3.P1)
+## Busca por nome (F2.S63.P1)
 
 `GET /contacts/search?name=<texto>` (titular autenticado):
 
@@ -97,7 +97,7 @@ Se `unaccent` não for `IMMUTABLE` no Postgres do VM067, criar a função wrappe
 
 Depois da escolha, `GET /contacts/search/:id/preview` devolve nome, celular e e-mail do escolhido para preencher o formulário (e registra em `AuditLog` que o titular X importou dados de Y).
 
-## Inclusão (PF3.P2)
+## Inclusão (F2.S63.P2)
 
 Formulário no APK: nome, celular, e-mail, CPF (opcional), apelido. Campos importados da busca podem ser editados.
 
@@ -110,7 +110,7 @@ Formulário no APK: nome, celular, e-mail, CPF (opcional), apelido. Campos impor
 
 Quando alguém se cadastra (qualquer perfil) com `convite=<code>` válido ou com o mesmo celular/CPF de um convite aberto: convite consumido, vínculo `PENDENTE` criado.
 
-## Aceite e encerramento (PF3.P3/P4)
+## Aceite e encerramento (F2.S63.P3/P4)
 
 - APK, aba «Convites»: aceitar → `contact = true` (se ainda não era), vínculo `ATIVO`, `acceptedAt`; recusar → `ENCERRADO`, `endedBy = CONTATO`.
 - Encerrar: titular (`TITULAR`), contato (`CONTATO`, com motivo) ou operador (`OPERADOR`). Sempre `AuditLog`. Nunca `DELETE`.
@@ -139,4 +139,4 @@ Removidas: `GET /contacts/lookup-by-cpf/:cpf`, `contactUserId` livre no corpo vi
 
 ## Leituras a trocar
 
-`panic-events.service.ts` (notificação sem resolução por CPF/e-mail), `panic-escalation.worker.ts`, `panic-push-reminder.worker.ts`, `panic-event-room.service.ts`, `samu-sos.service.ts`, `samu-chat.service.ts`, `caregiver-marketplace.service.ts`, `users.service.ts` (sala), `web-profile.ts`, `auth.service.ts` (`linkEmergencyContactsFromCpfs` removido; cadastro do titular não cria vínculos por CPF — contatos entram por PF3).
+`panic-events.service.ts` (notificação sem resolução por CPF/e-mail), `panic-escalation.worker.ts`, `panic-push-reminder.worker.ts`, `panic-event-room.service.ts`, `samu-sos.service.ts`, `samu-chat.service.ts`, `caregiver-marketplace.service.ts`, `users.service.ts` (sala), `web-profile.ts`, `auth.service.ts` (`linkEmergencyContactsFromCpfs` removido; cadastro do titular não cria vínculos por CPF — contatos entram por F2.S63).

@@ -1,7 +1,7 @@
-# Anexo PF0 — Schema final, módulo de perfil, regras e UAT
+# Anexo F2.S60 — Schema final, módulo de perfil, regras e UAT
 
-> Fases **PF0**, **PF1**, **PF2** e roteiro de **PF7.P1** · Plano: [`../correcao_perfis_contato_cuidador-29_09_26-16_47.md`](../correcao_perfis_contato_cuidador-29_09_26-16_47.md)
-> Revisão 30/09/2026: base atual é simulacro; schema entra de uma vez com `migrate deploy` e seed (reset inviável — § Implementação PF0.P1).
+> Fases **F2.S60**, **F2.S61**, **F2.S62** e roteiro de **F2.S67.P1** · Plano: [`../correcao_perfis_contato_cuidador-29_09_26-16_47.md`](../correcao_perfis_contato_cuidador-29_09_26-16_47.md)
+> Revisão 30/09/2026: base atual é simulacro; schema entra de uma vez com `migrate deploy` e seed (reset inviável — § Implementação F2.S60.P1).
 
 ## Decisão de modelo
 
@@ -12,7 +12,7 @@
 
 `service` não foi fundido no `role` porque é um segundo eixo usado em tipo de evento, SOS, SIGS, ramo do operador e elegibilidade de cuidador.
 
-## Schema (PF0.P1)
+## Schema (F2.S60.P1)
 
 ```prisma
 enum UserRole {
@@ -74,28 +74,28 @@ Outras tabelas na mesma migration (detalhe nos anexos):
 
 | Tabela | Mudança | Anexo |
 |--------|---------|-------|
-| `EmergencyContact` | vínculo puro, status, `displayName`, sem colunas copiadas | PF3 |
-| `ContactInvite` | convite a quem não tem conta | PF3 |
-| `ContactSearchLog` | contagem das duas buscas por inclusão | PF3 |
-| `VerificationCode` | código SMS de senha | PF4 |
-| `AppReleaseDownload` | log de download | PF5 |
-| `AppRelease` | `audienceRoles UserRole[]`, `audienceContacts Boolean` no lugar de `targetAudience` | PF5 |
-| `DeviceToken` | `userId` FK no lugar de `ownerType`/`ownerId` | PF6 |
-| `CaregiverProfile` | remover `active` (estado = `User.accountStatus`) | PF6 |
+| `EmergencyContact` | vínculo puro, status, `displayName`, sem colunas copiadas | F2.S63 |
+| `ContactInvite` | convite a quem não tem conta | F2.S63 |
+| `ContactSearchLog` | contagem das duas buscas por inclusão | F2.S63 |
+| `VerificationCode` | código SMS de senha | F2.S64 |
+| `AppReleaseDownload` | log de download | F2.S65 |
+| `AppRelease` | `audienceRoles UserRole[]`, `audienceContacts Boolean` no lugar de `targetAudience` | F2.S65 |
+| `DeviceToken` | `userId` FK no lugar de `ownerType`/`ownerId` | F2.S66 |
+| `CaregiverProfile` | remover `active` (estado = `User.accountStatus`) | F2.S66 |
 
 Migrations antigas: manter o histórico e adicionar uma migration nova (`20260930090000_pf0_perfis_opcao_b`).
 
-### Implementação PF0.P1 (30/09/2026) — desvios e decisões
+### Implementação F2.S60.P1 (30/09/2026) — desvios e decisões
 
 - `AccountStatus` em inglês (`PENDING`/`ACTIVE`/`REJECTED`/`INACTIVE`), como já existia; `INACTIVE` substitui `User.active`.
 - **`migrate deploy`, não `migrate reset`:** a migration init (`00000000000000_init`) é dump `pg_dump` com `\restrict`, `SET transaction_timeout` (só PG17; servidor é PG15), `OWNER TO botpan` e `set_config('search_path','',false)` — `reset` numa base vazia falha. Migrations aplicadas não são editadas.
-- **Reparo de drift idempotente** no topo da migration PF0: o banco do VM067 tem `User.account_status`, `PanicEvent.samu_*`, `PanicEventAcknowledge` e nomes de índice que nenhuma migration criava (`db push` antigo). Blocos `IF NOT EXISTS`/`IF EXISTS` tornam a migration válida tanto no servidor quanto numa base nova.
+- **Reparo de drift idempotente** no topo da migration F2.S60: o banco do VM067 tem `User.account_status`, `PanicEvent.samu_*`, `PanicEventAcknowledge` e nomes de índice que nenhuma migration criava (`db push` antigo). Blocos `IF NOT EXISTS`/`IF EXISTS` tornam a migration válida tanto no servidor quanto numa base nova.
 - Conversão no lugar dos dados de teste: `ADMIN`→`OPERADOR`; `USER`+`support_only`→`CONTATO` (`contact = true`); `USER`→`TITULAR`; `active = false`→`INACTIVE`; `INVITED`→`SELF_REGISTERED`. Apaga só `DeviceToken` (reregistro no login) e `EmergencyContact` (vínculos recriados por convite/seed). Usuários e `PanicEvent` mantêm IDs.
-- Validado em PGlite (PG17 em memória): legado + PF0 aplicados, `prisma migrate diff` banco → schema vazio, CHECKs e único parcial recusando casos inválidos, busca `pg_trgm` com `f_unaccent_lower`.
-- **Antecipado de fases seguintes (backend):** módulo `auth/profile.ts` (PF1.P1 backend), pânico só por perfil (PF1.P3), notificações/workers só `ATIVO` (PF1.P4), SOS com paciente explícito e `authorKind` (PF1.P5 backend), aceite mínimo de convite `POST /contacts/invites/:id/accept` (PF3.P3 backend).
-- **Compatibilidade temporária (remover em PF6):** API devolve `supportOnly`/`active` derivados; DTOs aceitam `supportOnly`, `active`, `profileType = USER`, `DeviceToken.ownerType = USER`; `AppRelease.targetAudience` traduzido de/para `audienceRoles`/`audienceContacts`. Mantém web e APK atuais funcionando até PF2.
+- Validado em PGlite (PG17 em memória): legado + F2.S60 aplicados, `prisma migrate diff` banco → schema vazio, CHECKs e único parcial recusando casos inválidos, busca `pg_trgm` com `f_unaccent_lower`.
+- **Antecipado de fases seguintes (backend):** módulo `auth/profile.ts` (F2.S61.P1 backend), pânico só por perfil (F2.S61.P3), notificações/workers só `ATIVO` (F2.S61.P4), SOS com paciente explícito e `authorKind` (F2.S61.P5 backend), aceite mínimo de convite `POST /contacts/invites/:id/accept` (F2.S63.P3 backend).
+- **Compatibilidade temporária (remover em F2.S66):** API devolve `supportOnly`/`active` derivados; DTOs aceitam `supportOnly`, `active`, `profileType = USER`, `DeviceToken.ownerType = USER`; `AppRelease.targetAudience` traduzido de/para `audienceRoles`/`audienceContacts`. Mantém web e APK atuais funcionando até PF2.
 
-## Seed (PF0.P2)
+## Seed (F2.S60.P2)
 
 Perfis de teste só com `SEED_TEST_PROFILES=true` **e** `SEED_DEFAULT_PASSWORD` no `.env` de homolog (senha nunca no repositório). CPF `900000000NN`, celular `169900000NN`, Franca/SP. Seed idempotente (upsert por e-mail; vínculos recriados).
 
@@ -112,9 +112,9 @@ Perfis de teste só com `SEED_TEST_PROFILES=true` **e** `SEED_DEFAULT_PASSWORD` 
 | `operador.ambos@bot-pan.teste` | OPERADOR | BOTH | false | — |
 | `master@bot-pan.teste` | ADMIN_MASTER | — | false | — |
 
-Mais: `ContactInvite` `TESTE1` sem conta e um vínculo `ENCERRADO`. **Releases não entram no seed:** os artefatos APK reais são publicados pelo painel (PF5 testa público-alvo).
+Mais: `ContactInvite` `TESTE1` sem conta e um vínculo `ENCERRADO`. **Releases não entram no seed:** os artefatos APK reais são publicados pelo painel (F2.S65 testa público-alvo).
 
-## Deploy no VM067 (PF0.P3)
+## Deploy no VM067 (F2.S60.P3)
 
 Bot_Pan (SSH, no clone do servidor), com `SEED_DEFAULT_PASSWORD=<senha>` no `.env` da raiz:
 
@@ -135,7 +135,7 @@ WHERE external_author_kind IS NOT NULL;
 
 Tabelas conferidas em `samu-operacional/apps/backend/prisma/schema.prisma` (`@@map("attendances")`, `@@map("attendance_messages")`). Nenhum código SAMU muda.
 
-## Módulo de perfil (PF1.P1)
+## Módulo de perfil (F2.S61.P1)
 
 Mesma semântica nos três apps:
 
@@ -152,7 +152,7 @@ Mesma semântica nos três apps:
 | `canTriggerOwnAlert(u)` | `isTitular(u)` (tipo limitado por `service`) |
 | `sosPatientOptions(u)` | ele mesmo se titular + titulares com vínculo `ATIVO` em que é contato + titulares saúde de que é cuidador |
 
-## Regras de emergência (PF1.P3–P5)
+## Regras de emergência (F2.S61.P3–P5)
 
 | Situação | Regra |
 |----------|-------|
@@ -164,16 +164,16 @@ Mesma semântica nos três apps:
 
 Arquivos: `panic-events.service.ts`, `panic-escalation.worker.ts`, `panic-push-reminder.worker.ts`, `panic-event-room.service.ts`, `integrations/samu/samu-sos.ts`, `samu-sos.service.ts`, `samu-chat.service.ts`.
 
-## Cadastro (PF2)
+## Cadastro (F2.S62)
 
 | Tela | Perfis no listbox | Grava |
 |------|-------------------|-------|
 | Web «Solicitar cadastro» (`signup-page.tsx`) e APK (`register.tsx`) | Usuário pânico, Usuário saúde, Usuário pânico & saúde, Contato, Cuidador | `role`, `service`, `contact` (Contato ⇒ true), `signupJustification`, `CaregiverProfile` se cuidador |
 | Painel usuários/pendentes | os nove perfis + chave «Também é contato» | idem; perfil Contato trava a chave |
 
-Cadastro com `?perfil=CONTATO&convite=<código>` pré-seleciona o perfil e liga o convite (PF3.P2).
+Cadastro com `?perfil=CONTATO&convite=<código>` pré-seleciona o perfil e liga o convite (F2.S63.P2).
 
-## Roteiro de UAT (PF7.P1)
+## Roteiro de UAT (F2.S67.P1)
 
 1. Cadastro web e APK de cada um dos cinco perfis públicos, com justificativa; aprovação pelo operador do ramo.
 2. Download do APK pelo portal com login; linha em `AppReleaseDownload`; contato não vê app restrito a operador.
@@ -184,7 +184,7 @@ Cadastro com `?perfil=CONTATO&convite=<código>` pré-seleciona o perfil e liga 
 7. Operador desmarca `contact` de `titular.ambos` e o vínculo é encerrado.
 8. Esqueci-a-senha com código SMS; rotação periódica forçada com `PASSWORD_MAX_AGE_DAYS=1`.
 
-### Checklist do UAT geral (PF7.P1, preparado 30/09/2026)
+### Checklist do UAT geral (F2.S67.P1, preparado 30/09/2026)
 
 Pré-requisitos: `./scripts/deploy-pf-geral.sh` no VM067 sem `FALHA`; APK **2.24 (vc65)** publicado no Centro de Distribuição e instalado em todos os aparelhos; seed com `SEED_TEST_PROFILES=true` (logins `@bot-pan.teste` acima).
 
@@ -194,7 +194,7 @@ Pré-requisitos: `./scripts/deploy-pf-geral.sh` no VM067 sem `FALHA`; APK **2.24
 | 0b | `APP_MIN_SUPPORTED_BUILD=66` no `.env` + `up backend`, abrir a 2.24 | «Atualizacao obrigatoria» sem «Agora nao»; voltar o valor depois | [ ] |
 | 1 | Cadastro web e APK: pânico, saúde, ambos, Contato, Cuidador (com justificativa) | Chegam em Pendentes com perfil pedido e justificativa; titular pânico entra ativo só se a auto-aprovação estiver ligada | [ ] |
 | 2 | Publicar APK só para Operadores; logar como `contato@` no portal | Contato não vê a release; `operador.saude@` vê; coluna «Público» mostra «Operadores» | [ ] |
-| 2b | Download com linha em `AppReleaseDownload` | **Depende do PF5.P1** (não entra neste UAT) | — |
+| 2b | Download com linha em `AppReleaseDownload` | **Depende do F2.S65.P1** (não entra neste UAT) | — |
 | 3 | `titular.panico` busca por nome (exato e com erro); 3ª busca | Até 5 nomes + município, sem CPF/telefone; 3ª → bloqueio (429) e só entrada manual | [ ] |
 | 3b | Entrada manual de quem não tem conta → cadastro pelo link → aceite na aba «Apoio» | Convite SMS/e-mail; vínculo `PENDENTE` após cadastro; `ATIVO` após aceite | [ ] |
 | 4 | `titular.ambos` (é contato) aciona pânico | Botão liberado; `cuidador@` (contato de `titular.ambos`) recebe; vínculo encerrado/pendente não recebe | [ ] |

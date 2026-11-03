@@ -1,6 +1,6 @@
-# Anexo PF5 — Distribuição controlada do APK
+# Anexo F2.S65 — Distribuição controlada do APK
 
-> Fase **PF5** · Plano: [`../correcao_perfis_contato_cuidador-29_09_26-16_47.md`](../correcao_perfis_contato_cuidador-29_09_26-16_47.md) · Módulo: [`../../../02-arquitetura/backend/MODULO_APP_RELEASES.md`](../../../02-arquitetura/backend/MODULO_APP_RELEASES.md)
+> Fase **F2.S65** · Plano: [`../correcao_perfis_contato_cuidador-29_09_26-16_47.md`](../correcao_perfis_contato_cuidador-29_09_26-16_47.md) · Módulo: [`../../../02-arquitetura/backend/MODULO_APP_RELEASES.md`](../../../02-arquitetura/backend/MODULO_APP_RELEASES.md)
 > Revisão 30/09/2026: login para download fica — não por segurança do binário, mas para **registrar** quem baixou qual app e quando, e para **controlar** volume e justificativa da distribuição.
 
 ## Princípios
@@ -63,14 +63,14 @@ model AppReleaseDownload {
 }
 ```
 
-## Regras de acesso (PF5.P2)
+## Regras de acesso (F2.S65.P2)
 
 - Pode baixar se: `accountStatus = ATIVO` **e** (`audienceRoles` vazio **ou** contém `role`) **ou** (`audienceContacts` e `contact = true`).
 - `APP_DOWNLOAD_DAILY_LIMIT` por usuário (padrão 5); acima disso 429 e registro em `AuditLog`.
 - Grava `AppReleaseDownload` **antes** de iniciar o stream; se a gravação falhar, não entrega o arquivo.
 - Atualização dentro do APK: `GET /app-releases/latest` (metadados, público) informa `minSupportedBuild`; o download da nova versão usa o token do app e registra canal `APP_UPDATE`.
 
-## Aprovação com justificativa (PF5.P3)
+## Aprovação com justificativa (F2.S65.P3)
 
 | Perfil pedido | Justificativa | Quem aprova | Automático possível |
 |---------------|---------------|-------------|---------------------|
@@ -81,6 +81,6 @@ model AppReleaseDownload {
 
 Configuração: `Opções de Cadastro` passa de um booleano para uma lista por perfil (`autoApprove: { TITULAR_PANIC: true, CONTATO_COM_CONVITE: true, … }`).
 
-## Relatório (PF5.P4)
+## Relatório (F2.S65.P4)
 
 Painel, Centro de Distribuição: aba «Downloads» com filtros (app/variante, versão, perfil, período, usuário), totais por dia e exportação CSV. Acesso: operador (dados do próprio ramo) e master (tudo).

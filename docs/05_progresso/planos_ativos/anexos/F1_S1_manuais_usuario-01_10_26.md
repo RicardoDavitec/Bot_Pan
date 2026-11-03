@@ -1,6 +1,6 @@
-# S5 - Onda 5 - Manual de usuario segmentado
+# F1.S1 - Onda 5 - Manual de usuario segmentado
 
-> Produzir **apos** S1 e S2, para o manual nao nascer defasado.
+> Produzir **apos** F2.S2 e F2.S3, para o manual nao nascer defasado.
 
 ## Por que cinco manuais e nao um
 
@@ -62,7 +62,7 @@ Meus contatos: 1) ____________ 2) ____________ 3) ____________
 
 - [ ] Nenhum termo tecnico sem explicacao entre parenteses
 
-## Decisões D27–D30 (S5.P15, 16/10/2026)
+## Decisões D27–D30 (F1.S1.P15, 16/10/2026)
 
 | ID | Decisão | Efeito no manual / pendência |
 |----|---------|------------------------------|

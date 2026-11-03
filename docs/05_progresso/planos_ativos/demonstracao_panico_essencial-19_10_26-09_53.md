@@ -30,7 +30,7 @@ Demonstrar o **Botao do Panico essencial** so com portal + APKs (titular e conta
 
 | Linha       | Papel                                                                                               |
 | ----------- | --------------------------------------------------------------------------------------------------- |
-| 1 Auditoria | Codigo S0–S4 ja `[x]`; S5 manuais em paralelo                                                       |
+| 1 Auditoria | Codigo F4.S10–F4.S14 ja `[x]`; F4.S15 manuais em paralelo                                                       |
 | 6 OEM       | Prioridade forte ainda condicionada a prova funcional; esta fase e o **primeiro portao** (APK-only) |
 | 7 (esta)    | Demo essencial sem painel na plateia                                                                |
 | 8 Estendida | Demo com painel, chat, camuflagem no ciclo, portao OEM completo                                     |
@@ -53,16 +53,16 @@ Demonstrar o **Botao do Panico essencial** so com portal + APKs (titular e conta
 
 | Code  | Titulo                                                       | Status | Plan ini         | Plan fim         |
 | ----- | ------------------------------------------------------------ | ------ | ---------------- | ---------------- |
-| S0    | Prep (APK, os dois checkboxes de auto-aprovacao, chips)      | [x]    | 2026-10-19 10:00 | 2026-10-20 12:00 |
-| S0.P1 | APK 2.27 no portal + ligar auto-aprovacao Panico e Contato   | [x]    | 2026-10-19 10:00 | 2026-10-19 12:00 |
-| S0.P2 | Elenco T + ≥1 contato (SMS real); sem operador na plateia    | [x]    | 2026-10-19 13:00 | 2026-10-19 18:00 |
-| S0.P3 | Dry-run essencial (sem plateia)                              | [x]    | 2026-10-20 09:00 | 2026-10-20 12:00 |
-| S1    | Demonstracao essencial (checklist 9 itens)                   | [x]    | 2026-10-20 13:00 | 2026-10-21 18:00 |
-| S1.P1 | Passos 1–3 titular                                           | [x]    | 2026-10-20 13:00 | 2026-10-20 15:00 |
-| S1.P2 | Passos 4–6 contatos                                          | [x]    | 2026-10-20 15:00 | 2026-10-21 12:00 |
-| S1.P3 | Passos 7–9 disparo, reconhecimento, encerramento titular     | [x]    | 2026-10-21 13:00 | 2026-10-21 18:00 |
-| S2    | Aceite da fase essencial                                     | [x]    | 2026-10-22 09:00 | 2026-10-22 12:00 |
-| S2.P1 | Checklist 1–9 Passou → liberar ensaio da Linha 8 ou OEM leve | [x]    | 2026-10-22 09:00 | 2026-10-22 12:00 |
+| F4.S10    | Prep (APK, os dois checkboxes de auto-aprovacao, chips)      | [x]    | 2026-10-19 10:00 | 2026-10-20 12:00 |
+| F4.S10.P1 | APK 2.27 no portal + ligar auto-aprovacao Panico e Contato   | [x]    | 2026-10-19 10:00 | 2026-10-19 12:00 |
+| F4.S10.P2 | Elenco T + ≥1 contato (SMS real); sem operador na plateia    | [x]    | 2026-10-19 13:00 | 2026-10-19 18:00 |
+| F4.S10.P3 | Dry-run essencial (sem plateia)                              | [x]    | 2026-10-20 09:00 | 2026-10-20 12:00 |
+| F4.S11    | Demonstracao essencial (checklist 9 itens)                   | [x]    | 2026-10-20 13:00 | 2026-10-21 18:00 |
+| F4.S11.P1 | Passos 1–3 titular                                           | [x]    | 2026-10-20 13:00 | 2026-10-20 15:00 |
+| F4.S11.P2 | Passos 4–6 contatos                                          | [x]    | 2026-10-20 15:00 | 2026-10-21 12:00 |
+| F4.S11.P3 | Passos 7–9 disparo, reconhecimento, encerramento titular     | [x]    | 2026-10-21 13:00 | 2026-10-21 18:00 |
+| F4.S12    | Aceite da fase essencial                                     | [x]    | 2026-10-22 09:00 | 2026-10-22 12:00 |
+| F4.S12.P1 | Checklist 1–9 Passou → liberar ensaio da Linha 8 ou OEM leve | [x]    | 2026-10-22 09:00 | 2026-10-22 12:00 |
 
 
 Detalhe: `[anexos/DP_checklist_demonstracao_panico_essencial-19_10_26.md](./anexos/DP_checklist_demonstracao_panico_essencial-19_10_26.md)`
@@ -73,44 +73,44 @@ Guia da plateia (Usuário pânico e Contato, um só documento): `[../../07_doc_a
 
 
 
-### S0 — Prep bastidores
+### F4.S10 — Prep bastidores
 
-- [x] **S0** Prep
+- [x] **F4.S10** Prep
   APK no portal; os dois checkboxes de auto-aprovacao ligados e salvos; dry-run sem operador.
   Aceite PO 26/10/2026 11:56: demonstração essencial integral.
-  - [x] **S0.P1** Portal e config
+  - [x] **F4.S10.P1** Portal e config
     Criterio: deploy com `40939cd` (backend + frontend); APK vitaguard 2.27 (68); em `/admin/config` → Opcoes de Cadastro, **Usuario panico** e **Contato** marcados e salvos.
-  - [x] **S0.P2** Elenco
+  - [x] **F4.S10.P2** Elenco
     Criterio: T + C1 (C2 opcional); chips SMS; nenhum operador na plateia.
     Cumprido no teste integral de 26/10/2026 (titular e contato no roteiro).
-  - [x] **S0.P3** Dry-run
+  - [x] **F4.S10.P3** Dry-run
     Criterio: percorrer os 9 passos do anexo uma vez.
     PO 26/10/2026 11:56: os 9 passos passaram. Cadeia TLS com cruzamento Certum Trusted Network CA; login no Android 10 ok.
 
 
 
-### S1 — Demonstracao essencial
+### F4.S11 — Demonstracao essencial
 
-- [x] **S1** Demonstracao essencial
+- [x] **F4.S11** Demonstracao essencial
   Plateia ve so portal + APKs. Painel nao e projetado.
   Aceite PO 26/10/2026 11:56: checklist 1–9 Passou.
-  - [x] **S1.P1** Titular (passos 1–3)
-  - [x] **S1.P2** Contatos (passos 4–6)
-  - [x] **S1.P3** Evento (passos 7–9)
+  - [x] **F4.S11.P1** Titular (passos 1–3)
+  - [x] **F4.S11.P2** Contatos (passos 4–6)
+  - [x] **F4.S11.P3** Evento (passos 7–9)
     Criterio: T dispara; C reconhece no app; T encerra no APK.
 
 
 
-### S2 — Aceite
+### F4.S12 — Aceite
 
-- [x] **S2** Aceite da fase essencial
-  - [x] **S2.P1** Decisao
+- [x] **F4.S12** Aceite da fase essencial
+  - [x] **F4.S12.P1** Decisao
     Criterio: Sim → seguir para Linha 8 (estendida) e/ou portao OEM; Nao → listar falhas no anexo.
 
 
 
 ## Proximo passo
 
-1. **S2.P1:** o PO decide se o ensaio seguinte é a Linha 8 (estendida) ou o portão OEM.
+1. **F4.S12.P1:** o PO decide se o ensaio seguinte é a Linha 8 (estendida) ou o portão OEM.
 2. Aviso remoto ao admin continua em **PEND-20261019-001**.
 

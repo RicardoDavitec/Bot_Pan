@@ -1,4 +1,4 @@
-# S4 - Onda 4 - Coerencia codigo x documentacao
+# F2.S5 - Onda 4 - Coerencia codigo x documentacao
 
 > Achados: SUG-015, 016, 017, 018, 019, 020, 021, 038
 
@@ -21,7 +21,7 @@ documentacao **tecnica de dominio** e que esta defasada.
 
 ---
 
-## S4.P1 - Publicar `docs/01_requisitos/DOMINIO_REGRAS_NEGOCIO.md`
+## F2.S5.P1 - Publicar `docs/01_requisitos/DOMINIO_REGRAS_NEGOCIO.md`
 
 Fonte de verdade unica, derivada do codigo, com RN-001 a RN-041. Cada RN com arquivo e trecho de origem.
 Nao reescrever o `ARQUITETURA.md` manualmente antes disso.
@@ -40,7 +40,7 @@ Resumo das RN novas apuradas na 2a rodada:
 | RN-035 | Sala semeada com TITULAR + contatos ATIVO + cuidadores, respeitando `roomToolEnabled` e `roomJoinEnabled` | `seed()` |
 | RN-037 | Cuidador enxerga **somente** eventos HEALTH dos seus `healthUsers` | `findCaregiverReceived` |
 | RN-039 | Entrada normalizada aceita PT-BR: SAUDE, PANICO, CAMUFLAGEM, DISFARCE, BAIXO, MEDIO, ALTO | `normalizeText` |
-| RN-041 | Contato ve apenas eventos posteriores ao aceite do vinculo | **novo** (S3.P1) |
+| RN-041 | Contato ve apenas eventos posteriores ao aceite do vinculo | **novo** (F2.S4.P1) |
 
 **Elogio tecnico registrado:** `normalizeText()` com `NFD` + remocao de diacriticos e defesa elegante
 contra divergencia de payload entre Android, iOS e integracoes. O digito verificador modulo 11 no
@@ -49,7 +49,7 @@ municipais tem.
 
 ---
 
-## S4.P3 - SUG-015 - `recognizedAt` para `acknowledgedAt`
+## F2.S5.P3 - SUG-015 - `recognizedAt` para `acknowledgedAt`
 
 Hibrido portugues-ingles convivendo com o status `ACKNOWLEDGED`. Confunde e gera bug de mapeamento.
 
@@ -67,7 +67,7 @@ Arquivos a atualizar: `panic-events.service.ts` (6 ocorrencias: `panicEventSelec
 
 ---
 
-## S4.P4 - SUG-016, 017, 020, 021 - Constantes, enums e indices
+## F2.S5.P4 - SUG-016, 017, 020, 021 - Constantes, enums e indices
 
 **SUG-016** - numero magico `audioDurationS ?? 30`:
 
@@ -96,7 +96,7 @@ source?: 'LIVE' | 'OFFLINE_SYNC' | 'MANUAL';
 
 ---
 
-## S4.P5 - SUG-019 - Separar criacao do upload de audio
+## F2.S5.P5 - SUG-019 - Separar criacao do upload de audio
 
 `@ApiConsumes('application/json', 'multipart/form-data')` no mesmo endpoint: o Swagger UI nao lida bem e o
 `FileInterceptor` processa corpo JSON de forma distinta.
@@ -121,7 +121,7 @@ No mobile: enfileirar o upload e retentar em *background* (`expo-task-manager`).
 
 ---
 
-## S4.P6 - SUG-018 - Decisao de negocio pendente: cuidador pode acionar?
+## F2.S5.P6 - SUG-018 - Decisao de negocio pendente: cuidador pode acionar?
 
 `isCuidador` e importado em `panic-events.service.ts` mas o `create()` so usa `canTriggerOwnAlert`.
 RN-006 diz **nao**. Porem o cuidador que encontra o paciente inconsciente e exatamente quem **mais**

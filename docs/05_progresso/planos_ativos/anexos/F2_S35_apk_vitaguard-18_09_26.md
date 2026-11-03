@@ -1,6 +1,6 @@
-# Anexo RF5 — APK VitaGuard
+# Anexo F2.S35 — APK VitaGuard
 
-> Fase **RF5** · RN-BP-04, 07–09, 17
+> Fase **F2.S35** · RN-BP-04, 07–09, 17
 
 ## Precisa de APK novo? Sim (esta linha)
 

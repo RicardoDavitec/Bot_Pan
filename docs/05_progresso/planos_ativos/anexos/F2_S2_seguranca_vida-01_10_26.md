@@ -1,6 +1,6 @@
-# S1 - Onda 1 - Seguranca e vida
+# F2.S2 - Onda 1 - Seguranca e vida
 
-> Anexo do plano `auditoria_corretiva_botpan-01_10_26-10_32.md` - fase S1
+> Anexo do plano `auditoria_corretiva_botpan-01_10_26-10_32.md` - fase F2.S2
 > Achados: SUG-001, SUG-002, SUG-003, SUG-004, SUG-014, SUG-029, SUG-030
 
 ## Principio transversal desta onda
@@ -10,7 +10,7 @@
 
 ---
 
-## S1.P1 - SUG-001 - Nunca recusar acionamento por desvio de relogio
+## F2.S2.P1 - SUG-001 - Nunca recusar acionamento por desvio de relogio
 
 **Severidade:** CRITICA · **Evidencia:** `apps/backend/src/panic-events/panic-events.service.ts`,
 guarda duplicada em `create()` **e** em `createSubEvent()`.
@@ -168,7 +168,7 @@ Sincronizar NTP (*Network Time Protocol*, protocolo de tempo em rede) nos contai
 
 ---
 
-## S1.P2 - SUG-002 - Audio do acionamento exposto sem autenticacao
+## F2.S2.P2 - SUG-002 - Audio do acionamento exposto sem autenticacao
 
 **Severidade:** CRITICA · **Evidencia:** `apps/backend/src/panic-events/panic-events.controller.ts`,
 funcao `buildAudioUrl` + `diskStorage` em `uploads/panic-audio` servido como estatico.
@@ -294,7 +294,7 @@ async getAudio(@Request() req: any, @Param('id') id: string, @Res() res: Respons
 
 ---
 
-## S1.P3 - SUG-003 - Host Header Injection em `buildAudioUrl`
+## F2.S2.P3 - SUG-003 - Host Header Injection em `buildAudioUrl`
 
 **Severidade:** CRITICA · **Evidencia:** `panic-events.controller.ts`
 
@@ -325,7 +325,7 @@ export function resolveBaseUrl(): string {
 }
 ```
 
-Com S1.P2 aplicado, `buildAudioUrl` deixa de existir (o backend passa a guardar apenas
+Com F2.S2.P2 aplicado, `buildAudioUrl` deixa de existir (o backend passa a guardar apenas
 `audioFilename`). Onde ainda for preciso montar URL absoluta (ex.: `app-releases`), usar
 `resolveBaseUrl()`.
 
@@ -340,7 +340,7 @@ app.set('trust proxy', 1); // ver tambem SUG-033
 
 ---
 
-## S1.P4 - SUG-004 - Extensao derivada do nome original, sem allowlist
+## F2.S2.P4 - SUG-004 - Extensao derivada do nome original, sem allowlist
 
 **Severidade:** CRITICA · **Evidencia:** `panic-events.controller.ts`
 
@@ -421,7 +421,7 @@ export function isAudioReal(caminho: string): boolean {
 
 ---
 
-## S1.P5 - SUG-014 - `uploads/` em `process.cwd()` e efemero no container
+## F2.S2.P5 - SUG-014 - `uploads/` em `process.cwd()` e efemero no container
 
 **Severidade:** ALTA · **Evidencia:** `panic-events.controller.ts`
 
@@ -480,11 +480,11 @@ async expurgarAudiosVencidos() {
 }
 ```
 
-> **Medio prazo:** migrar para S3/MinIO com *server-side encryption* e URL assinada de curta duracao.
+> **Medio prazo:** migrar para F2.S4/MinIO com *server-side encryption* e URL assinada de curta duracao.
 
 ---
 
-## S1.P6 - SUG-029 - `accountStatus` nao e verificado no acionamento
+## F2.S2.P6 - SUG-029 - `accountStatus` nao e verificado no acionamento
 
 **Severidade:** CRITICA · **Evidencia:** `panic-events.service.ts` + `auth/profile.ts`
 
@@ -587,7 +587,7 @@ async setAccountStatus(adminId: string, userId: string, status: AccountStatus) {
 
 ---
 
-## S1.P7 - SUG-030 - `allocatePublicCode`: concorrencia leva a HTTP 500
+## F2.S2.P7 - SUG-030 - `allocatePublicCode`: concorrencia leva a HTTP 500
 
 **Severidade:** ALTA · **Evidencia:** `panic-events.service.ts` + `panic-event-code.ts`
 

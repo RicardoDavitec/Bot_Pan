@@ -1,6 +1,6 @@
-# Anexo RF4 — SIGS no cadastro Bot_Pan
+# Anexo F2.S34 — SIGS no cadastro Bot_Pan
 
-> Fase **RF4** · RN-BP-10…14
+> Fase **F2.S34** · RN-BP-10…14
 
 ## P1 (mínimo)
 

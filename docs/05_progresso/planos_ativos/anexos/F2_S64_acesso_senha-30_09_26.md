@@ -1,19 +1,19 @@
-# Anexo PF4 — Acesso e senha
+# Anexo F2.S64 — Acesso e senha
 
-> Fase **PF4** (+ PF2.P3) · Plano: [`../correcao_perfis_contato_cuidador-29_09_26-16_47.md`](../correcao_perfis_contato_cuidador-29_09_26-16_47.md)
+> Fase **F2.S64** (+ F2.S62.P3) · Plano: [`../correcao_perfis_contato_cuidador-29_09_26-16_47.md`](../correcao_perfis_contato_cuidador-29_09_26-16_47.md)
 > Revisão 30/09/2026: contato é perfil com cadastro próprio, então não existe mais senha padrão nem conta criada por terceiros.
 
 ## O que sai
 
 | Hoje | Depois |
 |------|--------|
-| Titular cria `User` do contato com `Trocar123!` | Contato se cadastra com senha própria (PF2.P1); titular só convida (PF3.P2) |
+| Titular cria `User` do contato com `Trocar123!` | Contato se cadastra com senha própria (F2.S62.P1); titular só convida (F2.S63.P2) |
 | `mustChangePassword` para convidados | Só contingência (operador força) e rotação periódica |
 | Cadastro público assume conta `INVITED` ou inativa | Cadastro público nunca altera conta existente; 409 com orientação |
 | Esqueci-a-senha com e-mail + CPF | E-mail ou CPF + código SMS |
 | Reativação apaga contatos | Reativação por código SMS, vínculos preservados |
 
-## Código SMS (PF4.P1)
+## Código SMS (F2.S64.P1)
 
 ```prisma
 enum VerificationPurpose {
@@ -46,7 +46,7 @@ Fluxo:
 
 Remover `POST /auth/forgot-password` atual.
 
-## Troca obrigatória (PF4.P2)
+## Troca obrigatória (F2.S64.P2)
 
 - `mustChangePassword = true` só quando: operador força (contingência, suspeita de vazamento, reset assistido) ou `now() - passwordChangedAt > PASSWORD_MAX_AGE_DAYS` (variável de ambiente; vazia = desligado).
 - Checagem no login e no guard: com a marca ativa (ou senha vencida), só `POST /auth/change-password`, `POST /auth/logout` e `GET /users/me`; demais rotas 403 `PASSWORD_CHANGE_REQUIRED`.

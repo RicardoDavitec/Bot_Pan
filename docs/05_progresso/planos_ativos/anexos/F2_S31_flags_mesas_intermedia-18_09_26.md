@@ -1,6 +1,6 @@
-# Anexo RF1 — Flags efetivas + rótulo intermedia
+# Anexo F2.S31 — Flags efetivas + rótulo intermedia
 
-> Fase **RF1** · Plano pai: `refinamento_cadastro_sigs_perfis-18_09_26-09_53.md`  
+> Fase **F2.S31** · Plano pai: `refinamento_cadastro_sigs_perfis-18_09_26-09_53.md`  
 > UAT 18/09 10:28 (Docker novo): SOS sempre na Fila 1; Header TARM só após clique no regulador; ficha Novo atendimento não importa.
 
 ## Rótulo

@@ -2,7 +2,7 @@
 
 > Criado: 01/10/2026 10:32 · Modulo: `geral` (backend + web + mobile)
 > Arquivo: `auditoria_corretiva_botpan-01_10_26-10_32.md`
-> Requisitos: `docs/01_requisitos/DOMINIO_REGRAS_NEGOCIO.md` (consolidar em S4.P1)
+> Requisitos: `docs/01_requisitos/DOMINIO_REGRAS_NEGOCIO.md` (consolidar em F2.S5.P1)
 > Evidencia: leitura integral de `panic-events.service.ts`, `auth/profile.ts`, `auth/auth.constants.ts`,
 > `panic-events/panic-event-code.ts`, `panic-event-room.rules.ts`, `panic-event-room.service.ts` (parcial),
 > `panic-events.controller.ts` (parcial), `prisma/schema.prisma` (parcial), `ARQUITETURA.md`, `README.md`,
@@ -32,9 +32,9 @@ Este plano nao foi declarado vigente. Pela SKILL `documente-o-plano`, so pode pe
 | **C**               | Apenas insumo                          | `git mv` deste plano + anexos para `docs/05_progresso/legados/`                                                                |
 
 
-> Justificativa de A: S0 contem bloqueadores que impedem o proprio ciclo de teste; S1 contem risco a vida
+> Justificativa de A: F2.S1 contem bloqueadores que impedem o proprio ciclo de teste; F2.S2 contem risco a vida
 > e exposicao de dado sensivel. Ambos precedem o refinamento de rastro OSRM, parcialmente absorvido por
-> S2.P4 e S2.P7.
+> F2.S3.P4 e S2.P7.
 
 ---
 
@@ -60,7 +60,7 @@ Governa SUG-001, SUG-030 e SUG-034.
 ## Requisitos de negocio (vinculo)
 
 - `docs/01_requisitos/` nao possui hoje documento consolidado de regras de negocio do Bot_Pan.
-- **ACAO (S4.P1):** publicar `docs/01_requisitos/DOMINIO_REGRAS_NEGOCIO.md` com RN-001..RN-041, cada uma
+- **ACAO (F2.S5.P1):** publicar `docs/01_requisitos/DOMINIO_REGRAS_NEGOCIO.md` com RN-001..RN-041, cada uma
 com arquivo e trecho de codigo de origem.
 - Nenhuma RN foi inventada.
 - `ARQUITETURA.md` descreve 4 blocos; o codigo tem 17 dominios (defasagem de ~2 geracoes).
@@ -90,12 +90,12 @@ com arquivo e trecho de codigo de origem.
 
 | Onda   | Fase | Achados                                    |
 | ------ | ---- | ------------------------------------------ |
-| Onda 0 | S0   | SUG-032, 033, 034, 035, 036                |
-| Onda 1 | S1   | SUG-001, 002, 003, 004, 014, 029, 030      |
-| Onda 2 | S2   | SUG-025, 026, 027, 031, 037, 039, 009      |
-| Onda 3 | S3   | SUG-028, 007, 012, 022, 023, 024           |
-| Onda 4 | S4   | SUG-015, 016, 017, 018, 019, 020, 021, 038 |
-| Onda 5 | S5   | Manuais por perfil                         |
+| Onda 0 | F2.S1   | SUG-032, 033, 034, 035, 036                |
+| Onda 1 | F2.S2   | SUG-001, 002, 003, 004, 014, 029, 030      |
+| Onda 2 | F2.S3   | SUG-025, 026, 027, 031, 037, 039, 009      |
+| Onda 3 | F2.S4   | SUG-028, 007, 012, 022, 023, 024           |
+| Onda 4 | F2.S5   | SUG-015, 016, 017, 018, 019, 020, 021, 038 |
+| Onda 5 | F1.S1   | Manuais por perfil                         |
 
 
 ---
@@ -107,65 +107,65 @@ com arquivo e trecho de codigo de origem.
 
 | Code  | Titulo                                         | Status | Plan ini         | Plan fim         |
 | ----- | ---------------------------------------------- | ------ | ---------------- | ---------------- |
-| S0    | Destravamento imediato                         | [x]    | 2026-10-01 11:00 | 2026-10-03 18:00 |
-| S0.P1 | Login admin negado (SUG-032)                   | [x]    | 2026-10-01 11:00 | 2026-10-01 16:00 |
-| S0.P2 | ThrottlerException no login (SUG-033)          | [x]    | 2026-10-01 16:00 | 2026-10-02 12:00 |
-| S0.P3 | Busca por similaridade (SUG-034)               | [x]    | 2026-10-02 13:00 | 2026-10-02 18:00 |
-| S0.P4 | Quota de busca x limite de vinculos (SUG-035)  | [x]    | 2026-10-03 09:00 | 2026-10-03 13:00 |
-| S0.P5 | Busca estendida ao SIGS por checkbox (SUG-036) | [x]    | 2026-10-03 13:00 | 2026-10-03 18:00 |
-| S1    | Onda 1 - Seguranca e vida                      | [x]    | 2026-10-06 09:00 | 2026-10-10 18:00 |
-| S1.P1 | Nunca recusar por relogio (SUG-001)            | [x]    | 2026-10-06 09:00 | 2026-10-06 14:00 |
-| S1.P2 | Audio autenticado (SUG-002)                    | [x]    | 2026-10-06 14:00 | 2026-10-07 18:00 |
-| S1.P3 | Host Header Injection (SUG-003)                | [x]    | 2026-10-08 09:00 | 2026-10-08 12:00 |
-| S1.P4 | Allowlist + MIME real (SUG-004)                | [x]    | 2026-10-08 13:00 | 2026-10-08 18:00 |
-| S1.P5 | Volume Docker para uploads (SUG-014)           | [x]    | 2026-10-09 09:00 | 2026-10-09 13:00 |
-| S1.P6 | accountStatus no acionamento (SUG-029)         | [x]    | 2026-10-09 13:00 | 2026-10-09 18:00 |
-| S1.P7 | publicCode atomico (SUG-030)                   | [x]    | 2026-10-10 09:00 | 2026-10-10 18:00 |
-| S2    | Onda 2 - Integridade do alerta                 | [x]    | 2026-10-13 09:00 | 2026-10-24 18:00 |
-| S2.P1 | Visualizar != reconhecer (SUG-025)             | [x]    | 2026-10-13 09:00 | 2026-10-15 18:00 |
-| S2.P2 | getNotificationStatus honesto (SUG-026)        | [x]    | 2026-10-16 09:00 | 2026-10-17 18:00 |
-| S2.P3 | IMPORTADO nao fecha a sala (SUG-027)           | [x]    | 2026-10-20 09:00 | 2026-10-21 13:00 |
-| S2.P4 | Imutabilidade da origem (SUG-031)              | [x]    | 2026-10-21 13:00 | 2026-10-22 18:00 |
-| S2.P5 | Auditoria e coerencia fisica (SUG-037)         | [x]    | 2026-10-23 09:00 | 2026-10-23 13:00 |
-| S2.P6 | Worker de escalonamento SLA (SUG-039)          | [x]    | 2026-10-23 13:00 | 2026-10-24 13:00 |
-| S2.P7 | SSE multi-replica (SUG-009)                    | [x]    | 2026-10-24 13:00 | 2026-10-24 18:00 |
-| S2.P8 | Hotfix mic + Guia Xiaomi (alarme app morto) | [x]    | 2026-10-14 12:39 | 2026-10-17 18:00 |
-| S3    | Onda 3 - Governanca e LGPD                     | [x]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
-| S3.P1 | Historico anterior ao vinculo (SUG-028)        | [x]    | 2026-10-27 09:00 | 2026-10-28 18:00 |
-| S3.P2 | Default PENDING e aprovacao (SUG-007)          | [x]    | 2026-10-29 09:00 | 2026-10-30 18:00 |
-| S3.P3 | email/cpf opcionais (SUG-012)                  | [x]    | 2026-11-03 09:00 | 2026-11-04 18:00 |
-| S3.P4 | Consentimento e retencao (SUG-022/023)         | [x]    | 2026-11-05 09:00 | 2026-11-06 18:00 |
-| S3.P5 | Auditoria com origem (SUG-024)                 | [x]    | 2026-11-07 09:00 | 2026-11-07 18:00 |
-| S4    | Onda 4 - Coerencia codigo x doc                | [x]    | 2026-11-10 09:00 | 2026-11-21 18:00 |
-| S4.P1 | Publicar DOMINIO_REGRAS_NEGOCIO.md             | [x]    | 2026-11-10 09:00 | 2026-11-12 18:00 |
-| S4.P2 | Reescrever ARQUITETURA.md                      | [x]    | 2026-11-13 09:00 | 2026-11-14 18:00 |
-| S4.P3 | recognizedAt -> acknowledgedAt (SUG-015)       | [x]    | 2026-11-17 09:00 | 2026-11-18 13:00 |
-| S4.P4 | Constantes, enums, indices (016/017/020/021)   | [x]    | 2026-11-18 13:00 | 2026-11-19 18:00 |
-| S4.P5 | Separar criacao x upload de audio (SUG-019)    | [x]    | 2026-11-20 09:00 | 2026-11-20 18:00 |
-| S4.P6 | Decisao: cuidador pode acionar? (SUG-018)      | [x]    | 2026-11-21 09:00 | 2026-11-21 18:00 |
-| S4.P7 | Termos da API em PT-BR (RN-039)                | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
-| S4.P8 | Consentimento especifico do audio (RN-014)     | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
-| S4.P9 | Operador encerra evento com aviso ao grupo     | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
-| S4.P10 | Configuracoes do painel no banco              | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
-| S5    | Onda 5 - Manuais por perfil                    | [ ]    | 2026-11-24 09:00 | 2026-12-05 18:00 |
-| S5.P1 | Manual Titular Panico                          | [ ]    | 2026-11-24 09:00 | 2026-11-26 18:00 |
-| S5.P2 | Manual Titular Saude                           | [ ]    | 2026-11-27 09:00 | 2026-11-30 18:00 |
-| S5.P3 | Manual Contato de Confianca                    | [ ]    | 2026-12-01 09:00 | 2026-12-02 13:00 |
-| S5.P4 | Manual Cuidador                                | [ ]    | 2026-12-02 13:00 | 2026-12-03 18:00 |
-| S5.P5 | Manual Operador e Admin Master                 | [ ]    | 2026-12-04 09:00 | 2026-12-05 18:00 |
-| S5.P6  | Fundacao: template, glossario, clausula, mapa fonte | [ ]    | 2026-11-24 09:00 | 2026-11-24 13:00 |
-| S5.P7  | Pipeline zero custo (MD -> HTML/PDF) e CI           | [ ]    | 2026-11-24 13:00 | 2026-11-24 17:00 |
-| S5.P8  | Kit de capturas e ilustracoes                       | [ ]    | 2026-11-25 09:00 | 2026-11-25 13:00 |
-| S5.P1  | Manual Titular Panico + cartao A5                   | [ ]    | 2026-11-25 13:00 | 2026-11-27 18:00 |
-| S5.P2  | Manual Titular Saude                                | [ ]    | 2026-11-30 09:00 | 2026-12-01 18:00 |
-| S5.P3  | Manual Contato de Confianca                         | [ ]    | 2026-12-02 09:00 | 2026-12-02 13:00 |
-| S5.P4  | Manual Cuidador                                     | [ ]    | 2026-12-02 13:00 | 2026-12-03 13:00 |
-| S5.P5  | Manual Operador e Admin Master (area restrita)      | [ ]    | 2026-12-03 13:00 | 2026-12-07 18:00 |
-| S5.P9  | Publicacao e descoberta por perfil                  | [ ]    | 2026-12-08 09:00 | 2026-12-08 13:00 |
-| S5.P11 | Ajuda contextual: catalogo ajuda.json e ancoras     | [ ]    | 2026-12-08 13:00 | 2026-12-08 17:00 |
-| S5.P12 | Ajuda contextual: icones no painel web              | [ ]    | 2026-12-09 09:00 | 2026-12-09 13:00 |
-| S5.P13 | Ajuda contextual: icones no APK (codigo)            | [ ]    | 2026-12-09 13:00 | 2026-12-09 17:00 |
-| S5.P10 | Aceite de homologacao e encerramento                | [ ]    | 2026-12-10 09:00 | 2026-12-11 18:00 |
+| F2.S1    | Destravamento imediato                         | [x]    | 2026-10-01 11:00 | 2026-10-03 18:00 |
+| F2.S1.P1 | Login admin negado (SUG-032)                   | [x]    | 2026-10-01 11:00 | 2026-10-01 16:00 |
+| F2.S1.P2 | ThrottlerException no login (SUG-033)          | [x]    | 2026-10-01 16:00 | 2026-10-02 12:00 |
+| F2.S1.P3 | Busca por similaridade (SUG-034)               | [x]    | 2026-10-02 13:00 | 2026-10-02 18:00 |
+| F2.S1.P4 | Quota de busca x limite de vinculos (SUG-035)  | [x]    | 2026-10-03 09:00 | 2026-10-03 13:00 |
+| F2.S1.P5 | Busca estendida ao SIGS por checkbox (SUG-036) | [x]    | 2026-10-03 13:00 | 2026-10-03 18:00 |
+| F2.S2    | Onda 1 - Seguranca e vida                      | [x]    | 2026-10-06 09:00 | 2026-10-10 18:00 |
+| F2.S2.P1 | Nunca recusar por relogio (SUG-001)            | [x]    | 2026-10-06 09:00 | 2026-10-06 14:00 |
+| F2.S2.P2 | Audio autenticado (SUG-002)                    | [x]    | 2026-10-06 14:00 | 2026-10-07 18:00 |
+| F2.S2.P3 | Host Header Injection (SUG-003)                | [x]    | 2026-10-08 09:00 | 2026-10-08 12:00 |
+| F2.S2.P4 | Allowlist + MIME real (SUG-004)                | [x]    | 2026-10-08 13:00 | 2026-10-08 18:00 |
+| F2.S2.P5 | Volume Docker para uploads (SUG-014)           | [x]    | 2026-10-09 09:00 | 2026-10-09 13:00 |
+| F2.S2.P6 | accountStatus no acionamento (SUG-029)         | [x]    | 2026-10-09 13:00 | 2026-10-09 18:00 |
+| F2.S2.P7 | publicCode atomico (SUG-030)                   | [x]    | 2026-10-10 09:00 | 2026-10-10 18:00 |
+| F2.S3    | Onda 2 - Integridade do alerta                 | [x]    | 2026-10-13 09:00 | 2026-10-24 18:00 |
+| F2.S3.P1 | Visualizar != reconhecer (SUG-025)             | [x]    | 2026-10-13 09:00 | 2026-10-15 18:00 |
+| F2.S3.P2 | getNotificationStatus honesto (SUG-026)        | [x]    | 2026-10-16 09:00 | 2026-10-17 18:00 |
+| F2.S3.P3 | IMPORTADO nao fecha a sala (SUG-027)           | [x]    | 2026-10-20 09:00 | 2026-10-21 13:00 |
+| F2.S3.P4 | Imutabilidade da origem (SUG-031)              | [x]    | 2026-10-21 13:00 | 2026-10-22 18:00 |
+| F2.S3.P5 | Auditoria e coerencia fisica (SUG-037)         | [x]    | 2026-10-23 09:00 | 2026-10-23 13:00 |
+| F2.S3.P6 | Worker de escalonamento SLA (SUG-039)          | [x]    | 2026-10-23 13:00 | 2026-10-24 13:00 |
+| F2.S3.P7 | SSE multi-replica (SUG-009)                    | [x]    | 2026-10-24 13:00 | 2026-10-24 18:00 |
+| F2.S3.P8 | Hotfix mic + Guia Xiaomi (alarme app morto) | [x]    | 2026-10-14 12:39 | 2026-10-17 18:00 |
+| F2.S4    | Onda 3 - Governanca e LGPD                     | [x]    | 2026-10-27 09:00 | 2026-11-07 18:00 |
+| F2.S4.P1 | Historico anterior ao vinculo (SUG-028)        | [x]    | 2026-10-27 09:00 | 2026-10-28 18:00 |
+| F2.S4.P2 | Default PENDING e aprovacao (SUG-007)          | [x]    | 2026-10-29 09:00 | 2026-10-30 18:00 |
+| F2.S4.P3 | email/cpf opcionais (SUG-012)                  | [x]    | 2026-11-03 09:00 | 2026-11-04 18:00 |
+| F2.S4.P4 | Consentimento e retencao (SUG-022/023)         | [x]    | 2026-11-05 09:00 | 2026-11-06 18:00 |
+| F2.S4.P5 | Auditoria com origem (SUG-024)                 | [x]    | 2026-11-07 09:00 | 2026-11-07 18:00 |
+| F2.S5    | Onda 4 - Coerencia codigo x doc                | [x]    | 2026-11-10 09:00 | 2026-11-21 18:00 |
+| F2.S5.P1 | Publicar DOMINIO_REGRAS_NEGOCIO.md             | [x]    | 2026-11-10 09:00 | 2026-11-12 18:00 |
+| F2.S5.P2 | Reescrever ARQUITETURA.md                      | [x]    | 2026-11-13 09:00 | 2026-11-14 18:00 |
+| F2.S5.P3 | recognizedAt -> acknowledgedAt (SUG-015)       | [x]    | 2026-11-17 09:00 | 2026-11-18 13:00 |
+| F2.S5.P4 | Constantes, enums, indices (016/017/020/021)   | [x]    | 2026-11-18 13:00 | 2026-11-19 18:00 |
+| F2.S5.P5 | Separar criacao x upload de audio (SUG-019)    | [x]    | 2026-11-20 09:00 | 2026-11-20 18:00 |
+| F2.S5.P6 | Decisao: cuidador pode acionar? (SUG-018)      | [x]    | 2026-11-21 09:00 | 2026-11-21 18:00 |
+| F2.S5.P7 | Termos da API em PT-BR (RN-039)                | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
+| F2.S5.P8 | Consentimento especifico do audio (RN-014)     | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
+| F2.S5.P9 | Operador encerra evento com aviso ao grupo     | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
+| F2.S5.P10 | Configuracoes do painel no banco              | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
+| F1.S1    | Onda 5 - Manuais por perfil                    | [ ]    | 2026-11-24 09:00 | 2026-12-05 18:00 |
+| F1.S1.P1 | Manual Titular Panico                          | [ ]    | 2026-11-24 09:00 | 2026-11-26 18:00 |
+| F1.S1.P2 | Manual Titular Saude                           | [ ]    | 2026-11-27 09:00 | 2026-11-30 18:00 |
+| F1.S1.P3 | Manual Contato de Confianca                    | [ ]    | 2026-12-01 09:00 | 2026-12-02 13:00 |
+| F1.S1.P4 | Manual Cuidador                                | [ ]    | 2026-12-02 13:00 | 2026-12-03 18:00 |
+| F1.S1.P5 | Manual Operador e Admin Master                 | [ ]    | 2026-12-04 09:00 | 2026-12-05 18:00 |
+| F1.S1.P6  | Fundacao: template, glossario, clausula, mapa fonte | [ ]    | 2026-11-24 09:00 | 2026-11-24 13:00 |
+| F1.S1.P7  | Pipeline zero custo (MD -> HTML/PDF) e CI           | [ ]    | 2026-11-24 13:00 | 2026-11-24 17:00 |
+| F1.S1.P8  | Kit de capturas e ilustracoes                       | [ ]    | 2026-11-25 09:00 | 2026-11-25 13:00 |
+| F1.S1.P1  | Manual Titular Panico + cartao A5                   | [ ]    | 2026-11-25 13:00 | 2026-11-27 18:00 |
+| F1.S1.P2  | Manual Titular Saude                                | [ ]    | 2026-11-30 09:00 | 2026-12-01 18:00 |
+| F1.S1.P3  | Manual Contato de Confianca                         | [ ]    | 2026-12-02 09:00 | 2026-12-02 13:00 |
+| F1.S1.P4  | Manual Cuidador                                     | [ ]    | 2026-12-02 13:00 | 2026-12-03 13:00 |
+| F1.S1.P5  | Manual Operador e Admin Master (area restrita)      | [ ]    | 2026-12-03 13:00 | 2026-12-07 18:00 |
+| F1.S1.P9  | Publicacao e descoberta por perfil                  | [ ]    | 2026-12-08 09:00 | 2026-12-08 13:00 |
+| F1.S1.P11 | Ajuda contextual: catalogo ajuda.json e ancoras     | [ ]    | 2026-12-08 13:00 | 2026-12-08 17:00 |
+| F1.S1.P12 | Ajuda contextual: icones no painel web              | [ ]    | 2026-12-09 09:00 | 2026-12-09 13:00 |
+| F1.S1.P13 | Ajuda contextual: icones no APK (codigo)            | [ ]    | 2026-12-09 13:00 | 2026-12-09 17:00 |
+| F1.S1.P10 | Aceite de homologacao e encerramento                | [ ]    | 2026-12-10 09:00 | 2026-12-11 18:00 |
 
 ---
 
@@ -175,10 +175,10 @@ com arquivo e trecho de codigo de origem.
 
 
 
-### S0 - Destravamento imediato (bloqueadores de teste)
+### F2.S1 - Destravamento imediato (bloqueadores de teste)
 
-- [x] **S0** Destravamento imediato
-  Aceite PO 15/10/2026 14:49: S0.P5 (busca SIGS, PEND-20261013-001) OK no APK; P1..P5 concluidos.
+- [x] **F2.S1** Destravamento imediato
+  Aceite PO 15/10/2026 14:49: F2.S1.P5 (busca SIGS, PEND-20261013-001) OK no APK; P1..P5 concluidos.
   Remover os tres bloqueadores reportados em 01/10/2026 que impedem o proprio ciclo de teste: acesso ao
   painel web (`admin@admin.admin` negado e depois `ThrottlerException: Too Many Requests`) e o fluxo
   "Adicionar contato" do APK (busca sem similaridade, quota de busca bloqueando a insercao dos tres
@@ -186,14 +186,14 @@ com arquivo e trecho de codigo de origem.
   Aceite: login admin funcional em ambiente reinicializado sem bloqueio por rate limit; busca por nome
   parcial e acentuado retornando resultados; tres contatos inseriveis sem erro de quota; checkbox de busca
   SIGS operando como feature flag por usuario.
-  Detalhe: `[anexos/S0_destravamento-01_10_26.md](./anexos/S0_destravamento-01_10_26.md)`
-  - [x] **S0.P1** Login admin negado (SUG-032)
+  Detalhe: `[anexos/F2_S1_destravamento-01_10_26.md](./anexos/F2_S1_destravamento-01_10_26.md)`
+  - [x] **F2.S1.P1** Login admin negado (SUG-032)
     Criterio: diagnostico SQL conclusivo (hash, normalizacao de e-mail, accountStatus); seed idempotente;
     log interno com motivo distinto e mensagem generica ao cliente.
-  - [x] **S0.P2** ThrottlerException no login (SUG-033)
+  - [x] **F2.S1.P2** ThrottlerException no login (SUG-033)
     Criterio: `trust proxy` habilitado; tracker por `ip+email`; login bem-sucedido zera contador;
     `Retry-After` exibido na UI; limite relaxado por variavel de ambiente em dev.
-  - [x] **S0.P3** Busca por similaridade (SUG-034)
+  - [x] **F2.S1.P3** Busca por similaridade (SUG-034)
     <!-- glpi: plan_start="2026-10-13 08:00:00" plan_end="2026-10-13 18:00:00" real_start="2026-10-13 08:08:54" real_end="2026-10-13 08:09:23" temporal_source="manual" -->
     Criterio: extensoes `pg_trgm` e `unaccent` instaladas; indice GIN criado; "jose silva" encontra
     "Jose da Silva"; ranking por similaridade decrescente.
@@ -202,7 +202,7 @@ com arquivo e trecho de codigo de origem.
     `scripts/s0p3-aceite-busca-similaridade.sql`. `tsc` limpo.
     Aceite 13/10/2026 na VM067 (`scripts/deploy-s0-auditoria.sh`): SQL 6/6 ("jose silva" ->
     José da Silva 0.786, José Silva Neto 0.688; controle negativo 0 linhas) e busca no APK OK.
-  - [x] **S0.P4** Quota de busca x limite de vinculos (SUG-035)
+  - [x] **F2.S1.P4** Quota de busca x limite de vinculos (SUG-035)
     <!-- glpi: plan_start="2026-10-13 08:00:00" plan_end="2026-10-13 18:00:00" real_start="2026-10-13 08:09:40" real_end="2026-10-13 08:11:01" temporal_source="manual" -->
     Criterio: quota de busca nao impede convite nem vinculo; codigos de erro distintos; tres contatos
     inseriveis.
@@ -212,7 +212,7 @@ com arquivo e trecho de codigo de origem.
     `contacts-quota-s0p4.spec.ts`: quota esgotada nao impede convite nem vinculo e 3 contatos
     inseriveis em sequencia. Jest `src/contacts` 32/32; tsc backend limpo (erro mobile em
     `evento-salas.tsx` e pre-existente, linha SL).
-  - [x] **S0.P5** Busca estendida ao SIGS por checkbox (SUG-036)
+  - [x] **F2.S1.P5** Busca estendida ao SIGS por checkbox (SUG-036)
     <!-- glpi: plan_start="2026-10-13 08:00:00" plan_end="2026-10-13 18:00:00" real_start="2026-10-13 08:11:20" real_end="2026-10-13 08:13:59" temporal_source="manual" -->
     Criterio: flag `sigsSearchEnabled` persistida; timeout 2500 ms; circuit breaker; retorno minimizado
     (nome e CPF mascarado); `ContactSearchLog.source = 'SIGS'`.
@@ -241,13 +241,13 @@ com arquivo e trecho de codigo de origem.
     Correcao entregue 13/10/2026: `ContactsSigsSearchService` faz `op=starts` (2500 ms) e, se vazio e
     restarem >= 800 ms, `op=contains` com o orcamento restante; falha/timeout do `contains` devolve
     vazio sem contar no breaker. Spec +3 casos; jest `src/contacts` 43/43; tsc limpo. Aceite
-    (deploy + APK) adiado para o fechamento da S1 por decisao do PO: **PEND-20261013-001**.
+    (deploy + APK) adiado para o fechamento da F2.S2 por decisao do PO: **PEND-20261013-001**.
 
 
 
-### S1 - Onda 1 - Seguranca e vida
+### F2.S2 - Onda 1 - Seguranca e vida
 
-- [x] **S1** Seguranca e vida
+- [x] **F2.S2** Seguranca e vida
   Aceite PO 15/10/2026 14:49: deploy-s1 no servidor e aceite manual com o APK novo: P1..P7 OK.
   Correcoes pontuais de baixo risco de regressao e impacto maximo: deixar de recusar acionamento por
   desvio de relogio, fechar a exposicao publica do audio ambiente da vitima, eliminar Host Header
@@ -256,13 +256,13 @@ com arquivo e trecho de codigo de origem.
   Aceite: nenhum caminho de `create()` ou `createSubEvent()` retorna erro por relogio; audio inacessivel
   sem token com vinculo; `BASE_URL` obrigatoria em producao; upload de `.svg` ou `.html` rejeitado com
   415; audio sobrevive a `docker compose up --build`; titular PENDING, REJECTED ou INACTIVE recebe 403.
-  Inclui no teste de fechamento da S1 o aceite da busca SIGS da S0.P5 (**PEND-20261013-001**).
-  Estado 14/10: P1–P7 com codigo commitado (jest 225/225 na VM067). S1 fica `[~]` ate o servidor:
-  `scripts/deploy-s1-auditoria.sh` (migrations, jest, up, aceites automatizados; `S1_STRESS=1` para os
+  Inclui no teste de fechamento da F2.S2 o aceite da busca SIGS da F2.S1.P5 (**PEND-20261013-001**).
+  Estado 14/10: P1–P7 com codigo commitado (jest 225/225 na VM067). F2.S2 fica `[~]` ate o servidor:
+  `scripts/deploy-s1-auditoria.sh` (migrations, jest, up, aceites automatizados; `F2_S2_STRESS=1` para os
   50 acionamentos simultaneos da P7) e, depois, aceite manual com o APK novo (build no WSL: P2 audio
   com token, P1/P6 mensagens, PEND-20261013-001).
-  Detalhe: `[anexos/S1_seguranca_vida-01_10_26.md](./anexos/S1_seguranca_vida-01_10_26.md)`
-  - [x] **S1.P1** Nunca recusar por relogio (SUG-001)
+  Detalhe: `[anexos/F2_S2_seguranca_vida-01_10_26.md](./anexos/F2_S2_seguranca_vida-01_10_26.md)`
+  - [x] **F2.S2.P1** Nunca recusar por relogio (SUG-001)
     <!-- glpi: plan_start="2026-10-14 06:50:00" plan_end="2026-10-14 18:00:00" real_start="2026-10-14 06:50:00" real_end="2026-10-14 07:20:00" temporal_source="manual" -->
     Criterio: `capturedAt` clampado ao horario do servidor; `capturedAtDeviceRaw` e `clockSkewS`
     persistidos; auditoria `clock_skew_detected`; remocao das duas guardas que lancam excecao.
@@ -274,7 +274,7 @@ com arquivo e trecho de codigo de origem.
     `CLOCK_SKEW_TOLERANCE_S` no compose e `.env.example`. NTP: host VM067 `NTPSynchronized=yes`
     (containers herdam o relogio do kernel). Jest `src/panic-events` 21/21; tsc backend e web limpos
     (web: so erros pre-existentes de Storybook ausente localmente).
-  - [x] **S1.P2** Audio autenticado (SUG-002)
+  - [x] **F2.S2.P2** Audio autenticado (SUG-002)
     <!-- glpi: plan_start="2026-10-14 07:20:00" plan_end="2026-10-14 18:00:00" real_start="2026-10-14 07:20:00" real_end="2026-10-14 07:55:00" temporal_source="manual" -->
     Criterio: `/uploads` fora do servir estatico; `GET /panic-events/:id/audio` com verificacao de
     vinculo (titular, contato ATIVO, cuidador do HEALTH, staff, SAMU M2M); cada escuta em `AuditLog`.
@@ -282,21 +282,21 @@ com arquivo e trecho de codigo de origem.
     404; `basename` contra path traversal; auditoria `panic_audio_listened`, M2M auditado no titular
     pois `AuditLog.userId` e FK de `User`); `GET /panic-events/:id/audio` com `no-store` e `nosniff`.
     Banco guarda `audioFilename`; `audioUrl` passa a ser o caminho relativo da API (sem host, fecha a
-    parte de audio da S1.P3). Migration `20261014100000_s1p2_audio_filename` com backfill dos eventos
+    parte de audio da F2.S2.P3). Migration `20261014100000_s1p2_audio_filename` com backfill dos eventos
     antigos. Clientes: web toca via `ApiClient.requestBlob` (token no header) e o APK via
     `authenticatedAudioSource` (`expo-av` com `headers`) em `received/[id]` e `history/[id]`. APKs antigos
-    deixam de tocar audio ate o APK novo (fechamento da S1). Spec `panic-audio.service.spec.ts` (7
+    deixam de tocar audio ate o APK novo (fechamento da F2.S2). Spec `panic-audio.service.spec.ts` (7
     casos); jest `src/panic-events` + e2e 36/36; tsc backend/web/mobile sem erro novo.
-  - [x] **S1.P3** Host Header Injection (SUG-003)
+  - [x] **F2.S2.P3** Host Header Injection (SUG-003)
     <!-- glpi: plan_start="2026-10-14 07:55:00" plan_end="2026-10-14 18:00:00" real_start="2026-10-14 07:55:00" real_end="2026-10-14 08:05:00" temporal_source="manual" -->
     Criterio: `BASE_URL` como unica fonte; boot falha em producao se ausente; `X-Forwarded-Host` ignorado.
     Entrega: `common/base-url.ts` (`resolveBaseUrl`: obrigatoria em producao, exige `http(s)://`);
     `main.ts` chama no boot e liga `trust proxy` 1 (nginx do frontend; nao estava no codigo apesar
-    da S0.P2). `buildAudioUrl` ja saiu na S1.P2, entao nenhum codigo monta URL por cabecalho; spec
+    da F2.S1.P2). `buildAudioUrl` ja saiu na F2.S2.P2, entao nenhum codigo monta URL por cabecalho; spec
     varre o backend contra `x-forwarded-host`/`headers.host`. Compose repassa `BASE_URL` (padrao
     `https://api-panico.franca.sp.gov.br`); o `.env` do VM067 tem `http://localhost:3690` (vale so como
     trava de boot; ajustar para o dominio publico). Jest `src/common` 13/13; tsc limpo.
-  - [x] **S1.P4** Allowlist e MIME real (SUG-004)
+  - [x] **F2.S2.P4** Allowlist e MIME real (SUG-004)
     <!-- glpi: plan_start="2026-10-14 08:05:00" plan_end="2026-10-14 18:00:00" real_start="2026-10-14 08:05:00" real_end="2026-10-14 08:20:00" temporal_source="manual" -->
     Criterio: extensao derivada do MIME validado; nome por UUID sem herdar nada do cliente; 415 para tipo
     nao suportado; limite de 15 MB mantido.
@@ -307,7 +307,7 @@ com arquivo e trecho de codigo de origem.
     apagado. `POST` de acionamento: pelo principio da onda o socorro nunca e recusado; audio invalido
     e descartado (arquivo apagado, log) e o evento e criado sem audio. Limite de 15 MB segue 413 pelo
     multer nos dois. Spec `audio-upload.spec.ts` (5 casos); jest `src/panic-events` + e2e 41/41.
-  - [x] **S1.P5** Volume Docker para uploads (SUG-014)
+  - [x] **F2.S2.P5** Volume Docker para uploads (SUG-014)
     <!-- glpi: plan_start="2026-10-14 08:20:00" plan_end="2026-10-14 18:00:00" real_start="2026-10-14 08:20:00" real_end="2026-10-14 08:35:00" temporal_source="manual" -->
     Criterio: volume nomeado em `docker-compose.yml`; teste de restart preservando o arquivo; politica de
     retencao documentada.
@@ -319,8 +319,8 @@ com arquivo e trecho de codigo de origem.
     `AudioRetentionWorkerService` verifica a cada 6 h, apaga o arquivo, zera `audioFilename`/`audioUrl`
     e audita `panic_audio_purged` no titular do evento (FK de `AuditLog.userId`); lotes de 200; nao
     roda em `NODE_ENV=test`. Spec `audio-retention.worker.spec.ts` (3 casos); jest 44/44. Teste de
-    restart preservando arquivo: no fechamento da S1, no servidor (script de deploy).
-  - [x] **S1.P6** accountStatus no acionamento (SUG-029)
+    restart preservando arquivo: no fechamento da F2.S2, no servidor (script de deploy).
+  - [x] **F2.S2.P6** accountStatus no acionamento (SUG-029)
     <!-- glpi: plan_start="2026-10-14 08:35:00" plan_end="2026-10-14 18:00:00" real_start="2026-10-14 08:35:00" real_end="2026-10-14 08:55:00" temporal_source="manual" -->
     Criterio: `canTriggerOwnAlert` exige ACTIVE; `JwtAuthGuard` valida status globalmente; refresh tokens
     revogados ao desativar ou rejeitar conta.
@@ -332,7 +332,7 @@ com arquivo e trecho de codigo de origem.
     PENDING/REJECTED/INACTIVE a cada requisicao; o guard vira a segunda camada explicita. Refresh tokens
     apagados em `updateAccountStatus` e `update` quando o status vai para REJECTED ou INACTIVE.
     Specs: matriz de perfis (+3), guard (+5), acionamento PENDING/REJECTED/INACTIVE (+3); jest 217/217.
-  - [x] **S1.P7** publicCode atomico (SUG-030)
+  - [x] **F2.S2.P7** publicCode atomico (SUG-030)
     <!-- glpi: plan_start="2026-10-14 08:55:00" plan_end="2026-10-14 18:00:00" real_start="2026-10-14 08:55:00" real_end="2026-10-14 09:25:00" temporal_source="manual" -->
     Criterio: tabela `panic_code_counter` com UPSERT atomico; retry em `P2002` na criacao; fallback
     irrecusavel; teste de 50 acionamentos simultaneos sem 500 e sem duplicata.
@@ -348,28 +348,28 @@ com arquivo e trecho de codigo de origem.
 
 
 
-### S2 - Onda 2 - Integridade do alerta
+### F2.S3 - Onda 2 - Integridade do alerta
 
-- [x] **S2** Integridade do alerta
+- [x] **F2.S3** Integridade do alerta
   Aceite PO 15/10/2026 14:49: P3 (sala em IMPORTADO) e P7 (SSE multi-replica) OK; com o aceite de
-  15/10 (P1, P2, P4, P5, P6) e P8 fechado (medicao Xiaomi em PEND-20261015-002), S2 concluida.
+  15/10 (P1, P2, P4, P5, P6) e P8 fechado (medicao Xiaomi em PEND-20261015-002), F2.S3 concluida.
   Corrigir a cadeia logica que hoje pode marcar um evento como atendido sem que ninguem o atenda: separar
   visualizacao de reconhecimento, tratar `REJECTED`, dizer a verdade a vitima sobre a entrega das
   notificacoes, impedir que a importacao pelo SAMU silencie a sala, preservar a coordenada de origem do
   acionamento e ativar o worker de escalonamento por SLA que a modelagem ja preve.
   Aceite: abrir a tela nao altera `status`; `REJECTED` sem outro reconhecimento devolve o evento a OPEN e
   escala; `getNotificationStatus` reflete `panicNotificationLog`; sala escrevivel em IMPORTADO; campos
-  `trigger*` imutaveis; alerta sem reconhecimento em 60 s escala ao operador; **S2.P8** fecha hotfix de
+  `trigger*` imutaveis; alerta sem reconhecimento em 60 s escala ao operador; **F2.S3.P8** fecha hotfix de
   mic + guia Xiaomi/Poco (alarme com app morto — fatia absorvida do plano OEM).
-  Detalhe: `[anexos/S2_integridade_alerta-01_10_26.md](./anexos/S2_integridade_alerta-01_10_26.md)` ·
-  OEM S2.P8: `[anexos/OEM_alarme_background-14_10_26.md](./anexos/OEM_alarme_background-14_10_26.md)`
+  Detalhe: `[anexos/F2_S3_integridade_alerta-01_10_26.md](./anexos/F2_S3_integridade_alerta-01_10_26.md)` ·
+  OEM F2.S3.P8: `[anexos/OEM_alarme_background-14_10_26.md](./anexos/OEM_alarme_background-14_10_26.md)`
   Estado 15/10: P1–P7 `[x]` (codigo, jest 263/263); P8 `[~]`. Fecha `[x]` apos
   `scripts/deploy-s2-auditoria.sh` no servidor, APK do WSL e baseline Poco F5. SLA do contato = config
   do painel (90 s PANIC / 180 s HEALTH), nao 60 s. Sessao:
   [SESSAO_2026-10-15_s2_integridade_alerta_codigo.md](../geral/SESSAO_2026-10-15_s2_integridade_alerta_codigo.md).
   Aceite 15/10 (deploy-s2 ok no servidor; APK no Poco F5): P1, P2, P4, P5, P6 OK; P3 e P7 sem teste
   ainda (SAMU e queda de rede do painel); P8 falhou: alarme nao toca com app fechado (ver P8).
-  - [x] **S2.P1** Visualizar != reconhecer (SUG-025)
+  - [x] **F2.S3.P1** Visualizar != reconhecer (SUG-025)
     <!-- glpi: plan_start="2026-10-15 08:02:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:02:00" real_end="2026-10-15 08:05:00" temporal_source="manual" -->
     Criterio: `markAsRead` nao toca `status`, grava `firstViewedAt`; `acknowledgeAlert` e autoridade unica
     sobre ACKNOWLEDGED; `REJECTED` sem outro ack rebaixa para OPEN e escala ao operador.
@@ -386,7 +386,7 @@ com arquivo e trecho de codigo de origem.
     estou ciente" marcava ACKNOWLEDGED). Painel: "Visualizado hh:mm · NAO RECONHECIDO" / "Reconhecido
     hh:mm" na sidebar ao vivo (o `PainelEventos.tsx` do anexo nao existe). Spec
     `panic-ack-semantics.spec.ts` (7 casos); jest 232/232; tsc backend/web/mobile sem erro novo.
-  - [x] **S2.P2** getNotificationStatus honesto (SUG-026)
+  - [x] **F2.S3.P2** getNotificationStatus honesto (SUG-026)
     <!-- glpi: plan_start="2026-10-15 08:05:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:05:00" real_end="2026-10-15 08:08:00" temporal_source="manual" -->
     Criterio: `received: true` literal removido; `deliveryStatus` derivado dos logs; UI mostra falha por
     canal e orienta ligar 190 ou 192.
@@ -399,7 +399,7 @@ com arquivo e trecho de codigo de origem.
     X" (vermelho) no status do acionamento, historico e contatos; se ninguem foi avisado, botao "LIGAR
     190 AGORA" (192 em HEALTH; modo discreto: "Falar com o atendimento"). Spec
     `notification-delivery.spec.ts` (7 casos); `npm run test:libs` 12/12; tsc sem erro novo.
-  - [x] **S2.P3** IMPORTADO nao fecha a sala (SUG-027)
+  - [x] **F2.S3.P3** IMPORTADO nao fecha a sala (SUG-027)
     <!-- glpi: plan_start="2026-10-15 08:08:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:08:00" real_end="2026-10-15 08:09:38" temporal_source="manual" -->
     Criterio: eixo `samuStatus` separado de `status`; `canWriteRoom` aceita IN_PROGRESS; `listRooms`
     ajustado; `markImportedBySamu` nunca rebaixa ACKNOWLEDGED.
@@ -409,7 +409,7 @@ com arquivo e trecho de codigo de origem.
     `listRooms`. `markImportedBySamu` grava so `samuStatus` + protocolo; OPEN sobe para ACKNOWLEDGED;
     nunca escreve `status` IMPORTADO. Recusa de contato nao reabre evento ja importado pelo SAMU.
     Spec `panic-samu-import.spec.ts` (3 casos). Janela pos-fechamento (SUG-013) fica fora deste P.
-  - [x] **S2.P4** Imutabilidade da origem (SUG-031)
+  - [x] **F2.S3.P4** Imutabilidade da origem (SUG-031)
     <!-- glpi: plan_start="2026-10-15 08:10:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:10:00" real_end="2026-10-15 08:11:30" temporal_source="manual" -->
     Criterio: `triggerLatitude`, `triggerLongitude`, `triggerCapturedAt` e `triggerAddress*` nunca
     atualizados; `last*` para posicao corrente; endereco de origem preservado.
@@ -422,7 +422,7 @@ com arquivo e trecho de codigo de origem.
     `sub_event=0` copia o topo; rastreados usam a auditoria `*_event_created` (5 de 47); sem prova
     fica NULL (nao inventar origem). Dry-run com ROLLBACK no banco: 47 rastros reparados, 347 origens.
     Painel: linha "Origem" no mapa quando a vitima se deslocou. Spec +2 casos; tsc ok.
-  - [x] **S2.P5** Auditoria e coerencia fisica no rastreio (SUG-037)
+  - [x] **F2.S3.P5** Auditoria e coerencia fisica no rastreio (SUG-037)
     <!-- glpi: plan_start="2026-10-15 08:11:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:11:00" real_end="2026-10-15 08:13:09" temporal_source="manual" -->
     Criterio: `createSubEvent` chama `auditService`; ponto com velocidade implicita acima de 200 km/h
     gravado com flag `suspect` e sinalizado no painel.
@@ -431,7 +431,7 @@ com arquivo e trecho de codigo de origem.
     `createSubEvent` audita `panic_event_location_updated` (best-effort) com ponto, velocidade e
     `clockSkewS`. Painel: ponto suspeito fica fora da linha do mapa e a janela mostra "N ponto(s)
     suspeito(s)". Spec `geo-coherence.spec.ts` (5 casos); jest 249/249; tsc backend/web ok.
-  - [x] **S2.P6** Worker de escalonamento SLA (SUG-039)
+  - [x] **F2.S3.P6** Worker de escalonamento SLA (SUG-039)
     <!-- glpi: plan_start="2026-10-15 08:13:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:13:00" real_end="2026-10-15 08:15:05" temporal_source="manual" -->
     Criterio: cron a cada 15 s; backoff exponencial; escalonamento contato -> operador -> 192;
     `panicEscalationLog` alimentado com `stage` e `slaSeconds`.
@@ -442,10 +442,10 @@ com arquivo e trecho de codigo de origem.
     segue); em `SLA_OPERATOR_ACK_S` (180 s) `EMERGENCY_NUMBER`: push "ligue 190" (PANIC) / "192" (HEALTH)
     aos contatos que nao recusaram e texto neutro ao titular (agressor pode ver a tela). Falha grava
     FAILED e retenta com 2*2^n s ate 5 vezes. Eventos com mais de `ESCALATION_MAX_AGE_S` (1 h) nao
-    escalam (os 49 OPEN de teste do S1 nao disparam). Corrigido de quebra: a ligacao de voz so era
+    escalam (os 49 OPEN de teste do F2.S2 nao disparam). Corrigido de quebra: a ligacao de voz so era
     avaliada no mesmo ciclo do `SLA_DUE` e nunca disparava depois. `sendEntries` devolve quantas
     mensagens o Expo aceitou. Spec `escalation-policy.spec.ts` (9 casos).
-  - [x] **S2.P7** SSE multi-replica (SUG-009)
+  - [x] **F2.S3.P7** SSE multi-replica (SUG-009)
     <!-- glpi: plan_start="2026-10-15 08:15:00" plan_end="2026-10-15 18:00:00" real_start="2026-10-15 08:15:00" real_end="2026-10-15 08:17:39" temporal_source="manual" -->
     Criterio: barramento `LISTEN/NOTIFY` do PostgreSQL ou Redis Pub/Sub; `Last-Event-ID`; polling de
     reconciliacao de 30 s no painel.
@@ -461,8 +461,8 @@ com arquivo e trecho de codigo de origem.
     qualquer usuario autenticado (titular via todos os eventos com CPF); agora `@Roles('OPERADOR',
     'ADMIN_MASTER')` + `events:read` (APK nao usa o stream). SQL validado no banco com ROLLBACK.
     Spec `live-event-bus.spec.ts` (5 casos); jest 263/263; tsc backend/web ok.
-  - [x] **S2.P8** Hotfix mic + Guia Xiaomi (alarme do contato com app morto)
-    Decisao PO 14/10/2026: **B parcial** — absorver S0 + Guia Xiaomi aqui; restante OEM fica na Linha 6
+  - [x] **F2.S3.P8** Hotfix mic + Guia Xiaomi (alarme do contato com app morto)
+    Decisao PO 14/10/2026: **B parcial** — absorver F2.S1 + Guia Xiaomi aqui; restante OEM fica na Linha 6
     concorrente [`protecao_oem_alarme_background-14_10_26-11_51.md`](./protecao_oem_alarme_background-14_10_26-11_51.md).
     Aceite: (1) `requestMicrophonePermission` com `denied` retorna `false` e alerta; (2) bootstrap de
     background sem unhandled rejection; (3) baseline Poco F5 documentada no anexo OEM; (4) tela/guia
@@ -497,21 +497,22 @@ com arquivo e trecho de codigo de origem.
       **Push restaurado 15/10 10:59:** chave Android restrita a Apps Android (FC:97 + 71:F3); a chave
       do servidor (`xaAo`, editada por engano) voltou para IP `170.231.100.200` + Directions/Geocoding.
       Tokens de hugojunqueira e glaucia registrados; 8 acionamentos com `EXPO_RESPONSE` recibo `ok`
-      (FCM aceitou) e `EXPO_ESCALATION` (S2.P6) disparado. Alarme ainda so com app ativo: agora e
+      (FCM aceitou) e `EXPO_ESCALATION` (F2.S3.P6) disparado. Alarme ainda so com app ativo: agora e
       a camada OEM (MIUI encerra o app ao arrastar dos recentes) — medir com logcat `c2dm`/`CANCELLED`.
       Resposta por SMS ("Estou indo...") **nao existe** no sistema: o SMS e so de ida ("Abra o app"),
-      sem webhook de entrada Twilio. Funcionalidade nova, fora da S2 (decisao do PO).
+      sem webhook de entrada Twilio. Funcionalidade nova, fora da F2.S3 (decisao do PO).
       **Fechamento 15/10 (PO):** hotfix, guia e push restaurado entregues; alarme com app fechado no Xiaomi
-      segue em **PEND-20261015-002**; resposta por SMS em **PEND-20261015-001**. Proxima linha: S3 e S4,
-      pausa antes de S5 para rebuild completo e testes.
+      segue em **PEND-20261015-002**; resposta por SMS em **PEND-20261015-001**. Proxima linha: F2.S4 e F2.S5,
+      pausa antes de F1.S1 para rebuild completo e testes.
     Detalhe: [`anexos/OEM_alarme_background-14_10_26.md`](./anexos/OEM_alarme_background-14_10_26.md)
-    <!-- glpi: code="S2.P8" plan_start="2026-10-14 12:39" plan_end="2026-10-17 18:00" -->
+    <!-- glpi-legacy: was="S2.P8" -->
+    <!-- glpi: code="F2.S3.P8" plan_start="2026-10-14 12:39" plan_end="2026-10-17 18:00" -->
 
 
 
-### S3 - Onda 3 - Governanca, privacidade e LGPD
+### F2.S4 - Onda 3 - Governanca, privacidade e LGPD
 
-- [x] **S3** Governanca, privacidade e LGPD
+- [x] **F2.S4** Governanca, privacidade e LGPD
   Aceite 15/10/2026 14:42: `deploy-s3s4-auditoria.sh` no servidor sem falhas (20 checagens OK) e teste manual
   do PO com APK novo e painel: P1..P5 operacionais.
   Fechar o vazamento retroativo de historico e de dado sensivel para contatos recem-vinculados, instituir
@@ -520,16 +521,17 @@ com arquivo e trecho de codigo de origem.
   Aceite: contato acessa somente eventos posteriores ao aceite do vinculo; `cpf` e `email` fora do payload
   destinado a contato; conta nova nasce PENDING com `approvedById`; campos de consentimento populados;
   expurgo automatizado de `ContactSearchLog`.
-  Detalhe: `[anexos/S3_governanca_lgpd-01_10_26.md](./anexos/S3_governanca_lgpd-01_10_26.md)`
-  - [x] **S3.P1** Historico anterior ao vinculo (SUG-028)
+  Detalhe: `[anexos/F2_S4_governanca_lgpd-01_10_26.md](./anexos/F2_S4_governanca_lgpd-01_10_26.md)`
+  - [x] **F2.S4.P1** Historico anterior ao vinculo (SUG-028)
     Criterio: filtro `createdAt >= acceptedAt`; `contactFacingSelect` sem `cpf` e sem `email`; paginacao.
     Entregue 15/10: `contactFacingSelect` (user id/name/phone) em lista, detalhe e cuidador;
     `findContactReceived` filtra por vinculo `createdAt >= acceptedAt ?? createdAt` (RN-041, `contactAccessSince`);
     `findReceivedOne` (e co-contatos) responde 404 a evento anterior ao aceite; `GET /panic-events/received`
     com `?limit=` (50, teto 100) e `?before=ISO`, resposta segue array (APK antigo compativel).
     Banco: 5 vinculos ATIVO, todos com `accepted_at`. Spec `received-history.spec.ts` (6 casos).
-    <!-- glpi: code="S3.P1" plan_start="2026-10-15 11:25" plan_end="2026-10-15 11:28" -->
-  - [x] **S3.P2** Default PENDING e trilha de aprovacao (SUG-007)
+    <!-- glpi-legacy: was="S3.P1" -->
+    <!-- glpi: code="F2.S4.P1" plan_start="2026-10-15 11:25" plan_end="2026-10-15 11:28" -->
+  - [x] **F2.S4.P2** Default PENDING e trilha de aprovacao (SUG-007)
     Criterio: `accountStatus @default(PENDING)`; `approvedById` e `approvedAt`; ACTIVE apenas por
     ASSISTED_PANEL ou aprovacao de staff.
     Entregue 15/10: `@default(PENDING)` + `approvedById` (FK SetNull), `approvedAt`, `rejectedReason`
@@ -539,8 +541,9 @@ com arquivo e trecho de codigo de origem.
     pulava a moderacao); so a politica `autoApprovePanicSignup` (PO) ativa, auditada `account_auto_approved`.
     `PATCH /users/:id/status` aceita `rejectedReason`. Cuidador assistido grava aprovador.
     Spec `account-approval.spec.ts` (7 casos); jest 276/276; SQL validado com ROLLBACK.
-    <!-- glpi: code="S3.P2" plan_start="2026-10-15 11:29" plan_end="2026-10-15 11:30" -->
-  - [x] **S3.P3** email e cpf opcionais (SUG-012)
+    <!-- glpi-legacy: was="S3.P2" -->
+    <!-- glpi: code="F2.S4.P2" plan_start="2026-10-15 11:29" plan_end="2026-10-15 11:30" -->
+  - [x] **F2.S4.P3** email e cpf opcionais (SUG-012)
     Criterio: campos `String?` com unicidade parcial `WHERE ... IS NOT NULL`; `phone` como identificador
     alternativo; CPF exigido so para TITULAR.
     Entregue 15/10: `email`/`cpf` `String?` (UNIQUE do Postgres aceita varios NULL) + `user_email_lower_uk`
@@ -551,8 +554,9 @@ com arquivo e trecho de codigo de origem.
     nao autentica). DTOs register/users/cuidador com e-mail e CPF opcionais. Web: listas null-safe, login
     "E-mail, CPF ou telefone"; APK: campo de login "E-mail, CPF ou celular" (vale no proximo APK).
     Spec `identity.spec.ts` (7 casos); jest 283/283; tsc backend/web ok; SQL validado com ROLLBACK.
-    <!-- glpi: code="S3.P3" plan_start="2026-10-15 11:31" plan_end="2026-10-15 11:34" -->
-  - [x] **S3.P4** Consentimento e retencao (SUG-022/023)
+    <!-- glpi-legacy: was="S3.P3" -->
+    <!-- glpi: code="F2.S4.P3" plan_start="2026-10-15 11:31" plan_end="2026-10-15 11:34" -->
+  - [x] **F2.S4.P4** Consentimento e retencao (SUG-022/023)
     Criterio: `consentVersion`, `consentAt`, `consentIp`, `dataRetentionUntil`, `anonymizedAt`; job de
     expurgo de `ContactSearchLog` e de audios vencidos.
     Entregue 15/10: `consentVersion`, `consentAt`, `consentIp`, `dataRetentionUntil`, `anonymizedAt` em User
@@ -560,50 +564,53 @@ com arquivo e trecho de codigo de origem.
     envia `TERMS_VERSION='2026-10'` (checkbox ja existente) e o servidor grava versao, data e IP
     (`privacy/consent.ts`, `common/request-origin.ts`); mesma versao nao regrava. `PrivacyModule` com
     `DataRetentionWorkerService`: expurgo de `ContactSearchLog` apos `SEARCH_LOG_RETENTION_DAYS` (90) a cada
-    6 h; audio vencido segue no `AudioRetentionWorkerService` (S1.P5). `dataRetentionUntil`/`anonymizedAt`
+    6 h; audio vencido segue no `AudioRetentionWorkerService` (F2.S2.P5). `dataRetentionUntil`/`anonymizedAt`
     ficam como marcos para o processo de anonimizacao do RIPD (sem job ainda). Banco: 8 buscas, 0 vencidas.
     Spec `privacy.spec.ts` (5 casos); jest 288/288; SQL validado com ROLLBACK.
-    <!-- glpi: code="S3.P4" plan_start="2026-10-15 11:34" plan_end="2026-10-15 11:36" -->
-  - [x] **S3.P5** Auditoria com origem (SUG-024)
+    <!-- glpi-legacy: was="S3.P4" -->
+    <!-- glpi: code="F2.S4.P4" plan_start="2026-10-15 11:34" plan_end="2026-10-15 11:36" -->
+  - [x] **F2.S4.P5** Auditoria com origem (SUG-024)
     Criterio: `ip`, `userAgent` e `requestId` em `AuditLog`, propagados do middleware.
     Entregue 15/10: `AuditLog.ip`, `userAgent`, `requestId` (+ indice; migration `20261015160000_s3p5_audit_origin`).
     `common/request-context.ts` (AsyncLocalStorage) aberto pelo `requestIdMiddleware` existente (x-request-id
     truncado em 100); `auditOrigin()` em `AuditService.create` e nas 11 escritas diretas (contatos, auth,
     recuperacao). Workers gravam sem origem. Contexto validado atraves do body-parser com 3 requisicoes
     concorrentes. Spec `audit-origin.spec.ts` (3 casos, inclui varredura das escritas); jest 291/291.
-    <!-- glpi: code="S3.P5" plan_start="2026-10-15 11:36" plan_end="2026-10-15 11:37" -->
+    <!-- glpi-legacy: was="S3.P5" -->
+    <!-- glpi: code="F2.S4.P5" plan_start="2026-10-15 11:36" plan_end="2026-10-15 11:37" -->
 
 
 
-### S4 - Onda 4 - Coerencia codigo x documentacao
+### F2.S5 - Onda 4 - Coerencia codigo x documentacao
 
-- [x] **S4** Coerencia codigo x documentacao
+- [x] **F2.S5** Coerencia codigo x documentacao
   Aceite 15/10/2026 14:42: `deploy-s3s4-auditoria.sh` no servidor sem falhas e teste manual do PO:
   P1..P10 operacionais (inclui P7..P10, decisoes do PO de 15/10).
   Transformar as RN extraidas do codigo em fonte de verdade unica, reescrever a arquitetura para os 17
   dominios reais, padronizar nomenclatura e eliminar numeros magicos e tipos divergentes.
   Aceite: `DOMINIO_REGRAS_NEGOCIO.md` publicado e referenciado pelos testes; `ARQUITETURA.md` cobrindo
   salas, cuidadores, estacoes e SIGS; `recognizedAt` renomeado; `Station.service` como enum.
-  Detalhe: `[anexos/S4_coerencia_doc-01_10_26.md](./anexos/S4_coerencia_doc-01_10_26.md)`
-  - [x] **S4.P1** Publicar DOMINIO_REGRAS_NEGOCIO.md
+  Detalhe: `[anexos/F2_S5_coerencia_doc-01_10_26.md](./anexos/F2_S5_coerencia_doc-01_10_26.md)`
+  - [x] **F2.S5.P1** Publicar DOMINIO_REGRAS_NEGOCIO.md
     Criterio: RN-001..RN-041 com arquivo e trecho de origem; revisado pelo professor Ricardo.
         - `docs/01_requisitos/DOMINIO_REGRAS_NEGOCIO.md`: RN-001..RN-041 por dominio, cada regra com origem no codigo, trecho e teste; RN-006 revisada por S4.P6.
         - Indice em `docs/01_requisitos/README.md`.
-        <!-- glpi: code=S4.P1 plan_start=2026-10-15T11:30 plan_end=2026-10-15T11:55 -->
-  - [x] **S4.P2** Reescrever ARQUITETURA.md
+        <!-- glpi: code=F2.S5.P1 plan_start=2026-10-15T11:30 plan_end=2026-10-15T11:55 -->
+  - [x] **F2.S5.P2** Reescrever ARQUITETURA.md
     Criterio: 17 dominios documentados, incluindo salas, cuidadores, estacoes, SIGS e app-releases.
         - `docs/02_arquitetura/ARQUITETURA.md` reescrito a partir do codigo: dominios do backend, diagrama de componentes, fluxo do alerta, seguranca, dados/retencao LGPD, web, mobile, deploy e lacunas conhecidas.
-        - Ja reflete S3 (aprovacao, identidade opcional, consentimento, origem na auditoria) e S4.P3..P6.
-        <!-- glpi: code=S4.P2 plan_start=2026-10-15T11:30 plan_end=2026-10-15T11:55 -->
-  - [x] **S4.P3** recognizedAt para acknowledgedAt (SUG-015)
+        - Ja reflete F2.S4 (aprovacao, identidade opcional, consentimento, origem na auditoria) e S4.P3..P6.
+        <!-- glpi: code=F2.S5.P2 plan_start=2026-10-15T11:30 plan_end=2026-10-15T11:55 -->
+  - [x] **F2.S5.P3** recognizedAt para acknowledgedAt (SUG-015)
     Criterio: migration com alias temporario; web e mobile atualizados; nenhuma referencia remanescente.
     Entregue 15/10: colunas `recognized_at`/`recognized_by_id` renomeadas para `acknowledged_at`/`acknowledged_by_id`
     (migration `20261015170000_s4p3_acknowledged_at`; 401 eventos, 128 reconhecidos preservados) + visao estreita
-    temporaria `panic_event_recognized_compat` (so id e as 2 colunas, para SQL avulso; remover na S5). Prisma,
+    temporaria `panic_event_recognized_compat` (so id e as 2 colunas, para SQL avulso; remover na F1.S1). Prisma,
     `panic-events.service.ts`, spec e web (`live-events-types.ts`, `group-live-events.ts`) usam `acknowledgedAt`;
     APK nao lia o campo. Nenhuma referencia remanescente ao campo (sobram so nomes de classe CSS de UI).
-    <!-- glpi: code="S4.P3" plan_start="2026-10-15 11:37" plan_end="2026-10-15 11:39" -->
-  - [x] **S4.P4** Constantes, enums e indices (SUG-016/017/020/021)
+    <!-- glpi-legacy: was="S4.P3" -->
+    <!-- glpi: code="F2.S5.P3" plan_start="2026-10-15 11:37" plan_end="2026-10-15 11:39" -->
+  - [x] **F2.S5.P4** Constantes, enums e indices (SUG-016/017/020/021)
     Criterio: `PANIC_AUDIO_DURATION_S` em config; `Station.service` como enum; unicidade de
     `Device.deviceIdentifier` conferida; campo `source` no ponto de rastro.
     Entregue 15/10: `config/panic.config.ts` com `PANIC_AUDIO_DURATION_S` (30) e `HEALTH_AUDIO_DURATION_S` (45) por
@@ -614,8 +621,9 @@ com arquivo e trecho de codigo de origem.
     como OFFLINE_SYNC. Ponto atrasado (capturedAt anterior a posicao corrente) entra no rastro mas **nao move**
     a posicao do evento (o operador nao corre para onde a vitima estava ha horas).
     Spec `trail-source.spec.ts` (4 casos); jest 295/295; SQL validado com ROLLBACK.
-    <!-- glpi: code="S4.P4" plan_start="2026-10-15 11:39" plan_end="2026-10-15 11:41" -->
-  - [x] **S4.P5** Separar criacao x upload de audio (SUG-019)
+    <!-- glpi-legacy: was="S4.P4" -->
+    <!-- glpi: code="F2.S5.P4" plan_start="2026-10-15 11:39" plan_end="2026-10-15 11:41" -->
+  - [x] **F2.S5.P5** Separar criacao x upload de audio (SUG-019)
     Criterio: `POST /panic-events` em JSON e `POST /panic-events/:id/audio` em multipart; alerta criado
     antes do upload para nao depender de rede boa.
     Entregue 15/10: o APK ja criava o alerta em JSON e mandava o audio depois (PATCH), mas falha de upload
@@ -624,57 +632,58 @@ com arquivo e trecho de codigo de origem.
     APK antigo: nunca recusar alerta por formato). APK: `lib/panic-audio-queue.ts` (fila persistente,
     reenvio ao voltar a rede ou ao abrir o app, ate 8 tentativas) e upload via POST.
     Spec `audio-upload-route.spec.ts` (4 casos); jest 299/299; tsc mobile sem erro novo (14 preexistentes).
-    <!-- glpi: code="S4.P5" plan_start="2026-10-15 11:41" plan_end="2026-10-15 11:43" -->
-  - [x] **S4.P6** Decisao: cuidador pode acionar? (SUG-018)
+    <!-- glpi-legacy: was="S4.P5" -->
+    <!-- glpi: code="F2.S5.P5" plan_start="2026-10-15 11:41" plan_end="2026-10-15 11:43" -->
+  - [x] **F2.S5.P6** Decisao: cuidador pode acionar? (SUG-018)
     Criterio: decisao registrada; se afirmativa, modelar `triggeredByUserId` distinto de `userId`.
         - Decisao PO 15/10/2026: **sim**, cuidador vinculado aciona SAUDE e PANICO em nome do titular que cuida (RN-006 revisada).
         - `PanicEvent.triggered_by_user_id`/`triggered_by_role` (migration `20261015190000_s4p6_triggered_by`, backfill = dono); `user_id` segue sendo a vitima.
         - `POST /panic-events` aceita `onBehalfOfUserId`: exige cuidador ACTIVE + vinculo `caregiverHealthUser` + titular apto; nunca CAMOUFLAGE; perfil de saude do aparelho do cuidador ignorado.
         - Cuidador que acionou pode mandar sub-eventos/audio do evento; web mostra "Acionado por"; mobile: `CaregiverTriggerAlert` na aba SAMU do cuidador.
         - Spec `caregiver-trigger.spec.ts` (7 casos); jest 306/306.
-        <!-- glpi: code=S4.P6 plan_start=2026-10-15T11:40 plan_end=2026-10-15T11:50 -->
+        <!-- glpi: code=F2.S5.P6 plan_start=2026-10-15T11:40 plan_end=2026-10-15T11:50 -->
 
-  - [x] **S4.P7** Termos da API em PT-BR (RN-039)
+  - [x] **F2.S5.P7** Termos da API em PT-BR (RN-039)
     Criterio: decisao PO 15/10 — termos aceitos e regras em portugues brasileiro; ingles segue aceito por compatibilidade.
     - Glossarios em `common/termos-ptbr.ts` (tipo de evento, modo, risco, servico, resposta do contato) + decorator `TermoPtBr` antes do `@IsIn`: aceita PT-BR com ou sem acento, caixa, espaco ou hifen; ingles segue aceito; mensagem de erro lista os termos em portugues.
     - Aplicado em CreatePanicEvent, AcknowledgeAlert, SyncDevice, RequestSamuSos, Register, CreateUser, UpdateUser; servico de eventos usa os mesmos glossarios. RN-039 reescrita.
     - Spec `termos-ptbr.spec.ts` (ValidationPipe real); jest 311/311.
-    <!-- glpi: code=S4.P7 plan_start=2026-10-15T13:10 plan_end=2026-10-15T13:15 -->
-  - [x] **S4.P8** Consentimento especifico do audio (RN-014)
+    <!-- glpi: code=F2.S5.P7 plan_start=2026-10-15T13:10 plan_end=2026-10-15T13:15 -->
+  - [x] **F2.S5.P8** Consentimento especifico do audio (RN-014)
     Criterio: decisao PO 15/10 — gravar audio exige consentimento proprio, versionado e revogavel; sem ele o APK nao grava e o backend recusa o upload (o alerta nunca e recusado).
     - `User.audio_consent_version/at/ip/revoked_at` (migration `20261015200000_s4p8_audio_consent`); `PUT /auth/me/audio-consent` concede/revoga e audita `AUDIO_CONSENT_GRANTED/REVOKED`; versao `AUDIO_CONSENT_VERSION` (padrao `2026-10-audio`).
     - Sem consentimento: `POST|PATCH /panic-events/:id/audio` -> 403 e apaga o arquivo; audio multipart na criacao e descartado e o alerta segue (nunca recusa socorro).
     - APK: pergunta uma vez ao titular, interruptor no Perfil, nao liga microfone sem consentimento. APK antigo perde o audio ate o titular consentir no APK novo.
     - RN-014 reescrita; specs `audio-consent.spec.ts` + `audio-upload-route.spec.ts` (consentimento); jest 315/315; tsc mobile sem erro novo.
-    <!-- glpi: code=S4.P8 plan_start=2026-10-15T13:15 plan_end=2026-10-15T13:25 -->
-  - [x] **S4.P9** Operador encerra evento com aviso ao grupo
+    <!-- glpi: code=F2.S5.P8 plan_start=2026-10-15T13:15 plan_end=2026-10-15T13:25 -->
+  - [x] **F2.S5.P9** Operador encerra evento com aviso ao grupo
     Criterio: decisao PO 15/10 — operador encerra apos tentativa frustrada com titular, contatos e cuidadores do grupo, ou contato efetivo com qualquer um deles, ou 2 h sem atividade interativa; o encerramento envia SMS e e-mail ao grupo.
     - Tabela `panic_event_contact_attempt` (ATENDEU/NAO_ATENDEU por membro) + `PanicEvent.closed_by_id/close_reason/close_note/close_notified_at` (migration `20261015210000_s4p9_operator_close`, enums em PT-BR).
     - `GET /panic-events/:id/operator-close` (grupo = titular + contatos ATIVO + cuidadores, tentativas, ultima atividade, motivos liberados); `POST :id/contact-attempts`; `POST :id/operator-close` (TENTATIVA_FRUSTRADA | CONTATO_EFETIVO | INATIVIDADE) so OPERADOR/ADMIN_MASTER.
     - Inatividade = sem acionamento, rastro, sala, leitura ou resposta ha `operatorCloseInactivityMinutes` (padrao 120, Configuracoes). Encerramento avisa todo o grupo por SMS e e-mail (titular com texto neutro), audita e atualiza o painel ao vivo.
     - Painel: botao "Encerrar selecionado" + modal com o grupo, botoes Atendeu/Nao atendeu, motivo e observacao. RN-042 criada.
     - Spec `operator-close.spec.ts` (8 casos); jest 323/323; tsc web sem erro novo.
-    <!-- glpi: code=S4.P9 plan_start=2026-10-15T13:17 plan_end=2026-10-15T13:30 -->
-  - [x] **S4.P10** Configuracoes do painel no banco
+    <!-- glpi: code=F2.S5.P9 plan_start=2026-10-15T13:17 plan_end=2026-10-15T13:30 -->
+  - [x] **F2.S5.P10** Configuracoes do painel no banco
     Criterio: decisao PO 15/10 — configuracoes do painel gravadas no banco (sobrevivem a rebuild), com autor e data da alteracao.
     - Tabelas `app_setting` (chave, valor, updated_at, updated_by_id) e `user_panel_preference` (alarme sonoro/visual por operador), migration `20261015220000_s4p10_app_settings_db`.
     - `ConfigAdminService` unico (`AdminConfigModule` global): cache do banco, releitura a cada 30 s (`APP_SETTINGS_REFRESH_MS`), semeia chaves faltantes; gravacao audita `app_settings_updated` (de/para) com autor; `GET /admin/config/history`; `GET/PUT /admin/config/me`.
-    - Workers de escalonamento e de lembrete de push deixam de ler o arquivo do disco. Painel: alarme do operador lido/gravado no servidor; campo da janela de inatividade (S4.P9).
+    - Workers de escalonamento e de lembrete de push deixam de ler o arquivo do disco. Painel: alarme do operador lido/gravado no servidor; campo da janela de inatividade (F2.S5.P9).
     - Deploy copia o `app-settings.json` do conteiner em uso para `app_setting` antes da troca. Constatado: o arquivo em producao foi recriado com padroes no rebuild de 15/10.
     - Spec `config-db.spec.ts` (7 casos); jest 330/330; tsc web sem erro novo.
-    <!-- glpi: code=S4.P10 plan_start=2026-10-15T13:20 plan_end=2026-10-15T13:30 -->
+    <!-- glpi: code=F2.S5.P10 plan_start=2026-10-15T13:20 plan_end=2026-10-15T13:30 -->
 
 
 
-### S5 - Onda 5 - Manual de usuario segmentado
+### F1.S1 - Onda 5 - Manual de usuario segmentado
 
-- [ ] **S5** Manual de usuario segmentado
+- [ ] **F1.S1** Manual de usuario segmentado
   Publicar cinco manuais (um por perfil) a partir de fonte unica Markdown em
   `docs/07_doc_academica/manuais/`, com saidas HTML (leitura principal) e PDF A4/A5, distribuidos por
   perfil: publicos (Portal de Download, Sobre, menu Ajuda e APK) e restrito (Operador, area autenticada),
   mais cartao A5 para o cadastro assistido. Publicados em fase de homologacao com clausula padrao e canal
   de feedback. Inclui fundacao de ajuda contextual (icones "?" nas telas criticas), alimentada pelos
-  proprios manuais. Escreve apenas o comportamento real apos S1-S4 e declara o que ainda nao existe
+  proprios manuais. Escreve apenas o comportamento real apos F2.S2-F2.S5 e declara o que ainda nao existe
   (PEND-20261015-001, PEND-20261015-002, PEND-20261013-001).
   Aceite: cinco manuais em Linguagem Simples, telas anotadas com dados ficticios e secao "Se nao funcionar"
   (190/192); clausula de homologacao em todo manual; cada afirmacao com fonte; build em um comando;
@@ -683,68 +692,82 @@ com arquivo e trecho de codigo de origem.
   Decisoes D1-D10 (15-16/10/2026) registradas no anexo. Cobertura total de ajuda contextual: pendencia
   futura. Ordem: P6 -> P7 -> P8 -> P1..P5 -> P9 -> P11 -> P12/P13 -> P10 (P6-P13 acrescentados para nao
   renumerar P1-P5).
-  Detalhe: `[anexos/S5_manuais_usuario-01_10_26.md](./anexos/S5_manuais_usuario-01_10_26.md)`
-  <!-- glpi: code="S5" plan_start="2026-11-24 09:00" plan_end="2026-12-11 18:00" -->
-  - [ ] **S5.P6** Fundacao: template, glossario, clausula e mapa de fontes
+  Detalhe: `[anexos/F1_S1_manuais_usuario-01_10_26.md](./anexos/F1_S1_manuais_usuario-01_10_26.md)`
+  <!-- glpi-legacy: was="S5" -->
+    <!-- glpi: code="F1.S1" plan_start="2026-11-24 09:00" plan_end="2026-12-11 18:00" -->
+  - [ ] **F1.S1.P6** Fundacao: template, glossario, clausula e mapa de fontes
     Criterio: pasta `docs/07_doc_academica/manuais/` criada e protegida contra sobrescrita pelo
     `atualizar-kit`; template com frontmatter (perfil, versao do manual, versao minima do app, RN citadas,
     revisor, status `homologacao`); clausula padrao; glossario; `_fontes.md` (afirmacao -> arquivo/trecho);
     skills `estilo-ricardo-david` e `revisar-docs` lidas.
-    <!-- glpi: code="S5.P6" plan_start="2026-11-24 09:00" plan_end="2026-11-24 13:00" -->
-  - [ ] **S5.P7** Pipeline zero custo e CI
+    <!-- glpi-legacy: was="S5.P6" -->
+    <!-- glpi: code="F1.S1.P6" plan_start="2026-11-24 09:00" plan_end="2026-11-24 13:00" -->
+  - [ ] **F1.S1.P7** Pipeline zero custo e CI
     Criterio: `scripts/build-manuais.sh` gera HTML, PDF A4/A5 e `index.json` em um comando; markdownlint,
     Vale e lychee no CI; roda local (WSL); sem servico pago; saida gitignored.
-    <!-- glpi: code="S5.P7" plan_start="2026-11-24 13:00" plan_end="2026-11-24 17:00" -->
-  - [ ] **S5.P8** Kit de capturas e ilustracoes
+    <!-- glpi-legacy: was="S5.P7" -->
+    <!-- glpi: code="F1.S1.P7" plan_start="2026-11-24 13:00" plan_end="2026-11-24 17:00" -->
+  - [ ] **F1.S1.P8** Kit de capturas e ilustracoes
     Criterio: manifesto `capturas.yml`; Playwright (painel) e adb (APK no Poco F5) com dados ficticios;
     callouts numerados, texto alternativo, modo discreto capturado; nenhum dado real.
-    <!-- glpi: code="S5.P8" plan_start="2026-11-25 09:00" plan_end="2026-11-25 13:00" -->
-  - [ ] **S5.P1** Manual Titular Panico + cartao A5
+    <!-- glpi-legacy: was="S5.P8" -->
+    <!-- glpi: code="F1.S1.P8" plan_start="2026-11-25 09:00" plan_end="2026-11-25 13:00" -->
+  - [ ] **F1.S1.P1** Manual Titular Panico + cartao A5
     Criterio: acionamento normal e camuflado; o que acontece apos apertar; ler "Avisado" / "Nao
-    conseguimos avisar" e ligar 190; consentimento do audio (S4.P8); conta em analise; relogio do aparelho;
+    conseguimos avisar" e ligar 190; consentimento do audio (F2.S5.P8); conta em analise; relogio do aparelho;
     cartao A5 discreto com QR; 7 secoes obrigatorias; blocos `ajuda:` marcados.
-    <!-- glpi: code="S5.P1" plan_start="2026-11-25 13:00" plan_end="2026-11-27 18:00" -->
-  - [ ] **S5.P2** Manual Titular Saude
+    <!-- glpi-legacy: was="S5.P1" -->
+    <!-- glpi: code="F1.S1.P1" plan_start="2026-11-25 13:00" plan_end="2026-11-27 18:00" -->
+  - [ ] **F1.S1.P2** Manual Titular Saude
     Criterio: perfil de risco, modo saude no aparelho, vinculo SIGS, fluxo SAMU e protocolo, audio de 45 s e
     consentimento, cartao de bolso, blocos `ajuda:`.
-    <!-- glpi: code="S5.P2" plan_start="2026-11-30 09:00" plan_end="2026-12-01 18:00" -->
-  - [ ] **S5.P3** Manual Contato de Confianca
+    <!-- glpi-legacy: was="S5.P2" -->
+    <!-- glpi: code="F1.S1.P2" plan_start="2026-11-30 09:00" plan_end="2026-12-01 18:00" -->
+  - [ ] **F1.S1.P3** Manual Contato de Confianca
     Criterio: visualizar != reconhecer; "Estou indo ajudar" / "Nao posso atender agora"; limites do que se
     ve (RN-041); aviso de encerramento (RN-042); 1 pagina; blocos `ajuda:`.
-    <!-- glpi: code="S5.P3" plan_start="2026-12-02 09:00" plan_end="2026-12-02 13:00" -->
-  - [ ] **S5.P4** Manual Cuidador
-    Criterio: vinculo com assistido, escopo HEALTH, acionar em nome do titular (S4.P6), agenda e mensagens
+    <!-- glpi-legacy: was="S5.P3" -->
+    <!-- glpi: code="F1.S1.P3" plan_start="2026-12-02 09:00" plan_end="2026-12-02 13:00" -->
+  - [ ] **F1.S1.P4** Manual Cuidador
+    Criterio: vinculo com assistido, escopo HEALTH, acionar em nome do titular (F2.S5.P6), agenda e mensagens
     diretas; RN-037 conferida contra RN-006 revisada.
-    <!-- glpi: code="S5.P4" plan_start="2026-12-02 13:00" plan_end="2026-12-03 13:00" -->
-  - [ ] **S5.P5** Manual Operador e Admin Master (area restrita)
-    Criterio: fila, reconhecimento, sala, importacao SAMU, escalonamento (S2.P6), encerramento com aviso ao
-    grupo (S4.P9), configuracoes no banco (S4.P10), estacoes, aprovacao de contas (S3.P2) e auditoria;
+    <!-- glpi-legacy: was="S5.P4" -->
+    <!-- glpi: code="F1.S1.P4" plan_start="2026-12-02 13:00" plan_end="2026-12-03 13:00" -->
+  - [ ] **F1.S1.P5** Manual Operador e Admin Master (area restrita)
+    Criterio: fila, reconhecimento, sala, importacao SAMU, escalonamento (F2.S3.P6), encerramento com aviso ao
+    grupo (F2.S5.P9), configuracoes no banco (F2.S5.P10), estacoes, aprovacao de contas (F2.S4.P2) e auditoria;
     servido apenas a OPERADOR/ADMIN_MASTER.
-    <!-- glpi: code="S5.P5" plan_start="2026-12-03 13:00" plan_end="2026-12-07 18:00" -->
-  - [ ] **S5.P9** Publicacao e descoberta por perfil
+    <!-- glpi-legacy: was="S5.P5" -->
+    <!-- glpi: code="F1.S1.P5" plan_start="2026-12-03 13:00" plan_end="2026-12-07 18:00" -->
+  - [ ] **F1.S1.P9** Publicacao e descoberta por perfil
     Criterio: Portal e Sobre leem `index.json`; pagina "Ajuda e Manuais" com cartoes por perfil; menu Ajuda
     abre o manual do perfil logado (web e APK); link no e-mail de aprovacao; Operador em rota autenticada;
     publicos sem `noindex` com titulos neutros; canal de feedback ({{URL_CANAL_FEEDBACK}}) confirmado ou
     registrado como pendencia; deploy-web.
-    <!-- glpi: code="S5.P9" plan_start="2026-12-08 09:00" plan_end="2026-12-08 13:00" -->
-  - [ ] **S5.P11** Ajuda contextual: catalogo e ancoras
+    <!-- glpi-legacy: was="S5.P9" -->
+    <!-- glpi: code="F1.S1.P9" plan_start="2026-12-08 09:00" plan_end="2026-12-08 13:00" -->
+  - [ ] **F1.S1.P11** Ajuda contextual: catalogo e ancoras
     Criterio: extracao dos blocos `<!-- ajuda: id -->` gera `ajuda.json` (id, texto curto, perfil, manual,
     ancora); ancoras estaveis testadas pelo lychee; contrato do catalogo documentado no anexo.
-    <!-- glpi: code="S5.P11" plan_start="2026-12-08 13:00" plan_end="2026-12-08 17:00" -->
-  - [ ] **S5.P12** Ajuda contextual: icones no painel web
+    <!-- glpi-legacy: was="S5.P11" -->
+    <!-- glpi: code="F1.S1.P11" plan_start="2026-12-08 13:00" plan_end="2026-12-08 17:00" -->
+  - [ ] **F1.S1.P12** Ajuda contextual: icones no painel web
     Criterio: componente `AjudaIcone` acessivel (teclado, leitor de tela, foco); 6 telas prioritarias;
     link "Saiba mais" na ancora; nenhuma tela de acionamento afetada.
-    <!-- glpi: code="S5.P12" plan_start="2026-12-09 09:00" plan_end="2026-12-09 13:00" -->
-  - [ ] **S5.P13** Ajuda contextual: icones no APK (codigo)
+    <!-- glpi-legacy: was="S5.P12" -->
+    <!-- glpi: code="F1.S1.P12" plan_start="2026-12-09 09:00" plan_end="2026-12-09 13:00" -->
+  - [ ] **F1.S1.P13** Ajuda contextual: icones no APK (codigo)
     Criterio: componente equivalente, texto embutido offline; ausente da tela de acionamento; neutro/oculto
     no modo camuflado; commit pronto, aceite no proximo build do APK.
-    <!-- glpi: code="S5.P13" plan_start="2026-12-09 13:00" plan_end="2026-12-09 17:00" -->
-  - [ ] **S5.P10** Aceite de homologacao e encerramento
+    <!-- glpi-legacy: was="S5.P13" -->
+    <!-- glpi: code="F1.S1.P13" plan_start="2026-12-09 13:00" plan_end="2026-12-09 17:00" -->
+  - [ ] **F1.S1.P10** Aceite de homologacao e encerramento
     Criterio: clausula presente em todos os formatos; link "Sugerir correcao" operante; axe/pa11y e veraPDF
     sem erro grave; revisao de privacidade dos materiais publicos; leitura de teste por perfil (>= 1);
     `revisar-docs`; `planos_ativos/README.md` atualizado; pendencia de cobertura total de ajuda registrada
     (`inserir-pendencia`); `encerrar-sessao`.
-    <!-- glpi: code="S5.P10" plan_start="2026-12-10 09:00" plan_end="2026-12-11 18:00" -->
+    <!-- glpi-legacy: was="S5.P10" -->
+    <!-- glpi: code="F1.S1.P10" plan_start="2026-12-10 09:00" plan_end="2026-12-11 18:00" -->
 
 
 ---

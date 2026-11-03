@@ -1,11 +1,10 @@
 # Anexo — Matriz PWA paliativo, roteamento e aceitacao
 
 > Anexo do plano `pwa_paliativo_pre_ios-28_10_26-11_21.md` (Linha 9).
-> **Status S0.P1:** `CONGELADO` em 28/10/2026 11:45 (America/Sao_Paulo).
-> Alterar so com nota de revisao + aceite PO; nao expandir capacidades no meio de S1–S4.
+> **Status F1.S2.P1:** `CONGELADO` em 28/10/2026 11:45 (America/Sao_Paulo).
+> Alterar so com nota de revisao + aceite PO; nao expandir capacidades no meio de F2.S101–S4.
 
 ## 1. Matriz de capacidades (MVP) — congelada
-
 
 | Capacidade | Android APK | iOS PWA | Desktop / incomum PWA |
 |------------|-------------|---------|------------------------|
@@ -14,7 +13,7 @@
 | Disparo PANIC (foreground) | Sim | Sim (aba/PWA aberta) | Sim (aba aberta) |
 | Encerrar evento (titular) | Sim | Sim | Sim |
 | Contato: ver alerta + acknowledge | Sim | Sim (se PWA aberta / push ok) | Sim se aberto |
-| Convite / aceite contato | Sim | Sim (MVP S2.P4) | Sim |
+| Convite / aceite contato | Sim | Sim (MVP F2.S102.P4) | Sim |
 | GPS no disparo | Sim + background tasks | Best-effort (permissao + foreground) | Best-effort |
 | Audio ~30 s | Sim | Best-effort (`getUserMedia`) | Best-effort |
 | Push acordando aparelho | Expo/FCM + OEM | Web Push **parcial** (PWA instalada) | Fraco / n/a |
@@ -26,7 +25,7 @@
 
 ## 2. Roteamento na instalacao (`/portal/app`)
 
-### Deteccao (congelada S0.P3)
+### Deteccao (congelada F1.S2.P3)
 
 | Sinal | Destino default |
 |-------|-----------------|
@@ -39,20 +38,19 @@
 Codigo: `apps/web/src/lib/install-target.ts` (`detectInstallTarget`).  
 Teste automatico: `npm run test:install-target` em `apps/web`.
 
-### Override obrigatorio (UI em S3)
+### Override obrigatorio (UI em F2.S103)
 
 - Botao/link **Baixar APK (Android)** sempre visivel (ou no `<details>` em iOS).
 - Botao/link **Usar no navegador / Abrir PWA** sempre visivel no Android (smoke / preferencia).
 - Preferencia opcional em `localStorage` (`installTargetOverride`) — chave `INSTALL_TARGET_OVERRIDE_KEY`.
 
-### Copy de ciencia (congelado S0.P2 — UI)
+### Copy de ciencia (congelado F1.S2.P2 — UI)
 
-Fonte: `docs/01_requisitos/GAP_PWA_CLIENTE_WEB.md`. Ajuste fino de tom so em S5.P2 (manuais).
+Fonte: `docs/01_requisitos/GAP_PWA_CLIENTE_WEB.md`. Ajuste fino de tom so em F4.S1.P2 (manuais).
 
 > No iPhone e em outros aparelhos sem o aplicativo Android, voce usa a versao web (PWA). Ela permite pedir socorro e responder alertas com o navegador aberto ou com o atalho na tela inicial. Recursos de protecao avancada (alarme com o app fechado, configuracoes do fabricante) existem **somente no aplicativo Android (APK)**.
 
-## 3. Checklist de homologacao (S5.P1)
-
+## 3. Checklist de homologacao (F4.S1.P1)
 
 | # | Cenario | Criterio Passou |
 |---|---------|-----------------|

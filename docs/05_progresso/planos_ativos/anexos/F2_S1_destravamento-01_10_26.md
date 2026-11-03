@@ -1,6 +1,6 @@
-# S0 - Destravamento imediato (bloqueadores de teste)
+# F2.S1 - Destravamento imediato (bloqueadores de teste)
 
-> Anexo do plano `auditoria_corretiva_botpan-01_10_26-10_32.md` - fase S0
+> Anexo do plano `auditoria_corretiva_botpan-01_10_26-10_32.md` - fase F2.S1
 > Achados reportados em teste manual de 01/10/2026.
 
 ## SUG-032 - Login `admin@admin.admin` negado apos reinicializacao do painel

@@ -1,10 +1,10 @@
-# S3 - Onda 3 - Governanca, privacidade e LGPD
+# F2.S4 - Onda 3 - Governanca, privacidade e LGPD
 
 > Achados: SUG-028, SUG-007, SUG-012, SUG-022, SUG-023, SUG-024
 
 ---
 
-## S3.P1 - SUG-028 - Contato novo recebe o arquivo historico completo da vitima
+## F2.S4.P1 - SUG-028 - Contato novo recebe o arquivo historico completo da vitima
 
 **Severidade:** CRITICA · **Evidencia:** `findContactReceived` em `panic-events.service.ts`
 
@@ -92,7 +92,7 @@ const vinculo = await this.prisma.emergencyContact.findFirst({
 
 ---
 
-## S3.P2 - SUG-007 - `accountStatus @default(ACTIVE)` contradiz o fluxo de moderacao
+## F2.S4.P2 - SUG-007 - `accountStatus @default(ACTIVE)` contradiz o fluxo de moderacao
 
 Existem `PENDING`, `REJECTED`, `signupJustification` e `RegistrationSource.SELF_REGISTERED` - ou seja,
 **ha** fluxo de aprovacao. Mas o *default* do banco entrega conta **ativa**. Somado a SUG-029, o vetor e:
@@ -119,7 +119,7 @@ private statusInicial(source: RegistrationSource, actor?: ProfileUser) {
 
 ---
 
-## S3.P3 - SUG-012 - `email` e `cpf` obrigatorios travam o cadastro assistido
+## F2.S4.P3 - SUG-012 - `email` e `cpf` obrigatorios travam o cadastro assistido
 
 Casos reais que **quebram** hoje: contato idoso sem e-mail; mae e filha com o mesmo e-mail; vitima que nao
 sabe o CPF do contato; pessoa em situacao de rua sem documentacao.
@@ -147,7 +147,7 @@ ALTER TABLE "User" ADD CONSTRAINT user_titular_cpf_ck
 
 ---
 
-## S3.P4 - SUG-022 e SUG-023 - Consentimento, retencao e expurgo
+## F2.S4.P4 - SUG-022 e SUG-023 - Consentimento, retencao e expurgo
 
 ```prisma
 model User {
@@ -177,7 +177,7 @@ executivo.
 
 ---
 
-## S3.P5 - SUG-024 - Auditoria sem origem da requisicao
+## F2.S4.P5 - SUG-024 - Auditoria sem origem da requisicao
 
 ```prisma
 model AuditLog {

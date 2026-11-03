@@ -1,15 +1,15 @@
 # Anexo — Protecao OEM e alarme em background
 
 > Anexo do plano `protecao_oem_alarme_background-14_10_26-11_51.md`
-> Tambem referencia da Auditoria **S2.P8** (hotfix + Guia Xiaomi).
+> Tambem referencia da Auditoria **F2.S122.P8** (hotfix + Guia Xiaomi).
 > Fonte bruta: `docs/05_progresso/pendencias/Diagnostico_OEM_alarme_background_2026-10-14.md`
 
 ## Decisao 14/10/2026 (hibrido)
 
 | Escopo | Onde vive |
 |--------|-----------|
-| S0 (mic, catch, baseline) + Guia Xiaomi MVP | Auditoria **S2.P8** (linha vigente) |
-| Obs, OemSettings, protection-state, FSI fail-loud, FGS, heartbeat, multi-OEM | Linha 6 concorrente (plano OEM S1–S3) |
+| F2.S120 (mic, catch, baseline) + Guia Xiaomi MVP | Auditoria **F2.S122.P8** (linha vigente) |
+| Obs, OemSettings, protection-state, FSI fail-loud, FGS, heartbeat, multi-OEM | Linha 6 concorrente (plano OEM F2.S121–F2.S123) |
 
 ## Principio
 
@@ -19,12 +19,12 @@
 ## Arquitetura (6 camadas — entregar por onda)
 
 ```text
- L1 Deteccao        → fabricante, marca, modelo, API, GMS?          (S1)
- L2 Perfis OEM      → JSON embutido (+ gancho remoto)               (S2.P1)
- L3 Estado          → OK | FALTA | NAO_VERIFICAVEL                  (S2.P3)
- L4 Acoes nativas   → OemSettings (Kotlin, padrao Overlay)          (S2.P2)
- L5 Interface       → guia + banner + Testar protecao               (S2.P4)
- L6 Observabilidade → log local, ExitInfo, heartbeat                (S1 + S3.P3)
+ L1 Deteccao        → fabricante, marca, modelo, API, GMS?          (F2.S121)
+ L2 Perfis OEM      → JSON embutido (+ gancho remoto)               (F2.S122.P1)
+ L3 Estado          → OK | FALTA | NAO_VERIFICAVEL                  (F2.S122.P3)
+ L4 Acoes nativas   → OemSettings (Kotlin, padrao Overlay)          (F2.S122.P2)
+ L5 Interface       → guia + banner + Testar protecao               (F2.S122.P4)
+ L6 Observabilidade → log local, ExitInfo, heartbeat                (F2.S121 + F2.S123.P3)
 ```
 
 Cada camada tem teste proprio. Falha em L4 nao derruba L3 (item vira NAO_VERIFICAVEL + "Ja fiz").
@@ -69,9 +69,9 @@ Pedir **uma por vez**, a partir de tela dedicada — nunca no `import` de `regis
 | Sem GPS FG/BG | Alerta sai sem posicao / sem rastro; painel sinaliza |
 | Sem microfone | Alerta sai sem audio; loga permissao |
 | Sem FSI | Notificacao na bandeja; UI pede toque; banner "protecao incompleta" |
-| Sem autostart OEM | Banner + guia; heartbeat detecta morte silenciosa (S3) |
+| Sem autostart OEM | Banner + guia; heartbeat detecta morte silenciosa (F2.S123) |
 
-## S0 — Detalhe do hotfix do microfone
+## F2.S120 — Detalhe do hotfix do microfone
 
 **Bug original:** `result.status ?? granted ? 'granted' : 'denied'` — `??` antes do ternario faz qualquer `status` nao nulo virar granted.
 
@@ -114,14 +114,14 @@ Teste: mock `requestPermissionsAsync` → `{ status: 'denied', granted: false }`
 
 | Onda | Portao |
 |------|--------|
-| S0 | Mic denied → false; vitaguard compila; baseline Poco escrita |
-| S1 | 8 h background Poco com log/ExitInfo util |
-| S2 | Leigo &lt; 5 min na Poco; Testar protecao OK |
-| S3 | App morto + tela bloqueada: alerta acende na Poco e em 1 aparelho stock; Forcar parada → aviso painel |
+| F2.S120 | Mic denied → false; vitaguard compila; baseline Poco escrita |
+| F2.S121 | 8 h background Poco com log/ExitInfo util |
+| F2.S122 | Leigo &lt; 5 min na Poco; Testar protecao OK |
+| F2.S123 | App morto + tela bloqueada: alerta acende na Poco e em 1 aparelho stock; Forcar parada → aviso painel |
 
 ## Checklist manual Poco F5 (HyperOS / Android 15)
 
-Usar no aceite S0.P3 e S2.P4:
+Usar no aceite F2.S120.P3 e F2.S122.P4:
 
 - [ ] Autostart VitaGuard ligado
 - [ ] Bateria: Sem restricoes
@@ -131,12 +131,12 @@ Usar no aceite S0.P3 e S2.P4:
 - [ ] App morto (swipe recentes): alerta de teste chega?
 - [ ] Outro app em 1º plano: chega?
 - [ ] Tela bloqueada: acende / abre FSI?
-- [ ] Apos Forcar parada: so heartbeat (S3) detecta
+- [ ] Apos Forcar parada: so heartbeat (F2.S123) detecta
 
-## Baseline Poco F5 (S2.P8)
+## Baseline Poco F5 (F2.S122.P8)
 
 Roteiro fixo para medir antes e depois do guia (mesmo aparelho, mesma conta contato, alerta disparado
-pelo titular de teste). Preencher no aceite da S2 com o APK do guia instalado.
+pelo titular de teste). Preencher no aceite da F2.S122 com o APK do guia instalado.
 
 | Cenario | Antes do guia (APK vc65) | Depois do guia | Observacao |
 |---------|--------------------------|----------------|------------|
@@ -148,18 +148,18 @@ pelo titular de teste). Preencher no aceite da S2 com o APK do guia instalado.
 
 Versao HyperOS/Android, data e quem testou: ____.
 
-Guia entregue (S2.P8): tela `Protecao do aparelho` (`app/device-protection.tsx`, acesso em Permissoes
+Guia entregue (F2.S122.P8): tela `Protecao do aparelho` (`app/device-protection.tsx`, acesso em Permissoes
 de alerta). Perfil `xiaomi` (Xiaomi/Redmi/Poco): notificacoes, FSI, bateria (verificaveis), inicio
 automatico e travar nos recentes ("Ja fiz"), pop-up em segundo plano e tela de bloqueio (best-effort,
 "Ja fiz"). Perfil `generico` para os demais. `OverlayPermission.openOemSettings(kind)` tenta os
 componentes MIUI (`AutoStartManagementActivity`, `PermissionsEditorActivity`, `HiddenAppsConfigActivity`)
 com `startActivity` + `catch` e cai nos detalhes do app. "Testar protecao" agenda alarme local no canal
 `emergency-alerts-v3`; no modo discreto o texto e de lembrete de refeicao. Limite: o teste local nao
-prova a entrega do push FCM com app morto (isso e Linha 6, heartbeat S3).
+prova a entrega do push FCM com app morto (isso e Linha 6, heartbeat F2.S123).
 
-## Relacao com Auditoria S2
+## Relacao com Auditoria F2.S122
 
-| Auditoria S2 | Este plano |
+| Auditoria F2.S122 | Este plano |
 |--------------|------------|
 | Verdade do status (ACK, rejected, delivery) | Entrega fisica no aparelho |
 | SSE / SLA / origem imutavel | OEM / FSI / bateria / heartbeat |
