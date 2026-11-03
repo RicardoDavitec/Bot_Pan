@@ -2977,7 +2977,7 @@ tbody tr:last-child td { border-bottom: none; }
 }
 .pwa-main {
   flex: 1;
-  padding: 16px;
+  padding: 16px 16px 88px;
   max-width: 640px;
   width: 100%;
   margin: 0 auto;
@@ -3109,4 +3109,35 @@ tbody tr:last-child td { border-bottom: none; }
 }
 .pwa-alarm-banner p {
   margin: 0;
+}
+.pwa-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  background: #005BBB;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pwa-tabbar a,
+.pwa-tabbar a:link,
+.pwa-tabbar a:visited,
+.pwa-tabbar a:hover {
+  flex: 1;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+.pwa-tabbar a.active,
+.pwa-tabbar a.active:visited {
+  color: #ffffff;
 }

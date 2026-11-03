@@ -1,0 +1,49 @@
+import { useEffect, useState } from 'react';
+import { NavLink } from 'react-router-dom';
+import { useAuth } from '../../auth/auth-context';
+import { listMyInvites } from '../../lib/pwa-panic-api';
+import { showsAlertHome, showsReceivedAlerts, showsSupportTab } from '../../lib/profile';
+
+type Tab = { to: string; label: string; end?: boolean };
+
+/** Barra inferior no padrao do APK. Chat entra na F2.S109. */
+export function PwaTabBar() {
+  const { user, apiClient } = useAuth();
+  const [pendingInvites, setPendingInvites] = useState(0);
+
+  useEffect(() => {
+    let cancel = false;
+    listMyInvites(apiClient)
+      .then((rows) => {
+        if (!cancel) setPendingInvites(rows.length);
+      })
+      .catch(() => {
+        if (!cancel) setPendingInvites(0);
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [apiClient]);
+
+  const tabs: Tab[] = [];
+  if (showsAlertHome(user)) tabs.push({ to: '/pwa', label: 'Saude', end: true });
+  if (showsReceivedAlerts(user)) tabs.push({ to: '/pwa/recebidos', label: 'Alerta' });
+  tabs.push({ to: '/pwa/convites', label: 'Contatos' });
+  if (showsSupportTab(user, pendingInvites)) tabs.push({ to: '/pwa/apoio', label: 'Apoio' });
+  tabs.push({ to: '/pwa/configuracoes', label: 'Configurações' });
+
+  return (
+    <nav className="pwa-tabbar" aria-label="Menu principal">
+      {tabs.map((tab) => (
+        <NavLink
+          key={tab.to}
+          to={tab.to}
+          end={tab.end}
+          className={({ isActive }) => (isActive ? 'active' : undefined)}
+        >
+          {tab.label}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}

@@ -1,6 +1,7 @@
 import { Link, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
 import { PwaAlarmWatcher } from '../components/pwa/pwa-alarm-watcher';
+import { PwaTabBar } from '../components/pwa/pwa-tab-bar';
 import { PWA_CIENCIA_LIMITACOES } from '../lib/install-target';
 
 export function PwaLayout() {
@@ -15,9 +16,6 @@ export function PwaLayout() {
         </Link>
         <div className="pwa-header-actions">
           {user && <span className="muted pwa-user">{user.name}</span>}
-          <Link to="/portal/app" className="btn btn-ghost btn-sm">
-            Instalação
-          </Link>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => void signOut()}>
             Sair
           </button>
@@ -30,6 +28,7 @@ export function PwaLayout() {
         <PwaAlarmWatcher />
         <Outlet />
       </main>
+      <PwaTabBar />
     </div>
   );
 }

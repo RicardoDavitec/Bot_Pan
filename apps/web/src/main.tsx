@@ -229,6 +229,20 @@ const router = createBrowserRouter([
                   return { Component: PwaInstallPage };
                 },
               },
+              {
+                path: 'apoio',
+                lazy: async () => {
+                  const { PwaSupportPage } = await import('./pages/pwa/pwa-support-page');
+                  return { Component: PwaSupportPage };
+                },
+              },
+              {
+                path: 'configuracoes',
+                lazy: async () => {
+                  const { PwaSettingsPage } = await import('./pages/pwa/pwa-settings-page');
+                  return { Component: PwaSettingsPage };
+                },
+              },
             ],
           },
         ],

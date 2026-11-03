@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/auth-context';
-import { canBeContact, canTriggerOwnAlert } from '../../lib/profile';
+import { canTriggerOwnAlert } from '../../lib/profile';
 import { recordBestEffortAudio } from '../../lib/pwa-audio';
 import { getBestEffortPosition } from '../../lib/pwa-geo';
 import {
@@ -17,7 +16,6 @@ import type { PwaPanicEvent } from '../../lib/pwa-panic-types';
 export function PwaHomePage() {
   const { user, apiClient } = useAuth();
   const canTrigger = canTriggerOwnAlert(user);
-  const isContact = canBeContact(user);
 
   const [active, setActive] = useState<PwaPanicEvent | null>(null);
   const [busy, setBusy] = useState(false);
@@ -144,25 +142,6 @@ export function PwaHomePage() {
         </div>
       )}
 
-      <nav className="pwa-home-nav card">
-        <h2>Atalhos</h2>
-        <ul>
-          {isContact && (
-            <li>
-              <Link to="/pwa/recebidos">Alertas recebidos</Link>
-            </li>
-          )}
-          <li>
-            <Link to="/pwa/convites">Convites</Link>
-          </li>
-          <li>
-            <Link to="/pwa/instalar">Instalar (celular, tablet ou computador)</Link>
-          </li>
-          <li>
-            <Link to="/portal/app">Instalação (APK / PWA)</Link>
-          </li>
-        </ul>
-      </nav>
     </section>
   );
 }

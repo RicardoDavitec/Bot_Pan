@@ -33,5 +33,19 @@ assert.match(css, /\.pwa-panic-btn\s*\{[^}]*border-radius:\s*50%/);
 assert.match(css, /\.pwa-panic-btn\s*\{[^}]*#dc2626/);
 assert.match(home, /pwa-panic-btn--close/);
 assert.match(home, /PÂNICO/);
+assert.doesNotMatch(home, /Atalhos/);
+
+const main = readFileSync(join(root, 'src/main.tsx'), 'utf8');
+const profile = readFileSync(join(root, 'src/lib/profile.ts'), 'utf8');
+const settings = readFileSync(join(root, 'src/pages/pwa/pwa-settings-page.tsx'), 'utf8');
+assert.match(layout, /PwaTabBar/);
+assert.match(main, /path:\s*'apoio'/);
+assert.match(main, /path:\s*'configuracoes'/);
+assert.match(css, /\.pwa-tabbar\s*\{[^}]*#005BBB/);
+assert.match(profile, /function showsAlertHome/);
+assert.match(profile, /function showsReceivedAlerts/);
+assert.match(profile, /function showsSupportTab/);
+assert.match(settings, /\/pwa\/instalar/);
+assert.doesNotMatch(layout, /portal\/app/);
 
 console.log('ok - F2.S105 casca visual PWA');
