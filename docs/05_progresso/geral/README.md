@@ -19,6 +19,7 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 
 | Data | Arquivo |
 |------|---------|
+| 2026-11-03 | [`SESSAO_2026-11-03_pwa_s105_casca.md`](SESSAO_2026-11-03_pwa_s105_casca.md) |
 | 2026-11-03 | [`SESSAO_2026-11-03_migrate_codes_retro_scan.md`](SESSAO_2026-11-03_migrate_codes_retro_scan.md) |
 | 2026-10-28 | [`SESSAO_2026-10-28_pwa_s5_vapid.md`](SESSAO_2026-10-28_pwa_s5_vapid.md) |
 | 2026-10-28 | [`SESSAO_2026-10-28_pwa_s4_install_push.md`](SESSAO_2026-10-28_pwa_s4_install_push.md) |

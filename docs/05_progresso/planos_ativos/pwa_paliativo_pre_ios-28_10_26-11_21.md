@@ -4,7 +4,7 @@
 > **Linha 9 — concorrente explicita** (decisao PO 28/10/2026 11:21, apos esclarecimento PWA ≠ AWS).
 > Nao substitui a linha vigente (Auditoria). Nao substitui IPA/App Store nativo.
 > Detalhe: [`anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md`](./anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md)
-> **Revisao PO 03/11/2026 14:59:** aproximar a PWA do APK no que o browser permite (casca visual + fluxos ja existentes na API). Matriz MVP de 28/10 permanece congelada. Extensao: [`anexos/PWA_paridade_visual_apk-03_11_26.md`](./anexos/PWA_paridade_visual_apk-03_11_26.md). Proximo: **F2.S105.P1**. Homologacao **F4.S1** espera o fim de **F2.S110**.
+> **Revisao PO 03/11/2026 14:59:** aproximar a PWA do APK no que o browser permite (casca visual + fluxos ja existentes na API). Matriz MVP de 28/10 permanece congelada. Extensao: [`anexos/PWA_paridade_visual_apk-03_11_26.md`](./anexos/PWA_paridade_visual_apk-03_11_26.md). **F2.S105 `[x]`** em 03/11/2026 15:11. Proximo: **F2.S106.P1**. Homologacao **F4.S1** espera o fim de **F2.S110**.
 
 ## Decisao de produto
 
@@ -86,7 +86,7 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 | F2.S104 | Instalacao iOS + Web Push best-effort | [x] | 2026-11-10 09:00 | 2026-11-11 18:00 |
 | F2.S104.P1 | Guia Safari “Adicionar a Tela de Inicio” | [x] | 2026-11-10 09:00 | 2026-11-10 18:00 |
 | F2.S104.P2 | Web Push opt-in (se suportado) + fallback SMS ja existente | [x] | 2026-11-11 09:00 | 2026-11-11 18:00 |
-| F2.S105 | Casca visual no padrao do APK | [~] | 2026-11-04 09:00 | 2026-11-04 18:00 |
+| F2.S105 | Casca visual no padrao do APK | [x] | 2026-11-04 09:00 | 2026-11-04 18:00 |
 | F2.S105.P1 | Contraste dos links Atalhos e Voltar | [x] | 2026-11-04 09:00 | 2026-11-04 11:00 |
 | F2.S105.P2 | Tema claro isolado na shell PWA | [x] | 2026-11-04 11:00 | 2026-11-04 13:00 |
 | F2.S105.P3 | Cabecalho azul e botao circular de panico | [x] | 2026-11-04 14:00 | 2026-11-04 16:00 |
@@ -249,11 +249,11 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 
 ### F2.S105 — Casca visual no padrao do APK
 
-- [~] **F2.S105** Casca visual no padrao do APK
+- [x] **F2.S105** Casca visual no padrao do APK
   A PWA deixa de herdar o tema escuro do painel e passa a seguir `apps/mobile/lib/theme.ts` so dentro de `.pwa-shell`. A lista “Atalhos” vira barra inferior.
   Aceite: link visitado legivel; barra com rotulos do APK; admin (`/admin`) permanece escuro.
   Detalhe: [`anexos/PWA_paridade_visual_apk-03_11_26.md`](./anexos/PWA_paridade_visual_apk-03_11_26.md)
-    <!-- glpi: code="F2.S105" plan_start="2026-11-04 09:00" plan_end="2026-11-04 18:00" real_start="2026-11-03 15:07" -->
+    <!-- glpi: code="F2.S105" plan_start="2026-11-04 09:00" plan_end="2026-11-04 18:00" real_start="2026-11-03 15:07" real_end="2026-11-03 15:11" -->
 
   - [x] **F2.S105.P1** Contraste dos links
     Criterio: `.pwa-home-nav a` e os “Voltar” das paginas PWA tem cor explicita em `:link` e `:visited` (texto claro ou, apos o P2, texto do tema claro). Sem azul/roxo padrao do navegador sobre o card.
@@ -411,7 +411,7 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 
 ## Proximo passo
 
-1. Fechar **F2.S105** (build web) e seguir para **F2.S106.P1**. **F2.S105.P1–P4** `[x]`.
+1. **F2.S106.P1** — contagem de 3 s com cancelar. **F2.S105** `[x]` (build web ok em 03/11/2026 15:11).
 2. Homologacao **F4.S1.P1** so depois de **F2.S110**. Linha vigente de producao permanece a Auditoria. O congelamento de botoes do APK fica para um ciclo do aplicativo, nao desta extensao.
 
 ## Integracao GLPI
