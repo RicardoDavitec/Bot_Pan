@@ -17,6 +17,8 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 | [`pwa_paliativo_pre_ios-28_10_26-11_21.md`](pwa_paliativo_pre_ios-28_10_26-11_21.md) | **Linha 9** — PWA paliativo: **F1.S2 + F2.S101–F2.S104 `[x]`** · proximo **F4.S1.P1** (homolog). Anexo: [`anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md`](anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md) |
 | [`anexos/`](anexos/) | Prefixo v2 `F#_S#_*` (auditoria/RF/CO/SL/PF) · `OEM_*` · `DP_*` · `PWA_*` · mapa: `docs/06_glpi/retro-scans/migrate-codes-20261103-1309.json` |
 
+**Nesta sessao (03/11/2026 14:19):** encerramento — migrate v1→v2 + retro-scan arvore F/S/P (Bot_Pan + toolkit). Sessao [`../geral/SESSAO_2026-11-03_migrate_codes_retro_scan.md`](../geral/SESSAO_2026-11-03_migrate_codes_retro_scan.md). Proximo: **F4.S1.P1** (PWA) · **F2.S3.P8** (Auditoria).
+
 **Nesta sessao (03/11/2026 13:09):** migracao codes **v1 → v2** nos planos ativos (`glpi-migrate-codes --scope=docs`). Alias `glpi-legacy: was=...`. Backup `.glpi/.backups/migrate-20261103-130938`. GLPI remoto ainda nao aplicado.
 
 **Nesta sessao (28/10/2026 16:30):** Linha 9 **S5.P1 parcial**. Reparos de convite, alarme do proprio disparo, instalacao desktop/tablet e VAPID prontos para rebuild. Sessao [`../geral/SESSAO_2026-10-28_pwa_s5_vapid.md`](../geral/SESSAO_2026-10-28_pwa_s5_vapid.md).
