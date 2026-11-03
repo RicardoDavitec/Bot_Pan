@@ -2,7 +2,8 @@
 
 > Anexo do plano `pwa_paliativo_pre_ios-28_10_26-11_21.md` (Linha 9).
 > **Status F1.S2.P1:** `CONGELADO` em 28/10/2026 11:45 (America/Sao_Paulo).
-> Alterar so com nota de revisao + aceite PO; nao expandir capacidades no meio de F2.S101–S4.
+> Alterar a tabela da secao 1 so com nota de revisao + aceite PO. A tabela abaixo **nao** foi reaberta.
+> **Revisao 03/11/2026 14:59 (PO):** extensao **F2.S105–F2.S110** (casca visual e funcoes que o browser ja alcanca). Detalhe em [`PWA_paridade_visual_apk-03_11_26.md`](./PWA_paridade_visual_apk-03_11_26.md). Homologacao **F4.S1** passou para 13/11/2026, depois dessa extensao.
 
 ## 1. Matriz de capacidades (MVP) — congelada
 
@@ -77,3 +78,16 @@ Fonte: `docs/01_requisitos/GAP_PWA_CLIENTE_WEB.md`. Ajuste fino de tom so em F4.
 - Web Push + VAPID no backend com modelo de token separado do Expo
 - Feature flag `PWA_ESSENTIAL_ENABLED` no admin
 - Telemetria de quantos usuarios iOS vs Android no portal
+
+## 6. Revisao 03/11/2026 — itens a mais no checklist F4.S1.P1
+
+A secao 3 (nove itens do MVP) continua valida. Depois de **F2.S110**, o mesmo aceite inclui:
+
+| # | Cenario | Criterio Passou |
+|---|---------|-----------------|
+| 10 | Home PWA, link ja visitado | Texto do tema, legivel; sem azul/roxo padrao do navegador |
+| 11 | Barra inferior | Rotulos do APK em branco sobre `#005BBB`; aba some se o perfil nao tiver o papel |
+| 12 | Disparo | Contagem de 3 s cancela sem criar evento; negar GPS/mic ainda dispara |
+| 13 | Admin `/admin` | Tema escuro do painel intacto |
+
+Itens 10–13 nao prometem alarme com app fechado nem bolha. Isso segue na secao 4.

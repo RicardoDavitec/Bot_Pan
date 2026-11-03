@@ -8,7 +8,7 @@ export function PwaInstallPage() {
     <section>
       <header className="page-header">
         <p>
-          <Link to="/pwa">← Voltar</Link>
+          <Link className="pwa-back" to="/pwa">← Voltar</Link>
         </p>
         <h1>Instalar e notificações</h1>
         <p className="muted">{PWA_CIENCIA_LIMITACOES}</p>

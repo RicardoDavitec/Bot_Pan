@@ -20,6 +20,7 @@ so aponta o que falta documentar em `RN-BP-*` / `DOMINIO_REGRAS_NEGOCIO.md` ante
 | GAP-PWA-04 | Ciencia do usuario | Texto rascunho no anexo | Aceitar copy UI (abaixo) ou redigir antes de S3 |
 | GAP-PWA-05 | Push web | RN-031 fala Expo/canal Android | Esclarecer: Web Push best-effort; SMS permanece; Expo/FCM do APK intacto |
 | GAP-PWA-06 | Disparo sem permissao GPS/mic | Espirito APK (nao bloquear titular) | Confirmar mesma regra na PWA (matriz ja diz) |
+| GAP-PWA-07 | Aparencia e telas a mais na PWA | Pedido PO 03/11/2026: deixar a PWA parecida com o APK no que o browser permite | Nao e RN nova. Extensao **F2.S105–F2.S110** reusa os paths do APK. OEM, FSI, bolha e app morto continuam so no APK. Formalizar em RN so se o PO pedir antes de **F4.S1** |
 
 ## Texto de ciencia do usuario (UI) — proposto S0.P2
 

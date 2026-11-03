@@ -14,10 +14,14 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 | [`protecao_oem_alarme_background-14_10_26-11_51.md`](protecao_oem_alarme_background-14_10_26-11_51.md) | **Linha 6 (concorrente explícita desde 14/10/2026)** — OEM/alarme background (**F2.S120+**, ex-S0…). Portoes Linhas 7/8. Anexo [`anexos/OEM_alarme_background-14_10_26.md`](anexos/OEM_alarme_background-14_10_26.md) |
 | [`demonstracao_panico_essencial-19_10_26-09_53.md`](demonstracao_panico_essencial-19_10_26-09_53.md) | **Linha 7** — Demo essencial: **F4.S10–F4.S11 `[x]`** · **F4.S12 `[ ]`**. Anexo: [`anexos/DP_checklist_demonstracao_panico_essencial-19_10_26.md`](anexos/DP_checklist_demonstracao_panico_essencial-19_10_26.md) |
 | [`demonstracao_panico_basico_estendida-19_10_26-08_59.md`](demonstracao_panico_basico_estendida-19_10_26-08_59.md) | **Linha 8** — Demo estendida (**F4.S20+**). Anexo: [`anexos/DP_checklist_demonstracao_panico_estendida-19_10_26.md`](anexos/DP_checklist_demonstracao_panico_estendida-19_10_26.md) |
-| [`pwa_paliativo_pre_ios-28_10_26-11_21.md`](pwa_paliativo_pre_ios-28_10_26-11_21.md) | **Linha 9** — PWA paliativo: **F1.S2 + F2.S101–F2.S104 `[x]`** · proximo **F4.S1.P1** (homolog). Anexo: [`anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md`](anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md) |
+| [`pwa_paliativo_pre_ios-28_10_26-11_21.md`](pwa_paliativo_pre_ios-28_10_26-11_21.md) | **Linha 9** — PWA paliativo: **F1.S2 + F2.S101–F2.S104 `[x]`** · **F2.S105 `[~]`** (P1 `[x]`) · proximo **F2.S105.P2**. Homolog **F4.S1** em 13/11. Anexos: [`anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md`](anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md) · [`anexos/PWA_paridade_visual_apk-03_11_26.md`](anexos/PWA_paridade_visual_apk-03_11_26.md) |
 | [`anexos/`](anexos/) | Prefixo v2 `F#_S#_*` (auditoria/RF/CO/SL/PF) · `OEM_*` · `DP_*` · `PWA_*` · mapa: `docs/06_glpi/retro-scans/migrate-codes-20261103-1309.json` |
 
-**Nesta sessao (03/11/2026 14:19):** encerramento — migrate v1→v2 + retro-scan arvore F/S/P (Bot_Pan + toolkit). Sessao [`../geral/SESSAO_2026-11-03_migrate_codes_retro_scan.md`](../geral/SESSAO_2026-11-03_migrate_codes_retro_scan.md). Proximo: **F4.S1.P1** (PWA) · **F2.S3.P8** (Auditoria).
+**Nesta sessao (03/11/2026 15:07):** **F2.S105.P1** `[x]` — contraste dos links da PWA. Proximo: **F2.S105.P2**.
+
+**Nesta sessao (03/11/2026 14:59):** Linha 9 ampliada por pedido do PO — casca visual e funcoes de browser alinhadas ao APK (**F2.S105–F2.S110**). Matriz MVP de 28/10 permanece congelada. Homolog **F4.S1** depois de **F2.S110**.
+
+**Nesta sessao (03/11/2026 14:19):** encerramento — migrate v1→v2 + retro-scan arvore F/S/P (Bot_Pan + toolkit). Sessao [`../geral/SESSAO_2026-11-03_migrate_codes_retro_scan.md`](../geral/SESSAO_2026-11-03_migrate_codes_retro_scan.md). Proximo da Auditoria: **F2.S3.P8**.
 
 **Nesta sessao (03/11/2026 13:09):** migracao codes **v1 → v2** nos planos ativos (`glpi-migrate-codes --scope=docs`). Alias `glpi-legacy: was=...`. Backup `.glpi/.backups/migrate-20261103-130938`. GLPI remoto ainda nao aplicado.
 

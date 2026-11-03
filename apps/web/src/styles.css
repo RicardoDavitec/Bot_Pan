@@ -2954,6 +2954,27 @@ tbody tr:last-child td { border-bottom: none; }
 .pwa-home-nav li + li {
   margin-top: 8px;
 }
+.pwa-home-nav a,
+.pwa-home-nav a:link,
+.pwa-home-nav a:visited,
+.pwa-home-nav a:hover,
+.pwa-back,
+.pwa-back:link,
+.pwa-back:visited,
+.pwa-back:hover {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.pwa-home-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+}
 .pwa-panic-card {
   text-align: center;
 }

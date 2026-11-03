@@ -13,7 +13,8 @@
     "test:pwa-route": "node scripts/test-pwa-route.mjs",
     "test:pwa-panic": "node scripts/test-pwa-panic-helpers.mjs",
     "test:pwa-s4": "node scripts/test-pwa-s4.mjs",
-    "test:pwa": "npm run test:install-target && npm run test:pwa-manifest && npm run test:pwa-sw && npm run test:pwa-route && npm run test:pwa-panic && npm run test:pwa-s4",
+    "test:pwa-s105": "node scripts/test-pwa-s105.mjs",
+    "test:pwa": "npm run test:install-target && npm run test:pwa-manifest && npm run test:pwa-sw && npm run test:pwa-route && npm run test:pwa-panic && npm run test:pwa-s4 && npm run test:pwa-s105",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
