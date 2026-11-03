@@ -17,4 +17,12 @@ for (const src of [received, invites, install]) {
   assert.match(src, /className="pwa-back"/);
 }
 
+const shell = css.slice(css.indexOf('.pwa-shell {'), css.indexOf('.pwa-header {'));
+assert.match(shell, /#ffffff/);
+assert.match(shell, /#005BBB/);
+assert.match(shell, /#000000/);
+assert.match(shell, /#f8f9fa/);
+assert.match(shell, /#e0e0e0/);
+assert.match(css, /--bg:\s*#07111f/);
+
 console.log('ok - F2.S105 casca visual PWA');

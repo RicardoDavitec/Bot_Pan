@@ -2894,10 +2894,25 @@ tbody tr:last-child td { border-bottom: none; }
 
 /* ── PWA shell (Linha 9) ───────────────────────────────── */
 .pwa-shell {
+  --bg: #ffffff;
+  --bg2: #f8f9fa;
+  --panel: #f8f9fa;
+  --surface: #ffffff;
+  --border: #e0e0e0;
+  --accent: #005BBB;
+  --text: #000000;
+  --muted: #666666;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  background: #ffffff;
+  color: #000000;
+}
+.pwa-shell a,
+.pwa-shell a:link,
+.pwa-shell a:visited,
+.pwa-shell a:hover {
+  color: #005BBB;
 }
 .pwa-header {
   display: flex;
@@ -2931,7 +2946,7 @@ tbody tr:last-child td { border-bottom: none; }
   padding: 10px 16px;
   font-size: 0.85rem;
   line-height: 1.4;
-  background: #1a2332;
+  background: var(--panel);
   border-bottom: 1px solid var(--border);
   color: var(--muted);
 }
