@@ -216,6 +216,13 @@ const router = createBrowserRouter([
                 },
               },
               {
+                path: 'recebidos/:id',
+                lazy: async () => {
+                  const { PwaReceivedDetailPage } = await import('./pages/pwa/pwa-received-detail-page');
+                  return { Component: PwaReceivedDetailPage };
+                },
+              },
+              {
                 path: 'contatos',
                 lazy: async () => {
                   const { PwaContactsPage } = await import('./pages/pwa/pwa-contacts-page');

@@ -67,26 +67,31 @@ export function PwaReceivedPage() {
               {ev.eventType ?? 'PANIC'} · {ev.status} ·{' '}
               {new Date(ev.createdAt).toLocaleString('pt-BR')}
             </div>
-            {(ev.status === 'OPEN' || ev.status === 'ACKNOWLEDGED') && (
-              <div className="pwa-received-actions">
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={busyId === ev.id}
-                  onClick={() => void respond(ev.id, 'ACKNOWLEDGED')}
-                >
-                  Estou indo ajudar
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  disabled={busyId === ev.id}
-                  onClick={() => void respond(ev.id, 'REJECTED')}
-                >
-                  Não posso atender agora
-                </button>
-              </div>
-            )}
+            <div className="pwa-received-actions">
+              <Link className="btn btn-ghost btn-sm" to={`/pwa/recebidos/${ev.id}`}>
+                Abrir detalhe
+              </Link>
+              {(ev.status === 'OPEN' || ev.status === 'ACKNOWLEDGED') && (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={busyId === ev.id}
+                    onClick={() => void respond(ev.id, 'ACKNOWLEDGED')}
+                  >
+                    Estou indo ajudar
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    disabled={busyId === ev.id}
+                    onClick={() => void respond(ev.id, 'REJECTED')}
+                  >
+                    Não posso atender agora
+                  </button>
+                </>
+              )}
+            </div>
           </li>
         ))}
       </ul>

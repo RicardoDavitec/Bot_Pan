@@ -20,4 +20,17 @@ assert.match(contacts, /inviteContact|Convidar contato/);
 const invites = readFileSync(join(root, 'src/pages/pwa/pwa-invites-page.tsx'), 'utf8');
 assert.match(invites, /Navigate.*\/pwa\/contatos|to="\/pwa\/contatos"/);
 
+const support = readFileSync(join(root, 'src/pages/pwa/pwa-support-page.tsx'), 'utf8');
+assert.match(api, /listSupportLinks|\/contacts\/supporting/);
+assert.match(api, /leaveSupportLink|supporting\/\$\{id\}\/leave/);
+assert.match(support, /listSupportLinks/);
+assert.match(support, /leaveSupportLink|retireContactRole/);
+assert.match(tab, /pwa-tab-badge|pendingInvites/);
+
+const detail = readFileSync(join(root, 'src/pages/pwa/pwa-received-detail-page.tsx'), 'utf8');
+const received = readFileSync(join(root, 'src/pages/pwa/pwa-received-page.tsx'), 'utf8');
+assert.match(main, /recebidos\/:id|path:\s*'recebidos\/:id'/);
+assert.match(detail, /getReceivedEvent/);
+assert.match(received, /\/pwa\/recebidos\/\$\{/);
+
 console.log('ok - F2.S107 contatos apoio detalhe PWA');

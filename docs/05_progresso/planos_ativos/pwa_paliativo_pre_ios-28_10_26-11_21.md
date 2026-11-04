@@ -99,8 +99,8 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 | F2.S107 | Contatos, apoio e detalhe do alerta | [~] | 2026-11-06 13:00 | 2026-11-07 13:00 |
 | F2.S107.P1 | Lista de contatos | [x] | 2026-11-06 13:00 | 2026-11-06 15:00 |
 | F2.S107.P2 | Convite dentro da aba Contatos | [x] | 2026-11-06 15:00 | 2026-11-06 17:00 |
-| F2.S107.P3 | Aba Apoio e selo de convites | [ ] | 2026-11-07 09:00 | 2026-11-07 11:00 |
-| F2.S107.P4 | Detalhe do alerta recebido | [ ] | 2026-11-07 11:00 | 2026-11-07 13:00 |
+| F2.S107.P3 | Aba Apoio e selo de convites | [x] | 2026-11-07 09:00 | 2026-11-07 11:00 |
+| F2.S107.P4 | Detalhe do alerta recebido | [x] | 2026-11-07 11:00 | 2026-11-07 13:00 |
 | F2.S108 | Configuracoes e historico | [ ] | 2026-11-07 14:00 | 2026-11-10 13:00 |
 | F2.S108.P1 | Aba Configuracoes (conta, sair, ciencia) | [ ] | 2026-11-07 14:00 | 2026-11-07 16:00 |
 | F2.S108.P2 | Senha, dados pessoais e dispositivos | [ ] | 2026-11-07 16:00 | 2026-11-07 18:00 |
@@ -319,13 +319,15 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
     Cumprido: formulario + aceitar/recusar em Contatos; `/pwa/convites` → Navigate para `/pwa/contatos`.
     <!-- glpi: code="F2.S107.P2" plan_start="2026-11-06 15:00" plan_end="2026-11-06 17:00" real_start="2026-11-04 06:57" real_end="2026-11-04 06:57" -->
 
-  - [ ] **F2.S107.P3** Aba Apoio
+  - [x] **F2.S107.P3** Aba Apoio
     Criterio: `GET /contacts/supporting` e `GET /contacts/my-invites`. Selo na aba quando houver convite pendente. Deixar o papel so com o `POST` que o APK ja usa (`/contacts/supporting/:id/leave` ou retire).
-    <!-- glpi: code="F2.S107.P3" plan_start="2026-11-07 09:00" plan_end="2026-11-07 11:00" -->
+    Cumprido: `/pwa/apoio` com vinculos, leave/retire e selo na barra.
+    <!-- glpi: code="F2.S107.P3" plan_start="2026-11-07 09:00" plan_end="2026-11-07 11:00" real_start="2026-11-04 06:57" real_end="2026-11-04 06:58" -->
 
-  - [ ] **F2.S107.P4** Detalhe do alerta recebido
+  - [x] **F2.S107.P4** Detalhe do alerta recebido
     Criterio: item da lista abre `GET /panic-events/received/:id` com reconhecer / nao posso atender. A lista de `/pwa/recebidos` permanece.
-    <!-- glpi: code="F2.S107.P4" plan_start="2026-11-07 11:00" plan_end="2026-11-07 13:00" -->
+    Cumprido: `/pwa/recebidos/:id` + link Abrir detalhe na lista.
+    <!-- glpi: code="F2.S107.P4" plan_start="2026-11-07 11:00" plan_end="2026-11-07 13:00" real_start="2026-11-04 06:58" real_end="2026-11-04 06:58" -->
 
 ### F2.S108 — Configuracoes e historico
 
