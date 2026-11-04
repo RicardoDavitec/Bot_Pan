@@ -111,7 +111,7 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 | F2.S111.P2 | PWA toggle + UI disfarçada + CAMOUFLAGE | [x] | 2026-11-04 08:28 | 2026-11-04 08:28 |
 | F2.S111.P3 | Badge received/painel/APK + push Docker | [x] | 2026-11-04 08:28 | 2026-11-04 08:35 |
 | F2.S109 | Sala, modo saude e chat SAMU | [~] | 2026-11-10 14:00 | 2026-11-11 16:00 |
-| F2.S109.P1 | Rotulo e disparo de saude quando o servico ja for HEALTH/BOTH | [ ] | 2026-11-10 14:00 | 2026-11-10 16:00 |
+| F2.S109.P1 | Rotulo e disparo de saude quando o servico ja for HEALTH/BOTH | [x] | 2026-11-04 11:47 | 2026-11-04 11:55 |
 | F2.S109.P2 | Lista de salas e abrir sala | [x] | 2026-11-04 11:39 | 2026-11-04 11:50 |
 | F2.S109.P3 | Mensagens da sala | [x] | 2026-11-04 11:39 | 2026-11-04 11:50 |
 | F2.S109.P4 | Chat SAMU so se a capability ja vier no JWT | [ ] | 2026-11-11 13:00 | 2026-11-11 16:00 |
@@ -367,9 +367,10 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
   Aceite: titular HEALTH ve o rotulo de saude; sala abre quando ` /panic-events/rooms ` responder; SAMU ausente nao quebra a home.
   <!-- glpi: code="F2.S109" plan_start="2026-11-10 14:00" plan_end="2026-11-11 16:00" real_start="2026-11-04 11:39" -->
 
-  - [ ] **F2.S109.P1** Modo saude
+  - [x] **F2.S109.P1** Modo saude
     Criterio: se `user.service` ja for `HEALTH` ou `BOTH`, o botao e o `eventType` seguem o APK (`HEALTH`). Perfil so PANIC permanece PANIC. Sem perfil de risco novo.
-    <!-- glpi: code="F2.S109.P1" plan_start="2026-11-10 14:00" plan_end="2026-11-10 16:00" -->
+    Cumprido: `resolvePwaAlertKind` + labels na home; `eventType`/`triggerMode` HEALTH (camuflagem continua CAMOUFLAGE).
+    <!-- glpi: code="F2.S109.P1" plan_start="2026-11-10 14:00" plan_end="2026-11-10 16:00" real_start="2026-11-04 11:47" real_end="2026-11-04 11:55" -->
 
   - [x] **F2.S109.P2** Salas
     Criterio: aba ou entrada Chat lista `GET /panic-events/rooms` e abre com `POST /panic-events/:id/room/open`. 403 vira texto “indisponivel nesta versao web”, sem endpoint novo.

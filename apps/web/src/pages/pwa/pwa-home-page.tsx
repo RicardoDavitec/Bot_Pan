@@ -12,6 +12,7 @@ import {
   findOpenOwnEvent,
   getNotificationStatus,
   listOwnPanicEvents,
+  resolvePwaAlertKind,
   uploadPanicAudio,
 } from '../../lib/pwa-panic-api';
 import { startPanicForegroundTrack } from '../../lib/pwa-panic-track';
@@ -37,6 +38,7 @@ function deliveryLine(item: PwaNotificationStatusItem, disguise: boolean): strin
 export function PwaHomePage() {
   const { user, apiClient } = useAuth();
   const canTrigger = canTriggerOwnAlert(user);
+  const { eventType: alertEventType, healthUi } = resolvePwaAlertKind(user?.service);
   const [disguise, setDisguise] = useState(() => readPwaCamouflageEnabled());
 
   const [active, setActive] = useState<PwaPanicEvent | null>(null);
@@ -157,15 +159,26 @@ export function PwaHomePage() {
       if (geo.warning) notes.push(geo.warning);
       if (geo.source === 'gps') notes.push('GPS obtido.');
 
+      const triggerMode = disguise ? 'CAMOUFLAGE' : healthUi ? 'HEALTH' : 'DEFAULT';
       const created = await createPanicEvent(apiClient, geo, {
-        triggerMode: disguise ? 'CAMOUFLAGE' : 'DEFAULT',
+        eventType: alertEventType,
+        triggerMode,
       });
       if (cancelledRef.current) {
         setPhase('idle');
         return;
       }
       setActive(created);
-      setNotice([...notes, disguise ? pwaCamouflageCopy.sent : 'Alerta enviado.'].join(' '));
+      setNotice(
+        [
+          ...notes,
+          disguise
+            ? pwaCamouflageCopy.sent
+            : healthUi
+              ? 'Emergência de saúde enviada.'
+              : 'Alerta enviado.',
+        ].join(' '),
+      );
 
       setPhase('recording');
       setRecordLeft(RECORD_SECONDS);
@@ -244,15 +257,16 @@ export function PwaHomePage() {
   }
 
   const copy = disguise ? pwaCamouflageCopy : null;
+  const defaultCardTitle = healthUi ? 'Emergência de saúde' : 'Pedido de socorro';
+  const defaultSubtitle = healthUi
+    ? `Em crise de saúde, pressione o botão. Você terá ${COUNTDOWN_SECONDS} segundos para cancelar.`
+    : `Em caso de emergência, pressione o botão. Você terá ${COUNTDOWN_SECONDS} segundos para cancelar.`;
 
   return (
     <section className={`pwa-home${disguise ? ' pwa-home--camouflage' : ''}`}>
       <header className="page-header">
         <h1>{copy?.screenTitle ?? 'VitaGuard'}</h1>
-        <p className="muted">
-          {copy?.screenSubtitle ??
-            `Em caso de emergência, pressione o botão. Você terá ${COUNTDOWN_SECONDS} segundos para cancelar.`}
-        </p>
+        <p className="muted">{copy?.screenSubtitle ?? defaultSubtitle}</p>
       </header>
 
       {error && <div className="alert alert-error">{error}</div>}
@@ -260,7 +274,10 @@ export function PwaHomePage() {
 
       {canTrigger && (
         <div className="card pwa-panic-card">
-          <h2>{copy?.cardTitle ?? 'Pedido de socorro'}</h2>
+          <h2>{copy?.cardTitle ?? defaultCardTitle}</h2>
+          {!disguise && healthUi && (
+            <p className="muted">Perfil de serviço saúde: o disparo envia evento HEALTH (como no aplicativo).</p>
+          )}
           {disguise && (
             <>
               <p className="muted">{copy?.cardHint}</p>
@@ -396,16 +413,28 @@ export function PwaHomePage() {
           ) : (
             <>
               {!disguise && (
-                <p className="muted">Dispara um evento PANIC para seus contatos e a central.</p>
+                <p className="muted">
+                  {healthUi
+                    ? 'Dispara um evento HEALTH para seus contatos e a central.'
+                    : 'Dispara um evento PANIC para seus contatos e a central.'}
+                </p>
               )}
               <button
                 type="button"
                 className="btn pwa-panic-btn"
                 disabled={busy}
                 onClick={startConfirm}
-                aria-label={disguise ? 'Registrar refeição (acionar pânico)' : 'Pânico'}
+                aria-label={
+                  disguise
+                    ? 'Registrar refeição (acionar pânico)'
+                    : healthUi
+                      ? 'Emergência de saúde'
+                      : 'Pânico'
+                }
               >
-                {busy ? (copy?.sendingTitle ?? 'Enviando…') : copy?.actionIdle ?? 'PÂNICO'}
+                {busy
+                  ? (copy?.sendingTitle ?? 'Enviando…')
+                  : copy?.actionIdle ?? (healthUi ? 'SAÚDE' : 'PÂNICO')}
               </button>
             </>
           )}

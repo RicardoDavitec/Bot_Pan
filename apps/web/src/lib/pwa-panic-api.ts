@@ -17,10 +17,24 @@ export async function listOwnPanicEvents(api: ApiClient): Promise<PwaPanicEvent[
   return api.request<PwaPanicEvent[]>('/panic-events');
 }
 
+export type PwaTriggerMode = 'DEFAULT' | 'CAMOUFLAGE' | 'HEALTH';
+export type PwaEventType = 'PANIC' | 'HEALTH';
+
+/** Espelha o APK: HEALTH/BOTH → evento HEALTH; só PANIC → PANIC (F2.S109.P1). */
+export function resolvePwaAlertKind(
+  service?: string | null,
+): { eventType: PwaEventType; healthUi: boolean } {
+  const healthUi = service === 'HEALTH' || service === 'BOTH';
+  return { eventType: healthUi ? 'HEALTH' : 'PANIC', healthUi };
+}
+
 export async function createPanicEvent(
   api: ApiClient,
   geo: GeoFix,
-  opts?: { triggerMode?: 'DEFAULT' | 'CAMOUFLAGE' | 'HEALTH' },
+  opts?: {
+    triggerMode?: PwaTriggerMode;
+    eventType?: PwaEventType;
+  },
 ): Promise<PwaPanicEvent> {
   return api.request<PwaPanicEvent>('/panic-events', {
     method: 'POST',
@@ -29,7 +43,7 @@ export async function createPanicEvent(
       longitude: geo.longitude,
       accuracyM: geo.accuracyM,
       capturedAt: geo.capturedAt,
-      eventType: 'PANIC',
+      eventType: opts?.eventType ?? 'PANIC',
       triggerMode: opts?.triggerMode ?? 'DEFAULT',
       deviceIdentifier: 'pwa-web',
     }),
