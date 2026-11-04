@@ -13,10 +13,11 @@ import {
 import type { PwaPanicEvent } from '../../lib/pwa-panic-types';
 
 const COUNTDOWN_SECONDS = 3;
+const RECORD_SECONDS = 30;
 
-type Phase = 'idle' | 'confirm' | 'sending';
+type Phase = 'idle' | 'confirm' | 'sending' | 'recording';
 
-/** Shell + disparo com contagem 3 s (F2.S106.P1). Audio/status/GPS entram nos P seguintes. */
+/** Contagem 3 s (P1) + gravacao ~30 s na tela (P2). Status/GPS nos P seguintes. */
 export function PwaHomePage() {
   const { user, apiClient } = useAuth();
   const canTrigger = canTriggerOwnAlert(user);
@@ -24,6 +25,7 @@ export function PwaHomePage() {
   const [active, setActive] = useState<PwaPanicEvent | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
   const [countdown, setCountdown] = useState(COUNTDOWN_SECONDS);
+  const [recordLeft, setRecordLeft] = useState(RECORD_SECONDS);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -76,9 +78,14 @@ export function PwaHomePage() {
         return;
       }
       setActive(created);
+      setNotice([...notes, 'Alerta enviado.'].join(' '));
 
-      setNotice([...notes, 'Alerta enviado. Gravando audio…'].join(' '));
-      const blob = await recordBestEffortAudio(8);
+      setPhase('recording');
+      setRecordLeft(RECORD_SECONDS);
+      const blob = await recordBestEffortAudio({
+        seconds: RECORD_SECONDS,
+        onTick: setRecordLeft,
+      });
       if (blob) {
         const ok = await uploadPanicAudio(apiClient, created.id, blob);
         notes.push(ok ? 'Audio anexado.' : 'Audio nao enviado (alerta permanece).');
@@ -157,6 +164,14 @@ export function PwaHomePage() {
           <h2>Pedido de socorro</h2>
           {loading ? (
             <p className="muted">Carregando estado…</p>
+          ) : phase === 'recording' ? (
+            <div className="pwa-confirm-box">
+              <p className="pwa-confirm-title">Gravando áudio…</p>
+              <p className="pwa-countdown" aria-live="polite">
+                {recordLeft}s
+              </p>
+              <p className="muted">O alerta já foi enviado. Falha de microfone não cancela.</p>
+            </div>
           ) : active ? (
             <>
               <p className="pwa-status-active" role="status">
