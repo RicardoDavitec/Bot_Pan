@@ -25,6 +25,7 @@ import { panicAudioApiPath } from './panic-audio.paths';
 import { LiveEventBusService } from './live-event-bus.service';
 import { defaultAudioDurationS, type TrailSource } from '../config/panic.config';
 import { isSelfAlertRecipient, samePhone } from './self-alert-recipients';
+import { camouflageResponderSuffix } from './camouflage-notice';
 
 const panicEventSelect = {
   id: true,
@@ -315,7 +316,12 @@ export class PanicEventsService {
       `notifyEmergencyContacts: owner=${ownerUserId} contactsCount=${links.length}`,
     );
 
-    const immediateSmsMessage = this.buildImmediateSmsMessage(panicEvent.eventType, owner?.name, panicEvent.id);
+    const immediateSmsMessage = this.buildImmediateSmsMessage(
+      panicEvent.eventType,
+      owner?.name,
+      panicEvent.id,
+      panicEvent.triggerMode,
+    );
     const smsAttemptedPhones = new Set<string>();
     const escalationLogs = (this.prisma as any).panicEscalationLog;
 
@@ -447,6 +453,7 @@ export class PanicEventsService {
         userIds: contactUserIds,
         panicEventId: panicEvent.id,
         eventType: panicEvent.eventType,
+        triggerMode: panicEvent.triggerMode,
         ownerName: owner?.name,
         attemptType: 'WEB_PUSH',
       })
@@ -528,12 +535,18 @@ export class PanicEventsService {
     return traduzirTermo(PERFIL_RISCO, value);
   }
 
-  private buildImmediateSmsMessage(eventType: string, ownerName?: string | null, panicEventId?: string) {
+  private buildImmediateSmsMessage(
+    eventType: string,
+    ownerName?: string | null,
+    panicEventId?: string,
+    triggerMode?: string | null,
+  ) {
     const linkPart = panicEventId ? ` Acesse: botaodopanico://received/${panicEventId}` : '';
+    const camo = camouflageResponderSuffix(triggerMode);
     if (eventType === 'HEALTH') {
-      return `Alerta de saude: ${ownerName ?? 'Uma pessoa'} acionou um evento de saude.${linkPart} Abra o app.`;
+      return `Alerta de saude: ${ownerName ?? 'Uma pessoa'} acionou um evento de saude.${camo}${linkPart} Abra o app.`;
     }
-    return `Alerta de panico: ${ownerName ?? 'Uma pessoa'} acionou um evento de panico.${linkPart} Abra o app.`;
+    return `Alerta de panico: ${ownerName ?? 'Uma pessoa'} acionou um evento de panico.${camo}${linkPart} Abra o app.`;
   }
 
   async markAsRead(contactUserId: string, panicEventId: string) {

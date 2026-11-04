@@ -40,6 +40,8 @@ export class VoiceNotificationService {
     eventType: string;
     ownerName: string | null;
     contactId?: string | null;
+    /** RN-044 */
+    triggerMode?: string | null;
   }): Promise<VoiceSendResult> {
     const status = this.getConfigurationStatus();
 
@@ -57,8 +59,13 @@ export class VoiceNotificationService {
     const authToken = (process.env.VOICE_AUTH_TOKEN ?? process.env.SMS_AUTH_TOKEN)!.trim();
     const fromNumber = process.env.VOICE_FROM_NUMBER!.trim();
     const webhookBase = (process.env.VOICE_WEBHOOK_BASE_URL ?? process.env.PUBLIC_API_URL ?? '').replace(/\/$/, '');
+    const twimlQs = new URLSearchParams({
+      eventType: params.eventType,
+      ownerName: params.ownerName ?? 'titular',
+    });
+    if (params.triggerMode) twimlQs.set('triggerMode', params.triggerMode);
     const twimlUrl = webhookBase
-      ? `${webhookBase}/notifications/voice/twiml?eventType=${encodeURIComponent(params.eventType)}&ownerName=${encodeURIComponent(params.ownerName ?? 'titular')}`
+      ? `${webhookBase}/notifications/voice/twiml?${twimlQs.toString()}`
       : undefined;
 
     if (!twimlUrl) {

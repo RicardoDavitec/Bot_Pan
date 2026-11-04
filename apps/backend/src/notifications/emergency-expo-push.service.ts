@@ -6,6 +6,8 @@ export type EmergencyPushEvent = {
   eventType: string;
   latitude: number;
   longitude: number;
+  /** RN-044 */
+  triggerMode?: string | null;
 };
 
 export type EmergencyPushOwner = {
@@ -198,17 +200,22 @@ export class EmergencyExpoPushService {
     return accepted;
   }
 
-  private buildNotificationContent(eventType: string, ownerName?: string | null) {
+  private buildNotificationContent(
+    eventType: string,
+    ownerName?: string | null,
+    triggerMode?: string | null,
+  ) {
+    const camo = triggerMode === 'CAMOUFLAGE' ? ' Titular em modo camuflado.' : '';
     if (eventType === 'HEALTH') {
       return {
         title: 'Alerta de saude',
-        body: `${ownerName ?? 'Uma pessoa'} acionou um evento de saude.`,
+        body: `${ownerName ?? 'Uma pessoa'} acionou um evento de saude.${camo}`,
       };
     }
 
     return {
       title: 'Alerta de panico',
-      body: `${ownerName ?? 'Uma pessoa'} acionou um alerta de panico.`,
+      body: `${ownerName ?? 'Uma pessoa'} acionou um alerta de panico.${camo}`,
     };
   }
 
@@ -231,6 +238,8 @@ export class EmergencyExpoPushService {
       tag: `panic-${panicEvent.id}`,
       panicEventId: panicEvent.id,
       eventType: panicEvent.eventType,
+      triggerMode: panicEvent.triggerMode ?? 'DEFAULT',
+      camouflage: String(panicEvent.triggerMode === 'CAMOUFLAGE'),
       ownerName: owner?.name ?? 'Usuario',
       ownerPhone: owner?.phone ?? '',
       latitude: panicEvent.latitude.toString(),
@@ -245,7 +254,11 @@ export class EmergencyExpoPushService {
     owner: EmergencyPushOwner,
     formattedAddress: string,
   ) {
-    const notificationContent = this.buildNotificationContent(panicEvent.eventType, owner?.name);
+    const notificationContent = this.buildNotificationContent(
+      panicEvent.eventType,
+      owner?.name,
+      panicEvent.triggerMode,
+    );
     return {
       to: token,
       priority: 'high' as const,
@@ -270,7 +283,11 @@ export class EmergencyExpoPushService {
     owner: EmergencyPushOwner,
     formattedAddress: string,
   ) {
-    const notificationContent = this.buildNotificationContent(panicEvent.eventType, owner?.name);
+    const notificationContent = this.buildNotificationContent(
+      panicEvent.eventType,
+      owner?.name,
+      panicEvent.triggerMode,
+    );
     return {
       to: token,
       title: notificationContent.title,

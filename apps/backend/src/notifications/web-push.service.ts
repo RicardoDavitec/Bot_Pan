@@ -7,6 +7,8 @@ export type WebPushAlert = {
   userIds: string[];
   panicEventId: string;
   eventType?: string | null;
+  /** RN-044: contatos precisam saber se o titular esta camuflado. */
+  triggerMode?: string | null;
   ownerName?: string | null;
   attemptType?: 'WEB_PUSH' | 'WEB_PUSH_REMINDER';
 };
@@ -73,16 +75,20 @@ export class WebPushService {
     });
     if (subs.length === 0) return 0;
 
+    const camouflaged = alert.triggerMode === 'CAMOUFLAGE';
     const title = alert.eventType === 'HEALTH' ? 'Alerta de saude' : 'Alerta de panico';
     const who = alert.ownerName?.trim() || 'Uma pessoa';
+    const camo = camouflaged ? ' Titular em modo camuflado.' : '';
     const body =
       alert.eventType === 'HEALTH'
-        ? `${who} acionou um evento de saude. Abra o VitaGuard.`
-        : `${who} acionou um alerta de panico. Abra o VitaGuard.`;
+        ? `${who} acionou um evento de saude.${camo} Abra o VitaGuard.`
+        : `${who} acionou um alerta de panico.${camo} Abra o VitaGuard.`;
     const payload = JSON.stringify({
       title,
       body,
       eventId: alert.panicEventId,
+      triggerMode: alert.triggerMode ?? 'DEFAULT',
+      camouflage: camouflaged,
       url: `/pwa/recebidos?evento=${encodeURIComponent(alert.panicEventId)}`,
     });
     const attemptType = alert.attemptType ?? 'WEB_PUSH';

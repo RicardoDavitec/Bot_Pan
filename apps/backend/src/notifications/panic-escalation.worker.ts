@@ -74,6 +74,7 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
         select: {
           id: true,
           eventType: true,
+          triggerMode: true,
           createdAt: true,
           userId: true,
           user: { select: { name: true } },
@@ -95,7 +96,15 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
         });
         if (acknowledgedCount > 0) continue;
 
-        await this.processVoiceEscalation(event.id, event.eventType, event.createdAt, event.user.name, event.userId, settings);
+        await this.processVoiceEscalation(
+          event.id,
+          event.eventType,
+          event.createdAt,
+          event.user.name,
+          event.userId,
+          settings,
+          event.triggerMode,
+        );
         await this.processStagedEscalation(event, ageS, slas);
 
         const alreadyQueued = await escalationLogs.findFirst({
@@ -128,7 +137,14 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
           },
         });
 
-        await this.processSmsFallback(event.id, event.eventType, slaSeconds, event.user.name, event.userId);
+        await this.processSmsFallback(
+          event.id,
+          event.eventType,
+          slaSeconds,
+          event.user.name,
+          event.userId,
+          event.triggerMode,
+        );
 
         this.logger.warn(
           `Evento ${event.id} sem leitura no SLA (${event.eventType}); fallback SMS executado`,
@@ -190,7 +206,7 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
   }
 
   private async alarmOperators(
-    event: { id: string; eventType: string; user: { name: string | null } },
+    event: { id: string; eventType: string; triggerMode?: string | null; user: { name: string | null } },
     slaSeconds: number,
   ): Promise<StageOutcome> {
     const service = event.eventType === 'HEALTH' ? 'HEALTH' : 'PANIC';
@@ -202,6 +218,7 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
       return { status: 'SKIPPED', details: { reason: 'no_operator_devices', panelOnly: true } };
     }
     const kind = event.eventType === 'HEALTH' ? 'saude' : 'panico';
+    const camo = event.triggerMode === 'CAMOUFLAGE' ? ' Titular em modo camuflado.' : '';
     const sent = await this.expoPush.sendEntries(
       event.id,
       tokens.map((t) => ({
@@ -215,8 +232,13 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
           sound: 'default',
           channelId: 'emergency-alerts-v3',
           title: 'ESCALADO: alerta sem resposta',
-          body: `${event.user.name ?? 'Usuario'}: alerta de ${kind} sem confirmacao de contato em ${slaSeconds}s.`,
-          data: { type: 'escalation_operator', panicEventId: event.id },
+          body: `${event.user.name ?? 'Usuario'}: alerta de ${kind} sem confirmacao de contato em ${slaSeconds}s.${camo}`,
+          data: {
+            type: 'escalation_operator',
+            panicEventId: event.id,
+            triggerMode: event.triggerMode ?? 'DEFAULT',
+            camouflage: String(event.triggerMode === 'CAMOUFLAGE'),
+          },
         },
       })),
     );
@@ -299,6 +321,7 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
     slaSeconds: number,
     ownerName: string | null,
     ownerUserId: string,
+    triggerMode?: string | null,
   ) {
     const escalationLogs = (this.prisma as any).panicEscalationLog;
     const smsEnabled = (process.env.SMS_ENABLED ?? 'false').toLowerCase() === 'true';
@@ -357,7 +380,7 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
       return;
     }
 
-    const message = this.buildSmsMessage(ownerName, eventType, slaSeconds, panicEventId);
+    const message = this.buildSmsMessage(ownerName, eventType, slaSeconds, panicEventId, triggerMode);
     let attemptedCount = 0;
 
     for (const contact of contacts) {
@@ -416,11 +439,18 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
     }
   }
 
-  private buildSmsMessage(ownerName: string | null, eventType: string, slaSeconds: number, panicEventId?: string) {
+  private buildSmsMessage(
+    ownerName: string | null,
+    eventType: string,
+    slaSeconds: number,
+    panicEventId?: string,
+    triggerMode?: string | null,
+  ) {
     const subject = eventType === 'HEALTH' ? 'Alerta de saude' : 'Alerta de panico';
     const kind = eventType === 'HEALTH' ? 'saude' : 'panico';
     const linkPart = panicEventId ? ` Acesse: botaodopanico://received/${panicEventId}` : '';
-    return `${subject}: ${ownerName ?? 'Uma pessoa'} acionou um evento de ${kind}. Sem resp. em ${slaSeconds}s.${linkPart} Abra o app.`;
+    const camo = triggerMode === 'CAMOUFLAGE' ? ' Titular em modo camuflado.' : '';
+    return `${subject}: ${ownerName ?? 'Uma pessoa'} acionou um evento de ${kind}. Sem resp. em ${slaSeconds}s.${camo}${linkPart} Abra o app.`;
   }
 
   private async processVoiceEscalation(
@@ -430,6 +460,7 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
     ownerName: string | null,
     ownerUserId: string,
     settings: AppSettings,
+    triggerMode?: string | null,
   ) {
     if (eventType !== 'PANIC') return;
     if (!settings.panicVoiceEscalationEnabled) return;
@@ -505,6 +536,7 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
         eventType,
         ownerName,
         contactId: contact.id,
+        triggerMode,
       });
 
       await escalationLogs.create({

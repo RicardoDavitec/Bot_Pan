@@ -23,9 +23,9 @@ Configurações; o nome da variável ou chave aparece junto da regra.
 | Áudio de emergência | RN-014, RN-040 |
 | Reconhecimento e SAMU | RN-009, RN-011, RN-012 |
 | Escalonamento | RN-015, RN-016 |
-| Notificação e entrega | RN-030, RN-031, RN-032, RN-033, RN-034 |
+| Notificação e entrega | RN-030, RN-031, RN-032, RN-033, RN-034, RN-043 |
 | Sala de comunicação do evento | RN-035, RN-036 |
-| Visibilidade e acesso | RN-013, RN-037, RN-038, RN-041 |
+| Visibilidade e acesso | RN-013, RN-037, RN-038, RN-041, RN-044 |
 | Conta, cadastro e identificação | RN-007, RN-019, RN-020, RN-026, RN-027 |
 | Vínculo de contato | RN-022, RN-023 |
 | Cuidadores e marketplace | RN-017, RN-018 |
@@ -488,7 +488,8 @@ const delivered = sms || push || readAt !== null;
 
 **Regra:** Quando um contato visualiza o alerta, o titular recebe push de confirmação. Se o evento foi
 acionado em `CAMOUFLAGE`, o título é "Atualizacao do pedido" e o texto "A sua pizza esta a caminho!", sem
-nome do contato.
+nome do contato. Isso vale **somente** para o titular. Contatos, cuidadores, operadores e SAMU **não**
+recebem texto disfarçado — ver RN-044.
 
 **Origem:** `apps/backend/src/panic-events/panic-events.service.ts` - `notifyOwnerOfReadReceipt`.
 
@@ -498,6 +499,37 @@ const title = isCamouflage ? 'Atualizacao do pedido' : 'Alerta visualizado';
 ```
 
 **Teste:** sem teste dedicado.
+
+### RN-043 - O titular nunca recebe alarme do próprio acionamento
+
+**Regra:** Em todos os modos (`DEFAULT`, `CAMOUFLAGE`, `HEALTH`) e canais (Expo Push, Web Push, SMS imediato,
+voz, escalonamento, sirene da PWA aberta), o usuário principal **nunca** é destinatário do alarme gerado
+pelo evento que ele mesmo (ou cuidador em seu nome) disparou. Contato com o mesmo `userId` do titular ou do
+acionador, ou com o mesmo telefone do titular, é filtrado antes do envio. Na PWA, a lista `/panic-events/received`
+e o `PwaAlarmWatcher` também excluem eventos cujo `userId` é o do usuário logado.
+
+**Origem:** `apps/backend/src/panic-events/self-alert-recipients.ts` - `isSelfAlertRecipient`;
+`panic-events.service.ts` - `notifyEmergencyContacts`; `apps/web/src/components/pwa/pwa-alarm-watcher.tsx`.
+
+**Teste:** `apps/backend/src/panic-events/self-alert-recipients.spec.ts`.
+
+### RN-044 - Camuflagem do titular é visível a contatos, cuidadores, operadores e SAMU
+
+**Regra:** Quando o evento foi acionado com `triggerMode = CAMOUFLAGE`, quem responde ou opera o atendimento
+**precisa saber** que o titular está em modo camuflado. O campo `triggerMode` já viaja no payload de
+`/panic-events/received` e no stream ao vivo. SMS imediato, Web Push e Expo Push aos contatos incluem
+aviso explícito ("Titular em modo camuflado"). Telas de alerta recebido (APK e PWA), lista ao vivo do
+painel operador e superfícies equivalentes do cuidador exibem selo/rótulo de camuflagem. O disfarce de
+UI e de push de leitura (RN-033) permanece **só no lado do titular**. Camuflagem de ícone/launcher
+continua exclusiva do APK Android.
+
+**Revisão:** 04/11/2026 — decisão PO; aplica-se a Bot_Pan (backend, web/PWA, mobile) e deve ser espelhada
+no samu-operacional nas telas que consomem o mesmo evento.
+
+**Origem:** `apps/backend/src/panic-events/camouflage-notice.ts`;
+`notifyEmergencyContacts` / canais de notificação; UIs de received e painel live.
+
+**Teste:** `apps/backend/src/panic-events/camouflage-notice.spec.ts`.
 
 ### RN-034 - SMS leva deep link para o alerta
 
