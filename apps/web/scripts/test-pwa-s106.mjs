@@ -23,4 +23,11 @@ assert.match(home, /Gravando/);
 assert.match(audio, /seconds\?\s*=\s*30|seconds:\s*number\s*=\s*30|seconds \?\? 30/);
 assert.match(audio, /onTick/);
 
+const api = readFileSync(join(root, 'src/lib/pwa-panic-api.ts'), 'utf8');
+assert.match(api, /notification-status/);
+assert.match(api, /getNotificationStatus/);
+assert.match(home, /phase === 'status'/);
+assert.match(home, /Status dos contatos/);
+assert.match(home, /STATUS_REFRESH_MS/);
+
 console.log('ok - F2.S106 fluxo de socorro PWA');

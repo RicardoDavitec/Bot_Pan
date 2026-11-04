@@ -1,5 +1,11 @@
 import type { ApiClient } from './api-client';
-import type { GeoFix, PwaAckStatus, PwaInvite, PwaPanicEvent } from './pwa-panic-types';
+import type {
+  GeoFix,
+  PwaAckStatus,
+  PwaInvite,
+  PwaNotificationStatusItem,
+  PwaPanicEvent,
+} from './pwa-panic-types';
 
 export function findOpenOwnEvent(events: PwaPanicEvent[]): PwaPanicEvent | null {
   return events.find((e) => e.status === 'OPEN' || e.status === 'ACKNOWLEDGED') ?? null;
@@ -29,6 +35,37 @@ export async function createPanicEvent(
 
 export async function closePanicEvent(api: ApiClient, id: string): Promise<PwaPanicEvent> {
   return api.request<PwaPanicEvent>(`/panic-events/${id}/close`, { method: 'PATCH' });
+}
+
+export async function getNotificationStatus(
+  api: ApiClient,
+  id: string,
+): Promise<PwaNotificationStatusItem[]> {
+  return api.request<PwaNotificationStatusItem[]>(`/panic-events/${id}/notification-status`);
+}
+
+export async function getPanicEvent(api: ApiClient, id: string): Promise<PwaPanicEvent> {
+  return api.request<PwaPanicEvent>(`/panic-events/${id}`);
+}
+
+export async function getReceivedEvent(api: ApiClient, id: string): Promise<PwaPanicEvent> {
+  return api.request<PwaPanicEvent>(`/panic-events/received/${id}`);
+}
+
+export async function createPanicSubEvent(
+  api: ApiClient,
+  id: string,
+  geo: GeoFix,
+): Promise<PwaPanicEvent> {
+  return api.request<PwaPanicEvent>(`/panic-events/${id}/sub-event`, {
+    method: 'POST',
+    body: JSON.stringify({
+      latitude: geo.latitude,
+      longitude: geo.longitude,
+      accuracyM: geo.accuracyM,
+      capturedAt: geo.capturedAt,
+    }),
+  });
 }
 
 export async function listReceivedEvents(api: ApiClient): Promise<PwaPanicEvent[]> {

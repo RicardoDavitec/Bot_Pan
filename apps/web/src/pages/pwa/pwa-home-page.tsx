@@ -7,17 +7,27 @@ import {
   closePanicEvent,
   createPanicEvent,
   findOpenOwnEvent,
+  getNotificationStatus,
   listOwnPanicEvents,
   uploadPanicAudio,
 } from '../../lib/pwa-panic-api';
-import type { PwaPanicEvent } from '../../lib/pwa-panic-types';
+import type { PwaNotificationStatusItem, PwaPanicEvent } from '../../lib/pwa-panic-types';
 
 const COUNTDOWN_SECONDS = 3;
 const RECORD_SECONDS = 30;
+const STATUS_REFRESH_MS = 5_000;
 
-type Phase = 'idle' | 'confirm' | 'sending' | 'recording';
+type Phase = 'idle' | 'confirm' | 'sending' | 'recording' | 'status';
 
-/** Contagem 3 s (P1) + gravacao ~30 s na tela (P2). Status/GPS nos P seguintes. */
+function deliveryLine(item: PwaNotificationStatusItem): string {
+  if (item.answer === 'ACKNOWLEDGED') return 'Vai ajudar';
+  if (item.answer === 'REJECTED') return 'Nao pode atender';
+  if (item.received || item.deliveryStatus === 'DELIVERED') return 'Recebeu';
+  if (item.deliveryStatus === 'FAILED') return item.failureReason || 'Falha na entrega';
+  return 'Pendente';
+}
+
+/** Contagem + audio (P1–P2) + status de entrega (P3). GPS no P4. */
 export function PwaHomePage() {
   const { user, apiClient } = useAuth();
   const canTrigger = canTriggerOwnAlert(user);
@@ -26,11 +36,13 @@ export function PwaHomePage() {
   const [phase, setPhase] = useState<Phase>('idle');
   const [countdown, setCountdown] = useState(COUNTDOWN_SECONDS);
   const [recordLeft, setRecordLeft] = useState(RECORD_SECONDS);
+  const [statusList, setStatusList] = useState<PwaNotificationStatusItem[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const statusPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const cancelledRef = useRef(false);
 
   const clearCountdown = useCallback(() => {
@@ -40,6 +52,33 @@ export function PwaHomePage() {
     }
   }, []);
 
+  const clearStatusPoll = useCallback(() => {
+    if (statusPollRef.current) {
+      clearInterval(statusPollRef.current);
+      statusPollRef.current = null;
+    }
+  }, []);
+
+  const refreshStatus = useCallback(
+    async (eventId: string) => {
+      try {
+        setStatusList(await getNotificationStatus(apiClient, eventId));
+      } catch {
+        /* best-effort */
+      }
+    },
+    [apiClient],
+  );
+
+  const startStatusPoll = useCallback(
+    (eventId: string) => {
+      clearStatusPoll();
+      void refreshStatus(eventId);
+      statusPollRef.current = setInterval(() => void refreshStatus(eventId), STATUS_REFRESH_MS);
+    },
+    [clearStatusPoll, refreshStatus],
+  );
+
   const refresh = useCallback(async () => {
     if (!canTrigger) {
       setLoading(false);
@@ -47,25 +86,37 @@ export function PwaHomePage() {
     }
     try {
       const events = await listOwnPanicEvents(apiClient);
-      setActive(findOpenOwnEvent(events));
+      const open = findOpenOwnEvent(events);
+      setActive(open);
+      if (open) {
+        setPhase('status');
+        startStatusPoll(open.id);
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao carregar eventos');
     } finally {
       setLoading(false);
     }
-  }, [apiClient, canTrigger]);
+  }, [apiClient, canTrigger, startStatusPoll]);
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
-  useEffect(() => () => clearCountdown(), [clearCountdown]);
+  useEffect(
+    () => () => {
+      clearCountdown();
+      clearStatusPoll();
+    },
+    [clearCountdown, clearStatusPoll],
+  );
 
   async function firePanic() {
     setBusy(true);
     setPhase('sending');
     setError(null);
     setNotice(null);
+    setStatusList([]);
     try {
       const geo = await getBestEffortPosition();
       const notes: string[] = [];
@@ -92,8 +143,9 @@ export function PwaHomePage() {
       } else {
         notes.push('Sem audio (permissao ou suporte). Alerta permanece.');
       }
-      setNotice([...notes, 'Pronto.'].join(' '));
-      setPhase('idle');
+      setNotice([...notes, 'Acompanhe quem recebeu o alerta.'].join(' '));
+      setPhase('status');
+      startStatusPoll(created.id);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao disparar');
       setPhase('idle');
@@ -136,7 +188,9 @@ export function PwaHomePage() {
     setError(null);
     try {
       await closePanicEvent(apiClient, active.id);
+      clearStatusPoll();
       setActive(null);
+      setStatusList([]);
       setPhase('idle');
       setNotice('Alerta encerrado.');
     } catch (e) {
@@ -172,12 +226,39 @@ export function PwaHomePage() {
               </p>
               <p className="muted">O alerta já foi enviado. Falha de microfone não cancela.</p>
             </div>
-          ) : active ? (
+          ) : phase === 'status' && active ? (
             <>
               <p className="pwa-status-active" role="status">
                 Alerta <strong>ativo</strong> ({active.status})
               </p>
               <p className="muted">Código: {active.id.slice(0, 8)}…</p>
+              <h3 className="pwa-status-heading">Status dos contatos</h3>
+              {statusList.length === 0 ? (
+                <p className="muted">Aguardando confirmação de entrega…</p>
+              ) : (
+                <ul className="pwa-status-list">
+                  {statusList.map((item) => (
+                    <li key={item.contactId}>
+                      <strong>{item.contactName}</strong>
+                      <span className="muted"> — {deliveryLine(item)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <button
+                type="button"
+                className="btn btn-primary pwa-panic-btn pwa-panic-btn--close"
+                disabled={busy}
+                onClick={() => void handleClose()}
+              >
+                {busy ? 'Encerrando…' : 'ENCERRAR'}
+              </button>
+            </>
+          ) : active ? (
+            <>
+              <p className="pwa-status-active" role="status">
+                Alerta <strong>ativo</strong> ({active.status})
+              </p>
               <button
                 type="button"
                 className="btn btn-primary pwa-panic-btn pwa-panic-btn--close"

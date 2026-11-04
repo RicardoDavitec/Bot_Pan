@@ -94,7 +94,7 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 | F2.S106 | Fluxo de socorro alinhado ao APK | [~] | 2026-11-05 09:00 | 2026-11-06 12:00 |
 | F2.S106.P1 | Contagem de 3 s com cancelar | [x] | 2026-11-05 09:00 | 2026-11-05 11:00 |
 | F2.S106.P2 | Gravacao ~30 s na tela, sem bloquear o disparo | [x] | 2026-11-05 11:00 | 2026-11-05 13:00 |
-| F2.S106.P3 | Status de entrega dos contatos | [ ] | 2026-11-05 14:00 | 2026-11-05 16:00 |
+| F2.S106.P3 | Status de entrega dos contatos | [x] | 2026-11-05 14:00 | 2026-11-05 16:00 |
 | F2.S106.P4 | GPS em primeiro plano enquanto o evento estiver aberto | [ ] | 2026-11-06 09:00 | 2026-11-06 12:00 |
 | F2.S107 | Contatos, apoio e detalhe do alerta | [ ] | 2026-11-06 13:00 | 2026-11-07 13:00 |
 | F2.S107.P1 | Lista de contatos | [ ] | 2026-11-06 13:00 | 2026-11-06 15:00 |
@@ -292,9 +292,10 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
     Cumprido: fase `recording` com contagem; `recordBestEffortAudio` default 30 s + onTick; falha nao desfaz o evento.
     <!-- glpi: code="F2.S106.P2" plan_start="2026-11-05 11:00" plan_end="2026-11-05 13:00" real_start="2026-11-04 06:52" real_end="2026-11-04 06:52" -->
 
-  - [ ] **F2.S106.P3** Status de entrega
+  - [x] **F2.S106.P3** Status de entrega
     Criterio: apos o disparo, `GET /panic-events/:id/notification-status` mostra quem recebeu e quem respondeu, no mesmo espirito da tela de status do APK.
-    <!-- glpi: code="F2.S106.P3" plan_start="2026-11-05 14:00" plan_end="2026-11-05 16:00" -->
+    Cumprido: fase `status` + poll 5 s; lista nome e situacao; ENCERRAR na mesma tela.
+    <!-- glpi: code="F2.S106.P3" plan_start="2026-11-05 14:00" plan_end="2026-11-05 16:00" real_start="2026-11-04 06:53" real_end="2026-11-04 06:54" -->
 
   - [ ] **F2.S106.P4** GPS em primeiro plano
     Criterio: com evento aberto e a PWA visivel, envia sub-evento em `POST /panic-events/:id/sub-event` com o ponto GPS cru. Sem Google Roads, Directions ou Geocoding em loop. Aba em segundo plano ou permissao negada: para o ciclo e avisa; o evento permanece.

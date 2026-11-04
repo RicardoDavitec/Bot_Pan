@@ -16,6 +16,18 @@ export type PwaPanicEvent = {
 
 export type PwaAckStatus = 'ACKNOWLEDGED' | 'REJECTED';
 
+export type PwaNotificationStatusItem = {
+  contactId: string;
+  contactName: string;
+  contactUserId: string | null;
+  received: boolean;
+  deliveryStatus?: 'DELIVERED' | 'PENDING' | 'FAILED';
+  channels?: { sms: boolean; push: boolean };
+  failureReason?: string | null;
+  answer?: 'ACKNOWLEDGED' | 'REJECTED' | null;
+  readAt: string | null;
+};
+
 export type PwaInvite = {
   id: string;
   name?: string;
