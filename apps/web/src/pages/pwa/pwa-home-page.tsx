@@ -11,6 +11,7 @@ import {
   listOwnPanicEvents,
   uploadPanicAudio,
 } from '../../lib/pwa-panic-api';
+import { startPanicForegroundTrack } from '../../lib/pwa-panic-track';
 import type { PwaNotificationStatusItem, PwaPanicEvent } from '../../lib/pwa-panic-types';
 
 const COUNTDOWN_SECONDS = 3;
@@ -43,6 +44,7 @@ export function PwaHomePage() {
   const [loading, setLoading] = useState(true);
   const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const statusPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const trackRef = useRef<{ stop: () => void } | null>(null);
   const cancelledRef = useRef(false);
 
   const clearCountdown = useCallback(() => {
@@ -58,6 +60,19 @@ export function PwaHomePage() {
       statusPollRef.current = null;
     }
   }, []);
+
+  const stopTrack = useCallback(() => {
+    trackRef.current?.stop();
+    trackRef.current = null;
+  }, []);
+
+  const startTrack = useCallback(
+    (eventId: string) => {
+      stopTrack();
+      trackRef.current = startPanicForegroundTrack(apiClient, eventId, setNotice);
+    },
+    [apiClient, stopTrack],
+  );
 
   const refreshStatus = useCallback(
     async (eventId: string) => {
@@ -91,13 +106,14 @@ export function PwaHomePage() {
       if (open) {
         setPhase('status');
         startStatusPoll(open.id);
+        startTrack(open.id);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao carregar eventos');
     } finally {
       setLoading(false);
     }
-  }, [apiClient, canTrigger, startStatusPoll]);
+  }, [apiClient, canTrigger, startStatusPoll, startTrack]);
 
   useEffect(() => {
     void refresh();
@@ -107,8 +123,9 @@ export function PwaHomePage() {
     () => () => {
       clearCountdown();
       clearStatusPoll();
+      stopTrack();
     },
-    [clearCountdown, clearStatusPoll],
+    [clearCountdown, clearStatusPoll, stopTrack],
   );
 
   async function firePanic() {
@@ -146,6 +163,7 @@ export function PwaHomePage() {
       setNotice([...notes, 'Acompanhe quem recebeu o alerta.'].join(' '));
       setPhase('status');
       startStatusPoll(created.id);
+      startTrack(created.id);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao disparar');
       setPhase('idle');
@@ -189,6 +207,7 @@ export function PwaHomePage() {
     try {
       await closePanicEvent(apiClient, active.id);
       clearStatusPoll();
+      stopTrack();
       setActive(null);
       setStatusList([]);
       setPhase('idle');

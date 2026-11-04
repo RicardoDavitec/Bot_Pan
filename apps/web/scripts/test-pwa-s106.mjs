@@ -30,4 +30,12 @@ assert.match(home, /phase === 'status'/);
 assert.match(home, /Status dos contatos/);
 assert.match(home, /STATUS_REFRESH_MS/);
 
+const track = readFileSync(join(root, 'src/lib/pwa-panic-track.ts'), 'utf8');
+assert.match(api, /sub-event/);
+assert.match(api, /createPanicSubEvent/);
+assert.match(track, /visibilityState/);
+assert.match(track, /TRACK_INTERVAL_MS\s*=\s*30_000/);
+assert.match(home, /startPanicForegroundTrack|startTrack/);
+assert.doesNotMatch(track, /roads\.googleapis|directions|geocode/i);
+
 console.log('ok - F2.S106 fluxo de socorro PWA');
