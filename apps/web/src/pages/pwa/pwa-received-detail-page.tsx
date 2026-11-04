@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../../auth/auth-context';
+import { camouflageResponderLabel } from '../../lib/pwa-camouflage';
 import { acknowledgeAlert, getReceivedEvent } from '../../lib/pwa-panic-api';
 import type { PwaAckStatus, PwaPanicEvent } from '../../lib/pwa-panic-types';
 
@@ -66,7 +67,19 @@ export function PwaReceivedDetailPage() {
           <p className="muted">
             {event.eventType ?? 'PANIC'} · {event.status} ·{' '}
             {new Date(event.createdAt).toLocaleString('pt-BR')}
+            {camouflageResponderLabel(event.triggerMode) && (
+              <>
+                {' · '}
+                <span className="pwa-camouflage-badge">{camouflageResponderLabel(event.triggerMode)}</span>
+              </>
+            )}
           </p>
+          {camouflageResponderLabel(event.triggerMode) && (
+            <p className="alert" role="status">
+              O titular acionou em modo camuflado (tela disfarçada no aparelho dele). O pedido de
+              socorro é real.
+            </p>
+          )}
           <p className="muted">
             Local: {event.latitude.toFixed(5)}, {event.longitude.toFixed(5)} (±{event.accuracyM} m)
           </p>

@@ -7,7 +7,8 @@ type AlarmMessage = { type?: string; eventId?: string };
 
 /**
  * Com a PWA aberta, toca alarme quando chega um alerta de outra pessoa.
- * O próprio disparo não entra em /panic-events/received.
+ * RN-043: o titular NUNCA recebe alarme do próprio acionamento (qualquer modo).
+ * A API `/received` e o filtro `userId !== user.id` reforçam isso.
  */
 export function PwaAlarmWatcher() {
   const { apiClient, user } = useAuth();

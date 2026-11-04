@@ -20,6 +20,7 @@ export async function listOwnPanicEvents(api: ApiClient): Promise<PwaPanicEvent[
 export async function createPanicEvent(
   api: ApiClient,
   geo: GeoFix,
+  opts?: { triggerMode?: 'DEFAULT' | 'CAMOUFLAGE' | 'HEALTH' },
 ): Promise<PwaPanicEvent> {
   return api.request<PwaPanicEvent>('/panic-events', {
     method: 'POST',
@@ -29,7 +30,7 @@ export async function createPanicEvent(
       accuracyM: geo.accuracyM,
       capturedAt: geo.capturedAt,
       eventType: 'PANIC',
-      triggerMode: 'DEFAULT',
+      triggerMode: opts?.triggerMode ?? 'DEFAULT',
       deviceIdentifier: 'pwa-web',
     }),
   });

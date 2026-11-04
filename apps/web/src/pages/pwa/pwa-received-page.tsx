@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/auth-context';
+import { camouflageResponderLabel } from '../../lib/pwa-camouflage';
 import { acknowledgeAlert, listReceivedEvents } from '../../lib/pwa-panic-api';
 import type { PwaAckStatus, PwaPanicEvent } from '../../lib/pwa-panic-types';
 
@@ -66,6 +67,12 @@ export function PwaReceivedPage() {
             <div className="muted">
               {ev.eventType ?? 'PANIC'} · {ev.status} ·{' '}
               {new Date(ev.createdAt).toLocaleString('pt-BR')}
+              {camouflageResponderLabel(ev.triggerMode) && (
+                <>
+                  {' · '}
+                  <span className="pwa-camouflage-badge">{camouflageResponderLabel(ev.triggerMode)}</span>
+                </>
+              )}
             </div>
             <div className="pwa-received-actions">
               <Link className="btn btn-ghost btn-sm" to={`/pwa/recebidos/${ev.id}`}>

@@ -3,6 +3,12 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/auth-context';
 import { PWA_CIENCIA_LIMITACOES } from '../../lib/install-target';
 import { canTriggerOwnAlert } from '../../lib/profile';
+import {
+  PWA_CAMOUFLAGE_STORAGE_KEY,
+  readPwaCamouflageEnabled,
+  writePwaCamouflageEnabled,
+} from '../../lib/pwa-camouflage';
+import { PWA_CAMOUFLAGE_APP_NAME } from '../../lib/pwa-camouflage-copy';
 
 type DeviceRow = {
   id: string;
@@ -21,9 +27,21 @@ export function PwaSettingsPage() {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [devices, setDevices] = useState<DeviceRow[]>([]);
+  const [camouflage, setCamouflage] = useState(() => readPwaCamouflageEnabled());
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  function onToggleCamouflage(next: boolean) {
+    writePwaCamouflageEnabled(next);
+    setCamouflage(next);
+    window.dispatchEvent(new Event('pwa-camouflage-changed'));
+    setNotice(
+      next
+        ? `Modo camuflado ligado: a tela simula ${PWA_CAMOUFLAGE_APP_NAME}. Contatos e a central vêem que você está camuflado.`
+        : 'Modo camuflado desligado. A tela volta ao pedido de socorro.',
+    );
+  }
 
   const loadDevices = useCallback(async () => {
     try {
@@ -116,6 +134,25 @@ export function PwaSettingsPage() {
           </li>
         </ul>
       </nav>
+
+      {showHistory && (
+        <div className="card">
+          <h2>Modo camuflado</h2>
+          <p className="muted">
+            Disfarça a tela do titular (simulacro {PWA_CAMOUFLAGE_APP_NAME}). Contatos, cuidadores e
+            operadores são avisados de que o acionamento foi em modo camuflado. Não troca o ícone do
+            atalho (só o APK Android faz isso). Preferência salva em {PWA_CAMOUFLAGE_STORAGE_KEY}.
+          </p>
+          <label className="pwa-camouflage-toggle">
+            <input
+              type="checkbox"
+              checked={camouflage}
+              onChange={(ev) => onToggleCamouflage(ev.target.checked)}
+            />
+            <span>Usar modo camuflado ao pedir socorro</span>
+          </label>
+        </div>
+      )}
 
       <div className="card">
         <h2>Dados pessoais</h2>

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
 import { canTriggerOwnAlert } from '../../lib/profile';
 import { recordBestEffortAudio } from '../../lib/pwa-audio';
+import { readPwaCamouflageEnabled } from '../../lib/pwa-camouflage';
+import { pwaCamouflageCopy } from '../../lib/pwa-camouflage-copy';
 import { getBestEffortPosition } from '../../lib/pwa-geo';
 import {
   closePanicEvent,
@@ -20,18 +22,21 @@ const STATUS_REFRESH_MS = 5_000;
 
 type Phase = 'idle' | 'confirm' | 'sending' | 'recording' | 'status';
 
-function deliveryLine(item: PwaNotificationStatusItem): string {
-  if (item.answer === 'ACKNOWLEDGED') return 'Vai ajudar';
-  if (item.answer === 'REJECTED') return 'Não pode atender';
-  if (item.received || item.deliveryStatus === 'DELIVERED') return 'Recebeu';
+function deliveryLine(item: PwaNotificationStatusItem, disguise: boolean): string {
+  if (item.answer === 'ACKNOWLEDGED') return disguise ? pwaCamouflageCopy.statusReceived : 'Vai ajudar';
+  if (item.answer === 'REJECTED') return disguise ? pwaCamouflageCopy.statusPending : 'Não pode atender';
+  if (item.received || item.deliveryStatus === 'DELIVERED') {
+    return disguise ? pwaCamouflageCopy.statusReceived : 'Recebeu';
+  }
   if (item.deliveryStatus === 'FAILED') return item.failureReason || 'Falha na entrega';
-  return 'Pendente';
+  return disguise ? pwaCamouflageCopy.statusPending : 'Pendente';
 }
 
-/** Contagem + áudio (P1–P2) + status de entrega (P3). GPS no P4. */
+/** Contagem + áudio + status. Modo camuflado = UI disfarçada + triggerMode CAMOUFLAGE. */
 export function PwaHomePage() {
   const { user, apiClient } = useAuth();
   const canTrigger = canTriggerOwnAlert(user);
+  const [disguise, setDisguise] = useState(() => readPwaCamouflageEnabled());
 
   const [active, setActive] = useState<PwaPanicEvent | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
@@ -46,6 +51,16 @@ export function PwaHomePage() {
   const statusPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const trackRef = useRef<{ stop: () => void } | null>(null);
   const cancelledRef = useRef(false);
+
+  useEffect(() => {
+    const sync = () => setDisguise(readPwaCamouflageEnabled());
+    window.addEventListener('storage', sync);
+    window.addEventListener('pwa-camouflage-changed', sync);
+    return () => {
+      window.removeEventListener('storage', sync);
+      window.removeEventListener('pwa-camouflage-changed', sync);
+    };
+  }, []);
 
   const clearCountdown = useCallback(() => {
     if (countdownRef.current) {
@@ -140,13 +155,15 @@ export function PwaHomePage() {
       if (geo.warning) notes.push(geo.warning);
       if (geo.source === 'gps') notes.push('GPS obtido.');
 
-      const created = await createPanicEvent(apiClient, geo);
+      const created = await createPanicEvent(apiClient, geo, {
+        triggerMode: disguise ? 'CAMOUFLAGE' : 'DEFAULT',
+      });
       if (cancelledRef.current) {
         setPhase('idle');
         return;
       }
       setActive(created);
-      setNotice([...notes, 'Alerta enviado.'].join(' '));
+      setNotice([...notes, disguise ? pwaCamouflageCopy.sent : 'Alerta enviado.'].join(' '));
 
       setPhase('recording');
       setRecordLeft(RECORD_SECONDS);
@@ -160,7 +177,12 @@ export function PwaHomePage() {
       } else {
         notes.push('Sem áudio (permissão ou suporte). Alerta permanece.');
       }
-      setNotice([...notes, 'Acompanhe quem recebeu o alerta.'].join(' '));
+      setNotice(
+        [
+          ...notes,
+          disguise ? pwaCamouflageCopy.statusSubtitle : 'Acompanhe quem recebeu o alerta.',
+        ].join(' '),
+      );
       setPhase('status');
       startStatusPoll(created.id);
       startTrack(created.id);
@@ -197,7 +219,7 @@ export function PwaHomePage() {
     clearCountdown();
     setPhase('idle');
     setCountdown(COUNTDOWN_SECONDS);
-    setNotice('Envio cancelado. Nenhum alerta criado.');
+    setNotice(disguise ? pwaCamouflageCopy.cancelled : 'Envio cancelado. Nenhum alerta criado.');
   }
 
   async function handleClose() {
@@ -211,7 +233,7 @@ export function PwaHomePage() {
       setActive(null);
       setStatusList([]);
       setPhase('idle');
-      setNotice('Alerta encerrado.');
+      setNotice(disguise ? pwaCamouflageCopy.closed : 'Alerta encerrado.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao encerrar');
     } finally {
@@ -219,13 +241,15 @@ export function PwaHomePage() {
     }
   }
 
+  const copy = disguise ? pwaCamouflageCopy : null;
+
   return (
-    <section className="pwa-home">
+    <section className={`pwa-home${disguise ? ' pwa-home--camouflage' : ''}`}>
       <header className="page-header">
-        <h1>VitaGuard</h1>
+        <h1>{copy?.screenTitle ?? 'VitaGuard'}</h1>
         <p className="muted">
-          Em caso de emergência, pressione o botão. Você terá {COUNTDOWN_SECONDS} segundos para
-          cancelar.
+          {copy?.screenSubtitle ??
+            `Em caso de emergência, pressione o botão. Você terá ${COUNTDOWN_SECONDS} segundos para cancelar.`}
         </p>
       </header>
 
@@ -234,32 +258,54 @@ export function PwaHomePage() {
 
       {canTrigger && (
         <div className="card pwa-panic-card">
-          <h2>Pedido de socorro</h2>
+          <h2>{copy?.cardTitle ?? 'Pedido de socorro'}</h2>
+          {disguise && (
+            <>
+              <p className="muted">{copy?.cardHint}</p>
+              <ul className="pwa-camouflage-foods" aria-hidden="true">
+                {pwaCamouflageCopy.foods.map((food) => (
+                  <li key={food}>{food}</li>
+                ))}
+              </ul>
+            </>
+          )}
           {loading ? (
             <p className="muted">Carregando estado…</p>
           ) : phase === 'recording' ? (
             <div className="pwa-confirm-box">
-              <p className="pwa-confirm-title">Gravando áudio…</p>
+              <p className="pwa-confirm-title">{copy?.recordingTitle ?? 'Gravando áudio…'}</p>
               <p className="pwa-countdown" aria-live="polite">
                 {recordLeft}s
               </p>
-              <p className="muted">O alerta já foi enviado. Falha de microfone não cancela.</p>
+              {!disguise && (
+                <p className="muted">O alerta já foi enviado. Falha de microfone não cancela.</p>
+              )}
             </div>
           ) : phase === 'status' && active ? (
             <>
               <p className="pwa-status-active" role="status">
-                Alerta <strong>ativo</strong> ({active.status})
+                {disguise ? (
+                  <>
+                    {copy?.statusTitle}: <strong>ativo</strong>
+                  </>
+                ) : (
+                  <>
+                    Alerta <strong>ativo</strong> ({active.status})
+                  </>
+                )}
               </p>
-              <p className="muted">Código: {active.id.slice(0, 8)}…</p>
-              <h3 className="pwa-status-heading">Status dos contatos</h3>
+              {!disguise && <p className="muted">Código: {active.id.slice(0, 8)}…</p>}
+              <h3 className="pwa-status-heading">{copy?.statusTitle ?? 'Status dos contatos'}</h3>
               {statusList.length === 0 ? (
-                <p className="muted">Aguardando confirmação de entrega…</p>
+                <p className="muted">{copy?.statusEmpty ?? 'Aguardando confirmação de entrega…'}</p>
               ) : (
                 <ul className="pwa-status-list">
-                  {statusList.map((item) => (
+                  {statusList.map((item, idx) => (
                     <li key={item.contactId}>
-                      <strong>{item.contactName}</strong>
-                      <span className="muted"> — {deliveryLine(item)}</span>
+                      <strong>
+                        {disguise ? pwaCamouflageCopy.statusItem(idx + 1) : item.contactName}
+                      </strong>
+                      <span className="muted"> — {deliveryLine(item, disguise)}</span>
                     </li>
                   ))}
                 </ul>
@@ -270,13 +316,21 @@ export function PwaHomePage() {
                 disabled={busy}
                 onClick={() => void handleClose()}
               >
-                {busy ? 'Encerrando…' : 'ENCERRAR'}
+                {busy ? 'Encerrando…' : copy?.actionActive ?? 'ENCERRAR'}
               </button>
             </>
           ) : active ? (
             <>
               <p className="pwa-status-active" role="status">
-                Alerta <strong>ativo</strong> ({active.status})
+                {disguise ? (
+                  <>
+                    Registro <strong>ativo</strong>
+                  </>
+                ) : (
+                  <>
+                    Alerta <strong>ativo</strong> ({active.status})
+                  </>
+                )}
               </p>
               <button
                 type="button"
@@ -284,29 +338,36 @@ export function PwaHomePage() {
                 disabled={busy}
                 onClick={() => void handleClose()}
               >
-                {busy ? 'Encerrando…' : 'ENCERRAR'}
+                {busy ? 'Encerrando…' : copy?.actionActive ?? 'ENCERRAR'}
               </button>
             </>
           ) : phase === 'confirm' ? (
             <div className="pwa-confirm-box">
-              <p className="pwa-confirm-title">Cancelar?</p>
+              <p className="pwa-confirm-title">{copy?.confirmTitle ?? 'Cancelar?'}</p>
               <p className="pwa-countdown" aria-live="assertive">
                 {countdown}
               </p>
               <button type="button" className="btn btn-ghost" onClick={cancelConfirm}>
-                CANCELAR
+                {copy?.confirmButton ?? 'CANCELAR'}
               </button>
+            </div>
+          ) : phase === 'sending' ? (
+            <div className="pwa-confirm-box">
+              <p className="pwa-confirm-title">{copy?.sendingTitle ?? 'Enviando…'}</p>
             </div>
           ) : (
             <>
-              <p className="muted">Dispara um evento PANIC para seus contatos e a central.</p>
+              {!disguise && (
+                <p className="muted">Dispara um evento PANIC para seus contatos e a central.</p>
+              )}
               <button
                 type="button"
                 className="btn pwa-panic-btn"
-                disabled={busy || phase === 'sending'}
+                disabled={busy}
                 onClick={startConfirm}
+                aria-label={disguise ? 'Registrar refeição (acionar pânico)' : 'Pânico'}
               >
-                {phase === 'sending' || busy ? 'Enviando…' : 'PÂNICO'}
+                {busy ? (copy?.sendingTitle ?? 'Enviando…') : copy?.actionIdle ?? 'PÂNICO'}
               </button>
             </>
           )}

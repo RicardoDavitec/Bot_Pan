@@ -6,6 +6,8 @@ export type PwaPanicEvent = {
   createdAt: string;
   status: PanicEventStatus;
   eventType?: 'PANIC' | 'HEALTH' | string;
+  /** RN-044: CAMOUFLAGE deve aparecer para quem responde. */
+  triggerMode?: 'DEFAULT' | 'CAMOUFLAGE' | 'HEALTH' | string;
   latitude: number;
   longitude: number;
   accuracyM: number;
