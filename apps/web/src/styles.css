@@ -3176,3 +3176,22 @@ tbody tr:last-child td { border-bottom: none; }
 .pwa-tabbar a.active:visited {
   color: #ffffff;
 }
+.pwa-tabbar a {
+  position: relative;
+  flex-direction: column;
+  gap: 2px;
+}
+.pwa-tab-badge {
+  position: absolute;
+  top: 4px;
+  right: 18%;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 10px;
+  line-height: 16px;
+  font-weight: 700;
+}

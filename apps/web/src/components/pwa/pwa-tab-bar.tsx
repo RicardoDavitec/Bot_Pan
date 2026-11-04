@@ -42,6 +42,11 @@ export function PwaTabBar() {
           className={({ isActive }) => (isActive ? 'active' : undefined)}
         >
           {tab.label}
+          {tab.to === '/pwa/apoio' && pendingInvites > 0 ? (
+            <span className="pwa-tab-badge" aria-label={`${pendingInvites} convites`}>
+              {pendingInvites}
+            </span>
+          ) : null}
         </NavLink>
       ))}
     </nav>
