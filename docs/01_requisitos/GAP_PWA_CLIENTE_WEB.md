@@ -30,6 +30,12 @@ Usar no portal (`/portal/app` ramo iOS/PWA) e na shell PWA (banner/aviso):
 
 Constante sugerida no codigo (S3+): `PWA_CIENCIA_LIMITACOES` em `apps/web/src/lib/`.
 
+### Camuflagem (F2.S111)
+
+- PWA: toggle em Configuracoes + UI cosmética + `triggerMode=CAMOUFLAGE` (RN-033 no titular; **RN-044** para contatos/cuidadores/ops).
+- Titular **nunca** recebe alarme do próprio acionamento (**RN-043**).
+- Ícone/launcher camuflado: continua só no APK.
+
 ## Fora deste gap
 
 - Escrever RN-BP novas sem pedido do PO

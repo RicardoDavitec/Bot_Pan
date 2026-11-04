@@ -6,6 +6,7 @@ import { Audio } from 'expo-av';
 import { authenticatedAudioSource, panicEvents, type CoContact, type PanicEventReceived } from '@/lib/api';
 import {
   formatReceivedEventStatus,
+  formatCamouflageBadge,
   formatReceivedAlertTitle,
   formatReceivedEventType,
   receivedStatusColor,
@@ -208,6 +209,12 @@ export default function ReceivedDetailScreen() {
             <Text style={styles.title}>{formatReceivedAlertTitle(event)}</Text>
           </View>
         </View>
+        {formatCamouflageBadge(event.triggerMode) ? (
+          <Text style={styles.camouflageNote}>
+            {formatCamouflageBadge(event.triggerMode)}. O pedido de socorro é real; a tela do titular
+            está disfarçada.
+          </Text>
+        ) : null}
         <Text style={styles.detail}>{new Date(event.capturedAt).toLocaleString('pt-BR')}</Text>
         {(event.addressStreet || event.addressNeighborhood || event.addressCity) ? (
           <Text style={styles.address}>
@@ -353,6 +360,13 @@ const styles = StyleSheet.create({
   error: { ...typography.body, color: colors.error, textAlign: 'center' },
   readError: { ...typography.bodySmall, color: colors.error, marginTop: spacing.sm },
   answerNote: { ...typography.bodySmall, color: colors.text, fontWeight: '600', marginTop: spacing.md },
+  camouflageNote: {
+    ...typography.bodySmall,
+    color: '#0d9488',
+    fontWeight: '700',
+    marginTop: spacing.sm,
+    marginBottom: spacing.xs,
+  },
   rejectButton: {
     marginTop: spacing.sm,
     borderWidth: 1,

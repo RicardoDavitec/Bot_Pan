@@ -26,10 +26,20 @@ export function formatReceivedEventType(eventType?: ReceivedEventType): {
   };
 }
 
-export function formatReceivedAlertTitle(event: Pick<PanicEventReceived, 'user' | 'eventType'>): string {
+export function formatReceivedAlertTitle(
+  event: Pick<PanicEventReceived, 'user' | 'eventType' | 'triggerMode'>,
+): string {
   const ownerName = event.user?.name ?? 'Pessoa';
   const type = formatReceivedEventType(event.eventType);
-  return `${ownerName} acionou ${type.label.toLowerCase()}`;
+  const camo = event.triggerMode === 'CAMOUFLAGE' ? ' (modo camuflado)' : '';
+  return `${ownerName} acionou ${type.label.toLowerCase()}${camo}`;
+}
+
+/** RN-044: selo curto para lista/detalhe do contato e cuidador. */
+export function formatCamouflageBadge(
+  triggerMode?: PanicEventReceived['triggerMode'],
+): string | null {
+  return triggerMode === 'CAMOUFLAGE' ? 'Modo camuflado' : null;
 }
 
 export function toAlertData(event: PanicEventReceived): AlertData {

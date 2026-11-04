@@ -3,6 +3,7 @@ import { useAuth } from '../../auth/auth-context';
 import { DisplayLiveEvent } from '../../lib/group-live-events';
 import { uiGlyph } from '../../lib/ui-glyphs';
 import {
+  camouflageModeLabel,
   clockSkewWarning,
   eventTypeLabel,
   isContingencyCode,
@@ -195,6 +196,7 @@ export function EventsLiveSidebar({
             {events.map((event) => {
               const eventType = eventTypeLabel(event.eventType);
               const status = statusLabel(event.status);
+              const camouflage = camouflageModeLabel(event.triggerMode);
               const urgency = urgencyClass(event.createdAt, event.status);
               const selected = event.id === selectedEventId;
               const hovered = event.id === hoveredEventId;
@@ -212,6 +214,14 @@ export function EventsLiveSidebar({
                   <div className="events-live-item-main">
                     <span className={`badge ${eventType.cls}`}>{eventType.label}</span>
                     <span className={`badge ${status.cls}`}>{status.label}</span>
+                    {camouflage && (
+                      <span
+                        className={`badge ${camouflage.cls}`}
+                        title="Titular acionou em modo camuflado (RN-044)"
+                      >
+                        {camouflage.label}
+                      </span>
+                    )}
                     {event.occurrenceCount > 1 && (
                       <span className="badge badge-pending" title="Ocorrencias do mesmo incidente">
                         x{event.occurrenceCount}

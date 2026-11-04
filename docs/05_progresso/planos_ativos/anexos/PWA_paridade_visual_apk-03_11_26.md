@@ -35,7 +35,7 @@ Barra da F2.S105.P4, nesta ordem, escondendo a aba que o perfil nao tem (mesmas 
 ## 3. O que continua so no APK
 
 - Alarme com o app fechado, tela cheia sobre outros apps, bolha flutuante, whitelist de bateria e Guia Xiaomi.
-- Camuflagem do icone na gaveta do Android.
+- Camuflagem do icone na gaveta do Android (PWA cobre so UI cosmética + `triggerMode=CAMOUFLAGE` + RN-044 aos respondentes; ver F2.S111).
 - GPS com a tela apagada. O ciclo da F2.S106.P4 para quando a aba deixa de estar visivel.
 - Push com a mesma forca do FCM. Web Push segue best-effort.
 - Estacao movel em segundo plano.

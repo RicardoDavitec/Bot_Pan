@@ -61,6 +61,12 @@ export function eventTypeLabel(type: string) {
   return { label: 'Pânico', cls: 'badge-error' };
 }
 
+/** RN-044: operador precisa ver camuflagem do titular. */
+export function camouflageModeLabel(mode?: string | null): { label: string; cls: string } | null {
+  if (mode !== 'CAMOUFLAGE') return null;
+  return { label: 'Modo camuflado', cls: 'badge-pending' };
+}
+
 export function statusLabel(status: string) {
   if (status === 'OPEN') return { label: 'Aberto', cls: 'badge-error' };
   if (status === 'ACKNOWLEDGED') return { label: 'Em atendimento', cls: 'badge-pending' };
