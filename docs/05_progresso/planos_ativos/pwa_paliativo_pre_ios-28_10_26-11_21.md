@@ -443,6 +443,8 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
     Criterio: badge received PWA/APK + painel live; commit/push; Docker no servidor; APK rebuild se UI mobile mudou.
     <!-- glpi: code="F2.S111.P3" plan_start="2026-11-04 08:28" plan_end="2026-11-04 08:35" real_start="2026-11-04 08:28" real_end="2026-11-04 08:35" -->
 
+**Hotfix (04/11/2026 09:29):** titulo da janela/manifest so `VitaGuard`; em modo camuflado `document.title` + marca do header = `Calorias Facil` (sem expor Botao do Panico / Safe Vida).
+
 ## Proximo passo
 
 1. **F2.S109.P1** — modo saude no disparo. Docker no servidor apos este push. APK rebuild (badge received).

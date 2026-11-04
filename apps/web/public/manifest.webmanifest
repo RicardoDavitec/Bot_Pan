@@ -1,7 +1,7 @@
 {
-  "name": "VitaGuard — Botão do Pânico",
+  "name": "VitaGuard",
   "short_name": "VitaGuard",
-  "description": "Versão web paliativa do Botão do Pânico (essencial). Proteção avançada só no APK Android.",
+  "description": "Versão web paliativa do VitaGuard (essencial). Proteção avançada só no APK Android.",
   "start_url": "/pwa",
   "scope": "/",
   "display": "standalone",

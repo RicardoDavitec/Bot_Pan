@@ -17,6 +17,8 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 | [`pwa_paliativo_pre_ios-28_10_26-11_21.md`](pwa_paliativo_pre_ios-28_10_26-11_21.md) | **Linha 9** — PWA paliativo: **F1.S2 + F2.S101–F2.S108 + F2.S111 `[x]`** · proximo **F2.S109.P1**. Homolog **F4.S1** em 13/11. Anexos: [`anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md`](anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md) · [`anexos/PWA_paridade_visual_apk-03_11_26.md`](anexos/PWA_paridade_visual_apk-03_11_26.md) |
 | [`anexos/`](anexos/) | Prefixo v2 `F#_S#_*` (auditoria/RF/CO/SL/PF) · `OEM_*` · `DP_*` · `PWA_*` · mapa: `docs/06_glpi/retro-scans/migrate-codes-20261103-1309.json` |
 
+**Nesta sessao (04/11/2026 09:29):** hotfix titulo PWA — so VitaGuard; camuflado = Calorias Facil (F2.S111). Proximo: **F2.S109.P1**.
+
 **Nesta sessao (04/11/2026 08:35):** **F2.S111 `[x]`** — modo camuflado PWA + RN-043/044. Sessao [`../geral/SESSAO_2026-11-04_pwa_s111_camuflagem.md`](../geral/SESSAO_2026-11-04_pwa_s111_camuflagem.md). Proximo: **F2.S109.P1**.
 
 **Nesta sessao (04/11/2026 07:01):** **F2.S108 `[x]`** — configuracoes, senha, dispositivos e historico. Sessao [`../geral/SESSAO_2026-11-04_pwa_s108_config.md`](../geral/SESSAO_2026-11-04_pwa_s108_config.md).
