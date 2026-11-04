@@ -101,8 +101,8 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 | F2.S107.P2 | Convite dentro da aba Contatos | [x] | 2026-11-06 15:00 | 2026-11-06 17:00 |
 | F2.S107.P3 | Aba Apoio e selo de convites | [x] | 2026-11-07 09:00 | 2026-11-07 11:00 |
 | F2.S107.P4 | Detalhe do alerta recebido | [x] | 2026-11-07 11:00 | 2026-11-07 13:00 |
-| F2.S108 | Configuracoes e historico | [ ] | 2026-11-07 14:00 | 2026-11-10 13:00 |
-| F2.S108.P1 | Aba Configuracoes (conta, sair, ciencia) | [ ] | 2026-11-07 14:00 | 2026-11-07 16:00 |
+| F2.S108 | Configuracoes e historico | [~] | 2026-11-07 14:00 | 2026-11-10 13:00 |
+| F2.S108.P1 | Aba Configuracoes (conta, sair, ciencia) | [x] | 2026-11-07 14:00 | 2026-11-07 16:00 |
 | F2.S108.P2 | Senha, dados pessoais e dispositivos | [ ] | 2026-11-07 16:00 | 2026-11-07 18:00 |
 | F2.S108.P3 | Historico dos proprios eventos | [ ] | 2026-11-10 09:00 | 2026-11-10 11:00 |
 | F2.S108.P4 | Detalhe do chamado | [ ] | 2026-11-10 11:00 | 2026-11-10 13:00 |
@@ -331,14 +331,15 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 
 ### F2.S108 — Configuracoes e historico
 
-- [ ] **F2.S108** Configuracoes e historico
+- [~] **F2.S108** Configuracoes e historico
   Aba Configuracoes no lugar do cabecalho solto de Sair/Instalar, mais historico do titular.
   Aceite: sair, trocar senha e ver um evento passado sem sair da PWA.
-    <!-- glpi: code="F2.S108" plan_start="2026-11-07 14:00" plan_end="2026-11-10 13:00" -->
+    <!-- glpi: code="F2.S108" plan_start="2026-11-07 14:00" plan_end="2026-11-10 13:00" real_start="2026-11-04 06:59" -->
 
-  - [ ] **F2.S108.P1** Aba Configuracoes
+  - [x] **F2.S108.P1** Aba Configuracoes
     Criterio: nome da sessao, Sair, link Instalar e o texto de ciencia (`PWA_CIENCIA_LIMITACOES`). Sem atalho flutuante e sem tela de permissao do fabricante.
-    <!-- glpi: code="F2.S108.P1" plan_start="2026-11-07 14:00" plan_end="2026-11-07 16:00" -->
+    Cumprido: Conta/Sair, links de instalacao e ciencia na aba Configuracoes.
+    <!-- glpi: code="F2.S108.P1" plan_start="2026-11-07 14:00" plan_end="2026-11-07 16:00" real_start="2026-11-04 06:59" real_end="2026-11-04 06:59" -->
 
   - [ ] **F2.S108.P2** Senha, dados e dispositivos
     Criterio: `POST /auth/change-password`, `PATCH /auth/me` (campos que o APK ja grava) e `GET /devices`. Campo que o backend rejeitar fica de fora, com o erro visivel. Nao criar campo novo.
