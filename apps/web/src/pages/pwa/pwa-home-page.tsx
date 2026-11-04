@@ -22,13 +22,13 @@ type Phase = 'idle' | 'confirm' | 'sending' | 'recording' | 'status';
 
 function deliveryLine(item: PwaNotificationStatusItem): string {
   if (item.answer === 'ACKNOWLEDGED') return 'Vai ajudar';
-  if (item.answer === 'REJECTED') return 'Nao pode atender';
+  if (item.answer === 'REJECTED') return 'Não pode atender';
   if (item.received || item.deliveryStatus === 'DELIVERED') return 'Recebeu';
   if (item.deliveryStatus === 'FAILED') return item.failureReason || 'Falha na entrega';
   return 'Pendente';
 }
 
-/** Contagem + audio (P1–P2) + status de entrega (P3). GPS no P4. */
+/** Contagem + áudio (P1–P2) + status de entrega (P3). GPS no P4. */
 export function PwaHomePage() {
   const { user, apiClient } = useAuth();
   const canTrigger = canTriggerOwnAlert(user);
@@ -156,9 +156,9 @@ export function PwaHomePage() {
       });
       if (blob) {
         const ok = await uploadPanicAudio(apiClient, created.id, blob);
-        notes.push(ok ? 'Audio anexado.' : 'Audio nao enviado (alerta permanece).');
+        notes.push(ok ? 'Áudio anexado.' : 'Áudio não enviado (alerta permanece).');
       } else {
-        notes.push('Sem audio (permissao ou suporte). Alerta permanece.');
+        notes.push('Sem áudio (permissão ou suporte). Alerta permanece.');
       }
       setNotice([...notes, 'Acompanhe quem recebeu o alerta.'].join(' '));
       setPhase('status');

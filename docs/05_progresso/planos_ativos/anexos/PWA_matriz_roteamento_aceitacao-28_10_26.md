@@ -22,7 +22,7 @@
 | Camuflagem de launcher | Sim | Nao (cosmetico web no maximo) | Nao |
 | Chat/sala / cuidador / estacao | Fora MVP PWA | Fora | Fora |
 
-**Regra de ouro:** falha de permissao na PWA **nao** deve impedir o disparo do titular (mesmo espirito do APK).
+**Regra de ouro:** falha de permissão na PWA **não** deve impedir o disparo do titular (mesmo espirito do APK).
 
 ## 2. Roteamento na instalacao (`/portal/app`)
 
@@ -49,7 +49,7 @@ Teste automatico: `npm run test:install-target` em `apps/web`.
 
 Fonte: `docs/01_requisitos/GAP_PWA_CLIENTE_WEB.md`. Ajuste fino de tom so em F4.S1.P2 (manuais).
 
-> No iPhone e em outros aparelhos sem o aplicativo Android, voce usa a versao web (PWA). Ela permite pedir socorro e responder alertas com o navegador aberto ou com o atalho na tela inicial. Recursos de protecao avancada (alarme com o app fechado, configuracoes do fabricante) existem **somente no aplicativo Android (APK)**.
+> No iPhone e em outros aparelhos sem o aplicativo Android, você usa a versão web (PWA). Ela permite pedir socorro e responder alertas com o navegador aberto ou com o atalho na tela inicial. Recursos de proteção avançada (alarme com o app fechado, configurações do fabricante) existem **somente no aplicativo Android (APK)**.
 
 ## 3. Checklist de homologacao (F4.S1.P1)
 

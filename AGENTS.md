@@ -70,6 +70,11 @@ O Cursor deste usuario descobre os skills em `.cursor/skills/` (catalogo do proj
 - Hierarquia canônica Bot_Pan (IDs 12–30): `.glpi/hierarchy.yaml` e `docs/00-GLPI/`
 - Ferramentas duplicadas por repositório; não depender do clone de outro projeto
 
+## Textos de interface (UI / copy)
+- Telas (PWA, portal, painel, mobile), banners, botões, erros exibidos e constantes de ciência usam **português brasileiro com acentuação correta**.
+- Regra Cursor: `.cursor/rules/ui-pt-br-acentuacao.mdc`.
+- Não misturar com a regra de commit abaixo (commit permanece sem acentos).
+
 ## Padrão de commit rígido
 ### Formato obrigatório
 `<gitmoji> <tipo>(<escopo>): <mensagem-em-pt-br-sem-acentos>_DD-MM-AA_hh-mm`

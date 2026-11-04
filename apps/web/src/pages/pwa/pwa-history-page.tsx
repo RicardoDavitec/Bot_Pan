@@ -4,7 +4,7 @@ import { useAuth } from '../../auth/auth-context';
 import { listOwnPanicEvents } from '../../lib/pwa-panic-api';
 import type { PwaPanicEvent } from '../../lib/pwa-panic-types';
 
-/** Historico dos eventos do titular (F2.S108.P3). */
+/** Histórico dos eventos do titular (F2.S108.P3). */
 export function PwaHistoryPage() {
   const { apiClient } = useAuth();
   const [items, setItems] = useState<PwaPanicEvent[]>([]);
@@ -17,7 +17,7 @@ export function PwaHistoryPage() {
     try {
       setItems(await listOwnPanicEvents(apiClient));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Falha ao listar historico');
+      setError(e instanceof Error ? e.message : 'Falha ao listar histórico');
     } finally {
       setLoading(false);
     }

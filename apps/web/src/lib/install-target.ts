@@ -1,13 +1,13 @@
-/** Destino default de instalacao no portal (Linha 9 · S0.P3). */
+/** Destino default de instalação no portal (Linha 9 · S0.P3). */
 export type InstallTarget = 'apk' | 'pwa';
 
 export const INSTALL_TARGET_OVERRIDE_KEY = 'installTargetOverride';
 
-/** Copy de ciencia (GAP_PWA_CLIENTE_WEB / anexo PWA). */
+/** Copy de ciência (GAP_PWA_CLIENTE_WEB / anexo PWA). Texto de UI: PT-BR com acentuação. */
 export const PWA_CIENCIA_LIMITACOES =
-  'No iPhone e em outros aparelhos sem o aplicativo Android, voce usa a versao web (PWA). ' +
+  'No iPhone e em outros aparelhos sem o aplicativo Android, você usa a versão web (PWA). ' +
   'Ela permite pedir socorro e responder alertas com o navegador aberto ou com o atalho na tela inicial. ' +
-  'Recursos de protecao avancada (alarme com o app fechado, configuracoes do fabricante) existem ' +
+  'Recursos de proteção avançada (alarme com o app fechado, configurações do fabricante) existem ' +
   'somente no aplicativo Android (APK).';
 
 export type DetectInstallTargetInput = {

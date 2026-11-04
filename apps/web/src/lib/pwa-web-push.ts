@@ -1,6 +1,6 @@
 /**
  * Web Push (VAPID).
- * A inscricao so vale depois de gravada no backend. Sem a chave publica, o SMS segue como canal de verdade.
+ * A inscrição só vale depois de gravada no backend. Sem a chave pública, o SMS segue como canal de verdade.
  */
 
 export type WebPushCapability = {
@@ -51,7 +51,7 @@ export function getWebPushCapability(): WebPushCapability {
       permission: 'unsupported',
       standalone,
       vapidConfigured: Boolean(vapidPublicKey()),
-      reason: 'Este navegador nao oferece Web Push. Alertas seguem por SMS quando configurado.',
+      reason: 'Este navegador não oferece Web Push. Alertas seguem por SMS quando configurado.',
     };
   }
 
@@ -61,7 +61,7 @@ export function getWebPushCapability(): WebPushCapability {
     standalone,
     vapidConfigured: Boolean(vapidPublicKey()),
     reason: !standalone
-      ? 'No iPhone, adicione a Tela de Inicio antes de pedir notificacoes.'
+      ? 'No iPhone, adicione à Tela de Início antes de pedir notificações.'
       : undefined,
   };
 }
@@ -76,13 +76,13 @@ export type WebPushSubscriptionPayload = {
   auth: string;
 };
 
-/** Pede permissao, assina o PushManager e grava a inscricao no backend. */
+/** Pede permissão, assina o PushManager e grava a inscrição no backend. */
 export async function tryWebPushOptIn(
   save: (subscription: WebPushSubscriptionPayload) => Promise<void>,
 ): Promise<WebPushOptInResult> {
   const cap = getWebPushCapability();
   if (!cap.supported) {
-    return { ok: false, message: cap.reason ?? 'Web Push indisponivel.' };
+    return { ok: false, message: cap.reason ?? 'Web Push indisponível.' };
   }
 
   const key = vapidPublicKey();
@@ -90,14 +90,14 @@ export async function tryWebPushOptIn(
     return {
       ok: false,
       message:
-        'Web Push ainda nao esta ligado no servidor (sem chave VAPID). O SMS continua sendo o canal confiavel; o APK usa Expo/FCM.',
+        'Web Push ainda não está ligado no servidor (sem chave VAPID). O SMS continua sendo o canal confiável; o APK usa Expo/FCM.',
     };
   }
 
   try {
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') {
-      return { ok: false, message: 'Permissao de notificacao negada. Voce ainda recebe SMS.' };
+      return { ok: false, message: 'Permissão de notificação negada. Você ainda recebe SMS.' };
     }
 
     const reg = await navigator.serviceWorker.ready;

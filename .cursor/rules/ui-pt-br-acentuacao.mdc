@@ -1,0 +1,23 @@
+---
+description: Textos de interface e copy de produto em português brasileiro com acentuação correta.
+alwaysApply: true
+---
+
+# UI e copy: português brasileiro com acentuação
+
+## Obrigatório
+
+1. **Textos visíveis ao usuário** (telas PWA, portal, painel, APK, SMS/e-mail de produto, banners, botões, `alert`/`confirm`/`prompt`, `aria-label`, mensagens de erro mostradas na UI) usam **português do Brasil com acentuação correta**: você, versão, não, permissão, localização, configuração, instalação, áudio, proteção, avançada, etc.
+2. Constantes de copy reutilizadas (ex.: `PWA_CIENCIA_LIMITACOES`) seguem a mesma regra.
+3. Documentos de **requisito / copy de UI** alinhados ao texto exibido (ex.: `GAP_PWA_CLIENTE_WEB.md`) também com acentuação.
+
+## Não confundir com commits
+
+- Mensagens de **git commit** continuam no padrão rígido do `AGENTS.md`: português **sem** acentuação + timestamp.
+- Nomes de arquivo, codes `F#.S#.P#` e comentários técnicos em inglês podem permanecer como estão.
+- Planos/checklists operacionais podem manter prosa sem acentos quando já for o padrão do arquivo; **não** aplicar isso à UI.
+
+## Ao escrever código novo
+
+- Preferir strings acentuadas já na primeira versão da tela.
+- Não “desacentuar” texto de UI por comodidade de encoding ou por copiar o estilo do commit.

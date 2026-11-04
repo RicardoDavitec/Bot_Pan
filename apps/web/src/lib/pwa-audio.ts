@@ -5,8 +5,8 @@ export type RecordAudioOptions = {
 };
 
 /**
- * Grava ~N segundos de audio via MediaRecorder (F2.S106.P2; default 30 s).
- * Falha / permissao negada → null (disparo segue sem audio).
+ * Grava ~N segundos de áudio via MediaRecorder (F2.S106.P2; default 30 s).
+ * Falha / permissão negada → null (disparo segue sem áudio).
  */
 export async function recordBestEffortAudio(
   secondsOrOpts: number | RecordAudioOptions = 30,

@@ -40,16 +40,16 @@ export function startPanicForegroundTrack(
     if (geo.source !== 'gps') {
       onNotice(
         geo.warning ||
-          'Sem GPS. Rastreio pausado; o alerta permanece. Reabra a aba ou permita localizacao.',
+          'Sem GPS. Rastreio pausado; o alerta permanece. Reabra a aba ou permita localização.',
       );
       return;
     }
     try {
       await createPanicSubEvent(api, eventId, geo);
       sent += 1;
-      onNotice(`Rastreio GPS ativo (${sent} atualizacao(oes)). Funciona com a PWA aberta.`);
+      onNotice(`Rastreio GPS ativo (${sent} atualização(ões)). Funciona com a PWA aberta.`);
     } catch {
-      onNotice('Falha ao enviar posicao. Tentando de novo. O alerta permanece.');
+      onNotice('Falha ao enviar posição. Tentando de novo. O alerta permanece.');
     }
   };
 

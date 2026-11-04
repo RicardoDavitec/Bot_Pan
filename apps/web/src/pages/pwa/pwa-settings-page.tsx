@@ -12,7 +12,7 @@ type DeviceRow = {
   lastSeenAt?: string | null;
 };
 
-/** Configuracoes P1 + senha/dados/dispositivos (F2.S108.P2). */
+/** Configurações P1 + senha/dados/dispositivos (F2.S108.P2). */
 export function PwaSettingsPage() {
   const { user, apiClient, signOut, reloadUser } = useAuth();
   const showHistory = canTriggerOwnAlert(user);
@@ -105,7 +105,7 @@ export function PwaSettingsPage() {
         </div>
       </div>
 
-      <nav className="pwa-home-nav card" aria-label="Instalacao">
+      <nav className="pwa-home-nav card" aria-label="Instalação">
         <h2>Instalar</h2>
         <ul>
           <li>

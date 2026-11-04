@@ -11,7 +11,7 @@ export async function getBestEffortPosition(timeoutMs = 8000): Promise<GeoFix> {
       ...PWA_FALLBACK_GEO,
       capturedAt,
       source: 'fallback',
-      warning: 'Geolocalizacao indisponivel neste navegador. Enviando posicao aproximada.',
+      warning: 'Geolocalização indisponível neste navegador. Enviando posição aproximada.',
     };
   }
 
@@ -35,7 +35,7 @@ export async function getBestEffortPosition(timeoutMs = 8000): Promise<GeoFix> {
       ...PWA_FALLBACK_GEO,
       capturedAt,
       source: 'fallback',
-      warning: 'Sem permissao ou timeout de GPS. Alerta segue com posicao aproximada.',
+      warning: 'Sem permissão ou timeout de GPS. Alerta segue com posição aproximada.',
     };
   }
 }

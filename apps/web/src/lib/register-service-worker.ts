@@ -3,7 +3,7 @@ export function registerServiceWorker(): void {
   if (typeof window === 'undefined') return;
   if (!('serviceWorker' in navigator)) return;
   if (!window.isSecureContext) {
-    console.info('[pwa] service worker ignorado: contexto nao seguro');
+    console.info('[pwa] service worker ignorado: contexto não seguro');
     return;
   }
 

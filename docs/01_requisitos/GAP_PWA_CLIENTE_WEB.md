@@ -26,7 +26,7 @@ so aponta o que falta documentar em `RN-BP-*` / `DOMINIO_REGRAS_NEGOCIO.md` ante
 
 Usar no portal (`/portal/app` ramo iOS/PWA) e na shell PWA (banner/aviso):
 
-> No iPhone e em outros aparelhos sem o aplicativo Android, voce usa a versao web (PWA). Ela permite pedir socorro e responder alertas com o navegador aberto ou com o atalho na tela inicial. Recursos de protecao avancada (alarme com o app fechado, configuracoes do fabricante) existem **somente no aplicativo Android (APK)**.
+> No iPhone e em outros aparelhos sem o aplicativo Android, você usa a versão web (PWA). Ela permite pedir socorro e responder alertas com o navegador aberto ou com o atalho na tela inicial. Recursos de proteção avançada (alarme com o app fechado, configurações do fabricante) existem **somente no aplicativo Android (APK)**.
 
 Constante sugerida no codigo (S3+): `PWA_CIENCIA_LIMITACOES` em `apps/web/src/lib/`.
 

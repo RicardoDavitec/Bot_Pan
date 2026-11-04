@@ -68,7 +68,7 @@ export type GeoFix = {
   warning?: string;
 };
 
-/** Centro aproximado de Franca-SP — so quando GPS falha (PWA nao bloqueia disparo). */
+/** Centro aproximado de Franca-SP — só quando GPS falha (PWA não bloqueia disparo). */
 export const PWA_FALLBACK_GEO: Omit<GeoFix, 'capturedAt' | 'source' | 'warning'> = {
   latitude: -20.5386,
   longitude: -47.4008,

@@ -44,7 +44,7 @@ export function PwaSupportPage() {
   async function onLeave(id: string, ownerName: string) {
     const justification = window.prompt(
       `Motivo para deixar de apoiar ${ownerName}:`,
-      'Nao posso continuar como contato',
+      'Não posso continuar como contato',
     );
     if (!justification?.trim()) return;
     setBusy(true);
@@ -61,8 +61,8 @@ export function PwaSupportPage() {
 
   async function onRetire() {
     const justification = window.prompt(
-      'Motivo para deixar de ser contato de emergencia:',
-      'Nao desejo mais o papel de contato',
+      'Motivo para deixar de ser contato de emergência:',
+      'Não desejo mais o papel de contato',
     );
     if (!justification?.trim()) return;
     setBusy(true);

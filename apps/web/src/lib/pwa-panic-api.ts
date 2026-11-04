@@ -85,7 +85,7 @@ export async function acknowledgeAlert(
   });
 }
 
-/** Upload best-effort; falha nao cancela o evento (S2.P2). */
+/** Upload best-effort; falha não cancela o evento (S2.P2). */
 export async function uploadPanicAudio(
   api: ApiClient,
   eventId: string,

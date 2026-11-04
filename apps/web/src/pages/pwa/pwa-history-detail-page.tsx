@@ -72,7 +72,7 @@ export function PwaHistoryDetailPage() {
                     {item.answer === 'ACKNOWLEDGED'
                       ? 'Vai ajudar'
                       : item.answer === 'REJECTED'
-                        ? 'Nao pode atender'
+                        ? 'Não pode atender'
                         : item.received || item.deliveryStatus === 'DELIVERED'
                           ? 'Recebeu'
                           : item.deliveryStatus === 'FAILED'

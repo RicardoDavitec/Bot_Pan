@@ -1,4 +1,4 @@
-/** Passos de instalacao da PWA (S4 + reparo S5). */
+/** Passos de instalação da PWA (S4 + reparo S5). */
 export const PWA_SAFARI_INSTALL_STEPS = [
   'Abra o VitaGuard no Safari (não use Chrome no iPhone para instalar o atalho).',
   'Toque no botão Compartilhar (quadrado com seta para cima).',
