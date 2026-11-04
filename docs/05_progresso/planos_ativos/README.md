@@ -14,10 +14,12 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 | [`protecao_oem_alarme_background-14_10_26-11_51.md`](protecao_oem_alarme_background-14_10_26-11_51.md) | **Linha 6 (concorrente explícita desde 14/10/2026)** — OEM/alarme background (**F2.S120+**, ex-S0…). Portoes Linhas 7/8. Anexo [`anexos/OEM_alarme_background-14_10_26.md`](anexos/OEM_alarme_background-14_10_26.md) |
 | [`demonstracao_panico_essencial-19_10_26-09_53.md`](demonstracao_panico_essencial-19_10_26-09_53.md) | **Linha 7** — Demo essencial: **F4.S10–F4.S11 `[x]`** · **F4.S12 `[ ]`**. Anexo: [`anexos/DP_checklist_demonstracao_panico_essencial-19_10_26.md`](anexos/DP_checklist_demonstracao_panico_essencial-19_10_26.md) |
 | [`demonstracao_panico_basico_estendida-19_10_26-08_59.md`](demonstracao_panico_basico_estendida-19_10_26-08_59.md) | **Linha 8** — Demo estendida (**F4.S20+**). Anexo: [`anexos/DP_checklist_demonstracao_panico_estendida-19_10_26.md`](anexos/DP_checklist_demonstracao_panico_estendida-19_10_26.md) |
-| [`pwa_paliativo_pre_ios-28_10_26-11_21.md`](pwa_paliativo_pre_ios-28_10_26-11_21.md) | **Linha 9** — PWA paliativo: **F1.S2 + F2.S101–F2.S106 `[x]`** · proximo **F2.S107.P1**. Homolog **F4.S1** em 13/11. Anexos: [`anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md`](anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md) · [`anexos/PWA_paridade_visual_apk-03_11_26.md`](anexos/PWA_paridade_visual_apk-03_11_26.md) |
+| [`pwa_paliativo_pre_ios-28_10_26-11_21.md`](pwa_paliativo_pre_ios-28_10_26-11_21.md) | **Linha 9** — PWA paliativo: **F1.S2 + F2.S101–F2.S107 `[x]`** · proximo **F2.S108.P1**. Homolog **F4.S1** em 13/11. Anexos: [`anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md`](anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md) · [`anexos/PWA_paridade_visual_apk-03_11_26.md`](anexos/PWA_paridade_visual_apk-03_11_26.md) |
 | [`anexos/`](anexos/) | Prefixo v2 `F#_S#_*` (auditoria/RF/CO/SL/PF) · `OEM_*` · `DP_*` · `PWA_*` · mapa: `docs/06_glpi/retro-scans/migrate-codes-20261103-1309.json` |
 
-**Nesta sessao (04/11/2026 06:55):** **F2.S106 `[x]`** — panico autossuficiente (3 s, audio 30 s, status, GPS foreground). Proximo: **F2.S107.P1**. Sessao [`../geral/SESSAO_2026-11-04_pwa_s106_socorro.md`](../geral/SESSAO_2026-11-04_pwa_s106_socorro.md).
+**Nesta sessao (04/11/2026 06:58):** **F2.S107 `[x]`** — contatos, convite, apoio e detalhe do alerta. Proximo: **F2.S108.P1**. Sessao [`../geral/SESSAO_2026-11-04_pwa_s107_contatos.md`](../geral/SESSAO_2026-11-04_pwa_s107_contatos.md).
+
+**Nesta sessao (04/11/2026 06:55):** **F2.S106 `[x]`** — panico autossuficiente. Sessao [`../geral/SESSAO_2026-11-04_pwa_s106_socorro.md`](../geral/SESSAO_2026-11-04_pwa_s106_socorro.md).
 
 **Nesta sessao (03/11/2026 15:11):** **F2.S105 `[x]`** — casca visual da PWA. Sessao [`../geral/SESSAO_2026-11-03_pwa_s105_casca.md`](../geral/SESSAO_2026-11-03_pwa_s105_casca.md).
 

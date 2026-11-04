@@ -96,7 +96,7 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 | F2.S106.P2 | Gravacao ~30 s na tela, sem bloquear o disparo | [x] | 2026-11-05 11:00 | 2026-11-05 13:00 |
 | F2.S106.P3 | Status de entrega dos contatos | [x] | 2026-11-05 14:00 | 2026-11-05 16:00 |
 | F2.S106.P4 | GPS em primeiro plano enquanto o evento estiver aberto | [x] | 2026-11-06 09:00 | 2026-11-06 12:00 |
-| F2.S107 | Contatos, apoio e detalhe do alerta | [~] | 2026-11-06 13:00 | 2026-11-07 13:00 |
+| F2.S107 | Contatos, apoio e detalhe do alerta | [x] | 2026-11-06 13:00 | 2026-11-07 13:00 |
 | F2.S107.P1 | Lista de contatos | [x] | 2026-11-06 13:00 | 2026-11-06 15:00 |
 | F2.S107.P2 | Convite dentro da aba Contatos | [x] | 2026-11-06 15:00 | 2026-11-06 17:00 |
 | F2.S107.P3 | Aba Apoio e selo de convites | [x] | 2026-11-07 09:00 | 2026-11-07 11:00 |
@@ -304,10 +304,10 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 
 ### F2.S107 — Contatos, apoio e detalhe do alerta
 
-- [~] **F2.S107** Contatos, apoio e detalhe do alerta
+- [x] **F2.S107** Contatos, apoio e detalhe do alerta
   Telas que o APK ja tem nas abas Contatos, Apoio e Alerta, em cima de `/contacts` e `/panic-events/received`.
   Aceite: titular ve a propria lista; contato ve apoio e o detalhe de um alerta.
-    <!-- glpi: code="F2.S107" plan_start="2026-11-06 13:00" plan_end="2026-11-07 13:00" real_start="2026-11-04 06:56" -->
+    <!-- glpi: code="F2.S107" plan_start="2026-11-06 13:00" plan_end="2026-11-07 13:00" real_start="2026-11-04 06:56" real_end="2026-11-04 06:58" -->
 
   - [x] **F2.S107.P1** Lista de contatos
     Criterio: `GET /contacts` na aba Contatos. Acoes ja existentes na API (renomear, excluir, reenviar) so entram se o mesmo verbo do APK responder 2xx para o JWT do portal.
@@ -419,7 +419,7 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 
 ## Proximo passo
 
-1. **F2.S107.P1** — lista de contatos. **F2.S106** `[x]` (panico autossuficiente).
+1. **F2.S108.P1** — aba Configuracoes completa. **F2.S107** `[x]`.
 2. Homologacao **F4.S1.P1** so depois de **F2.S110**. Linha vigente de producao permanece a Auditoria. O congelamento de botoes do APK fica para um ciclo do aplicativo, nao desta extensao.
 
 ## Integracao GLPI
