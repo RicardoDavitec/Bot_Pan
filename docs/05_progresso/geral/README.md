@@ -19,6 +19,7 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 
 | Data | Arquivo |
 |------|---------|
+| 2026-11-04 | [`SESSAO_2026-11-04_pwa_s108_config.md`](SESSAO_2026-11-04_pwa_s108_config.md) |
 | 2026-11-04 | [`SESSAO_2026-11-04_pwa_s107_contatos.md`](SESSAO_2026-11-04_pwa_s107_contatos.md) |
 | 2026-11-04 | [`SESSAO_2026-11-04_pwa_s106_socorro.md`](SESSAO_2026-11-04_pwa_s106_socorro.md) |
 | 2026-11-03 | [`SESSAO_2026-11-03_pwa_s105_casca.md`](SESSAO_2026-11-03_pwa_s105_casca.md) |

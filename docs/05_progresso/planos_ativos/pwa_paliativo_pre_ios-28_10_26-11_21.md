@@ -101,7 +101,7 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 | F2.S107.P2 | Convite dentro da aba Contatos | [x] | 2026-11-06 15:00 | 2026-11-06 17:00 |
 | F2.S107.P3 | Aba Apoio e selo de convites | [x] | 2026-11-07 09:00 | 2026-11-07 11:00 |
 | F2.S107.P4 | Detalhe do alerta recebido | [x] | 2026-11-07 11:00 | 2026-11-07 13:00 |
-| F2.S108 | Configuracoes e historico | [~] | 2026-11-07 14:00 | 2026-11-10 13:00 |
+| F2.S108 | Configuracoes e historico | [x] | 2026-11-07 14:00 | 2026-11-10 13:00 |
 | F2.S108.P1 | Aba Configuracoes (conta, sair, ciencia) | [x] | 2026-11-07 14:00 | 2026-11-07 16:00 |
 | F2.S108.P2 | Senha, dados pessoais e dispositivos | [x] | 2026-11-07 16:00 | 2026-11-07 18:00 |
 | F2.S108.P3 | Historico dos proprios eventos | [x] | 2026-11-10 09:00 | 2026-11-10 11:00 |
@@ -331,10 +331,10 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 
 ### F2.S108 — Configuracoes e historico
 
-- [~] **F2.S108** Configuracoes e historico
+- [x] **F2.S108** Configuracoes e historico
   Aba Configuracoes no lugar do cabecalho solto de Sair/Instalar, mais historico do titular.
   Aceite: sair, trocar senha e ver um evento passado sem sair da PWA.
-    <!-- glpi: code="F2.S108" plan_start="2026-11-07 14:00" plan_end="2026-11-10 13:00" real_start="2026-11-04 06:59" -->
+    <!-- glpi: code="F2.S108" plan_start="2026-11-07 14:00" plan_end="2026-11-10 13:00" real_start="2026-11-04 06:59" real_end="2026-11-04 07:01" -->
 
   - [x] **F2.S108.P1** Aba Configuracoes
     Criterio: nome da sessao, Sair, link Instalar e o texto de ciencia (`PWA_CIENCIA_LIMITACOES`). Sem atalho flutuante e sem tela de permissao do fabricante.
@@ -423,7 +423,7 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 
 ## Proximo passo
 
-1. **F2.S108.P1** — aba Configuracoes completa. **F2.S107** `[x]`.
+1. **F2.S109.P1** — modo saude no disparo. **F2.S106–F2.S108** `[x]`. Push/Docker sob pedido.
 2. Homologacao **F4.S1.P1** so depois de **F2.S110**. Linha vigente de producao permanece a Auditoria. O congelamento de botoes do APK fica para um ciclo do aplicativo, nao desta extensao.
 
 ## Integracao GLPI
