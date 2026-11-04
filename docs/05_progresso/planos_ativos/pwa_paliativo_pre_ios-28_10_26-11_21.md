@@ -91,8 +91,8 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 | F2.S105.P2 | Tema claro isolado na shell PWA | [x] | 2026-11-04 11:00 | 2026-11-04 13:00 |
 | F2.S105.P3 | Cabecalho azul e botao circular de panico | [x] | 2026-11-04 14:00 | 2026-11-04 16:00 |
 | F2.S105.P4 | Barra inferior no lugar da lista Atalhos | [x] | 2026-11-04 16:00 | 2026-11-04 18:00 |
-| F2.S106 | Fluxo de socorro alinhado ao APK | [ ] | 2026-11-05 09:00 | 2026-11-06 12:00 |
-| F2.S106.P1 | Contagem de 3 s com cancelar | [ ] | 2026-11-05 09:00 | 2026-11-05 11:00 |
+| F2.S106 | Fluxo de socorro alinhado ao APK | [~] | 2026-11-05 09:00 | 2026-11-06 12:00 |
+| F2.S106.P1 | Contagem de 3 s com cancelar | [x] | 2026-11-05 09:00 | 2026-11-05 11:00 |
 | F2.S106.P2 | Gravacao ~30 s na tela, sem bloquear o disparo | [ ] | 2026-11-05 11:00 | 2026-11-05 13:00 |
 | F2.S106.P3 | Status de entrega dos contatos | [ ] | 2026-11-05 14:00 | 2026-11-05 16:00 |
 | F2.S106.P4 | GPS em primeiro plano enquanto o evento estiver aberto | [ ] | 2026-11-06 09:00 | 2026-11-06 12:00 |
@@ -277,14 +277,15 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 
 ### F2.S106 — Fluxo de socorro alinhado ao APK
 
-- [ ] **F2.S106** Fluxo de socorro alinhado ao APK
+- [~] **F2.S106** Fluxo de socorro alinhado ao APK
   Mesma sequencia da aba Saude do APK, com as APIs que a PWA ja chama. Sem RN nova.
   Aceite: cancelar nos 3 s nao cria evento; negar GPS/mic ainda dispara; status lista contatos.
-    <!-- glpi: code="F2.S106" plan_start="2026-11-05 09:00" plan_end="2026-11-06 12:00" -->
+    <!-- glpi: code="F2.S106" plan_start="2026-11-05 09:00" plan_end="2026-11-06 12:00" real_start="2026-11-04 06:50" -->
 
-  - [ ] **F2.S106.P1** Contagem de 3 s
+  - [x] **F2.S106.P1** Contagem de 3 s
     Criterio: toque abre contagem com botao Cancelar; so ao zerar chama `POST /panic-events`.
-    <!-- glpi: code="F2.S106.P1" plan_start="2026-11-05 09:00" plan_end="2026-11-05 11:00" -->
+    Cumprido: fase `confirm` com 3 s; Cancelar limpa o timer e nao chama create.
+    <!-- glpi: code="F2.S106.P1" plan_start="2026-11-05 09:00" plan_end="2026-11-05 11:00" real_start="2026-11-04 06:50" real_end="2026-11-04 06:51" -->
 
   - [ ] **F2.S106.P2** Audio ~30 s
     Criterio: UI de gravacao (o APK usa 30 s); upload em `POST /panic-events/:id/audio`; falha ou permissao negada nao cancela o evento.
