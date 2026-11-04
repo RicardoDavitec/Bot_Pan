@@ -103,9 +103,9 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 | F2.S107.P4 | Detalhe do alerta recebido | [x] | 2026-11-07 11:00 | 2026-11-07 13:00 |
 | F2.S108 | Configuracoes e historico | [~] | 2026-11-07 14:00 | 2026-11-10 13:00 |
 | F2.S108.P1 | Aba Configuracoes (conta, sair, ciencia) | [x] | 2026-11-07 14:00 | 2026-11-07 16:00 |
-| F2.S108.P2 | Senha, dados pessoais e dispositivos | [ ] | 2026-11-07 16:00 | 2026-11-07 18:00 |
-| F2.S108.P3 | Historico dos proprios eventos | [ ] | 2026-11-10 09:00 | 2026-11-10 11:00 |
-| F2.S108.P4 | Detalhe do chamado | [ ] | 2026-11-10 11:00 | 2026-11-10 13:00 |
+| F2.S108.P2 | Senha, dados pessoais e dispositivos | [x] | 2026-11-07 16:00 | 2026-11-07 18:00 |
+| F2.S108.P3 | Historico dos proprios eventos | [x] | 2026-11-10 09:00 | 2026-11-10 11:00 |
+| F2.S108.P4 | Detalhe do chamado | [x] | 2026-11-10 11:00 | 2026-11-10 13:00 |
 | F2.S109 | Sala, modo saude e chat SAMU | [ ] | 2026-11-10 14:00 | 2026-11-11 16:00 |
 | F2.S109.P1 | Rotulo e disparo de saude quando o servico ja for HEALTH/BOTH | [ ] | 2026-11-10 14:00 | 2026-11-10 16:00 |
 | F2.S109.P2 | Lista de salas e abrir sala | [ ] | 2026-11-10 16:00 | 2026-11-10 18:00 |
@@ -341,17 +341,20 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
     Cumprido: Conta/Sair, links de instalacao e ciencia na aba Configuracoes.
     <!-- glpi: code="F2.S108.P1" plan_start="2026-11-07 14:00" plan_end="2026-11-07 16:00" real_start="2026-11-04 06:59" real_end="2026-11-04 06:59" -->
 
-  - [ ] **F2.S108.P2** Senha, dados e dispositivos
+  - [x] **F2.S108.P2** Senha, dados e dispositivos
     Criterio: `POST /auth/change-password`, `PATCH /auth/me` (campos que o APK ja grava) e `GET /devices`. Campo que o backend rejeitar fica de fora, com o erro visivel. Nao criar campo novo.
-    <!-- glpi: code="F2.S108.P2" plan_start="2026-11-07 16:00" plan_end="2026-11-07 18:00" -->
+    Cumprido: nome via PATCH /auth/me, troca de senha e lista GET /devices.
+    <!-- glpi: code="F2.S108.P2" plan_start="2026-11-07 16:00" plan_end="2026-11-07 18:00" real_start="2026-11-04 07:00" real_end="2026-11-04 07:00" -->
 
-  - [ ] **F2.S108.P3** Historico
+  - [x] **F2.S108.P3** Historico
     Criterio: `GET /panic-events` lista os eventos do titular, com status e data.
-    <!-- glpi: code="F2.S108.P3" plan_start="2026-11-10 09:00" plan_end="2026-11-10 11:00" -->
+    Cumprido: `/pwa/historico` lista eventos do titular.
+    <!-- glpi: code="F2.S108.P3" plan_start="2026-11-10 09:00" plan_end="2026-11-10 11:00" real_start="2026-11-04 07:00" real_end="2026-11-04 07:00" -->
 
-  - [ ] **F2.S108.P4** Detalhe do chamado
+  - [x] **F2.S108.P4** Detalhe do chamado
     Criterio: `GET /panic-events/:id` e `GET /panic-events/:id/notification-status` numa tela de detalhe, no espirito de `history/[id]` do APK.
-    <!-- glpi: code="F2.S108.P4" plan_start="2026-11-10 11:00" plan_end="2026-11-10 13:00" -->
+    Cumprido: `/pwa/historico/:id` com evento + status dos contatos.
+    <!-- glpi: code="F2.S108.P4" plan_start="2026-11-10 11:00" plan_end="2026-11-10 13:00" real_start="2026-11-04 07:00" real_end="2026-11-04 07:00" -->
 
 ### F2.S109 — Sala, modo saude e chat SAMU
 
