@@ -19,6 +19,8 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 
 | Data | Arquivo |
 |------|---------|
+| 2026-11-04 | [`SESSAO_2026-11-04_pwa_s109_sala_samu.md`](SESSAO_2026-11-04_pwa_s109_sala_samu.md) |
+| 2026-11-04 | [`SESSAO_2026-11-04_pwa_s111_camuflagem.md`](SESSAO_2026-11-04_pwa_s111_camuflagem.md) |
 | 2026-11-04 | [`SESSAO_2026-11-04_pwa_s108_config.md`](SESSAO_2026-11-04_pwa_s108_config.md) |
 | 2026-11-04 | [`SESSAO_2026-11-04_pwa_s107_contatos.md`](SESSAO_2026-11-04_pwa_s107_contatos.md) |
 | 2026-11-04 | [`SESSAO_2026-11-04_pwa_s106_socorro.md`](SESSAO_2026-11-04_pwa_s106_socorro.md) |
