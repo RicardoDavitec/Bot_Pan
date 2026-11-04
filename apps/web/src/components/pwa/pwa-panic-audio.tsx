@@ -21,10 +21,11 @@ export function PwaPanicAudio({ audioUrl }: { audioUrl?: string | null }) {
     };
   }, []);
 
-  const url = audioUrl?.trim() || null;
-  if (!url) {
+  const resolvedUrl = audioUrl?.trim();
+  if (!resolvedUrl) {
     return <p className="muted">Sem áudio gravado neste evento.</p>;
   }
+  const url: string = resolvedUrl;
 
   async function toggle() {
     setError(null);
