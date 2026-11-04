@@ -3138,6 +3138,12 @@ tbody tr:last-child td { border-bottom: none; }
 .pwa-received-room {
   margin-top: 12px;
 }
+.pwa-samu-block {
+  margin-top: 16px;
+}
+.pwa-samu-off {
+  margin-top: 16px;
+}
 .pwa-invite-form {
   display: flex;
   flex-direction: column;

@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EventRoomPanel } from '../../components/events/event-room-panel';
+import { SamuCruActions } from '../../components/samu/samu-cru-actions';
 import { useAuth } from '../../auth/auth-context';
+import { useSamuCapabilities } from '../../hooks/use-samu-capabilities';
+import { hasAnySamuCruAction, isSamuFeatureOn } from '../../lib/samu-capabilities';
 import { listPanicRooms, openPanicRoom, type PwaRoomSummary } from '../../lib/pwa-panic-api';
 
-/** Lista de salas ativas + mural (F2.S109.P2/P3). */
+/** Lista de salas + mural; bloco SAMU só se capabilities.chat (F2.S109.P2–P4). */
 export function PwaChatPage() {
   const { apiClient } = useAuth();
+  const samuCaps = useSamuCapabilities();
+  const showSamu = hasAnySamuCruAction(samuCaps);
+  const showSamuChat = isSamuFeatureOn(samuCaps, 'chat');
   const [rooms, setRooms] = useState<PwaRoomSummary[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -93,6 +99,23 @@ export function PwaChatPage() {
         <div className="pwa-received-room">
           <EventRoomPanel eventId={activeId} embedded onClose={() => setActiveId(null)} />
         </div>
+      )}
+
+      {showSamu ? (
+        <div className="card pwa-samu-block" data-testid="pwa-samu-cru">
+          <h2>Central SAMU (192)</h2>
+          <p className="muted">
+            {showSamuChat
+              ? 'Intercâmbio SAMU disponível neste perfil (mesma capability do aplicativo).'
+              : 'Ações SAMU disponíveis; chat CRU só aparece se a capability chat estiver ligada.'}
+          </p>
+          <SamuCruActions caps={samuCaps} variant="card" />
+        </div>
+      ) : (
+        <p className="muted pwa-samu-off" role="note">
+          CHAT — Central SAMU (192) indisponível neste momento. A sala do socorro acima continua
+          ativa.
+        </p>
       )}
     </section>
   );
