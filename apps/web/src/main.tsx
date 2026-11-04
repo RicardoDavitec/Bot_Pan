@@ -257,6 +257,20 @@ const router = createBrowserRouter([
                   return { Component: PwaSettingsPage };
                 },
               },
+              {
+                path: 'historico',
+                lazy: async () => {
+                  const { PwaHistoryPage } = await import('./pages/pwa/pwa-history-page');
+                  return { Component: PwaHistoryPage };
+                },
+              },
+              {
+                path: 'historico/:id',
+                lazy: async () => {
+                  const { PwaHistoryDetailPage } = await import('./pages/pwa/pwa-history-detail-page');
+                  return { Component: PwaHistoryDetailPage };
+                },
+              },
             ],
           },
         ],
