@@ -35,8 +35,28 @@ export type PwaInvite = {
   email?: string | null;
   displayName?: string | null;
   status?: string;
-  user?: { id: string; name: string };
+  user?: { id: string; name: string; city?: string | null };
   owner?: { id: string; name: string };
+  userId?: string;
+  invitedAt?: string;
+};
+
+export type PwaMyContact = {
+  id: string;
+  kind: 'LINK' | 'INVITE';
+  status: 'PENDENTE' | 'ATIVO' | 'ENCERRADO' | 'CONVITE' | string;
+  name: string;
+  displayName?: string | null;
+  phone: string;
+  email?: string | null;
+  invitedAt?: string | null;
+  expiresAt?: string | null;
+};
+
+export type PwaSupportLink = {
+  id: string;
+  userId: string;
+  user: { id: string; name: string };
 };
 
 export type GeoFix = {

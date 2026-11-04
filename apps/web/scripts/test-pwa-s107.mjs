@@ -1,0 +1,20 @@
+// F2.S107 — contatos / apoio / detalhe. Cada P acrescenta asserts.
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const main = readFileSync(join(root, 'src/main.tsx'), 'utf8');
+const api = readFileSync(join(root, 'src/lib/pwa-panic-api.ts'), 'utf8');
+const tab = readFileSync(join(root, 'src/components/pwa/pwa-tab-bar.tsx'), 'utf8');
+const contacts = readFileSync(join(root, 'src/pages/pwa/pwa-contacts-page.tsx'), 'utf8');
+
+assert.match(main, /path:\s*'contatos'/);
+assert.match(api, /listMyContacts/);
+assert.match(api, /\/contacts'/);
+assert.match(tab, /\/pwa\/contatos/);
+assert.match(contacts, /listMyContacts/);
+assert.match(contacts, /Meus contatos/);
+
+console.log('ok - F2.S107 contatos apoio detalhe PWA');

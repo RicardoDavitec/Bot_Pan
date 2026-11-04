@@ -3,8 +3,10 @@ import type {
   GeoFix,
   PwaAckStatus,
   PwaInvite,
+  PwaMyContact,
   PwaNotificationStatusItem,
   PwaPanicEvent,
+  PwaSupportLink,
 } from './pwa-panic-types';
 
 export function findOpenOwnEvent(events: PwaPanicEvent[]): PwaPanicEvent | null {
@@ -127,6 +129,46 @@ export async function inviteContact(
   });
 }
 
-export async function listMyContacts(api: ApiClient): Promise<unknown[]> {
-  return api.request('/contacts');
+export async function listMyContacts(api: ApiClient): Promise<PwaMyContact[]> {
+  return api.request<PwaMyContact[]>('/contacts');
+}
+
+export async function resendContactInvite(api: ApiClient, id: string): Promise<unknown> {
+  return api.request(`/contacts/invite/${id}/resend`, { method: 'POST' });
+}
+
+export async function deleteContact(
+  api: ApiClient,
+  id: string,
+  reason = 'Removido pela PWA',
+): Promise<unknown> {
+  return api.request(`/contacts/${id}`, {
+    method: 'DELETE',
+    body: JSON.stringify({ reason }),
+  });
+}
+
+export async function listSupportLinks(api: ApiClient): Promise<PwaSupportLink[]> {
+  return api.request<PwaSupportLink[]>('/contacts/supporting');
+}
+
+export async function leaveSupportLink(
+  api: ApiClient,
+  id: string,
+  justification: string,
+): Promise<unknown> {
+  return api.request(`/contacts/supporting/${id}/leave`, {
+    method: 'POST',
+    body: JSON.stringify({ justification }),
+  });
+}
+
+export async function retireContactRole(
+  api: ApiClient,
+  justification: string,
+): Promise<unknown> {
+  return api.request('/contacts/supporting/retire', {
+    method: 'POST',
+    body: JSON.stringify({ justification }),
+  });
 }
