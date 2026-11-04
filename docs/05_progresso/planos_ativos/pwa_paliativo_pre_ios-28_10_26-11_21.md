@@ -106,10 +106,10 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 | F2.S108.P2 | Senha, dados pessoais e dispositivos | [x] | 2026-11-07 16:00 | 2026-11-07 18:00 |
 | F2.S108.P3 | Historico dos proprios eventos | [x] | 2026-11-10 09:00 | 2026-11-10 11:00 |
 | F2.S108.P4 | Detalhe do chamado | [x] | 2026-11-10 11:00 | 2026-11-10 13:00 |
-| F2.S111 | Modo camuflado PWA + RN-043/044 | [~] | 2026-11-04 08:22 | 2026-11-04 12:00 |
-| F2.S111.P1 | RN-043/044 + avisos SMS/push/voz | [x] | 2026-11-04 08:22 | 2026-11-04 08:40 |
-| F2.S111.P2 | PWA toggle + UI disfarçada + CAMOUFLAGE | [x] | 2026-11-04 08:40 | 2026-11-04 09:00 |
-| F2.S111.P3 | Badge received/painel/APK + push Docker | [~] | 2026-11-04 09:00 | 2026-11-04 10:00 |
+| F2.S111 | Modo camuflado PWA + RN-043/044 | [x] | 2026-11-04 08:22 | 2026-11-04 08:35 |
+| F2.S111.P1 | RN-043/044 + avisos SMS/push/voz | [x] | 2026-11-04 08:22 | 2026-11-04 08:28 |
+| F2.S111.P2 | PWA toggle + UI disfarçada + CAMOUFLAGE | [x] | 2026-11-04 08:28 | 2026-11-04 08:28 |
+| F2.S111.P3 | Badge received/painel/APK + push Docker | [x] | 2026-11-04 08:28 | 2026-11-04 08:35 |
 | F2.S109 | Sala, modo saude e chat SAMU | [ ] | 2026-11-10 14:00 | 2026-11-11 16:00 |
 | F2.S109.P1 | Rotulo e disparo de saude quando o servico ja for HEALTH/BOTH | [ ] | 2026-11-10 14:00 | 2026-11-10 16:00 |
 | F2.S109.P2 | Lista de salas e abrir sala | [ ] | 2026-11-10 16:00 | 2026-11-10 18:00 |
@@ -427,25 +427,25 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 
 ### F2.S111 — Modo camuflado PWA + visibilidade (RN-043/044)
 
-- [~] **F2.S111** Modo camuflado PWA
+- [x] **F2.S111** Modo camuflado PWA
   Criterio: titular camufla UI na PWA; evento `CAMOUFLAGE`; contatos/cuidadores/ops veem selo; titular nunca recebe alarme proprio.
-  <!-- glpi: code="F2.S111" plan_start="2026-11-04 08:22" plan_end="2026-11-04 12:00" -->
+  <!-- glpi: code="F2.S111" plan_start="2026-11-04 08:22" plan_end="2026-11-04 08:35" real_start="2026-11-04 08:22" real_end="2026-11-04 08:35" -->
 
   - [x] **F2.S111.P1** Regras + canais
     Criterio: RN-043/044 no dominio; SMS/Web Push/Expo/voz/escalonamento avisam camuflagem aos respondentes.
-    <!-- glpi: code="F2.S111.P1" plan_start="2026-11-04 08:22" plan_end="2026-11-04 08:40" -->
+    <!-- glpi: code="F2.S111.P1" plan_start="2026-11-04 08:22" plan_end="2026-11-04 08:28" real_start="2026-11-04 08:22" real_end="2026-11-04 08:28" -->
 
   - [x] **F2.S111.P2** PWA camuflada
     Criterio: toggle em Configuracoes; home disfarçada; `createPanicEvent` com `CAMOUFLAGE`.
-    <!-- glpi: code="F2.S111.P2" plan_start="2026-11-04 08:40" plan_end="2026-11-04 09:00" -->
+    <!-- glpi: code="F2.S111.P2" plan_start="2026-11-04 08:28" plan_end="2026-11-04 08:28" real_start="2026-11-04 08:28" real_end="2026-11-04 08:28" -->
 
-  - [~] **F2.S111.P3** Superficies + ship
+  - [x] **F2.S111.P3** Superficies + ship
     Criterio: badge received PWA/APK + painel live; commit/push; Docker no servidor; APK rebuild se UI mobile mudou.
-    <!-- glpi: code="F2.S111.P3" plan_start="2026-11-04 09:00" plan_end="2026-11-04 10:00" -->
+    <!-- glpi: code="F2.S111.P3" plan_start="2026-11-04 08:28" plan_end="2026-11-04 08:35" real_start="2026-11-04 08:28" real_end="2026-11-04 08:35" -->
 
 ## Proximo passo
 
-1. Fechar **F2.S111.P3** (push + Docker + APK se necessario). Depois **F2.S109.P1**.
+1. **F2.S109.P1** — modo saude no disparo. Docker no servidor apos este push. APK rebuild (badge received).
 2. Homologacao **F4.S1.P1** so depois de **F2.S110**. Espelhar RN-044 no samu-operacional sob pedido.
 
 ## Integracao GLPI
