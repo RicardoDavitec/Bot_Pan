@@ -3128,6 +3128,16 @@ tbody tr:last-child td { border-bottom: none; }
   gap: 8px;
   margin-top: 10px;
 }
+.pwa-received-coords {
+  margin: 8px 0 4px;
+  font-size: 0.9rem;
+}
+.pwa-panic-audio {
+  margin: 8px 0;
+}
+.pwa-received-room {
+  margin-top: 12px;
+}
 .pwa-invite-form {
   display: flex;
   flex-direction: column;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { EventRoomPanel } from '../../components/events/event-room-panel';
 import { useAuth } from '../../auth/auth-context';
 import { canTriggerOwnAlert } from '../../lib/profile';
 import { recordBestEffortAudio } from '../../lib/pwa-audio';
@@ -47,6 +48,7 @@ export function PwaHomePage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showRoom, setShowRoom] = useState(false);
   const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const statusPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const trackRef = useRef<{ stop: () => void } | null>(null);
@@ -310,6 +312,15 @@ export function PwaHomePage() {
                   ))}
                 </ul>
               )}
+              {!disguise && (
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => setShowRoom((v) => !v)}
+                >
+                  {showRoom ? 'Fechar sala' : 'Abrir chat da sala'}
+                </button>
+              )}
               <button
                 type="button"
                 className="btn btn-primary pwa-panic-btn pwa-panic-btn--close"
@@ -318,6 +329,15 @@ export function PwaHomePage() {
               >
                 {busy ? 'Encerrando…' : copy?.actionActive ?? 'ENCERRAR'}
               </button>
+              {showRoom && !disguise && (
+                <div className="pwa-received-room">
+                  <EventRoomPanel
+                    eventId={active.id}
+                    embedded
+                    onClose={() => setShowRoom(false)}
+                  />
+                </div>
+              )}
             </>
           ) : active ? (
             <>
@@ -332,6 +352,15 @@ export function PwaHomePage() {
                   </>
                 )}
               </p>
+              {!disguise && (
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => setShowRoom((v) => !v)}
+                >
+                  {showRoom ? 'Fechar sala' : 'Abrir chat da sala'}
+                </button>
+              )}
               <button
                 type="button"
                 className="btn btn-primary pwa-panic-btn pwa-panic-btn--close"
@@ -340,6 +369,15 @@ export function PwaHomePage() {
               >
                 {busy ? 'Encerrando…' : copy?.actionActive ?? 'ENCERRAR'}
               </button>
+              {showRoom && !disguise && (
+                <div className="pwa-received-room">
+                  <EventRoomPanel
+                    eventId={active.id}
+                    embedded
+                    onClose={() => setShowRoom(false)}
+                  />
+                </div>
+              )}
             </>
           ) : phase === 'confirm' ? (
             <div className="pwa-confirm-box">

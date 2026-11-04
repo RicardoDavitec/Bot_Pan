@@ -86,6 +86,33 @@ export async function acknowledgeAlert(
   });
 }
 
+/** RN-009: marca leitura do alerta recebido (best-effort). */
+export async function markReceivedRead(api: ApiClient, id: string): Promise<boolean> {
+  try {
+    await api.request(`/panic-events/${id}/read`, { method: 'POST' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export type PwaRoomSummary = {
+  id: string;
+  status: string;
+  eventType: string;
+  createdAt: string;
+  titularName: string;
+  roomOpenedAt?: string | null;
+};
+
+export async function listPanicRooms(api: ApiClient): Promise<PwaRoomSummary[]> {
+  return api.request<PwaRoomSummary[]>('/panic-events/rooms');
+}
+
+export async function openPanicRoom(api: ApiClient, id: string): Promise<unknown> {
+  return api.request(`/panic-events/${id}/room/open`, { method: 'POST' });
+}
+
 /** Upload best-effort; falha não cancela o evento (S2.P2). */
 export async function uploadPanicAudio(
   api: ApiClient,

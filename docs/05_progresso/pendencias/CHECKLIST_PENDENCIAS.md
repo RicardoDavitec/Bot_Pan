@@ -43,6 +43,7 @@
 | PEND-20261021-001 | [x] | glpi+docs | 2026-10-21 10:03 | 2026-10-21 13:10 | Retro-scan e skills ainda geram arvore fora de C-R-F-S-P |
 | PEND-20261021-002 | [x] | glpi+docs | 2026-10-21 10:14 | 2026-10-21 13:10 | Nome do projeto raiz ainda nao usa o molde completo GEP |
 | PEND-20261021-003 | [x] | glpi+docs | 2026-10-21 11:19 | 2026-10-21 13:10 | Gerador ainda nao grava as quatro datas e duracoes |
+| PEND-20261104-001 | [ ] | web+pwa | 2026-11-04 11:39 | — | Mostrar no mapa e ferramentas de lat/lng em Alertas recebidos PWA |
 
 ## Pendências
 
@@ -446,6 +447,16 @@
   Evidência: regra V23 do `glpi-tree-validate` ainda é aviso. Espelho no template: `PEND-20261021-003`.
   Refs: `.cursor/skills/glpi-retro-scan/SKILL.md`; `.cursor/agents/glpi-orquestrador.md`; `tools/glpi/lib/retro_scan.py`; `tools/glpi/lib/retro_apply.py`.
   <!-- glpi: plan_start="2026-10-21 11:19" plan_end="2026-10-31 18:00" real_end="2026-10-21 13:10" -->
+
+- [ ] **PEND-20261104-001** Mostrar no mapa e ferramentas de lat/lng em Alertas recebidos PWA
+  Módulo: `web+pwa`
+  Inserido em: `2026-11-04 11:39`
+  Corrigido em: `—`
+  Contexto: Na PWA, a caixa de evento em Alertas recebidos deve ganhar botão "Mostrar no mapa" e ferramentas de acesso à posição (latitude/longitude) no mapa, importadas em semelhança do APK ou do painel WEB (o que for mais conveniente). Pedido do PO em 04/11/2026 junto ao refinemento da lista unificada (detalhe embutido + áudio).
+  Critério: em cada alerta recebido aberto, botão "Mostrar no mapa" abre/exibe mapa com o ponto do evento; usuário consegue ver/copiar ou usar lat/lng; paridade mínima com APK ou painel live; sem inventar API nova se o payload já trouxer coordenadas.
+  Evidência: pedido PO 04/11/2026 11:37 (correções PWA).
+  Refs: Linha 9 `pwa_paliativo_pre_ios-28_10_26-11_21.md` (F2.S107/S109); `apps/web/src/pages/pwa/pwa-received-page.tsx`
+  <!-- glpi: plan_start="2026-11-04 11:39" plan_end="2026-11-18 18:00" -->
 
 ## Histórico (concluídas)
 

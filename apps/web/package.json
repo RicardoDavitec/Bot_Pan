@@ -18,7 +18,8 @@
     "test:pwa-s107": "node scripts/test-pwa-s107.mjs",
     "test:pwa-s108": "node scripts/test-pwa-s108.mjs",
     "test:pwa-camouflage": "node scripts/test-pwa-camouflage.mjs",
-    "test:pwa": "npm run test:install-target && npm run test:pwa-manifest && npm run test:pwa-sw && npm run test:pwa-route && npm run test:pwa-panic && npm run test:pwa-s4 && npm run test:pwa-s105 && npm run test:pwa-s106 && npm run test:pwa-s107 && npm run test:pwa-s108 && npm run test:pwa-camouflage",
+    "test:pwa-s109": "node scripts/test-pwa-s109.mjs",
+    "test:pwa": "npm run test:install-target && npm run test:pwa-manifest && npm run test:pwa-sw && npm run test:pwa-route && npm run test:pwa-panic && npm run test:pwa-s4 && npm run test:pwa-s105 && npm run test:pwa-s106 && npm run test:pwa-s107 && npm run test:pwa-s108 && npm run test:pwa-camouflage && npm run test:pwa-s109",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },

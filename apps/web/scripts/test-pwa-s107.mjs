@@ -1,6 +1,6 @@
-// F2.S107 — contatos / apoio / detalhe. Cada P acrescenta asserts.
+// F2.S107 — contatos / apoio / detalhe embutido na lista.
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,7 +30,11 @@ assert.match(tab, /pwa-tab-badge|pendingInvites/);
 const detail = readFileSync(join(root, 'src/pages/pwa/pwa-received-detail-page.tsx'), 'utf8');
 const received = readFileSync(join(root, 'src/pages/pwa/pwa-received-page.tsx'), 'utf8');
 assert.match(main, /recebidos\/:id|path:\s*'recebidos\/:id'/);
-assert.match(detail, /getReceivedEvent/);
-assert.match(received, /\/pwa\/recebidos\/\$\{/);
+assert.match(detail, /Navigate.*\/pwa\/recebidos/);
+assert.doesNotMatch(received, /Abrir detalhe/);
+assert.match(received, /PwaPanicAudio|Ouvir áudio/);
+assert.match(received, /EventRoomPanel|Abrir chat da sala/);
+assert.match(received, /Estou indo ajudar/);
+assert.match(api, /markReceivedRead/);
 
 console.log('ok - F2.S107 contatos apoio detalhe PWA');

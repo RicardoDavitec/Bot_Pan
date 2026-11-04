@@ -63,14 +63,19 @@ export function showsAlertHome(u: ProfileUser | null | undefined): boolean {
   return canTriggerOwnAlert(u);
 }
 
-/** Aba Alerta: so quem e contato. */
+/** Aba Alerta: contato ou cuidador (alertas HEALTH do titular). */
 export function showsReceivedAlerts(u: ProfileUser | null | undefined): boolean {
-  return canBeContact(u);
+  return canBeContact(u) || isCuidador(u);
 }
 
 /** Aba Apoio: contato ou quem tem convite pendente. */
 export function showsSupportTab(u: ProfileUser | null | undefined, pendingInvites: number): boolean {
   return canBeContact(u) || pendingInvites > 0;
+}
+
+/** Aba Chat: titular, contato ou cuidador (F2.S109 — mesma API de salas do APK). */
+export function showsChatTab(u: ProfileUser | null | undefined): boolean {
+  return isTitular(u) || canBeContact(u) || isCuidador(u);
 }
 
 /** Perfil Contato sempre tem `contact`; os demais seguem a chave «Também é contato». */

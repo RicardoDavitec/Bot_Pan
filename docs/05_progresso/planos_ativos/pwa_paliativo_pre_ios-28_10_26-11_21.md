@@ -110,10 +110,10 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 | F2.S111.P1 | RN-043/044 + avisos SMS/push/voz | [x] | 2026-11-04 08:22 | 2026-11-04 08:28 |
 | F2.S111.P2 | PWA toggle + UI disfarçada + CAMOUFLAGE | [x] | 2026-11-04 08:28 | 2026-11-04 08:28 |
 | F2.S111.P3 | Badge received/painel/APK + push Docker | [x] | 2026-11-04 08:28 | 2026-11-04 08:35 |
-| F2.S109 | Sala, modo saude e chat SAMU | [ ] | 2026-11-10 14:00 | 2026-11-11 16:00 |
+| F2.S109 | Sala, modo saude e chat SAMU | [~] | 2026-11-10 14:00 | 2026-11-11 16:00 |
 | F2.S109.P1 | Rotulo e disparo de saude quando o servico ja for HEALTH/BOTH | [ ] | 2026-11-10 14:00 | 2026-11-10 16:00 |
-| F2.S109.P2 | Lista de salas e abrir sala | [ ] | 2026-11-10 16:00 | 2026-11-10 18:00 |
-| F2.S109.P3 | Mensagens da sala | [ ] | 2026-11-11 09:00 | 2026-11-11 12:00 |
+| F2.S109.P2 | Lista de salas e abrir sala | [x] | 2026-11-04 11:39 | 2026-11-04 11:50 |
+| F2.S109.P3 | Mensagens da sala | [x] | 2026-11-04 11:39 | 2026-11-04 11:50 |
 | F2.S109.P4 | Chat SAMU so se a capability ja vier no JWT | [ ] | 2026-11-11 13:00 | 2026-11-11 16:00 |
 | F2.S110 | Modo cuidador no browser | [ ] | 2026-11-12 09:00 | 2026-11-12 18:00 |
 | F2.S110.P1 | Segundo conjunto de abas quando o login ja for de cuidador | [ ] | 2026-11-12 09:00 | 2026-11-12 11:00 |
@@ -330,7 +330,7 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 
   - [x] **F2.S107.P4** Detalhe do alerta recebido
     Criterio: item da lista abre `GET /panic-events/received/:id` com reconhecer / nao posso atender. A lista de `/pwa/recebidos` permanece.
-    Cumprido: `/pwa/recebidos/:id` + link Abrir detalhe na lista.
+    Cumprido: detalhe embutido na lista (coords + ack + audio + sala); `/pwa/recebidos/:id` redireciona. Hotfix 04/11/2026.
     <!-- glpi: code="F2.S107.P4" plan_start="2026-11-07 11:00" plan_end="2026-11-07 13:00" real_start="2026-11-04 06:58" real_end="2026-11-04 06:58" -->
 
 ### F2.S108 — Configuracoes e historico
@@ -362,22 +362,24 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 
 ### F2.S109 — Sala, modo saude e chat SAMU
 
-- [ ] **F2.S109** Sala, modo saude e chat SAMU
+- [~] **F2.S109** Sala, modo saude e chat SAMU
   So o que o APK ja chama. Se o JWT do portal receber 403, a tarefa registra o gap e nao inventa rota nem regra.
   Aceite: titular HEALTH ve o rotulo de saude; sala abre quando ` /panic-events/rooms ` responder; SAMU ausente nao quebra a home.
-    <!-- glpi: code="F2.S109" plan_start="2026-11-10 14:00" plan_end="2026-11-11 16:00" -->
+  <!-- glpi: code="F2.S109" plan_start="2026-11-10 14:00" plan_end="2026-11-11 16:00" real_start="2026-11-04 11:39" -->
 
   - [ ] **F2.S109.P1** Modo saude
     Criterio: se `user.service` ja for `HEALTH` ou `BOTH`, o botao e o `eventType` seguem o APK (`HEALTH`). Perfil so PANIC permanece PANIC. Sem perfil de risco novo.
     <!-- glpi: code="F2.S109.P1" plan_start="2026-11-10 14:00" plan_end="2026-11-10 16:00" -->
 
-  - [ ] **F2.S109.P2** Salas
+  - [x] **F2.S109.P2** Salas
     Criterio: aba ou entrada Chat lista `GET /panic-events/rooms` e abre com `POST /panic-events/:id/room/open`. 403 vira texto “indisponivel nesta versao web”, sem endpoint novo.
-    <!-- glpi: code="F2.S109.P2" plan_start="2026-11-10 16:00" plan_end="2026-11-10 18:00" -->
+    Cumprido: aba Chat + abrir sala; tambem embutido em Alertas recebidos e home do titular (pedido PO 04/11).
+    <!-- glpi: code="F2.S109.P2" plan_start="2026-11-10 16:00" plan_end="2026-11-10 18:00" real_start="2026-11-04 11:39" real_end="2026-11-04 11:50" -->
 
-  - [ ] **F2.S109.P3** Mensagens da sala
+  - [x] **F2.S109.P3** Mensagens da sala
     Criterio: `GET/POST /panic-events/:id/room` para o mural. Par privado (`/room/pair`) so se o GET do par responder. Reusar o componente web de sala se ele ja falar com essa API.
-    <!-- glpi: code="F2.S109.P3" plan_start="2026-11-11 09:00" plan_end="2026-11-11 12:00" -->
+    Cumprido: reuso de `EventRoomPanel` (mural + par) na PWA.
+    <!-- glpi: code="F2.S109.P3" plan_start="2026-11-11 09:00" plan_end="2026-11-11 12:00" real_start="2026-11-04 11:39" real_end="2026-11-04 11:50" -->
 
   - [ ] **F2.S109.P4** Chat SAMU
     Criterio: a aba Chat mostra o intercambio SAMU apenas quando a capability que o APK consulta ja vier no JWT. Sem capability, a aba fica na sala do socorro e o bloco SAMU nao aparece.
@@ -447,8 +449,9 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 
 ## Proximo passo
 
-1. **F2.S109.P1** — modo saude no disparo. Docker no servidor apos este push. APK rebuild (badge received).
-2. Homologacao **F4.S1.P1** so depois de **F2.S110**. Espelhar RN-044 no samu-operacional sob pedido.
+1. **F2.S109.P1** — modo saude no disparo (P2/P3 salas/mensagens ja `[x]`). Rebuild frontend no servidor apos push.
+2. **PEND-20261104-001** — Mostrar no mapa em Alertas recebidos.
+3. Homologacao **F4.S1.P1** so depois de **F2.S110**. Espelhar RN-044 no samu-operacional sob pedido.
 
 ## Integracao GLPI
 

@@ -2,11 +2,16 @@ import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../auth/auth-context';
 import { listMyInvites } from '../../lib/pwa-panic-api';
-import { showsAlertHome, showsReceivedAlerts, showsSupportTab } from '../../lib/profile';
+import {
+  showsAlertHome,
+  showsChatTab,
+  showsReceivedAlerts,
+  showsSupportTab,
+} from '../../lib/profile';
 
 type Tab = { to: string; label: string; end?: boolean };
 
-/** Barra inferior no padrao do APK. Chat entra na F2.S109. */
+/** Barra inferior no padrao do APK. Chat = F2.S109. */
 export function PwaTabBar() {
   const { user, apiClient } = useAuth();
   const [pendingInvites, setPendingInvites] = useState(0);
@@ -28,6 +33,7 @@ export function PwaTabBar() {
   const tabs: Tab[] = [];
   if (showsAlertHome(user)) tabs.push({ to: '/pwa', label: 'Saude', end: true });
   if (showsReceivedAlerts(user)) tabs.push({ to: '/pwa/recebidos', label: 'Alerta' });
+  if (showsChatTab(user)) tabs.push({ to: '/pwa/chat', label: 'Chat' });
   tabs.push({ to: '/pwa/contatos', label: 'Contatos' });
   if (showsSupportTab(user, pendingInvites)) tabs.push({ to: '/pwa/apoio', label: 'Apoio' });
   tabs.push({ to: '/pwa/configuracoes', label: 'Configurações' });
