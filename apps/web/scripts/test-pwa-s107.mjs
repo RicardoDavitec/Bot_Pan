@@ -16,5 +16,8 @@ assert.match(api, /\/contacts'/);
 assert.match(tab, /\/pwa\/contatos/);
 assert.match(contacts, /listMyContacts/);
 assert.match(contacts, /Meus contatos/);
+assert.match(contacts, /inviteContact|Convidar contato/);
+const invites = readFileSync(join(root, 'src/pages/pwa/pwa-invites-page.tsx'), 'utf8');
+assert.match(invites, /Navigate.*\/pwa\/contatos|to="\/pwa\/contatos"/);
 
 console.log('ok - F2.S107 contatos apoio detalhe PWA');

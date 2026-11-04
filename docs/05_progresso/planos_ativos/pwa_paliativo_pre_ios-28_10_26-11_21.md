@@ -98,7 +98,7 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 | F2.S106.P4 | GPS em primeiro plano enquanto o evento estiver aberto | [x] | 2026-11-06 09:00 | 2026-11-06 12:00 |
 | F2.S107 | Contatos, apoio e detalhe do alerta | [~] | 2026-11-06 13:00 | 2026-11-07 13:00 |
 | F2.S107.P1 | Lista de contatos | [x] | 2026-11-06 13:00 | 2026-11-06 15:00 |
-| F2.S107.P2 | Convite dentro da aba Contatos | [ ] | 2026-11-06 15:00 | 2026-11-06 17:00 |
+| F2.S107.P2 | Convite dentro da aba Contatos | [x] | 2026-11-06 15:00 | 2026-11-06 17:00 |
 | F2.S107.P3 | Aba Apoio e selo de convites | [ ] | 2026-11-07 09:00 | 2026-11-07 11:00 |
 | F2.S107.P4 | Detalhe do alerta recebido | [ ] | 2026-11-07 11:00 | 2026-11-07 13:00 |
 | F2.S108 | Configuracoes e historico | [ ] | 2026-11-07 14:00 | 2026-11-10 13:00 |
@@ -314,9 +314,10 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
     Cumprido: `/pwa/contatos` lista + reenviar/remover; aba Contatos aponta para a rota.
     <!-- glpi: code="F2.S107.P1" plan_start="2026-11-06 13:00" plan_end="2026-11-06 15:00" real_start="2026-11-04 06:56" real_end="2026-11-04 06:56" -->
 
-  - [ ] **F2.S107.P2** Convite na aba Contatos
+  - [x] **F2.S107.P2** Convite na aba Contatos
     Criterio: o formulario de `/pwa/convites` passa a viver na aba Contatos. Rota antiga redireciona. Aceitar e recusar convite continuam.
-    <!-- glpi: code="F2.S107.P2" plan_start="2026-11-06 15:00" plan_end="2026-11-06 17:00" -->
+    Cumprido: formulario + aceitar/recusar em Contatos; `/pwa/convites` → Navigate para `/pwa/contatos`.
+    <!-- glpi: code="F2.S107.P2" plan_start="2026-11-06 15:00" plan_end="2026-11-06 17:00" real_start="2026-11-04 06:57" real_end="2026-11-04 06:57" -->
 
   - [ ] **F2.S107.P3** Aba Apoio
     Criterio: `GET /contacts/supporting` e `GET /contacts/my-invites`. Selo na aba quando houver convite pendente. Deixar o papel so com o `POST` que o APK ja usa (`/contacts/supporting/:id/leave` ou retire).
