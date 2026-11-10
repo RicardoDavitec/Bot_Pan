@@ -16,7 +16,7 @@ Reescrever a documentação de apoio do Bot_Pan no padrão 12 (`vis_`/`req_`/`rn
 | F1.S90.P0 | Inventário fonte → alvo | [x] | 2026-11-10 14:23 | 2026-11-10 14:40 | 2026-11-10 14:23 | 2026-11-10 14:28 |
 | F1.S90.P1 | Visão, requisitos, RN-chave, glossário | [x] | 2026-11-10 14:40 | 2026-11-10 16:00 | 2026-11-10 14:25 | 2026-11-10 14:30 |
 | F1.S90.P2 | Arquitetura arc42 + ADRs | [x] | 2026-11-10 16:00 | 2026-11-10 17:30 | 2026-11-10 14:30 | 2026-11-10 14:35 |
-| F1.S90.P3 | LGPD, índice README, lint crítico | [ ] | 2026-11-10 17:30 | 2026-11-10 18:30 | | |
+| F1.S90.P3 | LGPD, índice README, lint critical | [x] | 2026-11-10 17:30 | 2026-11-10 18:30 | 2026-11-10 14:35 | 2026-11-10 14:40 |
 
 ## Fases e tarefas
 
