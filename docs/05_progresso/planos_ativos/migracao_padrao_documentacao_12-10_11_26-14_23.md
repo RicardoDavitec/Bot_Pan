@@ -12,7 +12,7 @@ Reescrever a documentação de apoio do Bot_Pan no padrão 12 (`vis_`/`req_`/`rn
 
 | Code | Título | Status | Plan ini | Plan fim | Real ini | Real fim |
 |------|--------|--------|----------|----------|----------|----------|
-| F1.S90 | Migração padrão documentação 12 | [~] | 2026-11-10 14:00 | 2026-11-12 18:00 | 2026-11-10 14:23 | |
+| F1.S90 | Migração padrão documentação 12 | [x] | 2026-11-10 14:00 | 2026-11-12 18:00 | 2026-11-10 14:23 | 2026-11-10 14:40 |
 | F1.S90.P0 | Inventário fonte → alvo | [x] | 2026-11-10 14:23 | 2026-11-10 14:40 | 2026-11-10 14:23 | 2026-11-10 14:28 |
 | F1.S90.P1 | Visão, requisitos, RN-chave, glossário | [x] | 2026-11-10 14:40 | 2026-11-10 16:00 | 2026-11-10 14:25 | 2026-11-10 14:30 |
 | F1.S90.P2 | Arquitetura arc42 + ADRs | [x] | 2026-11-10 16:00 | 2026-11-10 17:30 | 2026-11-10 14:30 | 2026-11-10 14:35 |
