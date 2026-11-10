@@ -3,6 +3,13 @@ generator client {
   binaryTargets = ["native", "debian-openssl-1.1.x", "debian-openssl-3.0.x", "rhel-openssl-1.1.x", "rhel-openssl-3.0.x"]
 }
 
+/// Documentacao ER/dicionario base (G11 / skill doc-dados-schema). Nao altera modelos de negocio.
+generator markdown {
+  provider = "prisma-markdown"
+  output   = "../../../docs/09_dados_e_tabelas/er/er_gerado.md"
+  title    = "ER e dicionario Bot_Pan (gerado)"
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")

@@ -46,6 +46,23 @@ Reescrever a documentação de apoio do Bot_Pan no padrão 12 (`vis_`/`req_`/`rn
 - F1.S90.P1 vis_001, req_001/002, rn_001/002, glo_001.
 - F1.S90.P2 arq_001, adr_001, adr_002.
 - F1.S90.P3 lgp_001, README padrão 12, rename+FM do PROTEGE.
+- F1.S91 ER/dicionário/enums a partir do Prisma (35 models, 15 enums).
+
+
+
+## F1.S91 — Schema Prisma → ER / dicionário / enums
+
+Linha documental complementar (mesma Linha 10). Skill `doc-dados-schema`.
+
+| Code | Título | Status | Plan ini | Plan fim | Real ini | Real fim |
+|------|--------|--------|----------|----------|----------|----------|
+| F1.S91 | Docs de dados a partir do Prisma | [x] | 2026-11-10 14:40 | 2026-11-10 16:30 | 2026-11-10 14:43 | 2026-11-10 15:00 |
+| F1.S91.P1 | prisma-markdown + generator + ER_GERADO | [x] | 2026-11-10 14:43 | 2026-11-10 14:50 | 2026-11-10 14:43 | 2026-11-10 14:50 |
+| F1.S91.P2 | ER modular + dic_* + enums + linhagem | [x] | 2026-11-10 14:50 | 2026-11-10 15:20 | 2026-11-10 14:50 | 2026-11-10 15:00 |
+| F1.S91.P3 | Cobertura, sugestões ///, lint, push | [x] | 2026-11-10 15:00 | 2026-11-10 15:30 | 2026-11-10 15:00 | 2026-11-10 15:05 |
+
+- [x] **F1.S91** Docs de dados a partir do Prisma
+  <!-- glpi: plan_start="2026-11-10 14:40" plan_end="2026-11-10 16:30" real_start="2026-11-10 14:43" real_end="2026-11-10 15:00" -->
 
 ## Fora de escopo
 

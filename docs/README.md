@@ -16,6 +16,7 @@ Documentos com front matter G03. Legados abaixo continuam válidos como fonte at
 | [arq_001](02_arquitetura/arq_001_monorepo_vitaguard.md) | Arquitetura (resumo; detalhe em `ARQUITETURA.md`) |
 | [adr_001](02_arquitetura/adr/adr_001_monorepo_tres_apps.md) / [adr_002](02_arquitetura/adr/adr_002_osrm_sem_roads_em_loop.md) | ADRs |
 | [lgp_001](09_dados_e_tabelas/lgpd/lgp_001_inventario_vitaguard.md) | Inventário LGPD (minuta RIPD) |
+| [09_dados_e_tabelas](09_dados_e_tabelas/README.md) | ER Prisma, `dic_*`, enums, linhagem (F1.S91) |
 | [12_padrao_documentacao](12_padrao_documentacao/README.md) | Guias G01–G15 e modelos |
 
 Plano da migração: `05_progresso/planos_ativos/migracao_padrao_documentacao_12-10_11_26-14_23.md`.
