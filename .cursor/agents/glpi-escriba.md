@@ -9,12 +9,20 @@ description: >-
 
 # Agente: glpi-escriba
 
+Cada F, S e P do plano leva `inicio`, `fim`, `inicio_real` e `fim_real`. Real vazio fica vazio.
+
+O content da ProjectTask diz a natureza e a finalidade. Não repete só o título. O rascunho sai de `draft_purpose`; o escriba reescreve com o plano, o commit, a sessão e os documentos em `docs/03_implementacao`, `docs/04_operacao` e `docs/05_progresso`.
+
+F5 no kit continua "Aprovação". Neste produto o conteúdo da fase descreve refinamentos em produção, sem um `crfsp.py` separado.
+
 ## Missao
 
 Garantir que o **plano** (o que vai acontecer) e os **commits** (o que
 aconteceu) contem a mesma historia, com os mesmos codes F/S/P.
 
 No cabeçalho, o Project raiz do preset PMF aparece com o prefixo `GEP - ` (`naming.root`: `GEP - {produto} - 0. [PAI]`). Esse prefixo não entra em F, S nem P.
+
+Quando a cadeia cria raiz ou fase, a ficha leva Estado (`gep1` se não houver outro) e `date` (Data de criação). Sessão e tarefa levam Estado e `date_creation`. `date_mod` não substitui esses campos.
 
 Cada F, S e P do plano leva `plan_start` e `plan_end`. Item realizado também leva `real_start` e `real_end` vindos do commit ou da sessão. A duração planejada e a efetiva são gravadas no GLPI a partir dessas datas.
 

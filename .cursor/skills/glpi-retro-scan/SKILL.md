@@ -32,6 +32,8 @@ Execucao: `tools/glpi/bin/` **deste** clone (nunca de outro).
 Saida em `docs/06_glpi/retro-scans/scan-<YYYYMMDD-HHmm>.json` (+ `.md` legivel).
 O sufixo `_pack` **nao sobrescreve** o artefato anterior.
 
+A tabela do `.md` espelha o JSON: Plan ini e Plan fim só com a data (`plan_start`, `plan_end`); Real ini e Real fim com data e hora (`real_start`, `real_end`, `YYYY-MM-DD HH:MM`). Campo vazio fica vazio.
+
 ## Mapa de niveis
 
 | Nivel | GLPI | Fonte primaria |
@@ -75,6 +77,11 @@ para auditoria. `--min-confidence=0.7` rebaixa a `?` tudo abaixo do limiar.
 `plan_start`/`plan_end` = limites da janela;
 `real_start`/`real_end` = primeiro/ultimo commit efetivo da janela.
 
+**Nome da sessão (obrigatório):** sugestivo da finalidade dos P filhos e
+sempre no escopo da fase (`Planejamento — …`, `Implementação — …`, etc.).
+Proibido gravar só o código (`F1.S1`, `[F1.S1] F1.S1`). O `crfsp.enrich_session_titles`
+monta o título a partir dos pacotes quando o plano não trouxe nome humano.
+
 ## Multi-repo e deduplicacao
 
 `role` e `weight` de `workspace.yaml`:
@@ -92,7 +99,13 @@ Equivalencia por similaridade de mensagem + conjunto de arquivos
 
 Agrega atomos para que cada P atinja `--pack-target-min` minutos
 (default = `effort.task_hours_default` x 60). Evita centenas de P de 5 minutos.
-Atomos agregados ficam **só** no `content`.
+Atomos agregados ficam **só** no `content` e em `atoms_detail` (audit; sem obrigação dos 4 campos GLPI).
+
+**Códigos de saída (obrigatório):** só `F#`, `F#.S#` e `F#.S#.P#`.
+Não emitir `M.*`, `….PKG#`, `S0` solto nem título `R1` como nível.
+Mapeamento: módulo/path → fase GEP (`docs`→F1, apps→F2, infra→F4, …);
+semana ISO → sessão `F#.S#`; pacote → `F#.S#.P#`.
+`ensure_fsp` + `_fill_dates` / rollup preenchem datas e durações nos candidates.
 
 ## Fluxo canonico
 
