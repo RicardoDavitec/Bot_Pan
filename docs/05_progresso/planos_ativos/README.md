@@ -15,7 +15,10 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 | [`demonstracao_panico_essencial-19_10_26-09_53.md`](demonstracao_panico_essencial-19_10_26-09_53.md) | **Linha 7** — Demo essencial: **F4.S10–F4.S11 `[x]`** · **F4.S12 `[ ]`**. Anexo: [`anexos/DP_checklist_demonstracao_panico_essencial-19_10_26.md`](anexos/DP_checklist_demonstracao_panico_essencial-19_10_26.md) |
 | [`demonstracao_panico_basico_estendida-19_10_26-08_59.md`](demonstracao_panico_basico_estendida-19_10_26-08_59.md) | **Linha 8** — Demo estendida (**F4.S20+**). Anexo: [`anexos/DP_checklist_demonstracao_panico_estendida-19_10_26.md`](anexos/DP_checklist_demonstracao_panico_estendida-19_10_26.md) |
 | [`pwa_paliativo_pre_ios-28_10_26-11_21.md`](pwa_paliativo_pre_ios-28_10_26-11_21.md) | **Linha 9** — PWA paliativo: **F1.S2 + F2.S101–F2.S108 + F2.S109 + F2.S111 `[x]`** · proximo **F2.S110.P1**. Homolog **F4.S1** em 13/11. Anexos: [`anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md`](anexos/PWA_matriz_roteamento_aceitacao-28_10_26.md) · [`anexos/PWA_paridade_visual_apk-03_11_26.md`](anexos/PWA_paridade_visual_apk-03_11_26.md) |
+| [`migracao_padrao_documentacao_12-10_11_26-14_23.md`](migracao_padrao_documentacao_12-10_11_26-14_23.md) | **Linha 10 (concorrente explícita desde 10/11/2026)** — Migração docs padrão 12 (**F1.S90**). Anexo: [`anexos/F1_S90_inventario_migracao_docs-10_11_26.md`](anexos/F1_S90_inventario_migracao_docs-10_11_26.md) |
 | [`anexos/`](anexos/) | Prefixo v2 `F#_S#_*` (auditoria/RF/CO/SL/PF) · `OEM_*` · `DP_*` · `PWA_*` · mapa: `docs/06_glpi/retro-scans/migrate-codes-20261103-1309.json` |
+
+**Nesta sessao (06/11/2026 12:15):** Grok Bot sexta — espelho GLPI **15817** da semana **09–13/11** (`gravadas=9`). Cronograma vigente mantido (`cronograma_planos_ativos-05_11_26`). Proximo: **F2.S43.P5** (seg 09/11). Automacao Cursor: rascunho pronto; salvar no Agents Window (cron `0 12 * * 5`).
 
 **Nesta sessao (04/11/2026 11:55):** **F2.S109 `[x]`** (P1–P4) + detalhe/audio em recebidos; **PEND-20261104-001** mapa. Sessao [`../geral/SESSAO_2026-11-04_pwa_s109_sala_samu.md`](../geral/SESSAO_2026-11-04_pwa_s109_sala_samu.md). Proximo: **F2.S110.P1**.
 
@@ -80,5 +83,7 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 **Nesta sessao (25/09/2026 13:45):** PEND-20260925-008 e 009 no código (celular e perfil no cadastro público; SMS e e-mail na aprovação). Painel 0.2.7 build 7. **PEND-20260925-007** segue índice. Mural SAMU segue **PEND-20260923-002**.
 
 **Nesta sessao (29/09/2026 16:47):** análise do perfil Contato (falhas de acesso, vínculo sem aceite, pânico bloqueado para titular que é contato) e criação da Linha 5 PF. Próximo: **PF0** (hotfixes) e **PF1** (inventário read-only no VM067).
+
+**Cronograma reestimado (05/11/2026):** [`../quadros_semanais/cronograma_planos_ativos-05_11_26.md`](../quadros_semanais/cronograma_planos_ativos-05_11_26.md) · Grok Bot sexta 12:00 [`../geral/GROK_BOT_SEXTA_MEIO_DIA.md`](../geral/GROK_BOT_SEXTA_MEIO_DIA.md).
 
 Arquivo: [`../legados/`](../legados/). Sessões: [`../geral/`](../geral/).
