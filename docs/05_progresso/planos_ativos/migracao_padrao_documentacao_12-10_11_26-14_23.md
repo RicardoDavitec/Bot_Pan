@@ -22,14 +22,14 @@ Reescrever a documentação de apoio do Bot_Pan no padrão 12 (`vis_`/`req_`/`rn
 
 ### F1.S90 — Migração padrão documentação 12
 
-- [~] **F1.S90** Migração padrão documentação 12
-  <!-- glpi: plan_start="2026-11-10 14:00" plan_end="2026-11-12 18:00" real_start="2026-11-10 14:23" -->
+- [x] **F1.S90** Migração padrão documentação 12
+  <!-- glpi: plan_start="2026-11-10 14:00" plan_end="2026-11-12 18:00" real_start="2026-11-10 14:23" real_end="2026-11-10 14:40" -->
   Aceite: docs novos com front matter; `lint_docs.py` sem erros bloqueantes nos novos; inventário no anexo.
   Detalhe: [`anexos/F1_S90_inventario_migracao_docs-10_11_26.md`](./anexos/F1_S90_inventario_migracao_docs-10_11_26.md)
   - inicio: 2026-11-10 14:00
   - fim: 2026-11-12 18:00
   - inicio_real: 2026-11-10 14:23
-  - fim_real:
+  - fim_real: 2026-11-10 14:40
 
   - [x] **F1.S90.P0** Inventário fonte → alvo
     <!-- glpi: plan_start="2026-11-10 14:23" plan_end="2026-11-10 14:40" real_start="2026-11-10 14:23" real_end="2026-11-10 14:28" -->
@@ -37,14 +37,15 @@ Reescrever a documentação de apoio do Bot_Pan no padrão 12 (`vis_`/`req_`/`rn
     <!-- glpi: plan_start="2026-11-10 14:40" plan_end="2026-11-10 16:00" real_start="2026-11-10 14:25" real_end="2026-11-10 14:30" -->
   - [x] **F1.S90.P2** Arquitetura arc42 + ADRs
     <!-- glpi: plan_start="2026-11-10 16:00" plan_end="2026-11-10 17:30" real_start="2026-11-10 14:30" real_end="2026-11-10 14:35" -->
-  - [ ] **F1.S90.P3** LGPD, índice README, lint critical
-    <!-- glpi: plan_start="2026-11-10 17:30" plan_end="2026-11-10 18:30" -->
+  - [x] **F1.S90.P3** LGPD, índice README, lint critical
+    <!-- glpi: plan_start="2026-11-10 17:30" plan_end="2026-11-10 18:30" real_start="2026-11-10 14:35" real_end="2026-11-10 14:40" -->
 
 ## Concluído nesta sessão
 
 - F1.S90.P0 inventário fonte→alvo no anexo.
 - F1.S90.P1 vis_001, req_001/002, rn_001/002, glo_001.
 - F1.S90.P2 arq_001, adr_001, adr_002.
+- F1.S90.P3 lgp_001, README padrão 12, rename+FM do PROTEGE.
 
 ## Fora de escopo
 

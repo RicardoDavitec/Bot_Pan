@@ -3,7 +3,24 @@
 ## Objetivo
 Centralizar a documentação do projeto em camadas claras, com acesso rápido para desenvolvimento, operação e acompanhamento.
 
-## Seções principais
+## Padrão 12 (canônico novo — F1.S90)
+
+Documentos com front matter G03. Legados abaixo continuam válidos como fonte até revisão.
+
+| Doc | Papel |
+|------|--------|
+| [vis_001](00_visao_geral/vis_001_vitaguard_bot_pan.md) | Visão VitaGuard / Bot_Pan |
+| [req_001](01_requisitos/req_001_alerta_panico_e_saude.md) / [req_002](01_requisitos/req_002_integracao_samu_fail_closed.md) | Requisitos |
+| [rn_001](01_requisitos/rn_001_fail_closed_samu.md) / [rn_002](01_requisitos/rn_002_custo_mapas_osrm.md) | Regras (espelho RN-BP / snap) |
+| [glo_001](01_requisitos/glo_001_bot_pan.md) | Glossário |
+| [arq_001](02_arquitetura/arq_001_monorepo_vitaguard.md) | Arquitetura (resumo; detalhe em `ARQUITETURA.md`) |
+| [adr_001](02_arquitetura/adr/adr_001_monorepo_tres_apps.md) / [adr_002](02_arquitetura/adr/adr_002_osrm_sem_roads_em_loop.md) | ADRs |
+| [lgp_001](09_dados_e_tabelas/lgpd/lgp_001_inventario_vitaguard.md) | Inventário LGPD (minuta RIPD) |
+| [12_padrao_documentacao](12_padrao_documentacao/README.md) | Guias G01–G15 e modelos |
+
+Plano da migração: `05_progresso/planos_ativos/migracao_padrao_documentacao_12-10_11_26-14_23.md`.
+
+## Seções principais (legado / operação)
 - [Descrição funcional do sistema — módulos e interações (2026-05-20)](DESCRICAO_FUNCIONAL_SISTEMA_2026-05-20.md)
 - [Mapa do projeto](MAPA_DO_PROJETO.md)
 - [Resumo executivo](RESUMO_EXECUTIVO.md)
@@ -48,6 +65,7 @@ Centralizar a documentação do projeto em camadas claras, com acesso rápido pa
 - [09_dados_e_tabelas](09_dados_e_tabelas/README.md)
 - [10_setup](10_setup/README.md)
 - [11_ia](11_ia/README.md)
+- [12_padrao_documentacao](12_padrao_documentacao/README.md)
 
 ## Regra
 A documentação deve ajudar a executar, acompanhar e recuperar o projeto sem depender de memória informal.

@@ -1,4 +1,14 @@
 ---
+id: GUI-100
+tipo: guia
+titulo: "PROTEGE FRANCA — documento tecnico e apresentacao institucional"
+codigo: F1.S90.P3
+status: rascunho
+versao: 0.1.0
+data: 2026-11-10
+autor: Ricardo
+classificacao: interno
+---
 
 # PREFEITURA MUNICIPAL DE FRANCA
 
