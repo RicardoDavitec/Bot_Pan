@@ -15,7 +15,7 @@ Reescrever a documentação de apoio do Bot_Pan no padrão 12 (`vis_`/`req_`/`rn
 | F1.S90 | Migração padrão documentação 12 | [~] | 2026-11-10 14:00 | 2026-11-12 18:00 | 2026-11-10 14:23 | |
 | F1.S90.P0 | Inventário fonte → alvo | [x] | 2026-11-10 14:23 | 2026-11-10 14:40 | 2026-11-10 14:23 | 2026-11-10 14:28 |
 | F1.S90.P1 | Visão, requisitos, RN-chave, glossário | [x] | 2026-11-10 14:40 | 2026-11-10 16:00 | 2026-11-10 14:25 | 2026-11-10 14:30 |
-| F1.S90.P2 | Arquitetura arc42 + ADRs | [ ] | 2026-11-10 16:00 | 2026-11-10 17:30 | | |
+| F1.S90.P2 | Arquitetura arc42 + ADRs | [x] | 2026-11-10 16:00 | 2026-11-10 17:30 | 2026-11-10 14:30 | 2026-11-10 14:35 |
 | F1.S90.P3 | LGPD, índice README, lint crítico | [ ] | 2026-11-10 17:30 | 2026-11-10 18:30 | | |
 
 ## Fases e tarefas
@@ -35,8 +35,8 @@ Reescrever a documentação de apoio do Bot_Pan no padrão 12 (`vis_`/`req_`/`rn
     <!-- glpi: plan_start="2026-11-10 14:23" plan_end="2026-11-10 14:40" real_start="2026-11-10 14:23" real_end="2026-11-10 14:28" -->
   - [x] **F1.S90.P1** Visão, requisitos, RN-chave, glossário
     <!-- glpi: plan_start="2026-11-10 14:40" plan_end="2026-11-10 16:00" real_start="2026-11-10 14:25" real_end="2026-11-10 14:30" -->
-  - [ ] **F1.S90.P2** Arquitetura arc42 + ADRs
-    <!-- glpi: plan_start="2026-11-10 16:00" plan_end="2026-11-10 17:30" -->
+  - [x] **F1.S90.P2** Arquitetura arc42 + ADRs
+    <!-- glpi: plan_start="2026-11-10 16:00" plan_end="2026-11-10 17:30" real_start="2026-11-10 14:30" real_end="2026-11-10 14:35" -->
   - [ ] **F1.S90.P3** LGPD, índice README, lint critical
     <!-- glpi: plan_start="2026-11-10 17:30" plan_end="2026-11-10 18:30" -->
 
@@ -44,6 +44,7 @@ Reescrever a documentação de apoio do Bot_Pan no padrão 12 (`vis_`/`req_`/`rn
 
 - F1.S90.P0 inventário fonte→alvo no anexo.
 - F1.S90.P1 vis_001, req_001/002, rn_001/002, glo_001.
+- F1.S90.P2 arq_001, adr_001, adr_002.
 
 ## Fora de escopo
 
