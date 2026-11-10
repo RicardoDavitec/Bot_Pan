@@ -140,7 +140,7 @@ Este documento **não substitui** F2.S33/F2.S35 nem I4; define **contingências*
   - [~] **F2.S43.P5** UAT multiator: titular BOTH (pânico local + SOS saúde), contato, cuidador, operador web, TARM responde uma thread.
 
     UAT 22/09 10:05: chamado de emergência ok. Chat no VitaGuard sem teclado virtual — **PEND-20260922-002**.
-    <!-- glpi: plan_start="2026-10-20 08:00" plan_end="2026-10-24 18:00" real_start="2026-09-22 08:09" -->
+    <!-- glpi: code="F2.S43.P5" plan_start="2026-11-09 07:30" plan_end="2026-11-09 14:00" real_start="2026-09-22 08:09" -->
 
 
 

@@ -107,6 +107,7 @@ Contato sem conta no aplicativo continua só no SMS/push. Não entra na sala.
 
 - [~] **F2.S54** Homolog da janela.
   - [~] **F2.S54.P1** Casos: evento `OPEN`, `ACKNOWLEDGED`, `CLOSED` (só leitura ou recusa de escrita); integração off; integração on com e sem `samuAttendanceId`; contato sem conta fora da sala.
+    <!-- glpi: code="F2.S54.P1" plan_start="2026-11-10 07:30" plan_end="2026-11-10 11:30" real_start="2026-09-23 08:32" -->
     Passo 1 (23/09 08:32): sala no painel abriu, `UAT F2.S54 operador` listada, campo aceita nova mensagem.
     Passo 2 (23/09 08:37): sala comum e conversa entre duas pessoas ficam ativas, selecionáveis e independentes no painel. As mensagens não aparecem nos APKs do titular e do contato.
     Passo 3 (23/09 08:56): com o chamado reconhecido, as frases entram na lista, o campo continua aceitando texto e cada linha identifica o dono. Ajustes de APK, layout, largura e carimbo do autor ficam em **PEND-20260923-001** (depois do UAT). O operador confirmou que o APK já foi gerado no WSL, instalado e está em execução.

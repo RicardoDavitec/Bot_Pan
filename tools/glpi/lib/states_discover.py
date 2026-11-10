@@ -88,9 +88,14 @@ def _ensure_apirest(url: str) -> str:
 
 
 def http_get(url: str, headers: dict[str, str]) -> tuple[int, str]:
+    import ssl
+
     req = urllib.request.Request(url, headers=headers, method="GET")
+    ctx = None
+    if (os.environ.get("GLPI_SSL_INSECURE") or "").strip().lower() in ("1", "true", "yes"):
+        ctx = ssl._create_unverified_context()
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        with urllib.request.urlopen(req, timeout=60, context=ctx) as resp:
             return resp.status, resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")
