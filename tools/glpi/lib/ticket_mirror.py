@@ -23,7 +23,39 @@ from crfsp import EFFORT_SECONDS, DAY_SECONDS, load_glpi_ids  # noqa: E402
 CHECKBOX_RE = re.compile(
     r"^\s*[-*]\s*\[([ xX~tT])\]\s+\*\*(F\d+\.S\d+\.P\d+)\*\*\s+(.+)$"
 )
+ANY_BOX_RE = re.compile(r"^\s*[-*]\s*\[[ xX~tTA]\]\s+\*\*")
 MARK = {" ": "pending", "x": "done", "X": "done", "~": "partial", "t": "partial", "T": "partial"}
+ATTR_RE = re.compile(
+    r"(plan_start|plan_end)\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|(\S+))"
+)
+
+
+def _comment_dates(comment: str) -> tuple[str | None, str | None]:
+    plan_start = plan_end = None
+    for found in ATTR_RE.finditer(comment):
+        value = found.group(2) or found.group(3) or found.group(4)
+        if found.group(1) == "plan_start" and plan_start is None:
+            plan_start = value
+        elif found.group(1) == "plan_end" and plan_end is None:
+            plan_end = value
+    return plan_start, plan_end
+
+
+def _dates_for_code(blob: str, code: str) -> tuple[str | None, str | None]:
+    """Usa o comentario que cita o codigo. Senao, o primeiro com plan_start."""
+    comments = re.findall(r"<!--\s*glpi:.*?-->", blob, flags=re.I | re.S)
+    coded = [
+        c
+        for c in comments
+        if re.search(rf"""code\s*=\s*["']?{re.escape(code)}["']?""", c, re.I)
+    ]
+    if coded:
+        return _comment_dates(coded[0])
+    for comment in comments:
+        start, end = _comment_dates(comment)
+        if start or end:
+            return start, end
+    return _comment_dates(blob)
 
 
 def _parse(value: str | None) -> datetime | None:
@@ -71,16 +103,13 @@ def from_markdown(plans: Path) -> list[dict]:
                 continue
             mark, code, title = match.groups()
             blob = line
-            if idx + 1 < len(lines):
-                blob += "\n" + lines[idx + 1]
-            plan_start = plan_end = None
-            for found in re.finditer(
-                r"(plan_start|plan_end)\s*=\s*[\"']([^\"']+)[\"']", blob
-            ):
-                if found.group(1) == "plan_start":
-                    plan_start = found.group(2)
-                else:
-                    plan_end = found.group(2)
+            nxt = idx + 1
+            while nxt < len(lines) and not ANY_BOX_RE.match(lines[nxt]):
+                blob += "\n" + lines[nxt]
+                nxt += 1
+                if nxt - idx > 40:
+                    break
+            plan_start, plan_end = _dates_for_code(blob, code)
             items.append(
                 {
                     "code": code.upper(),

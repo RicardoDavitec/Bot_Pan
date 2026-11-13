@@ -48,9 +48,9 @@ Contato sem conta no aplicativo continua só no SMS/push. Não entra na sala.
 | F2.S53 | Espelho SAMU da sala comum | [x] | 2026-09-24 13:00 | 2026-09-24 18:00 |
 | F2.S53.P1 | Ida e volta só do grupo, com flags atuais | [x] | 2026-09-24 13:00 | 2026-09-24 16:00 |
 | F2.S53.P2 | Prova de que o par não entra em `AttendanceMessage` | [x] | 2026-09-24 16:00 | 2026-09-24 18:00 |
-| F2.S54 | UAT da janela | [~] | 2026-09-25 08:00 | 2026-09-25 12:00 |
-| F2.S54.P1 | Evento aberto, fechado, integração on e off | [~] | 2026-09-25 08:00 | 2026-09-25 12:00 |
-| F2.S55 | Encerramento | [ ] | após F2.S54 | — |
+| F2.S54 | UAT da janela | [~] | 2026-11-17 07:30 | 2026-11-17 11:30 |
+| F2.S54.P1 | Evento aberto, fechado, integração on e off | [~] | 2026-11-17 07:30 | 2026-11-17 11:30 |
+| F2.S55 | Encerramento | [ ] | 2026-11-25 09:00 | 2026-11-25 10:00 |
 | F2.S55.P1 | `git mv` para `legados/` com o anexo | [ ] | após F2.S54 | — |
 
 ---
@@ -106,8 +106,9 @@ Contato sem conta no aplicativo continua só no SMS/push. Não entra na sala.
 ### F2.S54 — UAT
 
 - [~] **F2.S54** Homolog da janela.
+  <!-- glpi: code="F2.S54" plan_start="2026-11-17 07:30" plan_end="2026-11-17 11:30" -->
   - [~] **F2.S54.P1** Casos: evento `OPEN`, `ACKNOWLEDGED`, `CLOSED` (só leitura ou recusa de escrita); integração off; integração on com e sem `samuAttendanceId`; contato sem conta fora da sala.
-    <!-- glpi: code="F2.S54.P1" plan_start="2026-11-10 07:30" plan_end="2026-11-10 11:30" real_start="2026-09-23 08:32" -->
+    <!-- glpi: code="F2.S54.P1" plan_start="2026-11-17 07:30" plan_end="2026-11-17 11:30" real_start="2026-09-23 08:32" -->
     Passo 1 (23/09 08:32): sala no painel abriu, `UAT F2.S54 operador` listada, campo aceita nova mensagem.
     Passo 2 (23/09 08:37): sala comum e conversa entre duas pessoas ficam ativas, selecionáveis e independentes no painel. As mensagens não aparecem nos APKs do titular e do contato.
     Passo 3 (23/09 08:56): com o chamado reconhecido, as frases entram na lista, o campo continua aceitando texto e cada linha identifica o dono. Ajustes de APK, layout, largura e carimbo do autor ficam em **PEND-20260923-001** (depois do UAT). O operador confirmou que o APK já foi gerado no WSL, instalado e está em execução.
@@ -125,6 +126,7 @@ Contato sem conta no aplicativo continua só no SMS/push. Não entra na sala.
 ### F2.S55 — Encerramento
 
 - [ ] **F2.S55** Com F2.S54 `[x]`, `git mv` deste plano e do anexo para `legados/`.
+  <!-- glpi: code="F2.S55" plan_start="2026-11-25 09:00" plan_end="2026-11-25 10:00" -->
 
 ## Fora deste plano
 

@@ -92,6 +92,22 @@ Se a plataforma não tiver cron nativo, usar o hook/skill `loop` com intervalo a
 
 `gravadas=9 ja_existiam=0 falhas=0`. Teste do dia 06/11 (2653/2654) permanece no chamado.
 
+### Execucao 13/11/2026 (semana 16–20/11)
+
+Fila W46 nao fechou. Reestimado em `cronograma_planos_ativos-13_11_26`. Sex 20/11 e feriado (Consciencia Negra).
+
+| Código | Janela nova | Resultado mirror |
+|--------|-------------|------------------|
+| F2.S43.P5 | 16/11 07:30–14:00 | nao aplicado (sem token prod nesta estacao) |
+| F2.S54.P1 | 17/11 07:30–11:30 | nao aplicado |
+| F2.S122.P2 | 17/11 11:30–18/11 11:30 | nao aplicado |
+| F2.S110.P1 | 18/11 11:30–15:30 | nao aplicado |
+| F2.S110.P2 | 18/11 15:30–19/11 09:30 | nao aplicado |
+| F2.S110.P3 | 19/11 09:30–12:30 | nao aplicado |
+| F2.S110.P4 | 19/11 13:00–23/11 08:00 | nao aplicado |
+
+Estes sete codigos ja foram gravados em 06/11 com a janela antiga. O mirror nao atualiza TicketTask existente: um apply posterior deve pula-los (`ja_existiam`) e nao criar segunda tarefa. Sem `~/.secrets/glpi.env` nao houve consulta de colisao nem `--apply`.
+
 ## Saídas esperadas
 
 1. Diff em planos + cronograma/quadro.
