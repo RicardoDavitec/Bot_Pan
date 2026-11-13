@@ -43,6 +43,22 @@ export type AppSettings = {
   autoApproveContactSignup?: boolean;
   /** S4.P9: minutos sem atividade interativa que liberam o encerramento pelo operador. */
   operatorCloseInactivityMinutes?: number;
+  /** Canal de SMS: chip no celular (device) ou Twilio. */
+  smsPrimaryChannel?: 'device' | 'twilio';
+  /** Liga o envio pelo aplicativo servidor no celular. */
+  smsDeviceEnabled?: boolean;
+  /** URL base do servidor local no celular, sem o caminho /message. */
+  smsDeviceBaseUrl?: string;
+  smsDeviceUsername?: string;
+  smsDevicePassword?: string;
+  /** Rótulo operacional do chip. O envio usa o SIM físico. */
+  smsDeviceCarrier?: string;
+  /** Número do chip, só para o painel reconhecer a linha. */
+  smsDeviceSenderPhone?: string;
+  /** 1 = primeiro chip do aparelho. */
+  smsDeviceSimNumber?: number;
+  /** Se o celular falhar, tenta a Twilio quando ela estiver ligada no servidor. */
+  smsTwilioFallbackEnabled?: boolean;
 };
 
 export type GpsTrackingConfig = Required<
@@ -98,6 +114,15 @@ export const DEFAULT_APP_SETTINGS: Required<
     | 'autoApprovePanicSignup'
     | 'autoApproveContactSignup'
     | 'operatorCloseInactivityMinutes'
+    | 'smsPrimaryChannel'
+    | 'smsDeviceEnabled'
+    | 'smsDeviceBaseUrl'
+    | 'smsDeviceUsername'
+    | 'smsDevicePassword'
+    | 'smsDeviceCarrier'
+    | 'smsDeviceSenderPhone'
+    | 'smsDeviceSimNumber'
+    | 'smsTwilioFallbackEnabled'
   >
 > = {
   deviceSigninTokenExpirationDays: 270,
@@ -134,7 +159,29 @@ export const DEFAULT_APP_SETTINGS: Required<
   autoApprovePanicSignup: true,
   autoApproveContactSignup: false,
   operatorCloseInactivityMinutes: 120,
+  smsPrimaryChannel: 'device',
+  smsDeviceEnabled: true,
+  smsDeviceBaseUrl: '',
+  smsDeviceUsername: '',
+  smsDevicePassword: '',
+  smsDeviceCarrier: 'Algar Telecom',
+  smsDeviceSenderPhone: '',
+  smsDeviceSimNumber: 1,
+  smsTwilioFallbackEnabled: false,
 };
+
+export function normalizeSmsSettings(settings: AppSettings): void {
+  settings.smsPrimaryChannel = settings.smsPrimaryChannel === 'twilio' ? 'twilio' : 'device';
+  settings.smsDeviceEnabled = settings.smsDeviceEnabled !== false;
+  settings.smsTwilioFallbackEnabled = settings.smsTwilioFallbackEnabled === true;
+  settings.smsDeviceSimNumber = Number(settings.smsDeviceSimNumber) === 2 ? 2 : 1;
+  settings.smsDeviceBaseUrl = String(settings.smsDeviceBaseUrl ?? '').trim().slice(0, 300);
+  settings.smsDeviceUsername = String(settings.smsDeviceUsername ?? '').trim().slice(0, 80);
+  settings.smsDevicePassword = String(settings.smsDevicePassword ?? '').slice(0, 200);
+  const carrier = String(settings.smsDeviceCarrier ?? '').trim().slice(0, 80);
+  settings.smsDeviceCarrier = carrier || 'Algar Telecom';
+  settings.smsDeviceSenderPhone = String(settings.smsDeviceSenderPhone ?? '').replace(/[^\d+]/g, '').slice(0, 20);
+}
 
 export function mergeAppSettings(partial?: AppSettings | null): AppSettings {
   return { ...DEFAULT_APP_SETTINGS, ...(partial ?? {}) };

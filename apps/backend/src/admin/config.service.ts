@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import * as fs from 'fs';
 import { PrismaService } from '../prisma/prisma.service';
 import { auditOrigin } from '../common/request-context';
-import { DEFAULT_APP_SETTINGS, mergeAppSettings, type AppSettings } from './app-settings.types';
+import { DEFAULT_APP_SETTINGS, mergeAppSettings, normalizeSmsSettings, type AppSettings } from './app-settings.types';
 import { SETTINGS_PATH } from './config-path';
 
 export type { AppSettings } from './app-settings.types';
@@ -22,6 +22,7 @@ export function settingsRefreshMs(): number {
 export function applySettingsGuards(settings: AppSettings): AppSettings {
   const merged = mergeAppSettings(settings);
   if (process.env.GOOGLE_ROADS_API_ENABLED !== 'true') merged.gpsSnapToRoadsEnabled = false;
+  normalizeSmsSettings(merged);
   return merged;
 }
 
@@ -93,10 +94,27 @@ export class ConfigAdminService implements OnModuleInit, OnModuleDestroy {
     return { ...this.cache };
   }
 
+  /** Visão do painel: a senha do celular não volta no JSON. */
+  readForPanel(): AppSettings & { smsDevicePasswordSet: boolean } {
+    const settings = this.read();
+    const smsDevicePasswordSet = Boolean(settings.smsDevicePassword?.trim() || process.env.SMS_DEVICE_PASSWORD?.trim());
+    return { ...settings, smsDevicePassword: '', smsDevicePasswordSet };
+  }
+
   async write(next: AppSettings, actorId?: string): Promise<AppSettings> {
     const before = this.read();
-    const merged = applySettingsGuards({ ...before, ...next });
+    const patch: AppSettings = { ...next };
+    if (typeof patch.smsDevicePassword === 'string' && patch.smsDevicePassword.trim() === '') {
+      delete patch.smsDevicePassword;
+    }
+    const merged = applySettingsGuards({ ...before, ...patch });
     const changes = changedSettings(before, merged);
+    if (changes.smsDevicePassword) {
+      changes.smsDevicePassword = {
+        from: changes.smsDevicePassword.from ? '[definida]' : null,
+        to: '[definida]',
+      };
+    }
     const keys = Object.keys(changes);
     if (keys.length === 0) return merged;
     if (this.prisma?.appSetting) {

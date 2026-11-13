@@ -2,7 +2,9 @@
 
 ## Sumario executivo
 
-O backend envia SMS via **Twilio REST API** (`SmsNotificationService`) em dois momentos: **imediato** (`SMS_IMMEDIATE` ao criar panico) e **escalonamento SLA** (90s panico / 180s saude sem `readReceipt`). O codigo ja existe; falhas em producao costumam ser **`.env` desatualizado** ou **Messaging Service mal configurado** (HTTP 400).
+O canal padrao de SMS e o celular com chip Algar, configurado em Configuracoes. A Twilio ficou como alternativa: entra se o painel marcar "Se o celular falhar, enviar pela Twilio", se o canal padrao for Twilio, ou enquanto a URL do celular ainda estiver vazia. Este guia cobre so a alternativa. O chip esta em [`GUIA_SMS_CHIP_ALGAR.md`](GUIA_SMS_CHIP_ALGAR.md).
+
+O backend envia SMS em dois momentos: **imediato** (`SMS_IMMEDIATE` ao criar panico) e **escalonamento SLA** (90s panico / 180s saude sem `readReceipt`). Falhas da Twilio em producao costumam ser **`.env` desatualizado** ou **Messaging Service mal configurado** (HTTP 400).
 
 ## Variaveis de ambiente
 
@@ -43,7 +45,8 @@ docker-compose exec -T backend printenv | grep -E '^SMS_'
 
 # 4. Health check
 curl -fsS http://localhost:3690/health
-# sms.ready deve ser true quando SMS_ENABLED=true e credenciais presentes
+# sms.twilioReady true quando SMS_ENABLED=true e credenciais presentes
+# sms.ready true quando o canal efetivo (chip ou Twilio) pode enviar
 ```
 
 ## Erros comuns no DBeaver

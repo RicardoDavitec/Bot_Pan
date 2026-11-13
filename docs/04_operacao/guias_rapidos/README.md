@@ -9,6 +9,8 @@ Centralizar instruções curtas de execução, consulta e apoio operacional.
 - [Troubleshooting](TROUBLESHOOTING.md)
 - [**Storybook CRUD admin (Web)**](web/STORYBOOK_CRUD_ADMIN.md)
 - [**Integracao Firebase + Expo + FCM + push (completo)**](GUIA_INTEGRACAO_FIREBASE_EXPO_FCM_PUSH.md)
+- [SMS pelo chip Algar](GUIA_SMS_CHIP_ALGAR.md)
+- [SMS Twilio (alternativa)](GUIA_SMS_TWILIO_PRODUCAO.md)
 - [Guia de deploy](../05-gestao-projeto/infra/GUIA_DEPLOY_SERVIDOR_172_21_31_167.md)
 - [Roteiro curto de migração](../05-gestao-projeto/infra/ROTEIRO_CURTO_MIGRACAO_SERVIDOR_172_21_31_167.md)
 - [Roteiro de execução](../05-gestao-projeto/infra/ROTEIRO_EXECUCAO_SERVIDOR_172_21_31_167.md)

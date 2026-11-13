@@ -29,15 +29,18 @@ export class ConfigController {
   @ApiOperation({ summary: 'Retorna as configurações da aplicação (admin)' })
   @ApiResponse({ status: 200, description: 'Configurações' })
   get() {
-    return this.configService.read();
+    return this.configService.readForPanel();
   }
 
   @Put()
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Atualiza as configurações da aplicação (gravadas no banco, com autor e data)' })
   @ApiResponse({ status: 200, description: 'Configurações atualizadas' })
-  update(@Request() req: { user: { id: string } }, @Body() dto: UpdateConfigDto) {
-    return this.configService.write(dto as Record<string, unknown>, req.user.id);
+  async update(@Request() req: { user: { id: string } }, @Body() dto: UpdateConfigDto) {
+    const rest = { ...dto };
+    delete rest.smsDevicePasswordSet;
+    await this.configService.write(rest, req.user.id);
+    return this.configService.readForPanel();
   }
 
   @Get('history')

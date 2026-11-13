@@ -324,12 +324,9 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
     triggerMode?: string | null,
   ) {
     const escalationLogs = (this.prisma as any).panicEscalationLog;
-    const smsEnabled = (process.env.SMS_ENABLED ?? 'false').toLowerCase() === 'true';
-    const smsAccountSid = process.env.SMS_ACCOUNT_SID?.trim();
-    const smsAuthToken = process.env.SMS_AUTH_TOKEN?.trim();
-    const smsMessagingServiceSid = process.env.SMS_MESSAGING_SERVICE_SID?.trim();
+    const smsStatus = this.smsNotificationService.getConfigurationStatus();
 
-    if (!smsEnabled || !smsAccountSid || !smsAuthToken || !smsMessagingServiceSid) {
+    if (!smsStatus.ready) {
       await escalationLogs.create({
         data: {
           panicEventId,
@@ -342,8 +339,9 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
           status: 'SKIPPED',
           details: {
             reason: 'sms_gateway_not_configured',
-            smsEnabled,
-            hasTwilioCredentials: !!(smsAccountSid && smsAuthToken && smsMessagingServiceSid),
+            primary: smsStatus.primary,
+            deviceReady: smsStatus.deviceReady,
+            twilioReady: smsStatus.twilioReady,
           },
           error: 'sms_gateway_not_configured',
         },
@@ -412,6 +410,8 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
             contactName: contact.displayName?.trim() || contact.contactUser.name,
             sourcePhone: contact.contactUser.phone ?? null,
             providerMessageId: result.providerMessageId ?? '',
+            smsChannel: result.channel ?? null,
+            fallbackFrom: result.fallbackFrom ?? null,
             messagePreview: message.slice(0, 120),
           },
           error: result.ok ? null : result.error ?? 'sms_send_failed',

@@ -1,4 +1,4 @@
-import { IsBoolean, IsInt, IsOptional, Min, Max } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, MaxLength, Min, Max } from 'class-validator';
 
 export class UpdateConfigDto {
   @IsOptional()
@@ -169,4 +169,51 @@ export class UpdateConfigDto {
   @Min(30)
   @Max(1440)
   operatorCloseInactivityMinutes?: number;
+
+  @IsOptional()
+  @IsIn(['device', 'twilio'])
+  smsPrimaryChannel?: 'device' | 'twilio';
+
+  @IsOptional()
+  @IsBoolean()
+  smsDeviceEnabled?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  smsDeviceBaseUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  smsDeviceUsername?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  smsDevicePassword?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  smsDevicePasswordSet?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  smsDeviceCarrier?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  smsDeviceSenderPhone?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(2)
+  smsDeviceSimNumber?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  smsTwilioFallbackEnabled?: boolean;
 }

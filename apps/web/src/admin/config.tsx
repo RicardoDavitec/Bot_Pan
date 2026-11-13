@@ -44,7 +44,36 @@ type AppSettings = {
   autoApprovePanicSignup?: boolean;
   autoApproveContactSignup?: boolean;
   operatorCloseInactivityMinutes?: number;
+  smsPrimaryChannel?: 'device' | 'twilio';
+  smsDeviceEnabled?: boolean;
+  smsDeviceBaseUrl?: string;
+  smsDeviceUsername?: string;
+  smsDevicePassword?: string;
+  smsDevicePasswordSet?: boolean;
+  smsDeviceCarrier?: string;
+  smsDeviceSenderPhone?: string;
+  smsDeviceSimNumber?: number;
+  smsTwilioFallbackEnabled?: boolean;
 };
+
+type SmsChannelStatus = {
+  ready?: boolean;
+  primary?: 'device' | 'twilio';
+  deviceReady?: boolean;
+  twilioReady?: boolean;
+  twilioFallback?: boolean;
+  legacyTwilio?: boolean;
+};
+
+function smsProbeMessage(body: { ok?: boolean; error?: string; httpStatus?: number }) {
+  if (body.ok) return 'O celular respondeu. O canal do chip está alcançável.';
+  if (body.error === 'sms_device_url_invalid') return 'Informe a URL do celular com http ou https, sem usuário e senha no endereço.';
+  if (body.error === 'sms_device_unreachable') return 'Não foi possível alcançar o celular. Confira o Wi-Fi, a porta e se o aplicativo está em modo servidor.';
+  if (body.error === 'sms_device_timeout') return 'O celular não respondeu a tempo.';
+  if (body.error === 'sms_device_health_not_found') return 'O endereço respondeu, mas não é o servidor de SMS esperado.';
+  if (body.httpStatus === 401 || body.error === 'sms_device_http_401') return 'O celular recusou o usuário ou a senha.';
+  return 'Não foi possível testar o celular.';
+}
 
 function BoolCheck({
   label,
@@ -82,6 +111,11 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
   const [saving, setSaving] = useState(false);
   const [testingAlarm, setTestingAlarm] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [smsStatus, setSmsStatus] = useState<SmsChannelStatus | null>(null);
+  const [smsNotice, setSmsNotice] = useState<string | null>(null);
+  const [probingSms, setProbingSms] = useState(false);
+  const [testTo, setTestTo] = useState('');
+  const [testingSms, setTestingSms] = useState(false);
 
   useEffect(() => {
     const headers: HeadersInit = accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
@@ -89,6 +123,12 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
       .then((r) => r.json())
       .then(setSettings)
       .catch((e) => setError(String(e)));
+    fetch('/api/admin/config/sms/status', { credentials: 'include', headers })
+      .then((r) => (r.ok ? (r.json() as Promise<SmsChannelStatus>) : null))
+      .then((body) => {
+        if (body) setSmsStatus(body);
+      })
+      .catch(() => {});
     fetch('/api/admin/config/me', { credentials: 'include', headers })
       .then((r) => (r.ok ? (r.json() as Promise<PanelPreference>) : null))
       .then((pref) => {
@@ -137,10 +177,70 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
       if (!res.ok) throw new Error(`Status ${res.status}`);
       const body = await res.json();
       setSettings(body);
+      const headers: HeadersInit = accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+      const statusRes = await fetch('/api/admin/config/sms/status', { credentials: 'include', headers });
+      if (statusRes.ok) setSmsStatus(await statusRes.json());
     } catch (e) {
       setError(String(e));
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function probeSms() {
+    setProbingSms(true);
+    setSmsNotice(null);
+    try {
+      const res = await fetch('/api/admin/config/sms/probe', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
+        body: JSON.stringify({
+          baseUrl: settings.smsDeviceBaseUrl ?? '',
+          username: settings.smsDeviceUsername ?? '',
+          password: settings.smsDevicePassword ?? '',
+        }),
+      });
+      const body = await res.json().catch(() => ({ ok: false }));
+      setSmsNotice(smsProbeMessage(body));
+    } catch (e) {
+      setSmsNotice(String(e));
+    } finally {
+      setProbingSms(false);
+    }
+  }
+
+  async function sendTestSms() {
+    setTestingSms(true);
+    setSmsNotice(null);
+    try {
+      const res = await fetch('/api/admin/config/sms/test', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
+        body: JSON.stringify({ to: testTo }),
+      });
+      const body = await res.json().catch(() => ({ ok: false }));
+      if (body.ok) {
+        const via = body.channel === 'twilio' ? 'pela Twilio' : 'pelo chip Algar';
+        setSmsNotice(body.fallbackFrom ? `O chip falhou e a mensagem saiu ${via}.` : `Mensagem de teste enviada ${via}.`);
+      } else if (body.error === 'sms_invalid_recipient_phone') {
+        setSmsNotice('Informe um celular brasileiro com DDD.');
+      } else if (body.error === 'sms_gateway_not_configured') {
+        setSmsNotice('Nenhum canal está pronto. Grave a URL do celular ou ligue a Twilio no servidor.');
+      } else {
+        setSmsNotice('O teste não foi enviado. Confira o celular e salve a configuração antes de tentar de novo.');
+      }
+    } catch (e) {
+      setSmsNotice(String(e));
+    } finally {
+      setTestingSms(false);
     }
   }
 
@@ -157,6 +257,119 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           A referência fica no SAMU. Sem resposta, a integração permanece desligada. Sem dados pessoais.
         </p>
         <SamuIntegrationBadge />
+      </div>
+      <div className="card" style={{ maxWidth: 640, marginBottom: 16 }}>
+        <p className="card-title">Canal de SMS</p>
+        <p className="muted small" style={{ marginTop: -8, marginBottom: 12 }}>
+          O padrão é o celular com chip Algar Telecom. A Twilio fica como alternativa, só quando você marcar ou quando a URL do celular ainda estiver vazia e ela já estiver ligada no servidor.
+        </p>
+        {smsStatus && (
+          <p className="muted small" style={{ marginTop: 0 }}>
+            {smsStatus.deviceReady
+              ? 'Chip pronto para envio.'
+              : 'Chip ainda sem URL alcançável.'}{' '}
+            {smsStatus.twilioReady ? 'Twilio disponível no servidor.' : 'Twilio desligada no servidor.'}{' '}
+            {smsStatus.legacyTwilio ? 'Enquanto a URL estiver vazia, os SMS seguem pela Twilio.' : ''}
+          </p>
+        )}
+        <div className="form">
+          <label>
+            Canal padrão
+            <select
+              value={settings.smsPrimaryChannel ?? 'device'}
+              onChange={(e) => updateField('smsPrimaryChannel', e.target.value === 'twilio' ? 'twilio' : 'device')}
+            >
+              <option value="device">Chip Algar no celular</option>
+              <option value="twilio">Twilio (alternativa)</option>
+            </select>
+          </label>
+          <BoolCheck
+            label="Enviar pelo celular com o chip Algar"
+            hint="O aparelho precisa ficar ligado, com o aplicativo de SMS em modo servidor, na rede que o sistema alcança."
+            checked={settings.smsDeviceEnabled !== false}
+            onChange={(on) => updateField('smsDeviceEnabled', on)}
+          />
+          <label>
+            URL do servidor no celular
+            <input
+              value={settings.smsDeviceBaseUrl ?? ''}
+              placeholder="http://192.168.0.50:8080"
+              onChange={(e) => updateField('smsDeviceBaseUrl', e.target.value)}
+            />
+          </label>
+          <label>
+            Usuário
+            <input
+              value={settings.smsDeviceUsername ?? ''}
+              autoComplete="off"
+              onChange={(e) => updateField('smsDeviceUsername', e.target.value)}
+            />
+          </label>
+          <label>
+            Senha
+            <input
+              type="password"
+              value={settings.smsDevicePassword ?? ''}
+              autoComplete="new-password"
+              placeholder={settings.smsDevicePasswordSet ? 'Senha já gravada — preencha só para trocar' : 'Senha do servidor no celular'}
+              onChange={(e) => updateField('smsDevicePassword', e.target.value)}
+            />
+          </label>
+          <label>
+            Operadora do chip
+            <input
+              value={settings.smsDeviceCarrier ?? 'Algar Telecom'}
+              onChange={(e) => updateField('smsDeviceCarrier', e.target.value)}
+            />
+          </label>
+          <label>
+            Número do chip
+            <input
+              value={settings.smsDeviceSenderPhone ?? ''}
+              placeholder="16999999999"
+              onChange={(e) => updateField('smsDeviceSenderPhone', e.target.value)}
+            />
+          </label>
+          <label>
+            Chip no aparelho
+            <select
+              value={String(settings.smsDeviceSimNumber ?? 1)}
+              onChange={(e) => updateField('smsDeviceSimNumber', Number(e.target.value))}
+            >
+              <option value="1">SIM 1 (chip principal)</option>
+              <option value="2">SIM 2</option>
+            </select>
+          </label>
+          <BoolCheck
+            label="Se o celular falhar, enviar pela Twilio"
+            hint="Alternativa opcional. Só funciona com a Twilio ligada no servidor. Desmarcada, a falha do chip não troca de canal."
+            checked={settings.smsTwilioFallbackEnabled === true}
+            onChange={(on) => updateField('smsTwilioFallbackEnabled', on)}
+          />
+          {smsNotice && <p className="muted small">{smsNotice}</p>}
+          <div className="row">
+            <button className="btn btn-primary" onClick={save} disabled={saving} type="button">
+              {saving ? 'Salvando...' : 'Salvar configurações'}
+            </button>
+            <button className="btn btn-sm btn-ghost" type="button" onClick={() => void probeSms()} disabled={probingSms}>
+              {probingSms ? 'Testando...' : 'Testar conexão com o celular'}
+            </button>
+          </div>
+          <label>
+            Celular para o SMS de teste
+            <input
+              value={testTo}
+              placeholder="16999999999"
+              onChange={(e) => setTestTo(e.target.value)}
+            />
+          </label>
+          <div>
+            <button className="btn btn-sm btn-ghost" type="button" onClick={() => void sendTestSms()} disabled={testingSms || testTo.trim().length < 8}>
+              {testingSms ? 'Enviando...' : 'Enviar SMS de teste'}
+            </button>
+            <p className="muted small">O teste de envio usa a configuração já gravada. Salve antes.</p>
+          </div>
+        </div>
       </div>
       <div className="card" style={{ maxWidth: 640, marginBottom: 16 }}>
         <p className="card-title">Prioridade: Alarmes de Eventos ao Vivo</p>

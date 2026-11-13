@@ -14,10 +14,11 @@ import { VoiceNotificationService } from './voice-notification.service';
 import { NotificationsService } from './notifications.service';
 import { WebPushController } from './web-push.controller';
 import { WebPushService } from './web-push.service';
+import { SmsChannelController } from './sms-channel.controller';
 
 @Module({
   imports: [PrismaModule, AuditModule],
-  controllers: [NotificationsController, VoiceWebhookController, WebPushController],
+  controllers: [NotificationsController, VoiceWebhookController, WebPushController, SmsChannelController],
   providers: [
     NotificationsService,
     WebPushService,

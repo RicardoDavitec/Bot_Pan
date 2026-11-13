@@ -63,6 +63,25 @@ describe('S4.P10 — configuracoes do painel no banco', () => {
     });
   });
 
+  it('senha do chip em branco nao apaga a anterior e a auditoria nao grava o segredo', async () => {
+    const { prisma } = prismaWith([]);
+    const service = new ConfigAdminService(prisma as never);
+    await service.reload(true);
+    await service.write({ smsDevicePassword: 'segredo-do-chip' }, 'op-1');
+    expect(service.read().smsDevicePassword).toBe('segredo-do-chip');
+    expect(service.readForPanel().smsDevicePassword).toBe('');
+    expect(service.readForPanel().smsDevicePasswordSet).toBe(true);
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        metadata: { smsDevicePassword: { from: null, to: '[definida]' } },
+      }),
+    });
+    prisma.auditLog.create.mockClear();
+    await service.write({ smsDevicePassword: '   ' }, 'op-1');
+    expect(service.read().smsDevicePassword).toBe('segredo-do-chip');
+    expect(prisma.auditLog.create).not.toHaveBeenCalled();
+  });
+
   it('snap pago fica desligado sem GOOGLE_ROADS_API_ENABLED, mesmo salvo ligado', async () => {
     delete process.env.GOOGLE_ROADS_API_ENABLED;
     const { prisma } = prismaWith([{ key: 'gpsSnapToRoadsEnabled', value: true }]);

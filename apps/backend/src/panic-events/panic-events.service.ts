@@ -371,6 +371,8 @@ export class PanicEventsService {
           error: smsResult.ok ? null : smsResult.error ?? 'sms_send_failed',
           receiptDetails: {
             providerMessageId: smsResult.providerMessageId ?? '',
+            smsChannel: smsResult.channel ?? null,
+            fallbackFrom: smsResult.fallbackFrom ?? null,
             contactName: contact.contactName,
             sourcePhone: contact.contactPhone ?? null,
           },
@@ -392,6 +394,8 @@ export class PanicEventsService {
           details: {
             contactName: contact.contactName,
             providerMessageId: smsResult.providerMessageId ?? '',
+            smsChannel: smsResult.channel ?? null,
+            fallbackFrom: smsResult.fallbackFrom ?? null,
             source: 'panic_event_create',
           },
           error: smsResult.ok ? null : smsResult.error ?? 'sms_send_failed',
