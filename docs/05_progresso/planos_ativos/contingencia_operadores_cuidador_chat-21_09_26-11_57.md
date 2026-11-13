@@ -64,14 +64,14 @@ Este documento **não substitui** F2.S33/F2.S35 nem I4; define **contingências*
 | F2.S42.P2 | Admin vínculo + listagem titulares HEALTH/BOTH     | [x]    | 2026-10-01 08:00 | 2026-10-03 18:00 |
 | F2.S42.P3 | APK modo cuidador (SOS saúde, sem pânico)          | [x]    | 2026-10-03 08:00 | 2026-10-08 18:00 |
 | F2.S42.P4 | UAT cuidador + titular + operador saúde            | [x]    | 2026-10-08 08:00 | 2026-10-10 18:00 |
-| F2.S43    | Chat integrado (participantes + UX)                | [~]    | 2026-10-06 08:00 | 2026-10-24 18:00 |
+| F2.S43    | Chat integrado (participantes + UX)                | [~]    | 2026-11-16 07:30 | 2026-11-16 14:00 |
 | F2.S43.P1 | Contrato participantes M2M (incl. cuidador)        | [x]    | 2026-10-06 08:00 | 2026-10-10 18:00 |
 | F2.S43.P2 | Bot_Pan: operador web lê/escreve CRU (gated)       | [x]    | 2026-10-10 08:00 | 2026-10-15 18:00 |
 | F2.S43.P3 | APK: thread único pós-SOS (MVP) vs dual (fallback) | [x]    | 2026-10-12 08:00 | 2026-10-20 18:00 |
 | F2.S43.P4 | SAMU: rótulos TARM cuidador/contato/operador       | [x]    | 2026-10-15 08:00 | 2026-10-22 18:00 |
-| F2.S43.P5 | UAT RN-INT-05 ponta a ponta                        | [~]    | 2026-10-20 08:00 | 2026-10-24 18:00 |
-| F2.S44    | Rollout, flags e rollback                          | [ ]    | 2026-09-22 08:00 | contínuo         |
-| F2.S45    | Encerramento / git mv legado                       | [ ]    | após F2.S41–F2.S43 UAT | —                |
+| F2.S43.P5 | UAT RN-INT-05 ponta a ponta                        | [~]    | 2026-11-16 07:30 | 2026-11-16 14:00 |
+| F2.S44    | Rollout, flags e rollback                          | [ ]    | 2026-11-24 09:00 | 2026-11-24 13:30 |
+| F2.S45    | Encerramento / git mv legado                       | [ ]    | 2026-11-24 13:30 | 2026-11-25 09:00 |
 
 
 ---
@@ -129,6 +129,7 @@ Este documento **não substitui** F2.S33/F2.S35 nem I4; define **contingências*
 ### F2.S43 — Chat integrado completo
 
 - [~] **F2.S43** Participantes corretos no fluxo pós-SOS, alinhado RN-INT-05.
+  <!-- glpi: code="F2.S43" plan_start="2026-11-16 07:30" plan_end="2026-11-16 14:00" -->
   Detalhe: `[anexos/F2_S43_chat_integrado_rn_int05-21_09_26.md](./anexos/F2_S43_chat_integrado_rn_int05-21_09_26.md)`
   - [x] **F2.S43.P1** Estender contrato M2M se necessário (`displayName`, `patientBotPanUserId` explícito para cuidador/contato); **sem** novo messenger.
     Critério: SAMU + Bot_Pan contract tests verdes.
@@ -140,13 +141,14 @@ Este documento **não substitui** F2.S33/F2.S35 nem I4; define **contingências*
   - [~] **F2.S43.P5** UAT multiator: titular BOTH (pânico local + SOS saúde), contato, cuidador, operador web, TARM responde uma thread.
 
     UAT 22/09 10:05: chamado de emergência ok. Chat no VitaGuard sem teclado virtual — **PEND-20260922-002**.
-    <!-- glpi: code="F2.S43.P5" plan_start="2026-11-09 07:30" plan_end="2026-11-09 14:00" real_start="2026-09-22 08:09" -->
+    <!-- glpi: code="F2.S43.P5" plan_start="2026-11-16 07:30" plan_end="2026-11-16 14:00" real_start="2026-09-22 08:09" -->
 
 
 
 ### F2.S44 — Rollout contínuo
 
 - [ ] **F2.S44** Flags, ordem de deploy, rollback.
+  <!-- glpi: code="F2.S44" plan_start="2026-11-24 09:00" plan_end="2026-11-24 13:30" -->
   Detalhe: `[anexos/F2_S44_rollout_contingencia_rollback-21_09_26.md](./anexos/F2_S44_rollout_contingencia_rollback-21_09_26.md)`
   - Deploy VM067: **SAMU backend** → **Bot_Pan backend** → frontends → APK por último.
   - Nunca misturar `COMPOSE_PROJECT_NAME` / `.env` SAMU no compose Bot_Pan.
@@ -157,6 +159,7 @@ Este documento **não substitui** F2.S33/F2.S35 nem I4; define **contingências*
 ### F2.S45 — Encerramento
 
 - [ ] **F2.S45** Quando F2.S41–F2.S43 UAT `[x]`, atualizar RN-BP §6.1–6.2 (remover «lacuna»), `git mv` plano para `legados/`, manter anexos no mesmo ciclo.
+  <!-- glpi: code="F2.S45" plan_start="2026-11-24 13:30" plan_end="2026-11-25 09:00" -->
 
 ---
 

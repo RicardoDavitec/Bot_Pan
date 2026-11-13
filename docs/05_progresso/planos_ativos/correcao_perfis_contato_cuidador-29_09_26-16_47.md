@@ -76,16 +76,16 @@ Decisão revisada: F2.S41.P1 (opção A para operadores) → opção B (`role = 
 | F2.S64 | Acesso e senha | [x] | 2026-10-13 08:00 | 2026-10-16 18:00 |
 | F2.S64.P1 | Esqueci-a-senha com código SMS | [x] | 2026-10-13 08:00 | 2026-10-14 18:00 |
 | F2.S64.P2 | `mustChangePassword` só para rotação e contingência | [x] | 2026-10-15 08:00 | 2026-10-16 18:00 |
-| F2.S65 | Distribuição controlada do APK | [ ] | 2026-10-14 08:00 | 2026-10-21 18:00 |
-| F2.S65.P1 | Log de download (quem, quando, qual app/versão) | [ ] | 2026-10-14 08:00 | 2026-10-15 18:00 |
-| F2.S65.P2 | Público-alvo por perfil e `contact`; multi-app | [ ] | 2026-10-15 08:00 | 2026-10-16 18:00 |
-| F2.S65.P3 | Aprovação com justificativa por agentes de saúde/segurança | [ ] | 2026-10-16 08:00 | 2026-10-20 18:00 |
-| F2.S65.P4 | Relatório de downloads no painel | [ ] | 2026-10-20 08:00 | 2026-10-21 18:00 |
+| F2.S65 | Distribuição controlada do APK | [ ] | 2026-12-04 08:30 | 2026-12-08 08:30 |
+| F2.S65.P1 | Log de download (quem, quando, qual app/versão) | [ ] | 2026-12-04 08:30 | 2026-12-04 11:30 |
+| F2.S65.P2 | Público-alvo por perfil e `contact`; multi-app | [ ] | 2026-12-04 11:30 | 2026-12-07 08:30 |
+| F2.S65.P3 | Aprovação com justificativa por agentes de saúde/segurança | [ ] | 2026-12-07 08:30 | 2026-12-07 11:30 |
+| F2.S65.P4 | Relatório de downloads no painel | [ ] | 2026-12-07 11:30 | 2026-12-08 08:30 |
 | F2.S66 | Limpeza de código legado | [x] | 2026-10-20 08:00 | 2026-10-22 18:00 |
-| F2.S67 | UAT integrado, RN e encerramento | [ ] | 2026-10-22 08:00 | 2026-10-27 18:00 |
-| F2.S67.P1 | UAT multiperfil Bot_Pan + SAMU | [ ] | 2026-10-22 08:00 | 2026-10-23 18:00 |
+| F2.S67 | UAT integrado, RN e encerramento | [ ] | 2026-12-08 08:30 | 2026-12-09 09:30 |
+| F2.S67.P1 | UAT multiperfil Bot_Pan + SAMU | [ ] | 2026-12-08 08:30 | 2026-12-09 08:30 |
 | F2.S67.P2 | RN-BP e arquitetura atualizadas | [x] | 2026-10-26 08:00 | 2026-10-26 18:00 |
-| F2.S67.P3 | `git mv` plano + anexos para `legados/` | [ ] | 2026-10-27 08:00 | 2026-10-27 18:00 |
+| F2.S67.P3 | `git mv` plano + anexos para `legados/` | [ ] | 2026-12-09 08:30 | 2026-12-09 09:30 |
 
 ---
 
@@ -198,19 +198,20 @@ Decisão revisada: F2.S41.P1 (opção A para operadores) → opção B (`role = 
 ### F2.S65 — Distribuição controlada do APK
 
 - [ ] **F2.S65** Download só com login: para registrar quem baixou qual app e quando, e para conter instalações sem justificativa.
+  <!-- glpi: code="F2.S65" plan_start="2026-12-04 08:30" plan_end="2026-12-08 08:30" -->
   Detalhe: [`anexos/F2_S65_distribuicao_apk-29_09_26.md`](./anexos/F2_S65_distribuicao_apk-29_09_26.md)
   - [ ] **F2.S65.P1** Tabela `AppReleaseDownload` (usuário, release, app/variante, versão, data, IP, user-agent, canal `PORTAL`/`APP_UPDATE`); gravada em todo download (portal e admin).
     Critério: cada download gera uma linha; falha de gravação bloqueia o download.
-    <!-- glpi: plan_start="2026-10-14 08:00" plan_end="2026-10-15 18:00" -->
+    <!-- glpi: code="F2.S65.P1" plan_start="2026-12-04 08:30" plan_end="2026-12-04 11:30" -->
   - [ ] **F2.S65.P2** Público-alvo da release por lista de perfis + opção «contatos» (`contact = true`), por app/variante (preparado para mais de um app). Só conta `ATIVO` baixa. Limite de downloads por usuário/dia configurável.
     Critério: contato não baixa release restrita a titulares; segundo app de teste aparece só para o público dele.
-    <!-- glpi: plan_start="2026-10-15 08:00" plan_end="2026-10-16 18:00" -->
+    <!-- glpi: code="F2.S65.P2" plan_start="2026-12-04 11:30" plan_end="2026-12-07 08:30" -->
   - [ ] **F2.S65.P3** Aprovação do cadastro como porta da distribuição: justificativa obrigatória no cadastro; aprovação pelo operador do ramo (saúde ou segurança/pânico); configuração de aprovação automática por perfil (ex.: Contato com convite válido de titular ativo = justificado). Cuidador sempre manual.
     Critério: cadastro sem justificativa recusado; Contato com convite aprovado automaticamente se a opção estiver ligada.
-    <!-- glpi: plan_start="2026-10-16 08:00" plan_end="2026-10-20 18:00" -->
+    <!-- glpi: code="F2.S65.P3" plan_start="2026-12-07 08:30" plan_end="2026-12-07 11:30" -->
   - [ ] **F2.S65.P4** Painel: relatório de downloads com filtros (app, versão, perfil, período, usuário) e exportação CSV.
     Critério: relatório bate com `AppReleaseDownload`.
-    <!-- glpi: plan_start="2026-10-20 08:00" plan_end="2026-10-21 18:00" -->
+    <!-- glpi: code="F2.S65.P4" plan_start="2026-12-07 11:30" plan_end="2026-12-08 08:30" -->
 
 ### F2.S66 — Limpeza de código legado
 
@@ -223,14 +224,15 @@ Decisão revisada: F2.S41.P1 (opção A para operadores) → opção B (`role = 
 ### F2.S67 — UAT integrado, RN e encerramento
 
 - [ ] **F2.S67** Validar todos os perfis ponta a ponta, inclusive com a CRU do SAMU.
+  <!-- glpi: code="F2.S67" plan_start="2026-12-08 08:30" plan_end="2026-12-09 09:30" -->
   - [ ] **F2.S67.P1** Roteiro do anexo F2.S60 (§ UAT): cadastro de cada perfil, aprovação, download com log, busca e convite de contato, aceite, pânico do titular-contato, SOS «para mim» e «para titular» com TARM respondendo no chat (`USR`/`CNT`/`OPR`), cuidador com titular saúde, operador de cada ramo, esqueci-a-senha.
     Preparado: checklist no anexo F2.S60 § «Checklist do UAT geral» (inclui APK 2.23 → 2.24, `minSupportedBuild`, público da release; download com log fica para F2.S65.P1) e `scripts/deploy-pf-geral.sh` (jest no builder, up, checagens de contrato sem legado). Falta a execução no VM067 com a TARM.
-    <!-- glpi: plan_start="2026-10-22 08:00" plan_end="2026-10-23 18:00" real_start="2026-09-30 15:02" -->
+    <!-- glpi: code="F2.S67.P1" plan_start="2026-12-08 08:30" plan_end="2026-12-09 08:30" real_start="2026-09-30 15:02" -->
   - [x] **F2.S67.P2** RN-BP §2, §3, §6.1–6.2 e §9; `MODO_CUIDADOR_REGRAS_NEGOCIO.md`; `MODULO_APP_RELEASES.md`.
     Feito: RN-BP §2 (atores opção B, `accountStatus`), §3 (nove perfis, RN-BP-25/26 e §3.1 acesso e senha RN-BP-27…29), RN-BP-21 (paciente explícito), §6.1 (busca, convite, rotas `supporting`), §6.2 (`role = OPERADOR`), §9 (co-contatos e F2.S65 fora). Cuidador ganhou § 0 (C0.1…C0.6). App-releases: público explícito e build mínimo. Flag `BOT_PAN_OPERATOR_PROFILES` (rótulos da opção A) removida do código, `.env.example` e anexo CO4.
     <!-- glpi: plan_start="2026-10-26 08:00" plan_end="2026-10-26 18:00" real_start="2026-09-30 14:59" real_end="2026-09-30 15:02" -->
   - [ ] **F2.S67.P3** `git mv` plano e anexos PF para `../legados/`; atualizar `README.md`.
-    <!-- glpi: plan_start="2026-10-27 08:00" plan_end="2026-10-27 18:00" -->
+    <!-- glpi: code="F2.S67.P3" plan_start="2026-12-09 08:30" plan_end="2026-12-09 09:30" -->
 
 ---
 
