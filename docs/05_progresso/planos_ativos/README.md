@@ -18,6 +18,8 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 | [`migracao_padrao_documentacao_12-10_11_26-14_23.md`](migracao_padrao_documentacao_12-10_11_26-14_23.md) | **Linha 10 (concorrente explícita desde 10/11/2026)** — Migração docs padrão 12 (**F1.S90** `[x]`) + dados Prisma (**F1.S91** `[x]`). Anexo: [`anexos/F1_S90_inventario_migracao_docs-10_11_26.md`](anexos/F1_S90_inventario_migracao_docs-10_11_26.md) |
 | [`anexos/`](anexos/) | Prefixo v2 `F#_S#_*` (auditoria/RF/CO/SL/PF) · `OEM_*` · `DP_*` · `PWA_*` · mapa: `docs/06_glpi/retro-scans/migrate-codes-20261103-1309.json` |
 
+**Nesta sessao (13/11/2026 10:41):** o teste de conexao do chip passa a chamar `GET /devices` (a senha entra na conferencia) e o painel explica senha recusada, campo vazio e botao Exibir senha. Mesma excecao de gate de 08:25 (pedido direto, sem P novo). Proximo da linha 1 segue **F2.S3.P8**.
+
 **Nesta sessao (13/11/2026 08:25):** canal SMS do chip Algar no painel, Twilio como alternativa. Pedido direto, fora do checklist da auditoria (excecao de gate: sem P novo). Proximo da linha 1 segue **F2.S3.P8**.
 
 **Nesta sessao (06/11/2026 12:15):** Grok Bot sexta — espelho GLPI **15817** da semana **09–13/11** (`gravadas=9`). Cronograma vigente mantido (`cronograma_planos_ativos-05_11_26`). Proximo: **F2.S43.P5** (seg 09/11). Automacao Cursor: rascunho pronto; salvar no Agents Window (cron `0 12 * * 5`).

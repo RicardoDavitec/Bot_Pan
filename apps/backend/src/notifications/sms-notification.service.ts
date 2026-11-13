@@ -10,6 +10,7 @@ type SmsSendResult = {
   error?: string | null;
   channel?: 'device' | 'twilio';
   fallbackFrom?: 'device';
+  deviceError?: string;
 };
 
 export type SmsConfigurationStatus = {
@@ -108,7 +109,9 @@ export class SmsNotificationService {
     this.logger.warn(`SMS pelo chip falhou para ${normalizedPhone}: ${deviceResult.error}`);
     if (resolved.twilio.fallback && resolved.twilio.configured) {
       const twilio = await this.sendTwilio(normalizedPhone, params.message);
-      return twilio.ok ? { ...twilio, fallbackFrom: 'device' } : { ok: false, error: deviceResult.error, channel: 'device' };
+      return twilio.ok
+        ? { ...twilio, fallbackFrom: 'device', deviceError: deviceResult.error }
+        : { ok: false, error: deviceResult.error, channel: 'device' };
     }
     return { ok: false, error: deviceResult.error, channel: 'device' };
   }

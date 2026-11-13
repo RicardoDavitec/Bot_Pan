@@ -14,6 +14,7 @@ describe('sms-device-gateway', () => {
     const base = deviceGatewayUrl('http://10.1.1.8:8080')!;
     expect(deviceEndpoint(base, 'message')).toBe('http://10.1.1.8:8080/message');
     expect(deviceEndpoint(base, 'health')).toBe('http://10.1.1.8:8080/health');
+    expect(deviceEndpoint(base, 'devices')).toBe('http://10.1.1.8:8080/devices');
     const already = deviceGatewayUrl('http://10.1.1.8:8080/message')!;
     expect(deviceEndpoint(already, 'message')).toBe('http://10.1.1.8:8080/message');
   });
@@ -47,13 +48,14 @@ describe('sms-device-gateway', () => {
     expect(init.headers.Authorization).toMatch(/^Basic /);
   });
 
-  it('probe trata 401 e falta de /health', async () => {
+  it('probe confere a senha em /devices', async () => {
     const denied = jest.fn().mockResolvedValue({ ok: false, status: 401 });
     await expect(probeDeviceGateway({ baseUrl: 'http://10.1.1.8:8080', username: 'a', password: 'b' }, denied)).resolves.toEqual({
       ok: false,
       error: 'sms_device_http_401',
       httpStatus: 401,
     });
+    expect(denied.mock.calls[0][0]).toBe('http://10.1.1.8:8080/devices');
     const missing = jest.fn().mockResolvedValue({ ok: false, status: 404 });
     await expect(probeDeviceGateway({ baseUrl: 'http://10.1.1.8:8080', username: '', password: '' }, missing)).resolves.toEqual({
       ok: false,

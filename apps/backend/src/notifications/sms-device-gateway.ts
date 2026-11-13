@@ -22,7 +22,7 @@ export function deviceGatewayUrl(raw: string): URL | null {
   return url;
 }
 
-export function deviceEndpoint(base: URL, leaf: 'message' | 'health'): string {
+export function deviceEndpoint(base: URL, leaf: 'message' | 'health' | 'devices'): string {
   const path = base.pathname.replace(/\/+$/, '');
   if (path.endsWith(`/${leaf}`)) return `${base.origin}${path}${base.search}`;
   const prefix = path === '' || path === '/' ? '' : path;
@@ -84,7 +84,7 @@ export async function probeDeviceGateway(
   const url = deviceGatewayUrl(input.baseUrl);
   if (!url) return { ok: false, error: 'sms_device_url_invalid' };
   try {
-    const response = await fetchImpl(deviceEndpoint(url, 'health'), {
+    const response = await fetchImpl(deviceEndpoint(url, 'devices'), {
       method: 'GET',
       headers: { Accept: 'application/json', ...authHeader(input.username, input.password) },
       redirect: 'error',

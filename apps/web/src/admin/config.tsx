@@ -72,6 +72,7 @@ function smsProbeMessage(body: { ok?: boolean; error?: string; httpStatus?: numb
   if (body.error === 'sms_device_timeout') return 'O celular não respondeu a tempo.';
   if (body.error === 'sms_device_health_not_found') return 'O endereço respondeu, mas não é o servidor de SMS esperado.';
   if (body.httpStatus === 401 || body.error === 'sms_device_http_401') return 'O celular recusou o usuário ou a senha.';
+  if (body.httpStatus === 500 || body.error === 'sms_device_http_500') return 'O celular respondeu, mas o teste de saúde dele falhou porque o aparelho está sem internet. O SMS do chip não depende disso.';
   return 'Não foi possível testar o celular.';
 }
 
@@ -116,6 +117,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
   const [probingSms, setProbingSms] = useState(false);
   const [testTo, setTestTo] = useState('');
   const [testingSms, setTestingSms] = useState(false);
+  const [showSmsPassword, setShowSmsPassword] = useState(false);
 
   useEffect(() => {
     const headers: HeadersInit = accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
@@ -175,8 +177,12 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
         credentials: 'include',
       });
       if (!res.ok) throw new Error(`Status ${res.status}`);
+      const typedPassword = (settings.smsDevicePassword ?? '').trim();
       const body = await res.json();
       setSettings(body);
+      if (typedPassword && body.smsDevicePasswordSet) {
+        setSmsNotice('A senha digitada foi gravada. O campo esvazia de propósito: o sistema não devolve a senha.');
+      }
       const headers: HeadersInit = accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
       const statusRes = await fetch('/api/admin/config/sms/status', { credentials: 'include', headers });
       if (statusRes.ok) setSmsStatus(await statusRes.json());
@@ -229,11 +235,21 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
       const body = await res.json().catch(() => ({ ok: false }));
       if (body.ok) {
         const via = body.channel === 'twilio' ? 'pela Twilio' : 'pelo chip Algar';
-        setSmsNotice(body.fallbackFrom ? `O chip falhou e a mensagem saiu ${via}.` : `Mensagem de teste enviada ${via}.`);
+        if (body.fallbackFrom && (body.deviceError === 'sms_device_http_401' || body.deviceError === 'sms_device_http_403')) {
+          setSmsNotice('O celular recusou o usuário ou a senha. A mensagem saiu pela Twilio. Copie os dois em Ajustes, Local Server, grave no painel e teste de novo.');
+        } else if (body.fallbackFrom) {
+          setSmsNotice(`O chip falhou (${body.deviceError || 'sem detalhe'}) e a mensagem saiu ${via}.`);
+        } else {
+          setSmsNotice(`Mensagem de teste enviada ${via}.`);
+        }
       } else if (body.error === 'sms_invalid_recipient_phone') {
         setSmsNotice('Informe um celular brasileiro com DDD.');
       } else if (body.error === 'sms_gateway_not_configured') {
         setSmsNotice('Nenhum canal está pronto. Grave a URL do celular ou ligue a Twilio no servidor.');
+      } else if (body.error === 'sms_device_http_401' || body.error === 'sms_device_http_403') {
+        setSmsNotice('O celular recusou o usuário ou a senha. Copie os dois em Ajustes, Local Server, grave no painel e teste de novo.');
+      } else if (body.error === 'sms_device_timeout' || body.error === 'sms_device_unreachable') {
+        setSmsNotice('O celular não respondeu. Confira o cabo, o aplicativo em modo servidor e a URL já gravada.');
       } else {
         setSmsNotice('O teste não foi enviado. Confira o celular e salve a configuração antes de tentar de novo.');
       }
@@ -307,13 +323,31 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           </label>
           <label>
             Senha
-            <input
-              type="password"
-              value={settings.smsDevicePassword ?? ''}
-              autoComplete="new-password"
-              placeholder={settings.smsDevicePasswordSet ? 'Senha já gravada — preencha só para trocar' : 'Senha do servidor no celular'}
-              onChange={(e) => updateField('smsDevicePassword', e.target.value)}
-            />
+            <span className="row" style={{ alignItems: 'stretch' }}>
+              <input
+                type={showSmsPassword ? 'text' : 'password'}
+                value={settings.smsDevicePassword ?? ''}
+                autoComplete="off"
+                spellCheck={false}
+                style={{ flex: '1 1 auto', minWidth: 0 }}
+                placeholder={settings.smsDevicePasswordSet ? 'Senha já gravada — preencha só para trocar' : 'Senha do servidor no celular'}
+                onChange={(e) => updateField('smsDevicePassword', e.target.value)}
+              />
+              <button
+                className="btn btn-sm btn-ghost"
+                type="button"
+                style={{ height: 40 }}
+                aria-pressed={showSmsPassword}
+                onClick={() => setShowSmsPassword((visible) => !visible)}
+              >
+                {showSmsPassword ? 'Ocultar senha' : 'Exibir senha'}
+              </button>
+            </span>
+            <span className="muted small" style={{ fontWeight: 400 }}>
+              {settings.smsDevicePasswordSet
+                ? 'Há uma senha gravada no servidor. Depois de salvar, e no Ctrl+F5, o campo volta vazio. Exibir mostra só o que você está digitando agora.'
+                : 'Nenhuma senha está gravada. Digite a do aplicativo, use Exibir senha para conferir os caracteres e salve.'}
+            </span>
           </label>
           <label>
             Operadora do chip

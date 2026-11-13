@@ -63,7 +63,7 @@ curl -fsS http://localhost:3690/health
 # sms.legacyTwilio true enquanto a URL ainda esta vazia e a Twilio segue no lugar
 ```
 
-No painel, o botao de conexao chama `GET {url}/health` com o usuario e a senha. 401 = usuario ou senha recusados.
+No painel, o botao de conexao chama `GET {url}/devices` com o usuario e a senha. `GET /health` responde sem senha e nao prova o envio. 401 = usuario ou senha recusados. O usuario e a senha ficam no aplicativo, em Ajustes, Local Server.
 
 ## Falhas comuns
 
