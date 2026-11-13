@@ -187,7 +187,7 @@ com cache de no máximo 60 s do último payload válido. Sem resposta válida, t
 
 - `EmergencyExpoPushService` envia push pela API Expo (canal Android `emergency-alerts-v3`), que
   entrega via FCM.
-- `SmsNotificationService` envia SMS pelo celular com chip (padrão, URL no painel) e usa a Twilio como alternativa (`SMS_ENABLED` e credenciais), quando o painel pede ou enquanto a URL do celular ainda está vazia.
+- `SmsNotificationService` envia SMS pelo celular com chip (padrão, URL no painel) e usa a Twilio como alternativa (`SMS_ENABLED` e credenciais), quando o painel pede ou enquanto a URL do celular ainda está vazia. Elementos e implantação: [ARQ-002](arq_002_canal_sms_chip_algar.md). Instalação do APK e uso no painel: [OPS-001](../04_operacao/ops_001_sms_chip_algar.md).
 - `VoiceNotificationService` e `VoiceWebhookController` (`POST /notifications/voice/twiml`) fazem a
   chamada de voz em PT-BR pelo Twilio Voice.
 - `PanicEscalationWorkerService` varre a cada 15 s (`PANIC_ESCALATION_POLL_MS`, mínimo 5 s). A política

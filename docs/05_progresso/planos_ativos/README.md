@@ -18,6 +18,8 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 | [`migracao_padrao_documentacao_12-10_11_26-14_23.md`](migracao_padrao_documentacao_12-10_11_26-14_23.md) | **Linha 10 (concorrente explícita desde 10/11/2026)** — Migração docs padrão 12 (**F1.S90** `[x]`) + dados Prisma (**F1.S91** `[x]`). Anexo: [`anexos/F1_S90_inventario_migracao_docs-10_11_26.md`](anexos/F1_S90_inventario_migracao_docs-10_11_26.md) |
 | [`anexos/`](anexos/) | Prefixo v2 `F#_S#_*` (auditoria/RF/CO/SL/PF) · `OEM_*` · `DP_*` · `PWA_*` · mapa: `docs/06_glpi/retro-scans/migrate-codes-20261103-1309.json` |
 
+**Nesta sessao (13/11/2026 13:43):** documentacao do canal no padrao novo: [ARQ-002](../../02_arquitetura/arq_002_canal_sms_chip_algar.md) e [OPS-001](../../04_operacao/ops_001_sms_chip_algar.md). Mesma excecao de gate (sem P novo). Proximo da linha 1 segue **F2.S3.P8**.
+
 **Nesta sessao (13/11/2026 11:40):** teste de conexao do chip aceitou usuario e senha. Registro em [`../geral/SESSAO_2026-11-13_sms_chip_algar.md`](../geral/SESSAO_2026-11-13_sms_chip_algar.md). Mesma excecao de gate (sem P novo). Proximo da linha 1 segue **F2.S3.P8**.
 
 **Nesta sessao (13/11/2026 11:38):** exemplo de ambiente do chip Algar permanece comentado no `.env.example`. A senha fica fora do git. Mesma excecao de gate (sem P novo). Proximo da linha 1 segue **F2.S3.P8**.

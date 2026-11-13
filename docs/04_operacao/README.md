@@ -1,3 +1,5 @@
 # 04_operacao
 
-Pasta do esqueleto **pmf-dev-kit**. Substitua este README pelo conteúdo do produto ao aplicar o bootstrap.
+Runbooks no padrão de documentação. Guias antigos continuam em [`guias_rapidos/`](guias_rapidos/).
+
+- [OPS-001 — Instalar e usar o SMS Gateway no chip Algar](ops_001_sms_chip_algar.md)
