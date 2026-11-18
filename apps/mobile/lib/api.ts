@@ -817,6 +817,11 @@ export const panicEvents = {
     }>(`/panic-events/${id}/room`),
   postRoom: (id: string, body: string) =>
     api(`/panic-events/${id}/room`, { method: 'POST', body: JSON.stringify({ body }) }),
+  optInCamouflageChat: (id: string, acknowledgeRisk = true) =>
+    api<{ optedIn: boolean; version: string; copy: string }>(`/panic-events/${id}/camouflage-chat-opt-in`, {
+      method: 'POST',
+      body: JSON.stringify({ acknowledgeRisk }),
+    }),
   roomPair: (id: string, peerUserId: string) =>
     api<{
       writable: boolean;

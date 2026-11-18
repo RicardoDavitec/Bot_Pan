@@ -3,7 +3,8 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator
 import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppTextInput } from '@/components/AppTextInput';
-import { panicEvents } from '@/lib/api';
+import { panicEvents, type ApiError } from '@/lib/api';
+import { CAMOUFLAGE_CHAT_OPT_IN_COPY } from '@/lib/coverage-capabilities';
 import { colors, spacing, radius, typography } from '@/lib/theme';
 
 type Message = {
@@ -33,6 +34,8 @@ export default function EventRoomScreen() {
   const [body, setBody] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [needCamouflageOptIn, setNeedCamouflageOptIn] = useState(false);
+  const [optingIn, setOptingIn] = useState(false);
 
   const load = useCallback(async () => {
     if (!eventId) return;
@@ -42,6 +45,7 @@ export default function EventRoomScreen() {
     setMessages(data.messages);
     setWritable(data.writable);
     setSelfUserId(data.selfUserId);
+    setNeedCamouflageOptIn(false);
     if ('participants' in data && data.participants) setParticipants(data.participants);
   }, [eventId, peerUserId]);
 
@@ -53,7 +57,17 @@ export default function EventRoomScreen() {
           if (!stop) setError('');
         })
         .catch((err: unknown) => {
-          if (!stop) setError(err instanceof Error ? err.message : 'Falha ao abrir a sala');
+          if (stop) return;
+          const apiErr = err as ApiError;
+          if (
+            apiErr?.code === 'CAMOUFLAGE_CHAT_OPT_IN_REQUIRED' ||
+            /camuflad/i.test(apiErr?.message ?? '')
+          ) {
+            setNeedCamouflageOptIn(true);
+            setError(CAMOUFLAGE_CHAT_OPT_IN_COPY);
+            return;
+          }
+          setError(err instanceof Error ? err.message : 'Falha ao abrir a sala');
         })
         .finally(() => {
           if (!stop) setLoading(false);
@@ -67,13 +81,37 @@ export default function EventRoomScreen() {
     };
   }, [load]);
 
+  async function acknowledgeCamouflageChat() {
+    if (!eventId) return;
+    setOptingIn(true);
+    try {
+      await panicEvents.optInCamouflageChat(eventId, true);
+      setNeedCamouflageOptIn(false);
+      await load();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Não foi possível liberar o chat');
+    } finally {
+      setOptingIn(false);
+    }
+  }
+
   async function send() {
     const text = body.trim();
     if (!text || !writable) return;
-    if (peerUserId) await panicEvents.postRoomPair(eventId, peerUserId, text);
-    else await panicEvents.postRoom(eventId, text);
-    setBody('');
-    await load();
+    try {
+      if (peerUserId) await panicEvents.postRoomPair(eventId, peerUserId, text);
+      else await panicEvents.postRoom(eventId, text);
+      setBody('');
+      await load();
+    } catch (err: unknown) {
+      const apiErr = err as ApiError;
+      if (apiErr?.code === 'CAMOUFLAGE_CHAT_OPT_IN_REQUIRED') {
+        setNeedCamouflageOptIn(true);
+        setError(CAMOUFLAGE_CHAT_OPT_IN_COPY);
+        return;
+      }
+      setError(err instanceof Error ? err.message : 'Falha ao enviar');
+    }
   }
 
   const others = participants.filter((item) => item.userId !== selfUserId && item.privateOk !== false);
@@ -97,6 +135,17 @@ export default function EventRoomScreen() {
         </Text>
         {loading ? <ActivityIndicator color={colors.primary} /> : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}
+        {needCamouflageOptIn ? (
+          <TouchableOpacity
+            style={styles.send}
+            disabled={optingIn}
+            onPress={() => void acknowledgeCamouflageChat()}
+          >
+            <Text style={styles.sendText}>
+              {optingIn ? 'Liberando…' : 'Entendi o risco — participar do chat'}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.peers}>
           <TouchableOpacity style={[styles.chip, !peerUserId && styles.chipOn]} onPress={() => setPeerUserId('')}>
             <Text style={styles.chipText}>Sala comum</Text>

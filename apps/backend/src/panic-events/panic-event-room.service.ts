@@ -382,7 +382,14 @@ export class PanicEventRoomService {
   private async access(userId: string, panicEventId: string) {
     const event = await this.prisma.panicEvent.findUnique({
       where: { id: panicEventId },
-      select: { id: true, userId: true, status: true, samuAttendanceId: true },
+      select: {
+        id: true,
+        userId: true,
+        status: true,
+        samuAttendanceId: true,
+        triggerMode: true,
+        titularCamouflageChatOptInAt: true,
+      },
     });
     if (!event) throw new NotFoundException('Evento de emergencia nao encontrado');
     const titular = await this.prisma.user.findUnique({
@@ -408,7 +415,18 @@ export class PanicEventRoomService {
         data: { panicEventId, userId, role: 'OPERATOR' },
       });
     }
-    if (!self) throw new NotFoundException('Evento de emergencia nao encontrado');
+    if (!self) {
+      // RN-045: titular camuflado sem opt-in → 403 com ciência (não 404 genérico).
+      if (isTitularBlockedFromCamouflageChat(event, userId)) {
+        throw new ForbiddenException({
+          code: 'CAMOUFLAGE_CHAT_OPT_IN_REQUIRED',
+          message: CAMOUFLAGE_CHAT_OPT_IN_COPY,
+          version: CAMOUFLAGE_CHAT_OPT_IN_VERSION,
+          requireAcknowledgeRisk: true,
+        });
+      }
+      throw new NotFoundException('Evento de emergencia nao encontrado');
+    }
 
     const participants = await this.prisma.panicEventParticipant.findMany({
       where: { panicEventId },
