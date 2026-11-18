@@ -8,6 +8,9 @@ import {
 
 type PanelPreference = { alarmSoundEnabled: boolean; alarmVisualEnabled: boolean };
 import { SamuIntegrationBadge } from '../components/admin/samu-integration-badge';
+import { CoverageLevelCard } from '../components/admin/coverage-level-card';
+import { useCoverageCapabilities } from '../hooks/use-coverage-capabilities';
+import type { CoverageCapabilitiesResponse } from '../lib/coverage-capabilities';
 
 type AppSettings = {
   deviceSigninTokenExpirationDays?: number;
@@ -118,6 +121,9 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
   const [testTo, setTestTo] = useState('');
   const [testingSms, setTestingSms] = useState(false);
   const [showSmsPassword, setShowSmsPassword] = useState(false);
+  const { data: coverageSnap, reload: reloadCoverage } = useCoverageCapabilities(accessToken);
+  const [coverageView, setCoverageView] = useState<CoverageCapabilitiesResponse | null>(null);
+  const coverage = coverageView ?? coverageSnap;
 
   useEffect(() => {
     const headers: HeadersInit = accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
@@ -267,6 +273,14 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
         <p>Alarme do seu usuário e parâmetros técnicos do sistema, gravados no banco (valem em qualquer navegador e sobrevivem a atualizações).</p>
       </div>
       {error && <div className="alert alert-error">{error}</div>}
+      <CoverageLevelCard
+        accessToken={accessToken}
+        snapshot={coverage}
+        onSaved={(next) => {
+          setCoverageView(next);
+          void reloadCoverage();
+        }}
+      />
       <div className="card" style={{ maxWidth: 640, marginBottom: 16 }}>
         <p className="card-title">Integração SAMU</p>
         <p className="muted small" style={{ marginTop: -8, marginBottom: 12 }}>
