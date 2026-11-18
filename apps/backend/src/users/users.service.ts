@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  Optional,
 } from '@nestjs/common';
 import { canActorManageTitular, getAdminBranch, type ScopedUser } from '../admin/admin-scope';
 import * as bcrypt from 'bcrypt';
@@ -18,6 +19,7 @@ import { AccountApprovalNoticeService } from '../notifications/account-approval-
 import { CreateUserDto, UpdateUserDto } from './dto';
 import { approvalTrail, initialAccountStatus } from './account-approval';
 import { assertMinimumIdentity, optionalCpf, optionalEmail } from '../auth/identity';
+import { CoverageGuardService } from '../coverage-level/coverage-guard.service';
 
 const userSelect = {
   id: true,
@@ -60,11 +62,16 @@ export class UsersService {
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
     private readonly approvalNotice: AccountApprovalNoticeService,
+    @Optional() private readonly coverageGuard?: CoverageGuardService,
   ) {}
 
   async create(dto: CreateUserDto, actor?: ScopedUser & { id?: string }) {
     const role: UserRole = dto.role ?? 'TITULAR';
     const service = serviceForRole(role, dto.service);
+    // F2.S140.P3 — cadastro HEALTH/CUIDADOR/BOTH exige capability health.
+    if (this.coverageGuard && (role === 'CUIDADOR' || service === 'HEALTH' || service === 'BOTH')) {
+      await this.coverageGuard.require('health', actor?.id);
+    }
     if (actor && isStaff({ role }) && !isMaster(actor)) {
       throw new ForbiddenException('Somente master pode criar administradores');
     }

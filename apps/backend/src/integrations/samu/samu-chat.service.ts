@@ -6,6 +6,7 @@ import { SAMU_CHAT_PATH } from './samu-capabilities.types';
 import { parseSamuChatMessage, type SamuChatMessage } from './samu-chat';
 import { resolveBotPanSosAuthorKind } from './samu-sos';
 import { isCuidador } from '../../auth/profile';
+import { CoverageGuardService } from '../../coverage-level/coverage-guard.service';
 
 @Injectable()
 export class SamuChatService {
@@ -15,6 +16,7 @@ export class SamuChatService {
     private readonly prisma: PrismaService,
     private readonly samuApi: SamuApiClient,
     private readonly capabilities: SamuCapabilitiesService,
+    private readonly coverageGuard: CoverageGuardService,
   ) {}
 
   async list(userId: string, attendanceId: string, after?: string): Promise<SamuChatMessage[]> {
@@ -69,6 +71,7 @@ export class SamuChatService {
   }
 
   private async assertChatOn(userId: string) {
+    await this.coverageGuard.require('samu', userId);
     const caps = await this.capabilities.getCapabilities();
     if (!caps.features.chat) {
       throw new ForbiddenException({

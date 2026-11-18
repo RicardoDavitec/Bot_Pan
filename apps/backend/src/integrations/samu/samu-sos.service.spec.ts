@@ -8,6 +8,7 @@ describe('SamuSosService (I4.P1)', () => {
       {} as never,
       {} as never,
       { getCapabilities: async () => FAIL_CLOSED_SAMU_CAPABILITIES } as never,
+      { require: async () => undefined } as never,
     );
     await expect(svc.requestSos('u1', {})).rejects.toBeInstanceOf(ForbiddenException);
   });

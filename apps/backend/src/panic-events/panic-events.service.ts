@@ -26,6 +26,7 @@ import { LiveEventBusService } from './live-event-bus.service';
 import { defaultAudioDurationS, type TrailSource } from '../config/panic.config';
 import { isSelfAlertRecipient, samePhone } from './self-alert-recipients';
 import { camouflageResponderSuffix } from './camouflage-notice';
+import { CoverageGuardService } from '../coverage-level/coverage-guard.service';
 
 const panicEventSelect = {
   id: true,
@@ -114,6 +115,7 @@ export class PanicEventsService {
     private readonly room: PanicEventRoomService,
     @Optional() private readonly liveBus?: LiveEventBusService,
     @Optional() private readonly webPush?: WebPushService,
+    @Optional() private readonly coverageGuard?: CoverageGuardService,
   ) {}
 
   async create(userId: string, dto: CreatePanicEventDto, audioFilename?: string) {
@@ -146,9 +148,16 @@ export class PanicEventsService {
         : currentUser?.service === 'BOTH'
           ? hintedType
           : 'PANIC';
+    // F2.S140.P3 — novo HEALTH exige capability health (OPEN existentes seguem = graça).
+    if (eventType === 'HEALTH' && this.coverageGuard) {
+      await this.coverageGuard.require('health', userId);
+    }
     // Camuflagem protege quem esta em perigo no proprio aparelho; acionamento por cuidador nunca e disfarcado.
     const requestedMode = onBehalf && normalizedTriggerMode === 'CAMOUFLAGE' ? undefined : normalizedTriggerMode;
     const triggerMode = requestedMode ?? (eventType === 'HEALTH' ? 'HEALTH' : 'DEFAULT');
+    if (triggerMode === 'CAMOUFLAGE' && this.coverageGuard) {
+      await this.coverageGuard.require('camouflage', userId);
+    }
     const healthRiskInput = onBehalf ? null : deviceContext?.healthRiskProfile;
     const healthRiskProfile =
       eventType === 'HEALTH'

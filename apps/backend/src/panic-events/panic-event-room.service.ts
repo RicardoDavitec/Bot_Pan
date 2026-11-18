@@ -1,7 +1,8 @@
-import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { SamuCapabilitiesService } from '../integrations/samu/samu-capabilities.service';
 import { SamuChatService } from '../integrations/samu/samu-chat.service';
+import { CoverageGuardService } from '../coverage-level/coverage-guard.service';
 import { canWriteRoom, orderedPair, ROOM_ACTIVE_STATUSES, ROOM_BODY_MAX } from './panic-event-room.rules';
 import { isStaff } from '../auth/profile';
 
@@ -15,11 +16,14 @@ export class PanicEventRoomService {
     private readonly prisma: PrismaService,
     private readonly capabilities: SamuCapabilitiesService,
     private readonly samuChat: SamuChatService,
+    @Optional() private readonly coverageGuard?: CoverageGuardService,
   ) {}
 
   async seed(panicEventId: string) {
     const existing = await this.prisma.panicEventParticipant.count({ where: { panicEventId } });
     if (existing > 0) return;
+    // F2.S140.P3 — sem chat no nível: não abre sala nova (graça = salas já semeadas).
+    if (this.coverageGuard && !(await this.coverageGuard.has('chat'))) return;
 
     const event = await this.prisma.panicEvent.findUnique({
       where: { id: panicEventId },
@@ -70,12 +74,19 @@ export class PanicEventRoomService {
     });
     if (me?.accountStatus !== 'ACTIVE' || me.roomJoinEnabled === false) return [];
 
+    const chatOn = !this.coverageGuard || (await this.coverageGuard.has('chat'));
     const ownerIds = await this.ownerIdsFor(userId);
     const events = await this.prisma.panicEvent.findMany({
       where: {
         status: { in: [...ROOM_ACTIVE_STATUSES] },
         userId: { in: ownerIds },
         user: { roomToolEnabled: { not: false } },
+        // Graça: sem capability chat, só salas já abertas/semeadas.
+        ...(chatOn
+          ? {}
+          : {
+              OR: [{ roomOpenedAt: { not: null } }, { roomParticipants: { some: {} } }],
+            }),
       },
       select: {
         id: true,

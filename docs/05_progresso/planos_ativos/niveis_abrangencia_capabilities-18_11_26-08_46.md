@@ -36,7 +36,7 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
 | F2.S140 | Backend: coverageLevel + capabilities + guards | [~] | 2026-11-19 09:00 | 2026-11-21 18:00 |
 | F2.S140.P1 | AppSettings + matriz + GET capabilities | [x] | 2026-11-19 09:00 | 2026-11-19 12:00 |
 | F2.S140.P2 | PUT nivel so ADMIN_MASTER + audit + aviso N1 | [x] | 2026-11-19 13:00 | 2026-11-19 16:00 |
-| F2.S140.P3 | Guards chat/health/samu/signup + graca downgrade | [ ] | 2026-11-20 09:00 | 2026-11-20 18:00 |
+| F2.S140.P3 | Guards chat/health/samu/signup + graca downgrade | [x] | 2026-11-20 09:00 | 2026-11-20 18:00 |
 | F2.S140.P4 | RN-045: seed/join/write titular em CAMOUFLAGE + opt-in auditado | [ ] | 2026-11-21 09:00 | 2026-11-21 18:00 |
 | F2.S141 | Painel Safe Vida conforme capabilities | [ ] | 2026-11-24 09:00 | 2026-11-25 18:00 |
 | F2.S141.P1 | Seletor de nivel + confirmacao N1 | [ ] | 2026-11-24 09:00 | 2026-11-24 12:00 |
@@ -97,11 +97,12 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
     - inicio_real: 2026-11-18 10:02
     - fim_real: 2026-11-18 10:05
     - criterio: `PUT /coverage/level` so ADMIN_MASTER; N1 exige `acknowledgeN1Risk`; audit `coverage_level_changed`
-  - [ ] **F2.S140.P3** Guards + graca
+  - [x] **F2.S140.P3** Guards + graca
     - inicio: 2026-11-20 09:00
     - fim: 2026-11-20 18:00
-    - inicio_real:
-    - fim_real:
+    - inicio_real: 2026-11-18 11:04
+    - fim_real: 2026-11-18 11:08
+    - criterio: CoverageGuardService; HEALTH/camuflagem/signup/SOS/chat CRU; seed/list salas com graca OPEN
   - [ ] **F2.S140.P4** Enforcement RN-045
     - inicio: 2026-11-21 09:00
     - fim: 2026-11-21 18:00

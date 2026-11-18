@@ -10,6 +10,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { SamuApiClient } from './samu-api.client';
 import { SamuCapabilitiesService } from './samu-capabilities.service';
 import { SAMU_SOS_PATH } from './samu-capabilities.types';
+import { CoverageGuardService } from '../../coverage-level/coverage-guard.service';
 import {
   clampEventTypeToService,
   formatUserAddress,
@@ -63,9 +64,12 @@ export class SamuSosService {
     private readonly prisma: PrismaService,
     private readonly samuApi: SamuApiClient,
     private readonly capabilities: SamuCapabilitiesService,
+    private readonly coverageGuard: CoverageGuardService,
   ) {}
 
   async requestSos(userId: string, input: RequestSamuSosInput): Promise<SamuSosResponse> {
+    // F2.S140.P3 — teto local (N4 ∩ SAMU) antes das flags remotas.
+    await this.coverageGuard.require('samu', userId);
     const hintedType = resolveSosEventType(input.eventType);
     const caps = await this.capabilities.getCapabilities();
     const hintedOn = hintedType === 'HEALTH' ? caps.health.enabled : caps.panic.enabled;

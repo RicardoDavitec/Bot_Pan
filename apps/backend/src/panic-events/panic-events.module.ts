@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuditModule } from '../audit/audit.module';
+import { CoverageModule } from '../coverage-level/coverage.module';
 import { SamuModule } from '../integrations/samu/samu.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { PrismaModule } from '../prisma/prisma.module';
@@ -13,7 +14,7 @@ import { OperatorCloseController } from './operator-close.controller';
 import { OperatorCloseService } from './operator-close.service';
 
 @Module({
-  imports: [PrismaModule, AuditModule, NotificationsModule, SamuModule],
+  imports: [PrismaModule, AuditModule, NotificationsModule, SamuModule, CoverageModule],
   controllers: [PanicEventsController, OperatorCloseController],
   providers: [
     PanicEventsService,

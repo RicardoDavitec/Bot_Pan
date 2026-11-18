@@ -1,13 +1,14 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { SamuModule } from '../integrations/samu/samu.module';
 import { CoverageCapabilitiesController } from './coverage-capabilities.controller';
 import { CoverageCapabilitiesService } from './coverage-capabilities.service';
+import { CoverageGuardService } from './coverage-guard.service';
 
 @Module({
-  imports: [AuthModule, SamuModule],
+  imports: [AuthModule, forwardRef(() => SamuModule)],
   controllers: [CoverageCapabilitiesController],
-  providers: [CoverageCapabilitiesService],
-  exports: [CoverageCapabilitiesService],
+  providers: [CoverageCapabilitiesService, CoverageGuardService],
+  exports: [CoverageCapabilitiesService, CoverageGuardService],
 })
 export class CoverageModule {}

@@ -8,6 +8,7 @@ describe('SamuChatService (I4.P2)', () => {
       {} as never,
       {} as never,
       { getCapabilities: async () => FAIL_CLOSED_SAMU_CAPABILITIES } as never,
+      { require: async () => undefined } as never,
     );
     await expect(svc.list('u1', 'att-1')).rejects.toBeInstanceOf(ForbiddenException);
   });
