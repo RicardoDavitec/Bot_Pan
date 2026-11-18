@@ -19,6 +19,7 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 
 | Data | Arquivo |
 |------|---------|
+| 2026-11-18 | [`SESSAO_2026-11-18_f2_s142_clients.md`](SESSAO_2026-11-18_f2_s142_clients.md) · F2.S142 `[x]` |
 | 2026-11-18 | [`SESSAO_2026-11-18_f2_s141_painel.md`](SESSAO_2026-11-18_f2_s141_painel.md) · F2.S141 `[x]` |
 | 2026-11-18 | [`SESSAO_2026-11-18_f2_s140_coverage.md`](SESSAO_2026-11-18_f2_s140_coverage.md) · F2.S140 `[x]` |
 | 2026-11-18 | [`SESSAO_2026-11-18_niveis_abrangencia.md`](SESSAO_2026-11-18_niveis_abrangencia.md) · precondicoes arquivo: [`PRECONDICOES_ARQUIVO_LINHAS_2026-11-18.md`](PRECONDICOES_ARQUIVO_LINHAS_2026-11-18.md) · inventario UAT: [`INVENTARIO_UAT_PARA_PLANO_TESTE_GERAL_2026-11-18.md`](INVENTARIO_UAT_PARA_PLANO_TESTE_GERAL_2026-11-18.md) |
