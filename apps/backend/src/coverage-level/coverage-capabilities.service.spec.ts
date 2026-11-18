@@ -15,6 +15,10 @@ describe('CoverageCapabilitiesService (F2.S140.P1/P2)', () => {
         if (patch.coverageLevel != null) settings.coverageLevel = patch.coverageLevel;
         return { ...settings };
       }),
+      writeCoverageLevel: jest.fn(async (level: number, _actor?: string) => {
+        settings.coverageLevel = level;
+        return { ...settings };
+      }),
     };
     const samuCapabilities = {
       getCapabilities: jest.fn().mockResolvedValue({ integrationEnabled: samuOn }),
@@ -50,13 +54,14 @@ describe('CoverageCapabilitiesService (F2.S140.P1/P2)', () => {
   it('PUT N1 sem acknowledgeN1Risk → 400', async () => {
     const { service, config } = build(4, true);
     await expect(service.setLevel('admin-1', 1, false)).rejects.toBeInstanceOf(BadRequestException);
-    expect(config.write).not.toHaveBeenCalled();
+    expect(config.writeCoverageLevel).not.toHaveBeenCalled();
   });
 
   it('PUT N1 com acknowledge grava, audita e devolve capabilities', async () => {
     const { service, config, prisma } = build(4, true);
     const out = await service.setLevel('admin-1', 1, true);
-    expect(config.write).toHaveBeenCalledWith({ coverageLevel: 1 }, 'admin-1');
+    expect(config.writeCoverageLevel).toHaveBeenCalledWith(1, 'admin-1');
+    expect(config.write).not.toHaveBeenCalled();
     expect(prisma.auditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         userId: 'admin-1',
@@ -74,14 +79,14 @@ describe('CoverageCapabilitiesService (F2.S140.P1/P2)', () => {
     const { service, config, prisma } = build(3, true);
     const out = await service.setLevel('admin-1', 3, false);
     expect(out.changed).toBe(false);
-    expect(config.write).not.toHaveBeenCalled();
+    expect(config.writeCoverageLevel).not.toHaveBeenCalled();
     expect(prisma.auditLog.create).not.toHaveBeenCalled();
   });
 
   it('PUT N2 a partir de N4 nao exige ack N1', async () => {
     const { service, config } = build(4, true);
     const out = await service.setLevel('admin-1', 2, false);
-    expect(config.write).toHaveBeenCalledWith({ coverageLevel: 2 }, 'admin-1');
+    expect(config.writeCoverageLevel).toHaveBeenCalledWith(2, 'admin-1');
     expect(out.level).toBe(2);
     expect(out.capabilities.chat).toBe(true);
     expect(out.capabilities.health).toBe(false);

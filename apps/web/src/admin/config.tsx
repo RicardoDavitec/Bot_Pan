@@ -197,6 +197,9 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
       const headers: HeadersInit = accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
       const statusRes = await fetch('/api/admin/config/sms/status', { credentials: 'include', headers });
       if (statusRes.ok) setSmsStatus(await statusRes.json());
+      // Não deixa o Salvar geral “puxar” o card de nível para o default do fail-closed.
+      const freshCoverage = await reloadCoverage();
+      setCoverageView(freshCoverage);
     } catch (e) {
       setError(String(e));
     } finally {
@@ -281,9 +284,10 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
       <CoverageLevelCard
         accessToken={accessToken}
         snapshot={coverage}
-        onSaved={(next) => {
+        onSaved={async (next) => {
           setCoverageView(next);
-          void reloadCoverage();
+          const fresh = await reloadCoverage();
+          setCoverageView(fresh);
         }}
       />
       <div className="card" style={{ maxWidth: 640, marginBottom: 16 }}>

@@ -71,7 +71,7 @@ export class CoverageCapabilitiesService {
       return { ...current, previousLevel, changed: false };
     }
 
-    await this.config.write({ coverageLevel: level }, actorId);
+    await this.config.writeCoverageLevel(level, actorId);
 
     if (this.prisma?.auditLog) {
       try {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   COVERAGE_LEVEL_OPTIONS,
   COVERAGE_N1_CONFIRM_PROMPT,
@@ -10,7 +10,7 @@ import {
 type Props = {
   accessToken: string | null;
   snapshot: CoverageCapabilitiesResponse;
-  onSaved: (next: CoverageCapabilitiesResponse) => void;
+  onSaved: (next: CoverageCapabilitiesResponse) => void | Promise<void>;
 };
 
 export function CoverageLevelCard({ accessToken, snapshot, onSaved }: Props) {
@@ -18,6 +18,10 @@ export function CoverageLevelCard({ accessToken, snapshot, onSaved }: Props) {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLevel(snapshot.level);
+  }, [snapshot.level]);
 
   async function save() {
     setSaving(true);
@@ -44,14 +48,15 @@ export function CoverageLevelCard({ accessToken, snapshot, onSaved }: Props) {
         }),
       });
       const body = (await res.json().catch(() => ({}))) as CoverageCapabilitiesResponse & {
-        message?: string;
+        message?: string | string[];
         code?: string;
         changed?: boolean;
       };
       if (!res.ok) {
-        throw new Error(body.message || `Status ${res.status}`);
+        const msg = Array.isArray(body.message) ? body.message.join('; ') : body.message;
+        throw new Error(msg || `Status ${res.status}`);
       }
-      onSaved(body);
+      await onSaved(body);
       setLevel(body.level);
       setNotice(
         body.changed === false
@@ -69,7 +74,8 @@ export function CoverageLevelCard({ accessToken, snapshot, onSaved }: Props) {
     <div className="card" style={{ maxWidth: 640, marginBottom: 16 }}>
       <p className="card-title">Nível de abrangência</p>
       <p className="muted small" style={{ marginTop: -8, marginBottom: 12 }}>
-        Define o teto da instalação (matriz de capabilities). Somente administrador master. Não exige republicar o APK.
+        Define o teto da instalação (matriz de capabilities). Somente administrador master. Não exige
+        republicar o APK.
       </p>
       {error ? <div className="alert alert-error">{error}</div> : null}
       {notice ? <div className="alert alert-success">{notice}</div> : null}
@@ -82,7 +88,7 @@ export function CoverageLevelCard({ accessToken, snapshot, onSaved }: Props) {
       ) : null}
       <div className="form">
         <label>
-          Nível atual
+          Nível atual (gravado: N{snapshot.level})
           <select
             value={level}
             onChange={(e) => setLevel(Number(e.target.value) as CoverageLevel)}

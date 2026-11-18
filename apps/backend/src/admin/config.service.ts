@@ -90,6 +90,11 @@ export class ConfigAdminService implements OnModuleInit, OnModuleDestroy {
         rows = await this.prisma.appSetting.findMany();
       }
       const fromDb = Object.fromEntries(rows.filter((r) => known.has(r.key)).map((r) => [r.key, r.value])) as AppSettings;
+      // Json do PG pode voltar number/string; normaliza antes do merge de defaults.
+      if ('coverageLevel' in fromDb || rows.some((r) => r.key === 'coverageLevel')) {
+        const raw = rows.find((r) => r.key === 'coverageLevel')?.value;
+        fromDb.coverageLevel = normalizeCoverageLevel(raw);
+      }
       this.cache = applySettingsGuards(fromDb);
     } catch (err) {
       this.logger.error(`Falha ao ler configuracoes do banco; mantendo as ultimas carregadas: ${String(err)}`);
@@ -150,6 +155,31 @@ export class ConfigAdminService implements OnModuleInit, OnModuleDestroy {
     }
     this.cache = merged;
     return this.read();
+  }
+
+  /**
+   * F2.S140 — grava só coverageLevel (upsert direto) e recarrega do banco.
+   * Evita perder o nível se o cache estava “completo” por merge de default sem linha no DB.
+   */
+  async writeCoverageLevel(level: ReturnType<typeof normalizeCoverageLevel>, actorId?: string): Promise<AppSettings> {
+    const next = normalizeCoverageLevel(level);
+    if (!this.prisma?.appSetting) {
+      this.cache = applySettingsGuards({ ...this.cache, coverageLevel: next });
+      return this.read();
+    }
+    await this.prisma.appSetting.upsert({
+      where: { key: 'coverageLevel' },
+      create: {
+        key: 'coverageLevel',
+        value: next,
+        updatedById: actorId ?? null,
+      },
+      update: {
+        value: next,
+        updatedById: actorId ?? null,
+      },
+    });
+    return this.reload(false);
   }
 
   /** Quando e por quem cada chave foi alterada pela ultima vez. */

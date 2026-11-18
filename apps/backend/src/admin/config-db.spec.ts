@@ -99,6 +99,25 @@ describe('S4.P10 — configuracoes do painel no banco', () => {
     expect(service.read().panicEscalationSlaSeconds).toBe(45);
   });
 
+  it('writeCoverageLevel upserta a chave e sobrevive a reload', async () => {
+    const { prisma, store } = prismaWith([]);
+    const service = new ConfigAdminService(prisma as never);
+    await service.reload(true);
+    expect(service.read().coverageLevel).toBe(4);
+    await service.writeCoverageLevel(2, 'admin-1');
+    expect(prisma.appSetting.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { key: 'coverageLevel' },
+        create: expect.objectContaining({ key: 'coverageLevel', value: 2 }),
+        update: expect.objectContaining({ value: 2 }),
+      }),
+    );
+    expect(store.get('coverageLevel')).toBe(2);
+    expect(service.read().coverageLevel).toBe(2);
+    await service.reload(false);
+    expect(service.read().coverageLevel).toBe(2);
+  });
+
   it('preferencia de alarme do operador vem do banco com padrao ligado', async () => {
     const { prisma } = prismaWith([]);
     const service = new ConfigAdminService(prisma as never);
