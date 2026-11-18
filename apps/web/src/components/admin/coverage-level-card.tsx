@@ -109,9 +109,11 @@ export function CoverageLevelCard({ accessToken, snapshot, onSaved }: Props) {
           {snapshot.capabilities.samu ? 'sim' : 'não'} · portal completo{' '}
           {snapshot.capabilities.portal.full ? 'sim' : 'não'}
         </p>
-        <button type="button" className="btn btn-primary" disabled={saving} onClick={() => void save()}>
-          {saving ? 'Gravando…' : 'Aplicar nível'}
-        </button>
+        <div className="row">
+          <button type="button" className="btn btn-primary" disabled={saving} onClick={() => void save()}>
+            {saving ? 'Salvando...' : 'Salvar configurações'}
+          </button>
+        </div>
       </div>
     </div>
   );
