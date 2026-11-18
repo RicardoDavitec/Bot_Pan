@@ -30,6 +30,7 @@ import {
 import { ENABLE_REGISTRATION } from '@/lib/feature-flags';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
 import { getDisguiseMode, getHealthModeEnabled, getHealthRiskProfile } from '@/lib/settings';
+import { fetchCoverageCapabilities } from '@/lib/coverage-capabilities';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -133,6 +134,7 @@ export default function LoginScreen() {
       }
 
       registerPushTokenIfPossible(user?.id).catch(() => {});
+      void fetchCoverageCapabilities().catch(() => {});
       bootstrapEmergencyNotifications().catch(() => {});
       if (isContatoOnly(user)) {
         markUserAsAlertRecipient().catch(() => {});

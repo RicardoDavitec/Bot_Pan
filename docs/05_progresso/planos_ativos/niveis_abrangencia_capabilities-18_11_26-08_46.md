@@ -42,10 +42,10 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
 | F2.S141.P1 | Seletor de nivel + confirmacao N1 | [x] | 2026-11-24 09:00 | 2026-11-24 12:00 |
 | F2.S141.P2 | Menus/rotas portal.minimal / active / full / samu | [x] | 2026-11-24 13:00 | 2026-11-25 12:00 |
 | F2.S141.P3 | Copy avisos (PT-BR acentuado) | [x] | 2026-11-25 13:00 | 2026-11-25 18:00 |
-| F2.S142 | APK + PWA consomem capabilities | [ ] | 2026-11-26 09:00 | 2026-11-28 18:00 |
-| F2.S142.P1 | Fetch/cache capabilities no boot/login | [ ] | 2026-11-26 09:00 | 2026-11-26 14:00 |
-| F2.S142.P2 | Home/cadastro/chat/saude conforme matriz | [ ] | 2026-11-26 14:00 | 2026-11-27 18:00 |
-| F2.S142.P3 | Camuflagem: chat titular off + fluxo ciencia opt-in | [ ] | 2026-11-28 09:00 | 2026-11-28 18:00 |
+| F2.S142 | APK + PWA consomem capabilities | [x] | 2026-11-26 09:00 | 2026-11-28 18:00 |
+| F2.S142.P1 | Fetch/cache capabilities no boot/login | [x] | 2026-11-26 09:00 | 2026-11-26 14:00 |
+| F2.S142.P2 | Home/cadastro/chat/saude conforme matriz | [x] | 2026-11-26 14:00 | 2026-11-27 18:00 |
+| F2.S142.P3 | Camuflagem: chat titular off + fluxo ciencia opt-in | [x] | 2026-11-28 09:00 | 2026-11-28 18:00 |
 | F3.S20 | Testes internos por nivel + RN-045 | [ ] | 2026-12-01 09:00 | 2026-12-02 18:00 |
 | F3.S20.P1 | Specs backend matriz/guards/camuflagem-chat | [ ] | 2026-12-01 09:00 | 2026-12-01 18:00 |
 | F3.S20.P2 | Roteiro manual N1–N4 + downgrade com graca | [ ] | 2026-12-02 09:00 | 2026-12-02 18:00 |
@@ -138,26 +138,29 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
 
 ### F2.S142 — Clients
 
-- [ ] **F2.S142** APK + PWA
+- [x] **F2.S142** APK + PWA
   - inicio: 2026-11-26 09:00
   - fim: 2026-11-28 18:00
-  - inicio_real:
-  - fim_real:
-  - [ ] **F2.S142.P1** Fetch capabilities
+  - inicio_real: 2026-11-18 11:15
+  - fim_real: 2026-11-18 11:25
+  - [x] **F2.S142.P1** Fetch capabilities
     - inicio: 2026-11-26 09:00
     - fim: 2026-11-26 14:00
-    - inicio_real:
-    - fim_real:
-  - [ ] **F2.S142.P2** UI por matriz
+    - inicio_real: 2026-11-18 11:15
+    - fim_real: 2026-11-18 11:18
+    - criterio: login/tabs/PWA fetch+cache GET /coverage/capabilities
+  - [x] **F2.S142.P2** UI por matriz
     - inicio: 2026-11-26 14:00
     - fim: 2026-11-27 18:00
-    - inicio_real:
-    - fim_real:
-  - [ ] **F2.S142.P3** Opt-in chat camuflagem
+    - inicio_real: 2026-11-18 11:18
+    - fim_real: 2026-11-18 11:20
+    - criterio: abas SAMU/chat/home conforme capabilities
+  - [x] **F2.S142.P3** Opt-in chat camuflagem
     - inicio: 2026-11-28 09:00
     - fim: 2026-11-28 18:00
-    - inicio_real:
-    - fim_real:
+    - inicio_real: 2026-11-18 11:20
+    - fim_real: 2026-11-18 11:25
+    - criterio: sala APK com ciencia RN-045; 403 titular → botao opt-in
 
 ### F3.S20 — Testes internos
 
@@ -197,5 +200,5 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
 
 ## Proximo passo
 
-1. **F2.S142.P1** — Fetch/cache capabilities no boot/login (APK + PWA).
+1. **F3.S20.P1** — Specs backend matriz/guards/camuflagem-chat (apos rebuild homolog).
 2. Manter Auditoria vigente: **F1.S1.P6** fora desta linha.

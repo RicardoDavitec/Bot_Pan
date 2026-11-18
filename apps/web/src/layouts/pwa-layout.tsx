@@ -3,6 +3,8 @@ import { Link, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
 import { PwaAlarmWatcher } from '../components/pwa/pwa-alarm-watcher';
 import { PwaTabBar } from '../components/pwa/pwa-tab-bar';
+import { useCoverageCapabilities } from '../hooks/use-coverage-capabilities';
+import { COVERAGE_N1_PANEL_BANNER } from '../lib/coverage-capabilities';
 import {
   applyPwaDocumentTitle,
   PWA_DEFAULT_APP_TITLE,
@@ -12,7 +14,8 @@ import { PWA_CAMOUFLAGE_APP_NAME } from '../lib/pwa-camouflage-copy';
 import { PWA_CIENCIA_LIMITACOES } from '../lib/install-target';
 
 export function PwaLayout() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, accessToken } = useAuth();
+  const { data: coverage } = useCoverageCapabilities(accessToken ?? null);
   const [camouflage, setCamouflage] = useState(() => readPwaCamouflageEnabled());
 
   useEffect(() => {
@@ -45,6 +48,11 @@ export function PwaLayout() {
       <p className="pwa-ciencia alert" role="note">
         {PWA_CIENCIA_LIMITACOES}
       </p>
+      {coverage.level === 1 ? (
+        <p className="pwa-ciencia alert alert-warning" role="note">
+          {COVERAGE_N1_PANEL_BANNER}
+        </p>
+      ) : null}
       <main className="pwa-main">
         <PwaAlarmWatcher />
         <Outlet />
