@@ -31,7 +31,17 @@ No boot, `AuthModule` ainda não estava definido quando `CoverageModule` lia `im
 ```bash
 git pull
 docker compose up -d --build backend frontend
-# se houver migration pendente S140.P4:
-docker compose exec -T backend npx prisma migrate deploy --schema apps/backend/prisma/schema.prisma
 curl -fsS http://127.0.0.1:3690/health
+```
+
+## Sequência — migration S140.P4 (P3018)
+
+A SQL usava `"panic_events"`; no banco a tabela é `"PanicEvent"`. Após corrigir o arquivo:
+
+```bash
+git pull
+docker compose cp apps/backend/prisma/migrations/20261118111000_f2_s140_p4_camouflage_chat_opt_in/migration.sql \
+  bot_pan_backend:/app/apps/backend/prisma/migrations/20261118111000_f2_s140_p4_camouflage_chat_opt_in/migration.sql
+docker compose exec -T backend npx prisma migrate resolve --rolled-back 20261118111000_f2_s140_p4_camouflage_chat_opt_in --schema apps/backend/prisma/schema.prisma
+docker compose exec -T backend npx prisma migrate deploy --schema apps/backend/prisma/schema.prisma
 ```
