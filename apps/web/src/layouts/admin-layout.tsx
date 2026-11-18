@@ -5,6 +5,7 @@ import { canAccessCaregiversAdmin, canAccessGlobalConfig, getAdminBranch } from 
 import { adminBranchLabel } from '../lib/operator-profiles';
 import { setupEmergencyAlarmUnlock } from '../admin/emergency-alarm';
 import { useBreakpoint } from '../hooks/use-breakpoint';
+import { useCoverageCapabilities } from '../hooks/use-coverage-capabilities';
 import { AdminMobileNav } from './admin-mobile-nav';
 import { uiGlyph } from '../lib/ui-glyphs';
 import { SamuIntegrationBadge } from '../components/admin/samu-integration-badge';
@@ -38,7 +39,7 @@ function NavGroup({
 }
 
 export function AdminLayout() {
-  const { user, signOut, apiClient } = useAuth();
+  const { user, signOut, apiClient, accessToken } = useAuth();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [clientIp, setClientIp] = useState('…');
@@ -46,6 +47,12 @@ export function AdminLayout() {
   const breakpoint = useBreakpoint();
   const isMobileShell = breakpoint === 'mobile';
   const location = useLocation();
+  const { data: coverage } = useCoverageCapabilities(accessToken ?? null);
+  const caps = coverage.capabilities;
+  const showActiveOps = caps.portal.activeManagement;
+  const showFullPortal = caps.portal.full;
+  const showHealth = caps.health;
+  const showSamu = caps.samu;
 
   useEffect(() => setupEmergencyAlarmUnlock(), []);
   useEffect(() => {
@@ -93,28 +100,34 @@ export function AdminLayout() {
                 Eventos ao Vivo
               </NavLink>
 
-              <NavLink to="/admin/dashboard" className={navClass}>
-                Dashboard
-              </NavLink>
+              {showActiveOps ? (
+                <NavLink to="/admin/dashboard" className={navClass}>
+                  Dashboard
+                </NavLink>
+              ) : null}
 
               <NavGroup label="Cadastro" defaultOpen>
                 <NavLink to="/admin/usuarios" className={navClass}>
                   Usuários
                 </NavLink>
-                <NavLink to="/admin/usuarios-pendentes" className={navClass}>
-                  Usuários Pendentes de Aprovação
-                </NavLink>
+                {showActiveOps ? (
+                  <NavLink to="/admin/usuarios-pendentes" className={navClass}>
+                    Usuários Pendentes de Aprovação
+                  </NavLink>
+                ) : null}
                 <NavLink to="/admin/contatos" className={navClass}>
                   Contatos
                 </NavLink>
-                {canAccessCaregiversAdmin(user) ? (
+                {showHealth && canAccessCaregiversAdmin(user) ? (
                   <NavLink to="/admin/cuidadores" className={navClass}>
                     Cuidadores
                   </NavLink>
                 ) : null}
-                <NavLink to="/admin/samu-chat" className={navClass}>
-                  Chat SAMU
-                </NavLink>
+                {showSamu ? (
+                  <NavLink to="/admin/samu-chat" className={navClass}>
+                    Chat SAMU
+                  </NavLink>
+                ) : null}
                 <NavLink to="/admin/estacoes" className={navClass}>
                   Estações
                 </NavLink>
@@ -123,16 +136,20 @@ export function AdminLayout() {
                 </NavLink>
               </NavGroup>
 
-              <NavGroup label="Relatórios">
-                <NavLink to="/admin/relatorios" className={navClass}>
-                  Relatórios
-                </NavLink>
-              </NavGroup>
+              {showFullPortal ? (
+                <NavGroup label="Relatórios">
+                  <NavLink to="/admin/relatorios" className={navClass}>
+                    Relatórios
+                  </NavLink>
+                </NavGroup>
+              ) : null}
 
               <NavGroup label="Distribuição" defaultOpen>
-                <NavLink to="/admin/distribuicao" className={navClass}>
-                  Gestão de Releases
-                </NavLink>
+                {showFullPortal ? (
+                  <NavLink to="/admin/distribuicao" className={navClass}>
+                    Gestão de Releases
+                  </NavLink>
+                ) : null}
                 <NavLink to="/portal/app" className={navClass}>
                   Portal de Download (APK)
                 </NavLink>
@@ -181,6 +198,11 @@ export function AdminLayout() {
 
       <div className="admin-content">
         <main className="admin-main">
+          {coverage.level === 1 ? (
+            <div className="alert alert-warning" style={{ margin: '12px 16px 0' }}>
+              Nível Simplório ativo: chat, saúde e gestão avançada ficam indisponíveis neste teto.
+            </div>
+          ) : null}
           <Outlet />
         </main>
         <footer className="admin-session-footer">

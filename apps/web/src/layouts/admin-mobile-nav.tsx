@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
-import { getAdminBranch } from '../admin/permissions';
+import { canAccessCaregiversAdmin, getAdminBranch } from '../admin/permissions';
+import { useCoverageCapabilities } from '../hooks/use-coverage-capabilities';
 import { isMaster as isMasterProfile } from '../lib/profile';
 
 type AdminMobileNavProps = {
@@ -18,9 +19,14 @@ function drawerLinkClass({ isActive }: { isActive: boolean }) {
 }
 
 export function AdminMobileNav({ moreOpen, onToggleMore, onCloseMore }: AdminMobileNavProps) {
-  const { user, signOut } = useAuth();
+  const { user, signOut, accessToken } = useAuth();
   const isMaster = isMasterProfile(user);
   const branch = getAdminBranch(user);
+  const { data: coverage } = useCoverageCapabilities(accessToken ?? null);
+  const caps = coverage.capabilities;
+  const showActiveOps = caps.portal.activeManagement;
+  const showFullPortal = caps.portal.full;
+  const showHealth = caps.health;
 
   return (
     <>
@@ -38,7 +44,7 @@ export function AdminMobileNav({ moreOpen, onToggleMore, onCloseMore }: AdminMob
           Eventos
         </NavLink>
         <NavLink to="/admin/estacoes" className={bottomNavClass} onClick={onCloseMore}>
-          Estacoes
+          Estações
         </NavLink>
         <NavLink to="/admin/config" className={bottomNavClass} onClick={onCloseMore}>
           Config
@@ -62,30 +68,40 @@ export function AdminMobileNav({ moreOpen, onToggleMore, onCloseMore }: AdminMob
             </button>
           </div>
           <nav className="admin-mobile-more-links">
-            <NavLink to="/admin/dashboard" className={drawerLinkClass} onClick={onCloseMore}>
-              Dashboard
-            </NavLink>
+            {showActiveOps ? (
+              <NavLink to="/admin/dashboard" className={drawerLinkClass} onClick={onCloseMore}>
+                Dashboard
+              </NavLink>
+            ) : null}
             <NavLink to="/admin/usuarios" className={drawerLinkClass} onClick={onCloseMore}>
-              Usuarios
+              Usuários
             </NavLink>
-            <NavLink to="/admin/usuarios-pendentes" className={drawerLinkClass} onClick={onCloseMore}>
-              Usuarios pendentes
-            </NavLink>
+            {showActiveOps ? (
+              <NavLink to="/admin/usuarios-pendentes" className={drawerLinkClass} onClick={onCloseMore}>
+                Usuários pendentes
+              </NavLink>
+            ) : null}
             <NavLink to="/admin/contatos" className={drawerLinkClass} onClick={onCloseMore}>
               Contatos
             </NavLink>
-            <NavLink to="/admin/cuidadores" className={drawerLinkClass} onClick={onCloseMore}>
-              Cuidadores
-            </NavLink>
+            {showHealth && canAccessCaregiversAdmin(user) ? (
+              <NavLink to="/admin/cuidadores" className={drawerLinkClass} onClick={onCloseMore}>
+                Cuidadores
+              </NavLink>
+            ) : null}
             <NavLink to="/admin/acessos" className={drawerLinkClass} onClick={onCloseMore}>
               Acessos
             </NavLink>
-            <NavLink to="/admin/relatorios" className={drawerLinkClass} onClick={onCloseMore}>
-              Relatorios
-            </NavLink>
-            <NavLink to="/admin/distribuicao" className={drawerLinkClass} onClick={onCloseMore}>
-              Gestao de releases
-            </NavLink>
+            {showFullPortal ? (
+              <NavLink to="/admin/relatorios" className={drawerLinkClass} onClick={onCloseMore}>
+                Relatórios
+              </NavLink>
+            ) : null}
+            {showFullPortal ? (
+              <NavLink to="/admin/distribuicao" className={drawerLinkClass} onClick={onCloseMore}>
+                Gestão de releases
+              </NavLink>
+            ) : null}
             <NavLink to="/portal/app" className={drawerLinkClass} onClick={onCloseMore}>
               Portal APK
             </NavLink>
