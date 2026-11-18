@@ -6,7 +6,8 @@ import { CoverageCapabilitiesService } from './coverage-capabilities.service';
 import { CoverageGuardService } from './coverage-guard.service';
 
 @Module({
-  imports: [AuthModule, forwardRef(() => SamuModule)],
+  // AuthModule via forwardRef: Auth → Users → Coverage → Auth (ciclo F2.S140).
+  imports: [forwardRef(() => AuthModule), forwardRef(() => SamuModule)],
   controllers: [CoverageCapabilitiesController],
   providers: [CoverageCapabilitiesService, CoverageGuardService],
   exports: [CoverageCapabilitiesService, CoverageGuardService],

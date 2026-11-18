@@ -24,7 +24,7 @@ import { SigsCadastroImportService } from '../integrations/samu/sigs-cadastro-im
   imports: [
     PrismaModule,
     PassportModule,
-    UsersModule,
+    forwardRef(() => UsersModule),
     forwardRef(() => ContactsModule),
     NotificationsModule,
     JwtModule.registerAsync({
