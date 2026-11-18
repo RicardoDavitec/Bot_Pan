@@ -55,3 +55,7 @@ export const COVERAGE_N1_WARNING =
 
 export const COVERAGE_N1_CONFIRM_PROMPT =
   'Confirma selecionar o nível Simplório? Este modo reduz chat, saúde e gestão ativa. Só continue se compreende o risco operacional.';
+
+/** Banner do painel quando o teto da instalação é N1. */
+export const COVERAGE_N1_PANEL_BANNER =
+  'Nível Simplório ativo: chat, saúde e gestão avançada ficam indisponíveis neste teto.';

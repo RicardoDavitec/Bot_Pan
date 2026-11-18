@@ -10,6 +10,7 @@ import { AdminMobileNav } from './admin-mobile-nav';
 import { uiGlyph } from '../lib/ui-glyphs';
 import { SamuIntegrationBadge } from '../components/admin/samu-integration-badge';
 import { WEB_PANEL } from '../lib/about';
+import { COVERAGE_N1_PANEL_BANNER } from '../lib/coverage-capabilities';
 import { isMaster as isMasterProfile } from '../lib/profile';
 
 function NavGroup({
@@ -200,7 +201,7 @@ export function AdminLayout() {
         <main className="admin-main">
           {coverage.level === 1 ? (
             <div className="alert alert-warning" style={{ margin: '12px 16px 0' }}>
-              Nível Simplório ativo: chat, saúde e gestão avançada ficam indisponíveis neste teto.
+              {COVERAGE_N1_PANEL_BANNER}
             </div>
           ) : null}
           <Outlet />

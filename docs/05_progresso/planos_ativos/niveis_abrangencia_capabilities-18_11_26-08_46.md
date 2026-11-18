@@ -38,7 +38,7 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
 | F2.S140.P2 | PUT nivel so ADMIN_MASTER + audit + aviso N1 | [x] | 2026-11-19 13:00 | 2026-11-19 16:00 |
 | F2.S140.P3 | Guards chat/health/samu/signup + graca downgrade | [x] | 2026-11-20 09:00 | 2026-11-20 18:00 |
 | F2.S140.P4 | RN-045: seed/join/write titular em CAMOUFLAGE + opt-in auditado | [x] | 2026-11-21 09:00 | 2026-11-21 18:00 |
-| F2.S141 | Painel Safe Vida conforme capabilities | [~] | 2026-11-24 09:00 | 2026-11-25 18:00 |
+| F2.S141 | Painel Safe Vida conforme capabilities | [x] | 2026-11-24 09:00 | 2026-11-25 18:00 |
 | F2.S141.P1 | Seletor de nivel + confirmacao N1 | [x] | 2026-11-24 09:00 | 2026-11-24 12:00 |
 | F2.S141.P2 | Menus/rotas portal.minimal / active / full / samu | [x] | 2026-11-24 13:00 | 2026-11-25 12:00 |
 | F2.S141.P3 | Copy avisos (PT-BR acentuado) | [x] | 2026-11-25 13:00 | 2026-11-25 18:00 |
@@ -112,11 +112,11 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
 
 ### F2.S141 — Painel
 
-- [~] **F2.S141** Painel conforme capabilities
+- [x] **F2.S141** Painel conforme capabilities
   - inicio: 2026-11-24 09:00
   - fim: 2026-11-25 18:00
   - inicio_real: 2026-11-18 11:10
-  - fim_real:
+  - fim_real: 2026-11-18 11:15
   - [x] **F2.S141.P1** Seletor + N1
     - inicio: 2026-11-24 09:00
     - fim: 2026-11-24 12:00
@@ -197,5 +197,5 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
 
 ## Proximo passo
 
-1. **F2.S141.P1** — Seletor de nivel + confirmacao N1 no painel.
+1. **F2.S142.P1** — Fetch/cache capabilities no boot/login (APK + PWA).
 2. Manter Auditoria vigente: **F1.S1.P6** fora desta linha.
