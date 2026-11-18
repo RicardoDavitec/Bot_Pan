@@ -39,6 +39,8 @@ export class ConfigController {
   async update(@Request() req: { user: { id: string } }, @Body() dto: UpdateConfigDto) {
     const rest = { ...dto };
     delete rest.smsDevicePasswordSet;
+    // Nível de abrangência: só PUT /coverage/level (ciência N1 + auditoria dedicada).
+    delete (rest as { coverageLevel?: unknown }).coverageLevel;
     await this.configService.write(rest, req.user.id);
     return this.configService.readForPanel();
   }

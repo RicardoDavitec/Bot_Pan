@@ -173,13 +173,18 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
     setSaving(true);
     setError(null);
     try {
+      // coverageLevel só muda em PUT /coverage/level (card dedicado); smsDevicePasswordSet é só leitura.
+      const { coverageLevel: _coverageLevel, smsDevicePasswordSet: _pwdSet, ...payload } = settings as Record<
+        string,
+        unknown
+      > & { coverageLevel?: number; smsDevicePasswordSet?: boolean };
       const res = await fetch('/api/admin/config', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
         },
-        body: JSON.stringify(settings),
+        body: JSON.stringify(payload),
         credentials: 'include',
       });
       if (!res.ok) throw new Error(`Status ${res.status}`);

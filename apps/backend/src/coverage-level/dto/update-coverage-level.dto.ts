@@ -1,7 +1,10 @@
-import { IsBoolean, IsIn, IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsBoolean, IsIn, IsInt, IsOptional } from 'class-validator';
 
 /** PUT /coverage/level — só ADMIN_MASTER (F2.S140.P2). */
 export class UpdateCoverageLevelDto {
+  @Type(() => Number)
+  @IsInt()
   @IsIn([1, 2, 3, 4])
   level!: 1 | 2 | 3 | 4;
 

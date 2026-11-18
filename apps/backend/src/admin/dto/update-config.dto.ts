@@ -1,6 +1,17 @@
+import { Type } from 'class-transformer';
 import { IsBoolean, IsIn, IsInt, IsOptional, IsString, MaxLength, Min, Max } from 'class-validator';
 
 export class UpdateConfigDto {
+  /**
+   * Aceito no body porque o GET devolve coverageLevel no mesmo objeto do painel.
+   * O controller descarta este campo: troca de nível só via PUT /coverage/level (N1 + audit).
+   */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @IsIn([1, 2, 3, 4])
+  coverageLevel?: 1 | 2 | 3 | 4;
+
   @IsOptional()
   @IsInt()
   @Min(1)
