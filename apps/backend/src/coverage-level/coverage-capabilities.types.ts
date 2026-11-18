@@ -22,6 +22,14 @@ export type CoverageCapabilitiesResponse = {
   warnings: string[];
 };
 
+/** Resposta do PUT /coverage/level (F2.S140.P2). */
+export type CoverageLevelUpdateResponse = CoverageCapabilitiesResponse & {
+  previousLevel: CoverageLevel;
+  changed: boolean;
+};
+
+export const AUDIT_COVERAGE_LEVEL_CHANGED = 'coverage_level_changed';
+
 export const COVERAGE_LEVEL_LABELS: Record<CoverageLevel, string> = {
   1: 'Simplório',
   2: 'Simples',
