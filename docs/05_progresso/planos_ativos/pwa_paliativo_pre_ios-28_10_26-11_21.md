@@ -410,20 +410,19 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 
 ### F4.S1 — Homologacao
 
-- [ ] **F4.S1** Homologacao e aceite PO
-  Prova em aparelhos reais e decisao de liberar em producao-teste. **Desde 18/11/2026:** roda apos **F2.S101–F2.S109 + F2.S111** (sem F2.S110). Pode ser absorvida pelo plano de teste geral (**PEND-20261118-004**).
-  Aceite: checklist do anexo Passou (secao 6); manuais: extensao **F2.S105–F2.S109 + F2.S111**; cuidador browser = gap/PEND-20261118-003; go/no-go na sessao.
+> **Absorvida 18/11/2026 (PO / L12):** execucao em `teste_geral_homologacao-18_11_26-09_36.md` (**F4.S50.P1/P2**). Checkboxes abaixo nao sao mais a fonte de entrega; permanecem so para rastreio legado GLPI.
+
+- [ ] **F4.S1** Homologacao e aceite PO — **absorvida por L12 F4.S50**
+  Prova em aparelhos reais. **Desde 18/11/2026:** apos **F2.S101–F2.S109 + F2.S111** (sem F2.S110). Executar no plano de teste geral (ex-**PEND-20261118-004** `[x]`).
+  Aceite: checklist TG / anexo PWA §§3+6; cuidador browser = **PEND-20261118-003**.
   <!-- glpi-legacy: was="S5" -->
     <!-- glpi: code="F4.S1" plan_start="2026-11-13 08:00" plan_end="2026-11-16 09:00" -->
 
-  - [ ] **F4.S1.P1** Checklist triplo
-    Criterio: iPhone PWA (essencial em foreground + barra e contraste); Android PWA smoke; Android APK inalterado (regressao download). Itens visuais: secao 6 do anexo de matriz. Sem exigir cuidador browser.
-    Parcial em 28/10/2026: convite sem link do portal; alarme no celular de quem disparou; instalacao desktop/tablet opaca; iPhone recebe SMS e registra o pedido, sem sirene e sem aviso com a PWA em segundo plano. Reparos e par VAPID prontos no codigo, aguardando rebuild. Congelamento de botoes do APK (pior com icone flutuante) e anterior a PWA e fica fora deste rebuild.
+  - [ ] **F4.S1.P1** Checklist triplo — **ver F4.S50.P1 (L12)**
     <!-- glpi-legacy: was="S5.P1" -->
     <!-- glpi: code="F4.S1.P1" plan_start="2026-11-13 08:00" plan_end="2026-11-13 12:00" -->
 
-  - [ ] **F4.S1.P2** Manuais + go/no-go
-    Criterio: item “versao iOS” nos manuais aponta PWA paliativa, com o que **F2.S105–F2.S109 + F2.S111** cobriu e o que continua so no APK (incl. cuidador). PO assina liberacao ou lista gaps.
+  - [ ] **F4.S1.P2** Manuais + go/no-go — **ver F4.S50.P2 (L12)**
     <!-- glpi-legacy: was="S5.P2" -->
     <!-- glpi: code="F4.S1.P2" plan_start="2026-11-13 12:00" plan_end="2026-11-16 09:00" -->
 
@@ -449,7 +448,7 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 
 ## Proximo passo
 
-1. Homologacao **F4.S1.P1** (sem F2.S110; corte 18/11 → **PEND-20261118-003**) **ou** absorver no plano de teste geral (**PEND-20261118-004**).
+1. Homologacao PWA: **L12 F4.S50.P1** (F4.S1 absorvida; sem F2.S110 → **PEND-20261118-003**).
 2. **PEND-20261104-001** — Mostrar no mapa em Alertas recebidos.
 3. Espelhar RN-044 no samu-operacional sob pedido.
 

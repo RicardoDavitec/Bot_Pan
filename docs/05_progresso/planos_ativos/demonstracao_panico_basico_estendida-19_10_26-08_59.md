@@ -141,6 +141,6 @@ Itens **5** (toggle camuflagem visivel) e **11** (app morto Xiaomi) sao informat
 
 ## Proximo passo
 
-1. Executar **F4.S20.P1** (APK 2.27 no portal + `build.gradle` alinhado).
-2. Montar elenco **F4.S20.P2** e dry-run **F4.S20.P3**.
+1. Roteiro de plateia tambem em **L12 F4.S51** (teste geral); prep local permanece **F4.S20.P1** (APK no portal + `build.gradle`).
+2. Montar elenco **F4.S20.P2** e dry-run **F4.S20.P3** (ou executar via L12 se o PO unificar).
 3. Demonstracao formal **F4.S21** com o anexo checklist.

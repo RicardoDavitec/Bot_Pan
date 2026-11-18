@@ -1,8 +1,9 @@
 # Inventario UAT — absorver no plano de teste geral
 
 > Criado: 18/11/2026 · Motivo: fechar linhas abertas so por UAT sem retorno, sem perder o roteiro.  
-> Meta-pendencia: **PEND-20261118-004**.  
-> **Nao** e o plano F/S/P ainda — so o inventario para `documente-o-plano` depois.
+> Meta-pendencia: **PEND-20261118-004 `[x]`** (18/11/2026 09:40).  
+> Plano criado: `../planos_ativos/teste_geral_homologacao-18_11_26-09_36.md` (Linha 12).  
+> Checklist vivo: `../planos_ativos/anexos/TG_checklist_homologacao-18_11_26.md`. Este inventario fica historico.
 
 ## Itens a cobrir no plano futuro
 

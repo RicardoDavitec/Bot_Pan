@@ -47,7 +47,7 @@
 | PEND-20261118-001 | [ ] | backend+web | 2026-11-18 09:08 | — | Distribuicao controlada do APK (ex-F2.S65) |
 | PEND-20261118-002 | [ ] | infra+docs | 2026-11-18 09:08 | — | Rollout flags e rollback contingencia (ex-F2.S44) |
 | PEND-20261118-003 | [ ] | web+pwa | 2026-11-18 09:08 | — | Modo cuidador na PWA (ex-F2.S110, fora do MVP) |
-| PEND-20261118-004 | [ ] | docs+geral | 2026-11-18 09:08 | — | Criar plano de teste geral (absorve UAT sem retorno) |
+| PEND-20261118-004 | [x] | docs+geral | 2026-11-18 09:08 | 2026-11-18 09:40 | Criar plano de teste geral (absorve UAT sem retorno) |
 
 ## Pendências
 
@@ -494,15 +494,15 @@
   Refs: Linha 9; inventario UAT; `PRECONDICOES_ARQUIVO_LINHAS_2026-11-18.md`
   <!-- glpi: plan_start="2026-11-18 09:08" plan_end="2027-01-31 18:00" -->
 
-- [ ] **PEND-20261118-004** Criar plano de teste geral (absorve UAT sem retorno)
+- [x] **PEND-20261118-004** Criar plano de teste geral (absorve UAT sem retorno)
   Módulo: `docs+geral`
   Inserido em: `2026-11-18 09:08`
-  Corrigido em: `—`
+  Corrigido em: `2026-11-18 09:40`
   Contexto: Ao arquivar L3/L4/L5 (e demos) abertos so por UAT sem retorno, o reteste nao pode ficar orfao. Inventario pronto em `geral/INVENTARIO_UAT_PARA_PLANO_TESTE_GERAL_2026-11-18.md`.
   Critério: plano F/S/P via `documente-o-plano` (linha concorrente ou vigente de teste) cobrindo a tabela do inventario; esta PEND fecha quando o plano existir em `planos_ativos/`.
-  Evidência: estrategia 18/11/2026; precondicoes de arquivo.
+  Evidência: Linha 12 `planos_ativos/teste_geral_homologacao-18_11_26-09_36.md` + anexo `TG_checklist_homologacao-18_11_26.md`; F4.S1 L9 absorvida por F4.S50.
   Refs: `INVENTARIO_UAT_PARA_PLANO_TESTE_GERAL_2026-11-18.md`; `PRECONDICOES_ARQUIVO_LINHAS_2026-11-18.md`
-  <!-- glpi: plan_start="2026-11-18 09:08" plan_end="2026-12-05 18:00" -->
+  <!-- glpi: plan_start="2026-11-18 09:08" plan_end="2026-12-05 18:00" real_end="2026-11-18 09:40" -->
 
 ## Histórico (concluídas)
 
