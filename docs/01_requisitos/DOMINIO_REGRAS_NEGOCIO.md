@@ -1,9 +1,9 @@
-# Domínio — Regras de Negócio do Bot_Pan (RN-001 a RN-041)
+# Domínio — Regras de Negócio do Bot_Pan (RN-001 a RN-045)
 
-- **Data:** 15/10/2026
-- **Fonte:** código em `apps/backend` (derivado, não normativo inventado)
-- **Status:** Rascunho para revisão do professor Ricardo (S4.P1)
-- **Plano:** Auditoria Corretiva Bot_Pan, S4.P1 (`docs/05_progresso/planos_ativos/anexos/S4_coerencia_doc-01_10_26.md`)
+- **Data:** 15/10/2026 · **Revisão:** 18/11/2026 (RN-045)
+- **Fonte:** código em `apps/backend` (derivado) + decisões PO normativas quando indicado na regra
+- **Status:** Rascunho para revisão do professor Ricardo (S4.P1); RN-045 aprovada PO, pendente implementação
+- **Plano:** Auditoria Corretiva Bot_Pan, S4.P1 (`docs/05_progresso/planos_ativos/anexos/S4_coerencia_doc-01_10_26.md`); RN-045 → linha níveis (`niveis_abrangencia_capabilities-18_11_26-08_46.md`)
 
 ## Como ler
 
@@ -24,7 +24,7 @@ Configurações; o nome da variável ou chave aparece junto da regra.
 | Reconhecimento e SAMU | RN-009, RN-011, RN-012 |
 | Escalonamento | RN-015, RN-016 |
 | Notificação e entrega | RN-030, RN-031, RN-032, RN-033, RN-034, RN-043 |
-| Sala de comunicação do evento | RN-035, RN-036 |
+| Sala de comunicação do evento | RN-035, RN-036, RN-045 |
 | Visibilidade e acesso | RN-013, RN-037, RN-038, RN-041, RN-044 |
 | Conta, cadastro e identificação | RN-007, RN-019, RN-020, RN-026, RN-027 |
 | Vínculo de contato | RN-022, RN-023 |
@@ -531,6 +531,23 @@ no samu-operacional nas telas que consomem o mesmo evento.
 
 **Teste:** `apps/backend/src/panic-events/camouflage-notice.spec.ts`.
 
+### RN-045 - Chat do titular em camuflagem nasce desligado (opt-in com ciência do risco)
+
+**Regra (normativa PO 18/11/2026; implementação pendente):** Em evento com `triggerMode = CAMOUFLAGE`, o
+titular **não** entra nem escreve na sala de chat **por padrão**. Contatos, cuidadores e operadores seguem
+as regras de sala (RN-035, RN-036) e o selo de camuflagem (RN-044). O titular só participa do chat desse
+evento após **opt-in** explícito com aviso versionado do risco de exposição ao agressor; o aceite é
+auditado (versão do texto + timestamp). Default do produto = chat desligado. RN-033 (push disfarçado ao
+titular) permanece independentemente do opt-in. Transversal aos níveis de abrangência: em tenant sem
+capability `chat` não há sala; com `chat`, esta regra ainda restringe o titular em camuflagem.
+
+**Documento canônico:** `docs/01_requisitos/rn_003_chat_titular_camuflagem.md` (id RN-003 no padrão 12).
+**Espelho produto:** RN-BP-30.
+
+**Origem (alvo):** seed/join/write da sala em `panic-event-room` + preferência/opt-in auditado; UIs APK/PWA.
+
+**Teste:** a criar com a implementação (linha `niveis_abrangencia_capabilities`).
+
 ### RN-034 - SMS leva deep link para o alerta
 
 **Regra:** O SMS imediato e o SMS de fallback por SLA incluem o link `botaodopanico://received/<id>` para
@@ -555,6 +572,10 @@ const linkPart = panicEventId ? ` Acesse: botaodopanico://received/${panicEventI
 `roomToolEnabled`. Entram: o titular (se `roomJoinEnabled` dele não for falso), os contatos com vínculo
 `ATIVO` e `roomJoinEnabled`, e os cuidadores (perfil CUIDADOR) vinculados ao titular com `roomJoinEnabled`,
 sem duplicar participantes.
+
+**Revisão 18/11/2026:** em `triggerMode = CAMOUFLAGE`, o titular **não** é semeado/habilitado na sala enquanto
+o opt-in de chat em camuflagem estiver desligado — ver **RN-045**. Contatos e cuidadores elegíveis
+continuam sendo semeados.
 
 **Origem:** `apps/backend/src/panic-events/panic-event-room.service.ts` - `seed`.
 

@@ -1,0 +1,194 @@
+# Plano: Niveis de abrangencia (matriz de capabilities)
+
+> Criado: 18/11/2026 08:46 · Modulos: `backend` + `web` + `mobile` · Arquivo: `niveis_abrangencia_capabilities-18_11_26-08_46.md`
+> **Linha 11 — concorrente explicita** (decisao PO 18/11/2026; design aprovado na sessao de brainstorming).
+> Nao substitui a linha vigente (Auditoria). Spec: [`../../02_arquitetura/arq_003_niveis_abrangencia_capabilities.md`](../../02_arquitetura/arq_003_niveis_abrangencia_capabilities.md) · ADR: [`../../02_arquitetura/adr/adr_003_niveis_abrangencia_capabilities.md`](../../02_arquitetura/adr/adr_003_niveis_abrangencia_capabilities.md)
+> Matriz: [`anexos/NA_matriz_capabilities-18_11_26.md`](./anexos/NA_matriz_capabilities-18_11_26.md)
+> RN imediata: [`../../01_requisitos/rn_003_chat_titular_camuflagem.md`](../../01_requisitos/rn_003_chat_titular_camuflagem.md) (RN-045 / RN-BP-30)
+
+## Objetivo
+
+Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (fail-closed), painel so ADMIN_MASTER, APK/PWA unicos (sem flavors), downgrade com graca, e enforcement da RN de chat do titular em camuflagem (default off + ciencia).
+
+## Relacao com outras linhas
+
+| Linha | Papel |
+|-------|--------|
+| 1 Auditoria | Continua vigente; este plano nao absorve F1.S1.P6 |
+| 7 Essencial / 8 Estendida | N1/N2 alinham ao espirito das demos; nao reabre checklists |
+| 9 PWA | Consome as mesmas capabilities |
+| 11 (esta) | Niveis + RN-045 |
+
+## Fora de escopo
+
+- SaaS com `tenantId` (evolucao futura)
+- Overrides por usuario/estacao (hibrido C)
+- Product flavors / APK por nivel (**proibido**)
+
+## Organograma
+
+| Code | Titulo | Status | Plan ini | Plan fim |
+|------|--------|--------|----------|----------|
+| F1.S110 | Contrato: RN, ADR, ARQ, matriz | [x] | 2026-11-18 08:46 | 2026-11-18 12:00 |
+| F1.S110.P1 | Cadastrar RN chat/camuflagem (rn_003 + dominio + RN-BP-30) | [x] | 2026-11-18 08:46 | 2026-11-18 09:30 |
+| F1.S110.P2 | ADR-003 + ARQ-003 (spec do design) | [x] | 2026-11-18 09:30 | 2026-11-18 10:30 |
+| F1.S110.P3 | Anexo matriz NA + indice planos_ativos | [x] | 2026-11-18 10:30 | 2026-11-18 12:00 |
+| F2.S140 | Backend: coverageLevel + capabilities + guards | [ ] | 2026-11-19 09:00 | 2026-11-21 18:00 |
+| F2.S140.P1 | AppSettings + matriz + GET capabilities | [ ] | 2026-11-19 09:00 | 2026-11-19 12:00 |
+| F2.S140.P2 | PUT nivel so ADMIN_MASTER + audit + aviso N1 | [ ] | 2026-11-19 13:00 | 2026-11-19 16:00 |
+| F2.S140.P3 | Guards chat/health/samu/signup + graca downgrade | [ ] | 2026-11-20 09:00 | 2026-11-20 18:00 |
+| F2.S140.P4 | RN-045: seed/join/write titular em CAMOUFLAGE + opt-in auditado | [ ] | 2026-11-21 09:00 | 2026-11-21 18:00 |
+| F2.S141 | Painel Safe Vida conforme capabilities | [ ] | 2026-11-24 09:00 | 2026-11-25 18:00 |
+| F2.S141.P1 | Seletor de nivel + confirmacao N1 | [ ] | 2026-11-24 09:00 | 2026-11-24 12:00 |
+| F2.S141.P2 | Menus/rotas portal.minimal / active / full / samu | [ ] | 2026-11-24 13:00 | 2026-11-25 12:00 |
+| F2.S141.P3 | Copy avisos (PT-BR acentuado) | [ ] | 2026-11-25 13:00 | 2026-11-25 18:00 |
+| F2.S142 | APK + PWA consomem capabilities | [ ] | 2026-11-26 09:00 | 2026-11-28 18:00 |
+| F2.S142.P1 | Fetch/cache capabilities no boot/login | [ ] | 2026-11-26 09:00 | 2026-11-26 14:00 |
+| F2.S142.P2 | Home/cadastro/chat/saude conforme matriz | [ ] | 2026-11-26 14:00 | 2026-11-27 18:00 |
+| F2.S142.P3 | Camuflagem: chat titular off + fluxo ciencia opt-in | [ ] | 2026-11-28 09:00 | 2026-11-28 18:00 |
+| F3.S20 | Testes internos por nivel + RN-045 | [ ] | 2026-12-01 09:00 | 2026-12-02 18:00 |
+| F3.S20.P1 | Specs backend matriz/guards/camuflagem-chat | [ ] | 2026-12-01 09:00 | 2026-12-01 18:00 |
+| F3.S20.P2 | Roteiro manual N1–N4 + downgrade com graca | [ ] | 2026-12-02 09:00 | 2026-12-02 18:00 |
+| F4.S40 | Homologacao PO por nivel | [ ] | 2026-12-03 09:00 | 2026-12-04 18:00 |
+| F4.S40.P1 | Checklist anexo NA (6 itens) Passou | [ ] | 2026-12-03 09:00 | 2026-12-04 12:00 |
+| F4.S40.P2 | Aceite PO da linha 11 | [ ] | 2026-12-04 13:00 | 2026-12-04 18:00 |
+
+## Fases e tarefas
+
+### F1.S110 — Contrato
+
+- [x] **F1.S110** Contrato RN/ADR/ARQ/matriz
+  - inicio: 2026-11-18 08:46
+  - fim: 2026-11-18 12:00
+  - inicio_real: 2026-11-18 08:46
+  - fim_real: 2026-11-18 08:55
+  - [x] **F1.S110.P1** RN chat/camuflagem
+    - inicio: 2026-11-18 08:46
+    - fim: 2026-11-18 09:30
+    - inicio_real: 2026-11-18 08:46
+    - fim_real: 2026-11-18 08:50
+  - [x] **F1.S110.P2** ADR-003 + ARQ-003
+    - inicio: 2026-11-18 09:30
+    - fim: 2026-11-18 10:30
+    - inicio_real: 2026-11-18 08:50
+    - fim_real: 2026-11-18 08:53
+  - [x] **F1.S110.P3** Anexo matriz + README planos
+    - inicio: 2026-11-18 10:30
+    - fim: 2026-11-18 12:00
+    - inicio_real: 2026-11-18 08:53
+    - fim_real: 2026-11-18 08:55
+
+### F2.S140 — Backend
+
+- [ ] **F2.S140** coverageLevel + capabilities + guards + RN-045
+  - inicio: 2026-11-19 09:00
+  - fim: 2026-11-21 18:00
+  - inicio_real:
+  - fim_real:
+  - [ ] **F2.S140.P1** Settings + GET capabilities
+    - inicio: 2026-11-19 09:00
+    - fim: 2026-11-19 12:00
+    - inicio_real:
+    - fim_real:
+  - [ ] **F2.S140.P2** Troca de nivel auditada
+    - inicio: 2026-11-19 13:00
+    - fim: 2026-11-19 16:00
+    - inicio_real:
+    - fim_real:
+  - [ ] **F2.S140.P3** Guards + graca
+    - inicio: 2026-11-20 09:00
+    - fim: 2026-11-20 18:00
+    - inicio_real:
+    - fim_real:
+  - [ ] **F2.S140.P4** Enforcement RN-045
+    - inicio: 2026-11-21 09:00
+    - fim: 2026-11-21 18:00
+    - inicio_real:
+    - fim_real:
+
+### F2.S141 — Painel
+
+- [ ] **F2.S141** Painel conforme capabilities
+  - inicio: 2026-11-24 09:00
+  - fim: 2026-11-25 18:00
+  - inicio_real:
+  - fim_real:
+  - [ ] **F2.S141.P1** Seletor + N1
+    - inicio: 2026-11-24 09:00
+    - fim: 2026-11-24 12:00
+    - inicio_real:
+    - fim_real:
+  - [ ] **F2.S141.P2** Menus/rotas
+    - inicio: 2026-11-24 13:00
+    - fim: 2026-11-25 12:00
+    - inicio_real:
+    - fim_real:
+  - [ ] **F2.S141.P3** Copy PT-BR
+    - inicio: 2026-11-25 13:00
+    - fim: 2026-11-25 18:00
+    - inicio_real:
+    - fim_real:
+
+### F2.S142 — Clients
+
+- [ ] **F2.S142** APK + PWA
+  - inicio: 2026-11-26 09:00
+  - fim: 2026-11-28 18:00
+  - inicio_real:
+  - fim_real:
+  - [ ] **F2.S142.P1** Fetch capabilities
+    - inicio: 2026-11-26 09:00
+    - fim: 2026-11-26 14:00
+    - inicio_real:
+    - fim_real:
+  - [ ] **F2.S142.P2** UI por matriz
+    - inicio: 2026-11-26 14:00
+    - fim: 2026-11-27 18:00
+    - inicio_real:
+    - fim_real:
+  - [ ] **F2.S142.P3** Opt-in chat camuflagem
+    - inicio: 2026-11-28 09:00
+    - fim: 2026-11-28 18:00
+    - inicio_real:
+    - fim_real:
+
+### F3.S20 — Testes internos
+
+- [ ] **F3.S20** Testes
+  - inicio: 2026-12-01 09:00
+  - fim: 2026-12-02 18:00
+  - inicio_real:
+  - fim_real:
+  - [ ] **F3.S20.P1** Specs
+    - inicio: 2026-12-01 09:00
+    - fim: 2026-12-01 18:00
+    - inicio_real:
+    - fim_real:
+  - [ ] **F3.S20.P2** Roteiro manual
+    - inicio: 2026-12-02 09:00
+    - fim: 2026-12-02 18:00
+    - inicio_real:
+    - fim_real:
+
+### F4.S40 — Homologacao
+
+- [ ] **F4.S40** Homolog PO
+  - inicio: 2026-12-03 09:00
+  - fim: 2026-12-04 18:00
+  - inicio_real:
+  - fim_real:
+  - [ ] **F4.S40.P1** Checklist NA
+    - inicio: 2026-12-03 09:00
+    - fim: 2026-12-04 12:00
+    - inicio_real:
+    - fim_real:
+  - [ ] **F4.S40.P2** Aceite linha 11
+    - inicio: 2026-12-04 13:00
+    - fim: 2026-12-04 18:00
+    - inicio_real:
+    - fim_real:
+
+## Proximo passo
+
+1. **F2.S140.P1** — `coverageLevel` em AppSettings + matriz + GET capabilities.
+2. Manter Auditoria vigente: **F1.S1.P6** fora desta linha.

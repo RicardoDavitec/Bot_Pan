@@ -19,6 +19,7 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 
 | Data | Arquivo |
 |------|---------|
+| 2026-11-18 | [`SESSAO_2026-11-18_niveis_abrangencia.md`](SESSAO_2026-11-18_niveis_abrangencia.md) |
 | 2026-11-13 | [`SESSAO_2026-11-13_sms_chip_algar.md`](SESSAO_2026-11-13_sms_chip_algar.md) |
 | 2026-11-04 | [`SESSAO_2026-11-04_pwa_s109_sala_samu.md`](SESSAO_2026-11-04_pwa_s109_sala_samu.md) |
 | 2026-11-04 | [`SESSAO_2026-11-04_pwa_s111_camuflagem.md`](SESSAO_2026-11-04_pwa_s111_camuflagem.md) |

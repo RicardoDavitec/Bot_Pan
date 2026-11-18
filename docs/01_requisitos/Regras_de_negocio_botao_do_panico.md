@@ -115,6 +115,7 @@ Telas: **CADASTRO / Usuários Pendentes de Aprovação** e **CADASTRO / Usuário
 | **RN-BP-15** | Alerta titular: GPS + áudio (APK), tipo conforme perfil (RN-BP-07…09), contatos avisados (push/SMS nas regras atuais). |
 | **RN-BP-16** | Um `PanicEvent` aberto reutilizável na importação/SOS SAMU (janela 30 min, RN-INT-07). |
 | **RN-BP-17** | Modo camuflado / ícone disfarçado é **só pânico** (não substitui saúde). |
+| **RN-BP-30** | Em evento `CAMOUFLAGE`, chat do **titular** nasce **desligado**; opt-in só após ciência explícita do risco de exposição. Contatos/ops/cuidadores seguem na sala com selo (RN-044). Doc: `rn_003_chat_titular_camuflagem.md` · domínio RN-045. |
 
 Lacuna atual: APK envia `eventType: HEALTH` se o switch local estiver ligado, **mesmo** com `User.service=PANIC`. Isso viola RN-BP-04/07 — corrigir no RF5.
 
