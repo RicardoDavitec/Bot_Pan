@@ -2,6 +2,7 @@
 
 > Criado: 22/09/2026 15:06 · Pasta: `planos_ativos` · Arquivo: `sala_mensagens_evento_socorro-22_09_26-15_06.md`
 > **Linha 4 (concorrente explícita)** — implementação prevista para 23/09/2026 de manhã. Códigos **F2.S50–F2.S55** (não reutilizar S/R/I/RF/CO).
+> **ENCERRADA 18/11/2026 (PO):** UAT S54 sem retorno; mural segue **PEND-20260923-002**. Arquivo → `legados/`.
 > Espelho SAMU: mesmo nome em `samu-operacional/docs/05_progresso/planos_ativos/` (só a sala comum).
 > Não altera o chat direto do cuidador (`CaregiverDirectMessage`) nem o diário CRU (`AttendanceMessage`) como fonte da verdade.
 
@@ -105,9 +106,15 @@ Contato sem conta no aplicativo continua só no SMS/push. Não entra na sala.
 
 ### F2.S54 — UAT
 
-- [~] **F2.S54** Homolog da janela.
-  - [~] **F2.S54.P1** Casos: evento `OPEN`, `ACKNOWLEDGED`, `CLOSED` (só leitura ou recusa de escrita); integração off; integração on com e sem `samuAttendanceId`; contato sem conta fora da sala.
-    <!-- glpi: code="F2.S54.P1" plan_start="2026-11-10 07:30" plan_end="2026-11-10 11:30" real_start="2026-09-23 08:32" -->
+> **18/11/2026:** UAT sem retorno; residuos operacionais em **PEND-*** (ex. **PEND-20260923-002** mural). Roteiro absorvido por `INVENTARIO_UAT_PARA_PLANO_TESTE_GERAL_2026-11-18.md` / **PEND-20261118-004**. Encerrar linha por decisao PO **nao** fecha o mural SAMU.
+
+- [x] **F2.S54** Homolog da janela — encerrado PO 18/11 (UAT sem retorno → inventario / **PEND-20261118-004**).
+  - inicio_real: 2026-09-23 08:32
+  - fim_real: 2026-11-18 09:13
+  - [x] **F2.S54.P1** Casos OPEN/ACK/CLOSED etc. — encerrado PO 18/11; residuos em PEND (ex. **PEND-20260923-002**).
+    - inicio_real: 2026-09-23 08:32
+    - fim_real: 2026-11-18 09:13
+    <!-- glpi: code="F2.S54.P1" plan_start="2026-11-10 07:30" plan_end="2026-11-10 11:30" real_start="2026-09-23 08:32" real_end="2026-11-18 09:13" -->
     Passo 1 (23/09 08:32): sala no painel abriu, `UAT F2.S54 operador` listada, campo aceita nova mensagem.
     Passo 2 (23/09 08:37): sala comum e conversa entre duas pessoas ficam ativas, selecionáveis e independentes no painel. As mensagens não aparecem nos APKs do titular e do contato.
     Passo 3 (23/09 08:56): com o chamado reconhecido, as frases entram na lista, o campo continua aceitando texto e cada linha identifica o dono. Ajustes de APK, layout, largura e carimbo do autor ficam em **PEND-20260923-001** (depois do UAT). O operador confirmou que o APK já foi gerado no WSL, instalado e está em execução.
@@ -124,7 +131,9 @@ Contato sem conta no aplicativo continua só no SMS/push. Não entra na sala.
 
 ### F2.S55 — Encerramento
 
-- [ ] **F2.S55** Com F2.S54 `[x]`, `git mv` deste plano e do anexo para `legados/`.
+- [x] **F2.S55** `git mv` plano + anexo para `legados/` (18/11/2026).
+  - inicio_real: 2026-11-18 09:13
+  - fim_real: 2026-11-18 09:20
 
 ## Fora deste plano
 

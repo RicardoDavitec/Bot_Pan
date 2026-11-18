@@ -2,7 +2,7 @@
 
 - **Data:** 2026-09-30
 - **Escopo:** `apps/backend/prisma` · migration `20260930090000_pf0_perfis_opcao_b`
-- **Checklist:** PF0.P1 / PF0.P3 ([plano](../../05_progresso/planos_ativos/correcao_perfis_contato_cuidador-29_09_26-16_47.md))
+- **Checklist:** PF0.P1 / PF0.P3 ([plano](../../05_progresso/legados/correcao_perfis_contato_cuidador-29_09_26-16_47.md))
 - **Status:** **CONTORNADO** (deploy em vez de reset; reparo de drift na migration nova)
 
 ## Tentativa

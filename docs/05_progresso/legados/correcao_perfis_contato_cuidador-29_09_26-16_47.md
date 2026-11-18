@@ -2,6 +2,7 @@
 
 > Criado: 29/09/2026 16:47 · **Revisado: 30/09/2026 08:25** (refinamento do PO) · Pasta: `planos_ativos` · Arquivo: `correcao_perfis_contato_cuidador-29_09_26-16_47.md`
 > **Linha 5 (concorrente explícita)** — Códigos **F2.S60–F2.S67** (não reutilizar PR/PH/RF/CO/SL).
+> **ENCERRADA 18/11/2026 (PO):** nucleo S60–S64/S66 `[x]`; **S65** permanece aberto so como **PEND-20261118-001** (nao executado); S67.P1→inventario UAT. Arquivo → `legados/`.
 > RN produto: [`../../01_requisito/Regras_de_negocio_botao_do_panico.md`](../../01_requisito/Regras_de_negocio_botao_do_panico.md) (§2 Atores, §3 Perfis, §6.1–6.2).
 > Spec cuidador: [`../../02-arquitetura/backend/MODO_CUIDADOR_REGRAS_NEGOCIO.md`](../../02-arquitetura/backend/MODO_CUIDADOR_REGRAS_NEGOCIO.md) · Releases: [`../../02-arquitetura/backend/MODULO_APP_RELEASES.md`](../../02-arquitetura/backend/MODULO_APP_RELEASES.md).
 
@@ -197,7 +198,9 @@ Decisão revisada: F2.S41.P1 (opção A para operadores) → opção B (`role = 
 
 ### F2.S65 — Distribuição controlada do APK
 
-- [ ] **F2.S65** Download só com login: para registrar quem baixou qual app e quando, e para conter instalações sem justificativa.
+> **18/11/2026:** feature **nao executada**. Extraida para **PEND-20261118-001** antes de qualquer arquivo desta linha. Nao marcar S65 como `[x]` no encerramento.
+
+- [ ] **F2.S65** Download só com login: para registrar quem baixou qual app e quando, e para conter instalações sem justificativa. → **PEND-20261118-001**
   Detalhe: [`anexos/F2_S65_distribuicao_apk-29_09_26.md`](./anexos/F2_S65_distribuicao_apk-29_09_26.md)
   - [ ] **F2.S65.P1** Tabela `AppReleaseDownload` (usuário, release, app/variante, versão, data, IP, user-agent, canal `PORTAL`/`APP_UPDATE`); gravada em todo download (portal e admin).
     Critério: cada download gera uma linha; falha de gravação bloqueia o download.
@@ -222,14 +225,19 @@ Decisão revisada: F2.S41.P1 (opção A para operadores) → opção B (`role = 
 
 ### F2.S67 — UAT integrado, RN e encerramento
 
-- [ ] **F2.S67** Validar todos os perfis ponta a ponta, inclusive com a CRU do SAMU.
+- [x] **F2.S67** Validar todos os perfis ponta a ponta — encerrado PO 18/11 (P2 docs `[x]`; P1 UAT→inventario; P3 arquivo).
+  - inicio_real: 2026-10-26 08:00
+  - fim_real: 2026-11-18 09:20
   - [ ] **F2.S67.P1** Roteiro do anexo F2.S60 (§ UAT): cadastro de cada perfil, aprovação, download com log, busca e convite de contato, aceite, pânico do titular-contato, SOS «para mim» e «para titular» com TARM respondendo no chat (`USR`/`CNT`/`OPR`), cuidador com titular saúde, operador de cada ramo, esqueci-a-senha.
-    Preparado: checklist no anexo F2.S60 § «Checklist do UAT geral» (inclui APK 2.23 → 2.24, `minSupportedBuild`, público da release; download com log fica para F2.S65.P1) e `scripts/deploy-pf-geral.sh` (jest no builder, up, checagens de contrato sem legado). Falta a execução no VM067 com a TARM.
+    Preparado: checklist no anexo F2.S60 § «Checklist do UAT geral» (inclui APK 2.23 → 2.24, `minSupportedBuild`, público da release; download com log fica para F2.S65.P1 / **PEND-20261118-001**) e `scripts/deploy-pf-geral.sh`. Falta a execução no VM067 com a TARM.
+    **18/11/2026:** UAT sem retorno → `INVENTARIO_UAT_PARA_PLANO_TESTE_GERAL_2026-11-18.md` / **PEND-20261118-004**.
     <!-- glpi: plan_start="2026-10-22 08:00" plan_end="2026-10-23 18:00" real_start="2026-09-30 15:02" -->
   - [x] **F2.S67.P2** RN-BP §2, §3, §6.1–6.2 e §9; `MODO_CUIDADOR_REGRAS_NEGOCIO.md`; `MODULO_APP_RELEASES.md`.
     Feito: RN-BP §2 (atores opção B, `accountStatus`), §3 (nove perfis, RN-BP-25/26 e §3.1 acesso e senha RN-BP-27…29), RN-BP-21 (paciente explícito), §6.1 (busca, convite, rotas `supporting`), §6.2 (`role = OPERADOR`), §9 (co-contatos e F2.S65 fora). Cuidador ganhou § 0 (C0.1…C0.6). App-releases: público explícito e build mínimo. Flag `BOT_PAN_OPERATOR_PROFILES` (rótulos da opção A) removida do código, `.env.example` e anexo CO4.
     <!-- glpi: plan_start="2026-10-26 08:00" plan_end="2026-10-26 18:00" real_start="2026-09-30 14:59" real_end="2026-09-30 15:02" -->
-  - [ ] **F2.S67.P3** `git mv` plano e anexos PF para `../legados/`; atualizar `README.md`.
+  - [x] **F2.S67.P3** `git mv` plano e anexos PF para `../legados/`; atualizar `README.md` (18/11/2026).
+    - inicio_real: 2026-11-18 09:13
+    - fim_real: 2026-11-18 09:20
     <!-- glpi: plan_start="2026-10-27 08:00" plan_end="2026-10-27 18:00" -->
 
 ---

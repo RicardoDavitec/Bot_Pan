@@ -2,7 +2,7 @@
 
 > Fonte: código e docs atuais (cadastro, APK, painel, integração SAMU) + pedido operacional 18/09/2026 (perfis de titular, SIGS obrigatório no modo saúde).  
 > Não substitui RN clínico SAMU. Integração CRU: no clone `samu-operacional`, `docs/01_requisitos/rn_integracao_botpan_samu.md` (`RN-INT-*`).  
-> Plano de refinamento: `docs/05_progresso/legados/refinamento_cadastro_sigs_perfis-18_09_26-09_53.md` · Perfis opção B, contato e acesso: `docs/05_progresso/planos_ativos/correcao_perfis_contato_cuidador-29_09_26-16_47.md` (PF0–PF7, revisão 30/09/2026).
+> Plano de refinamento: `docs/05_progresso/legados/refinamento_cadastro_sigs_perfis-18_09_26-09_53.md` · Perfis opção B, contato e acesso: `docs/05_progresso/legados/correcao_perfis_contato_cuidador-29_09_26-16_47.md` (PF0–PF7; arquivado 18/11/2026).
 
 **IDs:** `RN-BP-*` (produto Bot_Pan). Integração CRU permanece `RN-INT-*` no SAMU.
 

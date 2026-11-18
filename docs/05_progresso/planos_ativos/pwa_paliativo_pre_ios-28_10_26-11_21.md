@@ -389,43 +389,41 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 
 ### F2.S110 — Modo cuidador no browser
 
-- [ ] **F2.S110** Modo cuidador no browser
+> **Corte MVP 18/11/2026 (PO):** fora do paliativo atual. Trabalho migrado para **PEND-20261118-003**. Cuidador permanece no APK. Homolog **F4.S1** **nao** espera mais este S.
+
+- [ ] **F2.S110** Modo cuidador no browser — **adiado (PEND-20261118-003)**
   Espelha as abas de `apps/mobile/app/(caregiver)/` quando o login ja entra nesse modo no APK. Estacao movel fica de fora.
   Aceite: cuidador ve as abas proprias; titular comum nao ve esse conjunto.
     <!-- glpi: code="F2.S110" plan_start="2026-11-11 11:30" plan_end="2026-11-13 08:00" -->
 
-  - [ ] **F2.S110.P1** Troca de conjunto de abas
-    Criterio: a mesma condicao que o APK usa para abrir `(caregiver)` escolhe a barra da PWA. Sem condicao nova.
+  - [ ] **F2.S110.P1** Troca de conjunto de abas — adiado
     <!-- glpi: code="F2.S110.P1" plan_start="2026-11-11 11:30" plan_end="2026-11-11 15:30" -->
 
-  - [ ] **F2.S110.P2** Titulares e alertas
-    Criterio: telas de titulares e alertas chamam os mesmos paths de `caregivers` no `apps/mobile/lib/api.ts`. 403 registra gap e esconde a acao.
+  - [ ] **F2.S110.P2** Titulares e alertas — adiado
     <!-- glpi: code="F2.S110.P2" plan_start="2026-11-11 15:30" plan_end="2026-11-12 09:30" -->
 
-  - [ ] **F2.S110.P3** Agenda e chat
-    Criterio: agenda e chat do cuidador so com os endpoints que o APK ja usa. Se faltar permissao no JWT web, a tela explica e nao cria API.
+  - [ ] **F2.S110.P3** Agenda e chat — adiado
     <!-- glpi: code="F2.S110.P3" plan_start="2026-11-12 09:30" plan_end="2026-11-12 12:30" -->
 
-  - [ ] **F2.S110.P4** Aviso do que fica no APK
-    Criterio: Configuracoes (ou o banner ja existente) diz, em uma frase, que alarme com app fechado, bolha, overlay e protecao do fabricante existem somente no APK. Sem prometer paridade.
+  - [ ] **F2.S110.P4** Aviso do que fica no APK — adiado
     <!-- glpi: code="F2.S110.P4" plan_start="2026-11-12 13:00" plan_end="2026-11-13 08:00" -->
 
 ### F4.S1 — Homologacao
 
 - [ ] **F4.S1** Homologacao e aceite PO
-  Prova em aparelhos reais e decisao de liberar em producao-teste. Roda depois de **F2.S110**.
-  Aceite: checklist do anexo Passou, incluindo a secao 6 (paridade visual); manuais atualizados; go/no-go registrado na sessao.
+  Prova em aparelhos reais e decisao de liberar em producao-teste. **Desde 18/11/2026:** roda apos **F2.S101–F2.S109 + F2.S111** (sem F2.S110). Pode ser absorvida pelo plano de teste geral (**PEND-20261118-004**).
+  Aceite: checklist do anexo Passou (secao 6); manuais: extensao **F2.S105–F2.S109 + F2.S111**; cuidador browser = gap/PEND-20261118-003; go/no-go na sessao.
   <!-- glpi-legacy: was="S5" -->
     <!-- glpi: code="F4.S1" plan_start="2026-11-13 08:00" plan_end="2026-11-16 09:00" -->
 
   - [ ] **F4.S1.P1** Checklist triplo
-    Criterio: iPhone PWA (essencial em foreground + barra e contraste); Android PWA smoke; Android APK inalterado (regressao download). Itens visuais: secao 6 do anexo de matriz.
+    Criterio: iPhone PWA (essencial em foreground + barra e contraste); Android PWA smoke; Android APK inalterado (regressao download). Itens visuais: secao 6 do anexo de matriz. Sem exigir cuidador browser.
     Parcial em 28/10/2026: convite sem link do portal; alarme no celular de quem disparou; instalacao desktop/tablet opaca; iPhone recebe SMS e registra o pedido, sem sirene e sem aviso com a PWA em segundo plano. Reparos e par VAPID prontos no codigo, aguardando rebuild. Congelamento de botoes do APK (pior com icone flutuante) e anterior a PWA e fica fora deste rebuild.
     <!-- glpi-legacy: was="S5.P1" -->
     <!-- glpi: code="F4.S1.P1" plan_start="2026-11-13 08:00" plan_end="2026-11-13 12:00" -->
 
   - [ ] **F4.S1.P2** Manuais + go/no-go
-    Criterio: item “versao iOS” nos manuais aponta PWA paliativa, com o que a extensao **F2.S105–F2.S110** cobriu e o que continua so no APK. PO assina liberacao ou lista gaps.
+    Criterio: item “versao iOS” nos manuais aponta PWA paliativa, com o que **F2.S105–F2.S109 + F2.S111** cobriu e o que continua so no APK (incl. cuidador). PO assina liberacao ou lista gaps.
     <!-- glpi-legacy: was="S5.P2" -->
     <!-- glpi: code="F4.S1.P2" plan_start="2026-11-13 12:00" plan_end="2026-11-16 09:00" -->
 
@@ -451,9 +449,9 @@ A revisao de 03/11 **tira** da lista “fora” apenas o que ja existe na API e 
 
 ## Proximo passo
 
-1. **F2.S110.P1** — modo cuidador no browser (troca de abas).
+1. Homologacao **F4.S1.P1** (sem F2.S110; corte 18/11 → **PEND-20261118-003**) **ou** absorver no plano de teste geral (**PEND-20261118-004**).
 2. **PEND-20261104-001** — Mostrar no mapa em Alertas recebidos.
-3. Homologacao **F4.S1.P1** so depois de **F2.S110**. Espelhar RN-044 no samu-operacional sob pedido.
+3. Espelhar RN-044 no samu-operacional sob pedido.
 
 ## Integracao GLPI
 

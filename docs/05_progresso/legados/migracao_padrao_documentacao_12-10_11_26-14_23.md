@@ -1,6 +1,7 @@
 # Plano: Migração padrão de documentação 12 — Bot_Pan
 
-> Criado: 2026-11-10 14:23 · Linha **concorrente explícita** (migração documental; não substitui Auditoria / PWA / OEM)
+> Criado: 2026-11-10 14:23 · Linha **10 concorrente explícita** (migração documental; não substitui Auditoria / PWA / OEM)
+> **ENCERRADA 18/11/2026 (PO):** F1.S90–F1.S91 `[x]`. Arquivo → `legados/`.
 > Fontes: docs legados em `00`–`04`, `RESUMO_EXECUTIVO.md`, `MAPA_DO_PROJETO.md`, RN existentes
 > Não inventar RN nem `real_*` sem evidência
 

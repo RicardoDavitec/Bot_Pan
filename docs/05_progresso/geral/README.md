@@ -19,7 +19,7 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 
 | Data | Arquivo |
 |------|---------|
-| 2026-11-18 | [`SESSAO_2026-11-18_niveis_abrangencia.md`](SESSAO_2026-11-18_niveis_abrangencia.md) |
+| 2026-11-18 | [`SESSAO_2026-11-18_niveis_abrangencia.md`](SESSAO_2026-11-18_niveis_abrangencia.md) · precondicoes arquivo: [`PRECONDICOES_ARQUIVO_LINHAS_2026-11-18.md`](PRECONDICOES_ARQUIVO_LINHAS_2026-11-18.md) · inventario UAT: [`INVENTARIO_UAT_PARA_PLANO_TESTE_GERAL_2026-11-18.md`](INVENTARIO_UAT_PARA_PLANO_TESTE_GERAL_2026-11-18.md) |
 | 2026-11-13 | [`SESSAO_2026-11-13_sms_chip_algar.md`](SESSAO_2026-11-13_sms_chip_algar.md) |
 | 2026-11-04 | [`SESSAO_2026-11-04_pwa_s109_sala_samu.md`](SESSAO_2026-11-04_pwa_s109_sala_samu.md) |
 | 2026-11-04 | [`SESSAO_2026-11-04_pwa_s111_camuflagem.md`](SESSAO_2026-11-04_pwa_s111_camuflagem.md) |

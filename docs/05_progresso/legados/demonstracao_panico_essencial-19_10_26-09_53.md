@@ -2,7 +2,8 @@
 
 > Criado: 19/10/2026 09:53 · Modulo: `mobile` (+ portal web) · Arquivo: `demonstracao_panico_essencial-19_10_26-09_53.md`
 > **Linha 7 — concorrente explicita** (decisao PO 19/10/2026 09:53). Fase minima, **sem plateia no painel**.
-> Irmã (estendida, com painel/chat/operador): `[demonstracao_panico_basico_estendida-19_10_26-08_59.md](demonstracao_panico_basico_estendida-19_10_26-08_59.md)` = **Linha 8**.
+> **ENCERRADA 18/11/2026 (PO):** F4.S10–F4.S12 `[x]` (aceite 26/10). Arquivo → `legados/`.
+> Irmã (estendida): `demonstracao_panico_basico_estendida-19_10_26-08_59.md` = **Linha 8** (permanece ativa).
 
 ## A. Viabilidade (codigo)
 

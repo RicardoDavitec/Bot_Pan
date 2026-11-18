@@ -1,7 +1,8 @@
 # Plano de contingência: operadores web, cuidador ↔ titular saúde, chat integrado
 
 > Criado: 21/09/2026 11:57 · Pasta: `planos_ativos` · Arquivo: `contingencia_operadores_cuidador_chat-21_09_26-11_57.md`
-> **Linha 5 (concorrente explícita)** — trilha de **mitigação e entrega incremental** após F2.S31–F2.S35 `[x]` e I0–I8 `[x]`. Códigos **F2.S41–F2.S45** (não reutilizar S/R/I/RF).
+> **Linha 3 (concorrente explícita)** — trilha de **mitigação e entrega incremental** após F2.S31–F2.S35 `[x]` e I0–I8 `[x]`. Códigos **F2.S41–F2.S45** (não reutilizar S/R/I/RF).
+> **ENCERRADA 18/11/2026 (PO):** UAT sem retorno; S44→**PEND-20261118-002**; S43.P5→inventario UAT / **PEND-20261118-004**. Arquivo → `legados/`.
 > Espelho Bot_Pan: mesmo nome em `Bot_Pan/docs/05_progresso/planos_ativos/`.
 > RN produto: `Bot_Pan/docs/01_requisito/Regras_de_negocio_botao_do_panico.md` (§6.1–6.2, §9).
 > RN integração: `docs/01_requisitos/rn_integracao_botpan_samu.md` (**RN-INT-05**).
@@ -128,7 +129,10 @@ Este documento **não substitui** F2.S33/F2.S35 nem I4; define **contingências*
 
 ### F2.S43 — Chat integrado completo
 
-- [~] **F2.S43** Participantes corretos no fluxo pós-SOS, alinhado RN-INT-05.
+- [x] **F2.S43** Participantes corretos no fluxo pós-SOS, alinhado RN-INT-05.
+  - inicio_real: 2026-09-22 08:09
+  - fim_real: 2026-11-18 09:13
+  Encerrado por decisao PO 18/11 (codigo P1–P4 `[x]`; UAT P5 sem retorno → inventario).
   Detalhe: `[anexos/F2_S43_chat_integrado_rn_int05-21_09_26.md](./anexos/F2_S43_chat_integrado_rn_int05-21_09_26.md)`
   - [x] **F2.S43.P1** Estender contrato M2M se necessário (`displayName`, `patientBotPanUserId` explícito para cuidador/contato); **sem** novo messenger.
     Critério: SAMU + Bot_Pan contract tests verdes.
@@ -137,7 +141,12 @@ Este documento **não substitui** F2.S33/F2.S35 nem I4; define **contingências*
   - [x] **F2.S43.P3** APK **MVP integrado:** após SOS, uma aba «Atendimento SAMU» + alerta contatos **somente** para evento pânico local; **fallback F2.S43.P3b:** manter duas abas se flag off.
     Critério: PO aceita MVP ou fallback documentado.
   - [x] **F2.S43.P4** TARM: prefixos `CNT`/`USR`/`OPR` + nome cuidador; paciente SIGS = titular quando matrícula existir (RN-BP-21).
-  - [~] **F2.S43.P5** UAT multiator: titular BOTH (pânico local + SOS saúde), contato, cuidador, operador web, TARM responde uma thread.
+  - [x] **F2.S43.P5** UAT multiator — encerrado PO 18/11 (sem retorno; roteiro no inventario / **PEND-20261118-004**)
+    - inicio: 2026-10-20 08:00
+    - fim: 2026-10-24 18:00
+    - inicio_real: 2026-09-22 08:09
+    - fim_real: 2026-11-18 09:13
+    <!-- glpi: code="F2.S43.P5" plan_start="2026-11-09 07:30" plan_end="2026-11-09 14:00" real_start="2026-09-22 08:09" real_end="2026-11-18 09:13" -->
 
     UAT 22/09 10:05: chamado de emergência ok. Chat no VitaGuard sem teclado virtual — **PEND-20260922-002**.
     <!-- glpi: code="F2.S43.P5" plan_start="2026-11-09 07:30" plan_end="2026-11-09 14:00" real_start="2026-09-22 08:09" -->
@@ -146,17 +155,18 @@ Este documento **não substitui** F2.S33/F2.S35 nem I4; define **contingências*
 
 ### F2.S44 — Rollout contínuo
 
-- [ ] **F2.S44** Flags, ordem de deploy, rollback.
-  Detalhe: `[anexos/F2_S44_rollout_contingencia_rollback-21_09_26.md](./anexos/F2_S44_rollout_contingencia_rollback-21_09_26.md)`
-  - Deploy VM067: **SAMU backend** → **Bot_Pan backend** → frontends → APK por último.
-  - Nunca misturar `COMPOSE_PROJECT_NAME` / `.env` SAMU no compose Bot_Pan.
-  - Snapshot Postgres antes de F2.S41.P1 e CO3.P1.
+> **18/11/2026:** conteudo preservado em **PEND-20261118-002** (nao arquivar esta linha sem a PEND). Anexo permanece a fonte do detalhe.
 
-
+- [x] **F2.S44** Flags, ordem de deploy, rollback — extraido para **PEND-20261118-002** (18/11/2026)
+  - inicio_real: 2026-11-18 09:08
+  - fim_real: 2026-11-18 09:13
+  Detalhe: `anexos/F2_S44_rollout_contingencia_rollback-21_09_26.md` (em `legados/anexos/` apos arquivo).
 
 ### F2.S45 — Encerramento
 
-- [ ] **F2.S45** Quando F2.S41–F2.S43 UAT `[x]`, atualizar RN-BP §6.1–6.2 (remover «lacuna»), `git mv` plano para `legados/`, manter anexos no mesmo ciclo.
+- [x] **F2.S45** Encerramento / `git mv` para `legados/` (PO 18/11/2026; UAT residual no inventario).
+  - inicio_real: 2026-11-18 09:13
+  - fim_real: 2026-11-18 09:20
 
 ---
 

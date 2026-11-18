@@ -44,6 +44,10 @@
 | PEND-20261021-002 | [x] | glpi+docs | 2026-10-21 10:14 | 2026-10-21 13:10 | Nome do projeto raiz ainda nao usa o molde completo GEP |
 | PEND-20261021-003 | [x] | glpi+docs | 2026-10-21 11:19 | 2026-10-21 13:10 | Gerador ainda nao grava as quatro datas e duracoes |
 | PEND-20261104-001 | [ ] | web+pwa | 2026-11-04 11:39 | — | Mostrar no mapa e ferramentas de lat/lng em Alertas recebidos PWA |
+| PEND-20261118-001 | [ ] | backend+web | 2026-11-18 09:08 | — | Distribuicao controlada do APK (ex-F2.S65) |
+| PEND-20261118-002 | [ ] | infra+docs | 2026-11-18 09:08 | — | Rollout flags e rollback contingencia (ex-F2.S44) |
+| PEND-20261118-003 | [ ] | web+pwa | 2026-11-18 09:08 | — | Modo cuidador na PWA (ex-F2.S110, fora do MVP) |
+| PEND-20261118-004 | [ ] | docs+geral | 2026-11-18 09:08 | — | Criar plano de teste geral (absorve UAT sem retorno) |
 
 ## Pendências
 
@@ -54,7 +58,7 @@
   Contexto: UAT 22/09 no VitaGuard 2.10 (login cuidador e aba SAMU ok; protocolos TARM 26092200013, 26092200021 e 26092200030 conferidos na mesa). O APK deixa incluir titular, mas a escala não diferencia o titular de cada horário e não permite CRUD do horário — nem de um titular, nem de vários. Cada dia da semana precisa de um botão Editar. Só entram titulares HEALTH já vinculados na aba Titulares. Horários idênticos não podem se sobrepor. Entre titulares diferentes é obrigatório um intervalo de transporte/descanso, com tempo mínimo na aba Config (default 10 min). A linha do intervalo usa outra cor. Exemplo de segunda-feira: manhã Claudia Marcia Barra 08:00–10:00; intervalo 10:00–11:00; manhã ricardodavid 11:00–12:00; tarde ricardodavid 12:00–16:00.
   Critério: na aba Escala, editar cada dia; atribuir e retirar titular já vinculado; gravar vários blocos no mesmo dia; rejeitar sobreposição e intervalo menor que o mínimo configurado; Config mostra o mínimo (default 10); linha de intervalo visualmente distinta.
   Evidência: relato do operador no UAT CO 22/09/2026 09:00. Código em 22/09: `PUT /caregivers/me/schedules/day`, intervalo em Config (`caregiverTransitGapMinutes`, default 10) e aba Escala com EDITAR. Fecha no aparelho com o APK 2.11.
-  Refs: plano CO `docs/05_progresso/planos_ativos/contingencia_operadores_cuidador_chat-21_09_26-11_57.md` (CO2)
+  Refs: plano CO `docs/05_progresso/legados/contingencia_operadores_cuidador_chat-21_09_26-11_57.md` (CO2)
   <!-- glpi: plan_start="2026-09-22 09:00" plan_end="2026-10-10 18:00" -->
 
 - [x] **PEND-20260922-002** Teclado virtual some ou cobre o campo de texto
@@ -74,7 +78,7 @@
   Contexto: No VitaGuard, o perfil contato deve buscar e inserir cuidador para o usuário titular ao qual está ligado. O perfil usuário HEALTH, além de inserir contato, deve buscar e inserir cuidador para si. A busca tem nome opcional e uma ou mais linhas de dia da semana com horário opcional (início e fim em branco = qualquer intervalo naquele dia). Botão Adicionar dia inclui outra linha. Botão Procurar lista os cuidadores encontrados, agrupados por dia. Em cada linha: nome, horário disponível, Chat (abre conversa direta com o cuidador), Ligar (disca o telefone do cuidador) e Inserir. Inserir atribui o cuidador àquele horário na lista do titular, mas só efetiva depois do aceite digital do cuidador. A contratação formal presencial fica fora do aplicativo.
   Critério: contato busca e propõe cuidador para o titular; titular HEALTH faz o mesmo para si; busca por nome e por dia/horário (horário vazio lista o dia inteiro); lista mostra Chat, Ligar e Inserir; Inserir fica pendente até o cuidador aceitar no app; sem aceite, o vínculo não entra na escala como ativo.
   Evidência: relato do operador no UAT 22/09/2026 09:48. Código em 22/09: busca, chat direto, ligação e pedido de inserção com aceite digital. Fecha no aparelho com o APK 2.11. Exemplo de lista: segunda Ana Costa 12:00–16:00 e Eduardo Guimarães 12:00–18:00; terça João Santos (fake CO) 08:00–16:00 e Eduardo Guimarães 12:00–18:00.
-  Refs: **PEND-20260922-001** (escala por titular). Plano CO `docs/05_progresso/planos_ativos/contingencia_operadores_cuidador_chat-21_09_26-11_57.md`
+  Refs: **PEND-20260922-001** (escala por titular). Plano CO `docs/05_progresso/legados/contingencia_operadores_cuidador_chat-21_09_26-11_57.md`
   <!-- glpi: plan_start="2026-09-22 09:48" plan_end="2026-10-10 18:00" -->
 
 - [x] **PEND-20260923-001** Sala do socorro: APK, coluna, largura e carimbo
@@ -92,7 +96,7 @@
      `tit-Owner 1- 08:15:45` / `- Depressa ele está me ameaçando com uma faca.`
      `opr-viatura-Sgt Thales- 08:16:10` / `- Ja estamos a caminho. Procure manter a calma.`
   Evidência: relato do operador no UAT SL4. 23/09/2026 08:32: sala ausente nos APKs. 23/09/2026 08:37: textos do painel independentes, mensagens sem repercussão nos aparelhos. 23/09/2026 08:56: dono da mensagem mais chamativo que o texto; APK já buildado no WSL, instalado e rodando. 23/09/2026 12:22: a sala só aparece no histórico de solicitações encerradas e o acesso é complicado; a sala do pedido aberto entra na aba 192.
-  Refs: plano SL `docs/05_progresso/planos_ativos/sala_mensagens_evento_socorro-22_09_26-15_06.md` (SL4). Executar só após o UAT.
+  Refs: plano SL `docs/05_progresso/legados/sala_mensagens_evento_socorro-22_09_26-15_06.md` (SL4). Executar só após o UAT.
   <!-- glpi: plan_start="2026-09-25 13:00" plan_end="2026-10-03 18:00" -->
 
 - [~] **PEND-20260923-002** Espelho SAMU: mural vazio e GPS no notebook
@@ -100,6 +104,7 @@
   Inserido em: `2026-09-23 09:24`
   Corrigido em: `—`
   Contexto: UAT SL4 passo 5. A troca de mensagens permanece só no painel Safe Vida (Botão do Pânico). No painel SAMU 192 os chamados não aparecem. O botão Importar como atendimento fica no menu Painel TV (Eventos), e só surge num chamado listado para TARM, administrador ou superusuário; sem chamado na lista, o botão não aparece. Eventos ao vivo é tela do Safe Vida, não do SAMU.
+  **Sobrevive ao arquivo da Linha 4 (18/11/2026):** lacuna operacional nao fecha com o `git mv` do plano sala; gate N4 / plano de teste geral.
   Critério:
   1. Um alerta novo do titular aparece no Painel TV (Eventos) do SAMU e pode ser importado como atendimento.
   2. Com a ocorrência importada, a mensagem da sala comum do Safe Vida entra no chat dessa ocorrência. A conversa entre duas pessoas não entra.
@@ -391,6 +396,7 @@
   Critério: logcat do Poco com app em segundo plano e com app arrastado dos recentes (`c2dm|CANCELLED|FirebaseMessaging|PanicNotification`); causa identificada; com guia "Protecao do aparelho" aplicado (inicio automatico, bateria sem restricao, cadeado nos recentes) o alarme toca em segundo plano, app arrastado e tela bloqueada; baseline preenchida no anexo OEM; se a causa for o APK, correcao no apresentador nativo.
   Evidência: `PanicNotificationLog` 15/10 10:59–11:11 com `EXPO_RESPONSE` recibo `ok`; relato do PO 11:14 "Xiaomi responde alarmes ainda somente quando ativo".
   Refs: `docs/05_progresso/planos_ativos/auditoria_corretiva_botpan-01_10_26-10_32.md` (S2.P8); `docs/05_progresso/planos_ativos/protecao_oem_alarme_background-14_10_26-11_51.md` (Linha 6 OEM); anexo `OEM_alarme_background-14_10_26.md`.
+  **Sobrevive a hibernacao/arquivo da Linha 6:** e a fonte de verdade do alarme com app morto ate o plano OEM avançar ou ir a legados.
   <!-- glpi: plan_start="2026-10-15 11:21" plan_end="2026-10-31 18:00" -->
 
 - [ ] **PEND-20261019-001** Aviso, aprovacao remota e ciencia das autoaprovacoes
@@ -400,7 +406,7 @@
   Contexto: servico **opcional** em Configuracoes. Avisa um administrador especifico por SMS e/ou e-mail e, quando o cadastro ainda exige autorizacao, permite aprovar ou recusar **respondendo** o SMS ou o e-mail. Modo do aviso: (a) todos os cadastros novos que esperam autorizacao, ou (b) somente notificacao dos que entraram automaticos (Usuario panico e/ou Contato, conforme os checkboxes ligados). Refino 19/10 11:21: a autoaprovacao continua possivel, mas ha um **checkbox a parte** para exigir reconhecimento/ciencia, pelo administrador ou operador, das contas que nasceram ja aceitas. Nao substitui **PEND-20261015-001** (contato responde o SMS do **alerta**).
   Critério: **antes de codar**, registrar no item (ou em decisao de RN) o modelo escolhido frente ao estado do sistema naquele momento. Hoje (19/10/2026) a conta autoaprovada nasce `ACTIVE` na hora (`accountStatus`, `approvedById`/`approvedAt` so na aprovacao humana; auditoria `account_auto_approved`; RN-007 libera login so em `ACTIVE`; nao existe campo de ciencia). Hipoteses em aberto, sem escolha previa: campo de ciencia na `User` (ex. `recognized`) com a conta ja util; autorizacao provisoria que exige ciencia do operador/administrador dentro de um prazo; ou outro modelo melhor. O estudo define efeito na conta (segue usando o sistema ou fica limitada), quem pode dar ciencia, prazo e o que ocorre se o prazo vencer, trilha de auditoria e o texto novo de RN-019 (e de RN-007, se o acesso mudar). So depois disso: em `/admin/config`, interruptor de aviso desligado por padrao; destinatario (celular e/ou e-mail); canais SMS, e-mail ou ambos; modo "fila de autorizacao" ou "so aviso de autoaprovados" (panico, contato ou os dois); checkbox de exigir ciencia das autoaprovacoes, tambem desligado por padrao. No modo fila, resposta valida aprova ou recusa a conta `PENDING` daquele aviso, com auditoria, sem login no painel. Com a ciencia exigida, o admin/operador registra o reconhecimento no painel ou pela mesma resposta (SMS/e-mail), no modelo que o estudo tiver fechado. Canal com falha nao impede o outro. Servico desligado ou sem destinatario: o cadastro segue como hoje.
   Evidência: checkboxes em `apps/web/src/admin/config.tsx`; politica em `auth.service.ts` (`publicSignupStartsActive`); `User.accountStatus` / `approvedById` / `approvedAt` em `schema.prisma`. Nao ha envio ao admin nem campo de ciencia no cadastro publico.
-  Refs: Linha 7 `docs/05_progresso/planos_ativos/demonstracao_panico_essencial-19_10_26-09_53.md`; RN-019; RN-007; **PEND-20261015-001**.
+  Refs: Linha 7 `docs/05_progresso/legados/demonstracao_panico_essencial-19_10_26-09_53.md`; RN-019; RN-007; **PEND-20261015-001**.
   <!-- glpi: plan_start="2026-10-19 10:47" plan_end="2026-11-14 18:00" -->
 
 - [ ] **PEND-20261020-001** Convite SMS sai do celular do solicitante
@@ -457,6 +463,46 @@
   Evidência: pedido PO 04/11/2026 11:37 (correções PWA).
   Refs: Linha 9 `pwa_paliativo_pre_ios-28_10_26-11_21.md` (F2.S107/S109); `apps/web/src/pages/pwa/pwa-received-page.tsx`
   <!-- glpi: plan_start="2026-11-04 11:39" plan_end="2026-11-18 18:00" -->
+
+- [ ] **PEND-20261118-001** Distribuicao controlada do APK (ex-F2.S65)
+  Módulo: `backend+web`
+  Inserido em: `2026-11-18 09:08`
+  Corrigido em: `—`
+  Contexto: Extraido da Linha 5 antes do arquivo. Feature **nao implementada** (schema `AppReleaseDownload`, publico-alvo por perfil, porta de aprovacao, relatorio CSV). Nao pode ser marcada como executada no fechamento do plano PF.
+  Critério: download autenticado com log; publico por perfil/`contact`; limites configuraveis; relatorio no painel. Detalhe: `docs/05_progresso/legados/anexos/F2_S65_distribuicao_apk-29_09_26.md`.
+  Evidência: checklist F2.S65.P1–P4 `[ ]` no plano arquivado `legados/correcao_perfis_contato_cuidador-29_09_26-16_47.md`.
+  Refs: ex-Linha 5 F2.S65; `PRECONDICOES_ARQUIVO_LINHAS_2026-11-18.md`
+  <!-- glpi: plan_start="2026-11-18 09:08" plan_end="2026-12-31 18:00" -->
+
+- [ ] **PEND-20261118-002** Rollout flags e rollback contingencia (ex-F2.S44)
+  Módulo: `infra+docs`
+  Inserido em: `2026-11-18 09:08`
+  Corrigido em: `—`
+  Contexto: Extraido da Linha 3. Ordem de deploy SAMU→Bot_Pan→front→APK, flags e rollback estavam no plano/anexo sem fechamento formal. Se o deploy ja estiver estavel em producao-teste, esta pendencia e so documentar o runbook minimo; senao, escrever o procedimento.
+  Critério: runbook curto com ordem de deploy, flags relevantes, rollback e aviso de nao misturar compose/env SAMU com Bot_Pan; linkavel de `docs/04_operacao/` ou OPS.
+  Evidência: anexo `docs/05_progresso/legados/anexos/F2_S44_rollout_contingencia_rollback-21_09_26.md`; secao F2.S44 no plano arquivado.
+  Refs: ex-Linha 3; `PRECONDICOES_ARQUIVO_LINHAS_2026-11-18.md`
+  <!-- glpi: plan_start="2026-11-18 09:08" plan_end="2026-12-15 18:00" -->
+
+- [ ] **PEND-20261118-003** Modo cuidador na PWA (ex-F2.S110, fora do MVP)
+  Módulo: `web+pwa`
+  Inserido em: `2026-11-18 09:08`
+  Corrigido em: `—`
+  Contexto: Decisao PO 18/11/2026 — cortar F2.S110 do MVP paliativo para desbloquear homolog F4.S1 e evitar limbo ao reorganizar linhas. Cuidador continua completo no APK.
+  Critério: PWA espelha abas `(caregiver)` com os mesmos paths do APK; aviso do que fica so no APK; sem API nova.
+  Evidência: F2.S110.P1–P4 `[ ]` em `pwa_paliativo_pre_ios-28_10_26-11_21.md`.
+  Refs: Linha 9; inventario UAT; `PRECONDICOES_ARQUIVO_LINHAS_2026-11-18.md`
+  <!-- glpi: plan_start="2026-11-18 09:08" plan_end="2027-01-31 18:00" -->
+
+- [ ] **PEND-20261118-004** Criar plano de teste geral (absorve UAT sem retorno)
+  Módulo: `docs+geral`
+  Inserido em: `2026-11-18 09:08`
+  Corrigido em: `—`
+  Contexto: Ao arquivar L3/L4/L5 (e demos) abertos so por UAT sem retorno, o reteste nao pode ficar orfao. Inventario pronto em `geral/INVENTARIO_UAT_PARA_PLANO_TESTE_GERAL_2026-11-18.md`.
+  Critério: plano F/S/P via `documente-o-plano` (linha concorrente ou vigente de teste) cobrindo a tabela do inventario; esta PEND fecha quando o plano existir em `planos_ativos/`.
+  Evidência: estrategia 18/11/2026; precondicoes de arquivo.
+  Refs: `INVENTARIO_UAT_PARA_PLANO_TESTE_GERAL_2026-11-18.md`; `PRECONDICOES_ARQUIVO_LINHAS_2026-11-18.md`
+  <!-- glpi: plan_start="2026-11-18 09:08" plan_end="2026-12-05 18:00" -->
 
 ## Histórico (concluídas)
 

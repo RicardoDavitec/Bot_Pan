@@ -191,8 +191,12 @@ Detalhe: [`anexos/OEM_alarme_background-14_10_26.md`](./anexos/OEM_alarme_backgr
 - Declaracoes Play Console + video demonstrativo.
 - Leitura AppOps MIUI 10020/10021 (so se F2.S122.P2 estabilizar; nunca como unica fonte de verdade).
 
+## Nota 18/11/2026 (mitigacao de arquivo)
+
+Esta linha **nao** entra na Onda 0 de arquivo (ainda ha implementacao). A lacuna de alarme com app morto no Xiaomi permanece em **PEND-20261015-002** mesmo se o plano for hibernado depois. Ver `docs/05_progresso/geral/PRECONDICOES_ARQUIVO_LINHAS_2026-11-18.md`.
+
 ## Proximo passo
 
-1. **Portao minimo (Linha 7):** `demonstracao_panico_essencial` (checklist 1–9) — prova APK-only.
+1. **Portao minimo (Linha 7, arquivada):** `../legados/demonstracao_panico_essencial-19_10_26-09_53.md` (checklist 1–9) — prova APK-only ja aceita.
 2. **Portao completo (Linha 8):** `demonstracao_panico_basico_estendida` (checklist 1–4 e 6–10) — painel/chat/camuflagem.
 3. **Apos o portao escolhido:** **F2.S121.P1** (`device-info`) e fechar **F2.S122.P2** OemSettings (ja `[~]`).

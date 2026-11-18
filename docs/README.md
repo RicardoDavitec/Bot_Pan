@@ -19,7 +19,7 @@ Documentos com front matter G03. Legados abaixo continuam válidos como fonte at
 | [09_dados_e_tabelas](09_dados_e_tabelas/README.md) | ER Prisma, `dic_*`, enums, linhagem (F1.S91) |
 | [12_padrao_documentacao](12_padrao_documentacao/README.md) | Guias G01–G15 e modelos |
 
-Plano da migração: `05_progresso/planos_ativos/migracao_padrao_documentacao_12-10_11_26-14_23.md`.
+Plano da migração: `05_progresso/legados/migracao_padrao_documentacao_12-10_11_26-14_23.md` (arquivado 18/11/2026).
 
 ## Seções principais (legado / operação)
 - [Descrição funcional do sistema — módulos e interações (2026-05-20)](DESCRICAO_FUNCIONAL_SISTEMA_2026-05-20.md)

@@ -3,7 +3,7 @@
 > Criado: 19/10/2026 08:59 · Renomeado: 19/10/2026 09:53 · Modulo: `mobile` + `web` (painel)
 > Arquivo: `demonstracao_panico_basico_estendida-19_10_26-08_59.md`
 > **Linha 8 — concorrente explicita** (decisao PO 19/10/2026). Versao **com painel, chat e camuflagem no ciclo**.
-> Fase minima (sem plateia no painel): [`demonstracao_panico_essencial-19_10_26-09_53.md`](demonstracao_panico_essencial-19_10_26-09_53.md) = **Linha 7**.
+> Fase minima (sem plateia no painel): [`../legados/demonstracao_panico_essencial-19_10_26-09_53.md`](../legados/demonstracao_panico_essencial-19_10_26-09_53.md) = **Linha 7 (arquivada 18/11/2026)**.
 > Objetivo: provar o **modo Panico integral** (estendido) em producao-teste e abrir o **portao OEM** completo.
 
 ## Decisao de linha (19/10/2026)

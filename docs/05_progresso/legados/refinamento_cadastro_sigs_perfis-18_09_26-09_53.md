@@ -1,7 +1,8 @@
 # Plano: Refinamento integração Bot_Pan ↔ CRU (flags, cadastro SIGS, perfis)
 
 > Criado: 18/09/2026 09:53 · Pasta: `planos_ativos` · Arquivo: `refinamento_cadastro_sigs_perfis-18_09_26-09_53.md`
-> **Linha 4 (concorrente explícita)** — pedido do operador neste dia. Códigos **F2.S31–F2.S35** (não reutilizar S/R/I).
+> **Linha 2 (concorrente explícita)** — pedido do operador neste dia. Códigos **F2.S31–F2.S35** (não reutilizar S/R/I).
+> **ENCERRADA 18/11/2026 (PO):** F2.S31–F2.S35 `[x]`. Arquivo → `legados/`.
 > Espelho SAMU: mesmo arquivo em `samu-operacional/docs/05_progresso/planos_ativos/`.
 > RN produto: [`../../01_requisito/Regras_de_negocio_botao_do_panico.md`](../../01_requisito/Regras_de_negocio_botao_do_panico.md)
 

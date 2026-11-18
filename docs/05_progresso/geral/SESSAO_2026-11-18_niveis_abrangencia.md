@@ -23,6 +23,7 @@ Design aprovado: níveis N1–N4 por instalação (tenant = stack; SaaS depois),
 
 ## Próximas ações
 
-- Linha 11: **F2.S140.P1** (`coverageLevel` + GET capabilities).
+- Onda 0 arquivo L2/L3/L4/L5/L7/L10 concluida na mesma data (ver `PRECONDICOES_ARQUIVO_LINHAS_2026-11-18.md`).
+- Novo chat / produto: **F2.S140.P1** e/ou **F4.S1** PWA.
 - Linha 1: **F1.S1.P6**.
-- Opcional: anexo GLPI do `SESSAO_*`; backup.
+- **PEND-20261118-004**: plano de teste geral.

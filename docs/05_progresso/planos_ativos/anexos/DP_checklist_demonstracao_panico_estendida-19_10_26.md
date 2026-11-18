@@ -1,7 +1,7 @@
 # Anexo — Checklist e roteiro: Demonstracao panico basico estendida
 
 > Anexo do plano `demonstracao_panico_basico_estendida-19_10_26-08_59.md` (Linha 8).
-> Fase minima irma: `DP_checklist_demonstracao_panico_essencial-19_10_26.md` (Linha 7).
+> Fase minima irma: `../../legados/anexos/DP_checklist_demonstracao_panico_essencial-19_10_26.md` (Linha 7, arquivada).
 > Evidencia: **somente este checklist** (Passou / Falhou / Contornado). Sem video obrigatorio.
 > Ambiente: producao em homologacao inicial; SMS real; dados so de teste; **painel na plateia**.
 
