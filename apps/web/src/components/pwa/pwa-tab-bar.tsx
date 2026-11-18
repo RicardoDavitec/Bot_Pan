@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../auth/auth-context';
+import { useCoverageCapabilities } from '../../hooks/use-coverage-capabilities';
 import { listMyInvites } from '../../lib/pwa-panic-api';
 import {
   showsAlertHome,
@@ -13,7 +14,8 @@ type Tab = { to: string; label: string; end?: boolean };
 
 /** Barra inferior no padrao do APK. Chat = F2.S109. */
 export function PwaTabBar() {
-  const { user, apiClient } = useAuth();
+  const { user, apiClient, accessToken } = useAuth();
+  const { data: coverage } = useCoverageCapabilities(accessToken ?? null);
   const [pendingInvites, setPendingInvites] = useState(0);
 
   useEffect(() => {
@@ -30,10 +32,13 @@ export function PwaTabBar() {
     };
   }, [apiClient]);
 
+  const caps = coverage.capabilities;
   const tabs: Tab[] = [];
-  if (showsAlertHome(user)) tabs.push({ to: '/pwa', label: 'Saude', end: true });
+  if (caps.panic && showsAlertHome(user)) {
+    tabs.push({ to: '/pwa', label: caps.health ? 'Saúde' : 'Pânico', end: true });
+  }
   if (showsReceivedAlerts(user)) tabs.push({ to: '/pwa/recebidos', label: 'Alerta' });
-  if (showsChatTab(user)) tabs.push({ to: '/pwa/chat', label: 'Chat' });
+  if (caps.chat && showsChatTab(user)) tabs.push({ to: '/pwa/chat', label: 'Chat' });
   tabs.push({ to: '/pwa/contatos', label: 'Contatos' });
   if (showsSupportTab(user, pendingInvites)) tabs.push({ to: '/pwa/apoio', label: 'Apoio' });
   tabs.push({ to: '/pwa/configuracoes', label: 'Configurações' });

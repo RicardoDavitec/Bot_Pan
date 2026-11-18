@@ -17,6 +17,11 @@ import {
   showsReceivedAlerts,
   showsSupportTab,
 } from '@/lib/user-profile';
+import {
+  fetchCoverageCapabilities,
+  readCachedCoverage,
+  type CoverageCapabilitiesResponse,
+} from '@/lib/coverage-capabilities';
 
 function handleFloatingDeepLink(url: string, router: ReturnType<typeof useRouter>) {
   if (/panic-home/i.test(url)) {
@@ -35,8 +40,22 @@ export default function TabsLayout() {
   const [profileUser, setProfileUser] = useState<User | null>(null);
   const [pendingInvites, setPendingInvites] = useState(0);
   const [profileVersion, setProfileVersion] = useState(0);
+  const [coverage, setCoverage] = useState<CoverageCapabilitiesResponse | null>(null);
 
   useEffect(() => subscribeProfileChanged(() => setProfileVersion((v) => v + 1)), []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void readCachedCoverage().then((cached) => {
+      if (!cancelled) setCoverage(cached);
+    });
+    void fetchCoverageCapabilities().then((fresh) => {
+      if (!cancelled) setCoverage(fresh);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [profileVersion]);
 
   useEffect(() => {
     getDisguiseMode().then(setDisguiseMode).catch(() => {});
@@ -80,9 +99,12 @@ export default function TabsLayout() {
   }, [profileVersion]);
 
   const profileKnown = profileUser !== null;
-  const homeVisible = !profileKnown || showsAlertHome(profileUser);
+  const caps = coverage?.capabilities;
+  const homeVisible = (!profileKnown || showsAlertHome(profileUser)) && caps?.panic !== false;
   const receivedVisible = !profileKnown || showsReceivedAlerts(profileUser);
   const supportVisible = profileKnown && showsSupportTab(profileUser, pendingInvites);
+  // SAMU/Chat CRU só em N4 ∩ SAMU on; até carregar o cache, mantém a aba.
+  const chatVisible = caps ? caps.samu : true;
 
   useFocusEffect(
     useCallback(() => {
@@ -166,15 +188,15 @@ export default function TabsLayout() {
         options={{
           title: 'Chat',
           tabBarLabel: 'Chat',
-          href: '/(tabs)/samu',
+          href: chatVisible ? '/(tabs)/samu' : null,
           tabBarIcon: ({ color, size }) => <Ionicons name="call" size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="contacts"
         options={{
-          title: peopleTab ? 'Contatos e cuidadores' : 'Contatos',
-          tabBarLabel: peopleTab ? 'Pessoas' : 'Contatos',
+          title: peopleTab && caps?.health !== false ? 'Contatos e cuidadores' : 'Contatos',
+          tabBarLabel: peopleTab && caps?.health !== false ? 'Pessoas' : 'Contatos',
           tabBarIcon: ({ color, size }) => <Ionicons name="people" size={size} color={color} />,
         }}
       />
