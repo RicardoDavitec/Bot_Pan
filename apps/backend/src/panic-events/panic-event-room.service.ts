@@ -5,6 +5,14 @@ import { SamuChatService } from '../integrations/samu/samu-chat.service';
 import { CoverageGuardService } from '../coverage-level/coverage-guard.service';
 import { canWriteRoom, orderedPair, ROOM_ACTIVE_STATUSES, ROOM_BODY_MAX } from './panic-event-room.rules';
 import { isStaff } from '../auth/profile';
+import {
+  AUDIT_CAMOUFLAGE_CHAT_OPT_IN,
+  CAMOUFLAGE_CHAT_OPT_IN_COPY,
+  CAMOUFLAGE_CHAT_OPT_IN_VERSION,
+  isTitularBlockedFromCamouflageChat,
+} from './camouflage-chat-opt-in';
+import { auditOrigin } from '../common/request-context';
+import { Prisma } from '@prisma/client';
 
 type Actor = { id: string; name: string; role: string };
 
@@ -27,7 +35,13 @@ export class PanicEventRoomService {
 
     const event = await this.prisma.panicEvent.findUnique({
       where: { id: panicEventId },
-      select: { id: true, userId: true, user: { select: { roomToolEnabled: true, roomJoinEnabled: true } } },
+      select: {
+        id: true,
+        userId: true,
+        triggerMode: true,
+        titularCamouflageChatOptInAt: true,
+        user: { select: { roomToolEnabled: true, roomJoinEnabled: true } },
+      },
     });
     if (!event || event.user.roomToolEnabled === false) return;
 
@@ -48,7 +62,9 @@ export class PanicEventRoomService {
     });
 
     const rows: { panicEventId: string; userId: string; role: string }[] = [];
-    if (event.user.roomJoinEnabled !== false) {
+    // RN-045: titular em CAMOUFLAGE só entra após opt-in.
+    const titularBlocked = isTitularBlockedFromCamouflageChat(event, event.userId);
+    if (event.user.roomJoinEnabled !== false && !titularBlocked) {
       rows.push({ panicEventId, userId: event.userId, role: 'TITULAR' });
     }
     for (const contact of contacts) {
@@ -221,6 +237,7 @@ export class PanicEventRoomService {
   async postGroup(userId: string, panicEventId: string, body: string) {
     const access = await this.access(userId, panicEventId);
     this.assertWritable(access.event.status);
+    await this.assertTitularCamouflageChat(userId, panicEventId);
     const text = this.cleanBody(body);
     const created = await this.prisma.panicEventRoomMessage.create({
       data: {
@@ -258,6 +275,7 @@ export class PanicEventRoomService {
   async postPair(userId: string, panicEventId: string, peerUserId: string, body: string) {
     const access = await this.access(userId, panicEventId);
     this.assertWritable(access.event.status);
+    await this.assertTitularCamouflageChat(userId, panicEventId);
     const [low, high] = this.assertPair(access, peerUserId);
     const text = this.cleanBody(body);
     const created = await this.prisma.panicEventRoomMessage.create({
@@ -273,6 +291,92 @@ export class PanicEventRoomService {
       },
     });
     return this.mapMessage(created);
+  }
+
+  /** F2.S140.P4 — titular registra ciência e passa a poder escrever na sala camuflada. */
+  async optInCamouflageChat(userId: string, panicEventId: string, acknowledgeRisk: boolean) {
+    if (acknowledgeRisk !== true) {
+      throw new BadRequestException({
+        code: 'CAMOUFLAGE_CHAT_ACK_REQUIRED',
+        message: CAMOUFLAGE_CHAT_OPT_IN_COPY,
+        requireAcknowledgeRisk: true,
+        version: CAMOUFLAGE_CHAT_OPT_IN_VERSION,
+      });
+    }
+    const event = await this.prisma.panicEvent.findUnique({
+      where: { id: panicEventId },
+      select: {
+        id: true,
+        userId: true,
+        status: true,
+        triggerMode: true,
+        titularCamouflageChatOptInAt: true,
+      },
+    });
+    if (!event) throw new NotFoundException('Evento de emergencia nao encontrado');
+    if (event.userId !== userId) {
+      throw new ForbiddenException('Somente o titular do evento pode liberar o chat em camuflagem.');
+    }
+    if (event.triggerMode !== 'CAMOUFLAGE') {
+      throw new BadRequestException('Opt-in de chat em camuflagem só se aplica a eventos CAMOUFLAGE.');
+    }
+    if (!(ROOM_ACTIVE_STATUSES as readonly string[]).includes(event.status)) {
+      throw new BadRequestException('Evento encerrado não permite opt-in de chat.');
+    }
+
+    const now = new Date();
+    await this.prisma.panicEvent.update({
+      where: { id: panicEventId },
+      data: {
+        titularCamouflageChatOptInAt: event.titularCamouflageChatOptInAt ?? now,
+        titularCamouflageChatOptInVersion: CAMOUFLAGE_CHAT_OPT_IN_VERSION,
+      },
+    });
+    await this.prisma.panicEventParticipant.upsert({
+      where: { panicEventId_userId: { panicEventId, userId } },
+      create: { panicEventId, userId, role: 'TITULAR' },
+      update: {},
+    });
+    await this.prisma.auditLog.create({
+      data: {
+        ...auditOrigin(),
+        userId,
+        action: AUDIT_CAMOUFLAGE_CHAT_OPT_IN,
+        entityType: 'PanicEvent',
+        entityId: panicEventId,
+        metadata: {
+          version: CAMOUFLAGE_CHAT_OPT_IN_VERSION,
+          acknowledgeRisk: true,
+        } as Prisma.InputJsonValue,
+      },
+    });
+    return {
+      panicEventId,
+      optedIn: true,
+      version: CAMOUFLAGE_CHAT_OPT_IN_VERSION,
+      optedInAt: event.titularCamouflageChatOptInAt ?? now,
+      copy: CAMOUFLAGE_CHAT_OPT_IN_COPY,
+    };
+  }
+
+  private async assertTitularCamouflageChat(userId: string, panicEventId: string) {
+    const event = await this.prisma.panicEvent.findUnique({
+      where: { id: panicEventId },
+      select: {
+        userId: true,
+        triggerMode: true,
+        titularCamouflageChatOptInAt: true,
+      },
+    });
+    if (!event) return;
+    if (isTitularBlockedFromCamouflageChat(event, userId)) {
+      throw new ForbiddenException({
+        code: 'CAMOUFLAGE_CHAT_OPT_IN_REQUIRED',
+        message: CAMOUFLAGE_CHAT_OPT_IN_COPY,
+        version: CAMOUFLAGE_CHAT_OPT_IN_VERSION,
+        requireAcknowledgeRisk: true,
+      });
+    }
   }
 
   private async access(userId: string, panicEventId: string) {

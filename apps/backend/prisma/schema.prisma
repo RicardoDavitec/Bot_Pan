@@ -636,6 +636,9 @@ model PanicEvent {
   samuStatus                 String?              @map("samu_status")
   eventType                  String               @default("PANIC") @map("event_type")
   triggerMode                String?              @map("trigger_mode")
+  /// RN-045 / F2.S140.P4 — titular em CAMOUFLAGE só entra no chat após ciência auditada.
+  titularCamouflageChatOptInAt      DateTime? @map("titular_camouflage_chat_opt_in_at")
+  titularCamouflageChatOptInVersion String?   @map("titular_camouflage_chat_opt_in_version")
   healthRiskProfile          String?              @map("health_risk_profile")
   incidentSeverity           String?              @map("incident_severity")
   assistanceType             String?              @map("assistance_type")

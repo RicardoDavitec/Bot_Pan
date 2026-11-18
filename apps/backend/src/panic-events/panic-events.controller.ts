@@ -223,6 +223,19 @@ export class PanicEventsController {
     return this.room.getRoom(req.user.id, id);
   }
 
+  @Post(':id/camouflage-chat-opt-in')
+  @ApiOperation({
+    summary: 'Titular libera chat em evento CAMOUFLAGE (RN-045)',
+    description: 'Exige acknowledgeRisk=true. Audita ciência versionada.',
+  })
+  optInCamouflageChat(
+    @Request() req: { user: { id: string } },
+    @Param('id') id: string,
+    @Body() body: { acknowledgeRisk?: boolean },
+  ) {
+    return this.room.optInCamouflageChat(req.user.id, id, body?.acknowledgeRisk === true);
+  }
+
   @Post(':id/room/open')
   @ApiOperation({ summary: 'Cria a sala de comunicacao do pedido e avisa os demais' })
   openRoom(@Request() req: { user: { id: string } }, @Param('id') id: string) {
