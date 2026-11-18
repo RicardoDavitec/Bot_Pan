@@ -33,8 +33,8 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
 | F1.S110.P1 | Cadastrar RN chat/camuflagem (rn_003 + dominio + RN-BP-30) | [x] | 2026-11-18 08:46 | 2026-11-18 09:30 |
 | F1.S110.P2 | ADR-003 + ARQ-003 (spec do design) | [x] | 2026-11-18 09:30 | 2026-11-18 10:30 |
 | F1.S110.P3 | Anexo matriz NA + indice planos_ativos | [x] | 2026-11-18 10:30 | 2026-11-18 12:00 |
-| F2.S140 | Backend: coverageLevel + capabilities + guards | [ ] | 2026-11-19 09:00 | 2026-11-21 18:00 |
-| F2.S140.P1 | AppSettings + matriz + GET capabilities | [ ] | 2026-11-19 09:00 | 2026-11-19 12:00 |
+| F2.S140 | Backend: coverageLevel + capabilities + guards | [~] | 2026-11-19 09:00 | 2026-11-21 18:00 |
+| F2.S140.P1 | AppSettings + matriz + GET capabilities | [x] | 2026-11-19 09:00 | 2026-11-19 12:00 |
 | F2.S140.P2 | PUT nivel so ADMIN_MASTER + audit + aviso N1 | [ ] | 2026-11-19 13:00 | 2026-11-19 16:00 |
 | F2.S140.P3 | Guards chat/health/samu/signup + graca downgrade | [ ] | 2026-11-20 09:00 | 2026-11-20 18:00 |
 | F2.S140.P4 | RN-045: seed/join/write titular em CAMOUFLAGE + opt-in auditado | [ ] | 2026-11-21 09:00 | 2026-11-21 18:00 |
@@ -80,16 +80,17 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
 
 ### F2.S140 — Backend
 
-- [ ] **F2.S140** coverageLevel + capabilities + guards + RN-045
+- [~] **F2.S140** coverageLevel + capabilities + guards + RN-045
   - inicio: 2026-11-19 09:00
   - fim: 2026-11-21 18:00
-  - inicio_real:
+  - inicio_real: 2026-11-18 09:32
   - fim_real:
-  - [ ] **F2.S140.P1** Settings + GET capabilities
+  - [x] **F2.S140.P1** Settings + GET capabilities
     - inicio: 2026-11-19 09:00
     - fim: 2026-11-19 12:00
-    - inicio_real:
-    - fim_real:
+    - inicio_real: 2026-11-18 09:32
+    - fim_real: 2026-11-18 09:40
+    - criterio: `coverageLevel` em AppSettings (default 4); matriz NA; `GET /coverage/capabilities` JWT → `{ version, level, capabilities, warnings }`
   - [ ] **F2.S140.P2** Troca de nivel auditada
     - inicio: 2026-11-19 13:00
     - fim: 2026-11-19 16:00
@@ -190,5 +191,5 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
 
 ## Proximo passo
 
-1. **F2.S140.P1** — `coverageLevel` em AppSettings + matriz + GET capabilities.
+1. **F2.S140.P2** — PUT nivel so ADMIN_MASTER + audit + aviso N1.
 2. Manter Auditoria vigente: **F1.S1.P6** fora desta linha.

@@ -3,7 +3,13 @@ import { Prisma } from '@prisma/client';
 import * as fs from 'fs';
 import { PrismaService } from '../prisma/prisma.service';
 import { auditOrigin } from '../common/request-context';
-import { DEFAULT_APP_SETTINGS, mergeAppSettings, normalizeSmsSettings, type AppSettings } from './app-settings.types';
+import {
+  DEFAULT_APP_SETTINGS,
+  mergeAppSettings,
+  normalizeCoverageLevel,
+  normalizeSmsSettings,
+  type AppSettings,
+} from './app-settings.types';
 import { SETTINGS_PATH } from './config-path';
 
 export type { AppSettings } from './app-settings.types';
@@ -22,6 +28,7 @@ export function settingsRefreshMs(): number {
 export function applySettingsGuards(settings: AppSettings): AppSettings {
   const merged = mergeAppSettings(settings);
   if (process.env.GOOGLE_ROADS_API_ENABLED !== 'true') merged.gpsSnapToRoadsEnabled = false;
+  merged.coverageLevel = normalizeCoverageLevel(merged.coverageLevel);
   normalizeSmsSettings(merged);
   return merged;
 }

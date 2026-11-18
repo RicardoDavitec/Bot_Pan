@@ -1,4 +1,9 @@
+/** Nível de abrangência da instalação (ADR-003 / ARQ-003). 1–4. */
+export type CoverageLevel = 1 | 2 | 3 | 4;
+
 export type AppSettings = {
+  /** Teto da instalação: 1 Simplório … 4 + SAMU. Default 4 = comportamento atual completo. */
+  coverageLevel?: CoverageLevel;
   deviceSigninTokenExpirationDays?: number;
   refreshTokenExpirationDays?: number;
   passwordExpirationMonths?: number;
@@ -77,9 +82,16 @@ export type GpsTrackingConfig = Required<
   >
 >;
 
+export function normalizeCoverageLevel(value: unknown): CoverageLevel {
+  const n = Number(value);
+  if (n === 1 || n === 2 || n === 3 || n === 4) return n;
+  return 4;
+}
+
 export const DEFAULT_APP_SETTINGS: Required<
   Pick<
     AppSettings,
+    | 'coverageLevel'
     | 'deviceSigninTokenExpirationDays'
     | 'refreshTokenExpirationDays'
     | 'passwordExpirationMonths'
@@ -125,6 +137,7 @@ export const DEFAULT_APP_SETTINGS: Required<
     | 'smsTwilioFallbackEnabled'
   >
 > = {
+  coverageLevel: 4,
   deviceSigninTokenExpirationDays: 270,
   refreshTokenExpirationDays: 7,
   passwordExpirationMonths: 9,
