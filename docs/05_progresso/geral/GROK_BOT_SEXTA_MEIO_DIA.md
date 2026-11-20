@@ -92,6 +92,14 @@ Se a plataforma não tiver cron nativo, usar o hook/skill `loop` com intervalo a
 
 `gravadas=9 ja_existiam=0 falhas=0`. Teste do dia 06/11 (2653/2654) permanece no chamado.
 
+### Execucao 20/11/2026 (semana 23–27/11)
+
+Cronograma vigente: `docs/05_progresso/quadros_semanais/cronograma_planos_ativos-20_11_26.md`.
+
+Semana 16–19/11 (20/11 feriado): fechou, ja `[x]`, L11 F1.S110–F2.S142 e L12 F1.S120. Escorregou F1.S1.P6 em diante. Proximo: **F1.S1.P6** 23/11 07:30–09:30.
+
+P enviados ao `--only` do 15817: F1.S1.P6, P7, P8, P1, P2, P3, P4, P5, P9, P11. O apply desta estacao nao gravou tarefa: nao ha `~/.secrets/glpi.env` no runner. P1 e P2 podem ser pulados no apply futuro se as tarefas de teste 2653/2654 ainda tiverem esses codigos no texto.
+
 ## Saídas esperadas
 
 1. Diff em planos + cronograma/quadro.

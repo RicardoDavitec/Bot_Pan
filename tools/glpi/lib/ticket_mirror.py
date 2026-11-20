@@ -14,7 +14,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -23,7 +23,29 @@ from crfsp import EFFORT_SECONDS, DAY_SECONDS, load_glpi_ids  # noqa: E402
 CHECKBOX_RE = re.compile(
     r"^\s*[-*]\s*\[([ xX~tT])\]\s+\*\*(F\d+\.S\d+\.P\d+)\*\*\s+(.+)$"
 )
+BLOCK_BOUNDARY_RE = re.compile(r"^\s*[-*]\s*\[[^\]]+\]\s+\*\*F\d+\.S\d+")
 MARK = {" ": "pending", "x": "done", "X": "done", "~": "partial", "t": "partial", "T": "partial"}
+# Feriados nacionais (Lei 662/1949, 6.802/1980 e 14.759/2023). Nao inclui ponto facultativo.
+HOLIDAYS = {
+    datetime(2026, 1, 1).date(),
+    datetime(2026, 4, 3).date(),
+    datetime(2026, 4, 21).date(),
+    datetime(2026, 5, 1).date(),
+    datetime(2026, 9, 7).date(),
+    datetime(2026, 10, 12).date(),
+    datetime(2026, 11, 15).date(),
+    datetime(2026, 11, 20).date(),
+    datetime(2026, 12, 25).date(),
+    datetime(2027, 1, 1).date(),
+    datetime(2027, 3, 26).date(),
+    datetime(2027, 4, 21).date(),
+    datetime(2027, 5, 1).date(),
+    datetime(2027, 9, 7).date(),
+    datetime(2027, 10, 12).date(),
+    datetime(2027, 11, 15).date(),
+    datetime(2027, 11, 20).date(),
+    datetime(2027, 12, 25).date(),
+}
 
 
 def _parse(value: str | None) -> datetime | None:
@@ -59,28 +81,49 @@ def select_open(items: list[dict], now: datetime) -> list[dict]:
     return chosen
 
 
+def _clock(value: str) -> str:
+    found = re.search(r"(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})", value.replace("T", " "))
+    if not found:
+        return value.strip()[:16]
+    return f"{found.group(1)} {found.group(2)}"
+
+
+def _dates_from_block(text: str) -> tuple[str | None, str | None]:
+    """Campos visiveis vencem o comentario glpi. O bloco inteiro entra, nao so a linha seguinte."""
+    inicio = re.search(r"(?m)^\s*-\s*inicio:\s*(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2})", text)
+    fim = re.search(r"(?m)^\s*-\s*fim:\s*(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2})", text)
+    if inicio and fim:
+        return _clock(inicio.group(1)), _clock(fim.group(1))
+    plan_start = plan_end = None
+    for found in re.finditer(
+        r"(plan_start|plan_end)\s*=\s*[\"']?(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2})",
+        text,
+    ):
+        value = _clock(found.group(2))
+        if found.group(1) == "plan_start":
+            plan_start = value
+        else:
+            plan_end = value
+    return plan_start, plan_end
+
+
 def from_markdown(plans: Path) -> list[dict]:
     items: list[dict] = []
     if not plans.is_dir():
         return items
     for path in sorted(plans.glob("*.md")):
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-        for idx, line in enumerate(lines):
-            match = CHECKBOX_RE.match(line)
+        idx = 0
+        while idx < len(lines):
+            match = CHECKBOX_RE.match(lines[idx])
             if not match:
+                idx += 1
                 continue
             mark, code, title = match.groups()
-            blob = line
-            if idx + 1 < len(lines):
-                blob += "\n" + lines[idx + 1]
-            plan_start = plan_end = None
-            for found in re.finditer(
-                r"(plan_start|plan_end)\s*=\s*[\"']([^\"']+)[\"']", blob
-            ):
-                if found.group(1) == "plan_start":
-                    plan_start = found.group(2)
-                else:
-                    plan_end = found.group(2)
+            end = idx + 1
+            while end < len(lines) and not BLOCK_BOUNDARY_RE.match(lines[end]):
+                end += 1
+            plan_start, plan_end = _dates_from_block("\n".join(lines[idx:end]))
             items.append(
                 {
                     "code": code.upper(),
@@ -91,6 +134,7 @@ def from_markdown(plans: Path) -> list[dict]:
                     "source": str(path),
                 }
             )
+            idx = end
     return items
 
 
@@ -125,12 +169,60 @@ def from_report(path: Path) -> list[dict]:
     return items
 
 
+def _slots(day):
+    if day.weekday() >= 5 or day in HOLIDAYS:
+        return []
+    if day.weekday() == 2:
+        return [(7 * 60 + 30, 13 * 60), (15 * 60, 16 * 60)]
+    return [(7 * 60 + 30, 12 * 60 + 30), (13 * 60, 14 * 60)]
+
+
+def _working_seconds(start: datetime | None, end: datetime | None) -> int:
+    """Segundos dentro da jornada Bot_Pan entre begin e end, sem almoco, noite, fim de semana ou feriado."""
+    if start is None or end is None or end <= start:
+        return 0
+    total = 0
+    day = start.date()
+    while day <= end.date():
+        for open_min, close_min in _slots(day):
+            slot_start = datetime.combine(day, datetime.min.time()) + timedelta(minutes=open_min)
+            slot_end = datetime.combine(day, datetime.min.time()) + timedelta(minutes=close_min)
+            lo = start if start > slot_start else slot_start
+            hi = end if end < slot_end else slot_end
+            if hi > lo:
+                total += int((hi - lo).total_seconds())
+        day += timedelta(days=1)
+    return total
+
+
 def _actiontime(start: datetime | None, end: datetime | None) -> int:
+    worked = _working_seconds(start, end)
+    if worked > 0:
+        return worked
     if start and end and end > start:
         delta = int((end - start).total_seconds())
         if 0 < delta <= DAY_SECONDS:
             return delta
     return EFFORT_SECONDS
+
+
+def _occupied(rows: list) -> list[tuple]:
+    taken = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        begin = _parse(row.get("begin"))
+        end = _parse(row.get("end"))
+        if begin and end and end > begin:
+            taken.append((begin, end, row.get("id"), row.get("content") or ""))
+    return taken
+
+
+def _collision(start: datetime, end: datetime, taken: list[tuple]):
+    for begin, finish, task_id, content in taken:
+        if start < finish and begin < end:
+            return begin, finish, task_id, content
+    return None
 
 
 def _request(api: str, headers: dict, method: str, path: str, payload: dict | None = None):
@@ -192,7 +284,11 @@ def main() -> int:
         print(f"recusa: URL nao e homolog ({api})")
         return 2
     app = os.environ.get("GLPI_APP_TOKEN")
-    session = init_session(api, os.environ["GLPI_USER_TOKEN"], app)
+    user_token = os.environ.get("GLPI_USER_TOKEN", "")
+    if not user_token:
+        print("sem GLPI_USER_TOKEN. Confira ~/.secrets/glpi.env neste ambiente. Nenhuma TicketTask foi gravada.")
+        return 2
+    session = init_session(api, user_token, app)
     headers = {"Content-Type": "application/json", "Session-Token": session}
     if app:
         headers["App-Token"] = app
@@ -202,20 +298,28 @@ def main() -> int:
     try:
         code, body = _request(api, headers, "GET", f"/Ticket/{ticket}/TicketTask?range=0-999")
         existing = json.loads(body) if code == 200 and body.strip().startswith("[") else []
-        have = "\n".join((row.get("content") or "") for row in existing)
+        have = "\n".join((row.get("content") or "") for row in existing if isinstance(row, dict))
+        occupied = _occupied(existing)
 
-        def already(code: str) -> bool:
-            return re.search(rf"(?<![\w.]){re.escape(code)}(?![\w.])", have) is not None
+        def already(task_code: str) -> bool:
+            return re.search(rf"(?<![\w.]){re.escape(task_code)}(?![\w.])", have) is not None
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         for item in chosen:
             if already(item["code"]):
                 skipped += 1
+                print(f"PULADA {item['code']} codigo ja presente no chamado")
                 continue
             start = _parse(item.get("plan_start"))
             end = _parse(item.get("plan_end"))
             if start is None or end is None or end <= start:
-                start = datetime.now().replace(hour=9, minute=0, second=0, microsecond=0)
-                end = start.replace(hour=11)
+                skipped += 1
+                print(f"PULADA {item['code']} sem janela valida")
+                continue
+            hit = _collision(start, end, occupied)
+            if hit is not None:
+                skipped += 1
+                print(f"PULADA {item['code']} colide com TicketTask {hit[2]} {_fmt(hit[0])} {_fmt(hit[1])}")
+                continue
             payload = {
                 "input": {
                     "tickets_id": int(ticket),
@@ -236,6 +340,8 @@ def main() -> int:
                 print(f"ERRO {item['code']} HTTP {status}: {resp[:160]}")
                 continue
             created += 1
+            occupied.append((start, end, "nova", item["code"]))
+            print(f"CRIADA {item['code']} {_fmt(start)} {_fmt(end)} actiontime={_actiontime(start, end)}")
         print(f"gravadas={created} ja_existiam={skipped} falhas={failed}")
     finally:
         kill_session(api, session, app)
