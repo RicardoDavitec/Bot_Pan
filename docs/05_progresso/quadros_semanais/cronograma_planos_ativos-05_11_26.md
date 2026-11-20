@@ -1,3 +1,5 @@
+> **Substituído em 20/11/2026** pelo cronograma vigente [`cronograma_planos_ativos-20_11_26.md`](cronograma_planos_ativos-20_11_26.md). Este arquivo permanece como histórico da fila de 05/11.
+
 # Cronograma de execução — planos ativos Bot_Pan
 
 > Refatorado em 05/11/2026. **Início: segunda 09/11/2026.** Capacidade: **6 h/dia** (qua **6,5 h**).

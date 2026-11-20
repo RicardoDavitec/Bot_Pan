@@ -46,12 +46,12 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
 | F2.S142.P1 | Fetch/cache capabilities no boot/login | [x] | 2026-11-26 09:00 | 2026-11-26 14:00 |
 | F2.S142.P2 | Home/cadastro/chat/saude conforme matriz | [x] | 2026-11-26 14:00 | 2026-11-27 18:00 |
 | F2.S142.P3 | Camuflagem: chat titular off + fluxo ciencia opt-in | [x] | 2026-11-28 09:00 | 2026-11-28 18:00 |
-| F3.S20 | Testes internos por nivel + RN-045 | [ ] | 2026-12-01 09:00 | 2026-12-02 18:00 |
-| F3.S20.P1 | Specs backend matriz/guards/camuflagem-chat | [ ] | 2026-12-01 09:00 | 2026-12-01 18:00 |
-| F3.S20.P2 | Roteiro manual N1–N4 + downgrade com graca | [ ] | 2026-12-02 09:00 | 2026-12-02 18:00 |
-| F4.S40 | Homologacao PO por nivel | [ ] | 2026-12-03 09:00 | 2026-12-04 18:00 |
-| F4.S40.P1 | Checklist anexo NA (6 itens) Passou | [ ] | 2026-12-03 09:00 | 2026-12-04 12:00 |
-| F4.S40.P2 | Aceite PO da linha 11 | [ ] | 2026-12-04 13:00 | 2026-12-04 18:00 |
+| F3.S20 | Testes internos por nivel + RN-045 | [ ] | 2026-12-01 13:00 | 2026-12-03 08:00 |
+| F3.S20.P1 | Specs backend matriz/guards/camuflagem-chat | [ ] | 2026-12-01 13:00 | 2026-12-02 10:30 |
+| F3.S20.P2 | Roteiro manual N1–N4 + downgrade com graca | [ ] | 2026-12-02 10:30 | 2026-12-03 08:00 |
+| F4.S40 | Homologacao PO por nivel | [ ] | 2026-12-03 08:00 | 2026-12-04 08:00 |
+| F4.S40.P1 | Checklist anexo NA (6 itens) Passou | [ ] | 2026-12-03 08:00 | 2026-12-03 12:00 |
+| F4.S40.P2 | Aceite PO da linha 11 | [ ] | 2026-12-03 12:00 | 2026-12-04 08:00 |
 
 ## Fases e tarefas
 
@@ -165,40 +165,40 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
 ### F3.S20 — Testes internos
 
 - [ ] **F3.S20** Testes
-  - inicio: 2026-12-01 09:00
-  - fim: 2026-12-02 18:00
+  - inicio: 2026-12-01 13:00
+  - fim: 2026-12-03 08:00
   - inicio_real:
   - fim_real:
   - [ ] **F3.S20.P1** Specs
-    - inicio: 2026-12-01 09:00
-    - fim: 2026-12-01 18:00
+    - inicio: 2026-12-01 13:00
+    - fim: 2026-12-02 10:30
     - inicio_real:
     - fim_real:
   - [ ] **F3.S20.P2** Roteiro manual
-    - inicio: 2026-12-02 09:00
-    - fim: 2026-12-02 18:00
+    - inicio: 2026-12-02 10:30
+    - fim: 2026-12-03 08:00
     - inicio_real:
     - fim_real:
 
 ### F4.S40 — Homologacao
 
 - [ ] **F4.S40** Homolog PO
-  - inicio: 2026-12-03 09:00
-  - fim: 2026-12-04 18:00
+  - inicio: 2026-12-03 08:00
+  - fim: 2026-12-04 08:00
   - inicio_real:
   - fim_real:
   - [ ] **F4.S40.P1** Checklist NA
-    - inicio: 2026-12-03 09:00
-    - fim: 2026-12-04 12:00
+    - inicio: 2026-12-03 08:00
+    - fim: 2026-12-03 12:00
     - inicio_real:
     - fim_real:
   - [ ] **F4.S40.P2** Aceite linha 11
-    - inicio: 2026-12-04 13:00
-    - fim: 2026-12-04 18:00
+    - inicio: 2026-12-03 12:00
+    - fim: 2026-12-04 08:00
     - inicio_real:
     - fim_real:
 
 ## Proximo passo
 
-1. **F3.S20.P1** — Specs backend matriz/guards/camuflagem-chat (apos rebuild homolog).
-2. Manter Auditoria vigente: **F1.S1.P6** fora desta linha.
+1. **F3.S20.P1** — specs, terca 01/12/2026 13:00, depois dos manuais **F1.S1**. F2.S140–S142 fecharam em 18/11; as datas de plano dos itens `[x]` sao a estimativa original e nao ocupam a semana de 23/11.
+2. Auditoria vigente: **F1.S1.P6** em 23/11 07:30.

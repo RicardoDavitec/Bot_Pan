@@ -1,0 +1,953 @@
+{
+  "generated": "2026-11-20",
+  "tasks": [
+    {
+      "code": "F1.S1.P6",
+      "hours": 2.0,
+      "title": "Fundacao manuais template/glossario",
+      "line": "Linha 1 — Auditoria",
+      "origin": "cronograma 05/11",
+      "session": "F1.S1",
+      "plan_start": "2026-11-23 07:30",
+      "plan_end": "2026-11-23 09:30",
+      "pieces": [
+        {
+          "begin": "2026-11-23 07:30",
+          "end": "2026-11-23 09:30"
+        }
+      ]
+    },
+    {
+      "code": "F1.S1.P7",
+      "hours": 2.5,
+      "title": "Pipeline MD->HTML/PDF + CI",
+      "line": "Linha 1 — Auditoria",
+      "origin": "cronograma 05/11",
+      "session": "F1.S1",
+      "plan_start": "2026-11-23 09:30",
+      "plan_end": "2026-11-23 12:00",
+      "pieces": [
+        {
+          "begin": "2026-11-23 09:30",
+          "end": "2026-11-23 12:00"
+        }
+      ]
+    },
+    {
+      "code": "F1.S1.P8",
+      "hours": 3.0,
+      "title": "Kit capturas e ilustracoes",
+      "line": "Linha 1 — Auditoria",
+      "origin": "cronograma 05/11",
+      "session": "F1.S1",
+      "plan_start": "2026-11-23 12:00",
+      "plan_end": "2026-11-24 09:00",
+      "pieces": [
+        {
+          "begin": "2026-11-23 12:00",
+          "end": "2026-11-23 12:30"
+        },
+        {
+          "begin": "2026-11-23 13:00",
+          "end": "2026-11-23 14:00"
+        },
+        {
+          "begin": "2026-11-24 07:30",
+          "end": "2026-11-24 09:00"
+        }
+      ]
+    },
+    {
+      "code": "F1.S1.P1",
+      "hours": 6.0,
+      "title": "Manual Titular Panico + A5",
+      "line": "Linha 1 — Auditoria",
+      "origin": "cronograma 05/11",
+      "session": "F1.S1",
+      "plan_start": "2026-11-24 09:00",
+      "plan_end": "2026-11-25 09:00",
+      "pieces": [
+        {
+          "begin": "2026-11-24 09:00",
+          "end": "2026-11-24 12:30"
+        },
+        {
+          "begin": "2026-11-24 13:00",
+          "end": "2026-11-24 14:00"
+        },
+        {
+          "begin": "2026-11-25 07:30",
+          "end": "2026-11-25 09:00"
+        }
+      ]
+    },
+    {
+      "code": "F1.S1.P2",
+      "hours": 4.0,
+      "title": "Manual Titular Saude",
+      "line": "Linha 1 — Auditoria",
+      "origin": "cronograma 05/11",
+      "session": "F1.S1",
+      "plan_start": "2026-11-25 09:00",
+      "plan_end": "2026-11-25 13:00",
+      "pieces": [
+        {
+          "begin": "2026-11-25 09:00",
+          "end": "2026-11-25 13:00"
+        }
+      ]
+    },
+    {
+      "code": "F1.S1.P3",
+      "hours": 3.0,
+      "title": "Manual Contato de Confianca",
+      "line": "Linha 1 — Auditoria",
+      "origin": "cronograma 05/11",
+      "session": "F1.S1",
+      "plan_start": "2026-11-25 15:00",
+      "plan_end": "2026-11-26 09:30",
+      "pieces": [
+        {
+          "begin": "2026-11-25 15:00",
+          "end": "2026-11-25 16:00"
+        },
+        {
+          "begin": "2026-11-26 07:30",
+          "end": "2026-11-26 09:30"
+        }
+      ]
+    },
+    {
+      "code": "F1.S1.P4",
+      "hours": 3.0,
+      "title": "Manual Cuidador",
+      "line": "Linha 1 — Auditoria",
+      "origin": "cronograma 05/11",
+      "session": "F1.S1",
+      "plan_start": "2026-11-26 09:30",
+      "plan_end": "2026-11-26 12:30",
+      "pieces": [
+        {
+          "begin": "2026-11-26 09:30",
+          "end": "2026-11-26 12:30"
+        }
+      ]
+    },
+    {
+      "code": "F1.S1.P5",
+      "hours": 4.0,
+      "title": "Manual Operador/Admin",
+      "line": "Linha 1 — Auditoria",
+      "origin": "cronograma 05/11",
+      "session": "F1.S1",
+      "plan_start": "2026-11-26 13:00",
+      "plan_end": "2026-11-27 10:30",
+      "pieces": [
+        {
+          "begin": "2026-11-26 13:00",
+          "end": "2026-11-26 14:00"
+        },
+        {
+          "begin": "2026-11-27 07:30",
+          "end": "2026-11-27 10:30"
+        }
+      ]
+    },
+    {
+      "code": "F1.S1.P9",
+      "hours": 2.0,
+      "title": "Publicacao e descoberta por perfil",
+      "line": "Linha 1 — Auditoria",
+      "origin": "cronograma 05/11",
+      "session": "F1.S1",
+      "plan_start": "2026-11-27 10:30",
+      "plan_end": "2026-11-27 12:30",
+      "pieces": [
+        {
+          "begin": "2026-11-27 10:30",
+          "end": "2026-11-27 12:30"
+        }
+      ]
+    },
+    {
+      "code": "F1.S1.P11",
+      "hours": 3.0,
+      "title": "Ajuda contextual catalogo",
+      "line": "Linha 1 — Auditoria",
+      "origin": "cronograma 05/11",
+      "session": "F1.S1",
+      "plan_start": "2026-11-27 13:00",
+      "plan_end": "2026-11-30 09:30",
+      "pieces": [
+        {
+          "begin": "2026-11-27 13:00",
+          "end": "2026-11-27 14:00"
+        },
+        {
+          "begin": "2026-11-30 07:30",
+          "end": "2026-11-30 09:30"
+        }
+      ]
+    },
+    {
+      "code": "F1.S1.P12",
+      "hours": 3.0,
+      "title": "Ajuda contextual icones web",
+      "line": "Linha 1 — Auditoria",
+      "origin": "cronograma 05/11",
+      "session": "F1.S1",
+      "plan_start": "2026-11-30 09:30",
+      "plan_end": "2026-11-30 12:30",
+      "pieces": [
+        {
+          "begin": "2026-11-30 09:30",
+          "end": "2026-11-30 12:30"
+        }
+      ]
+    },
+    {
+      "code": "F1.S1.P13",
+      "hours": 4.0,
+      "title": "Ajuda contextual icones APK",
+      "line": "Linha 1 — Auditoria",
+      "origin": "cronograma 05/11",
+      "session": "F1.S1",
+      "plan_start": "2026-11-30 13:00",
+      "plan_end": "2026-12-01 10:30",
+      "pieces": [
+        {
+          "begin": "2026-11-30 13:00",
+          "end": "2026-11-30 14:00"
+        },
+        {
+          "begin": "2026-12-01 07:30",
+          "end": "2026-12-01 10:30"
+        }
+      ]
+    },
+    {
+      "code": "F1.S1.P10",
+      "hours": 2.0,
+      "title": "Aceite homologacao manuais",
+      "line": "Linha 1 — Auditoria",
+      "origin": "cronograma 05/11",
+      "session": "F1.S1",
+      "plan_start": "2026-12-01 10:30",
+      "plan_end": "2026-12-01 12:30",
+      "pieces": [
+        {
+          "begin": "2026-12-01 10:30",
+          "end": "2026-12-01 12:30"
+        }
+      ]
+    },
+    {
+      "code": "F3.S20.P1",
+      "hours": 4.0,
+      "title": "Specs backend matriz/guards",
+      "line": "Linha 11 — Niveis",
+      "origin": "estimativa 20/11",
+      "session": "F3.S20",
+      "plan_start": "2026-12-01 13:00",
+      "plan_end": "2026-12-02 10:30",
+      "pieces": [
+        {
+          "begin": "2026-12-01 13:00",
+          "end": "2026-12-01 14:00"
+        },
+        {
+          "begin": "2026-12-02 07:30",
+          "end": "2026-12-02 10:30"
+        }
+      ]
+    },
+    {
+      "code": "F3.S20.P2",
+      "hours": 4.0,
+      "title": "Roteiro manual N1-N4",
+      "line": "Linha 11 — Niveis",
+      "origin": "estimativa 20/11",
+      "session": "F3.S20",
+      "plan_start": "2026-12-02 10:30",
+      "plan_end": "2026-12-03 08:00",
+      "pieces": [
+        {
+          "begin": "2026-12-02 10:30",
+          "end": "2026-12-02 13:00"
+        },
+        {
+          "begin": "2026-12-02 15:00",
+          "end": "2026-12-02 16:00"
+        },
+        {
+          "begin": "2026-12-03 07:30",
+          "end": "2026-12-03 08:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S40.P1",
+      "hours": 4.0,
+      "title": "Checklist NA",
+      "line": "Linha 11 — Niveis",
+      "origin": "estimativa 20/11",
+      "session": "F4.S40",
+      "plan_start": "2026-12-03 08:00",
+      "plan_end": "2026-12-03 12:00",
+      "pieces": [
+        {
+          "begin": "2026-12-03 08:00",
+          "end": "2026-12-03 12:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S40.P2",
+      "hours": 2.0,
+      "title": "Aceite linha 11",
+      "line": "Linha 11 — Niveis",
+      "origin": "estimativa 20/11",
+      "session": "F4.S40",
+      "plan_start": "2026-12-03 12:00",
+      "plan_end": "2026-12-04 08:00",
+      "pieces": [
+        {
+          "begin": "2026-12-03 12:00",
+          "end": "2026-12-03 12:30"
+        },
+        {
+          "begin": "2026-12-03 13:00",
+          "end": "2026-12-03 14:00"
+        },
+        {
+          "begin": "2026-12-04 07:30",
+          "end": "2026-12-04 08:00"
+        }
+      ]
+    },
+    {
+      "code": "F3.S30.P1",
+      "hours": 3.0,
+      "title": "Roteiro smoke N1/N2",
+      "line": "Linha 12 — Teste geral",
+      "origin": "estimativa 20/11",
+      "session": "F3.S30",
+      "plan_start": "2026-12-04 08:00",
+      "plan_end": "2026-12-04 11:00",
+      "pieces": [
+        {
+          "begin": "2026-12-04 08:00",
+          "end": "2026-12-04 11:00"
+        }
+      ]
+    },
+    {
+      "code": "F3.S30.P2",
+      "hours": 4.0,
+      "title": "Dry-run N1/N2",
+      "line": "Linha 12 — Teste geral",
+      "origin": "estimativa 20/11",
+      "session": "F3.S30",
+      "plan_start": "2026-12-04 11:00",
+      "plan_end": "2026-12-07 09:00",
+      "pieces": [
+        {
+          "begin": "2026-12-04 11:00",
+          "end": "2026-12-04 12:30"
+        },
+        {
+          "begin": "2026-12-04 13:00",
+          "end": "2026-12-04 14:00"
+        },
+        {
+          "begin": "2026-12-07 07:30",
+          "end": "2026-12-07 09:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S50.P1",
+      "hours": 4.0,
+      "title": "Checklist triplo PWA",
+      "line": "Linha 12 — Teste geral",
+      "origin": "herda F4.S1.P1",
+      "session": "F4.S50",
+      "plan_start": "2026-12-07 09:00",
+      "plan_end": "2026-12-07 13:30",
+      "pieces": [
+        {
+          "begin": "2026-12-07 09:00",
+          "end": "2026-12-07 12:30"
+        },
+        {
+          "begin": "2026-12-07 13:00",
+          "end": "2026-12-07 13:30"
+        }
+      ]
+    },
+    {
+      "code": "F4.S50.P2",
+      "hours": 3.0,
+      "title": "Manuais PWA + go/no-go parcial",
+      "line": "Linha 12 — Teste geral",
+      "origin": "herda F4.S1.P2",
+      "session": "F4.S50",
+      "plan_start": "2026-12-07 13:30",
+      "plan_end": "2026-12-08 10:00",
+      "pieces": [
+        {
+          "begin": "2026-12-07 13:30",
+          "end": "2026-12-07 14:00"
+        },
+        {
+          "begin": "2026-12-08 07:30",
+          "end": "2026-12-08 10:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S51.P1",
+      "hours": 4.0,
+      "title": "Roteiro 11 itens",
+      "line": "Linha 12 — Teste geral",
+      "origin": "estimativa 20/11",
+      "session": "F4.S51",
+      "plan_start": "2026-12-08 10:00",
+      "plan_end": "2026-12-09 08:00",
+      "pieces": [
+        {
+          "begin": "2026-12-08 10:00",
+          "end": "2026-12-08 12:30"
+        },
+        {
+          "begin": "2026-12-08 13:00",
+          "end": "2026-12-08 14:00"
+        },
+        {
+          "begin": "2026-12-09 07:30",
+          "end": "2026-12-09 08:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S51.P2",
+      "hours": 2.0,
+      "title": "Registrar resultado",
+      "line": "Linha 12 — Teste geral",
+      "origin": "estimativa 20/11",
+      "session": "F4.S51",
+      "plan_start": "2026-12-09 08:00",
+      "plan_end": "2026-12-09 10:00",
+      "pieces": [
+        {
+          "begin": "2026-12-09 08:00",
+          "end": "2026-12-09 10:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S52.P1",
+      "hours": 6.0,
+      "title": "Multiperfil + CRU",
+      "line": "Linha 12 — Teste geral",
+      "origin": "herda UAT perfis 6 h",
+      "session": "F4.S52",
+      "plan_start": "2026-12-09 10:00",
+      "plan_end": "2026-12-10 09:30",
+      "pieces": [
+        {
+          "begin": "2026-12-09 10:00",
+          "end": "2026-12-09 13:00"
+        },
+        {
+          "begin": "2026-12-09 15:00",
+          "end": "2026-12-09 16:00"
+        },
+        {
+          "begin": "2026-12-10 07:30",
+          "end": "2026-12-10 09:30"
+        }
+      ]
+    },
+    {
+      "code": "F4.S52.P2",
+      "hours": 6.0,
+      "title": "Multiator (se SAMU on)",
+      "line": "Linha 12 — Teste geral",
+      "origin": "herda UAT multiator 6 h",
+      "session": "F4.S52",
+      "plan_start": "2026-12-10 09:30",
+      "plan_end": "2026-12-11 09:30",
+      "pieces": [
+        {
+          "begin": "2026-12-10 09:30",
+          "end": "2026-12-10 12:30"
+        },
+        {
+          "begin": "2026-12-10 13:00",
+          "end": "2026-12-10 14:00"
+        },
+        {
+          "begin": "2026-12-11 07:30",
+          "end": "2026-12-11 09:30"
+        }
+      ]
+    },
+    {
+      "code": "F4.S53.P1",
+      "hours": 3.0,
+      "title": "Mural SAMU",
+      "line": "Linha 12 — Teste geral",
+      "origin": "estimativa 20/11",
+      "session": "F4.S53",
+      "plan_start": "2026-12-11 09:30",
+      "plan_end": "2026-12-11 12:30",
+      "pieces": [
+        {
+          "begin": "2026-12-11 09:30",
+          "end": "2026-12-11 12:30"
+        }
+      ]
+    },
+    {
+      "code": "F4.S53.P2",
+      "hours": 3.0,
+      "title": "SMS + OEM refs",
+      "line": "Linha 12 — Teste geral",
+      "origin": "estimativa 20/11",
+      "session": "F4.S53",
+      "plan_start": "2026-12-11 13:00",
+      "plan_end": "2026-12-14 09:30",
+      "pieces": [
+        {
+          "begin": "2026-12-11 13:00",
+          "end": "2026-12-11 14:00"
+        },
+        {
+          "begin": "2026-12-14 07:30",
+          "end": "2026-12-14 09:30"
+        }
+      ]
+    },
+    {
+      "code": "F4.S54.P1",
+      "hours": 3.0,
+      "title": "Checklist TG",
+      "line": "Linha 12 — Teste geral",
+      "origin": "estimativa 20/11",
+      "session": "F4.S54",
+      "plan_start": "2026-12-14 09:30",
+      "plan_end": "2026-12-14 12:30",
+      "pieces": [
+        {
+          "begin": "2026-12-14 09:30",
+          "end": "2026-12-14 12:30"
+        }
+      ]
+    },
+    {
+      "code": "F4.S54.P2",
+      "hours": 2.0,
+      "title": "Go/no-go + arquivo L8/L9",
+      "line": "Linha 12 — Teste geral",
+      "origin": "estimativa 20/11",
+      "session": "F4.S54",
+      "plan_start": "2026-12-14 13:00",
+      "plan_end": "2026-12-15 08:30",
+      "pieces": [
+        {
+          "begin": "2026-12-14 13:00",
+          "end": "2026-12-14 14:00"
+        },
+        {
+          "begin": "2026-12-15 07:30",
+          "end": "2026-12-15 08:30"
+        }
+      ]
+    },
+    {
+      "code": "F2.S121.P1",
+      "hours": 3.0,
+      "title": "device-info + deps",
+      "line": "Linha 6 — OEM",
+      "origin": "cronograma 05/11",
+      "session": "F2.S121",
+      "plan_start": "2026-12-15 08:30",
+      "plan_end": "2026-12-15 11:30",
+      "pieces": [
+        {
+          "begin": "2026-12-15 08:30",
+          "end": "2026-12-15 11:30"
+        }
+      ]
+    },
+    {
+      "code": "F2.S121.P2",
+      "hours": 3.0,
+      "title": "Log local eventos",
+      "line": "Linha 6 — OEM",
+      "origin": "cronograma 05/11",
+      "session": "F2.S121",
+      "plan_start": "2026-12-15 11:30",
+      "plan_end": "2026-12-16 08:30",
+      "pieces": [
+        {
+          "begin": "2026-12-15 11:30",
+          "end": "2026-12-15 12:30"
+        },
+        {
+          "begin": "2026-12-15 13:00",
+          "end": "2026-12-15 14:00"
+        },
+        {
+          "begin": "2026-12-16 07:30",
+          "end": "2026-12-16 08:30"
+        }
+      ]
+    },
+    {
+      "code": "F2.S121.P3",
+      "hours": 3.5,
+      "title": "ExitInfo + Diagnostico",
+      "line": "Linha 6 — OEM",
+      "origin": "cronograma 05/11",
+      "session": "F2.S121",
+      "plan_start": "2026-12-16 08:30",
+      "plan_end": "2026-12-16 12:00",
+      "pieces": [
+        {
+          "begin": "2026-12-16 08:30",
+          "end": "2026-12-16 12:00"
+        }
+      ]
+    },
+    {
+      "code": "F2.S121.P4",
+      "hours": 2.0,
+      "title": "Fabricante no token push",
+      "line": "Linha 6 — OEM",
+      "origin": "cronograma 05/11",
+      "session": "F2.S121",
+      "plan_start": "2026-12-16 12:00",
+      "plan_end": "2026-12-16 16:00",
+      "pieces": [
+        {
+          "begin": "2026-12-16 12:00",
+          "end": "2026-12-16 13:00"
+        },
+        {
+          "begin": "2026-12-16 15:00",
+          "end": "2026-12-16 16:00"
+        }
+      ]
+    },
+    {
+      "code": "F2.S122.P2",
+      "hours": 6.0,
+      "title": "Modulo nativo OemSettings",
+      "line": "Linha 6 — OEM",
+      "origin": "cronograma 05/11",
+      "session": "F2.S122",
+      "plan_start": "2026-12-17 07:30",
+      "plan_end": "2026-12-17 14:00",
+      "pieces": [
+        {
+          "begin": "2026-12-17 07:30",
+          "end": "2026-12-17 12:30"
+        },
+        {
+          "begin": "2026-12-17 13:00",
+          "end": "2026-12-17 14:00"
+        }
+      ]
+    },
+    {
+      "code": "F2.S122.P1",
+      "hours": 3.0,
+      "title": "Perfis OEM embutidos",
+      "line": "Linha 6 — OEM",
+      "origin": "cronograma 05/11",
+      "session": "F2.S122",
+      "plan_start": "2026-12-18 07:30",
+      "plan_end": "2026-12-18 10:30",
+      "pieces": [
+        {
+          "begin": "2026-12-18 07:30",
+          "end": "2026-12-18 10:30"
+        }
+      ]
+    },
+    {
+      "code": "F2.S122.P3",
+      "hours": 4.0,
+      "title": "Maquina protection-state",
+      "line": "Linha 6 — OEM",
+      "origin": "cronograma 05/11",
+      "session": "F2.S122",
+      "plan_start": "2026-12-18 10:30",
+      "plan_end": "2026-12-21 08:30",
+      "pieces": [
+        {
+          "begin": "2026-12-18 10:30",
+          "end": "2026-12-18 12:30"
+        },
+        {
+          "begin": "2026-12-18 13:00",
+          "end": "2026-12-18 14:00"
+        },
+        {
+          "begin": "2026-12-21 07:30",
+          "end": "2026-12-21 08:30"
+        }
+      ]
+    },
+    {
+      "code": "F2.S122.P5",
+      "hours": 3.0,
+      "title": "UI multi-OEM apos state",
+      "line": "Linha 6 — OEM",
+      "origin": "cronograma 05/11",
+      "session": "F2.S122",
+      "plan_start": "2026-12-21 08:30",
+      "plan_end": "2026-12-21 11:30",
+      "pieces": [
+        {
+          "begin": "2026-12-21 08:30",
+          "end": "2026-12-21 11:30"
+        }
+      ]
+    },
+    {
+      "code": "F2.S123.P1",
+      "hours": 4.0,
+      "title": "Plugin FSI fail-loud",
+      "line": "Linha 6 — OEM",
+      "origin": "cronograma 05/11",
+      "session": "F2.S123",
+      "plan_start": "2026-12-21 11:30",
+      "plan_end": "2026-12-22 09:30",
+      "pieces": [
+        {
+          "begin": "2026-12-21 11:30",
+          "end": "2026-12-21 12:30"
+        },
+        {
+          "begin": "2026-12-21 13:00",
+          "end": "2026-12-21 14:00"
+        },
+        {
+          "begin": "2026-12-22 07:30",
+          "end": "2026-12-22 09:30"
+        }
+      ]
+    },
+    {
+      "code": "F2.S123.P2",
+      "hours": 4.0,
+      "title": "FGS / BG location / BOOT",
+      "line": "Linha 6 — OEM",
+      "origin": "cronograma 05/11",
+      "session": "F2.S123",
+      "plan_start": "2026-12-22 09:30",
+      "plan_end": "2026-12-22 14:00",
+      "pieces": [
+        {
+          "begin": "2026-12-22 09:30",
+          "end": "2026-12-22 12:30"
+        },
+        {
+          "begin": "2026-12-22 13:00",
+          "end": "2026-12-22 14:00"
+        }
+      ]
+    },
+    {
+      "code": "F2.S123.P3",
+      "hours": 3.0,
+      "title": "Heartbeat cobertura",
+      "line": "Linha 6 — OEM",
+      "origin": "cronograma 05/11",
+      "session": "F2.S123",
+      "plan_start": "2026-12-23 07:30",
+      "plan_end": "2026-12-23 10:30",
+      "pieces": [
+        {
+          "begin": "2026-12-23 07:30",
+          "end": "2026-12-23 10:30"
+        }
+      ]
+    },
+    {
+      "code": "F4.S20.P1",
+      "hours": 2.0,
+      "title": "Demo estendida: APK no portal",
+      "line": "Linha 8 — Demo",
+      "origin": "cronograma 05/11",
+      "session": "F4.S20",
+      "plan_start": "2026-12-23 10:30",
+      "plan_end": "2026-12-23 12:30",
+      "pieces": [
+        {
+          "begin": "2026-12-23 10:30",
+          "end": "2026-12-23 12:30"
+        }
+      ]
+    },
+    {
+      "code": "F4.S20.P2",
+      "hours": 2.0,
+      "title": "Demo estendida: elenco e chips",
+      "line": "Linha 8 — Demo",
+      "origin": "cronograma 05/11",
+      "session": "F4.S20",
+      "plan_start": "2026-12-23 12:30",
+      "plan_end": "2026-12-24 08:00",
+      "pieces": [
+        {
+          "begin": "2026-12-23 12:30",
+          "end": "2026-12-23 13:00"
+        },
+        {
+          "begin": "2026-12-23 15:00",
+          "end": "2026-12-23 16:00"
+        },
+        {
+          "begin": "2026-12-24 07:30",
+          "end": "2026-12-24 08:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S20.P3",
+      "hours": 3.0,
+      "title": "Demo estendida: dry-run",
+      "line": "Linha 8 — Demo",
+      "origin": "cronograma 05/11",
+      "session": "F4.S20",
+      "plan_start": "2026-12-24 08:00",
+      "plan_end": "2026-12-24 11:00",
+      "pieces": [
+        {
+          "begin": "2026-12-24 08:00",
+          "end": "2026-12-24 11:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S21.P1",
+      "hours": 3.0,
+      "title": "Demo: cadastro APK 2 contatos",
+      "line": "Linha 8 — Demo",
+      "origin": "cronograma 05/11",
+      "session": "F4.S21",
+      "plan_start": "2026-12-24 11:00",
+      "plan_end": "2026-12-28 08:00",
+      "pieces": [
+        {
+          "begin": "2026-12-24 11:00",
+          "end": "2026-12-24 12:30"
+        },
+        {
+          "begin": "2026-12-24 13:00",
+          "end": "2026-12-24 14:00"
+        },
+        {
+          "begin": "2026-12-28 07:30",
+          "end": "2026-12-28 08:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S21.P2",
+      "hours": 2.5,
+      "title": "Demo: camuflagem + contato",
+      "line": "Linha 8 — Demo",
+      "origin": "cronograma 05/11",
+      "session": "F4.S21",
+      "plan_start": "2026-12-28 08:00",
+      "plan_end": "2026-12-28 10:30",
+      "pieces": [
+        {
+          "begin": "2026-12-28 08:00",
+          "end": "2026-12-28 10:30"
+        }
+      ]
+    },
+    {
+      "code": "F4.S21.P3",
+      "hours": 4.0,
+      "title": "Demo: ciclo socorro+chat+camu",
+      "line": "Linha 8 — Demo",
+      "origin": "cronograma 05/11",
+      "session": "F4.S21",
+      "plan_start": "2026-12-28 10:30",
+      "plan_end": "2026-12-29 08:30",
+      "pieces": [
+        {
+          "begin": "2026-12-28 10:30",
+          "end": "2026-12-28 12:30"
+        },
+        {
+          "begin": "2026-12-28 13:00",
+          "end": "2026-12-28 14:00"
+        },
+        {
+          "begin": "2026-12-29 07:30",
+          "end": "2026-12-29 08:30"
+        }
+      ]
+    },
+    {
+      "code": "F4.S21.P4",
+      "hours": 2.0,
+      "title": "Demo: checklist 1-11",
+      "line": "Linha 8 — Demo",
+      "origin": "cronograma 05/11",
+      "session": "F4.S21",
+      "plan_start": "2026-12-29 08:30",
+      "plan_end": "2026-12-29 10:30",
+      "pieces": [
+        {
+          "begin": "2026-12-29 08:30",
+          "end": "2026-12-29 10:30"
+        }
+      ]
+    },
+    {
+      "code": "F4.S22.P1",
+      "hours": 2.0,
+      "title": "Portao OEM decisao",
+      "line": "Linha 8 — Demo",
+      "origin": "cronograma 05/11",
+      "session": "F4.S22",
+      "plan_start": "2026-12-29 10:30",
+      "plan_end": "2026-12-29 12:30",
+      "pieces": [
+        {
+          "begin": "2026-12-29 10:30",
+          "end": "2026-12-29 12:30"
+        }
+      ]
+    },
+    {
+      "code": "F4.S22.P2",
+      "hours": 1.5,
+      "title": "Registrar e encaminhar",
+      "line": "Linha 8 — Demo",
+      "origin": "cronograma 05/11",
+      "session": "F4.S22",
+      "plan_start": "2026-12-29 13:00",
+      "plan_end": "2026-12-30 08:00",
+      "pieces": [
+        {
+          "begin": "2026-12-29 13:00",
+          "end": "2026-12-29 14:00"
+        },
+        {
+          "begin": "2026-12-30 07:30",
+          "end": "2026-12-30 08:00"
+        }
+      ]
+    }
+  ]
+}
