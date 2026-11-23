@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
-import { canAccessCaregiversAdmin, getAdminBranch } from '../admin/permissions';
+import { canAccessAppReleasesAdmin, canAccessCaregiversAdmin, getAdminBranch } from '../admin/permissions';
 import { useCoverageCapabilities } from '../hooks/use-coverage-capabilities';
 import { isMaster as isMasterProfile } from '../lib/profile';
 
@@ -27,6 +27,7 @@ export function AdminMobileNav({ moreOpen, onToggleMore, onCloseMore }: AdminMob
   const showActiveOps = caps.portal.activeManagement;
   const showFullPortal = caps.portal.full;
   const showHealth = caps.health;
+  const showReleasesAdmin = canAccessAppReleasesAdmin(user);
 
   return (
     <>
@@ -97,9 +98,9 @@ export function AdminMobileNav({ moreOpen, onToggleMore, onCloseMore }: AdminMob
                 Relatórios
               </NavLink>
             ) : null}
-            {showFullPortal ? (
+            {showReleasesAdmin ? (
               <NavLink to="/admin/distribuicao" className={drawerLinkClass} onClick={onCloseMore}>
-                Gestão de releases
+                Gestão de Releases
               </NavLink>
             ) : null}
             <NavLink to="/portal/app" className={drawerLinkClass} onClick={onCloseMore}>

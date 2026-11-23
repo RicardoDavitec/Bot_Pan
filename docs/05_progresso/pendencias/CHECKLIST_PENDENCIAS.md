@@ -48,6 +48,7 @@
 | PEND-20261118-002 | [ ] | infra+docs | 2026-11-18 09:08 | — | Rollout flags e rollback contingencia (ex-F2.S44) |
 | PEND-20261118-003 | [ ] | web+pwa | 2026-11-18 09:08 | — | Modo cuidador na PWA (ex-F2.S110, fora do MVP) |
 | PEND-20261118-004 | [x] | docs+geral | 2026-11-18 09:08 | 2026-11-18 09:40 | Criar plano de teste geral (absorve UAT sem retorno) |
+| PEND-20261118-005 | [x] | web+admin | 2026-11-18 16:00 | 2026-11-23 08:50 | Restaurar Gestao de Releases no menu (fora de portal.full) |
 
 ## Pendências
 
@@ -503,6 +504,16 @@
   Evidência: Linha 12 `planos_ativos/teste_geral_homologacao-18_11_26-09_36.md` + anexo `TG_checklist_homologacao-18_11_26.md`; F4.S1 L9 absorvida por F4.S50.
   Refs: `INVENTARIO_UAT_PARA_PLANO_TESTE_GERAL_2026-11-18.md`; `PRECONDICOES_ARQUIVO_LINHAS_2026-11-18.md`
   <!-- glpi: plan_start="2026-11-18 09:08" plan_end="2026-12-05 18:00" real_end="2026-11-18 09:40" -->
+
+- [x] **PEND-20261118-005** Restaurar Gestao de Releases no menu (fora de portal.full)
+  Módulo: `web+admin`
+  Inserido em: `2026-11-18 16:00`
+  Corrigido em: `2026-11-23 08:50`
+  Contexto: Apos o gate de capabilities (N1–N4), o item **Distribuicao** / Gestao de Releases no menu admin ficou sob `caps.portal.full` (`admin-layout.tsx`). Em N1/N2 o ADMIN_MASTER deixa de ver o upload de APK no painel, embora a API `POST /admin/app-releases` continue existindo. Pedido PO 18/11/2026: restaurar o caminho de publicacao de APK independente do teto de portal.
+  Critério: ADMIN_MASTER (e OPERADOR se ja previsto) ve e usa `/admin/distribuicao` mesmo com `portal.full=false`; demais itens do portal completo continuam sob o gate; fail-closed para roles sem permissao de release.
+  Evidência: `canAccessAppReleasesAdmin` (MASTER/OPERADOR) em `permissions.ts`; menu desktop/mobile usa essa regra, nao `portal.full`. Relatorios continuam sob `portal.full`.
+  Refs: `apps/web/src/layouts/admin-layout.tsx`; `admin-mobile-nav.tsx`; `apps/backend/src/app-releases/app-releases.controller.ts`; Linha 11
+  <!-- glpi: plan_start="2026-11-18 16:00" plan_end="2026-11-25 18:00" real_end="2026-11-23 08:50" -->
 
 ## Histórico (concluídas)
 

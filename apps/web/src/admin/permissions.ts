@@ -40,6 +40,11 @@ export function canAccessGlobalConfig(actor: AuthUser | null | undefined): boole
   return isMaster(actor);
 }
 
+/** Upload/gestão de releases (API: OPERADOR + ADMIN_MASTER); independente de portal.full. */
+export function canAccessAppReleasesAdmin(actor: AuthUser | null | undefined): boolean {
+  return isMaster(actor) || isOperador(actor);
+}
+
 export function canAccessCaregiversAdmin(actor: AuthUser | null | undefined): boolean {
   const branch = adminBranch(actor);
   return branch === 'MASTER' || branch === 'HEALTH' || branch === 'BOTH';

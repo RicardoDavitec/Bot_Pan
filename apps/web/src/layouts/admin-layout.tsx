@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
-import { canAccessCaregiversAdmin, canAccessGlobalConfig, getAdminBranch } from '../admin/permissions';
+import {
+  canAccessAppReleasesAdmin,
+  canAccessCaregiversAdmin,
+  canAccessGlobalConfig,
+  getAdminBranch,
+} from '../admin/permissions';
 import { adminBranchLabel } from '../lib/operator-profiles';
 import { setupEmergencyAlarmUnlock } from '../admin/emergency-alarm';
 import { useBreakpoint } from '../hooks/use-breakpoint';
@@ -54,6 +59,7 @@ export function AdminLayout() {
   const showFullPortal = caps.portal.full;
   const showHealth = caps.health;
   const showSamu = caps.samu;
+  const showReleasesAdmin = canAccessAppReleasesAdmin(user);
 
   useEffect(() => setupEmergencyAlarmUnlock(), []);
   useEffect(() => {
@@ -146,7 +152,7 @@ export function AdminLayout() {
               ) : null}
 
               <NavGroup label="Distribuição" defaultOpen>
-                {showFullPortal ? (
+                {showReleasesAdmin ? (
                   <NavLink to="/admin/distribuicao" className={navClass}>
                     Gestão de Releases
                   </NavLink>
