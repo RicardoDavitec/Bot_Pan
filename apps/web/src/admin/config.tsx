@@ -68,7 +68,25 @@ type SmsChannelStatus = {
   legacyTwilio?: boolean;
 };
 
-function smsProbeMessage(body: { ok?: boolean; error?: string; httpStatus?: number }) {
+type SmsProbeStep = {
+  id?: string;
+  status?: 'pass' | 'fail' | 'warn';
+  message?: string;
+  ms?: number;
+  httpStatus?: number;
+};
+
+type SmsProbeBody = {
+  ok?: boolean;
+  error?: string;
+  httpStatus?: number;
+  summary?: string;
+  checkedUrl?: string | null;
+  steps?: SmsProbeStep[];
+};
+
+function smsProbeMessage(body: SmsProbeBody) {
+  if (typeof body.summary === 'string' && body.summary.trim()) return body.summary;
   if (body.ok) return 'O celular respondeu. O canal do chip está alcançável.';
   if (body.error === 'sms_device_url_invalid') return 'Informe a URL do celular com http ou https, sem usuário e senha no endereço.';
   if (body.error === 'sms_device_unreachable') return 'Não foi possível alcançar o celular. Confira o Wi-Fi, a porta e se o aplicativo está em modo servidor.';
@@ -77,6 +95,12 @@ function smsProbeMessage(body: { ok?: boolean; error?: string; httpStatus?: numb
   if (body.httpStatus === 401 || body.error === 'sms_device_http_401') return 'O celular recusou o usuário ou a senha.';
   if (body.httpStatus === 500 || body.error === 'sms_device_http_500') return 'O celular respondeu, mas o teste de saúde dele falhou porque o aparelho está sem internet. O SMS do chip não depende disso.';
   return 'Não foi possível testar o celular.';
+}
+
+function smsProbeStepLabel(status?: SmsProbeStep['status']) {
+  if (status === 'pass') return 'OK';
+  if (status === 'warn') return 'Aviso';
+  return 'Falha';
 }
 
 function BoolCheck({
@@ -117,6 +141,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
   const [error, setError] = useState<string | null>(null);
   const [smsStatus, setSmsStatus] = useState<SmsChannelStatus | null>(null);
   const [smsNotice, setSmsNotice] = useState<string | null>(null);
+  const [smsProbeSteps, setSmsProbeSteps] = useState<SmsProbeStep[]>([]);
   const [probingSms, setProbingSms] = useState(false);
   const [testTo, setTestTo] = useState('');
   const [testingSms, setTestingSms] = useState(false);
@@ -210,6 +235,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
   async function probeSms() {
     setProbingSms(true);
     setSmsNotice(null);
+    setSmsProbeSteps([]);
     try {
       const res = await fetch('/api/admin/config/sms/probe', {
         method: 'POST',
@@ -224,10 +250,12 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           password: settings.smsDevicePassword ?? '',
         }),
       });
-      const body = await res.json().catch(() => ({ ok: false }));
+      const body = (await res.json().catch(() => ({ ok: false }))) as SmsProbeBody;
       setSmsNotice(smsProbeMessage(body));
+      setSmsProbeSteps(Array.isArray(body.steps) ? body.steps : []);
     } catch (e) {
       setSmsNotice(String(e));
+      setSmsProbeSteps([]);
     } finally {
       setProbingSms(false);
     }
@@ -236,6 +264,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
   async function sendTestSms() {
     setTestingSms(true);
     setSmsNotice(null);
+    setSmsProbeSteps([]);
     try {
       const res = await fetch('/api/admin/config/sms/test', {
         method: 'POST',
@@ -403,13 +432,30 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
             checked={settings.smsTwilioFallbackEnabled === true}
             onChange={(on) => updateField('smsTwilioFallbackEnabled', on)}
           />
-          {smsNotice && <p className="muted small">{smsNotice}</p>}
+          {smsNotice && (
+            <div
+              className={smsProbeSteps.some((s) => s.status === 'fail') ? 'alert alert-error' : 'alert'}
+              style={{ marginBottom: 12 }}
+            >
+              <p style={{ margin: 0 }}>{smsNotice}</p>
+              {smsProbeSteps.length > 0 ? (
+                <ul className="muted small" style={{ margin: '8px 0 0', paddingLeft: 18 }}>
+                  {smsProbeSteps.map((step, idx) => (
+                    <li key={`${step.id ?? 'step'}-${idx}`} style={{ marginBottom: 4 }}>
+                      <strong>{smsProbeStepLabel(step.status)}</strong>
+                      {step.id ? ` (${step.id})` : ''}: {step.message || '—'}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          )}
           <div className="row">
             <button className="btn btn-primary" onClick={save} disabled={saving} type="button">
               {saving ? 'Salvando...' : 'Salvar configurações'}
             </button>
             <button className="btn btn-sm btn-ghost" type="button" onClick={() => void probeSms()} disabled={probingSms}>
-              {probingSms ? 'Testando...' : 'Testar conexão com o celular'}
+              {probingSms ? 'Diagnosticando...' : 'Testar conexão com o celular'}
             </button>
           </div>
           <label>

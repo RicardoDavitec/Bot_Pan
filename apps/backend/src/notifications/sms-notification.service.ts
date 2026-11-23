@@ -2,7 +2,7 @@ import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigAdminService, type AppSettings } from '../admin/config.service';
 import { mergeAppSettings } from '../admin/app-settings.types';
 import { normalizePhoneForTwilio } from '../common/phone.util';
-import { deviceGatewayUrl, probeDeviceGateway, sendDeviceSms } from './sms-device-gateway';
+import { diagnoseDeviceGateway, deviceGatewayUrl, sendDeviceSms } from './sms-device-gateway';
 
 type SmsSendResult = {
   ok: boolean;
@@ -121,9 +121,7 @@ export class SmsNotificationService {
     const baseUrl = input?.baseUrl?.trim() || device.baseUrl;
     const username = input?.username?.trim() ? input.username.trim() : device.username;
     const password = input?.password?.trim() ? input.password : device.password;
-    const result = await probeDeviceGateway({ baseUrl, username, password });
-    if (!result.ok) return { ok: false as const, error: result.error, httpStatus: result.httpStatus };
-    return { ok: true as const };
+    return diagnoseDeviceGateway({ baseUrl, username, password });
   }
 
   async sendTest(to: string): Promise<SmsSendResult> {

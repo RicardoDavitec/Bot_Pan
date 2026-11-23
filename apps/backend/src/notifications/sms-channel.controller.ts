@@ -22,7 +22,9 @@ export class SmsChannelController {
 
   @Post('probe')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Testa o servidor de SMS no celular conferindo usuario e senha' })
+  @ApiOperation({
+    summary: 'Diagnostica o servidor de SMS no celular (URL, /health e usuario/senha) e devolve as falhas por etapa',
+  })
   probe(@Body() dto: SmsProbeDto) {
     return this.sms.probeDevice(dto);
   }

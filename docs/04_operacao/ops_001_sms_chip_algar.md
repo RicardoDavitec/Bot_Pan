@@ -12,9 +12,11 @@ classificacao: restrito
 
 Os elementos de código e a regra de escolha do canal estão em [ARQ-002](../02_arquitetura/arq_002_canal_sms_chip_algar.md).
 
+> **Paliativo:** este runbook descreve o celular de consumo + USB + PC hospedeiro. Não é a arquitetura estável de missão crítica. O destino profissional (gateway SMS 4G IP Dual SIM, nobreak, webhook, failover e contingência nuvem) está em [ARQ-002 §12](../02_arquitetura/arq_002_canal_sms_chip_algar.md#12-arquitetura-alvo-profissional-gateway-sms-4g-ip).
+
 ## Quando usar
 
-Use este runbook para instalar o servidor de SMS no celular com chip Algar, ligá-lo ao painel e conferir usuário e senha. Também vale quando o teste de conexão deixa de alcançar o celular depois de um reconecte do cabo, após reboot do PC/celular, ou para instalar a automação de reconexão USB (`adb forward`).
+Use este runbook **enquanto o paliativo estiver ativo**: instalar o servidor de SMS no celular com chip Algar, ligá-lo ao painel e conferir usuário e senha. Também vale quando o teste de conexão deixa de alcançar o celular depois de um reconecte do cabo, após reboot do PC/celular, ou para instalar a automação de reconexão USB (`adb forward`).
 
 ## Pré-requisitos
 
@@ -22,7 +24,7 @@ Use este runbook para instalar o servidor de SMS no celular com chip Algar, lig�
 - Aplicativo **SMS Gateway** v1.78.3, pacote `me.capcom.smsgateway`, arquivo `app-release.apk`. Não usar `app-insecure.apk` nem o pacote `.aab`. O arquivo fica em `apps/android-sms-gateway/` nesta estação e não entra no Git. Origem: [release v1.78.3](https://github.com/capcom6/android-sms-gateway/releases/tag/v1.78.3).
 - `adb` do Android SDK no Windows. Nesta estação o executável é `/mnt/c/android-sdk/platform-tools/adb.exe`. O WSL não tem `adb` no `PATH`.
 - Painel em **Configurações do Sistema**, cartão **Canal de SMS**, com papel `OPERADOR` ou `ADMIN_MASTER`.
-- Para o servidor `172.21.31.167` alcançar o celular enquanto ele estiver neste computador: cabo USB, encaminhamento `adb` da porta 8080 e redirecionamento dessa porta no IP de escritório `172.21.200.50`. O firewall deste computador aceita TCP 8080 só a partir de `172.21.31.167`.
+- Para o servidor `172.21.31.167` alcançar o celular enquanto ele estiver neste computador: cabo USB, encaminhamento `adb` da porta 8080 e `portproxy` dessa porta no **IP IPv4 atual** da estação (ex.: `172.21.200.54`). O firewall deste computador aceita TCP 8080 só a partir de `172.21.31.167`.
 
 A senha do aplicativo não entra neste runbook. Ela aparece em **Ajustes → Local Server** no celular. A cópia local, fora do Git, está em `~/.secrets/sms-chip-algar.env`.
 
@@ -45,17 +47,19 @@ Abra o SMS Gateway. Deixe **Cloud server** desligado. Ligue só **Local server**
 
 Em **Ajustes → Local Server** o usuário desta instalação é `sms`. A senha é a da mesma tela. O chip Algar está no **SIM 1**.
 
-O endereço que o aplicativo mostra no Wi-Fi do hotspot (`192.168.137.x`) não responde para o servidor. Enquanto o celular estiver neste computador, a URL do painel é:
+O endereço que o aplicativo mostra no Wi-Fi do hotspot (`192.168.137.x`) não responde para o servidor. Enquanto o celular estiver neste computador, a URL do painel é o **IP IPv4 atual da placa Ethernet desta estação** na porta 8080 (não o IP do hotspot).
+
+Exemplo validado nesta estação (o endereço DHCP pode mudar — confira com `ipconfig` no Windows):
 
 ```text
-http://172.21.200.50:8080
+http://172.21.200.54:8080
 ```
 
-Sem `/message` e sem usuário na URL.
+Sem `/message` e sem usuário na URL. Se o teste do painel der “não respondeu a tempo” e `http://127.0.0.1:8080/health` no PC responder 200, quase sempre a URL do painel ou o `portproxy` ainda apontam para um IP antigo.
 
 ### 3. Abrir o caminho até o servidor
 
-O encaminhamento USB some quando o celular reconecta ou o `adbd` reinicia. O `portproxy` do Windows (`172.21.200.50:8080` → `127.0.0.1:8080`) e a regra de firewall **BotPan SMS Gateway** (entrada TCP 8080 só de `172.21.31.167`) persistem; o que cai é só o `adb forward`.
+O encaminhamento USB some quando o celular reconecta ou o `adbd` reinicia. O `portproxy` do Windows (IP atual da estação `:8080` → `127.0.0.1:8080`) e a regra de firewall **BotPan SMS Gateway** (entrada TCP 8080 só de `172.21.31.167`) costumam persistir, mas o **listenaddress do portproxy precisa acompanhar o IP DHCP** da placa Ethernet. O que cai com frequência é o `adb forward`; o que quebrou em 23/11/2026 foi IP antigo `.50` no portproxy/painel enquanto a estação já estava em `.54`.
 
 #### 3.1 Manual (emergência)
 
@@ -63,19 +67,27 @@ O encaminhamento USB some quando o celular reconecta ou o `adbd` reinicia. O `po
 /mnt/c/android-sdk/platform-tools/adb.exe forward tcp:8080 tcp:8080
 ```
 
-No próprio computador (PowerShell Windows), `http://127.0.0.1:8080/health` e `http://172.21.200.50:8080/health` precisam responder. Código 200 ou 500 indicam que o aplicativo atendeu. Tempo esgotado indica que o encaminhamento caiu. O 500 desse `/health` ocorre quando o aparelho está sem internet validada e não prova a senha.
+No próprio computador (PowerShell Windows), `http://127.0.0.1:8080/health` e `http://<IP-atual>:8080/health` precisam responder. Código 200 ou 500 indicam que o aplicativo atendeu. Tempo esgotado em `127.0.0.1` indica encaminhamento USB ou Local Server parado; tempo esgotado só no IP da estação indica `portproxy`/IP desatualizado. O 500 desse `/health` ocorre quando o aparelho está sem internet validada e não prova a senha.
+
+Para recriar o portproxy no IP atual (PowerShell Admin):
+
+```powershell
+$ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -like '172.21.200.*' }).IPAddress | Select-Object -First 1
+netsh interface portproxy delete v4tov4 listenaddress=$ip listenport=8080
+netsh interface portproxy add v4tov4 listenaddress=$ip listenport=8080 connectaddress=127.0.0.1 connectport=8080
+```
 
 #### 3.2 Automático (parte do funcionamento contínuo)
 
-Enquanto o chip Algar depender deste computador hospedeiro, a **reconexão automática do caminho USB** é parte do funcionamento do servidor SMS — não um extra. Sem o `adb forward`, o backend em `172.21.31.167` não alcança `http://172.21.200.50:8080`.
+Enquanto o chip Algar depender deste computador hospedeiro, a **reconexão automática do caminho USB** é parte do funcionamento do servidor SMS — não um extra. Sem o `adb forward` (e URL/`portproxy` no IP atual), o backend em `172.21.31.167` não alcança o gateway.
 
 | Camada | Persiste após reboot? | Quem restabelece |
 |---|---|---|
 | App SMS Gateway — Local Server :8080 | Não (precisa Start service / política de bateria) | Operador no celular |
 | `adb forward tcp:8080` | Não | Watchdog Windows (tarefa agendada) |
-| `portproxy` `172.21.200.50:8080` → `127.0.0.1:8080` | Sim | Já configurado nesta estação |
+| `portproxy` `<IP-atual>:8080` → `127.0.0.1:8080` | Parcial (quebra se o DHCP mudar o IP) | Recriar no IP atual; atualizar URL no painel |
 | Firewall **BotPan SMS Gateway** | Sim | Já configurado nesta estação |
-| URL no painel `http://172.21.200.50:8080` | Sim | Cartão Canal de SMS |
+| URL no painel `http://<IP-atual>:8080` | Sim (se mantida alinhada ao IP) | Cartão Canal de SMS |
 
 Scripts no repositório:
 
@@ -134,7 +146,7 @@ No cartão **Canal de SMS**:
 |---|---|
 | Canal padrão | Chip Algar no celular |
 | Enviar pelo celular com o chip Algar | marcado |
-| URL do servidor no celular | `http://172.21.200.50:8080` |
+| URL do servidor no celular | IP atual da estação, ex. `http://172.21.200.54:8080` |
 | Usuário | `sms` |
 | Senha | a da tela Local Server, conferida com **Exibir senha** |
 | Operadora do chip | Algar Telecom |
@@ -148,15 +160,17 @@ Senha em branco num salvamento seguinte não apaga a anterior. Para trocar, digi
 
 ### 5. Testar
 
-**Testar conexão com o celular** chama `GET /devices` com o usuário e a senha. Senha vazia no formulário usa a já gravada.
+**Testar conexão com o celular** roda um **diagnóstico em etapas no servidor** Bot_Pan (não no navegador): (1) valida a URL, (2) `GET /health`, (3) `GET /devices` com usuário e senha. O painel mostra o resumo e a lista OK/Aviso/Falha de cada etapa. Senha vazia no formulário usa a já gravada.
 
-| Resposta no painel | Significado |
+| Resposta / etapa | Significado |
 |---|---|
-| Conexão aceita | Usuário e senha conferem e o celular respondeu |
-| O celular recusou o usuário ou a senha | 401 ou 403. A primeira letra da senha desta instalação é **I maiúsculo**, não L minúsculo |
-| O celular não respondeu a tempo | Encaminhamento USB, cabo ou URL |
-| Não foi possível alcançar o celular | Porta, aplicativo parado ou rede |
-| O endereço respondeu, mas não é o servidor de SMS esperado | O caminho não é o SMS Gateway |
+| Conexão aceita (url+health+auth OK) | Rede alcançável e credenciais válidas |
+| Falha em `auth` (401/403) | Usuário ou senha. A primeira letra da senha desta instalação é **I maiúsculo**, não L minúsculo |
+| Falha em `health` por tempo esgotado | IP DHCP antigo na URL/`portproxy`, USB/`adb forward`, Local Server ou firewall |
+| Falha em `health` inalcançável | Porta, aplicativo parado ou rede entre `172.21.31.167` e a estação |
+| Falha em `url` | URL vazia/inválida ou com usuário na URL |
+| `/health` 500 (aviso) | Aparelho sem internet validada; o SMS do chip não depende disso |
+| Endereço não é o SMS Gateway | 404 em `/health` ou `/devices` |
 
 **Enviar SMS de teste** usa a configuração já gravada. Informe um celular brasileiro com DDD. No aplicativo, a aba **MESSAGES** mostra o item. Sucesso pelo chip não cita a Twilio.
 

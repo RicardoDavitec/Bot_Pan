@@ -3,22 +3,26 @@ id: ARQ-002
 tipo: arquitetura
 titulo: Canal de SMS pelo chip Algar
 status: rascunho
-versao: 0.1.1
+versao: 0.2.0
 data: 2026-11-23
 autor: Ricardo
 classificacao: interno
 ---
 # Canal de SMS pelo chip Algar
 
-Instalação do aplicativo, uso no painel e o caminho de rede desta estação estão no runbook [OPS-001](../04_operacao/ops_001_sms_chip_algar.md).
+Instalação paliativa do aplicativo no celular, uso no painel e o caminho de rede desta estação estão no runbook [OPS-001](../04_operacao/ops_001_sms_chip_algar.md). A arquitetura-alvo estável (gateway SMS 4G IP) está na [§12](#12-arquitetura-alvo-profissional-gateway-sms-4g-ip).
 
 ## 1. Introdução e metas
 
-O SMS de produto sai pelo chip Algar Telecom instalado num celular que executa o servidor local SMS Gateway. A Twilio permanece alternativa. O destinatário vê o número do chip, não um remetente da Twilio.
+**Estado atual (paliativo):** o SMS de produto sai pelo chip Algar Telecom instalado num **celular de consumo** que executa o servidor local SMS Gateway, dependente de cabo USB, estação Windows hospedeira, `adb forward` e hotspot. A Twilio permanece alternativa em nuvem. O destinatário vê o número do chip, não um remetente da Twilio.
 
-O teste de conexão do painel, em 13/11/2026, aceitou o usuário e a senha desse servidor local. O envio de um SMS real para um aparelho de destino fica como verificação seguinte do runbook.
+Esse uso do celular como base de sustentação do servidor SMS é **apenas paliativo**: serve para homologar o canal e operar volume baixo enquanto não há appliance dedicado. Não é o desenho profissional nem o padrão de alta disponibilidade deste projeto (saúde + botão do pânico).
 
-Pedido direto, fora do checklist da auditoria corretiva. Não há pacote `F#.S#.P#` novo. O próximo item da linha vigente continua **F2.S3.P8**.
+**Meta de produto:** alta disponibilidade, entrega e recebimento confiáveis (dupla via), zero travamento por dependência de PC/USB, com melhor custo-benefício para **menos de 50 SMS/dia** — prioridade em resiliência, não em disparo em massa.
+
+O teste de conexão do painel, em 13/11/2026, aceitou o usuário e a senha do servidor local no celular. O envio de um SMS real para um aparelho de destino fica como verificação seguinte do runbook paliativo.
+
+Pedido direto, fora do checklist da auditoria corretiva. Não há pacote `F#.S#.P#` novo nesta entrega paliativa. A migração para gateway 4G IP deve entrar como item de plano/pendência quando o PO autorizar aquisição.
 
 ## 2. Restrições
 
@@ -31,9 +35,9 @@ Pedido direto, fora do checklist da auditoria corretiva. Não há pacote `F#.S#.
 
 ## 3. Contexto e escopo
 
-Entram o roteamento de SMS, a configuração gravada em `AppSetting`, o cartão **Canal de SMS** do painel e o cliente HTTP do servidor local no celular.
+Entram o roteamento de SMS, a configuração gravada em `AppSetting`, o cartão **Canal de SMS** do painel, o cliente HTTP do servidor local no celular (paliativo) e a **orientação de arquitetura-alvo** para gateway SMS GSM/4G dedicado baseado em rede IP (§12).
 
-Ficam de fora a compra de saldo do chip, a contratação da Twilio e a escolha de uma rede permanente em que o servidor alcance o celular sem o computador hospedeiro.
+Ficam de fora, neste documento, a compra efetiva do hardware, a contratação comercial das linhas M2M e o runbook de rack do appliance (quando adquiridos, ganham OPS próprio). A Twilio em nuvem permanece contingência documentada.
 
 ## 4. Estratégia da solução
 
@@ -100,9 +104,11 @@ O teste de conexão manda a URL, o usuário e a senha do formulário. Senha vazi
 
 `GET /health` do Bot_Pan passa a expor `sms.ready`, `sms.primary` (`device` ou `twilio`), `sms.deviceReady`, `sms.twilioReady`, `sms.twilioFallback` e `sms.legacyTwilio`. `deviceReady` significa URL válida e canal ligado. Não significa que a senha foi aceita.
 
-## 7. Visão de implantação
+## 7. Visão de implantação (paliativa atual)
 
-O backend em Docker no servidor `172.21.31.167` chama a URL gravada no painel. Nesta estação o celular está no cabo USB e no hotspot do computador, então o servidor não alcança o IP do Wi-Fi do aparelho. O caminho em uso é o redirecionamento descrito no [OPS-001](../04_operacao/ops_001_sms_chip_algar.md): porta 8080 de `172.21.200.50` até o aplicativo. A reconexão automática do `adb forward` após queda ou reboot do caminho USB faz parte desse funcionamento contínuo (watchdog Windows no OPS-001 §3.2).
+O backend em Docker no servidor `172.21.31.167` chama a URL gravada no painel. **Enquanto o paliativo estiver ativo**, o celular fica no cabo USB e no hotspot do computador hospedeiro; o servidor não alcança o IP do Wi-Fi do aparelho. O caminho em uso é o redirecionamento do [OPS-001](../04_operacao/ops_001_sms_chip_algar.md): porta 8080 no **IP atual da estação Windows** (ex.: `172.21.200.54`) até o aplicativo. A reconexão automática do `adb forward` (watchdog Windows, OPS-001 §3.2) mitiga quedas USB; se o DHCP mudar o IP, é preciso realinhar `portproxy` e a URL do painel. Isso **não** transforma o celular em solução estável de missão crítica.
+
+A implantação profissional (gateway 4G IP na mesma rede/nobreak do Linux) substitui esse caminho; ver §12.
 
 A configuração fica na tabela de `AppSetting`, uma chave por linha. Não há migração de schema: os valores são JSON nas chaves já existentes do mecanismo de configuração.
 
@@ -128,10 +134,11 @@ Papéis `OPERADOR` e `ADMIN_MASTER` operam status, teste de conexão e SMS de te
 
 Não há ADR próprio. As decisões desta entrega:
 
-- Chip como padrão e Twilio como alternativa.
+- Chip (canal `device`) como padrão e Twilio como alternativa/contingência em nuvem.
 - Teste de conexão em `GET /devices`, com senha, em vez de `GET /health`.
 - Senha fora do Git e fora da resposta do painel.
-- Enquanto o celular estiver neste computador, a URL do painel é o IP de escritório do computador, não o IP do hotspot.
+- Enquanto o paliativo estiver ativo e o celular neste computador, a URL do painel é o IP IPv4 atual da estação Windows na porta 8080 (ex.: `172.21.200.54:8080`), não o IP do hotspot.
+- **Celular + USB + PC hospedeiro = paliativo explícito.** Destino estável: gateway SMS GSM/4G IP Dual SIM (§12), com Twilio (ou equivalente) como rota de contingência em nuvem.
 
 ## 10. Requisitos de qualidade
 
@@ -141,18 +148,88 @@ O operador precisa distinguir senha recusada, celular inalcançável e canal aus
 
 | Risco | Probabilidade | Impacto | Mitigação |
 |---|---|---|---|
+| Celular de consumo como host permanente do SMS | Alta | Alto | Tratar como paliativo; migrar para gateway 4G IP Dual SIM (§12) |
 | O encaminhamento USB cai quando o celular reconecta | Alta | Alto | Watchdog Windows (`scripts/sms-gateway-adb-watchdog.ps1` + tarefa no logon); fallback manual no OPS-001 §3 |
 | Senha do painel diferente da tela do aplicativo | Alta | Alto | **Exibir senha** antes de salvar; o teste de conexão devolve 401 |
-| Hotspot sem rota até o servidor | Alta | Alto | URL `172.21.200.50:8080` enquanto o cabo estiver neste computador |
-| Filtro de intranet entre `172.21.31.167` e `172.21.200.50` na porta 8080 | Média | Alto | O teste de 13/11 chegou ao celular; um tempo esgotado novo aponta de novo para esse filtro |
-| Chip sem saldo, permissão de SMS ou SIM trocado | Média | Alto | Aba MESSAGES do aplicativo; SIM 1 |
+| Hotspot sem rota até o servidor | Alta | Alto | URL no IP Ethernet atual da estação enquanto o cabo estiver neste computador |
+| DHCP muda o IP da estação e a URL/`portproxy` ficam no endereço antigo | Alta | Alto | Conferir `ipconfig`; recriar portproxy; atualizar cartão Canal de SMS (incidente 23/11/2026: `.50` → `.54`) |
+| Filtro de intranet entre `172.21.31.167` e o IP da estação na porta 8080 | Média | Alto | O teste de 13/11 chegou ao celular; um tempo esgotado novo aponta de novo para esse filtro |
+| Chip pré-pago / saldo / cancelamento silencioso | Alta | Alto | No paliativo: monitorar saldo; no alvo: planos corporativos M2M pós-pagos (§12.3) |
+| Chip sem permissão de SMS ou SIM trocado | Média | Alto | Aba MESSAGES do aplicativo; SIM 1 |
 | `GET /health` do aplicativo em 500 sem internet | Média | Baixo | O teste do painel não usa mais esse caminho |
+| Desativação 2G/3G pelas operadoras | Alta | Alto | Gateway e chips em **4G**; evitar modem USB legado |
 
-## 12. Glossário
+## 12. Arquitetura-alvo profissional (gateway SMS 4G IP)
+
+Para esta aplicação crítica — **menos de 50 SMS/dia**, emergências de saúde e botão do pânico — a prioridade absoluta **não** é velocidade de disparo em massa, e sim **alta disponibilidade**, **recebimento garantido (dupla via)** e **zero travamento** por PC/USB/hotspot.
+
+**Melhor custo-benefício alinhado ao projeto:** gateway SMS GSM/4G dedicado baseado em rede IP (2 canais Dual SIM), alimentação redundante (nobreak), conectado ao servidor Linux via API HTTP (e SMPP se houver gerenciador de filas), complementarmente a uma rota de contingência em nuvem (Twilio ou equivalente já prevista no painel).
+
+Descarte modem USB “pendurado” no servidor como solução definitiva: fragilidade de driver, energia e isolamento inadequados para missão crítica.
+
+### 12.1 Hardware recomendado (foco em disponibilidade)
+
+| Item | Orientação |
+|---|---|
+| Appliance | Gateway SMS GSM/4G IP de **2 ou 4 portas** (não celular de consumo) |
+| Modelos de referência (cotação) | Dinstar (série UC2000-VE ou DWG2000E-4G), Yeastar (TG200) ou GoIP (versões 4G) — escolher por suporte local, garantia e API HTTP estável |
+| Por que 4G | Operadoras brasileiras desativam 2G/3G; 4G reduz risco de chip “sem serviço” no médio prazo |
+| Dual SIM | Duas operadoras distintas (ex.: Vivo + Claro ou TIM) para failover de rádio |
+| Antenas | Magnéticas com cabo extensor 3–5 m, fora do rack / perto de janela, uma por rádio quando o modelo exigir |
+| Energia | Gateway e switch de rede no **mesmo nobreak (UPS)** do servidor Linux `172.21.31.167` |
+
+### 12.2 Software no servidor Linux
+
+Com volume baixo, a comunicação deve ser simples, rápida e auditável — sem stack pesada de marketing SMS.
+
+```mermaid
+flowchart LR
+  APP["Bot_Pan NestJS"] -->|"HTTP POST envio"| GW["Gateway SMS 4G IP Dual SIM"]
+  GW -->|"Webhook SMS recebido"| APP
+  APP -->|"contingencia"| CLOUD["Twilio / nuvem"]
+  GW --> SIM1["SIM operadora A"]
+  GW --> SIM2["SIM operadora B"]
+  OPT["Jasmin SMS Gateway opcional"] -.->|"SMPP"| GW
+  APP -.-> OPT
+```
+
+| Fluxo | Desenho |
+|---|---|
+| Envio (Linux → usuário) | A aplicação dispara `HTTP POST` (REST) ao **IP local** do gateway: destino, texto e canal/SIM (operadora) |
+| Recebimento (usuário → Linux) | Gateway encaminha todo SMS recebido por **webhook (HTTP callback)** a um endpoint autenticado do Bot_Pan (confirmações, respostas, instalação) |
+| Filas / retentativa (opcional) | [Jasmin SMS Gateway](https://docs.jasminsms.com/) (leve, Python/Twisted) entre a aplicação e o appliance via **SMPP**, se houver necessidade formal de fila e retry além do que o NestJS já faz |
+| Contingência nuvem | Manter Twilio (ou equivalente) como rota quando o appliance ou as duas operadoras falharem — alinhado ao flag já existente de fallback no painel |
+
+O contrato HTTP atual (`sms-device-gateway.ts` → `POST /message`, probe em `/devices`) é o molde do paliativo. Na migração, preferir **adaptar o adapter** para a API do appliance escolhido (mesmo cartão **Canal de SMS**), em vez de acoplar o domínio ao app Android.
+
+### 12.3 Regras de ouro (saúde / pânico)
+
+1. **Planos corporativos pós-pagos (M2M ou voz/dados empresarial)** — nunca pré-pago comum (expiração de crédito ou cancelamento silencioso). Débito automático; bloquear serviços de terceiros na linha.
+2. **Health check ativo (auto-teste)** — cron no Linux: SMS diário (ex.: 08:00) do Chip 1 → Chip 2 e vice-versa; se o webhook não confirmar em **60 s**, alerta crítico para TI.
+3. **Failover automático entre operadoras** — erro de rede/rádio no Chip 1 → retentativa imediata no Chip 2 no código Linux; só então contingência nuvem, se autorizada.
+4. **Rede IP estável** — gateway na mesma LAN/VLAN do servidor; sem USB, sem PC intermediário, sem hotspot de estação de trabalho.
+5. **Observabilidade** — correlacionar `providerMessageId`, SIM usado, falha de rádio e fallback no mesmo rastro do evento de pânico (já iniciado com `smsChannel` / `fallbackFrom`).
+
+### 12.4 Critérios de escolha e instalação (custo-benefício)
+
+Ordem sugerida de decisão do PO/infra:
+
+1. Confirmar volume (menos de 50 SMS/dia) e necessidade de **MO (mobile originated)** via webhook.
+2. Cotar appliance **2 canais 4G** com API HTTP documentada e suporte no Brasil; 4 portas só se houver previsão de mais linhas.
+3. Contratar **duas** linhas M2M pós-pagas em operadoras distintas + nobreak compartilhado com o servidor.
+4. Instalar antenas, IP fixo interno, firewall só do servidor Bot_Pan → gateway e gateway → webhook Bot_Pan.
+5. Implementar adapter + health check cruzado + failover SIM; validar no painel (probe/teste) e em UAT de emergência.
+6. Desativar o paliativo (celular/USB/watchdog) e atualizar OPS-001 / este ARQ com o runbook do appliance.
+
+Até o item 6, o OPS-001 permanece o procedimento oficial do **paliativo**.
+
+## 13. Glossário
 
 | Termo | Sentido aqui |
 |---|---|
-| SMS Gateway | Aplicativo Android `me.capcom.smsgateway`, servidor local na porta 8080 |
-| Chip | Canal `device`, SIM Algar |
-| Fallback | Twilio usada só depois da falha do chip, se o painel autorizar |
+| SMS Gateway (paliativo) | Aplicativo Android `me.capcom.smsgateway`, servidor local na porta 8080 no celular |
+| Gateway SMS 4G IP | Appliance dedicado GSM/4G com Ethernet/IP, Dual SIM, API HTTP/SMPP — arquitetura-alvo |
+| Chip | Canal `device` / SIM (Algar no paliativo; M2M Dual SIM no alvo) |
+| Fallback | Twilio (nuvem) depois da falha do canal local, se o painel autorizar; no alvo, também failover entre SIMs antes da nuvem |
 | Legado Twilio | URL do chip vazia e Twilio já ligada no servidor |
+| Dupla via | Envio (MT) e recebimento (MO) de SMS com confirmação auditável |
