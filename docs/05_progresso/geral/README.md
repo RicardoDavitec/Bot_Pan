@@ -19,6 +19,7 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 
 | Data | Arquivo |
 |------|---------|
+| 2026-11-23 | [`SESSAO_2026-11-23_f3_s20_chat_pend.md`](SESSAO_2026-11-23_f3_s20_chat_pend.md) · F3.S20.P1 `[x]` · P2 `[t]` · PEND-001/002 |
 | 2026-11-18 | [`SESSAO_2026-11-18_f2_s142_clients.md`](SESSAO_2026-11-18_f2_s142_clients.md) · F2.S142 `[x]` |
 | 2026-11-18 | [`SESSAO_2026-11-18_f2_s141_painel.md`](SESSAO_2026-11-18_f2_s141_painel.md) · F2.S141 `[x]` |
 | 2026-11-18 | [`SESSAO_2026-11-18_f2_s140_coverage.md`](SESSAO_2026-11-18_f2_s140_coverage.md) · F2.S140 `[x]` |

@@ -25,6 +25,7 @@ import {
 } from '../../lib/google-map-poi-styles';
 import { LiveEvent, canAdminAcknowledgeStatus, shouldAlarmOnReconcile, statusLabel } from './live-events-types';
 import { EventsLiveSamuColumn } from '../../components/samu/events-live-samu-column';
+import { useCoverageCapabilities } from '../../hooks/use-coverage-capabilities';
 import { useSamuCapabilities } from '../../hooks/use-samu-capabilities';
 
 // ── UserDetailModal ──────────────────────────────────────────────────────────
@@ -249,6 +250,9 @@ export function EventsMapPage() {
   const [collapsed, setCollapsed] = useState(persistedUiState.collapsed);
   const [samuColumnCollapsed, setSamuColumnCollapsed] = useState(persistedUiState.samuColumnCollapsed);
   const samuCaps = useSamuCapabilities();
+  const { data: coverage } = useCoverageCapabilities(accessToken ?? null);
+  const panicChatEnabled = coverage.capabilities.chat;
+  const samuChatEnabled = coverage.capabilities.samu;
   const [error, setError] = useState<string | null>(null);
   const {
     alarmSettings,
@@ -916,6 +920,8 @@ export function EventsMapPage() {
         {isDesktop && (
           <EventsLiveSamuColumn
             caps={samuCaps}
+            panicChatEnabled={panicChatEnabled}
+            samuChatEnabled={samuChatEnabled}
             collapsed={samuColumnCollapsed}
             onToggleCollapsed={() => setSamuColumnCollapsed((prev) => !prev)}
             selectedEventId={effectiveSelectedEventId}
@@ -975,6 +981,8 @@ export function EventsMapPage() {
           <div className="events-live-drawer events-live-drawer--end" role="dialog" aria-label="Sala de Comunicação">
             <EventsLiveSamuColumn
               caps={samuCaps}
+              panicChatEnabled={panicChatEnabled}
+              samuChatEnabled={samuChatEnabled}
               collapsed={false}
               onToggleCollapsed={() => undefined}
               overlayMode
@@ -1003,6 +1011,8 @@ export function EventsMapPage() {
             </button>
             <EventsLiveSamuColumn
               caps={samuCaps}
+              panicChatEnabled={panicChatEnabled}
+              samuChatEnabled={samuChatEnabled}
               collapsed={false}
               onToggleCollapsed={() => undefined}
               overlayMode

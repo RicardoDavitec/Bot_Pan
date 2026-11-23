@@ -103,8 +103,9 @@ export default function TabsLayout() {
   const homeVisible = (!profileKnown || showsAlertHome(profileUser)) && caps?.panic !== false;
   const receivedVisible = !profileKnown || showsReceivedAlerts(profileUser);
   const supportVisible = profileKnown && showsSupportTab(profileUser, pendingInvites);
-  // SAMU/Chat CRU só em N4 ∩ SAMU on; até carregar o cache, mantém a aba.
-  const chatVisible = caps ? caps.samu : true;
+  // Aba Chat: sala VitaGuard/portal Pânico ≥ N2 (caps.chat) e/ou CRU SAMU = N4 ∩ SAMU (caps.samu).
+  // Até carregar o cache, mantém a aba (fail-open de navegação; conteúdo interno é gated).
+  const chatVisible = caps ? caps.chat || caps.samu : true;
 
   useFocusEffect(
     useCallback(() => {

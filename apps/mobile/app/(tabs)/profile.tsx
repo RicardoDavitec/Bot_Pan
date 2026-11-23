@@ -59,6 +59,11 @@ import {
   syncUserFloatingBubble,
 } from '@/lib/user-floating-bubble';
 import { CAMOUFLAGE_APP_NAME } from '@/lib/camouflage-copy';
+import {
+  fetchCoverageCapabilities,
+  readCachedCoverage,
+  type CoverageCapabilitiesResponse,
+} from '@/lib/coverage-capabilities';
 
 function stripDigits(s: string) {
   return s.replace(/\D/g, '');
@@ -114,11 +119,17 @@ export default function ProfileScreen() {
     required?: boolean;
   } | null>(null);
   const [linkedStation, setLinkedStation] = useState<StationProfile | null>(null);
+  const [coverage, setCoverage] = useState<CoverageCapabilitiesResponse | null>(null);
 
   const appVersion = getAppVersion() ?? '-';
   const appBuildNumber = getAppBuildNumber();
+  // PEND-20261123-001: N1 (chat off) e camuflagem — prefs de sala ocultas/forçadas off.
+  // Fail-closed até coverage carregar (evita flash editável em N1).
+  const roomPrefsEditable = coverage?.capabilities.chat === true && !disguiseMode;
 
   function load() {
+    void readCachedCoverage().then(setCoverage).catch(() => {});
+    void fetchCoverageCapabilities().then(setCoverage).catch(() => {});
     Promise.all([auth.me(), devices.list()])
       .then(async ([u, loadedDevices]) => {
         setUser(u);
@@ -612,7 +623,7 @@ export default function ProfileScreen() {
             />
           </View>
         ) : null}
-        {user && !isContatoOnly(user) ? (
+        {roomPrefsEditable && user && !isContatoOnly(user) ? (
           <View style={[styles.row, { marginTop: spacing.md }]}>
             <View style={{ flex: 1 }}>
               <Text style={styles.label}>Permitir uso da Sala de comunicação interativa.</Text>
@@ -626,7 +637,7 @@ export default function ProfileScreen() {
             />
           </View>
         ) : null}
-        {(user && !isContatoOnly(user) ? roomToolEnabled : roomToolOpen) ? (
+        {roomPrefsEditable && (user && !isContatoOnly(user) ? roomToolEnabled : roomToolOpen) ? (
           <>
             <View style={[styles.row, { marginTop: spacing.md }]}>
               <View style={{ flex: 1 }}>

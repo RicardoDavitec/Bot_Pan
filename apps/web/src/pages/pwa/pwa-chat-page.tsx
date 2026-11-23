@@ -3,15 +3,22 @@ import { Link } from 'react-router-dom';
 import { EventRoomPanel } from '../../components/events/event-room-panel';
 import { SamuCruActions } from '../../components/samu/samu-cru-actions';
 import { useAuth } from '../../auth/auth-context';
+import { useCoverageCapabilities } from '../../hooks/use-coverage-capabilities';
 import { useSamuCapabilities } from '../../hooks/use-samu-capabilities';
 import { hasAnySamuCruAction, isSamuFeatureOn } from '../../lib/samu-capabilities';
 import { listPanicRooms, openPanicRoom, type PwaRoomSummary } from '../../lib/pwa-panic-api';
 
-/** Lista de salas + mural; bloco SAMU só se capabilities.chat (F2.S109.P2–P4). */
+/**
+ * Chat PWA — dois níveis:
+ * 1) Salas Portal WEB do Pânico (coverage.chat ≥ N2)
+ * 2) Central / Portal WEB SAMU (coverage.samu = N4 ∩ integração)
+ */
 export function PwaChatPage() {
-  const { apiClient } = useAuth();
+  const { apiClient, accessToken } = useAuth();
+  const { data: coverage } = useCoverageCapabilities(accessToken ?? null);
   const samuCaps = useSamuCapabilities();
-  const showSamu = hasAnySamuCruAction(samuCaps);
+  const showPanicChat = coverage.capabilities.chat;
+  const showSamu = coverage.capabilities.samu && hasAnySamuCruAction(samuCaps);
   const showSamuChat = isSamuFeatureOn(samuCaps, 'chat');
   const [rooms, setRooms] = useState<PwaRoomSummary[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -60,61 +67,74 @@ export function PwaChatPage() {
         </p>
         <h1>Chat</h1>
         <p className="muted">
-          Salas de socorro ativas. Mensagens chegam ao titular, contatos, operadores e SAMU pela
-          mesma API do aplicativo.
+          {showPanicChat && showSamu
+            ? 'Sala com o Portal do Pânico e, quando disponível, intercâmbio com o Portal SAMU.'
+            : showPanicChat
+              ? 'Salas com o Portal WEB do Pânico, titular, contatos e operadores.'
+              : 'Central SAMU / Portal WEB SAMU.'}
         </p>
       </header>
 
       {error && <div className="alert alert-error">{error}</div>}
-      {loading && <p className="muted">Carregando salas…</p>}
 
-      {!loading && rooms.length === 0 && !error && (
-        <div className="card">
-          <p>Nenhuma sala ativa no momento.</p>
-        </div>
-      )}
+      {showPanicChat ? (
+        <>
+          <h2 className="pwa-chat-section-title">CHAT — Portal do Pânico</h2>
+          {loading && <p className="muted">Carregando salas…</p>}
 
-      <ul className="pwa-received-list">
-        {rooms.map((room) => (
-          <li key={room.id}>
-            <strong>{room.titularName}</strong>
-            <div className="muted">
-              {room.eventType} · {room.status} ·{' '}
-              {new Date(room.createdAt).toLocaleString('pt-BR')}
+          {!loading && rooms.length === 0 && !error && (
+            <div className="card">
+              <p>Nenhuma sala ativa no momento.</p>
             </div>
-            <div className="pwa-received-actions">
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => void openRoom(room.id)}
-              >
-                {activeId === room.id ? 'Sala aberta abaixo' : 'Abrir sala'}
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
+          )}
 
-      {activeId && (
-        <div className="pwa-received-room">
-          <EventRoomPanel eventId={activeId} embedded onClose={() => setActiveId(null)} />
-        </div>
+          <ul className="pwa-received-list">
+            {rooms.map((room) => (
+              <li key={room.id}>
+                <strong>{room.titularName}</strong>
+                <div className="muted">
+                  {room.eventType} · {room.status} ·{' '}
+                  {new Date(room.createdAt).toLocaleString('pt-BR')}
+                </div>
+                <div className="pwa-received-actions">
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => void openRoom(room.id)}
+                  >
+                    {activeId === room.id ? 'Sala aberta abaixo' : 'Abrir sala'}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {activeId && (
+            <div className="pwa-received-room">
+              <EventRoomPanel eventId={activeId} embedded onClose={() => setActiveId(null)} />
+            </div>
+          )}
+        </>
+      ) : (
+        <p className="muted" role="note">
+          Sala do Portal do Pânico indisponível neste nível de cobertura.
+        </p>
       )}
 
       {showSamu ? (
         <div className="card pwa-samu-block" data-testid="pwa-samu-cru">
-          <h2>Central SAMU (192)</h2>
+          <h2>CHAT — Portal SAMU (192)</h2>
           <p className="muted">
             {showSamuChat
-              ? 'Intercâmbio SAMU disponível neste perfil (mesma capability do aplicativo).'
-              : 'Ações SAMU disponíveis; chat CRU só aparece se a capability chat estiver ligada.'}
+              ? 'Intercâmbio com o Portal WEB SAMU disponível (N4 ∩ integração).'
+              : 'Ações SAMU disponíveis; chat CRU depende da capability SAMU chat.'}
           </p>
           <SamuCruActions caps={samuCaps} variant="card" />
         </div>
       ) : (
         <p className="muted pwa-samu-off" role="note">
-          CHAT — Central SAMU (192) indisponível neste momento. A sala do socorro acima continua
-          ativa.
+          CHAT — Portal SAMU (192) indisponível neste nível. A sala do Portal do Pânico acima
+          {showPanicChat ? ' continua ativa quando houver pedido aberto' : ' também está off'}.
         </p>
       )}
     </section>

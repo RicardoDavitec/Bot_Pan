@@ -49,6 +49,8 @@
 | PEND-20261118-003 | [ ] | web+pwa | 2026-11-18 09:08 | — | Modo cuidador na PWA (ex-F2.S110, fora do MVP) |
 | PEND-20261118-004 | [x] | docs+geral | 2026-11-18 09:08 | 2026-11-18 09:40 | Criar plano de teste geral (absorve UAT sem retorno) |
 | PEND-20261118-005 | [x] | web+admin | 2026-11-18 16:00 | 2026-11-23 08:50 | Restaurar Gestao de Releases no menu (fora de portal.full) |
+| PEND-20261123-001 | [x] | mobile | 2026-11-23 14:32 | 2026-11-23 14:57 | N1: ocultar/forcar off prefs de sala (igual camuflagem) |
+| PEND-20261123-002 | [x] | mobile+web+pwa | 2026-11-23 14:32 | 2026-11-23 14:57 | N2+: sala de comunicacao indisponivel (APK/PWA/portal) |
 
 ## Pendências
 
@@ -514,6 +516,26 @@
   Evidência: `canAccessAppReleasesAdmin` (MASTER/OPERADOR) em `permissions.ts`; menu desktop/mobile usa essa regra, nao `portal.full`. Relatorios continuam sob `portal.full`.
   Refs: `apps/web/src/layouts/admin-layout.tsx`; `admin-mobile-nav.tsx`; `apps/backend/src/app-releases/app-releases.controller.ts`; Linha 11
   <!-- glpi: plan_start="2026-11-18 16:00" plan_end="2026-11-25 18:00" real_end="2026-11-23 08:50" -->
+
+- [x] **PEND-20261123-001** N1: ocultar/forçar off prefs de sala (igual camuflagem)
+  Módulo: `mobile`
+  Inserido em: `2026-11-23 14:32`
+  Corrigido em: `2026-11-23 14:57`
+  Contexto: Reteste F3.S20.P2 N1.6. Com `chat=false` (N1), as abas da sala não aparecem, mas em Preferências ainda dá para marcar: "Permitir uso da Sala de comunicação interativa", "Permitir MINHA inclusão/participação na Sala de comunicação" e "Permitir que conversem comigo no modo privado". Deve ficar idêntico ao modo camuflado: ocultar ou forçar inativo.
+  Critério: com capability `chat` off (ou equivalente N1), essas três opções não são editáveis (ocultas ou disabled+off); valor efetivo = não participa / sala off; UI alinhada à camuflagem.
+  Evidência: Prefs de sala só renderizam se `coverage.capabilities.chat && !disguiseMode` em `profile.tsx` e `chat` em `(caregiver)/profile.tsx`. Camuflagem continua forçando `roomToolEnabled=false` no toggle.
+  Refs: `anexos/NA_roteiro_reteste_N1_N4_apk_pwa-23_11_26.md` N1.6; matriz NA; RN-045
+  <!-- glpi: plan_start="2026-11-23 14:32" plan_end="2026-12-05 18:00" real_end="2026-11-23 14:57" -->
+
+- [x] **PEND-20261123-002** N2+: sala de comunicação indisponível (APK/PWA/portal)
+  Módulo: `mobile+web+pwa`
+  Inserido em: `2026-11-23 14:32`
+  Corrigido em: `2026-11-23 14:57`
+  Contexto: Reteste F3.S20.P2. A partir de N2 (`chat=true`) a sala deveria estar disponível. Observado: N2.3 sala completamente indisponível em modos pânico, saúde e ambos; N2.6 salas com contatos e com painel indisponíveis na PWA; N3 sala com portal Botão do Pânico, contatos e cuidadores continua indisponível. Demais itens N3/N4 OK. Causa: aba Chat no APK gated por `caps.samu` (N4) em vez de `caps.chat` (N2+); CommunicationDesk vivia só nessa aba.
+  Critério: em N2–N4, titular/contato/cuidador (e portal, quando previsto) abrem e usam a sala do evento aberto; PWA e APK alinhados ao que a matriz expõe; dois canais explícitos — Portal Pânico (`chat`) e Portal SAMU (`samu`), com chat entre portais no painel quando ambos ativos.
+  Evidência: `_layout.tsx` `chatVisible = chat || samu`; `samu.tsx` gate dual; `EventsLiveSamuColumn` + `events-map-page` + `pwa-chat-page` / `pwa-tab-bar` alinhados.
+  Refs: `anexos/NA_roteiro_reteste_N1_N4_apk_pwa-23_11_26.md`; Linha 11 F2.S142 / chat
+  <!-- glpi: plan_start="2026-11-23 14:32" plan_end="2026-12-10 18:00" real_end="2026-11-23 14:57" -->
 
 ## Histórico (concluídas)
 

@@ -83,6 +83,20 @@ npx expo prebuild --platform android --clean
 
 restore_signing_to_android
 
+if [ -z "${ANDROID_HOME:-}" ]; then
+  if [ -d "$HOME/Android/Sdk" ]; then
+    SDK_DIR="$HOME/Android/Sdk"
+  else
+    SDK_DIR=""
+  fi
+else
+  SDK_DIR="$ANDROID_HOME"
+fi
+if [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR" ]; then
+  printf 'sdk.dir=%s\n' "$SDK_DIR" >"$ANDROID/local.properties"
+  echo "==> local.properties → $SDK_DIR"
+fi
+
 cd android
 ./gradlew bundleRelease
 

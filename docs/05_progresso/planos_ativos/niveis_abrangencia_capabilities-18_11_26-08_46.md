@@ -48,7 +48,7 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
 | F2.S142.P3 | Camuflagem: chat titular off + fluxo ciencia opt-in | [x] | 2026-11-28 09:00 | 2026-11-28 18:00 |
 | F3.S20 | Testes internos por nivel + RN-045 | [~] | 2026-12-01 09:00 | 2026-12-02 18:00 |
 | F3.S20.P1 | Specs backend matriz/guards/camuflagem-chat | [x] | 2026-12-01 09:00 | 2026-12-01 18:00 |
-| F3.S20.P2 | Roteiro manual N1–N4 + downgrade com graca | [ ] | 2026-12-02 09:00 | 2026-12-02 18:00 |
+| F3.S20.P2 | Roteiro manual N1–N4 + downgrade com graca | [t] | 2026-12-02 09:00 | 2026-12-02 18:00 |
 | F4.S40 | Homologacao PO por nivel | [ ] | 2026-12-03 09:00 | 2026-12-04 18:00 |
 | F4.S40.P1 | Checklist anexo NA (6 itens) Passou | [ ] | 2026-12-03 09:00 | 2026-12-04 12:00 |
 | F4.S40.P2 | Aceite PO da linha 11 | [ ] | 2026-12-04 13:00 | 2026-12-04 18:00 |
@@ -175,11 +175,14 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
     - inicio_real: 2026-11-23 08:50
     - fim_real: 2026-11-23 08:52
     - criterio: suite matriz + guard + service + camouflage-chat/notice verde (18 testes)
-  - [ ] **F3.S20.P2** Roteiro manual
+  - [t] **F3.S20.P2** Roteiro manual
     - inicio: 2026-12-02 09:00
     - fim: 2026-12-02 18:00
-    - inicio_real:
+    - inicio_real: 2026-11-23 12:05
     - fim_real:
+    - criterio: executar anexo NA_roteiro_reteste_N1_N4_apk_pwa-23_11_26 (APK+PWA+painel); achados → PEND
+    - anexo: [`anexos/NA_roteiro_reteste_N1_N4_apk_pwa-23_11_26.md`](./anexos/NA_roteiro_reteste_N1_N4_apk_pwa-23_11_26.md)
+    - nota: 23/11 UAT parcial + fix PEND-001/002 (dual Portal Panico/SAMU); reteste completo + graca = 1a tarefa 24/11
 
 ### F4.S40 — Homologacao
 
@@ -201,5 +204,6 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
 
 ## Proximo passo
 
-1. **F3.S20.P2** — Roteiro manual N1–N4 + downgrade com graca.
-2. Depois: L12 **F3.S30**; Auditoria **F1.S1.P6** fora desta linha.
+1. **Amanha (1a tarefa):** reteste **F3.S20.P2 `[t]`** — N1.6, N2.3, N2.6, N3.geral + graca G.1–G.5 no [`anexos/NA_roteiro_reteste_N1_N4_apk_pwa-23_11_26.md`](./anexos/NA_roteiro_reteste_N1_N4_apk_pwa-23_11_26.md).
+2. Play Console: reenvio AAB apos cooldown upload key (25/11 14:07 UTC).
+3. Depois: L12 **F3.S30**; Auditoria **F1.S1.P6** fora desta linha.

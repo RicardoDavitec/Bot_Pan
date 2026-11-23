@@ -1,9 +1,14 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { CommunicationDesk } from '@/components/CommunicationDesk';
 import { SamuCruActions } from '@/components/SamuCruActions';
 import { samuSos, type SosPatientOption } from '@/lib/api';
+import {
+  fetchCoverageCapabilities,
+  readCachedCoverage,
+  type CoverageCapabilitiesResponse,
+} from '@/lib/coverage-capabilities';
 import { useSamuCapabilities } from '@/lib/use-samu-capabilities';
 import { cardStyle, colors, spacing, typography } from '@/lib/theme';
 
@@ -11,15 +16,40 @@ function optionLabel(option: SosPatientOption): string {
   return option.self ? 'Para mim' : `Para ${option.name}`;
 }
 
-/** Aba 192 — intercambio SAMU (SOS / chat / PSTN) quando integracao ativa. */
+/**
+ * Aba Chat — dois níveis:
+ * 1) Sala VitaGuard ↔ Portal WEB do Pânico (coverage.chat, ≥ N2)
+ * 2) Central SAMU / Portal WEB SAMU (coverage.samu, N4 ∩ integração)
+ */
 export default function SamuInterchangeScreen() {
-  const caps = useSamuCapabilities();
-  const active = caps.integrationEnabled;
+  const samuCaps = useSamuCapabilities();
+  const [coverage, setCoverage] = useState<CoverageCapabilitiesResponse | null>(null);
   const [patients, setPatients] = useState<SosPatientOption[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
+  useEffect(() => {
+    let cancelled = false;
+    void readCachedCoverage().then((cached) => {
+      if (!cancelled) setCoverage(cached);
+    });
+    void fetchCoverageCapabilities().then((fresh) => {
+      if (!cancelled) setCoverage(fresh);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const showPanicChat = coverage ? coverage.capabilities.chat : true;
+  const showSamu = coverage ? coverage.capabilities.samu : false;
+
   useFocusEffect(
     useCallback(() => {
+      if (!showSamu) {
+        setPatients([]);
+        setSelectedId(null);
+        return;
+      }
       samuSos
         .patients()
         .then((list) => {
@@ -32,11 +62,12 @@ export default function SamuInterchangeScreen() {
           setPatients([]);
           setSelectedId(null);
         });
-    }, []),
+    }, [showSamu]),
   );
 
   const selected = patients.find((p) => p.id === selectedId);
   const needsChoice = patients.length > 1;
+  const samuActive = showSamu && samuCaps.integrationEnabled;
 
   return (
     <KeyboardAvoidingView
@@ -52,9 +83,15 @@ export default function SamuInterchangeScreen() {
       automaticallyAdjustKeyboardInsets
     >
       <Text style={styles.title}>Chat</Text>
-      <Text style={styles.subtitle}>Sala do pedido aberto, polícia e central SAMU.</Text>
-      <CommunicationDesk />
-      {active && needsChoice ? (
+      <Text style={styles.subtitle}>
+        {showPanicChat && showSamu
+          ? 'Sala do pedido (Portal Pânico), polícia e central SAMU.'
+          : showPanicChat
+            ? 'Sala do pedido com o Portal WEB do Pânico e polícia.'
+            : 'Central SAMU (Portal WEB SAMU).'}
+      </Text>
+      {showPanicChat ? <CommunicationDesk /> : null}
+      {samuActive && needsChoice ? (
         <View style={styles.card} testID="samu-sos-patient-choice">
           <Text style={styles.cardTitle}>Pedido de socorro</Text>
           {patients.map((option) => (
@@ -68,19 +105,19 @@ export default function SamuInterchangeScreen() {
           ))}
         </View>
       ) : null}
-      {active ? (
+      {samuActive ? (
         <SamuCruActions
           variant="panel"
           patientBotPanUserId={selected?.id}
           title={
             needsChoice && selected
-              ? `CHAT- Central SAMU (192) · ${optionLabel(selected)}`
+              ? `CHAT — Central SAMU (192) · ${optionLabel(selected)}`
               : undefined
           }
         />
       ) : (
         <View style={styles.offCard}>
-          <Text style={styles.offText}>CHAT- Central SAMU (192) indisponível no momento.</Text>
+          <Text style={styles.offText}>CHAT — Central SAMU (192) indisponível no momento.</Text>
         </View>
       )}
     </ScrollView>

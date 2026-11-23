@@ -16,6 +16,11 @@ import { clearStorage } from '@/lib/storage';
 import { clearDeviceSigninToken } from '@/lib/device-signin';
 import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
 import { AboutSystem } from '@/components/AboutSystem';
+import {
+  fetchCoverageCapabilities,
+  readCachedCoverage,
+  type CoverageCapabilitiesResponse,
+} from '@/lib/coverage-capabilities';
 
 export default function CaregiverProfileScreen() {
   const router = useRouter();
@@ -25,10 +30,15 @@ export default function CaregiverProfileScreen() {
   const [roomToolOpen, setRoomToolOpen] = useState(false);
   const [roomJoinEnabled, setRoomJoinEnabled] = useState(true);
   const [roomPrivateEnabled, setRoomPrivateEnabled] = useState(true);
+  const [coverage, setCoverage] = useState<CoverageCapabilitiesResponse | null>(null);
+
+  const roomPrefsEditable = coverage?.capabilities.chat === true;
 
   function load() {
     setLoading(true);
     setError('');
+    void readCachedCoverage().then(setCoverage).catch(() => {});
+    void fetchCoverageCapabilities().then(setCoverage).catch(() => {});
     auth
       .me()
       .then((user) => {
@@ -97,7 +107,7 @@ export default function CaregiverProfileScreen() {
         ) : null}
       </View>
 
-      {roomToolOpen ? (
+      {roomPrefsEditable && roomToolOpen ? (
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Preferências</Text>
           <View style={styles.prefRow}>

@@ -10,8 +10,10 @@
 
 Conferir em `apps/mobile/app.config.js`:
 
-- `version` — versionName exibido ao usuario (atual: `2.20`)
-- `android.versionCode` — inteiro monotonico exigido pelo Play (atual: `61`)
+- `version` — versionName exibido ao usuario (atual: `2.29`)
+- `android.versionCode` — inteiro monotonico exigido pelo Play (atual: `69`)
+
+Nota (23/11/2026): o APK `bot_pan_vitaguard_v2.29_vc699_*` foi nomeado/gerado com `versionCode` 699 por engano (confundiu-se com o `buildNumber` do portal). A linha local correta apos `2.27`/`68` e **`2.29` / `69`**. Use o AAB com `vc69` para a Play (teste interno / homologacao).
 
 Historico de builds: `releases/mobile/REGISTRO_VERSOES.md`
 
@@ -25,7 +27,10 @@ Historico de builds: `releases/mobile/REGISTRO_VERSOES.md`
 |------|------|
 | Upload key (keystore) | `apps/mobile/signing/Chave_Vitaguard.keystore` (local, nao commitar) |
 | Config de assinatura | `apps/mobile/signing/keystore.properties` (copiar de `keystore.properties.example`) |
-| SHA1 upload key (vitaguard) | `71:F3:7F:38:F9:53:91:22:DA:AF:6C:5F:98:96:8D:49:C5:AB:E4:99` |
+| SHA1 upload key **exigida pelo Play** (integridade do app) | `71:F3:7F:38:F9:53:91:22:DA:AF:6C:5F:98:96:8D:49:C5:AB:E4:99` |
+| SHA1 da `Chave_Vitaguard.keystore` **nesta estação** (`~/.secrets` / `apps/mobile/signing`) | `FC:97:E6:C1:4C:B7:CC:8A:23:8E:F8:D3:78:E1:F6:68:22:15:99:C9` |
+
+**Bloqueio conhecido (23/11/2026 e 22/09/2026):** o AAB gerado aqui sai com `FC:97:…`. O Console rejeita porque ainda exige `71:F3:…`. A chave `71:F3` **não está** nesta estação. Ou recupera-se o keystore original, ou pede-se **reset da upload key** no Play para registrar o certificado `FC:97` (PEM exportado em `releases/mobile/aab/upload_certificate_FC97_vitaguard-key.pem`).
 | Conta Play Console | Acesso ao app VitaGuard (`br.gov.sp.franca.vitaguard`) |
 
 Historico de assinatura: `docs/03-compilacao/problemas-e-solucoes/TENTATIVA_2026-05-11_PLAYSTORE_SHA1_ASSINATURA_INVALIDA.md`

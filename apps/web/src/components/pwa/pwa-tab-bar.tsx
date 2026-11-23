@@ -38,7 +38,8 @@ export function PwaTabBar() {
     tabs.push({ to: '/pwa', label: caps.health ? 'Saúde' : 'Pânico', end: true });
   }
   if (showsReceivedAlerts(user)) tabs.push({ to: '/pwa/recebidos', label: 'Alerta' });
-  if (caps.chat && showsChatTab(user)) tabs.push({ to: '/pwa/chat', label: 'Chat' });
+  // Sala Portal Pânico (≥N2) e/ou Portal SAMU (N4) — alinhado ao APK.
+  if ((caps.chat || caps.samu) && showsChatTab(user)) tabs.push({ to: '/pwa/chat', label: 'Chat' });
   tabs.push({ to: '/pwa/contatos', label: 'Contatos' });
   if (showsSupportTab(user, pendingInvites)) tabs.push({ to: '/pwa/apoio', label: 'Apoio' });
   tabs.push({ to: '/pwa/configuracoes', label: 'Configurações' });

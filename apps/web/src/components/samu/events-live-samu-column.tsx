@@ -6,6 +6,10 @@ import { EventRoomPanel } from '../events/event-room-panel';
 
 type Props = {
   caps: SamuCapabilities;
+  /** coverage.chat (≥ N2): sala Portal WEB do Pânico ↔ APK/PWA/contatos. */
+  panicChatEnabled?: boolean;
+  /** coverage.samu (N4 ∩ SAMU): Portal WEB SAMU / CRU. */
+  samuChatEnabled?: boolean;
   collapsed: boolean;
   onToggleCollapsed: () => void;
   overlayMode?: boolean;
@@ -18,9 +22,15 @@ type Props = {
 
 const COLUMN_LABEL = 'Salas de Comunicação Interativas';
 
-/** Coluna direita do Eventos ao Vivo — duas salas, cada uma abre e fecha a janela. */
+/**
+ * Coluna direita do Eventos ao Vivo — dois canais de chat por nível:
+ * - Portal Pânico (chat ≥ N2)
+ * - Portal SAMU (samu = N4) e intercâmbio entre portais quando ambos ativos
+ */
 export function EventsLiveSamuColumn({
   caps,
+  panicChatEnabled = true,
+  samuChatEnabled = false,
   collapsed,
   onToggleCollapsed,
   overlayMode = false,
@@ -30,7 +40,7 @@ export function EventsLiveSamuColumn({
   onOpenRoom,
   onCloseRoom,
 }: Props) {
-  const showSamu = hasAnySamuCruAction(caps);
+  const showSamu = samuChatEnabled && hasAnySamuCruAction(caps);
   const [panicOpen, setPanicOpen] = useState(true);
   const [samuOpen, setSamuOpen] = useState(false);
 
@@ -73,33 +83,43 @@ export function EventsLiveSamuColumn({
           <div className="events-live-samu-col-body">
             <section className="events-live-chat-area">
               <button type="button" className="events-live-chat-toggle" onClick={() => setPanicOpen((open) => !open)}>
-                CHAT - Botão do Pânico
+                CHAT — Portal do Pânico
               </button>
               <a className="btn btn-sm btn-primary" href="tel:190">
                 Ligar 190
               </a>
               {panicOpen ? (
-                <>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-primary"
-                    disabled={!selectedEventId}
-                    onClick={() => selectedEventId && onOpenRoom?.(selectedEventId)}
-                  >
-                    Abrir sala do pedido
-                  </button>
-                  {roomEventId ? (
-                    <EventRoomPanel eventId={roomEventId} embedded onClose={() => onCloseRoom?.()} />
-                  ) : null}
-                </>
+                panicChatEnabled ? (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-primary"
+                      disabled={!selectedEventId}
+                      onClick={() => selectedEventId && onOpenRoom?.(selectedEventId)}
+                    >
+                      Abrir sala do pedido
+                    </button>
+                    {roomEventId ? (
+                      <EventRoomPanel eventId={roomEventId} embedded onClose={() => onCloseRoom?.()} />
+                    ) : null}
+                  </>
+                ) : (
+                  <p className="samu-cru-chat-hint">
+                    Sala do Portal do Pânico indisponível neste nível de cobertura (requer chat ≥ N2).
+                  </p>
+                )
               ) : null}
             </section>
             <section className="events-live-chat-area">
               <button type="button" className="events-live-chat-toggle" onClick={() => setSamuOpen((open) => !open)}>
-                CHAT com SAMU
+                CHAT — Portal SAMU
               </button>
-              {showSamu ? <SamuCruActions caps={caps} variant="column" messagesOpen={samuOpen} /> : (
-                <p className="samu-cru-chat-hint">Central SAMU indisponível no momento.</p>
+              {showSamu ? (
+                <SamuCruActions caps={caps} variant="column" messagesOpen={samuOpen} />
+              ) : (
+                <p className="samu-cru-chat-hint">
+                  Central SAMU / chat entre portais indisponível (requer N4 com integração SAMU).
+                </p>
               )}
             </section>
           </div>

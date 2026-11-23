@@ -52,8 +52,8 @@ export function CommunicationDesk() {
   return (
     <>
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>CHAT Interativo VitaGuard</Text>
-        <Text style={styles.hint}>Pedidos de socorro ainda abertos.</Text>
+        <Text style={styles.cardTitle}>CHAT — Portal do Pânico (VitaGuard)</Text>
+        <Text style={styles.hint}>Salas com o Portal WEB do Pânico e contatos. Pedidos ainda abertos.</Text>
         {rooms.length === 0 ? <Text style={styles.muted}>Nenhuma sala aberta.</Text> : null}
         {rooms.map((room) => (
           <TouchableOpacity key={room.id} style={[styles.btn, styles.enter]} onPress={() => void enter(room)}>
