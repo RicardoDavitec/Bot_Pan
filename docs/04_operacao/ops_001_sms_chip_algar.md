@@ -3,8 +3,8 @@ id: OPS-001
 tipo: operacao
 titulo: Instalar e usar o SMS Gateway no chip Algar
 status: rascunho
-versao: 0.1.0
-data: 2026-11-13
+versao: 0.2.0
+data: 2026-11-23
 autor: Ricardo
 classificacao: restrito
 ---
@@ -14,7 +14,7 @@ Os elementos de código e a regra de escolha do canal estão em [ARQ-002](../02_
 
 ## Quando usar
 
-Use este runbook para instalar o servidor de SMS no celular com chip Algar, ligá-lo ao painel e conferir usuário e senha. Também vale quando o teste de conexão deixa de alcançar o celular depois de um reconecte do cabo.
+Use este runbook para instalar o servidor de SMS no celular com chip Algar, ligá-lo ao painel e conferir usuário e senha. Também vale quando o teste de conexão deixa de alcançar o celular depois de um reconecte do cabo, após reboot do PC/celular, ou para instalar a automação de reconexão USB (`adb forward`).
 
 ## Pré-requisitos
 
@@ -55,15 +55,76 @@ Sem `/message` e sem usuário na URL.
 
 ### 3. Abrir o caminho até o servidor
 
-O encaminhamento USB some quando o celular reconecta. Refaça nesta ordem:
+O encaminhamento USB some quando o celular reconecta ou o `adbd` reinicia. O `portproxy` do Windows (`172.21.200.50:8080` → `127.0.0.1:8080`) e a regra de firewall **BotPan SMS Gateway** (entrada TCP 8080 só de `172.21.31.167`) persistem; o que cai é só o `adb forward`.
+
+#### 3.1 Manual (emergência)
 
 ```bash
 /mnt/c/android-sdk/platform-tools/adb.exe forward tcp:8080 tcp:8080
 ```
 
-O redirecionamento do Windows já aponta `172.21.200.50:8080` para `127.0.0.1:8080`. A regra de firewall **BotPan SMS Gateway** permite a entrada nessa porta só a partir de `172.21.31.167`.
+No próprio computador (PowerShell Windows), `http://127.0.0.1:8080/health` e `http://172.21.200.50:8080/health` precisam responder. Código 200 ou 500 indicam que o aplicativo atendeu. Tempo esgotado indica que o encaminhamento caiu. O 500 desse `/health` ocorre quando o aparelho está sem internet validada e não prova a senha.
 
-No próprio computador, `http://172.21.200.50:8080/health` precisa responder. Código 200 ou 500 indicam que o aplicativo atendeu. Tempo esgotado indica que o encaminhamento caiu. O 500 desse `/health` ocorre quando o aparelho está sem internet validada e não prova a senha.
+#### 3.2 Automático (parte do funcionamento contínuo)
+
+Enquanto o chip Algar depender deste computador hospedeiro, a **reconexão automática do caminho USB** é parte do funcionamento do servidor SMS — não um extra. Sem o `adb forward`, o backend em `172.21.31.167` não alcança `http://172.21.200.50:8080`.
+
+| Camada | Persiste após reboot? | Quem restabelece |
+|---|---|---|
+| App SMS Gateway — Local Server :8080 | Não (precisa Start service / política de bateria) | Operador no celular |
+| `adb forward tcp:8080` | Não | Watchdog Windows (tarefa agendada) |
+| `portproxy` `172.21.200.50:8080` → `127.0.0.1:8080` | Sim | Já configurado nesta estação |
+| Firewall **BotPan SMS Gateway** | Sim | Já configurado nesta estação |
+| URL no painel `http://172.21.200.50:8080` | Sim | Cartão Canal de SMS |
+
+Scripts no repositório:
+
+| Arquivo | Papel |
+|---|---|
+| `scripts/sms-gateway-adb-watchdog.ps1` | Loop: aparelho no `adb` → garante forward → checa `/health` → log |
+| `scripts/install-sms-gateway-watchdog.ps1` | Registra a tarefa agendada no **logon do usuário Windows** |
+
+##### Como instalar o watchdog (só PowerShell do Windows)
+
+**Não use Bash do WSL** para a tarefa agendada: o `adb` e o Agendador de Tarefas são do Windows. O terminal Cursor/WSL pode *chamar* `powershell.exe`, mas a instalação oficial é no PowerShell nativo.
+
+1. No Windows, abra **Windows PowerShell** (menu Iniciar → “Windows PowerShell”). Se a política de execução bloquear scripts, abra **como Administrador** só para esta instalação.
+2. Confirme o celular no cabo e o USB debugging autorizado.
+3. Execute (caminho WSL desta estação):
+
+```powershell
+Set-Location \\wsl.localhost\Ubuntu\home\wsl\projetos\Bot_Pan\scripts
+Set-ExecutionPolicy -Scope Process Bypass
+.\install-sms-gateway-watchdog.ps1
+```
+
+4. Confirme a tarefa:
+
+```powershell
+Get-ScheduledTask -TaskName 'BotPan-SMS-Gateway-AdbWatchdog' | Format-List TaskName, State
+Get-Content $env:LOCALAPPDATA\Bot_Pan\logs\sms-gateway-adb-watchdog.log -Tail 20
+```
+
+Estado esperado: tarefa **Running** (ou **Ready** após o ciclo) e linhas de log com `Caminho ok` ou `Forward recriado`.
+
+5. Remover a automação (se necessário):
+
+```powershell
+Unregister-ScheduledTask -TaskName 'BotPan-SMS-Gateway-AdbWatchdog' -Confirm:$false
+```
+
+Parâmetros desta instalação: serial `RX8W206PL5R`, `adb` em `C:\android-sdk\platform-tools\adb.exe`, intervalo 15 s. Para outro aparelho: `.\install-sms-gateway-watchdog.ps1 -Serial <SERIAL>`.
+
+##### Após reboot / queda (checklist operacional)
+
+| Evento | Ação automática | Ação manual restante |
+|---|---|---|
+| Queda/reconexão do cabo USB | Watchdog recria o `adb forward` em até ~15 s | Nenhuma, se o Local Server continuar no ar |
+| Reboot do PC Windows | Tarefa sobe no logon e recria o forward | Logar no Windows; cabo + Local Server no celular |
+| Reboot do celular | Watchdog espera o `adb` voltar e recria o forward | Abrir SMS Gateway → **Start service** (tela **Stop service**); USB debugging |
+| `portproxy`/firewall apagados | Nenhuma | Refazer redirecionamento e regra (OPS §3.1 + infra local) |
+
+O watchdog **não** substitui cabo USB, USB debugging autorizado, Local Server ligado e restrição de bateria liberada.
 
 ### 4. Gravar no painel
 
@@ -120,6 +181,8 @@ Confira também a aba **MESSAGES** do aplicativo depois de um SMS de teste. Dois
 
 ## Contatos e última validação
 
-Validado em 13/11/2026: o teste de conexão do painel aceitou usuário e senha, com o celular neste computador e a URL `http://172.21.200.50:8080`. O SMS de teste para um número real permanece como próximo passo operacional.
+- Validado em 13/11/2026: teste de conexão do painel aceitou usuário e senha, URL `http://172.21.200.50:8080`.
+- Em 18/11/2026: queda típica era `adb forward` ausente com aparelho ainda no cabo; recriar o forward restabeleceu `/health` 200.
+- Em 23/11/2026: formalizado o watchdog Windows (`scripts/*sms-gateway*watchdog*.ps1`) como parte do funcionamento contínuo do servidor SMS nesta topologia USB.
 
 Não há plantão nomeado neste runbook. A operação do painel é do perfil `OPERADOR` ou `ADMIN_MASTER`.

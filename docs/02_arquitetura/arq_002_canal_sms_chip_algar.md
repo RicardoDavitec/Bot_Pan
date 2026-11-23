@@ -3,8 +3,8 @@ id: ARQ-002
 tipo: arquitetura
 titulo: Canal de SMS pelo chip Algar
 status: rascunho
-versao: 0.1.0
-data: 2026-11-13
+versao: 0.1.1
+data: 2026-11-23
 autor: Ricardo
 classificacao: interno
 ---
@@ -102,7 +102,7 @@ O teste de conexão manda a URL, o usuário e a senha do formulário. Senha vazi
 
 ## 7. Visão de implantação
 
-O backend em Docker no servidor `172.21.31.167` chama a URL gravada no painel. Nesta estação o celular está no cabo USB e no hotspot do computador, então o servidor não alcança o IP do Wi-Fi do aparelho. O caminho em uso é o redirecionamento descrito no [OPS-001](../04_operacao/ops_001_sms_chip_algar.md): porta 8080 de `172.21.200.50` até o aplicativo.
+O backend em Docker no servidor `172.21.31.167` chama a URL gravada no painel. Nesta estação o celular está no cabo USB e no hotspot do computador, então o servidor não alcança o IP do Wi-Fi do aparelho. O caminho em uso é o redirecionamento descrito no [OPS-001](../04_operacao/ops_001_sms_chip_algar.md): porta 8080 de `172.21.200.50` até o aplicativo. A reconexão automática do `adb forward` após queda ou reboot do caminho USB faz parte desse funcionamento contínuo (watchdog Windows no OPS-001 §3.2).
 
 A configuração fica na tabela de `AppSetting`, uma chave por linha. Não há migração de schema: os valores são JSON nas chaves já existentes do mecanismo de configuração.
 
@@ -141,7 +141,7 @@ O operador precisa distinguir senha recusada, celular inalcançável e canal aus
 
 | Risco | Probabilidade | Impacto | Mitigação |
 |---|---|---|---|
-| O encaminhamento USB cai quando o celular reconecta | Alta | Alto | Refazer o encaminhamento; runbook OPS-001 |
+| O encaminhamento USB cai quando o celular reconecta | Alta | Alto | Watchdog Windows (`scripts/sms-gateway-adb-watchdog.ps1` + tarefa no logon); fallback manual no OPS-001 §3 |
 | Senha do painel diferente da tela do aplicativo | Alta | Alto | **Exibir senha** antes de salvar; o teste de conexão devolve 401 |
 | Hotspot sem rota até o servidor | Alta | Alto | URL `172.21.200.50:8080` enquanto o cabo estiver neste computador |
 | Filtro de intranet entre `172.21.31.167` e `172.21.200.50` na porta 8080 | Média | Alto | O teste de 13/11 chegou ao celular; um tempo esgotado novo aponta de novo para esse filtro |
