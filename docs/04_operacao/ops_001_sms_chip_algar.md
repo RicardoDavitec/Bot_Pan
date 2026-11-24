@@ -135,6 +135,7 @@ Parâmetros desta instalação: serial `RX8W206PL5R`, `adb` em `C:\android-sdk\p
 | Reboot do PC Windows | Tarefa sobe no logon e recria o forward | Logar no Windows; cabo + Local Server no celular |
 | Reboot do celular | Watchdog espera o `adb` voltar e recria o forward | Abrir SMS Gateway → **Start service** (tela **Stop service**); USB debugging |
 | `portproxy`/firewall apagados | Nenhuma | Refazer redirecionamento e regra (OPS §3.1 + infra local) |
+| Ancoragem USB ligada no celular (adaptador `Remote NDIS` / `Ethernet 2` no Windows) | Nenhuma | Desligar **Ancoragem USB** no celular. Ela cria rota padrão pela rede 4G com a mesma prioridade da placa cabeada; a resposta ao servidor sai pelo celular e o teste do painel dá tempo esgotado (24/11/2026). Paliativo: `Set-NetIPInterface -InterfaceAlias 'Ethernet 2' -InterfaceMetric 9000` |
 
 O watchdog **não** substitui cabo USB, USB debugging autorizado, Local Server ligado e restrição de bateria liberada.
 
