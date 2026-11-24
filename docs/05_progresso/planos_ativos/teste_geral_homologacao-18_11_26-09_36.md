@@ -76,7 +76,7 @@ Um unico plano de teste/homologacao que absorve roteiros UAT orfaos (L3/L4/L5), 
 
 ### F3.S30 — Prep smoke
 
-- [ ] **F3.S30** Smoke N1/N2 (depende L11 F2.S140–S142)
+- [ ] **F3.S30** Smoke N1/N2 (L11 F2.S140–S142 + F3.S20 `[x]` 24/11)
   - inicio: 2026-11-28 09:00
   - fim: 2026-12-01 18:00
   - inicio_real:
@@ -185,5 +185,5 @@ Um unico plano de teste/homologacao que absorve roteiros UAT orfaos (L3/L4/L5), 
 
 ## Proximo passo
 
-1. Produto: **F2.S140.P2** (L11) — PUT nivel ADMIN_MASTER.
-2. Homolog L12: **F3.S30** so apos L11 F2.S140–S142; PWA **F4.S50** pode antecipar se aparelhos estiverem prontos.
+1. Homolog L12: **F3.S30** smoke N1/N2 — L11 **F3.S20 `[x]`** (24/11); precondicao F2.S140–S142 ja cumprida.
+2. PWA **F4.S50** pode antecipar se aparelhos estiverem prontos; L11 **F4.S40** homolog PO em paralelo.

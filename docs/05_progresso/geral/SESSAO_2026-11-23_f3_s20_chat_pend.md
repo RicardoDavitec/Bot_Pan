@@ -29,6 +29,6 @@ Fechou **F3.S20.P1** (specs). Executou UAT parcial do roteiro **F3.S20.P2** (N1�
 
 ## Próximas ações
 
-1. Reteste N1.6, N2.3, N2.6, N3.geral + G.1–G.5 (APK/PWA/portal).
+1. ~~Reteste N1.6, N2.3, N2.6, N3.geral + G.1–G.5~~ → **OK 24/11 07:54** (F3.S20.P2 `[x]`).
 2. Após 25/11 14:07 UTC: reenviar AAB com upload key FC:97.
-3. Fechar F3.S20.P2 `[x]` se UAT OK → liberar L12 F3.S30.
+3. L11 **F4.S40** homolog PO; L12 **F3.S30** liberado.
