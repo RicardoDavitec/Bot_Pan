@@ -138,6 +138,8 @@ Parâmetros desta instalação: serial `RX8W206PL5R`, `adb` em `C:\android-sdk\p
 
 O watchdog **não** substitui cabo USB, USB debugging autorizado, Local Server ligado e restrição de bateria liberada.
 
+> **Nota 24/11/2026:** o script usava parâmetro `$Args`, que no PowerShell conflita com a variável automática `$args` e fazia o watchdog registrar “nenhum aparelho” mesmo com USB ok. Corrigido para `$AdbArguments`. Reinicie a tarefa `BotPan-SMS-Gateway-AdbWatchdog` após `git pull` na estação (não exige rebuild Docker).
+
 ### 4. Gravar no painel
 
 No cartão **Canal de SMS**:

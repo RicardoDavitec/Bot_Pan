@@ -50,11 +50,13 @@ function Write-WatchLog {
 }
 
 function Invoke-Adb {
-  param([string[]] $Args)
+  # Nao usar nome $Args — conflita com a variavel automatica $args (case-insensitive)
+  # e o watchdog passa a ver "nenhum aparelho" mesmo com USB ok.
+  param([Parameter(Mandatory = $true)][string[]] $AdbArguments)
   if (-not (Test-Path $AdbPath)) {
     throw "adb nao encontrado: $AdbPath"
   }
-  & $AdbPath @Args 2>&1 | ForEach-Object { "$_" }
+  & $AdbPath @AdbArguments 2>&1 | ForEach-Object { "$_" }
 }
 
 function Get-OnlineSerial {
