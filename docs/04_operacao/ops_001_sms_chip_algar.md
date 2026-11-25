@@ -35,6 +35,7 @@ flowchart LR
 | Backend | VM067, `172.21.31.167` (`vm067.franca.intranet`), porta 3690 |
 | Celular | Galaxy A04s (SM-A047M), SMS Gateway v1.78.3, Local Server porta 8080, Cloud server desligado |
 | Rede do celular | Wi-Fi **ADM**, IP `172.21.220.67` |
+| MAC Wi-Fi (hardware) | `d8:68:a0:5e:1a:ae` — privacidade da rede ADM em **Usar MAC do dispositivo** (fixado 25/11/2026); referência também em `.env` / `.env.example` (`SMS_DEVICE_WIFI_MAC`) |
 | URL no painel | `http://172.21.220.67:8080`, usuário `sms`, SIM 1 |
 | Alcance | O VM067 chega ao celular; `/health` e `/devices` respondem (relato do operador, 25/11). A estação cabeada `172.21.200.54` **não** chega: TCP 8080 e ping com tempo esgotado pela rota `172.21.200.1`. A intranet filtra o tráfego entre o segmento das estações e o Wi-Fi ADM, então teste sempre pelo painel (o diagnóstico roda no VM067) ou por `curl` no VM067 |
 | `GET /health` do Bot_Pan | `sms.primary=device`, `deviceReady=true`, `twilioReady=true`, `twilioFallback=true` |
@@ -42,7 +43,7 @@ flowchart LR
 
 Pontos de atenção desta topologia:
 
-- **IP do celular**: se o DHCP do Wi-Fi ADM trocar o endereço, o painel perde o celular. Pedir reserva de DHCP à TI e deixar o celular com **"Usar MAC do dispositivo"** (MAC fixo) nessa rede. Até a reserva ser confirmada, conferir o IP no app após cada reboot.
+- **IP do celular**: se o DHCP do Wi-Fi ADM trocar o endereço, o painel perde o celular. Pedir reserva de DHCP à TI amarrando o MAC `d8:68:a0:5e:1a:ae` → `172.21.220.67`. No celular, manter **"Usar MAC do dispositivo"** na rede ADM (já aplicado em 25/11/2026). Até a reserva ser confirmada, conferir o IP no app após cada reboot.
 - **Bateria e suspensão**: sem cabo, o Doze e a suspensão da Samsung são a causa provável de tempo esgotado. App em **Sem restrições** e em **Apps nunca suspensos**, celular no carregador, **Proteger bateria** ligado.
 - **Envio em rajada**: o Android pede confirmação acima de ~30 SMS em 30 minutos. Na primeira vez em que o diálogo aparecer, escolher **Sempre permitir**.
 - **Segurança**: qualquer máquina que alcance `172.21.220.67:8080` e conheça a senha envia SMS pelo chip. Pedir à TI que o 8080 do celular aceite só o VM067.
@@ -244,6 +245,6 @@ Confira também a aba **MESSAGES** do aplicativo depois de um SMS de teste. Dois
 - Validado em 13/11/2026: teste de conexão do painel aceitou usuário e senha, URL `http://172.21.200.50:8080`.
 - Em 18/11/2026: queda típica era `adb forward` ausente com aparelho ainda no cabo; recriar o forward restabeleceu `/health` 200.
 - Em 23/11/2026: formalizado o watchdog Windows (`scripts/*sms-gateway*watchdog*.ps1`) como parte do funcionamento contínuo do servidor SMS nesta topologia USB.
-- Em 25/11/2026: celular fora do cabo, só no Wi-Fi ADM (`172.21.220.67:8080`). `GET /health` do VM067 com `primary=device`, `deviceReady=true` e fallback Twilio ligado. O operador confirmou `/health` e `/devices` no navegador. A estação `172.21.200.54` não alcança o celular (TCP 8080 com tempo esgotado). Falta registrar o SMS de teste pelo painel nesta topologia e a reserva de DHCP.
+- Em 25/11/2026: celular fora do cabo, só no Wi-Fi ADM (`172.21.220.67:8080`). `GET /health` do VM067 com `primary=device`, `deviceReady=true` e fallback Twilio ligado. O operador confirmou `/health` e `/devices` no navegador. A estação `172.21.200.54` não alcança o celular (TCP 8080 com tempo esgotado). MAC de hardware fixo na ADM: `d8:68:a0:5e:1a:ae`. Falta a reserva de DHCP na TI (MAC → IP) e ACL 8080 só do VM067.
 
 Não há plantão nomeado neste runbook. A operação do painel é do perfil `OPERADOR` ou `ADMIN_MASTER`.

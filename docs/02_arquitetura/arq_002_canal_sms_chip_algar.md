@@ -153,7 +153,7 @@ O operador precisa distinguir senha recusada, celular inalcançável e canal aus
 | Risco | Probabilidade | Impacto | Mitigação |
 |---|---|---|---|
 | Celular de consumo como host permanente do SMS | Alta | Alto | Tratar como paliativo; migrar para gateway 4G IP Dual SIM (§12) |
-| DHCP do Wi-Fi ADM troca o IP do celular e o painel perde o canal | Média | Alto | Reserva de DHCP + MAC fixo do aparelho (pendente com a TI); conferir o IP após reboot |
+| DHCP do Wi-Fi ADM troca o IP do celular e o painel perde o canal | Média | Alto | MAC de hardware já fixo na ADM (`d8:68:a0:5e:1a:ae`, 25/11/2026); reserva DHCP MAC→`172.21.220.67` ainda pendente com a TI; conferir o IP após reboot |
 | Doze/suspensão da Samsung derruba o Local Server sem cabo | Média | Alto | Bateria sem restrições, app em "nunca suspensos", celular no carregador; fallback Twilio ligado |
 | Porta 8080 do celular aberta a toda a rede ADM | Média | Alto | Pedir à TI ACL só do VM067 para `172.21.220.67:8080` |
 | O encaminhamento USB cai quando o celular reconecta (só contingência) | Alta | Alto | Watchdog Windows (`scripts/sms-gateway-adb-watchdog.ps1` + tarefa no logon); fallback manual no OPS-001 §3 |
