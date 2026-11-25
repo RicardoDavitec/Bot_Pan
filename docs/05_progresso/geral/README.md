@@ -19,6 +19,7 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 
 | Data | Arquivo |
 |------|---------|
+| 2026-11-25 | [`SESSAO_2026-11-25_sms_wifi_adm.md`](SESSAO_2026-11-25_sms_wifi_adm.md) · SMS Wi-Fi ADM + MAC `d8:68:a0:5e:1a:ae` |
 | 2026-11-24 | [`SESSAO_2026-11-24_f3_s20_reteste.md`](SESSAO_2026-11-24_f3_s20_reteste.md) · F3.S20 `[x]` (reteste OK) |
 | 2026-11-23 | [`SESSAO_2026-11-23_f3_s20_chat_pend.md`](SESSAO_2026-11-23_f3_s20_chat_pend.md) · F3.S20.P1 `[x]` · P2 `[t]` · PEND-001/002 |
 | 2026-11-18 | [`SESSAO_2026-11-18_f2_s142_clients.md`](SESSAO_2026-11-18_f2_s142_clients.md) · F2.S142 `[x]` |
