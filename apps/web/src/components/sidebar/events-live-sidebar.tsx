@@ -149,7 +149,7 @@ export function EventsLiveSidebar({
       {(!collapsed || overlayMode) && (
         <>
           <div className="events-live-sidebar-header">
-            <h3>Eventos ao Vivo</h3>
+            <h3>EVENTOS:</h3>
             <span className="badge badge-error">{openEventsCount} sem resposta</span>
           </div>
 

@@ -778,7 +778,7 @@ export function EventsMapPage() {
     <div className={`events-live-page ${isDesktop ? '' : 'events-live-page--overlay'}`}>
       <div className={`events-live-topbar ${isDesktop ? '' : 'events-live-topbar--compact'}`}>
         <div className="events-live-topbar-title">
-          <h2>Eventos ao Vivo</h2>
+          <h2>EVENTOS:</h2>
           <p>
             {fallbackPolling ? (
               <span className="badge badge-pending">Polling (SSE indisponivel)</span>

@@ -175,7 +175,7 @@ export function AdminEventsPage() {
   return (
     <>
       <div className="page-header">
-        <h2>Eventos ao Vivo</h2>
+        <h2>EVENTOS:</h2>
         <div className="row wrap">
           <p>
             {fallbackPolling ? (
