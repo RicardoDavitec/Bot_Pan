@@ -3,8 +3,8 @@ id: OPS-001
 tipo: operacao
 titulo: Instalar e usar o SMS Gateway no chip Algar
 status: rascunho
-versao: 0.2.0
-data: 2026-11-23
+versao: 0.3.0
+data: 2026-11-25
 autor: Ricardo
 classificacao: restrito
 ---
@@ -12,11 +12,40 @@ classificacao: restrito
 
 Os elementos de código e a regra de escolha do canal estão em [ARQ-002](../02_arquitetura/arq_002_canal_sms_chip_algar.md).
 
-> **Paliativo:** este runbook descreve o celular de consumo + USB + PC hospedeiro. Não é a arquitetura estável de missão crítica. O destino profissional (gateway SMS 4G IP Dual SIM, nobreak, webhook, failover e contingência nuvem) está em [ARQ-002 §12](../02_arquitetura/arq_002_canal_sms_chip_algar.md#12-arquitetura-alvo-profissional-gateway-sms-4g-ip).
+> **Paliativo:** este runbook descreve o celular de consumo como servidor de SMS. Desde 25/11/2026 ele fica só no Wi-Fi da intranet, sem cabo e sem PC hospedeiro. Continua não sendo a arquitetura estável de missão crítica. O destino profissional (gateway SMS 4G IP Dual SIM, nobreak, webhook, failover e contingência nuvem) está em [ARQ-002 §12](../02_arquitetura/arq_002_canal_sms_chip_algar.md#12-arquitetura-alvo-profissional-gateway-sms-4g-ip).
 
 ## Quando usar
 
-Use este runbook **enquanto o paliativo estiver ativo**: instalar o servidor de SMS no celular com chip Algar, ligá-lo ao painel e conferir usuário e senha. Também vale quando o teste de conexão deixa de alcançar o celular depois de um reconecte do cabo, após reboot do PC/celular, ou para instalar a automação de reconexão USB (`adb forward`).
+Use este runbook **enquanto o paliativo estiver ativo**: instalar o servidor de SMS no celular com chip Algar, ligá-lo ao painel e conferir usuário e senha. Também vale quando o teste de conexão deixa de alcançar o celular (troca de IP no Wi-Fi, reboot do celular, app parado). A topologia USB anterior (§3) fica como contingência.
+
+## Infraestrutura ativa (25/11/2026)
+
+O celular está desconectado de qualquer computador. Ele fica no Wi-Fi **ADM** da intranet e o backend no VM067 chama o aplicativo direto, sem `adb`, `portproxy` nem hotspot.
+
+```mermaid
+flowchart LR
+  PAINEL["Painel (navegador)"] --> API["VM067 172.21.31.167<br/>backend :3690"]
+  API -->|"HTTP Basic :8080"| CEL["Galaxy A04s no Wi-Fi ADM<br/>172.21.220.67:8080<br/>SMS Gateway Local Server"]
+  CEL --> SIM["SIM 1 Algar Telecom"]
+  API -.->|"fallback se o celular falhar"| TW["Twilio"]
+```
+
+| Peça | Estado em 25/11/2026 |
+|---|---|
+| Backend | VM067, `172.21.31.167` (`vm067.franca.intranet`), porta 3690 |
+| Celular | Galaxy A04s (SM-A047M), SMS Gateway v1.78.3, Local Server porta 8080, Cloud server desligado |
+| Rede do celular | Wi-Fi **ADM**, IP `172.21.220.67` |
+| URL no painel | `http://172.21.220.67:8080`, usuário `sms`, SIM 1 |
+| Alcance | O VM067 chega ao celular; `/health` e `/devices` respondem (relato do operador, 25/11). A estação cabeada `172.21.200.54` **não** chega: TCP 8080 e ping com tempo esgotado pela rota `172.21.200.1`. A intranet filtra o tráfego entre o segmento das estações e o Wi-Fi ADM, então teste sempre pelo painel (o diagnóstico roda no VM067) ou por `curl` no VM067 |
+| `GET /health` do Bot_Pan | `sms.primary=device`, `deviceReady=true`, `twilioReady=true`, `twilioFallback=true` |
+| Fallback Twilio | **Ligado**: se o celular falhar, a mensagem segue pela Twilio |
+
+Pontos de atenção desta topologia:
+
+- **IP do celular**: se o DHCP do Wi-Fi ADM trocar o endereço, o painel perde o celular. Pedir reserva de DHCP à TI e deixar o celular com **"Usar MAC do dispositivo"** (MAC fixo) nessa rede. Até a reserva ser confirmada, conferir o IP no app após cada reboot.
+- **Bateria e suspensão**: sem cabo, o Doze e a suspensão da Samsung são a causa provável de tempo esgotado. App em **Sem restrições** e em **Apps nunca suspensos**, celular no carregador, **Proteger bateria** ligado.
+- **Envio em rajada**: o Android pede confirmação acima de ~30 SMS em 30 minutos. Na primeira vez em que o diálogo aparecer, escolher **Sempre permitir**.
+- **Segurança**: qualquer máquina que alcance `172.21.220.67:8080` e conheça a senha envia SMS pelo chip. Pedir à TI que o 8080 do celular aceite só o VM067.
 
 ## Pré-requisitos
 
@@ -24,7 +53,7 @@ Use este runbook **enquanto o paliativo estiver ativo**: instalar o servidor de 
 - Aplicativo **SMS Gateway** v1.78.3, pacote `me.capcom.smsgateway`, arquivo `app-release.apk`. Não usar `app-insecure.apk` nem o pacote `.aab`. O arquivo fica em `apps/android-sms-gateway/` nesta estação e não entra no Git. Origem: [release v1.78.3](https://github.com/capcom6/android-sms-gateway/releases/tag/v1.78.3).
 - `adb` do Android SDK no Windows. Nesta estação o executável é `/mnt/c/android-sdk/platform-tools/adb.exe`. O WSL não tem `adb` no `PATH`.
 - Painel em **Configurações do Sistema**, cartão **Canal de SMS**, com papel `OPERADOR` ou `ADMIN_MASTER`.
-- Para o servidor `172.21.31.167` alcançar o celular enquanto ele estiver neste computador: cabo USB, encaminhamento `adb` da porta 8080 e `portproxy` dessa porta no **IP IPv4 atual** da estação (ex.: `172.21.200.54`). O firewall deste computador aceita TCP 8080 só a partir de `172.21.31.167`.
+- Topologia ativa: celular no Wi-Fi **ADM** da intranet, alcançável pelo VM067 (`172.21.31.167`) na porta 8080. O `adb` só é necessário para instalar o APK ou na contingência USB (§3).
 
 A senha do aplicativo não entra neste runbook. Ela aparece em **Ajustes → Local Server** no celular. A cópia local, fora do Git, está em `~/.secrets/sms-chip-algar.env`.
 
@@ -47,17 +76,31 @@ Abra o SMS Gateway. Deixe **Cloud server** desligado. Ligue só **Local server**
 
 Em **Ajustes → Local Server** o usuário desta instalação é `sms`. A senha é a da mesma tela. O chip Algar está no **SIM 1**.
 
-O endereço que o aplicativo mostra no Wi-Fi do hotspot (`192.168.137.x`) não responde para o servidor. Enquanto o celular estiver neste computador, a URL do painel é o **IP IPv4 atual da placa Ethernet desta estação** na porta 8080 (não o IP do hotspot).
-
-Exemplo validado nesta estação (o endereço DHCP pode mudar — confira com `ipconfig` no Windows):
+Com o celular no Wi-Fi ADM, a URL do painel é o endereço que o app mostra em Local Server:
 
 ```text
-http://172.21.200.54:8080
+http://172.21.220.67:8080
 ```
 
-Sem `/message` e sem usuário na URL. Se o teste do painel der “não respondeu a tempo” e `http://127.0.0.1:8080/health` no PC responder 200, quase sempre a URL do painel ou o `portproxy` ainda apontam para um IP antigo.
+Sem `/message` e sem usuário na URL. Antes de gravar, confirme no VM067:
 
-### 3. Abrir o caminho até o servidor
+```bash
+curl -s -m 5 -o /dev/null -w "health=%{http_code}\n" http://172.21.220.67:8080/health
+```
+
+Resposta 200 ou 500 indica rede ok. Tempo esgotado aponta para IP trocado, app parado ou suspenso, ou filtro da rede entre o VM067 e o Wi-Fi ADM. O endereço do hotspot de um PC (`192.168.137.x`) nunca responde ao servidor.
+
+### 3. Contingência: caminho USB por um PC hospedeiro (desativado em 25/11/2026)
+
+Use só se o Wi-Fi ADM ficar indisponível para o celular. Nesse caso a URL do painel volta a ser o IP da estação hospedeira (`http://<IP-da-estação>:8080`).
+
+**Estado na estação `172.21.200.54` em 25/11/2026:** a ponte não está em uso, mas os resíduos continuam configurados: portproxy `172.21.200.54:8080 → 127.0.0.1:8080`, tarefa `BotPan-SMS-Gateway-AdbWatchdog` (Ready) e regra de firewall **BotPan SMS Gateway**. Também existem portproxies antigos do hotspot (`192.168.137.1:3690` e `:8081`). Para remover os resíduos (PowerShell como Administrador):
+
+```powershell
+Unregister-ScheduledTask -TaskName 'BotPan-SMS-Gateway-AdbWatchdog' -Confirm:$false
+netsh interface portproxy delete v4tov4 listenaddress=172.21.200.54 listenport=8080
+Remove-NetFirewallRule -DisplayName 'BotPan SMS Gateway'
+```
 
 O encaminhamento USB some quando o celular reconecta ou o `adbd` reinicia. O `portproxy` do Windows (IP atual da estação `:8080` → `127.0.0.1:8080`) e a regra de firewall **BotPan SMS Gateway** (entrada TCP 8080 só de `172.21.31.167`) costumam persistir, mas o **listenaddress do portproxy precisa acompanhar o IP DHCP** da placa Ethernet. O que cai com frequência é o `adb forward`; o que quebrou em 23/11/2026 foi IP antigo `.50` no portproxy/painel enquanto a estação já estava em `.54`.
 
@@ -149,13 +192,13 @@ No cartão **Canal de SMS**:
 |---|---|
 | Canal padrão | Chip Algar no celular |
 | Enviar pelo celular com o chip Algar | marcado |
-| URL do servidor no celular | IP atual da estação, ex. `http://172.21.200.54:8080` |
+| URL do servidor no celular | `http://172.21.220.67:8080` (IP do celular no Wi-Fi ADM) |
 | Usuário | `sms` |
 | Senha | a da tela Local Server, conferida com **Exibir senha** |
 | Operadora do chip | Algar Telecom |
 | Número do chip | o da linha, só para o operador reconhecer |
 | Chip no aparelho | SIM 1 (chip principal) |
-| Se o celular falhar, enviar pela Twilio | desmarcado até querer a alternativa |
+| Se o celular falhar, enviar pela Twilio | marcado (observado em 25/11/2026: `twilioFallback=true` no `/health`) |
 
 Salve. O aviso confirma que a senha digitada foi gravada. No Ctrl+F5 o campo volta vazio: o sistema não devolve a senha. O texto cinza **Senha já gravada — preencha só para trocar** indica que existe senha no servidor. **Nenhuma senha está gravada** indica o contrário.
 
@@ -169,8 +212,8 @@ Senha em branco num salvamento seguinte não apaga a anterior. Para trocar, digi
 |---|---|
 | Conexão aceita (url+health+auth OK) | Rede alcançável e credenciais válidas |
 | Falha em `auth` (401/403) | Usuário ou senha. A primeira letra da senha desta instalação é **I maiúsculo**, não L minúsculo |
-| Falha em `health` por tempo esgotado | IP DHCP antigo na URL/`portproxy`, USB/`adb forward`, Local Server ou firewall |
-| Falha em `health` inalcançável | Porta, aplicativo parado ou rede entre `172.21.31.167` e a estação |
+| Falha em `health` por tempo esgotado | IP do celular trocado no Wi-Fi ADM, app suspenso pela bateria, Local Server parado ou filtro entre o VM067 e o Wi-Fi ADM. Na contingência USB: IP antigo no `portproxy` ou `adb forward` ausente. As mensagens do diagnóstico ainda citam só o caminho USB |
+| Falha em `health` inalcançável | Porta, aplicativo parado ou rede entre `172.21.31.167` e o celular |
 | Falha em `url` | URL vazia/inválida ou com usuário na URL |
 | `/health` 500 (aviso) | Aparelho sem internet validada; o SMS do chip não depende disso |
 | Endereço não é o SMS Gateway | 404 em `/health` ou `/devices` |
@@ -201,5 +244,6 @@ Confira também a aba **MESSAGES** do aplicativo depois de um SMS de teste. Dois
 - Validado em 13/11/2026: teste de conexão do painel aceitou usuário e senha, URL `http://172.21.200.50:8080`.
 - Em 18/11/2026: queda típica era `adb forward` ausente com aparelho ainda no cabo; recriar o forward restabeleceu `/health` 200.
 - Em 23/11/2026: formalizado o watchdog Windows (`scripts/*sms-gateway*watchdog*.ps1`) como parte do funcionamento contínuo do servidor SMS nesta topologia USB.
+- Em 25/11/2026: celular fora do cabo, só no Wi-Fi ADM (`172.21.220.67:8080`). `GET /health` do VM067 com `primary=device`, `deviceReady=true` e fallback Twilio ligado. O operador confirmou `/health` e `/devices` no navegador. A estação `172.21.200.54` não alcança o celular (TCP 8080 com tempo esgotado). Falta registrar o SMS de teste pelo painel nesta topologia e a reserva de DHCP.
 
 Não há plantão nomeado neste runbook. A operação do painel é do perfil `OPERADOR` ou `ADMIN_MASTER`.

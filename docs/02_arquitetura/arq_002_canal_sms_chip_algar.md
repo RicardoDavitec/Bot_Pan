@@ -3,8 +3,8 @@ id: ARQ-002
 tipo: arquitetura
 titulo: Canal de SMS pelo chip Algar
 status: rascunho
-versao: 0.2.0
-data: 2026-11-23
+versao: 0.3.0
+data: 2026-11-25
 autor: Ricardo
 classificacao: interno
 ---
@@ -14,7 +14,7 @@ Instalação paliativa do aplicativo no celular, uso no painel e o caminho de re
 
 ## 1. Introdução e metas
 
-**Estado atual (paliativo):** o SMS de produto sai pelo chip Algar Telecom instalado num **celular de consumo** que executa o servidor local SMS Gateway, dependente de cabo USB, estação Windows hospedeira, `adb forward` e hotspot. A Twilio permanece alternativa em nuvem. O destinatário vê o número do chip, não um remetente da Twilio.
+**Estado atual (paliativo):** o SMS de produto sai pelo chip Algar Telecom instalado num **celular de consumo** que executa o servidor local SMS Gateway. Desde 25/11/2026 o celular fica no Wi-Fi ADM da intranet e é chamado direto pelo backend, sem cabo USB, estação hospedeira, `adb forward` ou hotspot. A Twilio permanece alternativa em nuvem. O destinatário vê o número do chip, não um remetente da Twilio.
 
 Esse uso do celular como base de sustentação do servidor SMS é **apenas paliativo**: serve para homologar o canal e operar volume baixo enquanto não há appliance dedicado. Não é o desenho profissional nem o padrão de alta disponibilidade deste projeto (saúde + botão do pânico).
 
@@ -106,7 +106,11 @@ O teste de conexão manda a URL, o usuário e a senha do formulário. Senha vazi
 
 ## 7. Visão de implantação (paliativa atual)
 
-O backend em Docker no servidor `172.21.31.167` chama a URL gravada no painel. **Enquanto o paliativo estiver ativo**, o celular fica no cabo USB e no hotspot do computador hospedeiro; o servidor não alcança o IP do Wi-Fi do aparelho. O caminho em uso é o redirecionamento do [OPS-001](../04_operacao/ops_001_sms_chip_algar.md): porta 8080 no **IP atual da estação Windows** (ex.: `172.21.200.54`) até o aplicativo. A reconexão automática do `adb forward` (watchdog Windows, OPS-001 §3.2) mitiga quedas USB; se o DHCP mudar o IP, é preciso realinhar `portproxy` e a URL do painel. Isso **não** transforma o celular em solução estável de missão crítica.
+O backend em Docker no VM067 (`172.21.31.167`) chama a URL gravada no painel. **Topologia ativa desde 25/11/2026:** o celular fica só no Wi-Fi **ADM** da intranet, em `172.21.220.67:8080`, e o VM067 o alcança direto. A estação de desenvolvimento (`172.21.200.54`) não alcança esse endereço, porque a intranet filtra o tráfego do segmento das estações para o Wi-Fi ADM. Por isso o diagnóstico do painel, que roda no VM067, é o teste válido. Detalhes e pontos de atenção (IP por DHCP, suspensão por bateria, restrição do 8080 ao VM067) estão em [OPS-001, Infraestrutura ativa](../04_operacao/ops_001_sms_chip_algar.md#infraestrutura-ativa-25112026).
+
+Topologia anterior, mantida como contingência (OPS-001 §3): celular no cabo USB e no hotspot de uma estação Windows, com `adb forward`, `portproxy` no IP da estação e watchdog. Ela foi necessária porque o hotspot fica atrás do NAT do Windows e o 4G atrás do CGNAT da operadora.
+
+Nenhuma das duas topologias transforma o celular em solução estável de missão crítica.
 
 A implantação profissional (gateway 4G IP na mesma rede/nobreak do Linux) substitui esse caminho; ver §12.
 
@@ -137,7 +141,7 @@ Não há ADR próprio. As decisões desta entrega:
 - Chip (canal `device`) como padrão e Twilio como alternativa/contingência em nuvem.
 - Teste de conexão em `GET /devices`, com senha, em vez de `GET /health`.
 - Senha fora do Git e fora da resposta do painel.
-- Enquanto o paliativo estiver ativo e o celular neste computador, a URL do painel é o IP IPv4 atual da estação Windows na porta 8080 (ex.: `172.21.200.54:8080`), não o IP do hotspot.
+- Desde 25/11/2026 a URL do painel é o IP do celular no Wi-Fi ADM (`http://172.21.220.67:8080`). Na contingência USB, volta a ser o IP da estação hospedeira, nunca o IP do hotspot.
 - **Celular + USB + PC hospedeiro = paliativo explícito.** Destino estável: gateway SMS GSM/4G IP Dual SIM (§12), com Twilio (ou equivalente) como rota de contingência em nuvem.
 
 ## 10. Requisitos de qualidade
@@ -149,7 +153,10 @@ O operador precisa distinguir senha recusada, celular inalcançável e canal aus
 | Risco | Probabilidade | Impacto | Mitigação |
 |---|---|---|---|
 | Celular de consumo como host permanente do SMS | Alta | Alto | Tratar como paliativo; migrar para gateway 4G IP Dual SIM (§12) |
-| O encaminhamento USB cai quando o celular reconecta | Alta | Alto | Watchdog Windows (`scripts/sms-gateway-adb-watchdog.ps1` + tarefa no logon); fallback manual no OPS-001 §3 |
+| DHCP do Wi-Fi ADM troca o IP do celular e o painel perde o canal | Média | Alto | Reserva de DHCP + MAC fixo do aparelho (pendente com a TI); conferir o IP após reboot |
+| Doze/suspensão da Samsung derruba o Local Server sem cabo | Média | Alto | Bateria sem restrições, app em "nunca suspensos", celular no carregador; fallback Twilio ligado |
+| Porta 8080 do celular aberta a toda a rede ADM | Média | Alto | Pedir à TI ACL só do VM067 para `172.21.220.67:8080` |
+| O encaminhamento USB cai quando o celular reconecta (só contingência) | Alta | Alto | Watchdog Windows (`scripts/sms-gateway-adb-watchdog.ps1` + tarefa no logon); fallback manual no OPS-001 §3 |
 | Senha do painel diferente da tela do aplicativo | Alta | Alto | **Exibir senha** antes de salvar; o teste de conexão devolve 401 |
 | Hotspot sem rota até o servidor | Alta | Alto | URL no IP Ethernet atual da estação enquanto o cabo estiver neste computador |
 | DHCP muda o IP da estação e a URL/`portproxy` ficam no endereço antigo | Alta | Alto | Conferir `ipconfig`; recriar portproxy; atualizar cartão Canal de SMS (incidente 23/11/2026: `.50` → `.54`) |
