@@ -109,8 +109,8 @@ echo "-- S3.P5 auditoria com origem"
 
 echo "-- S4.P3 acknowledgedAt"
 [ "$(col PanicEvent "'acknowledged_at','acknowledged_by_id'")" = "2" ] && ok "colunas acknowledged_*" || ko "rename S4.P3 nao aplicado"
-reg="$("${PSQL[@]}" -c "SELECT to_regclass('panic_event_recognized_compat') IS NOT NULL")"
-[ "$reg" = "t" ] && ok "view de compatibilidade panic_event_recognized_compat" || ko "view de compatibilidade ausente"
+reg="$("${PSQL[@]}" -c "SELECT to_regclass('panic_event_recognized_compat') IS NULL")"
+[ "$reg" = "t" ] && ok "view panic_event_recognized_compat removida" || ko "view de compatibilidade ainda existe"
 
 echo "-- S4.P4 servico da estacao como enum"
 t="$("${PSQL[@]}" -c "SELECT udt_name FROM information_schema.columns WHERE table_name='Station' AND column_name='service'")"
