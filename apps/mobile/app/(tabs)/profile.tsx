@@ -24,6 +24,7 @@ import { missingAddressMessage, SKIP_ADDRESS_LABEL, SKIP_ADDRESS_WARNING, SUS_AD
 import { clearStorage } from '@/lib/storage';
 import { AppTextInput } from '@/components/AppTextInput';
 import { AboutSystem } from '@/components/AboutSystem';
+import { AjudaIcone } from '@/components/AjudaIcone';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
 import {
   getDisguiseMode,
@@ -751,6 +752,7 @@ export default function ProfileScreen() {
       {/* Endereço */}
       <View style={styles.card}>
         <Text style={styles.section}>Endereço</Text>
+        <AjudaIcone id="config-endereco" />
         {user.service === 'HEALTH' || user.service === 'BOTH' ? (
           <Text style={styles.susNotice}>{SUS_ADDRESS_NOTICE}</Text>
         ) : null}

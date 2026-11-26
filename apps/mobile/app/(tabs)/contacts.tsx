@@ -28,6 +28,7 @@ import {
 import { canBeContact, hasHealth, isContatoOnly, isTitular } from '@/lib/user-profile';
 import { CaregiverAssignments } from '@/components/CaregiverAssignments';
 import { colors, spacing, radius, typography, cardStyle, primaryButtonStyle } from '@/lib/theme';
+import { AjudaIcone } from '@/components/AjudaIcone';
 import { deliveryLine } from '@/lib/delivery-status';
 
 function stripDigits(s: string) {
@@ -430,6 +431,7 @@ export default function ContactsScreen() {
     <View style={styles.container}>
       {managesCaregivers ? <PeopleSwitch value={segment} onChange={setSegment} /> : null}
       <View style={styles.headerBox}>
+        <AjudaIcone id="titular-o-que-faz" />
         <Text style={styles.counterText}>
           {totalContacts} de {maxContacts} contatos de emergência cadastrados
         </Text>

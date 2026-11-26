@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { caregivers, type CaregiverProfile } from '@/lib/api';
 import { formatCaregiverScheduleSummary } from '@/lib/caregiver-schedule-display';
 import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
+import { AjudaIcone } from '@/components/AjudaIcone';
 
 export default function CaregiverHomeScreen() {
   const router = useRouter();
@@ -80,6 +81,7 @@ export default function CaregiverHomeScreen() {
     >
       <View style={styles.heroCard}>
         <Text style={styles.heroTitle}>Olá, {profile?.name?.split(' ')[0] ?? 'cuidador(a)'}</Text>
+        <AjudaIcone id="cuidador-em-nome" capability="health" respeitarCamuflagem={false} />
         <Text style={styles.heroSubtitle}>
           Acompanhe titulares HEALTH vinculados pela administração e consulte sua escala semanal.
         </Text>

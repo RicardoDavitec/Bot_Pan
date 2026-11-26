@@ -163,7 +163,7 @@ com arquivo e trecho de codigo de origem.
 | F1.S1.P9  | Publicacao e descoberta por perfil                  | [x]    | 2026-12-10 13:00 | 2026-12-10 18:00 |
 | F1.S1.P11 | Ajuda contextual: catalogo ajuda.json e ancoras     | [x]    | 2026-12-11 09:00 | 2026-12-11 13:00 |
 | F1.S1.P12 | Ajuda contextual: icones no painel web e PWA        | [x]    | 2026-12-11 13:00 | 2026-12-11 18:00 |
-| F1.S1.P13 | Ajuda contextual: icones no APK (codigo)            | [ ]    | 2026-12-14 09:00 | 2026-12-14 13:00 |
+| F1.S1.P13 | Ajuda contextual: icones no APK (codigo)            | [x]    | 2026-12-14 09:00 | 2026-12-14 13:00 |
 | F1.S1.P16 | Remover visao panic_event_recognized_compat         | [ ]    | 2026-12-14 13:00 | 2026-12-14 16:00 |
 | F1.S1.P10 | Aceite de homologacao e encerramento                | [ ]    | 2026-12-15 09:00 | 2026-12-16 18:00 |
 
@@ -853,11 +853,13 @@ com arquivo e trecho de codigo de origem.
     acionamento. Catalogo espelhado em `apps/web/src/ajuda/catalogo.json`.
     <!-- glpi-legacy: was="S5.P12" -->
     <!-- glpi: code="F1.S1.P12" plan_start="2026-12-11 13:00" plan_end="2026-12-11 18:00" real_start="2026-11-26 09:10" real_end="2026-11-26 09:12" -->
-  - [ ] **F1.S1.P13** Ajuda contextual: icones no APK (codigo)
+  - [x] **F1.S1.P13** Ajuda contextual: icones no APK (codigo)
     Criterio: componente equivalente, texto embutido offline; ausente da tela de acionamento; neutro/oculto
     no modo camuflado; respeita capabilities; commit pronto, aceite no proximo build do APK.
+    Entregue 26/11: `AjudaIcone` em endereco, recebidos, contatos, chat, historico e cuidador.
+    Texto no `ajuda-catalogo.json`. Sem icone no botao de acionamento. Aceite no proximo APK.
     <!-- glpi-legacy: was="S5.P13" -->
-    <!-- glpi: code="F1.S1.P13" plan_start="2026-12-14 09:00" plan_end="2026-12-14 13:00" -->
+    <!-- glpi: code="F1.S1.P13" plan_start="2026-12-14 09:00" plan_end="2026-12-14 13:00" real_start="2026-11-26 09:12" real_end="2026-11-26 09:13" -->
   - [ ] **F1.S1.P16** Remover visao panic_event_recognized_compat
     Criterio: pendente desde a F2.S5.P3 ("remover na F1.S1"); migration que derruba a visao (criada em
     `20261015170000_s4p3_acknowledged_at`); varredura sem uso em SQL avulso/scripts; aceite no servidor.
@@ -885,6 +887,6 @@ Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
 
 ## Proximo passo sugerido
 
-1. **F1.S1.P13** (icones de ajuda no APK). P8 bloqueado ate L11 F4.S40. P12 `[x]` em 26/11.
+1. **F1.S1.P16** (remover a visao antiga). P8 bloqueado ate L11 F4.S40. P13 `[x]` em 26/11.
 2. Validacao juridica da tensao C2/C9 ("Estou indo ajudar" x nao ir ao local). D15 e D18 fechadas.
 3. Rodar `glpi-retro-scan` para refletir P6 e P14-P18 (nao executar sem pedido).

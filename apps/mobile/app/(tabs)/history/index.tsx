@@ -4,6 +4,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { panicEvents, type PanicEventReceived } from '@/lib/api';
 import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
+import { AjudaIcone } from '@/components/AjudaIcone';
 
 export default function HistoryScreen() {
   const router = useRouter();
@@ -43,6 +44,7 @@ export default function HistoryScreen() {
 
   return (
     <View style={styles.container}>
+      <AjudaIcone id="titular-avisado" />
       {!!error && <Text style={styles.error}>{error}</Text>}
       <FlatList
         data={events}

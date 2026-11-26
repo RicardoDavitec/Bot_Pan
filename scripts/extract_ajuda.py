@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANUAIS = ROOT / "docs/07_doc_academica/manuais"
 OUT = MANUAIS / "ajuda.json"
 WEB = ROOT / "apps/web/src/ajuda/catalogo.json"
+MOBILE = ROOT / "apps/mobile/lib/ajuda-catalogo.json"
 BLOCK = re.compile(
     r"<!-- ajuda:\s*([a-z0-9-]+)(?:\s+nivel=(N[1-4]))?\s*-->\s*(.*?)\s*<!-- /ajuda -->",
     re.S,
@@ -69,7 +70,7 @@ def main() -> int:
     items = collect()
     payload = {"versao": 1, "itens": items}
     text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
-    alvos = [OUT, WEB]
+    alvos = [OUT, WEB, MOBILE]
     if "--check" in sys.argv:
         for alvo in alvos:
             current = alvo.read_text(encoding="utf-8") if alvo.exists() else ""

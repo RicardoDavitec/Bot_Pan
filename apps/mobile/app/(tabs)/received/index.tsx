@@ -23,6 +23,7 @@ import {
 } from '@/lib/received-alert';
 import { CollapsibleListSection } from '@/components/CollapsibleListSection';
 import { colors, spacing, radius, typography, cardStyle, primaryButtonStyle } from '@/lib/theme';
+import { AjudaIcone } from '@/components/AjudaIcone';
 
 export default function ReceivedListScreen() {
   const router = useRouter();
@@ -94,6 +95,7 @@ export default function ReceivedListScreen() {
         <RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[colors.primary]} />
       }
     >
+      <AjudaIcone id="contato-conduta" />
       <Text style={styles.subtitle}>
         Alertas recebidos e historico dos seus envios Safe Vida (VitaGuard).
       </Text>

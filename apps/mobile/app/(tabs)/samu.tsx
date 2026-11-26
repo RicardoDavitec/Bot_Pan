@@ -11,6 +11,7 @@ import {
 } from '@/lib/coverage-capabilities';
 import { useSamuCapabilities } from '@/lib/use-samu-capabilities';
 import { cardStyle, colors, spacing, typography } from '@/lib/theme';
+import { AjudaIcone } from '@/components/AjudaIcone';
 
 function optionLabel(option: SosPatientOption): string {
   return option.self ? 'Para mim' : `Para ${option.name}`;
@@ -83,6 +84,7 @@ export default function SamuInterchangeScreen() {
       automaticallyAdjustKeyboardInsets
     >
       <Text style={styles.title}>Chat</Text>
+      <AjudaIcone id="titular-chat" capability="chat" />
       <Text style={styles.subtitle}>
         {showPanicChat && showSamu
           ? 'Sala do pedido (Portal Pânico), polícia e central SAMU.'
