@@ -48,6 +48,9 @@ export type AppSettings = {
   autoApproveContactSignup?: boolean;
   /** S4.P9: minutos sem atividade interativa que liberam o encerramento pelo operador. */
   operatorCloseInactivityMinutes?: number;
+  /** F1.S1.P18 — segundos de áudio. Padrão 30 (pânico) e 45 (saúde). */
+  panicAudioDurationS?: number;
+  healthAudioDurationS?: number;
   /** Canal de SMS: chip no celular (device) ou Twilio. */
   smsPrimaryChannel?: 'device' | 'twilio';
   /** Liga o envio pelo aplicativo servidor no celular. */
@@ -126,6 +129,8 @@ export const DEFAULT_APP_SETTINGS: Required<
     | 'autoApprovePanicSignup'
     | 'autoApproveContactSignup'
     | 'operatorCloseInactivityMinutes'
+    | 'panicAudioDurationS'
+    | 'healthAudioDurationS'
     | 'smsPrimaryChannel'
     | 'smsDeviceEnabled'
     | 'smsDeviceBaseUrl'
@@ -172,6 +177,8 @@ export const DEFAULT_APP_SETTINGS: Required<
   autoApprovePanicSignup: true,
   autoApproveContactSignup: false,
   operatorCloseInactivityMinutes: 120,
+  panicAudioDurationS: 30,
+  healthAudioDurationS: 45,
   smsPrimaryChannel: 'device',
   smsDeviceEnabled: true,
   smsDeviceBaseUrl: '',
@@ -197,7 +204,17 @@ export function normalizeSmsSettings(settings: AppSettings): void {
 }
 
 export function mergeAppSettings(partial?: AppSettings | null): AppSettings {
-  return { ...DEFAULT_APP_SETTINGS, ...(partial ?? {}) };
+  const merged = { ...DEFAULT_APP_SETTINGS, ...(partial ?? {}) };
+  merged.panicAudioDurationS = clampStoredAudioSeconds(merged.panicAudioDurationS, 30);
+  merged.healthAudioDurationS = clampStoredAudioSeconds(merged.healthAudioDurationS, 45);
+  return merged;
+}
+
+/** 5 s a 180 s: cabe no limite de 15 MB do upload mesmo em áudio contínuo. */
+function clampStoredAudioSeconds(value: unknown, fallback: number): number {
+  const n = Math.floor(Number(value));
+  const base = Number.isFinite(n) ? n : fallback;
+  return Math.min(180, Math.max(5, base));
 }
 
 export function normalizePushReminderIntervalSeconds(value: number | undefined): number {

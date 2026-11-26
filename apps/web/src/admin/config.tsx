@@ -47,6 +47,8 @@ type AppSettings = {
   autoApprovePanicSignup?: boolean;
   autoApproveContactSignup?: boolean;
   operatorCloseInactivityMinutes?: number;
+  panicAudioDurationS?: number;
+  healthAudioDurationS?: number;
   smsPrimaryChannel?: 'device' | 'twilio';
   smsDeviceEnabled?: boolean;
   smsDeviceBaseUrl?: string;
@@ -601,6 +603,30 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
               max={1440}
               value={settings.operatorCloseInactivityMinutes ?? 120}
               onChange={(e) => updateField('operatorCloseInactivityMinutes', Number(e.target.value))}
+            />
+          </label>
+
+          <label>
+            Áudio do alerta de pânico (segundos):
+            <input
+              type="number"
+              className="input-numeric-5"
+              min={5}
+              max={180}
+              value={settings.panicAudioDurationS ?? 30}
+              onChange={(e) => updateField('panicAudioDurationS', Number(e.target.value))}
+            />
+          </label>
+
+          <label>
+            Áudio do alerta de saúde (segundos):
+            <input
+              type="number"
+              className="input-numeric-5"
+              min={5}
+              max={180}
+              value={settings.healthAudioDurationS ?? 45}
+              onChange={(e) => updateField('healthAudioDurationS', Number(e.target.value))}
             />
           </label>
 

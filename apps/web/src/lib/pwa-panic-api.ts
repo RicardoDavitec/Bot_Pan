@@ -31,23 +31,25 @@ export function resolvePwaAlertKind(
 export async function createPanicEvent(
   api: ApiClient,
   geo: GeoFix,
-  opts?: {
-    triggerMode?: PwaTriggerMode;
-    eventType?: PwaEventType;
-  },
-): Promise<PwaPanicEvent> {
-  return api.request<PwaPanicEvent>('/panic-events', {
-    method: 'POST',
-    body: JSON.stringify({
-      latitude: geo.latitude,
-      longitude: geo.longitude,
-      accuracyM: geo.accuracyM,
-      capturedAt: geo.capturedAt,
-      eventType: opts?.eventType ?? 'PANIC',
-      triggerMode: opts?.triggerMode ?? 'DEFAULT',
-      deviceIdentifier: 'pwa-web',
-    }),
-  });
+    opts?: {
+      triggerMode?: PwaTriggerMode;
+      eventType?: PwaEventType;
+      audioDurationS?: number;
+    },
+  ): Promise<PwaPanicEvent> {
+    return api.request<PwaPanicEvent>('/panic-events', {
+      method: 'POST',
+      body: JSON.stringify({
+        latitude: geo.latitude,
+        longitude: geo.longitude,
+        accuracyM: geo.accuracyM,
+        capturedAt: geo.capturedAt,
+        eventType: opts?.eventType ?? 'PANIC',
+        triggerMode: opts?.triggerMode ?? 'DEFAULT',
+        audioDurationS: opts?.audioDurationS,
+        deviceIdentifier: 'pwa-web',
+      }),
+    });
 }
 
 export async function closePanicEvent(api: ApiClient, id: string): Promise<PwaPanicEvent> {

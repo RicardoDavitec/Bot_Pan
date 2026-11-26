@@ -20,6 +20,8 @@ export type CoverageCapabilitiesResponse = {
   level: CoverageLevel;
   capabilities: CoverageCapabilitiesFlags;
   warnings: string[];
+  /** F1.S1.P18 — segundos de gravação configurados no painel. */
+  audio?: { panicS: number; healthS: number };
 };
 
 /** Resposta do PUT /coverage/level (F2.S140.P2). */

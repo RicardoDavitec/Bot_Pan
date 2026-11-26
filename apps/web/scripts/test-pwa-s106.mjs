@@ -17,7 +17,8 @@ assert.doesNotMatch(home, /onClick=\{\(\) => void handleTrigger\(\)\}/);
 assert.match(css, /\.pwa-countdown/);
 
 const audio = readFileSync(join(root, 'src/lib/pwa-audio.ts'), 'utf8');
-assert.match(home, /RECORD_SECONDS\s*=\s*30/);
+assert.match(home, /audioRecordSeconds/);
+assert.match(home, /seconds: recordSeconds/);
 assert.match(home, /phase === 'recording'/);
 assert.match(home, /Gravando/);
 assert.match(audio, /seconds\?\s*=\s*30|seconds:\s*number\s*=\s*30|seconds \?\? 30/);

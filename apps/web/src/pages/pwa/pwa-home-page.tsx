@@ -3,6 +3,8 @@ import { EventRoomPanel } from '../../components/events/event-room-panel';
 import { useAuth } from '../../auth/auth-context';
 import { canTriggerOwnAlert } from '../../lib/profile';
 import { recordBestEffortAudio } from '../../lib/pwa-audio';
+import { audioRecordSeconds } from '../../lib/coverage-capabilities';
+import { useCoverageCapabilities } from '../../hooks/use-coverage-capabilities';
 import { readPwaCamouflageEnabled } from '../../lib/pwa-camouflage';
 import { pwaCamouflageCopy } from '../../lib/pwa-camouflage-copy';
 import { getBestEffortPosition } from '../../lib/pwa-geo';
@@ -19,7 +21,6 @@ import { startPanicForegroundTrack } from '../../lib/pwa-panic-track';
 import type { PwaNotificationStatusItem, PwaPanicEvent } from '../../lib/pwa-panic-types';
 
 const COUNTDOWN_SECONDS = 3;
-const RECORD_SECONDS = 30;
 const STATUS_REFRESH_MS = 5_000;
 
 type Phase = 'idle' | 'confirm' | 'sending' | 'recording' | 'status';
@@ -36,15 +37,17 @@ function deliveryLine(item: PwaNotificationStatusItem, disguise: boolean): strin
 
 /** Contagem + áudio + status. Modo camuflado = UI disfarçada + triggerMode CAMOUFLAGE. */
 export function PwaHomePage() {
-  const { user, apiClient } = useAuth();
+  const { user, apiClient, accessToken } = useAuth();
   const canTrigger = canTriggerOwnAlert(user);
   const { eventType: alertEventType, healthUi } = resolvePwaAlertKind(user?.service);
+  const { data: coverage } = useCoverageCapabilities(accessToken);
+  const recordSeconds = audioRecordSeconds(coverage, healthUi);
   const [disguise, setDisguise] = useState(() => readPwaCamouflageEnabled());
 
   const [active, setActive] = useState<PwaPanicEvent | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
   const [countdown, setCountdown] = useState(COUNTDOWN_SECONDS);
-  const [recordLeft, setRecordLeft] = useState(RECORD_SECONDS);
+  const [recordLeft, setRecordLeft] = useState(recordSeconds);
   const [statusList, setStatusList] = useState<PwaNotificationStatusItem[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -163,6 +166,7 @@ export function PwaHomePage() {
       const created = await createPanicEvent(apiClient, geo, {
         eventType: alertEventType,
         triggerMode,
+        audioDurationS: recordSeconds,
       });
       if (cancelledRef.current) {
         setPhase('idle');
@@ -181,9 +185,9 @@ export function PwaHomePage() {
       );
 
       setPhase('recording');
-      setRecordLeft(RECORD_SECONDS);
+      setRecordLeft(recordSeconds);
       const blob = await recordBestEffortAudio({
-        seconds: RECORD_SECONDS,
+        seconds: recordSeconds,
         onTick: setRecordLeft,
       });
       if (blob) {
@@ -277,6 +281,11 @@ export function PwaHomePage() {
           <h2>{copy?.cardTitle ?? defaultCardTitle}</h2>
           {!disguise && healthUi && (
             <p className="muted">Perfil de serviço saúde: o disparo envia evento HEALTH (como no aplicativo).</p>
+          )}
+          {!disguise && (
+            <p className="muted">
+              O alerta pode gravar {recordSeconds} segundos de áudio do ambiente. A central define essa duração.
+            </p>
           )}
           {disguise && (
             <>

@@ -23,7 +23,8 @@ import { deriveContactDelivery } from './notification-delivery.util';
 import { assessCoherence } from './geo-coherence.util';
 import { panicAudioApiPath } from './panic-audio.paths';
 import { LiveEventBusService } from './live-event-bus.service';
-import { defaultAudioDurationS, type TrailSource } from '../config/panic.config';
+import { ConfigAdminService } from '../admin/config.service';
+import { clampAudioDurationS, defaultAudioDurationS, type TrailSource } from '../config/panic.config';
 import { isSelfAlertRecipient, samePhone } from './self-alert-recipients';
 import { camouflageResponderSuffix } from './camouflage-notice';
 import { CoverageGuardService } from '../coverage-level/coverage-guard.service';
@@ -116,6 +117,7 @@ export class PanicEventsService {
     @Optional() private readonly liveBus?: LiveEventBusService,
     @Optional() private readonly webPush?: WebPushService,
     @Optional() private readonly coverageGuard?: CoverageGuardService,
+    @Optional() private readonly configAdmin?: ConfigAdminService,
   ) {}
 
   async create(userId: string, dto: CreatePanicEventDto, audioFilename?: string) {
@@ -165,6 +167,7 @@ export class PanicEventsService {
         : null;
     const deviceId = deviceContext?.id ?? null;
 
+    const configuredAudioS = defaultAudioDurationS(eventType, this.configAdmin?.read());
     const eventId = randomUUID();
     const panicEvent = await this.createWithPublicCode({
       id: eventId,
@@ -185,7 +188,7 @@ export class PanicEventsService {
       clockSkewS: skew.clockSkewS,
       audioFilename: audioFilename ?? null,
       audioUrl: audioFilename ? panicAudioApiPath(eventId) : null,
-      audioDurationS: dto.audioDurationS ?? defaultAudioDurationS(eventType),
+      audioDurationS: clampAudioDurationS(dto.audioDurationS ?? configuredAudioS, configuredAudioS),
       addressStreet: dto.addressStreet,
       addressNeighborhood: dto.addressNeighborhood,
       addressCity: dto.addressCity,

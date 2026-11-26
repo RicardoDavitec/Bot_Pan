@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/commo
 import { Prisma } from '@prisma/client';
 import { ConfigAdminService } from '../admin/config.service';
 import { normalizeCoverageLevel, type CoverageLevel } from '../admin/app-settings.types';
+import { audioDurationsFromSettings } from '../config/panic.config';
 import { auditOrigin } from '../common/request-context';
 import { SamuCapabilitiesService } from '../integrations/samu/samu-capabilities.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -38,11 +39,13 @@ export class CoverageCapabilitiesService {
     if (level === 1) warnings.push(WARNING_N1_NOT_RECOMMENDED);
     if (level === 4 && !samuOn) warnings.push(WARNING_N4_SAMU_OFF);
 
+    const audio = audioDurationsFromSettings(this.config.read());
     return {
       version: 1,
       level,
       capabilities,
       warnings,
+      audio,
     };
   }
 

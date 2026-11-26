@@ -13,6 +13,7 @@ const FAIL_CLOSED: CoverageCapabilitiesResponse = {
     samu: false,
   },
   warnings: [],
+  audio: { panicS: 30, healthS: 45 },
 };
 
 export function useCoverageCapabilities(accessToken: string | null | undefined) {

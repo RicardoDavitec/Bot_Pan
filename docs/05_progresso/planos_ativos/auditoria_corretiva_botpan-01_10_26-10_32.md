@@ -152,7 +152,7 @@ com arquivo e trecho de codigo de origem.
 | F1.S1.P17 | Matriz manual x nivel (N1-N4) x superficie (APK/PWA) | [x]    | 2026-11-26 09:00 | 2026-11-26 12:00 |
 | F1.S1.P6  | Fundacao: template, glossario, clausula, mapa fonte | [x]    | 2026-11-26 13:00 | 2026-11-26 18:00 |
 | F1.S1.P7  | Pipeline zero custo (MD -> HTML/PDF) e CI           | [x]    | 2026-11-27 09:00 | 2026-11-27 18:00 |
-| F1.S1.P18 | Audio de Saude 45 s editavel no painel (D35)        | [ ]    | 2026-11-30 09:00 | 2026-11-30 13:00 |
+| F1.S1.P18 | Audio de Saude 45 s editavel no painel (D35)        | [x]    | 2026-11-30 09:00 | 2026-11-30 13:00 |
 | F1.S1.P1  | Manual Titular Panico + cartao A5 (texto)           | [ ]    | 2026-11-30 13:00 | 2026-12-01 18:00 |
 | F1.S1.P3  | Manual Contato de Confianca 0.5 -> 0.6              | [ ]    | 2026-12-02 09:00 | 2026-12-02 13:00 |
 | F1.S1.P2  | Manual Titular Saude (N3+)                          | [ ]    | 2026-12-02 13:00 | 2026-12-03 18:00 |
@@ -746,12 +746,16 @@ com arquivo e trecho de codigo de origem.
     (markdownlint, Vale 3.9.4, lychee offline). Dry-run local: 2 manuais gerados; markdownlint 0; Vale 0.
     <!-- glpi-legacy: was="S5.P7" -->
     <!-- glpi: code="F1.S1.P7" plan_start="2026-11-27 09:00" plan_end="2026-11-27 18:00" real_start="2026-11-26 08:24" real_end="2026-11-26 08:26" -->
-  - [ ] **F1.S1.P18** Audio de Saude 45 s editavel no painel (D35)
+  - [x] **F1.S1.P18** Audio de Saude 45 s editavel no painel (D35)
     Criterio: duracao do audio por tipo de alerta em Configuracoes do painel (`app_setting`, auditado,
     F2.S5.P10): Saude padrao 45 s, Panico padrao 30 s, com limites validados e dentro dos 15 MB de upload;
     APK e PWA leem o valor do servidor (hoje `RECORD_SECONDS = 30` fixo em `(tabs)/index.tsx`) com fallback
     local; texto de consentimento do audio usa o valor real; spec backend; aceite no proximo APK.
-    <!-- glpi: code="F1.S1.P18" plan_start="2026-11-30 09:00" plan_end="2026-11-30 13:00" -->
+    Entregue 26/11: campos no painel (5–180 s), gravados em `app_setting` com auditoria; padrao 30/45;
+    `GET /coverage/capabilities` devolve `audio`; APK e PWA usam esse valor e caem no padrao se o servidor
+    falhar; o alerta de consentimento do APK e o texto da PWA mostram os segundos lidos. Specs locais
+    passaram. O aceite no aparelho fica para o proximo APK (fechamento da S).
+    <!-- glpi: code="F1.S1.P18" plan_start="2026-11-30 09:00" plan_end="2026-11-30 13:00" real_start="2026-11-26 08:28" real_end="2026-11-26 08:31" -->
   - [ ] **F1.S1.P1** Manual Titular Panico + cartao A5
     Criterio: acionamento normal e camuflado (APK e PWA); gesto real do botao conferido no codigo (o cartao
     do anexo diz "3 segundos pressionado"; o inventario de 16/10 achou "3 s para cancelar"); o que acontece
@@ -857,6 +861,6 @@ Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
 
 ## Proximo passo sugerido
 
-1. **F1.S1.P18** (audio de Saude editavel); P7 `[x]` em 26/11.
+1. **F1.S1.P1** (manual do titular de panico); P18 `[x]` em 26/11. Aceite do audio no proximo APK.
 2. Validacao juridica da tensao C2/C9 ("Estou indo ajudar" x nao ir ao local). D15 e D18 fechadas.
 3. Rodar `glpi-retro-scan` para refletir P6 e P14-P18 (nao executar sem pedido).

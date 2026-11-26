@@ -38,6 +38,7 @@ import {
 } from '@/lib/settings';
 import { camouflageCopy } from '@/lib/camouflage-copy';
 import { deliveryLine, deliveryOf, emergencyNumber, nobodyReached } from '@/lib/delivery-status';
+import { audioRecordSeconds, fetchCoverageCapabilities } from '@/lib/coverage-capabilities';
 import {
   PANIC_ACTIVE_EVENT_ID_KEY,
   PANIC_ACTIVE_KEY,
@@ -51,7 +52,6 @@ import {
   stopPanicSubEventTracking,
 } from '@/lib/panic-tracking/task';
 const COUNTDOWN_SECONDS = 3;
-const RECORD_SECONDS = 30;
 const STATUS_REFRESH_MS = 5_000;
 const HEALTH_RISK_LABEL: Record<'LOW' | 'MEDIUM' | 'HIGH', string> = {
   LOW: 'Baixo',
@@ -63,7 +63,8 @@ export default function PanicScreen() {
   const [noOwnAlert, setNoOwnAlert] = useState<boolean | null>(null);
   const [phase, setPhase] = useState<'idle' | 'confirm' | 'recording' | 'sending' | 'status'>('idle');
   const [countdown, setCountdown] = useState(COUNTDOWN_SECONDS);
-  const [recordSecondsLeft, setRecordSecondsLeft] = useState(RECORD_SECONDS);
+  const [recordSecondsLeft, setRecordSecondsLeft] = useState(30);
+  const recordSecondsRef = useRef(30);
   const [statusList, setStatusList] = useState<NotificationStatusItem[]>([]);
   const [lastEventId, setLastEventId] = useState<string | null>(null);
   const [lastEvent, setLastEvent] = useState<PanicEventReceived | null>(null);
@@ -319,7 +320,7 @@ export default function PanicScreen() {
     };
     Alert.alert(
       'Gravar áudio no alerta?',
-      `Ao acionar o alerta, o app pode gravar ${RECORD_SECONDS} segundos de áudio do ambiente. O áudio só é ouvido pela central e pelos seus contatos de confiança e é apagado no prazo de retenção. O alerta funciona com ou sem áudio, e você pode mudar isso no Perfil.`,
+      `Ao acionar o alerta, o app pode gravar ${recordSecondsRef.current} segundos de áudio do ambiente. O áudio só é ouvido pela central e pelos seus contatos de confiança e é apagado no prazo de retenção. O alerta funciona com ou sem áudio, e você pode mudar isso no Perfil.`,
       [
         { text: 'Agora não', style: 'cancel', onPress: () => answer(false) },
         { text: 'Permitir', onPress: () => answer(true) },
@@ -331,7 +332,7 @@ export default function PanicScreen() {
     let createdEventId: string | null = null;
     const withAudio = audioConsentRef.current;
     setPhase(withAudio ? 'recording' : 'sending');
-    setRecordSecondsLeft(RECORD_SECONDS);
+    setRecordSecondsLeft(recordSecondsRef.current);
 
     try {
       const locOk = await requestLocationPermission();
@@ -383,7 +384,7 @@ export default function PanicScreen() {
         );
         recordingRef.current = recording;
 
-        let secLeft = RECORD_SECONDS;
+        let secLeft = recordSecondsRef.current;
         setRecordSecondsLeft(secLeft);
         recordRef.current = setInterval(() => {
           secLeft -= 1;
@@ -417,7 +418,7 @@ export default function PanicScreen() {
           titularService === 'HEALTH' || (titularService === 'BOTH' && healthModeEnabled)
             ? healthRiskProfile
             : undefined,
-        audioDurationS: withAudio ? RECORD_SECONDS : undefined,
+        audioDurationS: withAudio ? recordSecondsRef.current : undefined,
       });
       createdEventId = event.id;
       setLastEventId(event.id);
@@ -445,7 +446,7 @@ export default function PanicScreen() {
         setStatusLoading(false);
       }
 
-      if (withAudio) await new Promise<void>((r) => setTimeout(r, RECORD_SECONDS * 1000));
+      if (withAudio) await new Promise<void>((r) => setTimeout(r, recordSecondsRef.current * 1000));
       const activeRecording = recordingRef.current;
       if (activeRecording) {
         await activeRecording.stopAndUnloadAsync();
@@ -527,6 +528,17 @@ export default function PanicScreen() {
 
   const healthUi =
     titularService === 'HEALTH' || (titularService === 'BOTH' && healthModeEnabled);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchCoverageCapabilities().then((coverage) => {
+      if (cancelled) return;
+      recordSecondsRef.current = audioRecordSeconds(coverage, healthUi);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [healthUi]);
 
   if (noOwnAlert === null) {
     return (

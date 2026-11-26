@@ -13,8 +13,28 @@ export function healthAudioDurationS(): number {
   return positiveSeconds(process.env.HEALTH_AUDIO_DURATION_S, 45);
 }
 
-export function defaultAudioDurationS(eventType: string | null | undefined): number {
-  return eventType === 'HEALTH' ? healthAudioDurationS() : panicAudioDurationS();
+export function defaultAudioDurationS(
+  eventType: string | null | undefined,
+  settings?: { panicAudioDurationS?: number; healthAudioDurationS?: number } | null,
+): number {
+  if (eventType === 'HEALTH') {
+    return clampAudioDurationS(settings?.healthAudioDurationS, healthAudioDurationS());
+  }
+  return clampAudioDurationS(settings?.panicAudioDurationS, panicAudioDurationS());
+}
+
+export function audioDurationsFromSettings(
+  settings?: { panicAudioDurationS?: number; healthAudioDurationS?: number } | null,
+): { panicS: number; healthS: number } {
+  return {
+    panicS: defaultAudioDurationS('PANIC', settings),
+    healthS: defaultAudioDurationS('HEALTH', settings),
+  };
+}
+export function clampAudioDurationS(value: unknown, fallback: number): number {
+  const n = Math.floor(Number(value));
+  const base = Number.isFinite(n) ? n : fallback;
+  return Math.min(180, Math.max(5, base));
 }
 
 /** S4.P4 (SUG-021): origem do ponto de rastro. */

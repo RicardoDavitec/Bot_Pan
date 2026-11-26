@@ -182,6 +182,18 @@ export class UpdateConfigDto {
   operatorCloseInactivityMinutes?: number;
 
   @IsOptional()
+  @IsInt()
+  @Min(5)
+  @Max(180)
+  panicAudioDurationS?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(5)
+  @Max(180)
+  healthAudioDurationS?: number;
+
+  @IsOptional()
   @IsIn(['device', 'twilio'])
   smsPrimaryChannel?: 'device' | 'twilio';
 

@@ -23,6 +23,7 @@ export type CoverageCapabilitiesResponse = {
   level: CoverageLevel;
   capabilities: CoverageCapabilitiesFlags;
   warnings: string[];
+  audio?: { panicS: number; healthS: number };
 };
 
 export const FAIL_CLOSED_COVERAGE: CoverageCapabilitiesResponse = {
@@ -37,6 +38,7 @@ export const FAIL_CLOSED_COVERAGE: CoverageCapabilitiesResponse = {
     samu: false,
   },
   warnings: [],
+  audio: { panicS: 30, healthS: 45 },
 };
 
 export const CAMOUFLAGE_CHAT_OPT_IN_COPY =
@@ -70,4 +72,16 @@ export async function fetchCoverageCapabilities(): Promise<CoverageCapabilitiesR
 export async function clearCoverageCache(): Promise<void> {
   memoryCache = null;
   await AsyncStorage.removeItem(CACHE_KEY).catch(() => {});
+}
+
+/** Segundos de gravação lidos do painel. Sem o campo, 30 s (pânico) ou 45 s (saúde). */
+export function audioRecordSeconds(
+  coverage: { audio?: { panicS?: number; healthS?: number } } | null | undefined,
+  health: boolean,
+): number {
+  const raw = health ? coverage?.audio?.healthS : coverage?.audio?.panicS;
+  const n = Math.floor(Number(raw));
+  const fallback = health ? 45 : 30;
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(180, Math.max(5, n));
 }

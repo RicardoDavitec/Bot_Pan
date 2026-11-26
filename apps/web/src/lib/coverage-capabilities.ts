@@ -20,6 +20,7 @@ export type CoverageCapabilitiesResponse = {
   level: CoverageLevel;
   capabilities: CoverageCapabilitiesFlags;
   warnings: string[];
+  audio?: { panicS: number; healthS: number };
 };
 
 export const COVERAGE_LEVEL_OPTIONS: Array<{
@@ -59,3 +60,15 @@ export const COVERAGE_N1_CONFIRM_PROMPT =
 /** Banner do painel quando o teto da instalação é N1. */
 export const COVERAGE_N1_PANEL_BANNER =
   'Nível Simplório ativo: chat, saúde e gestão avançada ficam indisponíveis neste teto.';
+
+/** Segundos de gravação lidos do painel. Sem o campo, 30 s (pânico) ou 45 s (saúde). */
+export function audioRecordSeconds(
+  coverage: { audio?: { panicS?: number; healthS?: number } } | null | undefined,
+  health: boolean,
+): number {
+  const raw = health ? coverage?.audio?.healthS : coverage?.audio?.panicS;
+  const n = Math.floor(Number(raw));
+  const fallback = health ? 45 : 30;
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(180, Math.max(5, n));
+}

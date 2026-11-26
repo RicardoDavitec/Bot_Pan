@@ -37,6 +37,7 @@ describe('CoverageCapabilitiesService (F2.S140.P1/P2)', () => {
     expect(out.level).toBe(1);
     expect(out.capabilities.chat).toBe(false);
     expect(out.warnings).toContain(WARNING_N1_NOT_RECOMMENDED);
+    expect(out.audio).toEqual({ panicS: 30, healthS: 45 });
   });
 
   it('N4 com SAMU off avisa e samu=false', async () => {
