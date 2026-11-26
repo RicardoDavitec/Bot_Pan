@@ -30,6 +30,7 @@ operacional padrao.
 7. **Perguntas frequentes**
 8. **Normas e boa conduta no atendimento** - obrigatória nos manuais do **Contato de Confiança** e do
    **Cuidador** (D34): como se relacionar com quem pede ajuda e como agir diante de uma ocorrência
+   (nesses dois manuais, Perguntas frequentes passa a 9)
 
 ## Pontos que os manuais DEVEM explicar (derivados da auditoria)
 
@@ -76,23 +77,51 @@ Meus contatos: 1) ____________ 2) ____________ 3) ____________
 
 - [ ] Nenhum termo tecnico sem explicacao entre parenteses
 
-## Decisões D1–D26 (reconstrução de 26/11/2026)
+## Decisões D1–D30 (conversa com a Monica, 15–16/10/2026)
 
-As decisões D1–D26 foram tomadas em 15–16/10/2026 em conversa com a Monica e **nunca foram gravadas no
-repositório**: o plano dizia "D1-D10 registradas no anexo", mas o anexo nunca as teve (a própria sessão de
-16/10 registrou a ausência). Busca em 26/11: Git, conversas do Cursor e
-`docs/05_progresso/Conversa_monica_auditoria.txt` (só a auditoria de 01/10). Recuperado apenas o que está
-citado em `contato_de_seguranca/_fontes.md`:
+Fonte: `docs/07_doc_academica/manuais/Estudo de criação dos manuais.md` (exportação da conversa, incluída
+em 26/11/2026), com as respostas do PO. Até 26/11 só D27–D30 estavam no repositório, numeradas de outro
+jeito (ver equivalência abaixo).
 
-| ID | Decisão (texto recuperado) | Estado | Fonte |
-|----|----------------------------|--------|-------|
-| D16 | Contato se cadastra pelo mesmo sistema | Fechada por D28 | `_fontes.md:77` |
-| D24 | Sem "Parte Dois" | Respondida (conteúdo não registrado) | `_fontes.md:80` |
-| D25 | Janela inicial específica do Pânico | Fechada por D29 | `_fontes.md:78` |
-| D26 | Endereço obrigatório | Fechada por D27 | `_fontes.md:79` |
-| D1–D15, D17–D23 | **Sem registro recuperável** | **Validar com o PO** (exportar a conversa da Monica ou declarar substituídas pelo texto atual de P6–P13) | — |
+| ID | Tema | Decisão do PO | Estado em 26/11 |
+|----|------|---------------|-----------------|
+| D1 | Pasta da fonte | `docs/07_doc_academica/manuais/` (a árvore `docs/` é gerida pelo molde `toolkit-agentes-skills`) | Vigente; proteção no `atualizar-kit` segue no P6 |
+| D2 | Formato | Markdown → HTML + PDF (A4 e A5) | Vigente (P7) |
+| D3 | Acesso | Três manuais públicos; Operador em área autenticada | Vigente; hoje são quatro públicos (Titular Pânico, Titular Saúde, Contato, Cuidador) |
+| D4 | Canais do MVP | Portal + Sobre agora; ajuda offline no APK junto do PF5 | Vigente (P9, P13) |
+| D5 | Cartão A5 | Discreto, com QR; validar com a rede de atendimento | Vigente (P1) |
+| D6 | "Verdade do dia" | Manual só descreve o que existe; pendência vira "ainda não disponível" | Vigente |
+| D7 | Cronograma | S5 até 10/12/2026 | Substituída pela revisão de 26/11 (até 16/12) |
+| D8 | Validação | Publicar em homologação com cláusula ("Documentação em fase de validação, sujeita a alterações sem aviso prévio…" + canal) | Vigente (P6, P10) |
+| D9 | Vídeo e Libras | Fase 2, depois de estabilizar as telas | Vigente |
+| D10 | `noindex` | Descoberta fácil por perfil (públicos sem `noindex`); observação do PO: ajuda contextual "in loco" | Vigente (P9, P11–P13) |
+| D11 | Nome do produto | "o aplicativo" no texto; `{{NOME_APP}}` provisório = "Sistema de Socorro Integrado PMF"; nome único = PEND-E | Vigente |
+| D12 | Canal de feedback provisório | `ricardodavid@franca.sp.gov.br` até existir o canal (P14) | Vigente |
+| D13 | Canal de feedback | Incluir **P14** (Sobre / Fale conosco) antes da P9 | Vigente; P14 devolvido ao canal na revisão de 26/11 |
+| D14 | Piloto | Só Markdown até a P7 | Cumprida |
+| D15 | Aviso de celular vigiado (Titular) | **Sem resposta registrada.** Recomendação: aviso genérico até validar com a rede de atendimento | **Aberta** (P1) |
+| D16 | Cadastro do Contato | Contato se cadastra pelo mesmo sistema | Fechada (perfil Contato no autocadastro) |
+| D17 | Versão para iPhone | Sem resposta registrada | Resolvida na prática pela PWA (Linha 9) |
+| D18 | Link do APK | **Sem resposta registrada.** Recomendação: só atrás do login; manual não publica link direto | **Aberta** (P9) |
+| D19 | Versão | `MAIOR.MENOR.PATCH-estado` | Vigente |
+| D20 | Caminho-fonte no rodapé público | 1 linha no HTML e na última página do PDF; no A5, só versão e data | Vigente (P7) |
+| D21 | Operador | Rodapé reduzido, sem caminho nem hash | Vigente |
+| D22 | Tag Git | `manual-<id>-vX.Y.Z` | Vigente |
+| D23 | Módulo comum | Mudança sobe no mínimo o PATCH de todos os manuais que o incluem | Vigente |
+| D24 | "Parte Dois" do texto do PO | Não existe; uso do botão vem do código e das RN | Vigente |
+| D25 | Janela inicial do Pânico | Específica do perfil Pânico | Respondida pelo código: aba **Saude**, título **VitaGuard** (D29 do anexo) |
+| D26 | Endereço obrigatório | Sim | Revista pela D27 |
+| D27 | Endereço | "Recomendado, com aviso de atraso no socorro"; código não muda | Vigente |
+| D28 | Três nomes | Aviso fixo no manual até a PEND-E (prioridade) | Vigente |
+| D29 | Prazo de aprovação | "Normalmente rápida, sem prazo garantido"; sem citar 24 h | Vigente (**não registrada até 26/11**) |
+| D30 | Tela de conta pendente | Nova pendência **PEND-F** (orientar 190/192) | Vigente; PEND-F aberta |
 
-## Decisões D27–D30 (F1.S1.P15, 16/10/2026)
+**Equivalência com a tabela gravada em 16/10 (abaixo):** anexo D27 = Estudo D27; anexo D28 (Contato no
+autocadastro, Apoio → Convites) = resposta do código à D16; anexo D29 (aba Saude / VitaGuard) = resposta do
+código à D25; anexo D30 (três nomes) = Estudo D28. Prevalece a numeração do Estudo; a tabela de 16/10 fica
+como histórico.
+
+## Decisões D27–D30 gravadas em 16/10/2026 (histórico; numeração do Estudo prevalece)
 
 | ID | Decisão | Efeito no manual / pendência |
 |----|---------|------------------------------|
@@ -137,40 +166,71 @@ citado em `contato_de_seguranca/_fontes.md`:
 
 ## Decisão D34 (26/11/2026, PO) — Normas e boa conduta (Contato e Cuidador)
 
-Os manuais do **Contato de Confiança** (P3) e do **Cuidador** (P4) têm um tópico próprio de normas e
-procedimentos de boa conduta no relacionamento com o titular e no atendimento às ocorrências. Esboço
-abaixo: itens com RN derivam do código; itens marcados **norma proposta** não têm fonte no sistema e
-precisam de validação do PO e da central antes de publicar (não viram RN sem decisão).
+Os manuais do **Contato de Confiança** (P3) e do **Cuidador** (P4) têm o tópico "Normas e boa conduta no
+atendimento" (seção 8; FAQ passa a 9). PO em 26/11: **todas as normas propostas aprovadas**, mais as três
+redigidas por ele (C9–C11) e outras na mesma linha (acrescentadas a partir da análise jurídica de
+26/11 — `docs/07_doc_academica/Aspectos legais e normas/Analise_Juridica_Botao_do_Panico.md.md` — e da
+legislação citada). Texto final de cada item é escrito no P3/P4 em Linguagem Simples.
 
-### Contato de Confiança
+### Contato de Confiança — pedidos de Pânico (e regras comuns)
 
 | # | Conduta | Fonte |
 |---|---------|-------|
 | C1 | Responder sempre: **Estou indo ajudar** ou **Não posso atender agora**. Abrir a tela não é responder | SUG-025 (F2.S3.P1) |
-| C2 | Segurança própria primeiro: não ir sozinho se houver risco; acionar 190/192 | Guia 0.5.0 §3; norma proposta (detalhar) |
-| C3 | Pedido com **selo de camuflagem**: não ligar nem mandar mensagem ao celular da pessoa; usar a sala ou a central | RN-044; norma proposta |
-| C4 | Não confrontar o agressor nem intervir fisicamente; acionar a Polícia | norma proposta |
-| C5 | Sala de chat: escrever só o necessário ao atendimento, com respeito; a conversa fica registrada | RN-035 / RN-036 |
-| C6 | Sigilo: não repassar localização, áudio, prints ou dados do pedido a terceiros, grupos ou redes sociais | RN-038 / RN-040 / RN-041; LGPD |
+| C2 | Segurança própria primeiro: acione **190** antes de qualquer aproximação; não vá sozinho se houver risco | PO; Análise jurídica §7 e medida 4 |
+| C3 | Pedido com **selo de camuflagem**: não ligar nem mandar mensagem ao celular da pessoa; usar a sala ou a central | RN-044; PO |
+| C4 | Não confrontar, ameaçar ou provocar o agressor; não fazer justiça com as próprias mãos | PO; CP art. 345 (exercício arbitrário) |
+| C5 | Sala de chat: escrever só o necessário ao atendimento, com respeito; a conversa fica registrada | RN-035 / RN-036 (N2+) |
+| C6 | Sigilo: não repassar localização, áudio, prints ou dados do pedido a terceiros, grupos ou redes sociais | RN-038 / RN-040 / RN-041; LGPD arts. 6º e 46 |
 | C7 | Depois do encerramento, se ainda houver risco: 190/192 | RN-042 |
-| C8 | Quem não pode mais apoiar deve sair da lista (Apoio → Deixar), sem deixar a pessoa sem rede | Guia 0.5.0 §8; norma proposta (aviso prévio) |
+| C8 | Quem não puder mais apoiar sai da lista (Apoio → Deixar) **avisando antes**, para a pessoa não ficar sem rede | PO |
+| C9 | "Evite ao máximo o contato físico com os envolvidos. Só interfira em último caso (iminência evidente de agressão física em curso)." | PO (texto revisado só na ortografia) |
+| C10 | "Não se deixe envolver emocionalmente nos conflitos. Não participe como coadjuvante ativo das contendas e discussões. Você não é mais um na briga." | PO |
+| C11 | "Todas as suas ações devem ter por finalidade sanar e pacificar a situação." | PO |
+| C12 | Fale com calma, em tom baixo, sem acusações; não exponha a vítima diante do agressor | Acrescentada (linha C9–C11) |
+| C13 | Acolha sem julgar nem culpar a vítima; escute sem pressionar por detalhes | Acrescentada; Lei 11.340/2006 (Maria da Penha) |
+| C14 | Respeite as decisões da vítima (denunciar, sair de casa, pedir medida protetiva); ofereça informação, não ordens | Acrescentada |
+| C15 | Não revele ao agressor, à família dele ou a terceiros que a pessoa usa o aplicativo, onde ela está ou quem são os contatos; se for pressionado, não informe e acione o 190 | Análise jurídica §7 (quebra de sigilo) |
+| C16 | Não filme nem publique a ocorrência; anote fatos (hora, o que viu e ouviu) para relatar às autoridades | Acrescentada; LGPD |
+| C17 | Quando a Polícia ou o SAMU chegar, colabore, passe as informações e não atrapalhe o atendimento | Acrescentada |
+| C18 | Conheça a rede de apoio: **190** (Polícia), **180** (Central de Atendimento à Mulher), Delegacia da Mulher, CREAS; endereços locais a validar com a central | Análise jurídica medida 1 e 2 |
+| C19 | Cuide de você: a ocorrência pode abalar; procure apoio (CVV **188**, rede de saúde) | Análise jurídica §7 (sobrecarga emocional) |
 
-### Cuidador
+**Tensão a resolver no aceite do P3:** a análise jurídica recomenda instruir o contato a **nunca** se dirigir
+ao local (medida 4), e o botão se chama **Estou indo ajudar**. C2 + C9 mantêm a decisão do PO ("só em último
+caso"), mas o texto do manual deve deixar claro que "ajudar" é, antes de tudo, acionar as autoridades.
+Recomendação para validação jurídica e da central.
+
+### Contato de Confiança — pedidos de Saúde (N3+)
+
+| # | Conduta | Fonte |
+|---|---------|-------|
+| C20 | Urgência de saúde: ligue **192** primeiro e siga as orientações do SAMU por telefone | F2.S5.P6; L11 (N4) |
+| C21 | Não ofereça remédio, comida ou bebida nem mova a pessoa, salvo orientação do SAMU | Acrescentada (validar com o SAMU) |
+
+### Cuidador (N3+)
 
 | # | Conduta | Fonte |
 |---|---------|-------|
 | U1 | Acionar em nome do titular só em situação real; o acionamento fica registrado com o seu nome | RN-006 revisada (F2.S5.P6) |
-| U2 | Urgência de saúde: ligar 192 primeiro; no N4, acompanhar o protocolo do SAMU no chat | F2.S5.P6; L11 (N4) |
-| U3 | Escopo: o cuidador vê só eventos de saúde de quem cuida; não buscar outros dados | RN-037 / RN-038 |
-| U4 | Dado de saúde é dado sensível: não divulgar diagnóstico, agenda ou mensagens fora do sistema | LGPD art. 11; norma proposta |
-| U5 | Mensagens diretas e sala: linguagem respeitosa, sem decisões clínicas que caibam ao SAMU ou ao médico | norma proposta |
-| U6 | Troca de cuidador/plantão: avisar a central e o titular; não emprestar a conta | norma proposta |
+| U2 | Urgência de saúde: ligar 192 primeiro; no N4, acompanhar o protocolo do SAMU no chat | F2.S5.P6; L11 |
+| U3 | Escopo: ver só eventos de saúde de quem cuida; não buscar outros dados | RN-037 / RN-038 |
+| U4 | Dado de saúde é dado sensível: não divulgar diagnóstico, agenda ou mensagens fora do sistema | PO; LGPD arts. 5º II e 11 |
+| U5 | Mensagens e sala: linguagem respeitosa, sem decisões clínicas que caibam ao SAMU ou ao médico | PO |
+| U6 | Troca de cuidador ou plantão: avisar a central e o titular; não emprestar a conta | PO |
 | U7 | Responder sempre ao alerta (Estou indo / Não posso), como o contato | SUG-025 |
+| U8 | Respeite a dignidade, a autonomia e a privacidade da pessoa cuidada; explique antes de agir | Acrescentada; Lei 10.741/2003 (Estatuto da Pessoa Idosa); Lei 13.146/2015 (Estatuto da Pessoa com Deficiência) |
+| U9 | Não fotografe nem grave a pessoa cuidada fora do que o atendimento exige | Acrescentada; LGPD |
+| U10 | Siga só a prescrição médica; não altere remédio nem dose por conta própria | Acrescentada |
+| U11 | Mantenha atualizados, com o titular, o perfil de risco e os dados de saúde no aplicativo | Acrescentada; RN-010 |
+| U12 | Na chegada do SAMU, informe o que aconteceu, os remédios em uso e o código do alerta | Acrescentada; RN-028 (código público) |
+| U13 | Use só a própria conta e o próprio aparelho; não acesse a conta do titular | Acrescentada; F2.S5.P6 (aciona em nome, com a própria conta) |
+| U14 | Mesma linha de conduta de C9–C11 em conflito familiar: pacificar, não tomar partido, acionar 190 se houver violência | PO (linha C9–C11) |
 
 **Correção pendente no Guia do Contato 0.5.0 (P3):** a pergunta frequente "O aviso pode ser falso ou ter
 engano?" orienta "tente ligar para a pessoa"; com selo de camuflagem isso pode expor a vítima (C3).
 
-## F1.S1.P14 — Matriz manual × nível × superfície (26/11/2026)
+## F1.S1.P17 — Matriz manual × nível × superfície (26/11/2026; numerada P14 até a revisão das 07:15)
 
 Fonte dos níveis: `coverage-capabilities.matrix.ts` (+ spec) e `NA_matriz_capabilities`. N4 exige também
 `samuIntegration` ligada (fail-closed). Referência dos manuais: **N4**, com aviso "Disponível a partir do
@@ -211,7 +271,7 @@ aparelhos sem APK; texto de limitações em `install-target.ts`), **Painel** (we
 | Vínculo SIGS | N3 | sim | verificar | |
 | Cuidador vinculado | N3 | sim | sim | |
 | Portal SAMU no chat, SOS, ligar 192 | **N4** | sim | sim | Exige integração SAMU ligada |
-| Áudio | N3 | sim | verificar | Divergência 30 s × 45 s (decisão aberta) |
+| Áudio | N3 | sim | verificar | D35: 45 s, configurável no painel (P18) |
 
 ### Contato de Confiança (P3)
 
@@ -260,5 +320,13 @@ aparelhos sem APK; texto de limitações em `install-target.ts`), **Painel** (we
 
 **Achado A1:** o autocadastro público (`signup-page.tsx`, `AuthService.register`) não consulta capabilities;
 só o cadastro pelo painel exige `health` (`users.service.ts:73`). Em N1/N2 alguém pode se cadastrar como
-Usuário saúde ou Cuidador e depois não encontrar as funções. Decisão aberta (ver plano).
+Usuário saúde ou Cuidador e depois não encontrar as funções. Decisão PO 26/11: corrigir no código (PEND-20261126-001).
+
+## Decisões D35–D37 (26/11/2026, PO)
+
+| ID | Decisão | Efeito |
+|----|---------|--------|
+| **D35** | Áudio do alerta de Saúde: **45 s**, editável em Configurações do painel web (resposta do PO: "45 min", lida como 45 s pelo contexto) | P18 (código); manual P2 diz "45 s, a central pode ajustar" |
+| **D36** | Achado A1: corrigir no código (esconder Usuário saúde e Cuidador no autocadastro e bloquear na API abaixo do N3) | PEND-20261126-001 |
+| **D37** | D1–D30 recuperadas do Estudo; P14 volta a ser o canal de feedback (D13); a matriz vira P17 | Plano e anexo renumerados |
 

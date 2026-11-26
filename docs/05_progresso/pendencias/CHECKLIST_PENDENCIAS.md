@@ -51,6 +51,7 @@
 | PEND-20261118-005 | [x] | web+admin | 2026-11-18 16:00 | 2026-11-23 08:50 | Restaurar Gestao de Releases no menu (fora de portal.full) |
 | PEND-20261123-001 | [x] | mobile | 2026-11-23 14:32 | 2026-11-23 14:57 | N1: ocultar/forcar off prefs de sala (igual camuflagem) |
 | PEND-20261123-002 | [x] | mobile+web+pwa | 2026-11-23 14:32 | 2026-11-23 14:57 | N2+: sala de comunicacao indisponivel (APK/PWA/portal) |
+| PEND-20261126-001 | [ ] | backend+web | 2026-11-26 07:16 | — | Autocadastro publico respeita o nivel de abrangencia (saude/cuidador so N3+) |
 
 ## Pendências
 
@@ -536,6 +537,16 @@
   Evidência: `_layout.tsx` `chatVisible = chat || samu`; `samu.tsx` gate dual; `EventsLiveSamuColumn` + `events-map-page` + `pwa-chat-page` / `pwa-tab-bar` alinhados.
   Refs: `anexos/NA_roteiro_reteste_N1_N4_apk_pwa-23_11_26.md`; Linha 11 F2.S142 / chat
   <!-- glpi: plan_start="2026-11-23 14:32" plan_end="2026-12-10 18:00" real_end="2026-11-23 14:57" -->
+
+- [ ] **PEND-20261126-001** Autocadastro público respeita o nível de abrangência (saúde/cuidador só N3+)
+  Módulo: `backend+web`
+  Inserido em: `2026-11-26 07:16`
+  Corrigido em: `—`
+  Contexto: achado A1 da matriz F1.S1.P17 (Auditoria Corretiva). O autocadastro público oferece "Usuário saúde", "Usuário pânico & saúde" e "Cuidador" em qualquer nível; em N1/N2 a pessoa se cadastra e depois não encontra as funções. Só o cadastro pelo painel exige a capability `health`. Decisão do PO em 26/11 (D36): corrigir no código.
+  Critério: `signup-page.tsx` esconde os perfis HEALTH/BOTH/CUIDADOR quando `health=false` (capabilities públicas ou endpoint equivalente sem login); `AuthService.register` recusa esses perfis com 403 `CAPABILITY_DENIED` abaixo do N3 (auditado); spec cobrindo N1-N4; manual (módulo comum) cita o nível.
+  Evidência: `apps/web/src/pages/signup-page.tsx:15-21`; `apps/backend/src/auth/auth.service.ts` (`register`, sem `coverageGuard`); `apps/backend/src/users/users.service.ts:71-74` (só o painel exige `health`).
+  Refs: `docs/05_progresso/planos_ativos/anexos/F1_S1_manuais_usuario-01_10_26.md` (P17, D36); Linha 11 F2.S140.P3.
+  <!-- glpi: plan_start="2026-11-26 07:16" plan_end="2026-12-04 18:00" -->
 
 ## Histórico (concluídas)
 
