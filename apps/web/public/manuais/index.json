@@ -4,7 +4,7 @@
       "id": "contato-de-confianca",
       "titulo": "Guia do Contato de Confiança",
       "perfil": "CONTATO_CONFIANCA",
-      "versao": "0.6.2-homologacao",
+      "versao": "0.6.3-homologacao",
       "href": "/manuais/contato-de-confianca.html"
     },
     {
@@ -25,14 +25,14 @@
       "id": "titular-panico",
       "titulo": "Guia do Titular de Pânico",
       "perfil": "TITULAR_PANICO",
-      "versao": "0.1.1-homologacao",
+      "versao": "0.1.3-homologacao",
       "href": "/manuais/titular-panico.html"
     },
     {
       "id": "titular-saude",
       "titulo": "Guia do Titular de Saúde",
       "perfil": "TITULAR_SAUDE",
-      "versao": "0.1.1-homologacao",
+      "versao": "0.1.5-homologacao",
       "href": "/manuais/titular-saude.html"
     }
   ]

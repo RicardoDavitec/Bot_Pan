@@ -837,6 +837,8 @@ com arquivo e trecho de codigo de origem.
     nome, telefone e e-mail borrados; Cuidadores estava vazio. Aceite do PO
     em 26/11/2026 13:40: as capturas ao vivo (Edge e adb no Poco F5) cumprem
     o kit no lugar do Playwright, que nao e dependencia do repositorio.
+    HTML publicado em apps/web/public/manuais e ajuda do operador; figuras em
+    apps/web/public/capturas para o rebuild do frontend.
   - [x] **F1.S1.P14** Canal de feedback publico (Sobre / Fale conosco)
     Criterio: decisao D13 (PO, 16/10): canal publico para "Sugerir correcao" e para a clausula de
     homologacao (D8), substituindo o e-mail provisorio da D12; link no Sobre e no rodape dos manuais;
