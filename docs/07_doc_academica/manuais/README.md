@@ -28,13 +28,17 @@ docs/07_doc_academica/manuais/
 │   ├── guia_do_contato_de_confianca.md  v0.6.0-homologacao
 │   ├── CHANGELOG.md
 │   └── _fontes.md
-└── titular_panico/                    (id: titular-panico)
-    ├── guia_do_titular_de_panico.md     v0.1.0-homologacao
+├── titular_panico/                    (id: titular-panico)
+│   ├── guia_do_titular_de_panico.md     v0.1.0-homologacao
+│   ├── CHANGELOG.md
+│   └── _fontes.md
+└── titular_saude/                     (id: titular-saude)
+    ├── guia_do_titular_de_saude.md      v0.1.0-homologacao
     ├── CHANGELOG.md
     └── _fontes.md
 
-A criar (F1.S1.P2 e seguintes): capturas/,
-titular-saude/ (N3+), cuidador/ (N3+), operador/ (restrito: publico: false).
+A criar (F1.S1.P4 e seguintes): capturas/,
+cuidador/ (N3+), operador/ (restrito: publico: false).
 <!-- ARVORE:FIM -->
 
 ## Regras de versão

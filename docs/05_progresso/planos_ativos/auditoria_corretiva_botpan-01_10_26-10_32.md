@@ -155,7 +155,7 @@ com arquivo e trecho de codigo de origem.
 | F1.S1.P18 | Audio de Saude 45 s editavel no painel (D35)        | [x]    | 2026-11-30 09:00 | 2026-11-30 13:00 |
 | F1.S1.P1  | Manual Titular Panico + cartao A5 (texto)           | [x]    | 2026-11-30 13:00 | 2026-12-01 18:00 |
 | F1.S1.P3  | Manual Contato de Confianca 0.5 -> 0.6              | [x]    | 2026-12-02 09:00 | 2026-12-02 13:00 |
-| F1.S1.P2  | Manual Titular Saude (N3+)                          | [ ]    | 2026-12-02 13:00 | 2026-12-03 18:00 |
+| F1.S1.P2  | Manual Titular Saude (N3+)                          | [x]    | 2026-12-02 13:00 | 2026-12-03 18:00 |
 | F1.S1.P4  | Manual Cuidador (N3+)                               | [ ]    | 2026-12-04 09:00 | 2026-12-04 18:00 |
 | F1.S1.P5  | Manual Operador e Admin Master (area restrita)      | [ ]    | 2026-12-07 09:00 | 2026-12-08 18:00 |
 | F1.S1.P8  | Kit de capturas (apos aceite L11 F4.S40)            | [ ]    | 2026-12-09 09:00 | 2026-12-09 18:00 |
@@ -783,12 +783,14 @@ com arquivo e trecho de codigo de origem.
     SMS Algar, PWA no iPhone, app 2.29. Aceite formal do guia fica no P10.
     <!-- glpi-legacy: was="S5.P3" -->
     <!-- glpi: code="F1.S1.P3" plan_start="2026-12-02 09:00" plan_end="2026-12-02 13:00" real_start="2026-11-26 08:53" real_end="2026-11-26 08:55" -->
-  - [ ] **F1.S1.P2** Manual Titular Saude (N3+)
+  - [x] **F1.S1.P2** Manual Titular Saude (N3+)
     Criterio: aviso de nivel minimo N3 e fluxo SAMU so em N4 (Portal SAMU no chat, ligar 192); perfil de
     risco, modo saude no aparelho, vinculo SIGS, protocolo; audio de 45 s ajustavel pela central (D35,
     depende do P18); consentimento; cartao de bolso; blocos `ajuda:`.
+    Entregue 26/11: `titular_saude/guia_do_titular_de_saude.md` 0.1.0-homologacao. N3 no topo; Portal SAMU
+    e protocolo so no N4 com integracao; audio 45 s da central (P18).
     <!-- glpi-legacy: was="S5.P2" -->
-    <!-- glpi: code="F1.S1.P2" plan_start="2026-12-02 13:00" plan_end="2026-12-03 18:00" -->
+    <!-- glpi: code="F1.S1.P2" plan_start="2026-12-02 13:00" plan_end="2026-12-03 18:00" real_start="2026-11-26 08:56" real_end="2026-11-26 08:56" -->
   - [ ] **F1.S1.P4** Manual Cuidador (N3+)
     Criterio: aviso de nivel minimo N3; vinculo com assistido, escopo HEALTH, acionar em nome do titular
     (F2.S5.P6), agenda e mensagens diretas; RN-037 conferida contra RN-006 revisada; modo cuidador
@@ -867,6 +869,6 @@ Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
 
 ## Proximo passo sugerido
 
-1. **F1.S1.P2** (manual do titular de saude); P3 `[x]` em 26/11. Aceite do audio no proximo APK. Aceite formal dos guias no P10.
+1. **F1.S1.P4** (manual do cuidador); P2 `[x]` em 26/11. Aceite do audio no proximo APK. Aceite formal dos guias no P10.
 2. Validacao juridica da tensao C2/C9 ("Estou indo ajudar" x nao ir ao local). D15 e D18 fechadas.
 3. Rodar `glpi-retro-scan` para refletir P6 e P14-P18 (nao executar sem pedido).
