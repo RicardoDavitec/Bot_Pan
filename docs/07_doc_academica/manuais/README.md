@@ -8,8 +8,15 @@ Fonte única em Markdown. Saídas: HTML (leitura principal) e PDF A4/A5, geradas
 <!-- ARVORE:INICIO -->
 docs/07_doc_academica/manuais/
 ├── README.md
+├── ESTILO_MANUAIS.md                  Linguagem Simples (F1.S1.P6)
+├── _modelo/
+│   ├── manual.md                      frontmatter + seções
+│   └── _fontes.md
 ├── _comum/
 │   ├── cadastro-instalacao.md         v0.3.0
+│   ├── clausula-homologacao.md        D8
+│   ├── aviso-celular-vigiado.md       D15 (genérico)
+│   ├── glossario.md
 │   └── CHANGELOG.md
 ├── demonstracao_essencial/            (id: demonstracao-essencial)
 │   ├── guia_demonstracao_essencial.md   v0.1.0-homologacao
@@ -22,7 +29,7 @@ docs/07_doc_academica/manuais/
     ├── CHANGELOG.md
     └── _fontes.md
 
-A criar (F1.S1.P6 e seguintes): ESTILO_MANUAIS.md, _modelo/, capturas/, titular-panico/,
+A criar (F1.S1.P1 e seguintes): capturas/, titular-panico/,
 titular-saude/ (N3+), cuidador/ (N3+), operador/ (restrito: publico: false).
 <!-- ARVORE:FIM -->
 

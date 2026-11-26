@@ -150,7 +150,7 @@ com arquivo e trecho de codigo de origem.
 | F1.S1     | Onda 5 - Manuais por perfil (replanejada 26/11)     | [~]    | 2026-11-26 09:00 | 2026-12-16 18:00 |
 | F1.S1.P15 | Pacote piloto: modulo comum 0.3.0 + Contato 0.5.0   | [x]    | 2026-10-16       | 2026-10-16 14:35 |
 | F1.S1.P17 | Matriz manual x nivel (N1-N4) x superficie (APK/PWA) | [x]    | 2026-11-26 09:00 | 2026-11-26 12:00 |
-| F1.S1.P6  | Fundacao: template, glossario, clausula, mapa fonte | [ ]    | 2026-11-26 13:00 | 2026-11-26 18:00 |
+| F1.S1.P6  | Fundacao: template, glossario, clausula, mapa fonte | [x]    | 2026-11-26 13:00 | 2026-11-26 18:00 |
 | F1.S1.P7  | Pipeline zero custo (MD -> HTML/PDF) e CI           | [ ]    | 2026-11-27 09:00 | 2026-11-27 18:00 |
 | F1.S1.P18 | Audio de Saude 45 s editavel no painel (D35)        | [ ]    | 2026-11-30 09:00 | 2026-11-30 13:00 |
 | F1.S1.P1  | Manual Titular Panico + cartao A5 (texto)           | [ ]    | 2026-11-30 13:00 | 2026-12-01 18:00 |
@@ -725,15 +725,19 @@ com arquivo e trecho de codigo de origem.
     publico oferece Usuario saude e Cuidador em qualquer nivel (`signup-page.tsx`, `AuthService.register`
     sem capability; so o cadastro pelo painel exige `health`). Decisao PO (D36): PEND-20261126-001.
     <!-- glpi: code="F1.S1.P17" plan_start="2026-11-26 09:00" plan_end="2026-11-26 12:00" real_start="2026-11-26 06:39" real_end="2026-11-26 06:40" -->
-  - [ ] **F1.S1.P6** Fundacao: template, glossario, clausula e mapa de fontes
+  - [x] **F1.S1.P6** Fundacao: template, glossario, clausula e mapa de fontes
     Criterio: pasta `docs/07_doc_academica/manuais/` protegida contra sobrescrita pelo `atualizar-kit`;
     template com frontmatter (perfil, versao do manual, versao minima do app, `nivel_minimo`, `superficies`,
     RN citadas, revisor, status `homologacao`); clausula padrao; glossario (inclui nivel de abrangencia,
     sala/chat, Portal Panico, Portal SAMU); `_fontes.md` (afirmacao -> arquivo/trecho); `manuais/README.md`
     com a arvore real; clausula de homologacao conforme D8; nome provisorio D11; skills
     `estilo-ricardo-david` e `revisar-docs` lidas.
+    Entregue 26/11: `manuais/` em `PRODUCT_OWNED` (`upgrade-into.sh`) e excluida do rsync do
+    `bootstrap-into.sh` (produto e kit); `_modelo/manual.md` e `_modelo/_fontes.md`;
+    `_comum/clausula-homologacao.md`, `glossario.md` e `aviso-celular-vigiado.md` (D15); `ESTILO_MANUAIS.md`
+    (Linguagem Simples; a skill de livro nao governa o manual). D15 e D18 fechadas pela recomendacao.
     <!-- glpi-legacy: was="S5.P6" -->
-    <!-- glpi: code="F1.S1.P6" plan_start="2026-11-26 13:00" plan_end="2026-11-26 18:00" -->
+    <!-- glpi: code="F1.S1.P6" plan_start="2026-11-26 13:00" plan_end="2026-11-26 18:00" real_start="2026-11-26 07:52" real_end="2026-11-26 07:54" -->
   - [ ] **F1.S1.P7** Pipeline zero custo e CI
     Criterio: `scripts/build-manuais.sh` gera HTML, PDF A4/A5 e `index.json` em um comando; markdownlint,
     Vale e lychee no CI; roda local (WSL); sem servico pago; saida gitignored.
@@ -751,8 +755,8 @@ com arquivo e trecho de codigo de origem.
     apos apertar; ler "Avisado" / "Nao conseguimos avisar" e ligar 190; consentimento do audio (F2.S5.P8);
     sala de chat com contatos e Portal Panico (N2+); em camuflagem o chat do titular fica desligado ate a
     ciencia (RN-045) e os contatos veem o selo (RN-044); conta em analise; relogio do aparelho; rede de
-    apoio alem do 190 (180, Delegacia da Mulher; analise juridica de 26/11); aviso de celular vigiado
-    conforme D15 (aberta); cartao A5 discreto com QR; 7 secoes obrigatorias; blocos `ajuda:` marcados. Capturas entram no P8.
+    apoio alem do 190 (180, Delegacia da Mulher; analise juridica de 26/11); aviso generico de celular
+    vigiado (D15; texto especifico aguarda a rede); cartao A5 discreto com QR; 7 secoes obrigatorias; blocos `ajuda:` marcados. Capturas entram no P8.
     <!-- glpi-legacy: was="S5.P1" -->
     <!-- glpi: code="F1.S1.P1" plan_start="2026-11-30 13:00" plan_end="2026-12-01 18:00" -->
   - [ ] **F1.S1.P3** Manual Contato de Confianca 0.5 -> 0.6
@@ -802,8 +806,8 @@ com arquivo e trecho de codigo de origem.
   - [ ] **F1.S1.P9** Publicacao e descoberta por perfil
     Criterio: Portal e Sobre leem `index.json`; pagina "Ajuda e Manuais" com cartoes por perfil; menu Ajuda
     abre o manual do perfil logado (web, PWA e APK); link no e-mail de aprovacao; Operador em rota
-    autenticada; publicos sem `noindex` com titulos neutros (D10); link do canal do P14; link do APK
-    conforme D18 (aberta); secao de instalacao coerente com a distribuicao vigente (APK
+    autenticada; publicos sem `noindex` com titulos neutros (D10); link do canal do P14; sem link direto
+    do arquivo (D18: download so depois do login); secao de instalacao coerente com a distribuicao vigente (APK
     direto ou Play); deploy-web.
     <!-- glpi-legacy: was="S5.P9" -->
     <!-- glpi: code="F1.S1.P9" plan_start="2026-12-10 13:00" plan_end="2026-12-10 18:00" -->
@@ -850,6 +854,6 @@ Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
 
 ## Proximo passo sugerido
 
-1. **F1.S1.P6** (fundacao); matriz P17 `[x]` em 26/11.
-2. PO responde D15 (aviso de celular vigiado) e D18 (link do APK); validacao juridica da tensao C2/C9.
-3. Rodar `glpi-retro-scan` para refletir P14-P18 e as novas datas (nao executar sem pedido).
+1. **F1.S1.P7** (pipeline MD → HTML/PDF); P6 e a matriz P17 `[x]` em 26/11.
+2. Validacao juridica da tensao C2/C9 ("Estou indo ajudar" x nao ir ao local). D15 e D18 fechadas.
+3. Rodar `glpi-retro-scan` para refletir P6 e P14-P18 (nao executar sem pedido).

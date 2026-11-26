@@ -227,7 +227,11 @@ if [[ "$PROFILE" == "full-skeleton" ]]; then
            07_doc_academica 08_imagens 09_dados_e_tabelas 10_setup 11_ia \
            12_padrao_documentacao; do
     mkdir -p "$TARGET/docs/$d"
-    rsync -a "$KIT_ROOT/docs/$d/" "$TARGET/docs/$d/"
+    if [[ "$d" == "07_doc_academica" ]]; then
+      rsync -a --exclude 'manuais/' "$KIT_ROOT/docs/$d/" "$TARGET/docs/$d/"
+    else
+      rsync -a "$KIT_ROOT/docs/$d/" "$TARGET/docs/$d/"
+    fi
   done
   cp "$KIT_ROOT/docs/README.md" "$TARGET/docs/README.md"
   mkdir -p "$TARGET/.github/workflows"

@@ -99,10 +99,10 @@ jeito (ver equivalência abaixo).
 | D12 | Canal de feedback provisório | `ricardodavid@franca.sp.gov.br` até existir o canal (P14) | Vigente |
 | D13 | Canal de feedback | Incluir **P14** (Sobre / Fale conosco) antes da P9 | Vigente; P14 devolvido ao canal na revisão de 26/11 |
 | D14 | Piloto | Só Markdown até a P7 | Cumprida |
-| D15 | Aviso de celular vigiado (Titular) | **Sem resposta registrada.** Recomendação: aviso genérico até validar com a rede de atendimento | **Aberta** (P1) |
+| D15 | Aviso de celular vigiado (Titular) | PO em 26/11: seguir a recomendação. Aviso **genérico** até a rede de atendimento validar um texto específico | Fechada. Texto em `_comum/aviso-celular-vigiado.md`; entra no P1 |
 | D16 | Cadastro do Contato | Contato se cadastra pelo mesmo sistema | Fechada (perfil Contato no autocadastro) |
 | D17 | Versão para iPhone | Sem resposta registrada | Resolvida na prática pela PWA (Linha 9) |
-| D18 | Link do APK | **Sem resposta registrada.** Recomendação: só atrás do login; manual não publica link direto | **Aberta** (P9) |
+| D18 | Link do APK | PO em 26/11: seguir a recomendação. Download **só depois do login**; o manual não publica link direto do arquivo | Fechada. Regra no `ESTILO_MANUAIS.md` e no modelo; a frase entra no módulo comum na próxima versão (P3, D23) |
 | D19 | Versão | `MAIOR.MENOR.PATCH-estado` | Vigente |
 | D20 | Caminho-fonte no rodapé público | 1 linha no HTML e na última página do PDF; no A5, só versão e data | Vigente (P7) |
 | D21 | Operador | Rodapé reduzido, sem caminho nem hash | Vigente |
