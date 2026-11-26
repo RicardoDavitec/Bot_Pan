@@ -1,0 +1,7 @@
+extends: existence
+message: "Possível segredo no manual: '%s'"
+level: error
+scope: raw
+nonword: true
+tokens:
+  - '(?i)(api[_-]?key|password|senha|token|secret)\s*[:=]\s*\S+'

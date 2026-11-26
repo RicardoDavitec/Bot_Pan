@@ -1,0 +1,41 @@
+# F1.S1.P7 — manuais: markdownlint, Vale e lychee. Sem serviço pago.
+name: Manuais
+
+on:
+  push:
+    paths:
+      - "docs/07_doc_academica/manuais/**"
+      - "scripts/build-manuais.sh"
+      - "scripts/build_manuais.py"
+      - ".github/workflows/manuais.yml"
+  pull_request:
+    paths:
+      - "docs/07_doc_academica/manuais/**"
+      - "scripts/build-manuais.sh"
+      - "scripts/build_manuais.py"
+
+jobs:
+  checar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versão no CHANGELOG
+        run: bash scripts/build-manuais.sh --check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: markdownlint
+        working-directory: docs/07_doc_academica/manuais
+        run: npx --yes markdownlint-cli2 "**/*.md" "#Estudo*"
+      - name: Vale
+        run: |
+          curl -sSfL https://github.com/errata-ai/vale/releases/download/v3.9.4/vale_3.9.4_Linux_64-bit.tar.gz | tar -xz -C /tmp vale
+          /tmp/vale docs/07_doc_academica/manuais --glob '!Estudo*'
+      - name: lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --offline --no-progress
+            --exclude-path docs/07_doc_academica/manuais/Estudo*
+            docs/07_doc_academica/manuais
+          fail: true

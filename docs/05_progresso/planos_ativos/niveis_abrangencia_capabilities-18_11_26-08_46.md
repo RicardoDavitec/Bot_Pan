@@ -206,4 +206,4 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
 
 1. **L11 F4.S40** — homologacao PO por nivel (checklist NA).
 2. Play Console: reenvio AAB apos cooldown upload key (25/11 14:07 UTC).
-3. Em paralelo / apos: L12 **F3.S30**; Auditoria **F1.S1.P7** fora desta linha.
+3. Em paralelo / apos: L12 **F3.S30**; Auditoria **F1.S1.P18** fora desta linha.

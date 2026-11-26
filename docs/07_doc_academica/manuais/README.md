@@ -1,7 +1,7 @@
 # Manuais de usuário
 
 Fonte única em Markdown. Saídas: HTML (leitura principal) e PDF A4/A5, geradas por
-`scripts/build-manuais.sh` (a criar no F1.S1.P7). Plano: `docs/05_progresso/planos_ativos/` (Auditoria Corretiva, F1.S1).
+`scripts/build-manuais.sh` (F1.S1.P7; saída em `_saida/`, ignorada pelo Git). Plano: `docs/05_progresso/planos_ativos/` (Auditoria Corretiva, F1.S1).
 
 ## Árvore (regenerada pelo build)
 

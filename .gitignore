@@ -3,6 +3,9 @@ node_modules/
 .pnpm-store/
 .yarn/
 
+# Saida do pipeline de manuais (F1.S1.P7)
+docs/07_doc_academica/manuais/_saida/
+
 # Builds and caches
 .dist/
 dist/

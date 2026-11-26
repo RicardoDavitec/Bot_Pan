@@ -151,7 +151,7 @@ com arquivo e trecho de codigo de origem.
 | F1.S1.P15 | Pacote piloto: modulo comum 0.3.0 + Contato 0.5.0   | [x]    | 2026-10-16       | 2026-10-16 14:35 |
 | F1.S1.P17 | Matriz manual x nivel (N1-N4) x superficie (APK/PWA) | [x]    | 2026-11-26 09:00 | 2026-11-26 12:00 |
 | F1.S1.P6  | Fundacao: template, glossario, clausula, mapa fonte | [x]    | 2026-11-26 13:00 | 2026-11-26 18:00 |
-| F1.S1.P7  | Pipeline zero custo (MD -> HTML/PDF) e CI           | [ ]    | 2026-11-27 09:00 | 2026-11-27 18:00 |
+| F1.S1.P7  | Pipeline zero custo (MD -> HTML/PDF) e CI           | [x]    | 2026-11-27 09:00 | 2026-11-27 18:00 |
 | F1.S1.P18 | Audio de Saude 45 s editavel no painel (D35)        | [ ]    | 2026-11-30 09:00 | 2026-11-30 13:00 |
 | F1.S1.P1  | Manual Titular Panico + cartao A5 (texto)           | [ ]    | 2026-11-30 13:00 | 2026-12-01 18:00 |
 | F1.S1.P3  | Manual Contato de Confianca 0.5 -> 0.6              | [ ]    | 2026-12-02 09:00 | 2026-12-02 13:00 |
@@ -738,11 +738,14 @@ com arquivo e trecho de codigo de origem.
     (Linguagem Simples; a skill de livro nao governa o manual). D15 e D18 fechadas pela recomendacao.
     <!-- glpi-legacy: was="S5.P6" -->
     <!-- glpi: code="F1.S1.P6" plan_start="2026-11-26 13:00" plan_end="2026-11-26 18:00" real_start="2026-11-26 07:52" real_end="2026-11-26 07:54" -->
-  - [ ] **F1.S1.P7** Pipeline zero custo e CI
+  - [x] **F1.S1.P7** Pipeline zero custo e CI
     Criterio: `scripts/build-manuais.sh` gera HTML, PDF A4/A5 e `index.json` em um comando; markdownlint,
     Vale e lychee no CI; roda local (WSL); sem servico pago; saida gitignored.
+    Entregue 26/11: `scripts/build-manuais.sh` (pandoc + weasyprint) grava `_saida/` com HTML, PDF A4, PDF A5
+    e `index.json` (versao e SHA-256); `--check` confere o CHANGELOG. CI `.github/workflows/manuais.yml`
+    (markdownlint, Vale 3.9.4, lychee offline). Dry-run local: 2 manuais gerados; markdownlint 0; Vale 0.
     <!-- glpi-legacy: was="S5.P7" -->
-    <!-- glpi: code="F1.S1.P7" plan_start="2026-11-27 09:00" plan_end="2026-11-27 18:00" -->
+    <!-- glpi: code="F1.S1.P7" plan_start="2026-11-27 09:00" plan_end="2026-11-27 18:00" real_start="2026-11-26 08:24" real_end="2026-11-26 08:26" -->
   - [ ] **F1.S1.P18** Audio de Saude 45 s editavel no painel (D35)
     Criterio: duracao do audio por tipo de alerta em Configuracoes do painel (`app_setting`, auditado,
     F2.S5.P10): Saude padrao 45 s, Panico padrao 30 s, com limites validados e dentro dos 15 MB de upload;
@@ -854,6 +857,6 @@ Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
 
 ## Proximo passo sugerido
 
-1. **F1.S1.P7** (pipeline MD → HTML/PDF); P6 e a matriz P17 `[x]` em 26/11.
+1. **F1.S1.P18** (audio de Saude editavel); P7 `[x]` em 26/11.
 2. Validacao juridica da tensao C2/C9 ("Estou indo ajudar" x nao ir ao local). D15 e D18 fechadas.
 3. Rodar `glpi-retro-scan` para refletir P6 e P14-P18 (nao executar sem pedido).
