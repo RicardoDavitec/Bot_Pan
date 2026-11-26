@@ -157,7 +157,7 @@ com arquivo e trecho de codigo de origem.
 | F1.S1.P3  | Manual Contato de Confianca 0.5 -> 0.6              | [x]    | 2026-12-02 09:00 | 2026-12-02 13:00 |
 | F1.S1.P2  | Manual Titular Saude (N3+)                          | [x]    | 2026-12-02 13:00 | 2026-12-03 18:00 |
 | F1.S1.P4  | Manual Cuidador (N3+)                               | [x]    | 2026-12-04 09:00 | 2026-12-04 18:00 |
-| F1.S1.P5  | Manual Operador e Admin Master (area restrita)      | [ ]    | 2026-12-07 09:00 | 2026-12-08 18:00 |
+| F1.S1.P5  | Manual Operador e Admin Master (area restrita)      | [x]    | 2026-12-07 09:00 | 2026-12-08 18:00 |
 | F1.S1.P8  | Kit de capturas (apos aceite L11 F4.S40)            | [ ]    | 2026-12-09 09:00 | 2026-12-09 18:00 |
 | F1.S1.P14 | Canal de feedback publico (Sobre / Fale conosco)    | [ ]    | 2026-12-10 09:00 | 2026-12-10 13:00 |
 | F1.S1.P9  | Publicacao e descoberta por perfil                  | [ ]    | 2026-12-10 13:00 | 2026-12-10 18:00 |
@@ -800,14 +800,16 @@ com arquivo e trecho de codigo de origem.
     (consulta so saude) escritas como regras distintas. Sem PWA.
     <!-- glpi-legacy: was="S5.P4" -->
     <!-- glpi: code="F1.S1.P4" plan_start="2026-12-04 09:00" plan_end="2026-12-04 18:00" real_start="2026-11-26 08:57" real_end="2026-11-26 08:57" -->
-  - [ ] **F1.S1.P5** Manual Operador e Admin Master (area restrita)
+  - [x] **F1.S1.P5** Manual Operador e Admin Master (area restrita)
     Criterio: fila (tela EVENTOS), reconhecimento, sala e chat duplo (Portal Panico / Portal SAMU),
     importacao SAMU, escalonamento (F2.S3.P6), encerramento com aviso ao grupo (F2.S5.P9), configuracoes no
     banco (F2.S5.P10), nivel de abrangencia (seletor so ADMIN_MASTER, ciencia do N1, reducao de nivel com
     graca, menus por `portal.minimal/activeManagement/full`), canal SMS (chip Algar + Twilio), Gestao de
     Releases, estacoes, aprovacao de contas (F2.S4.P2) e auditoria; servido apenas a OPERADOR/ADMIN_MASTER.
+    Entregue 26/11: `operador/guia_do_operador.md` 0.1.0-homologacao, `publico: false`, sem caminho nem hash
+    no rodape. Carencia na reducao de nivel nao aparece no codigo consultado e nao foi descrita.
     <!-- glpi-legacy: was="S5.P5" -->
-    <!-- glpi: code="F1.S1.P5" plan_start="2026-12-07 09:00" plan_end="2026-12-08 18:00" -->
+    <!-- glpi: code="F1.S1.P5" plan_start="2026-12-07 09:00" plan_end="2026-12-08 18:00" real_start="2026-11-26 08:58" real_end="2026-11-26 08:58" -->
   - [ ] **F1.S1.P8** Kit de capturas e ilustracoes
     Criterio: so depois do aceite da L11 F4.S40 (telas por nivel estaveis); manifesto `capturas.yml`;
     Playwright (painel e PWA) e adb (APK >= 2.29 (69) no Poco F5) com dados ficticios; capturas em N4 e, onde
@@ -871,6 +873,6 @@ Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
 
 ## Proximo passo sugerido
 
-1. **F1.S1.P5** (manual do operador); P4 `[x]` em 26/11. Aceite do audio no proximo APK. Aceite formal dos guias no P10.
+1. **F1.S1.P8** (capturas; so depois do aceite da L11 F4.S40). P5 `[x]` em 26/11. Aceite formal dos guias no P10.
 2. Validacao juridica da tensao C2/C9 ("Estou indo ajudar" x nao ir ao local). D15 e D18 fechadas.
 3. Rodar `glpi-retro-scan` para refletir P6 e P14-P18 (nao executar sem pedido).

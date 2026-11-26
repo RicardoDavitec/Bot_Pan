@@ -36,13 +36,16 @@ docs/07_doc_academica/manuais/
 │   ├── guia_do_titular_de_saude.md      v0.1.0-homologacao
 │   ├── CHANGELOG.md
 │   └── _fontes.md
-└── cuidador/                          (id: cuidador)
-    ├── guia_do_cuidador.md              v0.1.0-homologacao
+├── cuidador/                          (id: cuidador)
+│   ├── guia_do_cuidador.md              v0.1.0-homologacao
+│   ├── CHANGELOG.md
+│   └── _fontes.md
+└── operador/                          (id: operador, restrito)
+    ├── guia_do_operador.md              v0.1.0-homologacao
     ├── CHANGELOG.md
     └── _fontes.md
 
-A criar (F1.S1.P5 e seguintes): capturas/,
-operador/ (restrito: publico: false).
+A criar: capturas/ (F1.S1.P8, depois de L11 F4.S40).
 <!-- ARVORE:FIM -->
 
 ## Regras de versão
