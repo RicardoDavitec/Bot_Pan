@@ -8,6 +8,7 @@ Checksums `.sha256` e este registro **podem** ser commitados.
 
 | versionCode | versionName | Arquivo local | SHA256 | Play track | Data |
 |-------------|-------------|---------------|--------|------------|------|
+| 70 | 2.30 | `aab/bot_pan_vitaguard_v2.30_vc70_26-11-26_09-52.aab` | `743fa12e99ab936d59c5029ba8a8d4fd2fa968731785cc1ba345468d6c6d3730` | pendente (SHA1 desta estacao FC:97 ≠ Play 71:F3) | 2026-11-26 |
 | 52 | 2.11 | `aab/bot_pan_vitaguard_v2.11_vc52_22-09-26_10-42.aab` | `ae786592cd6d919e2d0e55b5d3ec40d8a9a06ddcbc99de4fb8dd0d5736771cbf` | **pendente** (SHA1 desta estacao ≠ doc 71:F3) | 2026-09-22 |
 | 50 | 2.09 | `aab/bot_pan_vitaguard_v2.09_vc50_03-07-26_play.aab` | ver `aab/bot_pan_vitaguard_v2.09_vc50_03-07-26_play.aab.sha256` | Teste interno | 2026-07-03 |
 
@@ -37,6 +38,7 @@ Checksums `.sha256` e este registro **podem** ser commitados.
 
 | versionCode | Arquivo | Observacao |
 |-------------|---------|------------|
+| 70 | `apk/bot_pan_vitaguard_v2.30_vc70_26-11-26_09-50.apk` | SHA256 `4e7d78979c67db542254613bb2c6893163f0aa595f3339b5b46c155eddc44dad`. Pacote `br.gov.sp.franca.vitaguard`. |
 | 52 | `apk/bot_pan_vitaguard_v2.11_vc52_22-09-26_10-41.apk` | Assinado upload key local (`FC:97…`); uninstall se APK anterior era debug |
 | 50 | `apk/bot_pan_vitaguard_v2.09_vc50_02-07-26_08-23.apk` | Build local pre-Play signing unificado |
 
