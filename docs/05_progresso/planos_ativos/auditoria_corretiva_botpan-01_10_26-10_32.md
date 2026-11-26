@@ -714,7 +714,8 @@ com arquivo e trecho de codigo de origem.
     Criterio: tabela no anexo cruzando cada secao prevista dos cinco manuais com o nivel minimo (N1-N4,
     matriz `NA_matriz_capabilities`) e a superficie (APK, PWA, painel); define os avisos padrao "Disponivel a
     partir do nivel N" (D31) e o que a PWA nao faz (ciencia de limitacoes, PEND-20261118-003); lista as
-    secoes ja escritas (P15) que ficaram defasadas.
+    secoes ja escritas (P15) que ficaram defasadas; inclui a secao 8 (boa conduta, D34) de Contato e
+    Cuidador.
     <!-- glpi: code="F1.S1.P14" plan_start="2026-11-26 09:00" plan_end="2026-11-26 12:00" -->
   - [ ] **F1.S1.P6** Fundacao: template, glossario, clausula e mapa de fontes
     Criterio: pasta `docs/07_doc_academica/manuais/` protegida contra sobrescrita pelo `atualizar-kit`;
@@ -742,8 +743,10 @@ com arquivo e trecho de codigo de origem.
     Criterio: parte do 0.5.0 (P15); visualizar != reconhecer; "Estou indo ajudar" / "Nao posso atender
     agora"; sala de chat (N2+) e selo de camuflagem (RN-044); limites do que se ve (RN-041); aviso de
     encerramento (RN-042); PWA no iPhone; SMS pelo chip Algar (remetente e numero comum, Twilio como
-    alternativa) com a orientacao de spam revalidada; `versao_minima_app` 2.29 (69); 1 pagina; blocos
-    `ajuda:`; aceite do PO.
+    alternativa) com a orientacao de spam revalidada; `versao_minima_app` 2.29 (69); 1 pagina; topico
+    "Normas e boa conduta no atendimento" (D34, itens C1-C8 do anexo, normas propostas validadas pelo PO e
+    pela central); corrigir a FAQ "tente ligar para a pessoa" (conflita com RN-044); blocos `ajuda:`;
+    aceite do PO.
     <!-- glpi-legacy: was="S5.P3" -->
     <!-- glpi: code="F1.S1.P3" plan_start="2026-12-02 09:00" plan_end="2026-12-02 13:00" -->
   - [ ] **F1.S1.P2** Manual Titular Saude (N3+)
@@ -756,7 +759,8 @@ com arquivo e trecho de codigo de origem.
   - [ ] **F1.S1.P4** Manual Cuidador (N3+)
     Criterio: aviso de nivel minimo N3; vinculo com assistido, escopo HEALTH, acionar em nome do titular
     (F2.S5.P6), agenda e mensagens diretas; RN-037 conferida contra RN-006 revisada; modo cuidador
-    inexistente na PWA (PEND-20261118-003) declarado.
+    inexistente na PWA (PEND-20261118-003) declarado; topico "Normas e boa conduta no atendimento" (D34,
+    itens U1-U7 do anexo, normas propostas validadas pelo PO e pela central).
     <!-- glpi-legacy: was="S5.P4" -->
     <!-- glpi: code="F1.S1.P4" plan_start="2026-12-04 09:00" plan_end="2026-12-04 18:00" -->
   - [ ] **F1.S1.P5** Manual Operador e Admin Master (area restrita)

@@ -28,6 +28,8 @@ operacional padrao.
 5. **Se nao funcionar** - contingencia explicita: **ligue 190 ou 192**
 6. **Privacidade** - o que e gravado, quem ve, por quanto tempo
 7. **Perguntas frequentes**
+8. **Normas e boa conduta no atendimento** - obrigatória nos manuais do **Contato de Confiança** e do
+   **Cuidador** (D34): como se relacionar com quem pede ajuda e como agir diante de uma ocorrência
 
 ## Pontos que os manuais DEVEM explicar (derivados da auditoria)
 
@@ -132,4 +134,39 @@ citado em `contato_de_seguranca/_fontes.md`:
 | Painel: "Eventos ao Vivo" → **EVENTOS**; Gestão de Releases visível no N1 | ace9ecb, 91262d8 | Operador | P5, P8 |
 | PEND-20261013-001 fechada; PEND-F ainda aberta (`auth.service.ts` sem 190/192) | CHECKLIST_PENDENCIAS; código | lista "o que ainda não existe" | P1, P3 |
 | Áudio: APK grava 30 s em qualquer tipo; backend prevê 45 s para HEALTH | `index.tsx:54`; `panic.config.ts` | Titular Saúde, cartão A5 | P2 (levar ao PO) |
+
+## Decisão D34 (26/11/2026, PO) — Normas e boa conduta (Contato e Cuidador)
+
+Os manuais do **Contato de Confiança** (P3) e do **Cuidador** (P4) têm um tópico próprio de normas e
+procedimentos de boa conduta no relacionamento com o titular e no atendimento às ocorrências. Esboço
+abaixo: itens com RN derivam do código; itens marcados **norma proposta** não têm fonte no sistema e
+precisam de validação do PO e da central antes de publicar (não viram RN sem decisão).
+
+### Contato de Confiança
+
+| # | Conduta | Fonte |
+|---|---------|-------|
+| C1 | Responder sempre: **Estou indo ajudar** ou **Não posso atender agora**. Abrir a tela não é responder | SUG-025 (F2.S3.P1) |
+| C2 | Segurança própria primeiro: não ir sozinho se houver risco; acionar 190/192 | Guia 0.5.0 §3; norma proposta (detalhar) |
+| C3 | Pedido com **selo de camuflagem**: não ligar nem mandar mensagem ao celular da pessoa; usar a sala ou a central | RN-044; norma proposta |
+| C4 | Não confrontar o agressor nem intervir fisicamente; acionar a Polícia | norma proposta |
+| C5 | Sala de chat: escrever só o necessário ao atendimento, com respeito; a conversa fica registrada | RN-035 / RN-036 |
+| C6 | Sigilo: não repassar localização, áudio, prints ou dados do pedido a terceiros, grupos ou redes sociais | RN-038 / RN-040 / RN-041; LGPD |
+| C7 | Depois do encerramento, se ainda houver risco: 190/192 | RN-042 |
+| C8 | Quem não pode mais apoiar deve sair da lista (Apoio → Deixar), sem deixar a pessoa sem rede | Guia 0.5.0 §8; norma proposta (aviso prévio) |
+
+### Cuidador
+
+| # | Conduta | Fonte |
+|---|---------|-------|
+| U1 | Acionar em nome do titular só em situação real; o acionamento fica registrado com o seu nome | RN-006 revisada (F2.S5.P6) |
+| U2 | Urgência de saúde: ligar 192 primeiro; no N4, acompanhar o protocolo do SAMU no chat | F2.S5.P6; L11 (N4) |
+| U3 | Escopo: o cuidador vê só eventos de saúde de quem cuida; não buscar outros dados | RN-037 / RN-038 |
+| U4 | Dado de saúde é dado sensível: não divulgar diagnóstico, agenda ou mensagens fora do sistema | LGPD art. 11; norma proposta |
+| U5 | Mensagens diretas e sala: linguagem respeitosa, sem decisões clínicas que caibam ao SAMU ou ao médico | norma proposta |
+| U6 | Troca de cuidador/plantão: avisar a central e o titular; não emprestar a conta | norma proposta |
+| U7 | Responder sempre ao alerta (Estou indo / Não posso), como o contato | SUG-025 |
+
+**Correção pendente no Guia do Contato 0.5.0 (P3):** a pergunta frequente "O aviso pode ser falso ou ter
+engano?" orienta "tente ligar para a pessoa"; com selo de camuflagem isso pode expor a vítima (C3).
 
