@@ -7,12 +7,14 @@ on:
       - "docs/07_doc_academica/manuais/**"
       - "scripts/build-manuais.sh"
       - "scripts/build_manuais.py"
+      - "scripts/extract_ajuda.py"
       - ".github/workflows/manuais.yml"
   pull_request:
     paths:
       - "docs/07_doc_academica/manuais/**"
       - "scripts/build-manuais.sh"
       - "scripts/build_manuais.py"
+      - "scripts/extract_ajuda.py"
 
 jobs:
   checar:

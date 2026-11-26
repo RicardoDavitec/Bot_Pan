@@ -67,12 +67,22 @@ def check(src: Path) -> int:
     return 1 if errors else 0
 
 
+def inject_ajuda_anchors(html: str) -> str:
+    """F1.S1.P11: cada comentário ajuda vira âncora ajuda-<id> no HTML."""
+    def repl(match: re.Match) -> str:
+        aid = match.group(1).strip()
+        return f'<a id="ajuda-{aid}"></a>\n<!-- ajuda: {aid} -->'
+
+    return re.sub(r"<!-- ajuda:\s*([a-z0-9-]+)\s*-->", repl, html)
+
+
 def html_for(md: Path, css: str, out: Path) -> None:
     proc = subprocess.run(
         ["pandoc", str(md), "-f", "markdown", "-t", "html5", "--standalone"],
         check=True, capture_output=True, text=True,
     )
-    html = proc.stdout.replace("</head>", f"<style>{BASE_CSS}\n{css}</style></head>", 1)
+    html = inject_ajuda_anchors(proc.stdout)
+    html = html.replace("</head>", f"<style>{BASE_CSS}\n{css}</style></head>", 1)
     out.write_text(html, encoding="utf-8")
 
 
@@ -122,7 +132,11 @@ def main() -> int:
     args = parser.parse_args()
     src = Path(args.root) / "docs/07_doc_academica/manuais"
     if args.check:
-        return check(src)
+        code = check(src)
+        if code:
+            return code
+        script = Path(args.root) / "scripts/extract_ajuda.py"
+        return subprocess.call([sys.executable, str(script), "--check"])
     code = check(src)
     if code:
         return code

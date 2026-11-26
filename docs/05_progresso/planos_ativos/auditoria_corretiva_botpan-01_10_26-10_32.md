@@ -161,7 +161,7 @@ com arquivo e trecho de codigo de origem.
 | F1.S1.P8  | Kit de capturas (apos aceite L11 F4.S40)            | [ ]    | 2026-12-09 09:00 | 2026-12-09 18:00 |
 | F1.S1.P14 | Canal de feedback publico (Sobre / Fale conosco)    | [ ]    | 2026-12-10 09:00 | 2026-12-10 13:00 |
 | F1.S1.P9  | Publicacao e descoberta por perfil                  | [ ]    | 2026-12-10 13:00 | 2026-12-10 18:00 |
-| F1.S1.P11 | Ajuda contextual: catalogo ajuda.json e ancoras     | [ ]    | 2026-12-11 09:00 | 2026-12-11 13:00 |
+| F1.S1.P11 | Ajuda contextual: catalogo ajuda.json e ancoras     | [x]    | 2026-12-11 09:00 | 2026-12-11 13:00 |
 | F1.S1.P12 | Ajuda contextual: icones no painel web e PWA        | [ ]    | 2026-12-11 13:00 | 2026-12-11 18:00 |
 | F1.S1.P13 | Ajuda contextual: icones no APK (codigo)            | [ ]    | 2026-12-14 09:00 | 2026-12-14 13:00 |
 | F1.S1.P16 | Remover visao panic_event_recognized_compat         | [ ]    | 2026-12-14 13:00 | 2026-12-14 16:00 |
@@ -817,11 +817,13 @@ com arquivo e trecho de codigo de origem.
     capturado; nenhum dado real.
     <!-- glpi-legacy: was="S5.P8" -->
     <!-- glpi: code="F1.S1.P8" plan_start="2026-12-09 09:00" plan_end="2026-12-09 18:00" -->
+    Bloqueado 26/11: L11 F4.S40 ainda [ ]. Sem o aceite das telas por nivel, a captura nao comeca.
   - [ ] **F1.S1.P14** Canal de feedback publico (Sobre / Fale conosco)
     Criterio: decisao D13 (PO, 16/10): canal publico para "Sugerir correcao" e para a clausula de
     homologacao (D8), substituindo o e-mail provisorio da D12; link no Sobre e no rodape dos manuais;
     define `{{URL_CANAL_FEEDBACK}}`. Absorve o item de canal que estava no P9.
     <!-- glpi: code="F1.S1.P14" plan_start="2026-12-10 09:00" plan_end="2026-12-10 13:00" -->
+    Bloqueado 26/11: o plano nao define o endereco publico que substitui o e-mail provisorio.
   - [ ] **F1.S1.P9** Publicacao e descoberta por perfil
     Criterio: Portal e Sobre leem `index.json`; pagina "Ajuda e Manuais" com cartoes por perfil; menu Ajuda
     abre o manual do perfil logado (web, PWA e APK); link no e-mail de aprovacao; Operador em rota
@@ -830,11 +832,13 @@ com arquivo e trecho de codigo de origem.
     direto ou Play); deploy-web.
     <!-- glpi-legacy: was="S5.P9" -->
     <!-- glpi: code="F1.S1.P9" plan_start="2026-12-10 13:00" plan_end="2026-12-10 18:00" -->
-  - [ ] **F1.S1.P11** Ajuda contextual: catalogo e ancoras
+  - [x] **F1.S1.P11** Ajuda contextual: catalogo e ancoras
     Criterio: extracao dos blocos `<!-- ajuda: id -->` gera `ajuda.json` (id, texto curto, perfil, manual,
     ancora, nivel minimo); ancoras estaveis testadas pelo lychee; contrato do catalogo documentado no anexo.
+    Entregue 26/11: `scripts/extract_ajuda.py` grava `ajuda.json` (20 itens). O HTML do build cria
+    `id="ajuda-<id>"`. `--check` recusa catalogo velho ou id com dois textos. Contrato no anexo.
     <!-- glpi-legacy: was="S5.P11" -->
-    <!-- glpi: code="F1.S1.P11" plan_start="2026-12-11 09:00" plan_end="2026-12-11 13:00" -->
+    <!-- glpi: code="F1.S1.P11" plan_start="2026-12-11 09:00" plan_end="2026-12-11 13:00" real_start="2026-11-26 08:59" real_end="2026-11-26 09:00" -->
   - [ ] **F1.S1.P12** Ajuda contextual: icones no painel web e PWA
     Criterio: componente `AjudaIcone` acessivel (teclado, leitor de tela, foco); 6 telas prioritarias;
     oculto quando a capability da tela esta desligada; link "Saiba mais" na ancora; nenhuma tela de
@@ -873,6 +877,6 @@ Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
 
 ## Proximo passo sugerido
 
-1. **F1.S1.P8** (capturas; so depois do aceite da L11 F4.S40). P5 `[x]` em 26/11. Aceite formal dos guias no P10.
+1. **F1.S1.P12** (icones de ajuda no painel e na PWA). P8 bloqueado ate o aceite da L11 F4.S40. P14 bloqueado: falta o endereco publico do canal. P11 `[x]` em 26/11.
 2. Validacao juridica da tensao C2/C9 ("Estou indo ajudar" x nao ir ao local). D15 e D18 fechadas.
 3. Rodar `glpi-retro-scan` para refletir P6 e P14-P18 (nao executar sem pedido).

@@ -329,3 +329,14 @@ Usuário saúde ou Cuidador e depois não encontrar as funções. Decisão PO 26
 | **D36** | Achado A1: corrigir no código (esconder Usuário saúde e Cuidador no autocadastro e bloquear na API abaixo do N3) | PEND-20261126-001 |
 | **D37** | D1–D30 recuperadas do Estudo; P14 volta a ser o canal de feedback (D13); a matriz vira P17 | Plano e anexo renumerados |
 
+## Contrato `ajuda.json` (F1.S1.P11, 26/11/2026)
+
+Arquivo: `docs/07_doc_academica/manuais/ajuda.json`. Gerado por `scripts/extract_ajuda.py`.
+`scripts/build-manuais.sh --check` falha se o arquivo estiver velho.
+
+Cada item: `id`, `texto` (o miolo de `<!-- ajuda: id -->` até `<!-- /ajuda -->`), `perfil`, `manual`,
+`ancora` (`ajuda-<id>`), `nivel_minimo` (o do manual, ou `nivel=N2` no comentário quando houver).
+
+O HTML do build coloca `<a id="ajuda-<id>">` em cada comentário. O id é único. Texto diferente para o mesmo id quebra o check.
+
+
