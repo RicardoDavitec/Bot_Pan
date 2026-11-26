@@ -3,7 +3,7 @@ id: contato-de-confianca
 titulo: "**Guia do Contato de Confiança**"
 perfil: CONTATO_CONFIANCA
 publico: true
-versao_manual: 0.6.0-homologacao
+versao_manual: 0.6.1-homologacao
 status: homologacao
 versao_minima_app: "2.29 (69)"
 nivel_minimo: N1
@@ -22,7 +22,7 @@ fontes: _fontes.md
 
 > **Documentação em fase de validação.** O sistema está em homologação e este material
 > pode ser alterado sem aviso prévio. Se encontrar erros ou tiver sugestões, fale conosco
-> pelo canal oficial: {{URL_CANAL_FEEDBACK}} (provisório: [ricardodavid@franca.sp.gov.br](mailto:ricardodavid@franca.sp.gov.br)).
+> pelo canal oficial: [Fale conosco](https://panico.franca.sp.gov.br/fale-conosco).
 > Em emergência, ligue **190** (Polícia) ou **192** (SAMU). Este guia não substitui o atendimento.
 
 
@@ -382,7 +382,7 @@ Em alguns casos a pessoa usa um modo discreto no próprio celular.
 ---
 
 **Sobre este documento**
-Guia do Contato de Confiança · versão **0.6.0-homologacao** · atualizado em **26/11/2026**
+Guia do Contato de Confiança · versão **0.6.1-homologacao** · atualizado em **26/11/2026**
 Descrito para o aplicativo **2.29 (69)**. O aceite formal deste texto fica na homologação da fase.
 Arquivo-fonte no repositório: `docs/07_doc_academica/manuais/contato-de-confianca/manual.md`
 Módulos comuns incluídos: `_comum/cadastro-instalacao.md` (v0.3.0)

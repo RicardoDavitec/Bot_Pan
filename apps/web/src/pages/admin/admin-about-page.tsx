@@ -52,6 +52,9 @@ export function AdminAboutPage() {
             Políticas de privacidade, permissões e exclusão de dados
           </a>
         </p>
+        <p>
+          <a href="/fale-conosco">Sugerir correção</a>
+        </p>
       </section>
       <section className="card">
         <p>

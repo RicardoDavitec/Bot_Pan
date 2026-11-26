@@ -40,6 +40,13 @@ const router = createBrowserRouter([
         },
       },
       {
+        path: 'fale-conosco',
+        lazy: async () => {
+          const { FeedbackPage } = await import('./pages/public/feedback-page');
+          return { Component: FeedbackPage };
+        },
+      },
+      {
         path: 'politicas',
         lazy: async () => {
           const { PoliciesPage } = await import('./pages/public/policies-page');

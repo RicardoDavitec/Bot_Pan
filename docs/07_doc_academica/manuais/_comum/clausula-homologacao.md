@@ -6,5 +6,5 @@ no rodapé do PDF e no verso do cartão A5.
 
 > **Documentação em fase de validação.** O sistema está em homologação e este material
 > pode ser alterado sem aviso prévio. Se encontrar erros ou tiver sugestões, fale conosco
-> pelo canal oficial: {{URL_CANAL_FEEDBACK}} (provisório: ricardodavid@franca.sp.gov.br).
+> pelo canal oficial: [Fale conosco](https://panico.franca.sp.gov.br/fale-conosco).
 > Em emergência, ligue **190** (Polícia) ou **192** (SAMU). Este guia não substitui o atendimento.

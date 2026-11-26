@@ -96,7 +96,7 @@ jeito (ver equivalência abaixo).
 | D9 | Vídeo e Libras | Fase 2, depois de estabilizar as telas | Vigente |
 | D10 | `noindex` | Descoberta fácil por perfil (públicos sem `noindex`); observação do PO: ajuda contextual "in loco" | Vigente (P9, P11–P13) |
 | D11 | Nome do produto | "o aplicativo" no texto; `{{NOME_APP}}` provisório = "Sistema de Socorro Integrado PMF"; nome único = PEND-E | Vigente |
-| D12 | Canal de feedback provisório | `ricardodavid@franca.sp.gov.br` até existir o canal (P14) | Vigente |
+| D12 | Canal de feedback provisório | Substituído em 26/11 por https://panico.franca.sp.gov.br/fale-conosco (P14) | Encerrada |
 | D13 | Canal de feedback | Incluir **P14** (Sobre / Fale conosco) antes da P9 | Vigente; P14 devolvido ao canal na revisão de 26/11 |
 | D14 | Piloto | Só Markdown até a P7 | Cumprida |
 | D15 | Aviso de celular vigiado (Titular) | PO em 26/11: seguir a recomendação. Aviso **genérico** até a rede de atendimento validar um texto específico | Fechada. Texto em `_comum/aviso-celular-vigiado.md`; entra no P1 |

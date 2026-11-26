@@ -3,7 +3,7 @@ id: titular-panico
 titulo: "Guia do Titular de Pânico"
 perfil: TITULAR_PANICO
 publico: true
-versao_manual: 0.1.0-homologacao
+versao_manual: 0.1.1-homologacao
 status: homologacao
 versao_minima_app: "2.29 (69)"
 nivel_minimo: N1
@@ -25,7 +25,7 @@ nome_app: "Sistema de Socorro Integrado PMF"
 
 > **Documentação em fase de validação.** O sistema está em homologação e este material
 > pode ser alterado sem aviso prévio. Se encontrar erros ou tiver sugestões, fale conosco
-> pelo canal oficial: {{URL_CANAL_FEEDBACK}} (provisório: ricardodavid@franca.sp.gov.br).
+> pelo canal oficial: [Fale conosco](https://panico.franca.sp.gov.br/fale-conosco).
 > Em emergência, ligue **190** (Polícia) ou **192** (SAMU). Este guia não substitui o atendimento.
 
 > **Se outra pessoa pode ver ou usar este celular,** leia este guia em um lugar reservado.

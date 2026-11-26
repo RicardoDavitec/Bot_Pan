@@ -159,7 +159,7 @@ com arquivo e trecho de codigo de origem.
 | F1.S1.P4  | Manual Cuidador (N3+)                               | [x]    | 2026-12-04 09:00 | 2026-12-04 18:00 |
 | F1.S1.P5  | Manual Operador e Admin Master (area restrita)      | [x]    | 2026-12-07 09:00 | 2026-12-08 18:00 |
 | F1.S1.P8  | Kit de capturas (apos aceite L11 F4.S40)            | [ ]    | 2026-12-09 09:00 | 2026-12-09 18:00 |
-| F1.S1.P14 | Canal de feedback publico (Sobre / Fale conosco)    | [ ]    | 2026-12-10 09:00 | 2026-12-10 13:00 |
+| F1.S1.P14 | Canal de feedback publico (Sobre / Fale conosco)    | [x]    | 2026-12-10 09:00 | 2026-12-10 13:00 |
 | F1.S1.P9  | Publicacao e descoberta por perfil                  | [ ]    | 2026-12-10 13:00 | 2026-12-10 18:00 |
 | F1.S1.P11 | Ajuda contextual: catalogo ajuda.json e ancoras     | [x]    | 2026-12-11 09:00 | 2026-12-11 13:00 |
 | F1.S1.P12 | Ajuda contextual: icones no painel web e PWA        | [ ]    | 2026-12-11 13:00 | 2026-12-11 18:00 |
@@ -818,12 +818,14 @@ com arquivo e trecho de codigo de origem.
     <!-- glpi-legacy: was="S5.P8" -->
     <!-- glpi: code="F1.S1.P8" plan_start="2026-12-09 09:00" plan_end="2026-12-09 18:00" -->
     Bloqueado 26/11: L11 F4.S40 ainda [ ]. Sem o aceite das telas por nivel, a captura nao comeca.
-  - [ ] **F1.S1.P14** Canal de feedback publico (Sobre / Fale conosco)
+  - [x] **F1.S1.P14** Canal de feedback publico (Sobre / Fale conosco)
     Criterio: decisao D13 (PO, 16/10): canal publico para "Sugerir correcao" e para a clausula de
     homologacao (D8), substituindo o e-mail provisorio da D12; link no Sobre e no rodape dos manuais;
     define `{{URL_CANAL_FEEDBACK}}`. Absorve o item de canal que estava no P9.
-    <!-- glpi: code="F1.S1.P14" plan_start="2026-12-10 09:00" plan_end="2026-12-10 13:00" -->
-    Bloqueado 26/11: o plano nao define o endereco publico que substitui o e-mail provisorio.
+    Entregue 26/11: pagina `/fale-conosco` e `POST /feedback` na tabela `manual_feedback`.
+    URL: https://panico.franca.sp.gov.br/fale-conosco. Link no Sobre e no rodape publico.
+    Clausula dos manuais aponta para essa pagina. Aceite da gravacao no servidor, com a migration.
+    <!-- glpi: code="F1.S1.P14" plan_start="2026-12-10 09:00" plan_end="2026-12-10 13:00" real_start="2026-11-26 09:07" real_end="2026-11-26 09:08" -->
   - [ ] **F1.S1.P9** Publicacao e descoberta por perfil
     Criterio: Portal e Sobre leem `index.json`; pagina "Ajuda e Manuais" com cartoes por perfil; menu Ajuda
     abre o manual do perfil logado (web, PWA e APK); link no e-mail de aprovacao; Operador em rota
@@ -877,6 +879,6 @@ Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
 
 ## Proximo passo sugerido
 
-1. **F1.S1.P12** (icones de ajuda no painel e na PWA). P8 bloqueado ate o aceite da L11 F4.S40. P14 bloqueado: falta o endereco publico do canal. P11 `[x]` em 26/11.
+1. **F1.S1.P9** (publicacao dos manuais). P14 `[x]` em 26/11. P8 bloqueado ate L11 F4.S40.
 2. Validacao juridica da tensao C2/C9 ("Estou indo ajudar" x nao ir ao local). D15 e D18 fechadas.
 3. Rodar `glpi-retro-scan` para refletir P6 e P14-P18 (nao executar sem pedido).

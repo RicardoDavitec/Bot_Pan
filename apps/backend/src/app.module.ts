@@ -21,6 +21,7 @@ import { SnapModule } from './snap/snap.module';
 import { SamuModule } from './integrations/samu/samu.module';
 import { PrivacyModule } from './privacy/privacy.module';
 import { CoverageModule } from './coverage-level/coverage.module';
+import { FeedbackModule } from './feedback/feedback.module';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { CoverageModule } from './coverage-level/coverage.module';
     SamuModule,
     CoverageModule,
     PrivacyModule,
+    FeedbackModule,
   ],
   controllers: [AppController, HealthController],
   providers: [

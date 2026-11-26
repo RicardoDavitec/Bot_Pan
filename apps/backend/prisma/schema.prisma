@@ -815,6 +815,16 @@ model AuditLog {
   @@index([requestId])
 }
 
+model ManualFeedback {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  kind      String
+  message   String
+  contact   String?
+
+  @@map("manual_feedback")
+}
+
 model ServiceClient {
   id         String   @id @default(uuid())
   clientId   String   @unique @map("client_id")

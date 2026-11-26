@@ -9,6 +9,8 @@ export function PublicLayout() {
         <Link to="/politicas">Políticas de privacidade</Link>
         <span>·</span>
         <Link to="/termos">Termos de uso</Link>
+        <span>·</span>
+        <Link to="/fale-conosco">Fale conosco</Link>
       </footer>
     </div>
   );
