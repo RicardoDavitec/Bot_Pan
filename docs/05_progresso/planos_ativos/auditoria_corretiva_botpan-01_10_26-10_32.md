@@ -154,7 +154,7 @@ com arquivo e trecho de codigo de origem.
 | F1.S1.P7  | Pipeline zero custo (MD -> HTML/PDF) e CI           | [x]    | 2026-11-27 09:00 | 2026-11-27 18:00 |
 | F1.S1.P18 | Audio de Saude 45 s editavel no painel (D35)        | [x]    | 2026-11-30 09:00 | 2026-11-30 13:00 |
 | F1.S1.P1  | Manual Titular Panico + cartao A5 (texto)           | [x]    | 2026-11-30 13:00 | 2026-12-01 18:00 |
-| F1.S1.P3  | Manual Contato de Confianca 0.5 -> 0.6              | [ ]    | 2026-12-02 09:00 | 2026-12-02 13:00 |
+| F1.S1.P3  | Manual Contato de Confianca 0.5 -> 0.6              | [x]    | 2026-12-02 09:00 | 2026-12-02 13:00 |
 | F1.S1.P2  | Manual Titular Saude (N3+)                          | [ ]    | 2026-12-02 13:00 | 2026-12-03 18:00 |
 | F1.S1.P4  | Manual Cuidador (N3+)                               | [ ]    | 2026-12-04 09:00 | 2026-12-04 18:00 |
 | F1.S1.P5  | Manual Operador e Admin Master (area restrita)      | [ ]    | 2026-12-07 09:00 | 2026-12-08 18:00 |
@@ -769,7 +769,7 @@ com arquivo e trecho de codigo de origem.
     Capturas ficam no P8.
     <!-- glpi-legacy: was="S5.P1" -->
     <!-- glpi: code="F1.S1.P1" plan_start="2026-11-30 13:00" plan_end="2026-12-01 18:00" real_start="2026-11-26 08:32" real_end="2026-11-26 08:32" -->
-  - [ ] **F1.S1.P3** Manual Contato de Confianca 0.5 -> 0.6
+  - [x] **F1.S1.P3** Manual Contato de Confianca 0.5 -> 0.6
     Criterio: parte do 0.5.0 (P15); visualizar != reconhecer; "Estou indo ajudar" / "Nao posso atender
     agora"; sala de chat (N2+) e selo de camuflagem (RN-044); limites do que se ve (RN-041); aviso de
     encerramento (RN-042); PWA no iPhone; SMS pelo chip Algar (remetente e numero comum, Twilio como
@@ -778,8 +778,11 @@ com arquivo e trecho de codigo de origem.
     pelo PO em 26/11; resolver a tensao "Estou indo ajudar" x "nunca ir ao local" da analise juridica);
     prazo de aprovacao "normalmente rapida, sem prazo garantido" (D29); corrigir a FAQ "tente ligar para a pessoa" (conflita com RN-044); blocos `ajuda:`;
     aceite do PO.
+    Entregue 26/11: guia 0.6.0-homologacao. Conduta C1-C21 na secao 8; FAQ na 9. Ajudar = ligar 190/192
+    antes de ir ao local (C2 e C9, ja aprovados pelo PO). FAQ nao manda ligar para a pessoa no selo.
+    SMS Algar, PWA no iPhone, app 2.29. Aceite formal do guia fica no P10.
     <!-- glpi-legacy: was="S5.P3" -->
-    <!-- glpi: code="F1.S1.P3" plan_start="2026-12-02 09:00" plan_end="2026-12-02 13:00" -->
+    <!-- glpi: code="F1.S1.P3" plan_start="2026-12-02 09:00" plan_end="2026-12-02 13:00" real_start="2026-11-26 08:53" real_end="2026-11-26 08:55" -->
   - [ ] **F1.S1.P2** Manual Titular Saude (N3+)
     Criterio: aviso de nivel minimo N3 e fluxo SAMU so em N4 (Portal SAMU no chat, ligar 192); perfil de
     risco, modo saude no aparelho, vinculo SIGS, protocolo; audio de 45 s ajustavel pela central (D35,
@@ -864,6 +867,6 @@ Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
 
 ## Proximo passo sugerido
 
-1. **F1.S1.P3** (manual do contato 0.5 para 0.6); P1 `[x]` em 26/11. Aceite do audio no proximo APK.
+1. **F1.S1.P2** (manual do titular de saude); P3 `[x]` em 26/11. Aceite do audio no proximo APK. Aceite formal dos guias no P10.
 2. Validacao juridica da tensao C2/C9 ("Estou indo ajudar" x nao ir ao local). D15 e D18 fechadas.
 3. Rodar `glpi-retro-scan` para refletir P6 e P14-P18 (nao executar sem pedido).

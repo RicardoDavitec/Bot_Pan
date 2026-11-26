@@ -3,16 +3,18 @@ id: contato-de-confianca
 titulo: "**Guia do Contato de Confiança**"
 perfil: CONTATO_CONFIANCA
 publico: true
-versao_manual: 0.5.0-homologacao
+versao_manual: 0.6.0-homologacao
 status: homologacao
-versao_minima_app: "2.27 (68) - testada, sem aceite formal (PEND-D)"
-atualizado_em: 2026-10-16
-arquivo_fonte: docs/07_doc_academica/manuais/contato-de-confianca/manual.md
+versao_minima_app: "2.29 (69)"
+nivel_minimo: N1
+superficies: [APK, PWA]
+atualizado_em: 2026-11-26
+arquivo_fonte: docs/07_doc_academica/manuais/contato_de_seguranca/guia_do_contato_de_confianca.md
 modulos_comuns:
   - arquivo: _comum/cadastro-instalacao.md
     versao: 0.3.0
 changelog: docs/07_doc_academica/manuais/contato-de-confianca/CHANGELOG.md
-rn: [RN-009, RN-014, RN-033, RN-041, RN-042]
+rn: [RN-009, RN-014, RN-033, RN-041, RN-042, RN-044, RN-045]
 sugs: [SUG-025, SUG-026]
 revisores: []
 fontes: _fontes.md
@@ -37,6 +39,14 @@ fontes: _fontes.md
 - **192**: SAMU (urgência de saúde)
 
 O aplicativo ajuda a avisar pessoas, mas **não substitui** a Polícia nem o SAMU.
+
+## Em uma página
+
+1. Abra o aviso. **Ver não é responder.**
+2. Toque em **Estou indo ajudar** ou **Não posso atender agora**.
+3. Ajudar é, primeiro, ligar **190** (ou **192**, se for saúde). Não vá ao local como primeira ação.
+4. Se aparecer **Modo camuflado**, não ligue nem escreva no celular da pessoa. Use a sala ou a central.
+5. Não conte o que viu a outras pessoas. Não filme. Não publique.
 
 ---
 
@@ -84,8 +94,13 @@ garantido** nesses aparelhos. Não conte só com ele.
 **Ver não é responder.** Quando você só abre a tela, a central sabe que você viu, mas **não sabe**
 se você vai ajudar. Toque em **Estou indo ajudar** ou **Não posso atender agora**.
 
-1. **Se for ajudar, avise a Polícia ou o SAMU.** Não vá sozinha ou sozinho se houver risco.
-  Em dúvida, ligue **190**.
+4. **Ajudar começa pelo telefone.** **Estou indo ajudar** avisa que você vai atender. Atender é ligar **190** e informar o local que aparece no aplicativo. Não vá ao local como primeira ação. Só se aproxime se a agressão física já estiver acontecendo e não houver outro meio, e não vá sozinho. Na dúvida, fique onde está e ligue **190**.
+
+O SMS chega de um **número de celular comum**, do chip **Algar**. Não aparece o nome de uma empresa. Se não achar a mensagem, olhe o **spam**. Se esse chip falhar, a mensagem pode sair pela **Twilio**, com outro remetente. Responder o SMS **ainda não é possível**.
+
+Se o aviso mostrar **Modo camuflado**, a pessoa pediu ajuda em modo discreto. Não ligue e não mande mensagem para o celular dela. Fale pela sala ou pela central, e ligue **190**.
+
+**Disponível a partir do nível N2.** A sala de conversa (Chat) e o Portal Pânico. Escreva só o que ajuda o atendimento. A conversa fica registrada. No nível N1 essa sala não existe.
 
 
 
@@ -110,7 +125,7 @@ grupo, ou o alerta ficou parado sem atividade. O aviso lembra: **se ainda houver
 | Situação                                                      | O que fazer                                                                                                   |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Recebi só o SMS e não abre o aplicativo                       | Abra o aplicativo manualmente. Se não carregar, **ligue 190** ou **192**                                      |
-| Não recebi aviso nenhum, mas a pessoa disse que pediu ajuda   | Ligue para ela. Se não atender, **ligue 190**                                                                 |
+| Não recebi aviso nenhum, mas a pessoa disse que pediu ajuda   | Ligue **190**. Se o aviso tiver selo **Modo camuflado**, não ligue para o celular dela |
 | Aparece "Conta pendente de aprovação" ou "Conta indisponível" | Sua conta está em análise ou inativa. A tela e a mensagem pós-cadastro **não** orientam 190/192 (PEND-F). Em urgência, ligue **190** ou **192** |
 | O alarme não tocou com o celular bloqueado                    | Veja o guia **Proteção do aparelho** (item 2). Em dúvida, abra o aplicativo de tempos em tempos               |
 | Quero responder pelo SMS                                      | **Ainda não é possível.** O SMS é só um aviso para abrir o aplicativo                                         |
@@ -151,7 +166,7 @@ vez. Depois, só atualize o aplicativo quando houver versão nova (item 7.8).
 > será definido.
 
 **Antes de começar, tenha:**
-- um celular **Android** (por enquanto, ainda não há versão para iPhone/iOS);
+- um celular **Android** para instalar o aplicativo, ou um **iPhone** para usar o site no navegador (PWA);
 - **internet** (Wi-Fi ou dados móveis);
 - seu **nome**, **e-mail**, **CPF** e **telefone (celular)**.
 
@@ -202,9 +217,8 @@ Depois da aprovação, use o **celular com o número cadastrado**:
 
 1. Toque no **link do SMS ou do e-mail**. Ou abra **panico.franca.sp.gov.br** no navegador do celular.
 2. Digite seu **e-mail** e sua **senha** e toque em **Entrar**.
-3. Você vai para a página **Download do App**. **No momento, só há versão para Android.**
-4. Toque em **Baixar APK**. (Mais tarde o botão será **Baixar Android** ou **Baixar iOS**, quando
-   houver.)
+3. Você vai para a página **Download do App**. O arquivo é para **Android**.
+4. No Android, toque em **Baixar APK**. No **iPhone**, não baixe arquivo: use o site no navegador e coloque o atalho na tela inicial. Esse atalho é a PWA. Ela não faz tudo o que o aplicativo Android faz.
 5. Se um dia o link levar a uma **loja de aplicativos**, instale por ela e pule o item 7.4.
 
 <!-- VERIFICAR: nome e tamanho aproximado do arquivo; se a pagina mostra o numero da versao -->
@@ -313,7 +327,37 @@ antiga, **sem desinstalar**. Seu cadastro continua na conta.
 Se nada resolver, escreva para {{URL_CANAL_FEEDBACK}} com o **modelo do celular** e a **versão do
 Android**. Não envie senha nem CPF.
 
-## 8. Perguntas frequentes
+## 8. Normas e boa conduta no atendimento
+
+Estas regras valem quando você atende um aviso. Ajudar é pacificar e chamar quem tem autoridade. Você não é mais uma pessoa na briga.
+
+1. Responda sempre: **Estou indo ajudar** ou **Não posso atender agora**. Abrir a tela não é responder.
+2. A sua segurança vem primeiro. Ligue **190** antes de qualquer aproximação. Não vá sozinho se houver risco.
+3. Com o selo **Modo camuflado**, não ligue nem escreva no celular da pessoa. Use a sala ou a central.
+4. Não confronte, ameace nem provoque quem agride. Não faça justiça com as próprias mãos.
+5. **Disponível a partir do nível N2.** Na sala, escreva só o necessário, com respeito. A conversa fica registrada.
+6. Não repasse local, áudio, prints ou dados do pedido a terceiros, grupos ou redes sociais.
+7. Depois que a central encerrar, se ainda houver risco, ligue **190** ou **192**.
+8. Se você não puder mais apoiar, avise a pessoa antes e saia em **Apoio → Deixar**. Ela não pode ficar sem rede sem saber.
+9. Evite ao máximo o contato físico. Só interfira em último caso, quando a agressão física já estiver acontecendo.
+10. Não entre na briga. Não participe da discussão. Você não é mais um no conflito.
+11. Tudo o que você fizer deve servir para acalmar e resolver a situação.
+12. Fale baixo, sem acusar. Não exponha a vítima na frente de quem agride.
+13. Acolha sem julgar e sem culpar. Escute sem cobrar detalhes.
+14. Respeite o que a vítima decidir: denunciar, sair de casa, pedir medida protetiva. Informe. Não dê ordens.
+15. Não conte a quem agride, à família dele ou a outras pessoas que ela usa o aplicativo, onde ela está ou quem são os contatos. Se pressionarem, não informe e ligue **190**.
+16. Não filme e não publique. Anote a hora e o que você viu e ouviu, para contar às autoridades.
+17. Quando a Polícia ou o SAMU chegar, passe o que sabe e não atrapalhe o atendimento.
+18. Rede de apoio: **190** (Polícia), **180** (Central de Atendimento à Mulher), Delegacia da Mulher e CREAS. Os endereços da sua cidade, confirme com a central.
+19. Cuide de você. Se a ocorrência abalar, procure apoio. O CVV atende em **188**.
+20. **Disponível a partir do nível N3.** Se o pedido for de saúde, ligue **192** primeiro e siga o que o SAMU disser por telefone.
+21. Não ofereça remédio, comida ou bebida e não mova a pessoa, salvo se o SAMU orientar.
+
+<!-- ajuda: contato-conduta -->
+Ajudar é ligar 190 ou 192. Não vá ao local como primeira ação. Com o selo Modo camuflado, não ligue para o celular da pessoa.
+<!-- /ajuda -->
+
+## 9. Perguntas frequentes
 
 **A pessoa sabe que eu vi o pedido?**
 O sistema registra a visualização. 
@@ -330,7 +374,7 @@ Depois de sair, você deixa de receber os avisos dela.
 Responda com sinceridade. Se puder, **ligue 190** e informe o local que aparece no aplicativo.
 
 **O aviso pode ser falso ou ter engano?**
-Pode ocorrer. Se estiver em dúvida, tente ligar para a pessoa. Se não conseguir contato, **ligue 190**.
+Pode ocorrer. Ligue **190**. Se aparecer **Modo camuflado**, não ligue para a pessoa: a ligação pode denunciá-la.
 
 **Por que o aviso às vezes vem com outro texto?**
 Em alguns casos a pessoa usa um modo discreto no próprio celular.
@@ -338,8 +382,8 @@ Em alguns casos a pessoa usa um modo discreto no próprio celular.
 ---
 
 **Sobre este documento**
-Guia do Contato de Confiança · versão **0.5.0-homologacao** · atualizado em **16/10/2026**
-Testado com o aplicativo **2.27 (68)**, sem aceite formal.
+Guia do Contato de Confiança · versão **0.6.0-homologacao** · atualizado em **26/11/2026**
+Descrito para o aplicativo **2.29 (69)**. O aceite formal deste texto fica na homologação da fase.
 Arquivo-fonte no repositório: `docs/07_doc_academica/manuais/contato-de-confianca/manual.md`
 Módulos comuns incluídos: `_comum/cadastro-instalacao.md` (v0.3.0)
 Histórico de mudanças: `docs/07_doc_academica/manuais/contato-de-confianca/CHANGELOG.md`

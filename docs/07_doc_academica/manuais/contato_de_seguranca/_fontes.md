@@ -1,4 +1,17 @@
-# Mapa de fontes: Guia do Contato de Confiança (v0.5.0-homologacao)
+# Mapa de fontes: Guia do Contato de Confiança (v0.6.0-homologacao)
+
+Acréscimo F1.S1.P3 (26/11/2026). As linhas 1–19 da v0.5.0 continuam abaixo.
+
+| # | Afirmação | Fonte | Situação |
+|---|-----------|-------|----------|
+| 20 | Ajudar é ligar 190 antes de ir ao local; aproximação só com agressão em curso | D34 C2 e C9, aprovados pelo PO em 26/11; tensão com a análise jurídica registrada no anexo | OK |
+| 21 | Selo "Modo camuflado"; não ligar para o celular | `pwa-camouflage.ts` camouflageResponderLabel; RN-044 | OK |
+| 22 | Chat a partir do N2 | glossário; matriz de capabilities | OK |
+| 23 | SMS do chip Algar, número comum; Twilio se o chip falhar | `docs/02_arquitetura/arq_002_canal_sms_chip_algar.md` | OK |
+| 24 | iPhone usa a PWA, sem arquivo | glossário PWA; D18 | OK |
+| 25 | FAQ não manda ligar para a pessoa no selo | RN-044; correção da v0.5.0 | OK |
+
+
 
 Regra: nenhuma afirmação sem fonte. Nada vira OK sem o texto exato conferido no código.
 
