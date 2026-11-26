@@ -3,7 +3,7 @@ id: titular-saude
 titulo: "Guia do Titular de Saúde"
 perfil: TITULAR_SAUDE
 publico: true
-versao_manual: 0.1.1-homologacao
+versao_manual: 0.1.5-homologacao
 status: homologacao
 versao_minima_app: "2.29 (69)"
 nivel_minimo: N3
@@ -64,7 +64,12 @@ Saúde a partir do nível N3. O Portal SAMU só no N4, e só com a integração 
 3. Escolha o **perfil de risco**: **Baixo**, **Médio** ou **Alto**. A tela pode escrever "Medio" sem acento. O pedido leva esse perfil.
 4. Se a central usar o cadastro da saúde, a busca **SIGS** no Perfil traz os seus dados pelo CPF ou pelo nome. Se não houver cadastro, a tela avisa. Digitar o endereço no aplicativo não muda o cadastro da prefeitura nem do SUS.
 5. Decida se o aplicativo pode gravar áudio (item 6).
-6. Convide os contatos e confirme o cuidador com a central.
+6. Convide os contatos e confirme o cuidador com a central. Em **Pessoas → Cuidadores**, esta captura não tinha pedido nem vínculo.
+
+![Aba Pessoas, em Cuidadores. Não há pedido pendente nem cuidador vinculado. Não há nome nem telefone.](../capturas/anotadas/apk-cuidadores.png)
+
+1. Nenhum pedido aguardando aceite.
+2. Nenhum cuidador vinculado ainda.
 
 ## 3. Na crise
 
@@ -78,7 +83,27 @@ Saúde a partir do nível N3. O Portal SAMU só no N4, e só com a integração 
 Toque em Acionar emergência. Você tem 3 segundos para cancelar. Ligue 192 se a crise for grave.
 <!-- /ajuda -->
 
+![Aplicativo no Poco F5, versão 2.30, em emergência de saúde. O título diz Emergência de Saúde, o perfil de risco é Alto e o botão é Acionar emergência. A aba Saúde está marcada. O botão não foi pressionado. Não há nome nem telefone.](../capturas/anotadas/apk-saude-n4.png)
+
+1. Título **Emergência de Saúde**. O alerta assistencial está ativo para o perfil **Alto**.
+2. Botão **Acionar emergência**. Não foi pressionado. A linha de baixo diz que o interruptor está desativado.
+3. Aba **Saúde** marcada. O círculo acima da barra é o atalho do telefone, fora do aplicativo.
+
 No navegador (PWA), o pedido de saúde também existe, com a mesma contagem de 3 segundos. O modo cuidador no navegador ainda não existe.
+
+![PWA no Chrome do Poco, aba Saúde. Explica o uso no navegador, a contagem de 3 segundos e o áudio de 45 segundos na emergência de saúde. O nome da conta e um alerta já aberto ficaram fora do recorte.](../capturas/anotadas/pwa-saude.png)
+
+1. No navegador dá para pedir socorro. O alarme com o aplicativo fechado existe no APK.
+2. Há **3 segundos** para cancelar.
+3. O áudio da saúde pode gravar **45 segundos**. A central define a duração.
+
+Com o alerta encerrado, o botão vermelho **Saúde** fica na mesma tela. Nesta captura ele não foi pressionado.
+
+![PWA no Chrome do Poco, nível N4, com o alerta encerrado. O botão vermelho Saúde está na tela. O texto fala de 3 segundos para cancelar e de 45 segundos de áudio. O botão não foi pressionado. Não há nome de conta.](../capturas/anotadas/pwa-botao-saude.png)
+
+1. Há **3 segundos** para cancelar.
+2. O áudio da saúde pode gravar **45 segundos**.
+3. Botão **Saúde**. Não foi pressionado.
 
 ## 4. O que acontece depois
 
@@ -123,7 +148,12 @@ Só no nível N4, e só se a integração estiver ligada. Mesmo assim, ligue **1
 O botão e o texto são de saúde, o perfil de risco vai no pedido e o áudio padrão é de 45 segundos. A central pode mudar a duração.
 
 **Posso usar o modo discreto?**
-Pode, com orientação da central. O aviso do início deste guia continua valendo.
+Pode, com orientação da central. O aviso do início deste guia continua valendo. No navegador a opção se chama **Modo camuflado** e não troca o ícone do atalho.
+
+![Configurações da PWA, cartões Instalar e Modo camuflado. A caixa de usar modo camuflado está desmarcada. Não há nome, e-mail nem senha.](../capturas/anotadas/pwa-modo-camuflado.png)
+
+1. Título **Modo camuflado**.
+2. Caixa desmarcada. Nesta captura o modo não foi ligado.
 
 ## Cartão de bolso
 

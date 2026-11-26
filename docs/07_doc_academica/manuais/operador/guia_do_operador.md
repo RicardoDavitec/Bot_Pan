@@ -3,7 +3,7 @@ id: operador
 titulo: "Guia do Operador e do Admin Master"
 perfil: OPERADOR
 publico: false
-versao_manual: 0.1.0-homologacao
+versao_manual: 0.1.5-homologacao
 status: homologacao
 versao_minima_app: "2.29 (69)"
 nivel_minimo: N1
@@ -57,6 +57,63 @@ Portal Pânico é a sala da central com os contatos. Portal SAMU só no nível N
 ## 4. Nível de abrangência
 
 O menu **Configurações** só aparece para o **Admin Master**. É ali que estão o cartão do nível (N1 a N4) e os segundos de áudio.
+
+![Painel em Configurações, no nível N4. O menu Configurações está marcado, o seletor mostra N4 — Integrado SAMU, e a integração SAMU está ligada. Não há nome, telefone nem evento de pessoa real.](../capturas/anotadas/painel-config-n4.png)
+
+1. Menu **Configurações**, só no Admin Master.
+2. Nível gravado **N4 — Integrado SAMU**.
+3. Integração **SAMU ON**. Esta captura não mostra dado de pessoa.
+
+O mesmo cartão, gravado nos níveis abaixo e depois devolvido ao N4:
+
+![Painel em Configurações, no nível N1. A faixa verde diz que o nível foi atualizado para Simplório, o seletor mostra N1 e a linha de capabilities mostra chat, saúde, SAMU e portal completo desligados. Não há nome, telefone nem evento de pessoa real.](../capturas/anotadas/painel-config-n1.png)
+
+1. Nível gravado **N1 — Simplório**. A troca pede confirmação do risco.
+2. Chat, saúde, SAMU e portal completo desligados.
+
+![Painel em Configurações, no nível N2. A faixa verde diz que o nível foi atualizado para Simples. Capabilities: chat ligado; saúde, SAMU e portal completo desligados. Não há nome, telefone nem evento.](../capturas/anotadas/painel-config-n2.png)
+
+1. Nível gravado **N2 — Simples**.
+2. Chat ligado. Saúde, SAMU e portal completo desligados.
+
+![Painel em Configurações, no nível N3. A faixa verde diz que o nível foi atualizado para Pânico e Saúde. Capabilities: chat e saúde ligados; SAMU desligado; portal completo ligado. Não há nome, telefone nem evento.](../capturas/anotadas/painel-config-n3.png)
+
+1. Nível gravado **N3 — Pânico e Saúde**.
+2. Chat e saúde ligados. SAMU desligado.
+
+No celular, a mesma troca muda a faixa e as abas. A conta fotografada é de saúde, então o texto da tela inicial continua o da saúde.
+
+![PWA no Chrome do Poco, nível N1. A faixa diz que o nível Simplório está ativo. A aba se chama Pânico e não há aba Chat. A conta fotografada é de saúde, então o texto da tela continua o da saúde. O nome da conta ficou fora do recorte.](../capturas/anotadas/pwa-n1.png)
+
+1. Faixa do **N1 — Simplório**.
+2. Aba **Pânico**. Não há aba Chat. O círculo no canto é o atalho do telefone, fora do aplicativo.
+
+![PWA no Chrome do Poco, nível N2. A aba Chat voltou, ao lado de Pânico e Alerta. Um alerta que estava aberto ficou fora do recorte. Não há nome nem código de evento.](../capturas/anotadas/pwa-n2.png)
+
+1. Aba **Chat**, de volta a partir do N2.
+
+No N3 a aba inicial passa a se chamar Saúde. O recorte deixa de fora um alerta que já estava aberto.
+
+![Barra da PWA no Chrome do Poco, com o nível N3 gravado. A aba inicial se chama Saúde. Chat, Alerta, Contatos, Apoio e Configurações continuam. O código de um alerta que já estava aberto ficou fora do recorte. Não há nome.](../capturas/anotadas/pwa-n3.png)
+
+1. Aba **Saúde**. É o menor nível em que ela deixa de se chamar Pânico.
+2. Aba **Chat** permanece. O SAMU segue desligado.
+
+No aplicativo, a tela inicial desta conta continua a de saúde. O que muda é a barra.
+
+![Aplicativo no Poco F5, versão 2.30, com o nível N1 gravado. A tela inicial continua Emergência de Saúde porque a conta fotografada é de saúde. A barra tem Saúde, Alerta, Contatos, Apoio e Configurações. Não há aba Chat. O botão não foi pressionado. Não há nome nem telefone.](../capturas/anotadas/apk-n1.png)
+
+1. Aba **Contatos**. Neste nível não há aba Chat.
+
+![Aplicativo no Poco F5, versão 2.30, com o nível N2 gravado. A aba Chat voltou. A aba de pessoas ainda diz Contatos, porque a saúde segue desligada. A tela inicial continua Emergência de Saúde. O botão não foi pressionado. Não há nome nem telefone.](../capturas/anotadas/apk-n2.png)
+
+1. Aba **Chat**, de volta a partir deste nível.
+2. A aba ainda diz **Contatos**. A saúde segue desligada.
+
+![Aplicativo no Poco F5, versão 2.30, com o nível N3 gravado. A aba de pessoas voltou a dizer Pessoas, porque a saúde está ligada. A aba Chat permanece. O SAMU segue desligado. A tela inicial continua Emergência de Saúde. O botão não foi pressionado. Não há nome nem telefone.](../capturas/anotadas/apk-n3.png)
+
+1. Aba **Chat** permanece. O SAMU segue desligado.
+2. Aba **Pessoas**. A saúde voltou neste nível.
 
 Só o Admin Master grava a troca de nível. O nível 1 pede confirmação: o texto avisa que esse nível não é recomendável e pede para confirmar o risco. A troca fica auditada.
 

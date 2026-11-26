@@ -3,7 +3,7 @@ id: contato-de-confianca
 titulo: "**Guia do Contato de Confiança**"
 perfil: CONTATO_CONFIANCA
 publico: true
-versao_manual: 0.6.2-homologacao
+versao_manual: 0.6.3-homologacao
 status: homologacao
 versao_minima_app: "2.29 (69)"
 nivel_minimo: N1
@@ -81,7 +81,21 @@ atrasar o aviso. O guia **Proteção do aparelho** mostra o que ajustar.
 **Importante:** mesmo com os ajustes, o alarme com o aplicativo totalmente fechado **ainda não é
 garantido** nesses aparelhos. Não conte só com ele.
 
+![Aba Apoio. Não há convite pendente. Em Quem eu apoio, os nomes foram borrados. O botão Deixar não foi pressionado.](../capturas/anotadas/apk-apoio.png)
+
+1. **Convites.** Nesta captura não havia convite pendente.
+2. O nome de quem você apoia foi borrado.
+3. **Deixar.** Não foi pressionado.
+
 ## 3. Quando você recebe um aviso
+
+A aba **Alertas** lista o que chegou e o histórico dos seus envios. Nesta captura os alertas já estavam fechados. O nome de quem acionou foi borrado.
+
+![Aba Alertas do aplicativo. A lista mostra alertas de pânico já fechados. O nome de quem acionou foi borrado. A data e a faixa Fechado continuam visíveis. Nenhum alerta foi aberto.](../capturas/anotadas/apk-alertas.png)
+
+1. Lista de alertas de contatos que confiam em você.
+2. O nome foi borrado. O texto diz que a pessoa acionou alerta de pânico.
+3. Alerta **fechado**. Não foi aberto.
 
 1. **Abra o aplicativo** pela notificação ou pelo ícone.
 2. **Veja o local e, se houver, ouça o áudio.** Abrir a tela só registra que você **viu**.

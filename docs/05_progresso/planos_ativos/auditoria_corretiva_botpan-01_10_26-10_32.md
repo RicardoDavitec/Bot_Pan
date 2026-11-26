@@ -158,7 +158,7 @@ com arquivo e trecho de codigo de origem.
 | F1.S1.P2  | Manual Titular Saude (N3+)                          | [x]    | 2026-12-02 13:00 | 2026-12-03 18:00 |
 | F1.S1.P4  | Manual Cuidador (N3+)                               | [x]    | 2026-12-04 09:00 | 2026-12-04 18:00 |
 | F1.S1.P5  | Manual Operador e Admin Master (area restrita)      | [x]    | 2026-12-07 09:00 | 2026-12-08 18:00 |
-| F1.S1.P8  | Kit de capturas (apos aceite L11 F4.S40)            | [ ]    | 2026-12-09 09:00 | 2026-12-09 18:00 |
+| F1.S1.P8  | Kit de capturas (apos aceite L11 F4.S40)            | [x]    | 2026-12-09 09:00 | 2026-12-09 18:00 |
 | F1.S1.P14 | Canal de feedback publico (Sobre / Fale conosco)    | [x]    | 2026-12-10 09:00 | 2026-12-10 13:00 |
 | F1.S1.P9  | Publicacao e descoberta por perfil                  | [x]    | 2026-12-10 13:00 | 2026-12-10 18:00 |
 | F1.S1.P11 | Ajuda contextual: catalogo ajuda.json e ancoras     | [x]    | 2026-12-11 09:00 | 2026-12-11 13:00 |
@@ -810,14 +810,33 @@ com arquivo e trecho de codigo de origem.
     no rodape. Carencia na reducao de nivel nao aparece no codigo consultado e nao foi descrita.
     <!-- glpi-legacy: was="S5.P5" -->
     <!-- glpi: code="F1.S1.P5" plan_start="2026-12-07 09:00" plan_end="2026-12-08 18:00" real_start="2026-11-26 08:58" real_end="2026-11-26 08:58" -->
-  - [ ] **F1.S1.P8** Kit de capturas e ilustracoes
+  - [x] **F1.S1.P8** Kit de capturas e ilustracoes
     Criterio: so depois do aceite da L11 F4.S40 (telas por nivel estaveis); manifesto `capturas.yml`;
     Playwright (painel e PWA) e adb (APK >= 2.29 (69) no Poco F5) com dados ficticios; capturas em N4 e, onde
     a tela muda, no menor nivel que a exibe; callouts numerados, texto alternativo, modo discreto
     capturado; nenhum dado real.
     <!-- glpi-legacy: was="S5.P8" -->
-    <!-- glpi: code="F1.S1.P8" plan_start="2026-12-09 09:00" plan_end="2026-12-09 18:00" -->
-    Aceite L11 F4.S40 em 26/11/2026 09:36. Capturas ainda exigem painel e PWA no ar e o APK no Poco F5, com dados ficticios.
+    <!-- glpi: code="F1.S1.P8" plan_start="2026-12-09 09:00" plan_end="2026-12-09 18:00" real_start="2026-11-26 11:15" real_end="2026-11-26 13:40" -->
+    Aceite L11 F4.S40 em 26/11/2026 09:36. Rodada 26/11 11:15: painel N4, /ajuda e /fale-conosco.
+    Rodada 26/11 11:51: APK 2.30 (70) no Poco F5 — home, preferencias, modo discreto (ligado e
+    desligado em seguida) e Chat.     Rodada 26/11 11:58: PWA no Chrome do Poco — aba Saude e
+    modo camuflado desligado, sem nome nem e-mail. Rodada 26/11 12:08: painel gravado
+    em N1, N2 e N3 (cartao de nivel) e devolvido a N4. Rodada 26/11 12:23:
+    botao Saude da PWA no Poco com o alerta encerrado; PWA em N1 (faixa
+    Simplorio, aba Panico, sem Chat) e em N2 (aba Chat de volta). O nivel
+    gravado voltou a N4 (faixa Integrado SAMU; chat, saude, SAMU e portal
+    completo ligados). Rodada 26/11 13:19 a 13:22: aplicativo no Poco em N1
+    (sem aba Chat; aba Contatos), N2 (aba Chat; aba ainda Contatos) e N3
+    (aba Pessoas; Chat permanece; SAMU desligado). A tela inicial continuou
+    Emergencia de Saude e o botao nao foi pressionado. O nivel gravado voltou
+    a N4 as 13:22 (faixa Integrado SAMU; chat, saude, SAMU e portal completo
+    ligados). Rodada 26/11 13:31: PWA no Poco em N3, aba inicial Saude
+    (recorte da barra; codigo de alerta que ja estava aberto ficou de fora).
+    O nivel gravado voltou a N4 as 13:34 (faixa Integrado SAMU; chat, saude,
+    SAMU e portal completo ligados). Alertas, Pessoas e Apoio entraram com
+    nome, telefone e e-mail borrados; Cuidadores estava vazio. Aceite do PO
+    em 26/11/2026 13:40: as capturas ao vivo (Edge e adb no Poco F5) cumprem
+    o kit no lugar do Playwright, que nao e dependencia do repositorio.
   - [x] **F1.S1.P14** Canal de feedback publico (Sobre / Fale conosco)
     Criterio: decisao D13 (PO, 16/10): canal publico para "Sugerir correcao" e para a clausula de
     homologacao (D8), substituindo o e-mail provisorio da D12; link no Sobre e no rodape dos manuais;
@@ -889,6 +908,6 @@ Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
 
 ## Proximo passo sugerido
 
-1. **F1.S1.P8** capturas (L11 aceita em 26/11 09:36; falta painel/PWA no ar e APK no Poco F5). **F1.S1.P10** leitura humana, axe/pa11y, veraPDF e privacidade.
+1. **F1.S1.P10** leitura humana, axe/pa11y, veraPDF e privacidade. F1.S1.P8 aceito em 26/11 13:40.
 2. Validacao juridica da tensao C2/C9 ("Estou indo ajudar" x nao ir ao local). D15 e D18 fechadas.
 3. Rodar `glpi-retro-scan` para refletir P6 e P14-P18 (nao executar sem pedido).

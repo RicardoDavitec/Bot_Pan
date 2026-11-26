@@ -1,0 +1,496 @@
+versao: 1
+rodada: "2026-11-26 11:15"
+nivel_ao_vivo: N4
+nivel_alterado: true
+nota_nivel: Varreu N1, N2 e N3 no painel, na PWA do Poco e no aplicativo. Em 26/11 13:34 o nivel gravado voltou a N4 — Integrado SAMU, com chat, saude, SAMU e portal completo ligados.
+dados: sem dado pessoal
+ferramenta: recorte do Chrome no ar e adb screencap no Poco F5. Em 26/11 13:40 o PO aceitou este kit no lugar do Playwright.
+capturas:
+  - id: painel-config-n4
+    superficie: painel
+    nivel: N4
+    arquivo: bruto/painel-config-n4.png
+    saida: anotadas/painel-config-n4.png
+    alt: >-
+      Painel em Configurações, no nível N4. O menu Configurações está marcado,
+      o seletor mostra N4 — Integrado SAMU, e a integração SAMU está ligada.
+      Não há nome, telefone nem evento de pessoa real.
+    callouts:
+      - n: 1
+        x: 168
+        y: 568
+        texto: Menu Configurações, visível só para o Admin Master.
+      - n: 2
+        x: 230
+        y: 205
+        texto: Nível gravado N4 — Integrado SAMU. Chat, saúde, SAMU e portal completo ligados.
+      - n: 3
+        x: 230
+        y: 470
+        texto: Integração SAMU ligada. Sem resposta, ela permanece desligada.
+  - id: painel-config-n1
+    superficie: painel
+    nivel: N1
+    arquivo: bruto/painel-config-n1.png
+    saida: anotadas/painel-config-n1.png
+    alt: >-
+      Painel em Configurações, no nível N1. A faixa verde diz que o nível
+      foi atualizado para Simplório, o seletor mostra N1 e a linha de
+      capabilities mostra chat, saúde, SAMU e portal completo desligados.
+      Não há nome, telefone nem evento de pessoa real.
+    callouts:
+      - n: 1
+        x: 520
+        y: 432
+        texto: Nível gravado N1 — Simplório. A troca pediu confirmação do risco.
+      - n: 2
+        x: 500
+        y: 548
+        texto: Chat, saúde, SAMU e portal completo desligados.
+  - id: painel-config-n2
+    superficie: painel
+    nivel: N2
+    arquivo: bruto/painel-config-n2.png
+    saida: anotadas/painel-config-n2.png
+    alt: >-
+      Painel em Configurações, no nível N2. A faixa verde diz que o nível
+      foi atualizado para Simples. Capabilities: chat ligado; saúde, SAMU
+      e portal completo desligados. Não há nome, telefone nem evento.
+    callouts:
+      - n: 1
+        x: 620
+        y: 360
+        texto: Nível gravado N2 — Simples.
+      - n: 2
+        x: 520
+        y: 484
+        texto: Chat ligado. Saúde, SAMU e portal completo desligados.
+  - id: painel-config-n3
+    superficie: painel
+    nivel: N3
+    arquivo: bruto/painel-config-n3.png
+    saida: anotadas/painel-config-n3.png
+    alt: >-
+      Painel em Configurações, no nível N3. A faixa verde diz que o nível
+      foi atualizado para Pânico e Saúde. Capabilities: chat e saúde
+      ligados; SAMU desligado; portal completo ligado. Não há nome,
+      telefone nem evento.
+    callouts:
+      - n: 1
+        x: 700
+        y: 360
+        texto: Nível gravado N3 — Pânico e Saúde.
+      - n: 2
+        x: 590
+        y: 484
+        texto: Chat e saúde ligados. SAMU desligado.
+  - id: public-ajuda
+    superficie: web-publica
+    nivel: N4
+    arquivo: bruto/public-ajuda.png
+    saida: anotadas/public-ajuda.png
+    alt: >-
+      Página pública Ajuda e manuais, com os cartões dos guias e a versão
+      de cada um. Não há conta nem dado de pessoa.
+    callouts:
+      - n: 1
+        x: 490
+        y: 188
+        texto: Título da página pública de Ajuda.
+      - n: 2
+        x: 500
+        y: 330
+        texto: Cartão do Guia do Contato de Confiança, versão 0.6.2-homologacao.
+  - id: public-fale-conosco
+    superficie: web-publica
+    nivel: N4
+    arquivo: bruto/public-fale-conosco.png
+    saida: anotadas/public-fale-conosco.png
+    alt: >-
+      Página Fale conosco, com o formulário vazio de sugestão de correção
+      e o botão Enviar. Não há mensagem nem contato preenchidos.
+    callouts:
+      - n: 1
+        x: 390
+        y: 155
+        texto: Canal público para sugerir correção nos manuais ou no aplicativo.
+      - n: 2
+        x: 390
+        y: 540
+        texto: Botão Enviar. O formulário desta captura está vazio.
+  - id: apk-home-n4
+    superficie: apk
+    aparelho: Poco F5
+    versao: "2.30 (70)"
+    nivel: N4
+    arquivo: bruto/apk-home-n4.png
+    saida: anotadas/apk-home-n4.png
+    alt: >-
+      Tela inicial do aplicativo no Poco F5, versão 2.30. O botão vermelho diz
+      PÂNICO e o texto avisa que há 3 segundos para cancelar. Não há nome nem
+      telefone.
+    callouts:
+      - n: 1
+        x: 120
+        y: 876
+        texto: Aviso de que o toque pode ser cancelado em 3 segundos.
+      - n: 2
+        x: 120
+        y: 1338
+        texto: Botão PÂNICO. Não é preciso segurar.
+  - id: apk-saude-n4
+    superficie: apk
+    aparelho: Poco F5
+    versao: "2.30 (70)"
+    nivel: N4
+    arquivo: bruto/apk-saude-n4.png
+    saida: anotadas/apk-saude-n4.png
+    alt: >-
+      Aplicativo no Poco F5, versão 2.30, em emergência de saúde. O título
+      diz Emergência de Saúde, o perfil de risco é Alto e o botão é Acionar
+      emergência. A aba Saúde está marcada. O botão não foi pressionado.
+      Não há nome nem telefone.
+    callouts:
+      - n: 1
+        x: 220
+        y: 810
+        texto: Título Emergência de Saúde. O alerta assistencial está ativo para o perfil Alto.
+      - n: 2
+        x: 200
+        y: 1424
+        texto: Botão Acionar emergência. Não foi pressionado.
+      - n: 3
+        x: 90
+        y: 2130
+        texto: Aba Saúde marcada. O círculo acima da barra é o atalho do telefone.
+  - id: apk-n1
+    superficie: apk
+    aparelho: Poco F5
+    versao: "2.30 (70)"
+    nivel: N1
+    arquivo: bruto/apk-n1.png
+    saida: anotadas/apk-n1.png
+    alt: >-
+      Aplicativo no Poco F5, versão 2.30, com o nível N1 gravado. A tela
+      inicial continua Emergência de Saúde porque a conta fotografada é de
+      saúde. A barra tem Saúde, Alerta, Contatos, Apoio e Configurações.
+      Não há aba Chat. O botão não foi pressionado. Não há nome nem telefone.
+    callouts:
+      - n: 1
+        x: 540
+        y: 2130
+        texto: Aba Contatos. Neste nível não há aba Chat.
+  - id: apk-n2
+    superficie: apk
+    aparelho: Poco F5
+    versao: "2.30 (70)"
+    nivel: N2
+    arquivo: bruto/apk-n2.png
+    saida: anotadas/apk-n2.png
+    alt: >-
+      Aplicativo no Poco F5, versão 2.30, com o nível N2 gravado. A aba Chat
+      voltou. A aba de pessoas ainda diz Contatos, porque a saúde segue
+      desligada. A tela inicial continua Emergência de Saúde. O botão não foi
+      pressionado. Não há nome nem telefone.
+    callouts:
+      - n: 1
+        x: 450
+        y: 2130
+        texto: Aba Chat, de volta a partir deste nível.
+      - n: 2
+        x: 630
+        y: 2130
+        texto: A aba ainda diz Contatos. A saúde segue desligada.
+  - id: apk-n3
+    superficie: apk
+    aparelho: Poco F5
+    versao: "2.30 (70)"
+    nivel: N3
+    arquivo: bruto/apk-n3.png
+    saida: anotadas/apk-n3.png
+    alt: >-
+      Aplicativo no Poco F5, versão 2.30, com o nível N3 gravado. A aba de
+      pessoas voltou a dizer Pessoas, porque a saúde está ligada. A aba Chat
+      permanece. O SAMU segue desligado. A tela inicial continua Emergência
+      de Saúde. O botão não foi pressionado. Não há nome nem telefone.
+    callouts:
+      - n: 1
+        x: 450
+        y: 2130
+        texto: Aba Chat permanece. O SAMU segue desligado.
+      - n: 2
+        x: 630
+        y: 2130
+        texto: Aba Pessoas. A saúde voltou neste nível.
+  - id: apk-prefs-discreto-off
+    superficie: apk
+    aparelho: Poco F5
+    versao: "2.30 (70)"
+    nivel: N4
+    arquivo: bruto/apk-prefs-discreto-off.png
+    saida: anotadas/apk-prefs-discreto-off.png
+    alt: >-
+      Preferências do aplicativo com o modo discreto desligado e a gravação de
+      áudio ligada. A conta e o endereço não aparecem neste recorte.
+    callouts:
+      - n: 1
+        x: 1000
+        y: 844
+        texto: Modo discreto desligado.
+      - n: 2
+        x: 1000
+        y: 1141
+        texto: Gravação de áudio ligada. A duração vem da central.
+  - id: apk-modo-discreto
+    superficie: apk
+    aparelho: Poco F5
+    versao: "2.30 (70)"
+    nivel: N4
+    arquivo: bruto/apk-modo-discreto.png
+    saida: anotadas/apk-modo-discreto.png
+    alt: >-
+      Modo discreto no Poco F5. O cabeçalho diz Calorias Facil, o título é
+      Registro alimentar e o botão é Registrar refeição. Os alimentos são
+      exemplos (maçã, banana, arroz). O modo foi desligado depois da captura.
+    callouts:
+      - n: 1
+        x: 70
+        y: 180
+        texto: Cabeçalho camuflado, Calorias Facil.
+      - n: 2
+        x: 80
+        y: 560
+        texto: Título Registro alimentar.
+      - n: 3
+        x: 120
+        y: 1665
+        texto: Botão Registrar refeição. O alerta continua real. Não foi acionado nesta captura.
+  - id: apk-chat-n4
+    superficie: apk
+    aparelho: Poco F5
+    versao: "2.30 (70)"
+    nivel: N4
+    arquivo: bruto/apk-chat.png
+    saida: anotadas/apk-chat.png
+    alt: >-
+      Aba Chat no aplicativo, no nível N4. Mostra salas do Portal Pânico e de
+      Saúde identificadas pela data, e o botão Ligar 190. Não há nome de pessoa.
+    callouts:
+      - n: 1
+        x: 70
+        y: 1152
+        texto: Sala do Portal Pânico ainda aberta, identificada pela data.
+      - n: 2
+        x: 70
+        y: 2006
+        texto: Botão que disca 190. Não foi pressionado.
+  - id: pwa-saude-n4
+    superficie: pwa
+    aparelho: Poco F5
+    nivel: N4
+    arquivo: bruto/pwa-saude.png
+    saida: anotadas/pwa-saude.png
+    alt: >-
+      PWA no Chrome do Poco, aba Saúde. Explica o uso no navegador, a contagem
+      de 3 segundos e o áudio de 45 segundos na emergência de saúde. O nome da
+      conta e um alerta já aberto ficaram fora do recorte.
+    callouts:
+      - n: 1
+        x: 48
+        y: 80
+        texto: Aviso de que no navegador o pedido de socorro existe, e o alarme com o app fechado fica no APK.
+      - n: 2
+        x: 48
+        y: 680
+        texto: Na crise de saúde há 3 segundos para cancelar.
+      - n: 3
+        x: 48
+        y: 1520
+        texto: O áudio da saúde pode gravar 45 segundos. A central define a duração.
+  - id: pwa-modo-camuflado-off
+    superficie: pwa
+    aparelho: Poco F5
+    nivel: N4
+    arquivo: bruto/pwa-modo-camuflado.png
+    saida: anotadas/pwa-modo-camuflado.png
+    alt: >-
+      Configurações da PWA, cartões Instalar e Modo camuflado. A caixa de
+      usar modo camuflado está desmarcada. Não há nome, e-mail nem senha.
+    callouts:
+      - n: 1
+        x: 48
+        y: 708
+        texto: Título Modo camuflado. No navegador o atalho não troca de ícone.
+      - n: 2
+        x: 280
+        y: 1220
+        texto: Caixa desmarcada. O modo não foi ligado nesta captura.
+  - id: pwa-botao-saude
+    superficie: pwa
+    aparelho: Poco F5
+    nivel: N4
+    arquivo: bruto/pwa-botao-saude.png
+    saida: anotadas/pwa-botao-saude.png
+    alt: >-
+      PWA no Chrome do Poco, nível N4, com o alerta encerrado. O botão
+      vermelho Saúde está na tela. O texto fala de 3 segundos para cancelar
+      e de 45 segundos de áudio. O botão não foi pressionado. Não há nome
+      de conta.
+    callouts:
+      - n: 1
+        x: 40
+        y: 175
+        texto: Há 3 segundos para cancelar. O botão não foi pressionado.
+      - n: 2
+        x: 70
+        y: 870
+        texto: O áudio da saúde pode gravar 45 segundos. A central define a duração.
+      - n: 3
+        x: 280
+        y: 1500
+        texto: Botão Saúde. Não foi pressionado nesta captura.
+  - id: pwa-n1
+    superficie: pwa
+    aparelho: Poco F5
+    nivel: N1
+    arquivo: bruto/pwa-n1.png
+    saida: anotadas/pwa-n1.png
+    alt: >-
+      PWA no Chrome do Poco, nível N1. A faixa diz que o nível Simplório
+      está ativo. A aba se chama Pânico e não há aba Chat. A conta
+      fotografada é de saúde, então o texto da tela continua o da saúde.
+      O nome da conta ficou fora do recorte.
+    callouts:
+      - n: 1
+        x: 70
+        y: 490
+        texto: Faixa do nível N1 — Simplório. Chat, saúde e gestão avançada ficam indisponíveis.
+      - n: 2
+        x: 90
+        y: 1748
+        texto: Aba Pânico. Não há aba Chat neste nível.
+  - id: pwa-n2
+    superficie: pwa
+    aparelho: Poco F5
+    nivel: N2
+    arquivo: bruto/pwa-n2.png
+    saida: anotadas/pwa-n2.png
+    alt: >-
+      PWA no Chrome do Poco, nível N2. A aba Chat voltou, ao lado de
+      Pânico e Alerta. Um alerta que estava aberto ficou fora do recorte.
+      Não há nome nem código de evento.
+    callouts:
+      - n: 1
+        x: 400
+        y: 1748
+        texto: Aba Chat, de volta a partir do N2.
+  - id: pwa-n3
+    superficie: pwa
+    aparelho: Poco F5
+    nivel: N3
+    arquivo: bruto/pwa-n3.png
+    saida: anotadas/pwa-n3.png
+    alt: >-
+      Barra da PWA no Chrome do Poco, com o nível N3 gravado. A aba inicial
+      se chama Saúde. Chat, Alerta, Contatos, Apoio e Configurações continuam.
+      O código de um alerta que já estava aberto ficou fora do recorte.
+      Não há nome.
+    callouts:
+      - n: 1
+        x: 88
+        y: 40
+        texto: Aba Saúde. É o menor nível em que ela deixa de se chamar Pânico.
+      - n: 2
+        x: 420
+        y: 40
+        texto: Aba Chat permanece. O SAMU segue desligado.
+  - id: apk-alertas
+    superficie: apk
+    aparelho: Poco F5
+    versao: "2.30 (70)"
+    nivel: N4
+    arquivo: bruto/apk-alertas.png
+    saida: anotadas/apk-alertas.png
+    alt: >-
+      Aba Alertas do aplicativo. A lista mostra alertas de pânico já fechados.
+      O nome de quem acionou foi borrado. A data e a faixa Fechado continuam
+      visíveis. Nenhum alerta foi aberto.
+    callouts:
+      - n: 1
+        x: 80
+        y: 690
+        texto: Lista de alertas de contatos que confiam em você.
+      - n: 2
+        x: 320
+        y: 930
+        texto: O nome foi borrado. O texto diz que a pessoa acionou alerta de pânico.
+      - n: 3
+        x: 70
+        y: 1116
+        texto: Alerta fechado. Não foi aberto nesta captura.
+  - id: apk-pessoas
+    superficie: apk
+    aparelho: Poco F5
+    versao: "2.30 (70)"
+    nivel: N4
+    arquivo: bruto/apk-pessoas.png
+    saida: anotadas/apk-pessoas.png
+    alt: >-
+      Aba Pessoas, em Emergência. Há 3 de 3 contatos cadastrados. Nome,
+      telefone e e-mail de cada contato foram borrados. Os botões Apelido
+      e Remover não foram pressionados.
+    callouts:
+      - n: 1
+        x: 80
+        y: 698
+        texto: Três de três contatos de emergência já cadastrados.
+      - n: 2
+        x: 220
+        y: 1248
+        texto: Nome, telefone e e-mail borrados. O contato está ativo.
+      - n: 3
+        x: 280
+        y: 1580
+        texto: Remover. Não foi pressionado.
+  - id: apk-cuidadores
+    superficie: apk
+    aparelho: Poco F5
+    versao: "2.30 (70)"
+    nivel: N4
+    arquivo: bruto/apk-cuidadores.png
+    saida: anotadas/apk-cuidadores.png
+    alt: >-
+      Aba Pessoas, em Cuidadores. Não há pedido pendente nem cuidador
+      vinculado. Não há nome nem telefone.
+    callouts:
+      - n: 1
+        x: 80
+        y: 820
+        texto: Nenhum pedido aguardando aceite.
+      - n: 2
+        x: 80
+        y: 1020
+        texto: Nenhum cuidador vinculado ainda.
+  - id: apk-apoio
+    superficie: apk
+    aparelho: Poco F5
+    versao: "2.30 (70)"
+    nivel: N4
+    arquivo: bruto/apk-apoio.png
+    saida: anotadas/apk-apoio.png
+    alt: >-
+      Aba Apoio. Não há convite pendente. Em Quem eu apoio, os nomes foram
+      borrados. O botão Deixar não foi pressionado.
+    callouts:
+      - n: 1
+        x: 80
+        y: 394
+        texto: Convites. Nenhum convite pendente.
+      - n: 2
+        x: 400
+        y: 798
+        texto: O nome de quem você apoia foi borrado.
+      - n: 3
+        x: 860
+        y: 860
+        texto: Deixar. Não foi pressionado.

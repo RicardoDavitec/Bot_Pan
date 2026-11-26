@@ -3,7 +3,7 @@ id: titular-panico
 titulo: "Guia do Titular de Pânico"
 perfil: TITULAR_PANICO
 publico: true
-versao_manual: 0.1.1-homologacao
+versao_manual: 0.1.3-homologacao
 status: homologacao
 versao_minima_app: "2.29 (69)"
 nivel_minimo: N1
@@ -70,8 +70,16 @@ O botão pede ajuda. Ele não liga sozinho para a polícia. Em perigo, ligue 190
 2. Entre com seu e-mail e sua senha.
 3. Baixe o aplicativo só na página **Download do App**, depois de entrar. Não instale arquivo recebido de desconhecido.
 4. Permita localização e notificações quando o celular pedir.
-5. No Perfil, convide seus contatos de confiança. Sem convite aceito, não há quem avisar.
+5. No Perfil, convide seus contatos de confiança. Sem convite aceito, não há quem avisar. A aba **Pessoas** mostra quantos já estão cadastrados.
 6. Decida se o aplicativo pode gravar áudio (item 6).
+
+Nome, telefone e e-mail desta captura foram borrados.
+
+![Aba Pessoas, em Emergência. Há 3 de 3 contatos cadastrados. Nome, telefone e e-mail de cada contato foram borrados. Os botões Apelido e Remover não foram pressionados.](../capturas/anotadas/apk-pessoas.png)
+
+1. Três de três contatos de emergência já cadastrados.
+2. Nome, telefone e e-mail borrados. O contato está ativo.
+3. **Remover.** Não foi pressionado.
 
 Se a tela disser **Conta pendente de aprovação**, a central ainda não liberou o acesso. Você não consegue pedir ajuda pelo aplicativo. Ligue **190**.
 
@@ -91,6 +99,11 @@ Se a tela disser **Conta pendente de aprovação**, a central ainda não liberou
 Toque em PÂNICO. Você tem 3 segundos para cancelar. Não precisa segurar o botão.
 <!-- /ajuda -->
 
+![Tela inicial do aplicativo no Poco F5, versão 2.30. O botão vermelho diz PÂNICO e o texto avisa que há 3 segundos para cancelar. Não há nome nem telefone.](../capturas/anotadas/apk-home-n4.png)
+
+1. Texto que avisa os 3 segundos para cancelar.
+2. Botão **PÂNICO**.
+
 No navegador o gesto é o mesmo: toque e 3 segundos para cancelar.
 
 ### Modo discreto
@@ -102,6 +115,12 @@ O pedido continua sendo um alerta. Os contatos e a central veem o **selo** com o
 <!-- ajuda: titular-camuflagem -->
 No modo discreto a tela parece um registro de refeição. O alerta é real. O chat só abre depois que você confirma que entende o risco.
 <!-- /ajuda -->
+
+![Modo discreto no Poco F5. O cabeçalho diz Calorias Facil, o título é Registro alimentar e o botão é Registrar refeição. Os alimentos são exemplos. O modo foi desligado depois da captura.](../capturas/anotadas/apk-modo-discreto.png)
+
+1. Cabeçalho **Calorias Facil**.
+2. Título **Registro alimentar**.
+3. Botão **Registrar refeição**. Nesta captura ele não foi pressionado.
 
 Antes de ligar esse modo, peça orientação à central.
 
@@ -121,6 +140,11 @@ Avisado: a pessoa recebeu. Ninguém foi avisado: ligue 190 agora.
 <!-- ajuda: titular-chat -->
 A conversa existe a partir do nível N2. No modo discreto, confirme antes de abrir o chat.
 <!-- /ajuda -->
+
+![Aba Chat no aplicativo, no nível N4. Mostra salas do Portal Pânico e de Saúde identificadas pela data, e o botão Ligar 190. Não há nome de pessoa.](../capturas/anotadas/apk-chat.png)
+
+1. Sala do Portal Pânico, identificada pela data.
+2. Botão **Ligar 190**. Nesta captura ele não foi pressionado.
 
 O relógio errado do celular **não cancela** o pedido. O alerta é aceito mesmo assim. Ajuste o horário quando puder, para o rastro ficar mais fiel.
 

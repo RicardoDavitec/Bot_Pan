@@ -25,27 +25,29 @@ docs/07_doc_academica/manuais/
 │       ├── usuario_principal.html       folha A4
 │       └── contato.html                 folha A4
 ├── contato_de_seguranca/              (id: contato-de-confianca)
-│   ├── guia_do_contato_de_confianca.md  v0.6.2-homologacao
+│   ├── guia_do_contato_de_confianca.md  v0.6.3-homologacao
 │   ├── CHANGELOG.md
 │   └── _fontes.md
 ├── titular_panico/                    (id: titular-panico)
-│   ├── guia_do_titular_de_panico.md     v0.1.1-homologacao
+│   ├── guia_do_titular_de_panico.md     v0.1.3-homologacao
 │   ├── CHANGELOG.md
 │   └── _fontes.md
 ├── titular_saude/                     (id: titular-saude)
-│   ├── guia_do_titular_de_saude.md      v0.1.1-homologacao
+│   ├── guia_do_titular_de_saude.md      v0.1.5-homologacao
 │   ├── CHANGELOG.md
 │   └── _fontes.md
 ├── cuidador/                          (id: cuidador)
 │   ├── guia_do_cuidador.md              v0.1.1-homologacao
 │   ├── CHANGELOG.md
 │   └── _fontes.md
-└── operador/                          (id: operador, restrito)
-    ├── guia_do_operador.md              v0.1.0-homologacao
-    ├── CHANGELOG.md
-    └── _fontes.md
-
-A criar: capturas/ (F1.S1.P8, depois de L11 F4.S40).
+├── operador/                          (id: operador, restrito)
+│   ├── guia_do_operador.md              v0.1.5-homologacao
+│   ├── CHANGELOG.md
+│   └── _fontes.md
+└── capturas/                          (F1.S1.P8 em andamento)
+    ├── capturas.yml
+    ├── bruto/
+    └── anotadas/
 <!-- ARVORE:FIM -->
 
 ## Regras de versão
