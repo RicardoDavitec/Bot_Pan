@@ -153,7 +153,7 @@ com arquivo e trecho de codigo de origem.
 | F1.S1.P6  | Fundacao: template, glossario, clausula, mapa fonte | [x]    | 2026-11-26 13:00 | 2026-11-26 18:00 |
 | F1.S1.P7  | Pipeline zero custo (MD -> HTML/PDF) e CI           | [x]    | 2026-11-27 09:00 | 2026-11-27 18:00 |
 | F1.S1.P18 | Audio de Saude 45 s editavel no painel (D35)        | [x]    | 2026-11-30 09:00 | 2026-11-30 13:00 |
-| F1.S1.P1  | Manual Titular Panico + cartao A5 (texto)           | [ ]    | 2026-11-30 13:00 | 2026-12-01 18:00 |
+| F1.S1.P1  | Manual Titular Panico + cartao A5 (texto)           | [x]    | 2026-11-30 13:00 | 2026-12-01 18:00 |
 | F1.S1.P3  | Manual Contato de Confianca 0.5 -> 0.6              | [ ]    | 2026-12-02 09:00 | 2026-12-02 13:00 |
 | F1.S1.P2  | Manual Titular Saude (N3+)                          | [ ]    | 2026-12-02 13:00 | 2026-12-03 18:00 |
 | F1.S1.P4  | Manual Cuidador (N3+)                               | [ ]    | 2026-12-04 09:00 | 2026-12-04 18:00 |
@@ -756,7 +756,7 @@ com arquivo e trecho de codigo de origem.
     falhar; o alerta de consentimento do APK e o texto da PWA mostram os segundos lidos. Specs locais
     passaram. O aceite no aparelho fica para o proximo APK (fechamento da S).
     <!-- glpi: code="F1.S1.P18" plan_start="2026-11-30 09:00" plan_end="2026-11-30 13:00" real_start="2026-11-26 08:28" real_end="2026-11-26 08:31" -->
-  - [ ] **F1.S1.P1** Manual Titular Panico + cartao A5
+  - [x] **F1.S1.P1** Manual Titular Panico + cartao A5
     Criterio: acionamento normal e camuflado (APK e PWA); gesto real do botao conferido no codigo (o cartao
     do anexo diz "3 segundos pressionado"; o inventario de 16/10 achou "3 s para cancelar"); o que acontece
     apos apertar; ler "Avisado" / "Nao conseguimos avisar" e ligar 190; consentimento do audio (F2.S5.P8);
@@ -764,8 +764,11 @@ com arquivo e trecho de codigo de origem.
     ciencia (RN-045) e os contatos veem o selo (RN-044); conta em analise; relogio do aparelho; rede de
     apoio alem do 190 (180, Delegacia da Mulher; analise juridica de 26/11); aviso generico de celular
     vigiado (D15; texto especifico aguarda a rede); cartao A5 discreto com QR; 7 secoes obrigatorias; blocos `ajuda:` marcados. Capturas entram no P8.
+    Entregue 26/11: `titular_panico/guia_do_titular_de_panico.md` 0.1.0-homologacao. Gesto conferido no
+    codigo: toque e 3 s para cancelar (nao segurar). Cartao no fim do guia; QR so da pagina de entrada.
+    Capturas ficam no P8.
     <!-- glpi-legacy: was="S5.P1" -->
-    <!-- glpi: code="F1.S1.P1" plan_start="2026-11-30 13:00" plan_end="2026-12-01 18:00" -->
+    <!-- glpi: code="F1.S1.P1" plan_start="2026-11-30 13:00" plan_end="2026-12-01 18:00" real_start="2026-11-26 08:32" real_end="2026-11-26 08:32" -->
   - [ ] **F1.S1.P3** Manual Contato de Confianca 0.5 -> 0.6
     Criterio: parte do 0.5.0 (P15); visualizar != reconhecer; "Estou indo ajudar" / "Nao posso atender
     agora"; sala de chat (N2+) e selo de camuflagem (RN-044); limites do que se ve (RN-041); aviso de
@@ -861,6 +864,6 @@ Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
 
 ## Proximo passo sugerido
 
-1. **F1.S1.P1** (manual do titular de panico); P18 `[x]` em 26/11. Aceite do audio no proximo APK.
+1. **F1.S1.P3** (manual do contato 0.5 para 0.6); P1 `[x]` em 26/11. Aceite do audio no proximo APK.
 2. Validacao juridica da tensao C2/C9 ("Estou indo ajudar" x nao ir ao local). D15 e D18 fechadas.
 3. Rodar `glpi-retro-scan` para refletir P6 e P14-P18 (nao executar sem pedido).

@@ -24,12 +24,16 @@ docs/07_doc_academica/manuais/
 │   └── impressao/
 │       ├── usuario_principal.html       folha A4
 │       └── contato.html                 folha A4
-└── contato_de_seguranca/              (id: contato-de-confianca)
-    ├── guia_do_contato_de_confianca.md  v0.5.0-homologacao
+├── contato_de_seguranca/              (id: contato-de-confianca)
+│   ├── guia_do_contato_de_confianca.md  v0.5.0-homologacao
+│   ├── CHANGELOG.md
+│   └── _fontes.md
+└── titular_panico/                    (id: titular-panico)
+    ├── guia_do_titular_de_panico.md     v0.1.0-homologacao
     ├── CHANGELOG.md
     └── _fontes.md
 
-A criar (F1.S1.P1 e seguintes): capturas/, titular-panico/,
+A criar (F1.S1.P2 e seguintes): capturas/,
 titular-saude/ (N3+), cuidador/ (N3+), operador/ (restrito: publico: false).
 <!-- ARVORE:FIM -->
 
