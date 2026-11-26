@@ -149,7 +149,7 @@ com arquivo e trecho de codigo de origem.
 | F2.S5.P10 | Configuracoes do painel no banco              | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
 | F1.S1     | Onda 5 - Manuais por perfil (replanejada 26/11)     | [~]    | 2026-11-26 09:00 | 2026-12-15 18:00 |
 | F1.S1.P15 | Pacote piloto: modulo comum 0.3.0 + Contato 0.5.0   | [x]    | 2026-10-16       | 2026-10-16 14:35 |
-| F1.S1.P14 | Matriz manual x nivel (N1-N4) x superficie (APK/PWA) | [ ]    | 2026-11-26 09:00 | 2026-11-26 12:00 |
+| F1.S1.P14 | Matriz manual x nivel (N1-N4) x superficie (APK/PWA) | [x]    | 2026-11-26 09:00 | 2026-11-26 12:00 |
 | F1.S1.P6  | Fundacao: template, glossario, clausula, mapa fonte | [ ]    | 2026-11-26 13:00 | 2026-11-26 18:00 |
 | F1.S1.P7  | Pipeline zero custo (MD -> HTML/PDF) e CI           | [ ]    | 2026-11-27 09:00 | 2026-11-27 18:00 |
 | F1.S1.P1  | Manual Titular Panico + cartao A5 (texto)           | [ ]    | 2026-11-30 09:00 | 2026-12-01 18:00 |
@@ -710,13 +710,17 @@ com arquivo e trecho de codigo de origem.
     Tambem fora do checklist: Guia da Demonstracao Essencial 0.1.0 (`8dda42b`, 21/10, linha 7 arquivada).
     Aceite do PO ao 0.5.0: nao registrado (segue no P3).
     <!-- glpi: code="F1.S1.P15" real_start="2026-10-16" real_end="2026-10-16 14:35" -->
-  - [ ] **F1.S1.P14** Matriz manual x nivel x superficie
+  - [x] **F1.S1.P14** Matriz manual x nivel x superficie
     Criterio: tabela no anexo cruzando cada secao prevista dos cinco manuais com o nivel minimo (N1-N4,
     matriz `NA_matriz_capabilities`) e a superficie (APK, PWA, painel); define os avisos padrao "Disponivel a
     partir do nivel N" (D31) e o que a PWA nao faz (ciencia de limitacoes, PEND-20261118-003); lista as
     secoes ja escritas (P15) que ficaram defasadas; inclui a secao 8 (boa conduta, D34) de Contato e
     Cuidador.
-    <!-- glpi: code="F1.S1.P14" plan_start="2026-11-26 09:00" plan_end="2026-11-26 12:00" -->
+    Entregue 26/11: matriz no anexo (modulo comum, cinco manuais, painel) com nivel minimo e APK/PWA;
+    tabela de secoes do P15 defasadas; itens "verificar" seguem para P1-P5/P8. **Achado A1:** autocadastro
+    publico oferece Usuario saude e Cuidador em qualquer nivel (`signup-page.tsx`, `AuthService.register`
+    sem capability; so o cadastro pelo painel exige `health`). Decisao aberta.
+    <!-- glpi: code="F1.S1.P14" plan_start="2026-11-26 09:00" plan_end="2026-11-26 12:00" real_start="2026-11-26 06:39" real_end="2026-11-26 06:40" -->
   - [ ] **F1.S1.P6** Fundacao: template, glossario, clausula e mapa de fontes
     Criterio: pasta `docs/07_doc_academica/manuais/` protegida contra sobrescrita pelo `atualizar-kit`;
     template com frontmatter (perfil, versao do manual, versao minima do app, `nivel_minimo`, `superficies`,
@@ -829,6 +833,6 @@ Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
 
 ## Proximo passo sugerido
 
-1. **F1.S1.P14** (matriz manual x nivel x superficie) e depois **F1.S1.P6** (fundacao).
+1. **F1.S1.P6** (fundacao); P14 `[x]` em 26/11.
 2. PO valida a lacuna D1-D15/D17-D23 (anexo F1.S1) e a divergencia de audio 30 s x 45 s (P2).
 3. Rodar `glpi-retro-scan` para refletir P14/P15/P16 e as novas datas (nao executar sem pedido).

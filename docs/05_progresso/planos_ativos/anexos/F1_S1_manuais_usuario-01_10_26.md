@@ -170,3 +170,95 @@ precisam de validação do PO e da central antes de publicar (não viram RN sem 
 **Correção pendente no Guia do Contato 0.5.0 (P3):** a pergunta frequente "O aviso pode ser falso ou ter
 engano?" orienta "tente ligar para a pessoa"; com selo de camuflagem isso pode expor a vítima (C3).
 
+## F1.S1.P14 — Matriz manual × nível × superfície (26/11/2026)
+
+Fonte dos níveis: `coverage-capabilities.matrix.ts` (+ spec) e `NA_matriz_capabilities`. N4 exige também
+`samuIntegration` ligada (fail-closed). Referência dos manuais: **N4**, com aviso "Disponível a partir do
+nível N" quando o mínimo for maior que N1 (D31). Superfícies: **APK** (Android), **PWA** (iPhone e
+aparelhos sem APK; texto de limitações em `install-target.ts`), **Painel** (web autenticado), **Impresso**.
+"Verificar" = conferir em P1–P5/P8 antes de afirmar no manual.
+
+### Módulo comum (`_comum/cadastro-instalacao.md`)
+
+| Seção | Nível mín. | APK | PWA | Observação |
+|-------|-----------|-----|-----|------------|
+| Solicitar cadastro (site) | N1 | — | — | Web pública. **Achado A1:** a tela oferece "Usuário saúde" e "Cuidador" em qualquer nível |
+| Instalar o APK | N1 | sim | — | Distribuição direta ou Play (P9) |
+| Instalar a PWA | N1 | — | sim | **Novo**; hoje o módulo diz "não há versão para iPhone" |
+| Permissões de alerta / Proteção do aparelho | N1 | sim | não | Recursos avançados só no APK (`install-target.ts`) |
+| Atalho flutuante | N1 | sim | não | |
+| Endereço | N1 | sim | verificar | |
+
+### Titular Pânico (P1)
+
+| Seção | Nível mín. | APK | PWA | Observação |
+|-------|-----------|-----|-----|------------|
+| Acionar o pânico; status de entrega; ligar 190 | N1 | sim | sim | |
+| Modo camuflagem | N1 | sim | sim | RN-033/043; F2.S111 (PWA) |
+| Consentimento do áudio | N1 | sim | verificar | RN-014 |
+| Contatos e convites | N1 | sim | sim | |
+| Histórico | N1 | sim | sim | |
+| Sala de chat (contatos + Portal Pânico) | **N2** | sim | sim | Aba Chat |
+| Chat do titular em camuflagem (ciência) | **N2** | sim | verificar | RN-045; F2.S142.P3 cita o APK |
+| Alarme com o app fechado | N1 | sim | não | PEND-20261015-002 (Xiaomi) |
+| Cartão A5 | N1 | — | — | Impresso; conferir gesto e áudio |
+
+### Titular Saúde (P2) — manual inteiro **N3+**
+
+| Seção | Nível mín. | APK | PWA | Observação |
+|-------|-----------|-----|-----|------------|
+| Modo saúde, perfil de risco, acionar | N3 | sim | sim | F2.S109 (PWA) |
+| Vínculo SIGS | N3 | sim | verificar | |
+| Cuidador vinculado | N3 | sim | sim | |
+| Portal SAMU no chat, SOS, ligar 192 | **N4** | sim | sim | Exige integração SAMU ligada |
+| Áudio | N3 | sim | verificar | Divergência 30 s × 45 s (decisão aberta) |
+
+### Contato de Confiança (P3)
+
+| Seção | Nível mín. | APK | PWA | Observação |
+|-------|-----------|-----|-----|------------|
+| Receber aviso (push + SMS) | N1 | sim | parcial | Web Push best-effort na PWA |
+| Responder (Estou indo / Não posso) | N1 | sim | sim | |
+| Selo de camuflagem | N1 | sim | sim | RN-044 (independe do chat) |
+| Sala de chat | **N2** | sim | sim | |
+| Privacidade (RN-041) e encerramento (RN-042) | N1 | sim | sim | |
+| Normas e boa conduta (D34) | N1 | — | — | Item C5 (sala) só N2+ |
+
+### Cuidador (P4) — manual inteiro **N3+**
+
+| Seção | Nível mín. | APK | PWA | Observação |
+|-------|-----------|-----|-----|------------|
+| Vínculo, escopo HEALTH, acionar em nome do titular | N3 | sim | **não** | PEND-20261118-003 (a PWA só orienta usar a sala) |
+| Agenda e mensagens diretas | N3 | sim | não | |
+| Chat com Portal SAMU | **N4** | sim | não | |
+| Normas e boa conduta (D34) | N3 | — | — | |
+
+### Operador e Admin Master (P5) — Painel
+
+| Seção | Nível mín. | Capability | Observação |
+|-------|-----------|------------|------------|
+| Usuários, logs, configurações, Gestão de Releases | N1 | `portal.minimal` | Aviso de risco do N1 |
+| Seletor de nível e redução com graça | N1 | ADMIN_MASTER | Ciência obrigatória para N1 |
+| Canal SMS (chip Algar + Twilio) | N1 | `portal.minimal` (Configurações) | |
+| Fila (EVENTOS), aprovação, acompanhamento, encerramento (RN-042) | **N2** | `portal.activeManagement` | Presença de EVENTOS no N1: verificar |
+| Relatórios, cuidadores, módulos de saúde/SIGS | **N3** | `portal.full` | |
+| Coluna/chat SAMU, importação | **N4** | `samu` | |
+
+### Seções já escritas (P15) que ficaram defasadas
+
+| Arquivo | Seção | Defasagem |
+|---------|-------|-----------|
+| `_comum/cadastro-instalacao.md` 0.3.0 | Antes de começar | "Não há versão para iPhone" → PWA |
+| `_comum` 0.3.0 | Solicitar cadastro | Perfis saúde/cuidador sem aviso de nível (e achado A1) |
+| `_comum` 0.3.0 | Primeiro acesso | Aba **Chat** nova; rótulo "Pessoas" quando há cuidadores |
+| Contato 0.5.0 | §1 e §7.9 | SMS pelo chip Algar: remetente e orientação de spam |
+| Contato 0.5.0 | §3 | Sem sala de chat nem selo de camuflagem |
+| Contato 0.5.0 | §5 e §7.9 | PEND-F segue aberta (texto pode ficar) |
+| Contato 0.5.0 | §8 FAQ | "Tente ligar para a pessoa" conflita com RN-044 (D34, C3); "outro texto" → selo |
+| Contato 0.5.0 | frontmatter e rodapé | App 2.27 (68) → 2.29 (69) |
+| Demonstração essencial 0.1.0 | inteiro | Linha 7 arquivada; não atualizar (só histórico) |
+
+**Achado A1:** o autocadastro público (`signup-page.tsx`, `AuthService.register`) não consulta capabilities;
+só o cadastro pelo painel exige `health` (`users.service.ts:73`). Em N1/N2 alguém pode se cadastrar como
+Usuário saúde ou Cuidador e depois não encontrar as funções. Decisão aberta (ver plano).
+
