@@ -227,8 +227,7 @@ Recomendação para validação jurídica e da central.
 | U13 | Use só a própria conta e o próprio aparelho; não acesse a conta do titular | Acrescentada; F2.S5.P6 (aciona em nome, com a própria conta) |
 | U14 | Mesma linha de conduta de C9–C11 em conflito familiar: pacificar, não tomar partido, acionar 190 se houver violência | PO (linha C9–C11) |
 
-**Correção pendente no Guia do Contato 0.5.0 (P3):** a pergunta frequente "O aviso pode ser falso ou ter
-engano?" orienta "tente ligar para a pessoa"; com selo de camuflagem isso pode expor a vítima (C3).
+**Correção feita no Guia do Contato 0.6.0 (P3, 26/11):** a pergunta frequente não manda mais ligar para a pessoa quando há selo de camuflagem.
 
 ## F1.S1.P17 — Matriz manual × nível × superfície (26/11/2026; numerada P14 até a revisão das 07:15)
 

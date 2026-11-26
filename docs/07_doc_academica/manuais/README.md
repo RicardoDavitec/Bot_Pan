@@ -32,13 +32,17 @@ docs/07_doc_academica/manuais/
 │   ├── guia_do_titular_de_panico.md     v0.1.0-homologacao
 │   ├── CHANGELOG.md
 │   └── _fontes.md
-└── titular_saude/                     (id: titular-saude)
-    ├── guia_do_titular_de_saude.md      v0.1.0-homologacao
+├── titular_saude/                     (id: titular-saude)
+│   ├── guia_do_titular_de_saude.md      v0.1.0-homologacao
+│   ├── CHANGELOG.md
+│   └── _fontes.md
+└── cuidador/                          (id: cuidador)
+    ├── guia_do_cuidador.md              v0.1.0-homologacao
     ├── CHANGELOG.md
     └── _fontes.md
 
-A criar (F1.S1.P4 e seguintes): capturas/,
-cuidador/ (N3+), operador/ (restrito: publico: false).
+A criar (F1.S1.P5 e seguintes): capturas/,
+operador/ (restrito: publico: false).
 <!-- ARVORE:FIM -->
 
 ## Regras de versão
