@@ -525,7 +525,7 @@
   Contexto: Reteste F3.S20.P2 N1.6. Com `chat=false` (N1), as abas da sala não aparecem, mas em Preferências ainda dá para marcar: "Permitir uso da Sala de comunicação interativa", "Permitir MINHA inclusão/participação na Sala de comunicação" e "Permitir que conversem comigo no modo privado". Deve ficar idêntico ao modo camuflado: ocultar ou forçar inativo.
   Critério: com capability `chat` off (ou equivalente N1), essas três opções não são editáveis (ocultas ou disabled+off); valor efetivo = não participa / sala off; UI alinhada à camuflagem.
   Evidência: Prefs de sala só renderizam se `coverage.capabilities.chat && !disguiseMode` em `profile.tsx` e `chat` em `(caregiver)/profile.tsx`. Camuflagem continua forçando `roomToolEnabled=false` no toggle.
-  Refs: `anexos/NA_roteiro_reteste_N1_N4_apk_pwa-23_11_26.md` N1.6; matriz NA; RN-045
+  Refs: `docs/05_progresso/legados/anexos/NA_roteiro_reteste_N1_N4_apk_pwa-23_11_26.md` N1.6; matriz NA; RN-045
   <!-- glpi: plan_start="2026-11-23 14:32" plan_end="2026-12-05 18:00" real_end="2026-11-23 14:57" -->
 
 - [x] **PEND-20261123-002** N2+: sala de comunicação indisponível (APK/PWA/portal)
@@ -535,7 +535,7 @@
   Contexto: Reteste F3.S20.P2. A partir de N2 (`chat=true`) a sala deveria estar disponível. Observado: N2.3 sala completamente indisponível em modos pânico, saúde e ambos; N2.6 salas com contatos e com painel indisponíveis na PWA; N3 sala com portal Botão do Pânico, contatos e cuidadores continua indisponível. Demais itens N3/N4 OK. Causa: aba Chat no APK gated por `caps.samu` (N4) em vez de `caps.chat` (N2+); CommunicationDesk vivia só nessa aba.
   Critério: em N2–N4, titular/contato/cuidador (e portal, quando previsto) abrem e usam a sala do evento aberto; PWA e APK alinhados ao que a matriz expõe; dois canais explícitos — Portal Pânico (`chat`) e Portal SAMU (`samu`), com chat entre portais no painel quando ambos ativos.
   Evidência: `_layout.tsx` `chatVisible = chat || samu`; `samu.tsx` gate dual; `EventsLiveSamuColumn` + `events-map-page` + `pwa-chat-page` / `pwa-tab-bar` alinhados.
-  Refs: `anexos/NA_roteiro_reteste_N1_N4_apk_pwa-23_11_26.md`; Linha 11 F2.S142 / chat
+  Refs: `docs/05_progresso/legados/anexos/NA_roteiro_reteste_N1_N4_apk_pwa-23_11_26.md`; Linha 11 F2.S142 / chat
   <!-- glpi: plan_start="2026-11-23 14:32" plan_end="2026-12-10 18:00" real_end="2026-11-23 14:57" -->
 
 - [ ] **PEND-20261126-001** Autocadastro público respeita o nível de abrangência (saúde/cuidador só N3+)

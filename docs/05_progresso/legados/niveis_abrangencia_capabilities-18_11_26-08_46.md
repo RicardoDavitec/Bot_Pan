@@ -49,9 +49,9 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
 | F3.S20 | Testes internos por nivel + RN-045 | [x] | 2026-12-01 09:00 | 2026-12-02 18:00 |
 | F3.S20.P1 | Specs backend matriz/guards/camuflagem-chat | [x] | 2026-12-01 09:00 | 2026-12-01 18:00 |
 | F3.S20.P2 | Roteiro manual N1–N4 + downgrade com graca | [x] | 2026-12-02 09:00 | 2026-12-02 18:00 |
-| F4.S40 | Homologacao PO por nivel | [ ] | 2026-12-03 09:00 | 2026-12-04 18:00 |
-| F4.S40.P1 | Checklist anexo NA (6 itens) Passou | [ ] | 2026-12-03 09:00 | 2026-12-04 12:00 |
-| F4.S40.P2 | Aceite PO da linha 11 | [ ] | 2026-12-04 13:00 | 2026-12-04 18:00 |
+| F4.S40 | Homologacao PO por nivel | [x] | 2026-12-03 09:00 | 2026-12-04 18:00 |
+| F4.S40.P1 | Checklist anexo NA (6 itens) Passou | [x] | 2026-12-03 09:00 | 2026-12-04 12:00 |
+| F4.S40.P2 | Aceite PO da linha 11 | [x] | 2026-12-04 13:00 | 2026-12-04 18:00 |
 
 ## Fases e tarefas
 
@@ -186,24 +186,24 @@ Entregar politica de produto `coverageLevel` 1–4 com matriz de capabilities (f
 
 ### F4.S40 — Homologacao
 
-- [ ] **F4.S40** Homolog PO
+- [x] **F4.S40** Homolog PO
   - inicio: 2026-12-03 09:00
   - fim: 2026-12-04 18:00
-  - inicio_real:
-  - fim_real:
-  - [ ] **F4.S40.P1** Checklist NA
+  - inicio_real: 2026-11-24 07:54
+  - fim_real: 2026-11-26 09:36
+  - [x] **F4.S40.P1** Checklist NA
     - inicio: 2026-12-03 09:00
     - fim: 2026-12-04 12:00
-    - inicio_real:
-    - fim_real:
-  - [ ] **F4.S40.P2** Aceite linha 11
+    - inicio_real: 2026-11-24 07:54
+    - fim_real: 2026-11-26 09:36
+    - criterio: seis blocos do roteiro NA Passou (N1, N2, N3, N4, graca, PEND-001/002 revalidados em 24/11)
+  - [x] **F4.S40.P2** Aceite linha 11
     - inicio: 2026-12-04 13:00
     - fim: 2026-12-04 18:00
-    - inicio_real:
-    - fim_real:
+    - inicio_real: 2026-11-26 09:36
+    - fim_real: 2026-11-26 09:36
+    - criterio: aceite do PO em 26/11/2026 09:36, sobre o roteiro de 24/11
 
 ## Proximo passo
 
-1. **L11 F4.S40** — homologacao PO por nivel (checklist NA).
-2. Play Console: reenvio AAB apos cooldown upload key (25/11 14:07 UTC).
-3. Em paralelo / apos: L12 **F3.S30**; Auditoria **F1.S1.P8** fora desta linha (espera o aceite desta F4.S40).
+Linha 11 encerrada em 26/11/2026 09:36. Fora desta linha: L12 **F3.S30** e Auditoria **F1.S1.P8** (capturas).

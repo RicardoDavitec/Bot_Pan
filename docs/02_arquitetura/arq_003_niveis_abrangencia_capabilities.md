@@ -16,8 +16,8 @@ classificacao: interno
 Transformar o Botão do Pânico em **níveis de abrangência configuráveis**: todo o código permanece no monorepo; **uso e acesso** são controlados por nível. Metas: curva de aprendizagem institucional, RH gradual, multi-cliente (stack por instalação agora; SaaS depois).
 
 Documento de decisão: [`adr/adr_003_niveis_abrangencia_capabilities.md`](./adr/adr_003_niveis_abrangencia_capabilities.md).  
-Plano: `docs/05_progresso/planos_ativos/niveis_abrangencia_capabilities-18_11_26-08_46.md`.  
-Matriz detalhada: `docs/05_progresso/planos_ativos/anexos/NA_matriz_capabilities-18_11_26.md`.
+Plano: `docs/05_progresso/legados/niveis_abrangencia_capabilities-18_11_26-08_46.md`.  
+Matriz detalhada: `docs/05_progresso/legados/anexos/NA_matriz_capabilities-18_11_26.md`.
 
 ## 2. Restrições
 

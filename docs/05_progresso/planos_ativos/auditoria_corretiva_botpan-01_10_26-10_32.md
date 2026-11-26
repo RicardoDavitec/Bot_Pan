@@ -817,7 +817,7 @@ com arquivo e trecho de codigo de origem.
     capturado; nenhum dado real.
     <!-- glpi-legacy: was="S5.P8" -->
     <!-- glpi: code="F1.S1.P8" plan_start="2026-12-09 09:00" plan_end="2026-12-09 18:00" -->
-    Bloqueado 26/11: L11 F4.S40 ainda [ ]. Sem o aceite das telas por nivel, a captura nao comeca.
+    Aceite L11 F4.S40 em 26/11/2026 09:36. Capturas ainda exigem painel e PWA no ar e o APK no Poco F5, com dados ficticios.
   - [x] **F1.S1.P14** Canal de feedback publico (Sobre / Fale conosco)
     Criterio: decisao D13 (PO, 16/10): canal publico para "Sugerir correcao" e para a clausula de
     homologacao (D8), substituindo o e-mail provisorio da D12; link no Sobre e no rodape dos manuais;
@@ -889,6 +889,6 @@ Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
 
 ## Proximo passo sugerido
 
-1. **F1.S1.P8** e **F1.S1.P10** esperam pessoa. P8: aceite da L11 F4.S40 e capturas. P10: leitura dos manuais, axe/pa11y, veraPDF e revisao de privacidade. P16 `[x]` em 26/11.
+1. **F1.S1.P8** capturas (L11 aceita em 26/11 09:36; falta painel/PWA no ar e APK no Poco F5). **F1.S1.P10** leitura humana, axe/pa11y, veraPDF e privacidade.
 2. Validacao juridica da tensao C2/C9 ("Estou indo ajudar" x nao ir ao local). D15 e D18 fechadas.
 3. Rodar `glpi-retro-scan` para refletir P6 e P14-P18 (nao executar sem pedido).

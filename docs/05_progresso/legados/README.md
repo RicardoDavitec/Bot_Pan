@@ -6,7 +6,7 @@ Não editar estes arquivos como checklist de entrega. Item novo: plano vigente e
 
 | Documento | Por que está aqui |
 |-----------|-------------------|
-| [`refinamento_cadastro_sigs_perfis-18_09_26-09_53.md`](refinamento_cadastro_sigs_perfis-18_09_26-09_53.md) | **Linha 2** — F2.S31–S35 `[x]`. Onda 0 18/11/2026. Anexos F2_S31/S33/S34/S35. |
+| [`niveis_abrangencia_capabilities-18_11_26-08_46.md`](niveis_abrangencia_capabilities-18_11_26-08_46.md) | **Linha 11** — F1.S110–F4.S40 `[x]`. Aceite PO 26/11/2026 09:36. Anexos NA matriz e roteiro. |
 | [`contingencia_operadores_cuidador_chat-21_09_26-11_57.md`](contingencia_operadores_cuidador_chat-21_09_26-11_57.md) | **Linha 3** — encerrada PO (UAT sem retorno). S44→PEND-20261118-002. Anexos F2_S41–S44. |
 | [`sala_mensagens_evento_socorro-22_09_26-15_06.md`](sala_mensagens_evento_socorro-22_09_26-15_06.md) | **Linha 4** — encerrada PO; mural **PEND-20260923-002**. Anexo F2_S51. |
 | [`correcao_perfis_contato_cuidador-29_09_26-16_47.md`](correcao_perfis_contato_cuidador-29_09_26-16_47.md) | **Linha 5** — nucleo `[x]`; S65→PEND-20261118-001. Anexos F2_S60/S63–S66. |
