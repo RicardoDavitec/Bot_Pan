@@ -147,25 +147,23 @@ com arquivo e trecho de codigo de origem.
 | F2.S5.P8 | Consentimento especifico do audio (RN-014)     | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
 | F2.S5.P9 | Operador encerra evento com aviso ao grupo     | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
 | F2.S5.P10 | Configuracoes do painel no banco              | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
-| F1.S1    | Onda 5 - Manuais por perfil                    | [ ]    | 2026-11-24 09:00 | 2026-12-05 18:00 |
-| F1.S1.P1 | Manual Titular Panico                          | [ ]    | 2026-11-24 09:00 | 2026-11-26 18:00 |
-| F1.S1.P2 | Manual Titular Saude                           | [ ]    | 2026-11-27 09:00 | 2026-11-30 18:00 |
-| F1.S1.P3 | Manual Contato de Confianca                    | [ ]    | 2026-12-01 09:00 | 2026-12-02 13:00 |
-| F1.S1.P4 | Manual Cuidador                                | [ ]    | 2026-12-02 13:00 | 2026-12-03 18:00 |
-| F1.S1.P5 | Manual Operador e Admin Master                 | [ ]    | 2026-12-04 09:00 | 2026-12-05 18:00 |
-| F1.S1.P6  | Fundacao: template, glossario, clausula, mapa fonte | [ ]    | 2026-11-24 09:00 | 2026-11-24 13:00 |
-| F1.S1.P7  | Pipeline zero custo (MD -> HTML/PDF) e CI           | [ ]    | 2026-11-24 13:00 | 2026-11-24 17:00 |
-| F1.S1.P8  | Kit de capturas e ilustracoes                       | [ ]    | 2026-11-25 09:00 | 2026-11-25 13:00 |
-| F1.S1.P1  | Manual Titular Panico + cartao A5                   | [ ]    | 2026-11-25 13:00 | 2026-11-27 18:00 |
-| F1.S1.P2  | Manual Titular Saude                                | [ ]    | 2026-11-30 09:00 | 2026-12-01 18:00 |
-| F1.S1.P3  | Manual Contato de Confianca                         | [ ]    | 2026-12-02 09:00 | 2026-12-02 13:00 |
-| F1.S1.P4  | Manual Cuidador                                     | [ ]    | 2026-12-02 13:00 | 2026-12-03 13:00 |
-| F1.S1.P5  | Manual Operador e Admin Master (area restrita)      | [ ]    | 2026-12-03 13:00 | 2026-12-07 18:00 |
-| F1.S1.P9  | Publicacao e descoberta por perfil                  | [ ]    | 2026-12-08 09:00 | 2026-12-08 13:00 |
-| F1.S1.P11 | Ajuda contextual: catalogo ajuda.json e ancoras     | [ ]    | 2026-12-08 13:00 | 2026-12-08 17:00 |
-| F1.S1.P12 | Ajuda contextual: icones no painel web              | [ ]    | 2026-12-09 09:00 | 2026-12-09 13:00 |
-| F1.S1.P13 | Ajuda contextual: icones no APK (codigo)            | [ ]    | 2026-12-09 13:00 | 2026-12-09 17:00 |
-| F1.S1.P10 | Aceite de homologacao e encerramento                | [ ]    | 2026-12-10 09:00 | 2026-12-11 18:00 |
+| F1.S1     | Onda 5 - Manuais por perfil (replanejada 26/11)     | [~]    | 2026-11-26 09:00 | 2026-12-15 18:00 |
+| F1.S1.P15 | Pacote piloto: modulo comum 0.3.0 + Contato 0.5.0   | [x]    | 2026-10-16       | 2026-10-16 14:35 |
+| F1.S1.P14 | Matriz manual x nivel (N1-N4) x superficie (APK/PWA) | [ ]    | 2026-11-26 09:00 | 2026-11-26 12:00 |
+| F1.S1.P6  | Fundacao: template, glossario, clausula, mapa fonte | [ ]    | 2026-11-26 13:00 | 2026-11-26 18:00 |
+| F1.S1.P7  | Pipeline zero custo (MD -> HTML/PDF) e CI           | [ ]    | 2026-11-27 09:00 | 2026-11-27 18:00 |
+| F1.S1.P1  | Manual Titular Panico + cartao A5 (texto)           | [ ]    | 2026-11-30 09:00 | 2026-12-01 18:00 |
+| F1.S1.P3  | Manual Contato de Confianca 0.5 -> 0.6              | [ ]    | 2026-12-02 09:00 | 2026-12-02 13:00 |
+| F1.S1.P2  | Manual Titular Saude (N3+)                          | [ ]    | 2026-12-02 13:00 | 2026-12-03 18:00 |
+| F1.S1.P4  | Manual Cuidador (N3+)                               | [ ]    | 2026-12-04 09:00 | 2026-12-04 18:00 |
+| F1.S1.P5  | Manual Operador e Admin Master (area restrita)      | [ ]    | 2026-12-07 09:00 | 2026-12-08 18:00 |
+| F1.S1.P8  | Kit de capturas (apos aceite L11 F4.S40)            | [ ]    | 2026-12-09 09:00 | 2026-12-09 18:00 |
+| F1.S1.P9  | Publicacao e descoberta por perfil                  | [ ]    | 2026-12-10 09:00 | 2026-12-10 13:00 |
+| F1.S1.P11 | Ajuda contextual: catalogo ajuda.json e ancoras     | [ ]    | 2026-12-10 13:00 | 2026-12-10 18:00 |
+| F1.S1.P12 | Ajuda contextual: icones no painel web e PWA        | [ ]    | 2026-12-11 09:00 | 2026-12-11 13:00 |
+| F1.S1.P13 | Ajuda contextual: icones no APK (codigo)            | [ ]    | 2026-12-11 13:00 | 2026-12-11 18:00 |
+| F1.S1.P16 | Remover visao panic_event_recognized_compat         | [ ]    | 2026-12-14 09:00 | 2026-12-14 12:00 |
+| F1.S1.P10 | Aceite de homologacao e encerramento                | [ ]    | 2026-12-14 13:00 | 2026-12-15 18:00 |
 
 ---
 
@@ -677,97 +675,140 @@ com arquivo e trecho de codigo de origem.
 
 ### F1.S1 - Onda 5 - Manual de usuario segmentado
 
-- [ ] **F1.S1** Manual de usuario segmentado
+- [~] **F1.S1** Manual de usuario segmentado
+  - inicio: 2026-11-26 09:00
+  - fim: 2026-12-15 18:00
+  - inicio_real: 2026-10-16
+  - fim_real:
   Publicar cinco manuais (um por perfil) a partir de fonte unica Markdown em
   `docs/07_doc_academica/manuais/`, com saidas HTML (leitura principal) e PDF A4/A5, distribuidos por
-  perfil: publicos (Portal de Download, Sobre, menu Ajuda e APK) e restrito (Operador, area autenticada),
-  mais cartao A5 para o cadastro assistido. Publicados em fase de homologacao com clausula padrao e canal
-  de feedback. Inclui fundacao de ajuda contextual (icones "?" nas telas criticas), alimentada pelos
-  proprios manuais. Escreve apenas o comportamento real apos F2.S2-F2.S5 e declara o que ainda nao existe
-  (PEND-20261015-001, PEND-20261015-002, PEND-20261013-001).
+  perfil: publicos (Portal de Download, Sobre, menu Ajuda, APK e PWA) e restrito (Operador, area
+  autenticada), mais cartao A5 para o cadastro assistido. Publicados em fase de homologacao com clausula
+  padrao e canal de feedback. Inclui fundacao de ajuda contextual (icones "?" nas telas criticas),
+  alimentada pelos proprios manuais. Escreve apenas o comportamento real apos F2.S2-F2.S5 e as linhas
+  concorrentes L9 (PWA) e L11 (niveis N1-N4), e declara o que ainda nao existe (PEND-20261015-001,
+  PEND-20261015-002, PEND-20261118-003, PEND-F do anexo).
   Aceite: cinco manuais em Linguagem Simples, telas anotadas com dados ficticios e secao "Se nao funcionar"
-  (190/192); clausula de homologacao em todo manual; cada afirmacao com fonte; build em um comando;
-  `index.json` com versao e SHA-256; Operador inacessivel sem perfil; cartao A5 aprovado; 6 icones de ajuda
-  funcionando no painel (e no APK apos o proximo build).
-  Decisoes D1-D10 (15-16/10/2026) registradas no anexo. Cobertura total de ajuda contextual: pendencia
-  futura. Ordem: P6 -> P7 -> P8 -> P1..P5 -> P9 -> P11 -> P12/P13 -> P10 (P6-P13 acrescentados para nao
-  renumerar P1-P5).
+  (190/192); clausula de homologacao em todo manual; cada afirmacao com fonte; nivel minimo declarado em
+  cada secao condicionada (D31); build em um comando; `index.json` com versao e SHA-256; Operador
+  inacessivel sem perfil; cartao A5 aprovado; 6 icones de ajuda funcionando no painel/PWA (e no APK apos
+  o proximo build).
+  Revisao 26/11/2026 (PO: 1A, 2A, 3A): organograma deduplicado e redatado; P15 (pacote de 16/10)
+  formalizado; P14 (matriz de nivel e superficie) e P16 (visao de compatibilidade da F2.S5.P3)
+  acrescentados; P8 so depois do aceite da L11 F4.S40. Decisoes: D16 e D24-D26 reconstruidas, D1-D15 e
+  D17-D23 sem registro recuperavel (validar com o PO), D27-D30 de 16/10, D31-D33 desta revisao; impacto das
+  mudancas de nov/2026 detalhado no anexo. Cobertura total de ajuda contextual: pendencia futura.
+  Ordem: P14 -> P6 -> P7 -> P1 -> P3 -> P2 -> P4 -> P5 -> P8 -> P9 -> P11 -> P12/P13 -> P16 -> P10.
   Detalhe: `[anexos/F1_S1_manuais_usuario-01_10_26.md](./anexos/F1_S1_manuais_usuario-01_10_26.md)`
   <!-- glpi-legacy: was="S5" -->
-    <!-- glpi: code="F1.S1" plan_start="2026-11-17 10:00" plan_end="2026-11-27 08:30" -->
+    <!-- glpi: code="F1.S1" plan_start="2026-11-26 09:00" plan_end="2026-12-15 18:00" real_start="2026-10-16" -->
+  - [x] **F1.S1.P15** Pacote piloto: modulo comum 0.3.0 e Guia do Contato 0.5.0
+    Entregue 16/10/2026 fora do checklist (formalizado na revisao de 26/11): `_comum/cadastro-instalacao.md`
+    0.3.0, `contato_de_seguranca/guia_do_contato_de_confianca.md` 0.5.0-homologacao e `_fontes.md`;
+    decisoes D27-D30. Commits `be0bcbe` e `cfc25ef`; sessao
+    [SESSAO_2026-10-16_s5_manuais_contato_0_5.md](../geral/SESSAO_2026-10-16_s5_manuais_contato_0_5.md).
+    Tambem fora do checklist: Guia da Demonstracao Essencial 0.1.0 (`8dda42b`, 21/10, linha 7 arquivada).
+    Aceite do PO ao 0.5.0: nao registrado (segue no P3).
+    <!-- glpi: code="F1.S1.P15" real_start="2026-10-16" real_end="2026-10-16 14:35" -->
+  - [ ] **F1.S1.P14** Matriz manual x nivel x superficie
+    Criterio: tabela no anexo cruzando cada secao prevista dos cinco manuais com o nivel minimo (N1-N4,
+    matriz `NA_matriz_capabilities`) e a superficie (APK, PWA, painel); define os avisos padrao "Disponivel a
+    partir do nivel N" (D31) e o que a PWA nao faz (ciencia de limitacoes, PEND-20261118-003); lista as
+    secoes ja escritas (P15) que ficaram defasadas.
+    <!-- glpi: code="F1.S1.P14" plan_start="2026-11-26 09:00" plan_end="2026-11-26 12:00" -->
   - [ ] **F1.S1.P6** Fundacao: template, glossario, clausula e mapa de fontes
-    Criterio: pasta `docs/07_doc_academica/manuais/` criada e protegida contra sobrescrita pelo
-    `atualizar-kit`; template com frontmatter (perfil, versao do manual, versao minima do app, RN citadas,
-    revisor, status `homologacao`); clausula padrao; glossario; `_fontes.md` (afirmacao -> arquivo/trecho);
-    skills `estilo-ricardo-david` e `revisar-docs` lidas.
+    Criterio: pasta `docs/07_doc_academica/manuais/` protegida contra sobrescrita pelo `atualizar-kit`;
+    template com frontmatter (perfil, versao do manual, versao minima do app, `nivel_minimo`, `superficies`,
+    RN citadas, revisor, status `homologacao`); clausula padrao; glossario (inclui nivel de abrangencia,
+    sala/chat, Portal Panico, Portal SAMU); `_fontes.md` (afirmacao -> arquivo/trecho); `manuais/README.md`
+    com a arvore real; skills `estilo-ricardo-david` e `revisar-docs` lidas.
     <!-- glpi-legacy: was="S5.P6" -->
-    <!-- glpi: code="F1.S1.P6" plan_start="2026-11-17 10:00" plan_end="2026-11-17 12:00" -->
+    <!-- glpi: code="F1.S1.P6" plan_start="2026-11-26 13:00" plan_end="2026-11-26 18:00" -->
   - [ ] **F1.S1.P7** Pipeline zero custo e CI
     Criterio: `scripts/build-manuais.sh` gera HTML, PDF A4/A5 e `index.json` em um comando; markdownlint,
     Vale e lychee no CI; roda local (WSL); sem servico pago; saida gitignored.
     <!-- glpi-legacy: was="S5.P7" -->
-    <!-- glpi: code="F1.S1.P7" plan_start="2026-11-17 12:00" plan_end="2026-11-18 08:30" -->
-  - [ ] **F1.S1.P8** Kit de capturas e ilustracoes
-    Criterio: manifesto `capturas.yml`; Playwright (painel) e adb (APK no Poco F5) com dados ficticios;
-    callouts numerados, texto alternativo, modo discreto capturado; nenhum dado real.
-    <!-- glpi-legacy: was="S5.P8" -->
-    <!-- glpi: code="F1.S1.P8" plan_start="2026-11-18 08:30" plan_end="2026-11-18 11:30" -->
+    <!-- glpi: code="F1.S1.P7" plan_start="2026-11-27 09:00" plan_end="2026-11-27 18:00" -->
   - [ ] **F1.S1.P1** Manual Titular Panico + cartao A5
-    Criterio: acionamento normal e camuflado; o que acontece apos apertar; ler "Avisado" / "Nao
-    conseguimos avisar" e ligar 190; consentimento do audio (F2.S5.P8); conta em analise; relogio do aparelho;
-    cartao A5 discreto com QR; 7 secoes obrigatorias; blocos `ajuda:` marcados.
+    Criterio: acionamento normal e camuflado (APK e PWA); gesto real do botao conferido no codigo (o cartao
+    do anexo diz "3 segundos pressionado"; o inventario de 16/10 achou "3 s para cancelar"); o que acontece
+    apos apertar; ler "Avisado" / "Nao conseguimos avisar" e ligar 190; consentimento do audio (F2.S5.P8);
+    sala de chat com contatos e Portal Panico (N2+); em camuflagem o chat do titular fica desligado ate a
+    ciencia (RN-045) e os contatos veem o selo (RN-044); conta em analise; relogio do aparelho; cartao A5
+    discreto com QR; 7 secoes obrigatorias; blocos `ajuda:` marcados. Capturas entram no P8.
     <!-- glpi-legacy: was="S5.P1" -->
-    <!-- glpi: code="F1.S1.P1" plan_start="2026-11-18 11:30" plan_end="2026-11-19 11:00" -->
-  - [ ] **F1.S1.P2** Manual Titular Saude
-    Criterio: perfil de risco, modo saude no aparelho, vinculo SIGS, fluxo SAMU e protocolo, audio de 45 s e
-    consentimento, cartao de bolso, blocos `ajuda:`.
-    <!-- glpi-legacy: was="S5.P2" -->
-    <!-- glpi: code="F1.S1.P2" plan_start="2026-11-19 11:00" plan_end="2026-11-23 09:00" -->
-  - [ ] **F1.S1.P3** Manual Contato de Confianca
-    Criterio: visualizar != reconhecer; "Estou indo ajudar" / "Nao posso atender agora"; limites do que se
-    ve (RN-041); aviso de encerramento (RN-042); 1 pagina; blocos `ajuda:`.
+    <!-- glpi: code="F1.S1.P1" plan_start="2026-11-30 09:00" plan_end="2026-12-01 18:00" -->
+  - [ ] **F1.S1.P3** Manual Contato de Confianca 0.5 -> 0.6
+    Criterio: parte do 0.5.0 (P15); visualizar != reconhecer; "Estou indo ajudar" / "Nao posso atender
+    agora"; sala de chat (N2+) e selo de camuflagem (RN-044); limites do que se ve (RN-041); aviso de
+    encerramento (RN-042); PWA no iPhone; SMS pelo chip Algar (remetente e numero comum, Twilio como
+    alternativa) com a orientacao de spam revalidada; `versao_minima_app` 2.29 (69); 1 pagina; blocos
+    `ajuda:`; aceite do PO.
     <!-- glpi-legacy: was="S5.P3" -->
-    <!-- glpi: code="F1.S1.P3" plan_start="2026-11-23 09:00" plan_end="2026-11-23 12:00" -->
-  - [ ] **F1.S1.P4** Manual Cuidador
-    Criterio: vinculo com assistido, escopo HEALTH, acionar em nome do titular (F2.S5.P6), agenda e mensagens
-    diretas; RN-037 conferida contra RN-006 revisada.
+    <!-- glpi: code="F1.S1.P3" plan_start="2026-12-02 09:00" plan_end="2026-12-02 13:00" -->
+  - [ ] **F1.S1.P2** Manual Titular Saude (N3+)
+    Criterio: aviso de nivel minimo N3 e fluxo SAMU so em N4 (Portal SAMU no chat, ligar 192); perfil de
+    risco, modo saude no aparelho, vinculo SIGS, protocolo; audio conferido no codigo (APK grava 30 s em
+    qualquer tipo, `RECORD_SECONDS`; backend preve 45 s para HEALTH): descrever o real e levar a divergencia
+    ao PO; consentimento; cartao de bolso; blocos `ajuda:`.
+    <!-- glpi-legacy: was="S5.P2" -->
+    <!-- glpi: code="F1.S1.P2" plan_start="2026-12-02 13:00" plan_end="2026-12-03 18:00" -->
+  - [ ] **F1.S1.P4** Manual Cuidador (N3+)
+    Criterio: aviso de nivel minimo N3; vinculo com assistido, escopo HEALTH, acionar em nome do titular
+    (F2.S5.P6), agenda e mensagens diretas; RN-037 conferida contra RN-006 revisada; modo cuidador
+    inexistente na PWA (PEND-20261118-003) declarado.
     <!-- glpi-legacy: was="S5.P4" -->
-    <!-- glpi: code="F1.S1.P4" plan_start="2026-11-23 12:00" plan_end="2026-11-24 09:00" -->
+    <!-- glpi: code="F1.S1.P4" plan_start="2026-12-04 09:00" plan_end="2026-12-04 18:00" -->
   - [ ] **F1.S1.P5** Manual Operador e Admin Master (area restrita)
-    Criterio: fila, reconhecimento, sala, importacao SAMU, escalonamento (F2.S3.P6), encerramento com aviso ao
-    grupo (F2.S5.P9), configuracoes no banco (F2.S5.P10), estacoes, aprovacao de contas (F2.S4.P2) e auditoria;
-    servido apenas a OPERADOR/ADMIN_MASTER.
+    Criterio: fila (tela EVENTOS), reconhecimento, sala e chat duplo (Portal Panico / Portal SAMU),
+    importacao SAMU, escalonamento (F2.S3.P6), encerramento com aviso ao grupo (F2.S5.P9), configuracoes no
+    banco (F2.S5.P10), nivel de abrangencia (seletor so ADMIN_MASTER, ciencia do N1, reducao de nivel com
+    graca, menus por `portal.minimal/activeManagement/full`), canal SMS (chip Algar + Twilio), Gestao de
+    Releases, estacoes, aprovacao de contas (F2.S4.P2) e auditoria; servido apenas a OPERADOR/ADMIN_MASTER.
     <!-- glpi-legacy: was="S5.P5" -->
-    <!-- glpi: code="F1.S1.P5" plan_start="2026-11-24 09:00" plan_end="2026-11-24 13:30" -->
+    <!-- glpi: code="F1.S1.P5" plan_start="2026-12-07 09:00" plan_end="2026-12-08 18:00" -->
+  - [ ] **F1.S1.P8** Kit de capturas e ilustracoes
+    Criterio: so depois do aceite da L11 F4.S40 (telas por nivel estaveis); manifesto `capturas.yml`;
+    Playwright (painel e PWA) e adb (APK >= 2.29 (69) no Poco F5) com dados ficticios; capturas em N4 e, onde
+    a tela muda, no menor nivel que a exibe; callouts numerados, texto alternativo, modo discreto
+    capturado; nenhum dado real.
+    <!-- glpi-legacy: was="S5.P8" -->
+    <!-- glpi: code="F1.S1.P8" plan_start="2026-12-09 09:00" plan_end="2026-12-09 18:00" -->
   - [ ] **F1.S1.P9** Publicacao e descoberta por perfil
     Criterio: Portal e Sobre leem `index.json`; pagina "Ajuda e Manuais" com cartoes por perfil; menu Ajuda
-    abre o manual do perfil logado (web e APK); link no e-mail de aprovacao; Operador em rota autenticada;
-    publicos sem `noindex` com titulos neutros; canal de feedback ({{URL_CANAL_FEEDBACK}}) confirmado ou
-    registrado como pendencia; deploy-web.
+    abre o manual do perfil logado (web, PWA e APK); link no e-mail de aprovacao; Operador em rota
+    autenticada; publicos sem `noindex` com titulos neutros; canal de feedback ({{URL_CANAL_FEEDBACK}})
+    confirmado ou registrado como pendencia; secao de instalacao coerente com a distribuicao vigente (APK
+    direto ou Play); deploy-web.
     <!-- glpi-legacy: was="S5.P9" -->
-    <!-- glpi: code="F1.S1.P9" plan_start="2026-11-24 13:30" plan_end="2026-11-25 09:00" -->
+    <!-- glpi: code="F1.S1.P9" plan_start="2026-12-10 09:00" plan_end="2026-12-10 13:00" -->
   - [ ] **F1.S1.P11** Ajuda contextual: catalogo e ancoras
     Criterio: extracao dos blocos `<!-- ajuda: id -->` gera `ajuda.json` (id, texto curto, perfil, manual,
-    ancora); ancoras estaveis testadas pelo lychee; contrato do catalogo documentado no anexo.
+    ancora, nivel minimo); ancoras estaveis testadas pelo lychee; contrato do catalogo documentado no anexo.
     <!-- glpi-legacy: was="S5.P11" -->
-    <!-- glpi: code="F1.S1.P11" plan_start="2026-11-25 09:00" plan_end="2026-11-25 12:00" -->
-  - [ ] **F1.S1.P12** Ajuda contextual: icones no painel web
+    <!-- glpi: code="F1.S1.P11" plan_start="2026-12-10 13:00" plan_end="2026-12-10 18:00" -->
+  - [ ] **F1.S1.P12** Ajuda contextual: icones no painel web e PWA
     Criterio: componente `AjudaIcone` acessivel (teclado, leitor de tela, foco); 6 telas prioritarias;
-    link "Saiba mais" na ancora; nenhuma tela de acionamento afetada.
+    oculto quando a capability da tela esta desligada; link "Saiba mais" na ancora; nenhuma tela de
+    acionamento afetada.
     <!-- glpi-legacy: was="S5.P12" -->
-    <!-- glpi: code="F1.S1.P12" plan_start="2026-11-25 12:00" plan_end="2026-11-26 08:30" -->
+    <!-- glpi: code="F1.S1.P12" plan_start="2026-12-11 09:00" plan_end="2026-12-11 13:00" -->
   - [ ] **F1.S1.P13** Ajuda contextual: icones no APK (codigo)
     Criterio: componente equivalente, texto embutido offline; ausente da tela de acionamento; neutro/oculto
-    no modo camuflado; commit pronto, aceite no proximo build do APK.
+    no modo camuflado; respeita capabilities; commit pronto, aceite no proximo build do APK.
     <!-- glpi-legacy: was="S5.P13" -->
-    <!-- glpi: code="F1.S1.P13" plan_start="2026-11-26 08:30" plan_end="2026-11-26 12:30" -->
+    <!-- glpi: code="F1.S1.P13" plan_start="2026-12-11 13:00" plan_end="2026-12-11 18:00" -->
+  - [ ] **F1.S1.P16** Remover visao panic_event_recognized_compat
+    Criterio: pendente desde a F2.S5.P3 ("remover na F1.S1"); migration que derruba a visao (criada em
+    `20261015170000_s4p3_acknowledged_at`); varredura sem uso em SQL avulso/scripts; aceite no servidor.
+    <!-- glpi: code="F1.S1.P16" plan_start="2026-12-14 09:00" plan_end="2026-12-14 12:00" -->
   - [ ] **F1.S1.P10** Aceite de homologacao e encerramento
     Criterio: clausula presente em todos os formatos; link "Sugerir correcao" operante; axe/pa11y e veraPDF
     sem erro grave; revisao de privacidade dos materiais publicos; leitura de teste por perfil (>= 1);
     `revisar-docs`; `planos_ativos/README.md` atualizado; pendencia de cobertura total de ajuda registrada
     (`inserir-pendencia`); `encerrar-sessao`.
     <!-- glpi-legacy: was="S5.P10" -->
-    <!-- glpi: code="F1.S1.P10" plan_start="2026-11-26 13:00" plan_end="2026-11-27 08:30" -->
+    <!-- glpi: code="F1.S1.P10" plan_start="2026-12-14 13:00" plan_end="2026-12-15 18:00" -->
 
 
 ---
@@ -784,4 +825,6 @@ Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
 
 ## Proximo passo sugerido
 
-Rodar `glpi-retro-scan` apos a decisao de linha de producao (nao executar sem pedido).
+1. **F1.S1.P14** (matriz manual x nivel x superficie) e depois **F1.S1.P6** (fundacao).
+2. PO valida a lacuna D1-D15/D17-D23 (anexo F1.S1) e a divergencia de audio 30 s x 45 s (P2).
+3. Rodar `glpi-retro-scan` para refletir P14/P15/P16 e as novas datas (nao executar sem pedido).

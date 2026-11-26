@@ -10,11 +10,14 @@ operacional padrao.
 
 | Entregavel | Arquivo | Publico | Formato |
 |---|---|---|---|
-| Titular Panico | `docs/06_manuais/MANUAL_TITULAR_PANICO.md` | vitima de violencia domestica | 1 pagina resumo + guia |
-| Titular Saude | `docs/06_manuais/MANUAL_TITULAR_SAUDE.md` | paciente de alto risco e familia | guia + cartao de bolso |
-| Contato | `docs/06_manuais/MANUAL_CONTATO.md` | rede de confianca | 1 pagina |
-| Cuidador | `docs/06_manuais/MANUAL_CUIDADOR.md` | cuidador profissional | guia |
-| Operador e Admin | `docs/06_manuais/MANUAL_OPERADOR.md` | servidor municipal | POP completo |
+| Titular Panico | `docs/07_doc_academica/manuais/titular-panico/` (a criar) | vitima de violencia domestica | 1 pagina resumo + guia |
+| Titular Saude | `docs/07_doc_academica/manuais/titular-saude/` (a criar; N3+) | paciente de alto risco e familia | guia + cartao de bolso |
+| Contato | `docs/07_doc_academica/manuais/contato_de_seguranca/guia_do_contato_de_confianca.md` (0.5.0) | rede de confianca | 1 pagina |
+| Cuidador | `docs/07_doc_academica/manuais/cuidador/` (a criar; N3+) | cuidador profissional | guia |
+| Operador e Admin | `docs/07_doc_academica/manuais/operador/` (a criar; restrito) | servidor municipal | POP completo |
+
+> Revisao 26/11/2026: os caminhos `docs/06_manuais/MANUAL_*.md` da versao original nunca existiram; a
+> fonte unica e `docs/07_doc_academica/manuais/<perfil>/`, como no plano.
 
 ## Estrutura obrigatoria de cada manual
 
@@ -40,8 +43,17 @@ operacional padrao.
 | Codigo publico do evento | Operador dita por telefone; digito verificador detecta erro | RN-028 |
 | Relogio do aparelho | Pedir ao usuario manter data e hora automaticas | SUG-001 |
 | Conta em analise | Titular PENDING nao aciona - orientar 190/192 | SUG-029 |
+| Nivel de abrangencia | O que cada perfil ve depende do nivel N1-N4 escolhido pelo ADMIN_MASTER | ADR-003 / NA |
+| Sala de chat | Aba Chat: contatos e Portal Panico (N2+); Portal SAMU (N4) | NA; e39efd1 |
+| Chat em camuflagem | Titular em camuflagem: chat desligado ate dar ciencia; contatos veem o selo | RN-045 / RN-044 |
+| PWA no iPhone | Unico caminho iOS; limitacoes (push best-effort, sem modo cuidador) | L9; PEND-20261118-003 |
+| Remetente do SMS | SMS sai do chip Algar (numero comum), Twilio como alternativa | ARQ-002; OPS-001 |
 
 ## Cartao de bolso (cadastro assistido)
+
+> Revisao 26/11/2026: rascunho original, **nao conferido**. O inventario de 16/10 achou o gesto real
+> "pressionar + 3 s para cancelar" (nao "3 segundos pressionado"); conferir gesto, duracao do audio e
+> canais no codigo no F1.S1.P1 antes de imprimir.
 
 Uma folha A5, impressa e entregue no ato:
 
@@ -61,6 +73,22 @@ Meus contatos: 1) ____________ 2) ____________ 3) ____________
 ## Checklist de qualidade
 
 - [ ] Nenhum termo tecnico sem explicacao entre parenteses
+
+## Decisões D1–D26 (reconstrução de 26/11/2026)
+
+As decisões D1–D26 foram tomadas em 15–16/10/2026 em conversa com a Monica e **nunca foram gravadas no
+repositório**: o plano dizia "D1-D10 registradas no anexo", mas o anexo nunca as teve (a própria sessão de
+16/10 registrou a ausência). Busca em 26/11: Git, conversas do Cursor e
+`docs/05_progresso/Conversa_monica_auditoria.txt` (só a auditoria de 01/10). Recuperado apenas o que está
+citado em `contato_de_seguranca/_fontes.md`:
+
+| ID | Decisão (texto recuperado) | Estado | Fonte |
+|----|----------------------------|--------|-------|
+| D16 | Contato se cadastra pelo mesmo sistema | Fechada por D28 | `_fontes.md:77` |
+| D24 | Sem "Parte Dois" | Respondida (conteúdo não registrado) | `_fontes.md:80` |
+| D25 | Janela inicial específica do Pânico | Fechada por D29 | `_fontes.md:78` |
+| D26 | Endereço obrigatório | Fechada por D27 | `_fontes.md:79` |
+| D1–D15, D17–D23 | **Sem registro recuperável** | **Validar com o PO** (exportar a conversa da Monica ou declarar substituídas pelo texto atual de P6–P13) | — |
 
 ## Decisões D27–D30 (F1.S1.P15, 16/10/2026)
 
@@ -82,3 +110,26 @@ Meus contatos: 1) ____________ 2) ____________ 3) ____________
 | **PEND-F** | alta | Tela/mensagem de **conta pendente** e mensagem **pós-cadastro** (`Solicitação enviada…`) **sem** orientação 190/192; amplia **PEND-B** | `signup-page.tsx:77`; `auth.service.ts` ("Conta pendente de aprovação"); `login.tsx` notice pending |
 
 > PEND-C não usada neste pacote. Código datado (PEND-2026…) permanece em `docs/05_progresso/pendencias/`.
+
+## Decisões D31–D33 (revisão de 26/11/2026, PO)
+
+| ID | Decisão | Efeito |
+|----|---------|--------|
+| **D31** | Manuais descrevem o **N4** (tudo ligado) como referência, com aviso "Disponível a partir do nível N" em cada seção condicionada | P14 define a matriz; frontmatter ganha `nivel_minimo` e `superficies` (P6) |
+| **D32** | Capturas (P8) só depois do aceite da L11 **F4.S40** | Texto de P1–P5 segue antes, com capturas pendentes |
+| **D33** | Pacote de 16/10 formalizado como **F1.S1.P15** `[x]`; P3 passa a ser "Contato 0.5 → 0.6" | Organograma deduplicado e redatado a partir de 26/11 |
+
+## Impacto das mudanças de nov/2026 nos manuais (revisão 26/11/2026)
+
+| Mudança | Origem | Manuais afetados | Onde entra |
+|---------|--------|------------------|------------|
+| Níveis N1–N4 (capabilities; UI esconde e API bloqueia) | L11 F2.S140–S142 | todos; Saúde e Cuidador só N3+; SAMU só N4 | P14, P2, P4, P5 |
+| Aba **Chat** (rota `samu`): contatos + Portal Pânico (N2+) e Portal SAMU (N4) | e39efd1 (23/11) | Titulares, Contato, Operador | P1, P2, P3, P5 |
+| Chat do titular em camuflagem desligado até a ciência; selo para respondentes | RN-045 / RN-044 | Titular Pânico, Contato | P1, P3 |
+| PWA no iPhone (instalação iOS, Web Push best-effort, sem modo cuidador) | L9 F2.S101–S111 | módulo comum (diz "não há versão para iPhone"), Titulares, Contato, Cuidador | P3, P1, P4, P9 |
+| SMS pelo chip Algar, Twilio como alternativa | ARQ-002 / OPS-001 (13–25/11) | Contato (orientação de spam e remetente), Operador (configuração) | P3, P5 |
+| App 2.29 (69); AAB no teste interno da Play | PLAY_STORE_RELEASE (23/11) | `versao_minima_app` 2.27 (68) defasada em todos; seção de instalação se a Play virar o canal | P3, P8, P9 |
+| Painel: "Eventos ao Vivo" → **EVENTOS**; Gestão de Releases visível no N1 | ace9ecb, 91262d8 | Operador | P5, P8 |
+| PEND-20261013-001 fechada; PEND-F ainda aberta (`auth.service.ts` sem 190/192) | CHECKLIST_PENDENCIAS; código | lista "o que ainda não existe" | P1, P3 |
+| Áudio: APK grava 30 s em qualquer tipo; backend prevê 45 s para HEALTH | `index.tsx:54`; `panic.config.ts` | Titular Saúde, cartão A5 | P2 (levar ao PO) |
+
