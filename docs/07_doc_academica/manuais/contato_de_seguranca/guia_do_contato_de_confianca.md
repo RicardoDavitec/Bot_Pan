@@ -3,7 +3,7 @@ id: contato-de-confianca
 titulo: "**Guia do Contato de Confiança**"
 perfil: CONTATO_CONFIANCA
 publico: true
-versao_manual: 0.6.1-homologacao
+versao_manual: 0.6.2-homologacao
 status: homologacao
 versao_minima_app: "2.29 (69)"
 nivel_minimo: N1
@@ -206,7 +206,8 @@ usar o sistema. Se precisar de ajuda urgente nesse período, ligue **190** (Pol�
 - Um operador da central analisa o seu pedido.
 - Normalmente a aprovação é rápida, mas **não há prazo garantido**. Depende da central.
 - Quando for aprovado, você recebe **um SMS** e **um e-mail** com o mesmo texto: *"Seu cadastro no
-  Botão do Pânico foi aprovado. Entre em … /login e baixe o aplicativo em … /portal/app."*
+  Botão do Pânico foi aprovado. Entre em … /login e baixe o aplicativo em … /portal/app. Os manuais
+  estão em … /ajuda."*
   Se um dos dois não chegar, o outro deve chegar. O assunto do e-mail é **"Cadastro aprovado —
   Botão do Pânico"**.
 - **Olhe seu e-mail com frequência**, inclusive a caixa de **spam**.
@@ -382,7 +383,7 @@ Em alguns casos a pessoa usa um modo discreto no próprio celular.
 ---
 
 **Sobre este documento**
-Guia do Contato de Confiança · versão **0.6.1-homologacao** · atualizado em **26/11/2026**
+Guia do Contato de Confiança · versão **0.6.2-homologacao** · atualizado em **26/11/2026**
 Descrito para o aplicativo **2.29 (69)**. O aceite formal deste texto fica na homologação da fase.
 Arquivo-fonte no repositório: `docs/07_doc_academica/manuais/contato-de-confianca/manual.md`
 Módulos comuns incluídos: `_comum/cadastro-instalacao.md` (v0.3.0)

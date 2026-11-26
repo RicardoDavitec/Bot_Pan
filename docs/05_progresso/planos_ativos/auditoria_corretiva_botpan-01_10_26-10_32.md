@@ -160,7 +160,7 @@ com arquivo e trecho de codigo de origem.
 | F1.S1.P5  | Manual Operador e Admin Master (area restrita)      | [x]    | 2026-12-07 09:00 | 2026-12-08 18:00 |
 | F1.S1.P8  | Kit de capturas (apos aceite L11 F4.S40)            | [ ]    | 2026-12-09 09:00 | 2026-12-09 18:00 |
 | F1.S1.P14 | Canal de feedback publico (Sobre / Fale conosco)    | [x]    | 2026-12-10 09:00 | 2026-12-10 13:00 |
-| F1.S1.P9  | Publicacao e descoberta por perfil                  | [ ]    | 2026-12-10 13:00 | 2026-12-10 18:00 |
+| F1.S1.P9  | Publicacao e descoberta por perfil                  | [x]    | 2026-12-10 13:00 | 2026-12-10 18:00 |
 | F1.S1.P11 | Ajuda contextual: catalogo ajuda.json e ancoras     | [x]    | 2026-12-11 09:00 | 2026-12-11 13:00 |
 | F1.S1.P12 | Ajuda contextual: icones no painel web e PWA        | [ ]    | 2026-12-11 13:00 | 2026-12-11 18:00 |
 | F1.S1.P13 | Ajuda contextual: icones no APK (codigo)            | [ ]    | 2026-12-14 09:00 | 2026-12-14 13:00 |
@@ -826,14 +826,17 @@ com arquivo e trecho de codigo de origem.
     URL: https://panico.franca.sp.gov.br/fale-conosco. Link no Sobre e no rodape publico.
     Clausula dos manuais aponta para essa pagina. Aceite da gravacao no servidor, com a migration.
     <!-- glpi: code="F1.S1.P14" plan_start="2026-12-10 09:00" plan_end="2026-12-10 13:00" real_start="2026-11-26 09:07" real_end="2026-11-26 09:08" -->
-  - [ ] **F1.S1.P9** Publicacao e descoberta por perfil
+  - [x] **F1.S1.P9** Publicacao e descoberta por perfil
     Criterio: Portal e Sobre leem `index.json`; pagina "Ajuda e Manuais" com cartoes por perfil; menu Ajuda
     abre o manual do perfil logado (web, PWA e APK); link no e-mail de aprovacao; Operador em rota
     autenticada; publicos sem `noindex` com titulos neutros (D10); link do canal do P14; sem link direto
     do arquivo (D18: download so depois do login); secao de instalacao coerente com a distribuicao vigente (APK
     direto ou Play); deploy-web.
+    Entregue 26/11: `/ajuda` lista os cartoes de `public/manuais/index.json` (titulo da pagina: Ajuda).
+    Portal, painel, PWA (oculto no modo camuflado) e APK abrem Ajuda. Operador em `/admin/ajuda`.
+    E-mail de aprovacao inclui `/ajuda`. Sem URL direta de APK. Publicacao no servidor no deploy do web.
     <!-- glpi-legacy: was="S5.P9" -->
-    <!-- glpi: code="F1.S1.P9" plan_start="2026-12-10 13:00" plan_end="2026-12-10 18:00" -->
+    <!-- glpi: code="F1.S1.P9" plan_start="2026-12-10 13:00" plan_end="2026-12-10 18:00" real_start="2026-11-26 09:08" real_end="2026-11-26 09:10" -->
   - [x] **F1.S1.P11** Ajuda contextual: catalogo e ancoras
     Criterio: extracao dos blocos `<!-- ajuda: id -->` gera `ajuda.json` (id, texto curto, perfil, manual,
     ancora, nivel minimo); ancoras estaveis testadas pelo lychee; contrato do catalogo documentado no anexo.
@@ -879,6 +882,6 @@ Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
 
 ## Proximo passo sugerido
 
-1. **F1.S1.P9** (publicacao dos manuais). P14 `[x]` em 26/11. P8 bloqueado ate L11 F4.S40.
+1. **F1.S1.P12** (icones de ajuda no painel e na PWA). P8 bloqueado ate L11 F4.S40. P9 e P14 `[x]` em 26/11.
 2. Validacao juridica da tensao C2/C9 ("Estou indo ajudar" x nao ir ao local). D15 e D18 fechadas.
 3. Rodar `glpi-retro-scan` para refletir P6 e P14-P18 (nao executar sem pedido).

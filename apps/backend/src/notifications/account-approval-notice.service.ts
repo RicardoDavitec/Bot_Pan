@@ -8,7 +8,7 @@ export class AccountApprovalNoticeService {
   async notify(user: { id: string; email: string | null; phone: string | null }): Promise<string> {
     const origin = this.messages.publicOrigin();
     const text =
-      `Seu cadastro no Botão do Pânico foi aprovado. Entre em ${origin}/login e baixe o aplicativo em ${origin}/portal/app.`;
+      `Seu cadastro no Botão do Pânico foi aprovado. Entre em ${origin}/login e baixe o aplicativo em ${origin}/portal/app. Os manuais estão em ${origin}/ajuda.`;
 
     const sms = await this.messages.sendSms(user.phone, text, { refId: user.id, eventType: 'ACCOUNT_APPROVED' });
     const email = await this.messages.sendEmail(user.email, 'Cadastro aprovado — Botão do Pânico', text);

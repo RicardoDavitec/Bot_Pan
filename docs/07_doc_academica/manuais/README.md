@@ -25,7 +25,7 @@ docs/07_doc_academica/manuais/
 │       ├── usuario_principal.html       folha A4
 │       └── contato.html                 folha A4
 ├── contato_de_seguranca/              (id: contato-de-confianca)
-│   ├── guia_do_contato_de_confianca.md  v0.6.1-homologacao
+│   ├── guia_do_contato_de_confianca.md  v0.6.2-homologacao
 │   ├── CHANGELOG.md
 │   └── _fontes.md
 ├── titular_panico/                    (id: titular-panico)

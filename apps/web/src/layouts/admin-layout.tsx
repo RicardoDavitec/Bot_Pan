@@ -171,6 +171,9 @@ export function AdminLayout() {
               <NavLink to="/admin/sobre" className={navClass}>
                 Sobre
               </NavLink>
+              <NavLink to="/admin/ajuda" className={navClass}>
+                Ajuda
+              </NavLink>
             </nav>
 
             <div className="sidebar-footer">

@@ -47,6 +47,13 @@ const router = createBrowserRouter([
         },
       },
       {
+        path: 'ajuda',
+        lazy: async () => {
+          const { HelpManualsPage } = await import('./pages/public/help-manuals-page');
+          return { Component: HelpManualsPage };
+        },
+      },
+      {
         path: 'politicas',
         lazy: async () => {
           const { PoliciesPage } = await import('./pages/public/policies-page');
@@ -115,6 +122,13 @@ const router = createBrowserRouter([
                 lazy: async () => {
                   const { AdminAboutPage } = await import('./pages/admin/admin-about-page');
                   return { Component: AdminAboutPage };
+                },
+              },
+              {
+                path: 'ajuda',
+                lazy: async () => {
+                  const { AdminHelpPage } = await import('./pages/admin/admin-help-page');
+                  return { Component: AdminHelpPage };
                 },
               },
               {

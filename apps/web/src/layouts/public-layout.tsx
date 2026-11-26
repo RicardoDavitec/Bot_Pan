@@ -11,6 +11,8 @@ export function PublicLayout() {
         <Link to="/termos">Termos de uso</Link>
         <span>·</span>
         <Link to="/fale-conosco">Fale conosco</Link>
+        <span>·</span>
+        <Link to="/ajuda">Ajuda</Link>
       </footer>
     </div>
   );

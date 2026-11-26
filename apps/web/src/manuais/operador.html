@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>guia_do_operador</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<blockquote>
+<p><strong>Documento restrito.</strong> Uso da equipe da central. Não
+distribua. Em emergência, a pessoa liga <strong>190</strong> (Polícia)
+ou <strong>192</strong> (SAMU). O painel não substitui a ligação.</p>
+</blockquote>
+<h1 id="guia-do-operador-e-do-admin-master">Guia do Operador e do Admin
+Master</h1>
+<p><strong>Para quem é:</strong> operador e admin master, no painel web.
+<strong>Tempo de leitura:</strong> 8 minutos.</p>
+<p>O painel só abre para esses dois papéis. Titular, contato e cuidador
+não entram aqui.</p>
+<h2 id="fila-de-eventos">1. Fila de eventos</h2>
+<p>A tela ao vivo traz o título <strong>EVENTOS:</strong>. Ali está a
+fila do que está aberto.</p>
+<p>No pedido em modo discreto, o operador vê a marca de camuflagem
+(RN-044). Quem vê essa marca não liga para o celular da pessoa.</p>
+<!-- ajuda: operador-fila -->
+<p>A fila se chama EVENTOS. Camuflagem aparece marcada para a central.
+Não ligue para o celular da pessoa. <!-- /ajuda --></p>
+<h2 id="reconhecer-e-encerrar">2. Reconhecer e encerrar</h2>
+<p>Abrir o evento não é o mesmo que assumir o atendimento. Reconheça
+pelo comando da tela quando for atender.</p>
+<p>Ao encerrar, o grupo recebe SMS e e-mail. O texto diz que a central
+encerrou e qual foi o motivo. O aviso lembra: se ainda houver risco,
+ligar <strong>190</strong> ou <strong>192</strong>.</p>
+<h2 id="duas-salas">3. Duas salas</h2>
+<p>No evento há a sala do <strong>Portal Pânico</strong>.</p>
+<p><strong>Disponível a partir do nível N4</strong>, e só com a
+integração do SAMU ligada. Aparece também <strong>CHAT — Portal
+SAMU</strong>. Se a integração estiver desligada, essa sala não entra. A
+pessoa deve ligar <strong>192</strong>.</p>
+<!-- ajuda: operador-salas -->
+<p>Portal Pânico é a sala da central com os contatos. Portal SAMU só no
+nível N4, com a integração ligada. <!-- /ajuda --></p>
+<h2 id="nível-de-abrangência">4. Nível de abrangência</h2>
+<p>O menu <strong>Configurações</strong> só aparece para o <strong>Admin
+Master</strong>. É ali que estão o cartão do nível (N1 a N4) e os
+segundos de áudio.</p>
+<p>Só o Admin Master grava a troca de nível. O nível 1 pede confirmação:
+o texto avisa que esse nível não é recomendável e pede para confirmar o
+risco. A troca fica auditada.</p>
+<p>O que cada nível liga, e por isso alguns menus somem:</p>
+<ul>
+<li>N1: pânico e camuflagem. Chat, saúde e gestão ativa ficam de
+fora.</li>
+<li>N2: entra o chat e a gestão ativa.</li>
+<li>N3: entra saúde, cuidador e o painel de saúde.</li>
+<li>N4: entra o SAMU, se a integração estiver ligada. O menu
+<strong>Chat SAMU</strong> segue essa condição.</li>
+</ul>
+<p>A redução de nível passa a valer na gravação. Este guia não descreve
+prazo de carência: o código consultado não mostra uma espera.</p>
+<h2 id="sms-escalonamento-e-importação">5. SMS, escalonamento e
+importação</h2>
+<p>O canal padrão é o celular com chip <strong>Algar</strong>. A
+mensagem sai de um número comum. A <strong>Twilio</strong> é a
+alternativa, se o chip falhar ou se o canal padrão for trocado nas
+configurações.</p>
+<p>Não responda ao usuário pelo SMS. Resposta por SMS ainda não
+existe.</p>
+<p>O Admin Master define, em Configurações, o prazo de escalonamento do
+pânico e o da emergência médica, em segundos. Também liga ou desliga
+<strong>Importar dados cadastrais do sistema SIGS</strong>. Isso é o
+cadastro da saúde, não o chat do SAMU.</p>
+<p>O caminho do SAMU no painel é o menu <strong>Chat SAMU</strong>, no
+nível N4 com a integração ligada.</p>
+<h2 id="contas-estações-releases-e-auditoria">6. Contas, estações,
+releases e auditoria</h2>
+<ul>
+<li><strong>Usuários Pendentes de Aprovação:</strong> a fila de quem
+pediu cadastro. A aprovação não tem prazo garantido.</li>
+<li><strong>Estações:</strong> aparelhos ligados à operação.</li>
+<li><strong>Gestão de Releases:</strong> operador e admin master. É dali
+que sai a versão do aplicativo. O download público continua na página
+<strong>Download do App</strong>, depois do login. Não publique o
+endereço direto do arquivo.</li>
+</ul>
+<p><strong>Relatórios</strong>, quando o portal completo está ligado,
+mostra os registros de auditoria do que a equipe fez no painel.</p>
+<h2 id="áudio">7. Áudio</h2>
+<p>Nas configurações do Admin Master estão os segundos de áudio do
+pânico (padrão <strong>30</strong>) e da saúde (padrão
+<strong>45</strong>). O intervalo aceito é de 5 a 180 segundos. A
+gravação no aplicativo usa o valor gravado ali. O operador não vê esse
+menu.</p>
+<h2 id="perguntas-frequentes">8. Perguntas frequentes</h2>
+<p><strong>O operador pode mudar o nível da cidade?</strong> Não. Só o
+admin master.</p>
+<p><strong>O Portal SAMU sumiu.</strong> A cidade não está no N4 ou a
+integração está desligada. Oriente a ligação <strong>192</strong>.</p>
+<p><strong>Posso encaminhar print do evento?</strong> Não. Local, áudio
+e dados do pedido ficam na equipe que atende.</p>
+</body>
+</html>

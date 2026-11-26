@@ -59,7 +59,8 @@ usar o sistema. Se precisar de ajuda urgente nesse período, ligue **190** (Pol�
 - Um operador da central analisa o seu pedido.
 - Normalmente a aprovação é rápida, mas **não há prazo garantido**. Depende da central.
 - Quando for aprovado, você recebe **um SMS** e **um e-mail** com o mesmo texto: *"Seu cadastro no
-  Botão do Pânico foi aprovado. Entre em … /login e baixe o aplicativo em … /portal/app."*
+  Botão do Pânico foi aprovado. Entre em … /login e baixe o aplicativo em … /portal/app. Os manuais
+  estão em … /ajuda."*
   Se um dos dois não chegar, o outro deve chegar. O assunto do e-mail é **"Cadastro aprovado —
   Botão do Pânico"**.
 - **Olhe seu e-mail com frequência**, inclusive a caixa de **spam**.

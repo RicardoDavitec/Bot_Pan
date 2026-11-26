@@ -109,6 +109,9 @@ export function AdminMobileNav({ moreOpen, onToggleMore, onCloseMore }: AdminMob
             <NavLink to="/admin/sobre" className={drawerLinkClass} onClick={onCloseMore}>
               Sobre
             </NavLink>
+            <NavLink to="/admin/ajuda" className={drawerLinkClass} onClick={onCloseMore}>
+              Ajuda
+            </NavLink>
           </nav>
           <div className="admin-mobile-more-footer">
             {user && (

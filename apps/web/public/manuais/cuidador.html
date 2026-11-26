@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>guia_do_cuidador</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<blockquote>
+<p><strong>Documentação em fase de validação.</strong> O sistema está em
+homologação e este material pode ser alterado sem aviso prévio. Se
+encontrar erros ou tiver sugestões, fale conosco pelo canal oficial: <a
+href="https://panico.franca.sp.gov.br/fale-conosco">Fale conosco</a>. Em
+emergência, ligue <strong>190</strong> (Polícia) ou <strong>192</strong>
+(SAMU). Este guia não substitui o atendimento.</p>
+</blockquote>
+<h1 id="guia-do-cuidador">Guia do Cuidador</h1>
+<p><strong>Para quem é:</strong> para você, que acompanha uma pessoa do
+serviço de saúde e pode pedir ajuda em nome dela. <strong>Tempo de
+leitura:</strong> 8 minutos. <strong>Nome do aplicativo neste
+guia:</strong> o aplicativo (Sistema de Socorro Integrado PMF).</p>
+<p><strong>Disponível a partir do nível N3.</strong> Abaixo disso, este
+papel não opera. Em crise, ligue <strong>192</strong>.</p>
+<p>Ainda não é possível usar o modo cuidador no navegador (PWA). Use o
+aplicativo Android. No iPhone, este fluxo não está disponível.</p>
+<h2 id="em-crise-agora-ligue-antes-de-ler">Em crise agora? Ligue antes
+de ler</h2>
+<ul>
+<li><strong>192</strong>: SAMU</li>
+<li><strong>190</strong>: Polícia, se houver violência</li>
+</ul>
+<hr />
+<h2 id="o-que-o-aplicativo-faz-por-você">1. O que o aplicativo faz por
+você</h2>
+<p>A central vincula você a uma ou mais pessoas. Você vê a escala da
+semana, os alertas de saúde dessas pessoas e pode acionar um pedido
+<strong>em nome delas</strong>, com a sua conta.</p>
+<p>O pedido continua sendo da pessoa cuidada. O sistema grava o seu nome
+como quem apertou o botão.</p>
+<!-- ajuda: cuidador-em-nome -->
+<p>O alerta é da pessoa cuidada. O seu nome fica registrado como quem
+acionou. <!-- /ajuda --></p>
+<h2 id="antes-do-plantão">2. Antes do plantão</h2>
+<ol type="1">
+<li>Entre com a sua conta. Não use a conta da pessoa cuidada e não
+empreste a sua.</li>
+<li>Confira na tela inicial quem está vinculado e a escala da
+semana.</li>
+<li>Se ainda não houver horário aceito, a escala pede para vincular um
+titular de saúde antes de montar os horários. Quem vincula é a
+administração.</li>
+<li>Mantenha, com a pessoa, o perfil de risco e os dados de saúde
+atualizados no aplicativo dela.</li>
+</ol>
+<h2 id="na-ocorrência">3. Na ocorrência</h2>
+<ol type="1">
+<li>Ligue <strong>192</strong> primeiro, se for urgência de saúde. Ligue
+<strong>190</strong> se houver violência.</li>
+<li>No aplicativo, escolha a pessoa vinculada.</li>
+<li>Acione saúde ou pânico <strong>conforme o perfil dela</strong>. Se
+ela é só saúde, o pedido é de saúde. Se ela é só pânico, o pedido é de
+pânico. Se ela tem os dois, você escolhe.</li>
+<li>O aviso vai para os contatos dela e para a central, como se ela
+tivesse pedido.</li>
+<li>Sem localização, o aplicativo não envia. Ligue <strong>192</strong>
+ou <strong>190</strong>.</li>
+</ol>
+<p>Você <strong>vê</strong> no histórico só os eventos de
+<strong>saúde</strong> de quem você cuida. Um evento de pânico dessa
+pessoa não aparece para você, a menos que você também seja contato de
+confiança ativo dela. Acionar pânico em nome dela continua possível
+quando o perfil dela permite. São duas coisas diferentes: o que você
+dispara e o que você consulta depois.</p>
+<!-- ajuda: cuidador-ver -->
+<p>Você consulta os alertas de saúde de quem cuida. O pânico dela só
+aparece se você também for contato de confiança. <!-- /ajuda --></p>
+<h2 id="o-que-acontece-depois">4. O que acontece depois</h2>
+<ul>
+<li>A sala do pedido lista conversas de saúde e de pânico, com o nome da
+pessoa e a hora.</li>
+<li><strong>Disponível a partir do nível N4</strong>, com a integração
+do SAMU ligada. Na área do cuidador há o chat com o Portal SAMU. Guarde
+o protocolo. Se não aparecer, ligue <strong>192</strong> e siga o que
+disserem por telefone.</li>
+<li>Quando a Polícia ou o SAMU chegar, diga o que aconteceu, os remédios
+em uso e o código do alerta. Não atrapalhe o atendimento.</li>
+</ul>
+<h2 id="se-não-funcionar">5. Se não funcionar</h2>
+<ul>
+<li>Sem vínculo na tela: fale com a central. Você não cria o vínculo
+sozinho.</li>
+<li>Sem internet: ligue <strong>192</strong> ou
+<strong>190</strong>.</li>
+<li>Quer usar no iPhone: ainda não é possível neste modo.</li>
+</ul>
+<h2 id="privacidade">6. Privacidade</h2>
+<p>Você vê o nome e o telefone da pessoa. Não vê CPF nem e-mail. Não
+busque outros dados. Não divulgue diagnóstico, agenda, mensagens ou
+prints fora do aplicativo. Não fotografe nem grave a pessoa além do que
+o atendimento exigir.</p>
+<h2 id="cadastro">7. Cadastro</h2>
+<p>O cadastro de cuidador segue o site
+<strong>panico.franca.sp.gov.br</strong>, com aprovação sem prazo
+garantido. Escolha o perfil <strong>Cuidador</strong> só se a central
+autorizar e a cidade estiver no nível N3 ou acima. O download fica na
+página <strong>Download do App</strong>, depois de entrar. Não há modo
+cuidador no navegador.</p>
+<h2 id="normas-e-boa-conduta-no-atendimento">8. Normas e boa conduta no
+atendimento</h2>
+<ol type="1">
+<li>Acione em nome da pessoa só em situação real. O seu nome fica no
+pedido.</li>
+<li>Em urgência de saúde, ligue <strong>192</strong> primeiro. No nível
+N4, acompanhe o protocolo na sala.</li>
+<li>Veja só os eventos de saúde de quem você cuida. Não procure outros
+dados.</li>
+<li>Dado de saúde é sensível. Não divulgue diagnóstico, escala ou
+mensagens fora do sistema.</li>
+<li>Na sala, seja respeitoso. Não tome decisão clínica que caiba ao SAMU
+ou ao médico.</li>
+<li>Na troca de plantão, avise a central e a pessoa. Não empreste a
+conta.</li>
+<li>Se você também recebe o alerta como contato, responda <strong>Estou
+indo ajudar</strong> ou <strong>Não posso atender agora</strong>. Abrir
+a tela não é responder. Ajudar começa por ligar <strong>192</strong> ou
+<strong>190</strong>.</li>
+<li>Explique antes de agir. Respeite a dignidade, a autonomia e a
+privacidade da pessoa.</li>
+<li>Não fotografe nem grave fora do que o atendimento exige.</li>
+<li>Siga só a prescrição. Não mude remédio nem dose por conta
+própria.</li>
+<li>Mantenha, com a pessoa, o perfil de risco e os dados de saúde em
+dia.</li>
+<li>Na chegada do SAMU, informe o que houve, os remédios e o código do
+alerta.</li>
+<li>Use a sua conta e o seu aparelho.</li>
+<li>Em conflito familiar, acalme. Não tome partido. Não entre na briga.
+Se houver violência, ligue <strong>190</strong>.</li>
+</ol>
+<!-- ajuda: cuidador-conduta -->
+<p>Ligue 192 ou 190 antes de agir. O pedido leva o seu nome. Não
+empreste a conta e não mude remédio por conta própria.
+<!-- /ajuda --></p>
+<h2 id="perguntas-frequentes">9. Perguntas frequentes</h2>
+<p><strong>O alerta fica no meu nome?</strong> O alerta é da pessoa
+cuidada. O sistema registra que foi você quem acionou.</p>
+<p><strong>Por que não vejo o pânico dela?</strong> O histórico do
+cuidador mostra a saúde. O pânico só entra se você também for contato de
+confiança ativo.</p>
+<p><strong>Posso usar o celular dela?</strong> Não. Use a sua conta, no
+seu aparelho.</p>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "manuais": [
+    {
+      "id": "contato-de-confianca",
+      "titulo": "Guia do Contato de Confiança",
+      "perfil": "CONTATO_CONFIANCA",
+      "versao": "0.6.2-homologacao",
+      "href": "/manuais/contato-de-confianca.html"
+    },
+    {
+      "id": "cuidador",
+      "titulo": "Guia do Cuidador",
+      "perfil": "CUIDADOR",
+      "versao": "0.1.1-homologacao",
+      "href": "/manuais/cuidador.html"
+    },
+    {
+      "id": "demonstracao-essencial",
+      "titulo": "Demonstração essencial — Usuário pânico e Contato",
+      "perfil": "TITULAR_PANICO+CONTATO",
+      "versao": "0.1.0-homologacao",
+      "href": "/manuais/demonstracao-essencial.html"
+    },
+    {
+      "id": "titular-panico",
+      "titulo": "Guia do Titular de Pânico",
+      "perfil": "TITULAR_PANICO",
+      "versao": "0.1.1-homologacao",
+      "href": "/manuais/titular-panico.html"
+    },
+    {
+      "id": "titular-saude",
+      "titulo": "Guia do Titular de Saúde",
+      "perfil": "TITULAR_SAUDE",
+      "versao": "0.1.1-homologacao",
+      "href": "/manuais/titular-saude.html"
+    }
+  ]
+}

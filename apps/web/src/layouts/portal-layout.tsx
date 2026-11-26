@@ -16,6 +16,9 @@ export function PortalLayout() {
           <NavLink to="/portal/app" className={navClass}>
             Download do App
           </NavLink>
+          <NavLink to="/ajuda" className={navClass}>
+            Ajuda
+          </NavLink>
 
           {hasCapability(user, 'portal.documents') && (
             <NavLink to="/portal/documentos" className={navClass}>

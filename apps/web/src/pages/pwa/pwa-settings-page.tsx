@@ -215,6 +215,11 @@ export function PwaSettingsPage() {
       </div>
 
       <p className="muted">{PWA_CIENCIA_LIMITACOES}</p>
+      {camouflage ? null : (
+        <p>
+          <Link to="/ajuda">Ajuda</Link>
+        </p>
+      )}
     </section>
   );
 }

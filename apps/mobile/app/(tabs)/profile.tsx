@@ -887,6 +887,14 @@ export default function ProfileScreen() {
         <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}>
           <Text style={styles.linkText}>Política de uso e privacidade</Text>
         </TouchableOpacity>
+        {disguiseMode ? null : (
+          <TouchableOpacity
+            style={styles.linkButton}
+            onPress={() => Linking.openURL('https://panico.franca.sp.gov.br/ajuda')}
+          >
+            <Text style={styles.linkText}>Ajuda</Text>
+          </TouchableOpacity>
+        )}
         <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL(UNSUBSCRIBE_URL)}>
           <Text style={styles.linkText}>Descadastramento / exclusão de dados</Text>
         </TouchableOpacity>
