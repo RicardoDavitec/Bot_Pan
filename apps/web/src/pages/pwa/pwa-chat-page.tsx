@@ -7,6 +7,7 @@ import { useCoverageCapabilities } from '../../hooks/use-coverage-capabilities';
 import { useSamuCapabilities } from '../../hooks/use-samu-capabilities';
 import { hasAnySamuCruAction, isSamuFeatureOn } from '../../lib/samu-capabilities';
 import { listPanicRooms, openPanicRoom, type PwaRoomSummary } from '../../lib/pwa-panic-api';
+import { AjudaIcone } from '../../components/ajuda-icone';
 
 /**
  * Chat PWA — dois níveis:
@@ -65,7 +66,7 @@ export function PwaChatPage() {
             ← Voltar
           </Link>
         </p>
-        <h1>Chat</h1>
+        <h1>Chat <AjudaIcone id="titular-chat" capability="chat" respeitarCamuflagem /></h1>
         <p className="muted">
           {showPanicChat && showSamu
             ? 'Sala com o Portal do Pânico e, quando disponível, intercâmbio com o Portal SAMU.'

@@ -6,6 +6,7 @@ import { EmergencyAlarmBanner } from '../../components/admin/emergency-alarm-ban
 import { CrudTableWrap } from '../../components/admin/crud-table-wrap';
 import { uiGlyph } from '../../lib/ui-glyphs';
 import { shouldAlarmOnReconcile } from './live-events-types';
+import { AjudaIcone } from '../../components/ajuda-icone';
 
 type LiveEvent = {
   id: string;
@@ -175,7 +176,7 @@ export function AdminEventsPage() {
   return (
     <>
       <div className="page-header">
-        <h2>EVENTOS:</h2>
+        <h2>EVENTOS: <AjudaIcone id="operador-fila" /></h2>
         <div className="row wrap">
           <p>
             {fallbackPolling ? (

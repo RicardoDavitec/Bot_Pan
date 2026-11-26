@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
 import { canAccessSamuChatWeb } from '../../admin/permissions';
+import { AjudaIcone } from '../../components/ajuda-icone';
 type ChatMsg = {
   id: string;
   body: string;
@@ -68,7 +69,7 @@ export function AdminSamuChatPage() {
   return (
     <>
       <div className="page-header">
-        <h2>Chat SAMU (CRU)</h2>
+        <h2>Chat SAMU (CRU) <AjudaIcone id="operador-salas" capability="samu" /></h2>
       </div>
       <div className="card stack">
         <p className="muted">

@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/auth-context';
+import { AjudaIcone } from '../../components/ajuda-icone';
 import {
   CaregiverHealthUsersField,
   healthUsersToIds,
@@ -545,7 +546,7 @@ export function AdminCaregiversPage() {
   return (
     <section className="stack admin-caregivers-page">
       <header className="page-header">
-        <h2>Cuidadores</h2>
+        <h2>Cuidadores <AjudaIcone id="cuidador-em-nome" capability="health" /></h2>
       </header>
 
       {error && <div className="alert alert-error">{error}</div>}

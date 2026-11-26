@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MANUAIS = ROOT / "docs/07_doc_academica/manuais"
 OUT = MANUAIS / "ajuda.json"
+WEB = ROOT / "apps/web/src/ajuda/catalogo.json"
 BLOCK = re.compile(
     r"<!-- ajuda:\s*([a-z0-9-]+)(?:\s+nivel=(N[1-4]))?\s*-->\s*(.*?)\s*<!-- /ajuda -->",
     re.S,
@@ -68,14 +69,18 @@ def main() -> int:
     items = collect()
     payload = {"versao": 1, "itens": items}
     text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    alvos = [OUT, WEB]
     if "--check" in sys.argv:
-        current = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
-        if current != text:
-            print("ERRO: ajuda.json desatualizado. Rode scripts/extract_ajuda.py", file=sys.stderr)
-            return 1
+        for alvo in alvos:
+            current = alvo.read_text(encoding="utf-8") if alvo.exists() else ""
+            if current != text:
+                print(f"ERRO: {alvo} desatualizado. Rode scripts/extract_ajuda.py", file=sys.stderr)
+                return 1
         print(f"ok ajuda.json {len(items)} itens")
         return 0
-    OUT.write_text(text, encoding="utf-8")
+    for alvo in alvos:
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        alvo.write_text(text, encoding="utf-8")
     print(f"ajuda.json {len(items)} itens")
     return 0
 

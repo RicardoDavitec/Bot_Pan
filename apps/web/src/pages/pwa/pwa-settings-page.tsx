@@ -9,6 +9,7 @@ import {
   writePwaCamouflageEnabled,
 } from '../../lib/pwa-camouflage';
 import { PWA_CAMOUFLAGE_APP_NAME } from '../../lib/pwa-camouflage-copy';
+import { AjudaIcone } from '../../components/ajuda-icone';
 
 type DeviceRow = {
   id: string;
@@ -101,7 +102,7 @@ export function PwaSettingsPage() {
   return (
     <section>
       <header className="page-header">
-        <h1>Configurações</h1>
+        <h1>Configurações <AjudaIcone id="config-endereco" respeitarCamuflagem /></h1>
         {user && <p className="muted">{user.name}</p>}
       </header>
 

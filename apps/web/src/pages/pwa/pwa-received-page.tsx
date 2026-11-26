@@ -7,6 +7,7 @@ import { canBeContact } from '../../lib/profile';
 import { camouflageResponderLabel } from '../../lib/pwa-camouflage';
 import { acknowledgeAlert, listReceivedEvents, markReceivedRead } from '../../lib/pwa-panic-api';
 import type { PwaAckStatus, PwaPanicEvent } from '../../lib/pwa-panic-types';
+import { AjudaIcone } from '../../components/ajuda-icone';
 
 /** Lista unificada: detalhe + ações + áudio + sala (sem janela Detalhe do alerta). */
 export function PwaReceivedPage() {
@@ -68,7 +69,7 @@ export function PwaReceivedPage() {
             ← Voltar
           </Link>
         </p>
-        <h1>Alertas recebidos</h1>
+        <h1>Alertas recebidos <AjudaIcone id="contato-conduta" respeitarCamuflagem /></h1>
         <p className="muted">
           Reconheça, ouça o áudio, converse na sala do socorro. O detalhe fica nesta mesma caixa.
         </p>

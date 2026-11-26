@@ -1,0 +1,165 @@
+{
+  "versao": 1,
+  "itens": [
+    {
+      "id": "app-atualizar",
+      "texto": "Atualize quando houver versão nova. Baixe pelo endereço oficial e instale **por cima** da versão antiga, **sem desinstalar**. Seu cadastro continua na conta.",
+      "perfil": "CONTATO_CONFIANCA",
+      "manual": "contato-de-confianca",
+      "ancora": "ajuda-app-atualizar",
+      "nivel_minimo": "N1"
+    },
+    {
+      "id": "cadastro-aguardando",
+      "texto": "Seu cadastro fica **em análise** até um operador aprovar. Antes disso, você não consegue entrar nem usar o sistema. Se precisar de ajuda urgente nesse período, ligue **190** (Polícia) ou **192** (SAMU).",
+      "perfil": "CONTATO_CONFIANCA",
+      "manual": "contato-de-confianca",
+      "ancora": "ajuda-cadastro-aguardando",
+      "nivel_minimo": "N1"
+    },
+    {
+      "id": "config-endereco",
+      "texto": "O endereço ajuda a central a chegar até você. Sem ele, o socorro pode demorar mais. Mudar o endereço no aplicativo **não muda** seu cadastro na prefeitura.",
+      "perfil": "CONTATO_CONFIANCA",
+      "manual": "contato-de-confianca",
+      "ancora": "ajuda-config-endereco",
+      "nivel_minimo": "N1"
+    },
+    {
+      "id": "contato-conduta",
+      "texto": "Ajudar é ligar 190 ou 192. Não vá ao local como primeira ação. Com o selo Modo camuflado, não ligue para o celular da pessoa.",
+      "perfil": "CONTATO_CONFIANCA",
+      "manual": "contato-de-confianca",
+      "ancora": "ajuda-contato-conduta",
+      "nivel_minimo": "N1"
+    },
+    {
+      "id": "cuidador-conduta",
+      "texto": "Ligue 192 ou 190 antes de agir. O pedido leva o seu nome. Não empreste a conta e não mude remédio por conta própria.",
+      "perfil": "CUIDADOR",
+      "manual": "cuidador",
+      "ancora": "ajuda-cuidador-conduta",
+      "nivel_minimo": "N3"
+    },
+    {
+      "id": "cuidador-em-nome",
+      "texto": "O alerta é da pessoa cuidada. O seu nome fica registrado como quem acionou.",
+      "perfil": "CUIDADOR",
+      "manual": "cuidador",
+      "ancora": "ajuda-cuidador-em-nome",
+      "nivel_minimo": "N3"
+    },
+    {
+      "id": "cuidador-ver",
+      "texto": "Você consulta os alertas de saúde de quem cuida. O pânico dela só aparece se você também for contato de confiança.",
+      "perfil": "CUIDADOR",
+      "manual": "cuidador",
+      "ancora": "ajuda-cuidador-ver",
+      "nivel_minimo": "N3"
+    },
+    {
+      "id": "operador-fila",
+      "texto": "A fila se chama EVENTOS. Camuflagem aparece marcada para a central. Não ligue para o celular da pessoa.",
+      "perfil": "OPERADOR",
+      "manual": "operador",
+      "ancora": "ajuda-operador-fila",
+      "nivel_minimo": "N1"
+    },
+    {
+      "id": "operador-salas",
+      "texto": "Portal Pânico é a sala da central com os contatos. Portal SAMU só no nível N4, com a integração ligada.",
+      "perfil": "OPERADOR",
+      "manual": "operador",
+      "ancora": "ajuda-operador-salas",
+      "nivel_minimo": "N1"
+    },
+    {
+      "id": "saude-audio",
+      "texto": "Na saúde, o áudio padrão é de 45 segundos. A central pode ajustar. Só a central e os seus contatos de confiança ouvem.",
+      "perfil": "TITULAR_SAUDE",
+      "manual": "titular-saude",
+      "ancora": "ajuda-saude-audio",
+      "nivel_minimo": "N3"
+    },
+    {
+      "id": "saude-botao",
+      "texto": "Toque em Acionar emergência. Você tem 3 segundos para cancelar. Ligue 192 se a crise for grave.",
+      "perfil": "TITULAR_SAUDE",
+      "manual": "titular-saude",
+      "ancora": "ajuda-saude-botao",
+      "nivel_minimo": "N3"
+    },
+    {
+      "id": "saude-nivel",
+      "texto": "Saúde a partir do nível N3. O Portal SAMU só no N4, e só com a integração ligada. Sem isso, ligue 192.",
+      "perfil": "TITULAR_SAUDE",
+      "manual": "titular-saude",
+      "ancora": "ajuda-saude-nivel",
+      "nivel_minimo": "N3"
+    },
+    {
+      "id": "saude-samu",
+      "texto": "O protocolo do SAMU só aparece no nível N4, com a integração ligada. Sem ele, ligue 192.",
+      "perfil": "TITULAR_SAUDE",
+      "manual": "titular-saude",
+      "ancora": "ajuda-saude-samu",
+      "nivel_minimo": "N3"
+    },
+    {
+      "id": "titular-audio",
+      "texto": "O aplicativo pergunta se pode gravar áudio. O número de segundos é o que a central configurou. No pânico, o padrão é 30 segundos. Só a central e os seus contatos de confiança ouvem. O alerta funciona mesmo se você recusar.",
+      "perfil": "TITULAR_PANICO",
+      "manual": "titular-panico",
+      "ancora": "ajuda-titular-audio",
+      "nivel_minimo": "N1"
+    },
+    {
+      "id": "titular-avisado",
+      "texto": "Avisado: a pessoa recebeu. Ninguém foi avisado: ligue 190 agora.",
+      "perfil": "TITULAR_PANICO",
+      "manual": "titular-panico",
+      "ancora": "ajuda-titular-avisado",
+      "nivel_minimo": "N1"
+    },
+    {
+      "id": "titular-botao",
+      "texto": "Toque em PÂNICO. Você tem 3 segundos para cancelar. Não precisa segurar o botão.",
+      "perfil": "TITULAR_PANICO",
+      "manual": "titular-panico",
+      "ancora": "ajuda-titular-botao",
+      "nivel_minimo": "N1"
+    },
+    {
+      "id": "titular-cadastro",
+      "texto": "Enquanto a conta estiver pendente de aprovação, o aplicativo não envia o alerta. Ligue 190.",
+      "perfil": "TITULAR_PANICO",
+      "manual": "titular-panico",
+      "ancora": "ajuda-titular-cadastro",
+      "nivel_minimo": "N1"
+    },
+    {
+      "id": "titular-camuflagem",
+      "texto": "No modo discreto a tela parece um registro de refeição. O alerta é real. O chat só abre depois que você confirma que entende o risco.",
+      "perfil": "TITULAR_PANICO",
+      "manual": "titular-panico",
+      "ancora": "ajuda-titular-camuflagem",
+      "nivel_minimo": "N1"
+    },
+    {
+      "id": "titular-chat",
+      "texto": "A conversa existe a partir do nível N2. No modo discreto, confirme antes de abrir o chat.",
+      "perfil": "TITULAR_PANICO",
+      "manual": "titular-panico",
+      "ancora": "ajuda-titular-chat",
+      "nivel_minimo": "N1"
+    },
+    {
+      "id": "titular-o-que-faz",
+      "texto": "O botão pede ajuda. Ele não liga sozinho para a polícia. Em perigo, ligue 190.",
+      "perfil": "TITULAR_PANICO",
+      "manual": "titular-panico",
+      "ancora": "ajuda-titular-o-que-faz",
+      "nivel_minimo": "N1"
+    }
+  ]
+}
