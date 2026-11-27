@@ -22,7 +22,8 @@ export function EmergencyAlarmBanner({
   const label = eventType === 'PANIC' ? 'PANICO' : 'SAUDE';
 
   return (
-    <div className={`alarm-banner ${eventType === 'PANIC' ? 'alarm-banner-panic' : 'alarm-banner-health'}`}>
+    <div className={`alarm-banner elemento ${eventType === 'PANIC' ? 'alarm-banner-panic' : 'alarm-banner-health'}`} data-maint-id="qalar1">
+      <span className="maint-tag">qalar1</span>
       <div>
         <strong>ALERTA IMEDIATO: {label}</strong>
         <div className="small">Novo evento em {new Date(createdAt).toLocaleTimeString('pt-BR')}</div>

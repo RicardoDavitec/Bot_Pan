@@ -105,8 +105,10 @@ export function EventsLiveSidebar({
 
   return (
     <aside
-      className={`events-live-sidebar ${collapsed && !overlayMode ? 'collapsed' : ''} ${overlayMode ? 'overlay-panel' : ''}`}
+      className={`events-live-sidebar elemento ${collapsed && !overlayMode ? 'collapsed' : ''} ${overlayMode ? 'overlay-panel' : ''}`}
+      data-maint-id="qbar1"
     >
+      <span className="maint-tag">qbar1</span>
       {overlayMode ? (
         <button
           type="button"

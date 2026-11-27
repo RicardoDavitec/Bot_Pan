@@ -46,9 +46,11 @@ export function EventsLiveSamuColumn({
 
   return (
     <aside
-      className={`events-live-samu-col ${collapsed && !overlayMode ? 'collapsed' : ''} ${overlayMode ? 'overlay-panel' : ''}`}
+      className={`events-live-samu-col elemento ${collapsed && !overlayMode ? 'collapsed' : ''} ${overlayMode ? 'overlay-panel' : ''}`}
+      data-maint-id="qcolu1"
       aria-label={COLUMN_LABEL}
     >
+      <span className="maint-tag">qcolu1</span>
       {overlayMode ? (
         <button
           type="button"

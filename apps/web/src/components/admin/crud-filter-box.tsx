@@ -9,7 +9,8 @@ type CrudFilterBoxProps = {
 
 export function CrudFilterBox({ title = 'Filtros', children, footer }: CrudFilterBoxProps) {
   return (
-    <div className="crud-filter-box">
+    <div className="crud-filter-box elemento" data-maint-id="qfilt1">
+      <span className="maint-tag">qfilt1</span>
       <p className="crud-filter-title">{title}</p>
       <div className="crud-filter-grid">{children}</div>
       {footer}

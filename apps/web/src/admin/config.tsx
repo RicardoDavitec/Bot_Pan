@@ -321,14 +321,16 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           setCoverageView(fresh);
         }}
       />
-      <div className="card" style={{ maxWidth: 640, marginBottom: 16 }}>
+      <div className="card elemento" style={{ maxWidth: 640, marginBottom: 16 }} data-maint-id="qintg1">
+        <span className="maint-tag">qintg1</span>
         <p className="card-title">Integração SAMU</p>
         <p className="muted small" style={{ marginTop: -8, marginBottom: 12 }}>
           A referência fica no SAMU. Sem resposta, a integração permanece desligada. Sem dados pessoais.
         </p>
         <SamuIntegrationBadge />
       </div>
-      <div className="card" style={{ maxWidth: 640, marginBottom: 16 }}>
+      <div className="card elemento" style={{ maxWidth: 640, marginBottom: 16 }} data-maint-id="qsms1">
+        <span className="maint-tag">qsms1</span>
         <p className="card-title">Canal de SMS</p>
         <p className="muted small" style={{ marginTop: -8, marginBottom: 12 }}>
           O padrão é o celular com chip Algar Telecom. A Twilio fica como alternativa, só quando você marcar ou quando a URL do celular ainda estiver vazia e ela já estiver ligada no servidor.
@@ -476,7 +478,8 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
           </div>
         </div>
       </div>
-      <div className="card" style={{ maxWidth: 640, marginBottom: 16 }}>
+      <div className="card elemento" style={{ maxWidth: 640, marginBottom: 16 }} data-maint-id="qprio1">
+        <span className="maint-tag">qprio1</span>
         <p className="card-title">Prioridade: Alarmes de Eventos ao Vivo</p>
         <div className="stack">
           <BoolCheck
@@ -514,7 +517,8 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
         </div>
       </div>
 
-      <div className="card" style={{ maxWidth: 640, marginBottom: 16 }}>
+      <div className="card elemento" style={{ maxWidth: 640, marginBottom: 16 }} data-maint-id="qcada1">
+        <span className="maint-tag">qcada1</span>
         <p className="card-title">Opções de Cadastro</p>
         <p className="muted small" style={{ marginTop: -8, marginBottom: 12 }}>
           Define se o cadastro público de Usuário pânico ou de Contato entra direto e se os dados vêm do SIGS.
@@ -546,7 +550,8 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
         </div>
       </div>
 
-      <div className="card" style={{ maxWidth: 640 }}>
+      <div className="card elemento" style={{ maxWidth: 640 }} data-maint-id="qoper1">
+        <span className="maint-tag">qoper1</span>
         <p className="card-title">Parâmetros de Operação e Escalonamento</p>
         <p className="muted small" style={{ marginTop: -8, marginBottom: 12 }}>
           Agrupa as variáveis técnicas que controlam expiração, senha e janelas de escalonamento dos alertas.
@@ -706,7 +711,8 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
         </div>
       </div>
 
-      <div className="card" style={{ maxWidth: 640, marginTop: 16 }}>
+      <div className="card elemento" style={{ maxWidth: 640, marginTop: 16 }} data-maint-id="qgps1">
+        <span className="maint-tag">qgps1</span>
         <p className="card-title">Rastreio por GPS (estações móveis)</p>
         <p className="muted small" style={{ marginTop: -8, marginBottom: 12 }}>
           Parâmetros do rastreador e da camada do mapa (divisão por intervalo e janela recente). O ajuste de rota usa o OSRM.

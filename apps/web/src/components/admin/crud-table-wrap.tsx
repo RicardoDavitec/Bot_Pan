@@ -66,7 +66,8 @@ export function CrudTableWrap({ children, className, id }: CrudTableWrapProps) {
   }, [showMirror, syncScroll]);
 
   return (
-    <div className={`crud-table-scroll-shell${className ? ` ${className}` : ''}`} id={id}>
+    <div className={`crud-table-scroll-shell elemento${className ? ` ${className}` : ''}`} id={id} data-maint-id="qtabe1">
+      <span className="maint-tag">qtabe1</span>
       <div ref={viewportRef} className="table-wrap">
         {children}
       </div>

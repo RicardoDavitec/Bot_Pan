@@ -71,7 +71,8 @@ export function CoverageLevelCard({ accessToken, snapshot, onSaved }: Props) {
   }
 
   return (
-    <div className="card" style={{ maxWidth: 640, marginBottom: 16 }}>
+    <div className="card elemento" style={{ maxWidth: 640, marginBottom: 16 }} data-maint-id="qcobr1">
+      <span className="maint-tag">qcobr1</span>
       <p className="card-title">Nível de abrangência</p>
       <p className="muted small" style={{ marginTop: -8, marginBottom: 12 }}>
         Define o teto da instalação (matriz de capabilities). Somente administrador master. Não exige
