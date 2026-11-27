@@ -11,3 +11,6 @@ A tela de configurações exige sessão autenticada. O checkbox foi conferido no
 Com a janela em 390 px de largura e a preferência ligada, `plogi1` continuou `display: block` no canto inferior esquerdo do elemento.
 
 O aplicativo nativo ganhou a mesma preferência na aba Configurações e a etiqueta absoluta nas abas. O aparelho não foi iniciado nesta sessão.
+
+## Impressão
+Com a mídia emulada em impressão e a preferência ligada, `plogi1` permaneceu `display: block` no canto inferior esquerdo. Com a preferência desligada, voltou a `display: none`.
