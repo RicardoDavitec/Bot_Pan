@@ -19,6 +19,7 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 
 | Data | Arquivo |
 |------|---------|
+| 2026-11-27 | [`SESSAO_2026-11-27_codigos_manutencao.md`](SESSAO_2026-11-27_codigos_manutencao.md) · F4.S2.P1–P9 `[x]` · P10 aberto |
 | 2026-11-26 | [`SESSAO_2026-11-26_kit_capturas_p8.md`](SESSAO_2026-11-26_kit_capturas_p8.md) · F1.S1.P8 `[x]` · P10 aberto |
 | 2026-11-26 | [`SESSAO_2026-11-26_aceite_linha11.md`](SESSAO_2026-11-26_aceite_linha11.md) · Linha 11 F4.S40 `[x]` |
 | 2026-11-25 | [`SESSAO_2026-11-25_sms_wifi_adm.md`](SESSAO_2026-11-25_sms_wifi_adm.md) · SMS Wi-Fi ADM + MAC `d8:68:a0:5e:1a:ae` |
