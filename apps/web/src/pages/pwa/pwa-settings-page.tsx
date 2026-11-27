@@ -105,8 +105,11 @@ export function PwaSettingsPage() {
       <header className="page-header">
         <h1>Configurações <AjudaIcone id="config-endereco" respeitarCamuflagem /></h1>
         {user && <p className="muted">{user.name}</p>}
-        <MaintToggle />
       </header>
+      <div className="card">
+        <h2>Identificação para manutenção</h2>
+        <MaintToggle />
+      </div>
 
       {error && <div className="alert alert-error">{error}</div>}
       {notice && <div className="alert">{notice}</div>}

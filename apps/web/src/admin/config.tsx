@@ -311,6 +311,10 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
       <div className="page-header">
         <h2>Configurações do Sistema</h2>
         <p>Alarme do seu usuário e parâmetros técnicos do sistema, gravados no banco (valem em qualquer navegador e sobrevivem a atualizações).</p>
+      </div>
+      <div className="card elemento" style={{ maxWidth: 640, marginBottom: 16 }} data-maint-id="qmant1">
+        <span className="maint-tag">qmant1</span>
+        <p className="card-title">Identificação para manutenção</p>
         <MaintToggle />
       </div>
       {error && <div className="alert alert-error">{error}</div>}

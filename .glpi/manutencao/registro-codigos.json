@@ -251,6 +251,11 @@
       "descricao": "Nível de abrangência"
     },
     {
+      "codigo": "qmant1",
+      "caminho": "apps/web/src/admin/config.tsx",
+      "descricao": "Identificação para manutenção"
+    },
+    {
       "codigo": "qintg1",
       "caminho": "apps/web/src/admin/config.tsx",
       "descricao": "Integração da central"
