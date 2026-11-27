@@ -13,8 +13,10 @@ aplicarExibicaoCodigos();
 function comCodigo(codigo: string, Pagina: React.ComponentType) {
   function Marcada() {
     return (
-      <div className="elemento" data-maint-id={codigo}>
-        <Pagina />
+      <div className="elemento elemento-painel" data-maint-id={codigo}>
+        <div className="elemento-painel-corpo">
+          <Pagina />
+        </div>
         <span className="maint-tag">{codigo}</span>
       </div>
     );

@@ -246,6 +246,16 @@
       "descricao": "Cartão Privacidade"
     },
     {
+      "codigo": "qmenu1",
+      "caminho": "apps/web/src/layouts/admin-layout.tsx",
+      "descricao": "Menu principal"
+    },
+    {
+      "codigo": "qmenu2",
+      "caminho": "apps/web/src/layouts/portal-layout.tsx",
+      "descricao": "Menu do portal"
+    },
+    {
       "codigo": "qcobr1",
       "caminho": "apps/web/src/components/admin/coverage-level-card.tsx",
       "descricao": "Nível de abrangência"

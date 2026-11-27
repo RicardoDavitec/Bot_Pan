@@ -60,6 +60,8 @@ Telas com rota. O arquivo `admin-events-page.tsx` não tem rota e não entra.
 | qdist1 | Cartão Distribuição |
 | qdown1 | Cartão Download |
 | qpriv1 | Cartão Privacidade |
+| qmenu1 | Menu principal |
+| qmenu2 | Menu do portal |
 | qcobr1 | Nível de abrangência |
 | qmant1 | Identificação para manutenção |
 | qintg1 | Integração da central |

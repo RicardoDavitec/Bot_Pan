@@ -9,6 +9,7 @@ export function PortalLayout() {
 
   return (
     <div className="admin-shell portal-shell">
+      <div className="elemento sidebar-frame" data-maint-id="qmenu2">
       <aside className="admin-sidebar">
         <Link to="/portal" className="admin-brand">Safe Vida</Link>
 
@@ -53,6 +54,8 @@ export function PortalLayout() {
           </button>
         </div>
       </aside>
+      <span className="maint-tag">qmenu2</span>
+      </div>
 
       <main className="admin-main">
         <Outlet />

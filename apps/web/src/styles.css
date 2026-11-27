@@ -117,6 +117,28 @@ body {
 }
 
 /* ── Sidebar ───────────────────────────────────────────── */
+.sidebar-frame {
+  position: relative;
+  height: 100vh;
+  flex: 0 0 auto;
+  align-self: flex-start;
+}
+
+.sidebar-frame > .admin-sidebar {
+  position: relative;
+  top: auto;
+  height: 100%;
+}
+
+.sidebar-frame > .maint-tag {
+  z-index: 120;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  padding: 0 6px;
+  border-radius: 4px;
+}
+
 .admin-sidebar {
   position: sticky;
   top: 0;
@@ -291,6 +313,35 @@ body {
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
+}
+
+.admin-shell:not(.admin-shell--mobile-nav) .admin-main {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.admin-shell:not(.admin-shell--mobile-nav) .admin-main > .elemento-painel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-shell:not(.admin-shell--mobile-nav) .elemento-painel-corpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+}
+
+.admin-shell:not(.admin-shell--mobile-nav) .elemento-painel > .maint-tag {
+  z-index: 40;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  padding: 0 6px;
+  border-radius: 4px;
 }
 
 .admin-session-footer {
@@ -2635,6 +2686,7 @@ tbody tr:last-child td { border-bottom: none; }
 /* ── Responsive (legado admin shell) ───────────────────── */
 @media (max-width: 768px) {
   .admin-shell:not(.admin-shell--mobile-nav)    { flex-direction: column; }
+  .admin-shell:not(.admin-shell--mobile-nav) .sidebar-frame { height: auto; width: 100%; }
   .admin-shell:not(.admin-shell--mobile-nav) .admin-sidebar  { width: 100%; height: auto; position: relative; flex-direction: row; flex-wrap: wrap; }
   .admin-shell:not(.admin-shell--mobile-nav) .sidebar-nav    { flex-direction: row; flex-wrap: wrap; padding: 6px 8px; }
   .admin-shell:not(.admin-shell--mobile-nav) .sidebar-footer { flex-direction: row; align-items: center; }

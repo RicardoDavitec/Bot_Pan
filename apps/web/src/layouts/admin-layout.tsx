@@ -84,6 +84,7 @@ export function AdminLayout() {
   return (
     <div className={`admin-shell ${isMobileShell ? 'admin-shell--mobile-nav' : ''}`}>
       {!isMobileShell && (
+      <div className={`elemento sidebar-frame ${sidebarCollapsed ? 'collapsed' : ''}`} data-maint-id="qmenu1">
       <aside className={`admin-sidebar ${sidebarCollapsed ? 'collapsed' : ''}`}>
         <button
           type="button"
@@ -204,6 +205,8 @@ export function AdminLayout() {
           </>
         )}
       </aside>
+      <span className="maint-tag">qmenu1</span>
+      </div>
       )}
 
       <div className="admin-content">
