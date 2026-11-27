@@ -10,6 +10,7 @@ import {
 } from '../../lib/pwa-camouflage';
 import { PWA_CAMOUFLAGE_APP_NAME } from '../../lib/pwa-camouflage-copy';
 import { AjudaIcone } from '../../components/ajuda-icone';
+import { MaintToggle } from '../../components/maint-toggle';
 
 type DeviceRow = {
   id: string;
@@ -104,6 +105,7 @@ export function PwaSettingsPage() {
       <header className="page-header">
         <h1>Configurações <AjudaIcone id="config-endereco" respeitarCamuflagem /></h1>
         {user && <p className="muted">{user.name}</p>}
+        <MaintToggle />
       </header>
 
       {error && <div className="alert alert-error">{error}</div>}

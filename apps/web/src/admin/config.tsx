@@ -9,6 +9,7 @@ import {
 type PanelPreference = { alarmSoundEnabled: boolean; alarmVisualEnabled: boolean };
 import { SamuIntegrationBadge } from '../components/admin/samu-integration-badge';
 import { CoverageLevelCard } from '../components/admin/coverage-level-card';
+import { MaintToggle } from '../components/maint-toggle';
 import { useCoverageCapabilities } from '../hooks/use-coverage-capabilities';
 import type { CoverageCapabilitiesResponse } from '../lib/coverage-capabilities';
 
@@ -310,6 +311,7 @@ export default function AdminConfig({ accessToken }: { accessToken: string | nul
       <div className="page-header">
         <h2>Configurações do Sistema</h2>
         <p>Alarme do seu usuário e parâmetros técnicos do sistema, gravados no banco (valem em qualquer navegador e sobrevivem a atualizações).</p>
+        <MaintToggle />
       </div>
       {error && <div className="alert alert-error">{error}</div>}
       <CoverageLevelCard

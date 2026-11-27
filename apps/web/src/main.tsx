@@ -6,6 +6,9 @@ import { registerServiceWorker } from './lib/register-service-worker';
 import { AuthProvider } from './auth/auth-context';
 import { RequireAuth, RequireCapability, RequireRole } from './components/route-guards';
 import './styles.css';
+import { aplicarExibicaoCodigos } from './components/maint-toggle';
+
+aplicarExibicaoCodigos();
 
 function comCodigo(codigo: string, Pagina: React.ComponentType) {
   function Marcada() {
