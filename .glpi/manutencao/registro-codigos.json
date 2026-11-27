@@ -474,6 +474,41 @@
       "codigo": "cfilt1",
       "caminho": "apps/web/src/components/admin/composite-filter-fields.tsx",
       "descricao": "Campos de filtro"
+    },
+    {
+      "codigo": "pmobi1",
+      "caminho": "apps/mobile/app/(tabs)/index.tsx",
+      "descricao": "Início do aplicativo"
+    },
+    {
+      "codigo": "pmobc1",
+      "caminho": "apps/mobile/app/(tabs)/contacts.tsx",
+      "descricao": "Contatos do aplicativo"
+    },
+    {
+      "codigo": "pmobh1",
+      "caminho": "apps/mobile/app/(tabs)/history/index.tsx",
+      "descricao": "Histórico do aplicativo"
+    },
+    {
+      "codigo": "pmobr1",
+      "caminho": "apps/mobile/app/(tabs)/received/index.tsx",
+      "descricao": "Recebidos do aplicativo"
+    },
+    {
+      "codigo": "pmobp1",
+      "caminho": "apps/mobile/app/(tabs)/profile.tsx",
+      "descricao": "Configurações do aplicativo"
+    },
+    {
+      "codigo": "pmobs1",
+      "caminho": "apps/mobile/app/(tabs)/samu.tsx",
+      "descricao": "Central do aplicativo"
+    },
+    {
+      "codigo": "pmobu1",
+      "caminho": "apps/mobile/app/(tabs)/support.tsx",
+      "descricao": "Apoio do aplicativo"
     }
   ]
 }

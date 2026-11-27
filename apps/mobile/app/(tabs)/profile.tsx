@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import {
   View,
@@ -26,6 +26,7 @@ import { AppTextInput } from '@/components/AppTextInput';
 import { AboutSystem } from '@/components/AboutSystem';
 import { AjudaIcone } from '@/components/AjudaIcone';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
+import { gravarExibirCodigo, lerExibirCodigo } from '@/lib/maint-codigo';
 import {
   getDisguiseMode,
   getHealthModeEnabled,
@@ -75,6 +76,30 @@ const HEALTH_RISK_LABEL: Record<'LOW' | 'MEDIUM' | 'HIGH', string> = {
   MEDIUM: 'Medio',
   HIGH: 'Alto',
 };
+
+function CodigoManutencao() {
+  const [ligado, setLigado] = useState(false);
+
+  useEffect(() => {
+    void lerExibirCodigo().then(setLigado);
+  }, []);
+
+  return (
+    <View style={styles.card}>
+      <Text style={styles.section}>Manutenção</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Switch
+          value={ligado}
+          onValueChange={(proximo) => {
+            setLigado(proximo);
+            void gravarExibirCodigo(proximo);
+          }}
+        />
+        <Text style={styles.value}>Exibir código de identificação para manutenção nos elementos do sistema.</Text>
+      </View>
+    </View>
+  );
+}
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -509,6 +534,8 @@ export default function ProfileScreen() {
           <Text style={styles.logoutButtonText}>Sair da conta</Text>
         </TouchableOpacity>
       </View>
+
+      <CodigoManutencao />
 
       {linkedStation ? (
         <View style={styles.card}>
