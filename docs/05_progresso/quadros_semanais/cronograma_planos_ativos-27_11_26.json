@@ -1,0 +1,460 @@
+{
+  "generated": "2026-11-27",
+  "start": "2026-11-30",
+  "end": "2026-12-18 12:30",
+  "hours": 90.5,
+  "tasks": [
+    {
+      "code": "F1.S1.P10",
+      "title": "Aceite homologacao manuais",
+      "hours": 2.0,
+      "plan": "Linha 1",
+      "session": "F1.S1",
+      "plan_start": "2026-11-30 07:30",
+      "plan_end": "2026-11-30 09:30",
+      "pieces": [
+        {
+          "begin": "2026-11-30 07:30",
+          "end": "2026-11-30 09:30"
+        }
+      ]
+    },
+    {
+      "code": "F3.S30.P1",
+      "title": "Roteiro smoke N1/N2",
+      "hours": 4.0,
+      "plan": "Linha 12",
+      "session": "F3.S30",
+      "plan_start": "2026-11-30 09:30",
+      "plan_end": "2026-11-30 14:00",
+      "pieces": [
+        {
+          "begin": "2026-11-30 09:30",
+          "end": "2026-11-30 12:30"
+        },
+        {
+          "begin": "2026-11-30 13:00",
+          "end": "2026-11-30 14:00"
+        }
+      ]
+    },
+    {
+      "code": "F3.S30.P2",
+      "title": "Dry-run N1/N2",
+      "hours": 6.0,
+      "plan": "Linha 12",
+      "session": "F3.S30",
+      "plan_start": "2026-12-01 07:30",
+      "plan_end": "2026-12-01 14:00",
+      "pieces": [
+        {
+          "begin": "2026-12-01 07:30",
+          "end": "2026-12-01 12:30"
+        },
+        {
+          "begin": "2026-12-01 13:00",
+          "end": "2026-12-01 14:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S50.P1",
+      "title": "Checklist triplo PWA",
+      "hours": 4.0,
+      "plan": "Linha 12",
+      "session": "F4.S50",
+      "plan_start": "2026-12-02 07:30",
+      "plan_end": "2026-12-02 11:30",
+      "pieces": [
+        {
+          "begin": "2026-12-02 07:30",
+          "end": "2026-12-02 11:30"
+        }
+      ]
+    },
+    {
+      "code": "F4.S50.P2",
+      "title": "Manuais PWA + go/no-go",
+      "hours": 3.0,
+      "plan": "Linha 12",
+      "session": "F4.S50",
+      "plan_start": "2026-12-02 11:30",
+      "plan_end": "2026-12-03 08:00",
+      "pieces": [
+        {
+          "begin": "2026-12-02 11:30",
+          "end": "2026-12-02 13:00"
+        },
+        {
+          "begin": "2026-12-02 15:00",
+          "end": "2026-12-02 16:00"
+        },
+        {
+          "begin": "2026-12-03 07:30",
+          "end": "2026-12-03 08:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S51.P1",
+      "title": "Roteiro 11 itens",
+      "hours": 6.0,
+      "plan": "Linha 12",
+      "session": "F4.S51",
+      "plan_start": "2026-12-03 08:00",
+      "plan_end": "2026-12-04 08:00",
+      "pieces": [
+        {
+          "begin": "2026-12-03 08:00",
+          "end": "2026-12-03 12:30"
+        },
+        {
+          "begin": "2026-12-03 13:00",
+          "end": "2026-12-03 14:00"
+        },
+        {
+          "begin": "2026-12-04 07:30",
+          "end": "2026-12-04 08:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S51.P2",
+      "title": "Registrar resultado",
+      "hours": 2.0,
+      "plan": "Linha 12",
+      "session": "F4.S51",
+      "plan_start": "2026-12-04 08:00",
+      "plan_end": "2026-12-04 10:00",
+      "pieces": [
+        {
+          "begin": "2026-12-04 08:00",
+          "end": "2026-12-04 10:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S52.P1",
+      "title": "Multiperfil + CRU",
+      "hours": 6.0,
+      "plan": "Linha 12",
+      "session": "F4.S52",
+      "plan_start": "2026-12-04 10:00",
+      "plan_end": "2026-12-07 10:00",
+      "pieces": [
+        {
+          "begin": "2026-12-04 10:00",
+          "end": "2026-12-04 12:30"
+        },
+        {
+          "begin": "2026-12-04 13:00",
+          "end": "2026-12-04 14:00"
+        },
+        {
+          "begin": "2026-12-07 07:30",
+          "end": "2026-12-07 10:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S52.P2",
+      "title": "Multiator (se SAMU on)",
+      "hours": 6.0,
+      "plan": "Linha 12",
+      "session": "F4.S52",
+      "plan_start": "2026-12-07 10:00",
+      "plan_end": "2026-12-08 10:00",
+      "pieces": [
+        {
+          "begin": "2026-12-07 10:00",
+          "end": "2026-12-07 12:30"
+        },
+        {
+          "begin": "2026-12-07 13:00",
+          "end": "2026-12-07 14:00"
+        },
+        {
+          "begin": "2026-12-08 07:30",
+          "end": "2026-12-08 10:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S53.P1",
+      "title": "Mural SAMU",
+      "hours": 4.0,
+      "plan": "Linha 12",
+      "session": "F4.S53",
+      "plan_start": "2026-12-08 10:00",
+      "plan_end": "2026-12-09 08:00",
+      "pieces": [
+        {
+          "begin": "2026-12-08 10:00",
+          "end": "2026-12-08 12:30"
+        },
+        {
+          "begin": "2026-12-08 13:00",
+          "end": "2026-12-08 14:00"
+        },
+        {
+          "begin": "2026-12-09 07:30",
+          "end": "2026-12-09 08:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S53.P2",
+      "title": "SMS + OEM refs",
+      "hours": 3.0,
+      "plan": "Linha 12",
+      "session": "F4.S53",
+      "plan_start": "2026-12-09 08:00",
+      "plan_end": "2026-12-09 11:00",
+      "pieces": [
+        {
+          "begin": "2026-12-09 08:00",
+          "end": "2026-12-09 11:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S54.P1",
+      "title": "Checklist TG",
+      "hours": 3.0,
+      "plan": "Linha 12",
+      "session": "F4.S54",
+      "plan_start": "2026-12-09 11:00",
+      "plan_end": "2026-12-09 16:00",
+      "pieces": [
+        {
+          "begin": "2026-12-09 11:00",
+          "end": "2026-12-09 13:00"
+        },
+        {
+          "begin": "2026-12-09 15:00",
+          "end": "2026-12-09 16:00"
+        }
+      ]
+    },
+    {
+      "code": "F4.S54.P2",
+      "title": "Go/no-go + arquivo L8/L9",
+      "hours": 3.0,
+      "plan": "Linha 12",
+      "session": "F4.S54",
+      "plan_start": "2026-12-10 07:30",
+      "plan_end": "2026-12-10 10:30",
+      "pieces": [
+        {
+          "begin": "2026-12-10 07:30",
+          "end": "2026-12-10 10:30"
+        }
+      ]
+    },
+    {
+      "code": "F2.S121.P1",
+      "title": "device-info + deps",
+      "hours": 3.0,
+      "plan": "Linha 6",
+      "session": "F2.S121",
+      "plan_start": "2026-12-10 10:30",
+      "plan_end": "2026-12-10 14:00",
+      "pieces": [
+        {
+          "begin": "2026-12-10 10:30",
+          "end": "2026-12-10 12:30"
+        },
+        {
+          "begin": "2026-12-10 13:00",
+          "end": "2026-12-10 14:00"
+        }
+      ]
+    },
+    {
+      "code": "F2.S121.P2",
+      "title": "Log local eventos",
+      "hours": 3.0,
+      "plan": "Linha 6",
+      "session": "F2.S121",
+      "plan_start": "2026-12-11 07:30",
+      "plan_end": "2026-12-11 10:30",
+      "pieces": [
+        {
+          "begin": "2026-12-11 07:30",
+          "end": "2026-12-11 10:30"
+        }
+      ]
+    },
+    {
+      "code": "F2.S121.P3",
+      "title": "ExitInfo + Diagnostico",
+      "hours": 3.5,
+      "plan": "Linha 6",
+      "session": "F2.S121",
+      "plan_start": "2026-12-11 10:30",
+      "plan_end": "2026-12-14 08:00",
+      "pieces": [
+        {
+          "begin": "2026-12-11 10:30",
+          "end": "2026-12-11 12:30"
+        },
+        {
+          "begin": "2026-12-11 13:00",
+          "end": "2026-12-11 14:00"
+        },
+        {
+          "begin": "2026-12-14 07:30",
+          "end": "2026-12-14 08:00"
+        }
+      ]
+    },
+    {
+      "code": "F2.S121.P4",
+      "title": "Fabricante no token push",
+      "hours": 2.0,
+      "plan": "Linha 6",
+      "session": "F2.S121",
+      "plan_start": "2026-12-14 08:00",
+      "plan_end": "2026-12-14 10:00",
+      "pieces": [
+        {
+          "begin": "2026-12-14 08:00",
+          "end": "2026-12-14 10:00"
+        }
+      ]
+    },
+    {
+      "code": "F2.S122.P1",
+      "title": "Perfis OEM embutidos",
+      "hours": 3.0,
+      "plan": "Linha 6",
+      "session": "F2.S122",
+      "plan_start": "2026-12-14 10:00",
+      "plan_end": "2026-12-14 13:30",
+      "pieces": [
+        {
+          "begin": "2026-12-14 10:00",
+          "end": "2026-12-14 12:30"
+        },
+        {
+          "begin": "2026-12-14 13:00",
+          "end": "2026-12-14 13:30"
+        }
+      ]
+    },
+    {
+      "code": "F2.S122.P2",
+      "title": "Modulo nativo OemSettings",
+      "hours": 6.0,
+      "plan": "Linha 6",
+      "session": "F2.S122",
+      "plan_start": "2026-12-14 13:30",
+      "plan_end": "2026-12-15 13:30",
+      "pieces": [
+        {
+          "begin": "2026-12-14 13:30",
+          "end": "2026-12-14 14:00"
+        },
+        {
+          "begin": "2026-12-15 07:30",
+          "end": "2026-12-15 12:30"
+        },
+        {
+          "begin": "2026-12-15 13:00",
+          "end": "2026-12-15 13:30"
+        }
+      ]
+    },
+    {
+      "code": "F2.S122.P3",
+      "title": "Maquina protection-state",
+      "hours": 4.0,
+      "plan": "Linha 6",
+      "session": "F2.S122",
+      "plan_start": "2026-12-15 13:30",
+      "plan_end": "2026-12-16 11:00",
+      "pieces": [
+        {
+          "begin": "2026-12-15 13:30",
+          "end": "2026-12-15 14:00"
+        },
+        {
+          "begin": "2026-12-16 07:30",
+          "end": "2026-12-16 11:00"
+        }
+      ]
+    },
+    {
+      "code": "F2.S122.P5",
+      "title": "UI multi-OEM apos state",
+      "hours": 3.0,
+      "plan": "Linha 6",
+      "session": "F2.S122",
+      "plan_start": "2026-12-16 11:00",
+      "plan_end": "2026-12-16 16:00",
+      "pieces": [
+        {
+          "begin": "2026-12-16 11:00",
+          "end": "2026-12-16 13:00"
+        },
+        {
+          "begin": "2026-12-16 15:00",
+          "end": "2026-12-16 16:00"
+        }
+      ]
+    },
+    {
+      "code": "F2.S123.P1",
+      "title": "Plugin FSI fail-loud",
+      "hours": 4.0,
+      "plan": "Linha 6",
+      "session": "F2.S123",
+      "plan_start": "2026-12-17 07:30",
+      "plan_end": "2026-12-17 11:30",
+      "pieces": [
+        {
+          "begin": "2026-12-17 07:30",
+          "end": "2026-12-17 11:30"
+        }
+      ]
+    },
+    {
+      "code": "F2.S123.P2",
+      "title": "FGS / BG location / BOOT",
+      "hours": 4.0,
+      "plan": "Linha 6",
+      "session": "F2.S123",
+      "plan_start": "2026-12-17 11:30",
+      "plan_end": "2026-12-18 09:30",
+      "pieces": [
+        {
+          "begin": "2026-12-17 11:30",
+          "end": "2026-12-17 12:30"
+        },
+        {
+          "begin": "2026-12-17 13:00",
+          "end": "2026-12-17 14:00"
+        },
+        {
+          "begin": "2026-12-18 07:30",
+          "end": "2026-12-18 09:30"
+        }
+      ]
+    },
+    {
+      "code": "F2.S123.P3",
+      "title": "Heartbeat cobertura",
+      "hours": 3.0,
+      "plan": "Linha 6",
+      "session": "F2.S123",
+      "plan_start": "2026-12-18 09:30",
+      "plan_end": "2026-12-18 12:30",
+      "pieces": [
+        {
+          "begin": "2026-12-18 09:30",
+          "end": "2026-12-18 12:30"
+        }
+      ]
+    }
+  ]
+}
