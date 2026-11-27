@@ -35,24 +35,24 @@ Um unico plano de teste/homologacao que absorve roteiros UAT orfaos (L3/L4/L5), 
 | F1.S120 | Contrato: inventario → checklist TG | [x] | 2026-11-18 09:36 | 2026-11-18 12:00 |
 | F1.S120.P1 | Anexo TG + indice planos + fechar PEND-004 | [x] | 2026-11-18 09:36 | 2026-11-18 11:00 |
 | F1.S120.P2 | Marcar L9 F4.S1 como absorvida; apontar L8 | [x] | 2026-11-18 11:00 | 2026-11-18 12:00 |
-| F3.S30 | Prep smoke N1/N2 (pos L11 backend/clients) | [ ] | 2026-11-28 09:00 | 2026-12-01 18:00 |
-| F3.S30.P1 | Roteiro smoke interno por nivel (anexo TG) | [ ] | 2026-11-28 09:00 | 2026-11-28 18:00 |
-| F3.S30.P2 | Dry-run N1 e N2 em homolog (sem plateia) | [ ] | 2026-12-01 09:00 | 2026-12-01 18:00 |
-| F4.S50 | Homolog PWA (ex-F4.S1 L9) | [ ] | 2026-12-02 09:00 | 2026-12-03 18:00 |
-| F4.S50.P1 | Checklist triplo iPhone/Android PWA + regressao APK | [ ] | 2026-12-02 09:00 | 2026-12-02 18:00 |
-| F4.S50.P2 | Manuais iOS/PWA + go/no-go parcial PWA | [ ] | 2026-12-03 09:00 | 2026-12-03 18:00 |
-| F4.S51 | Demo estendida / chat+painel (ex-L8) | [ ] | 2026-12-04 09:00 | 2026-12-05 18:00 |
-| F4.S51.P1 | Roteiro 11 itens (alinhavel aceite N2) | [ ] | 2026-12-04 09:00 | 2026-12-05 12:00 |
-| F4.S51.P2 | Registrar Passou/Falhou no anexo TG | [ ] | 2026-12-05 13:00 | 2026-12-05 18:00 |
-| F4.S52 | Multiperfil + contingencia multiator | [ ] | 2026-12-08 09:00 | 2026-12-10 18:00 |
-| F4.S52.P1 | Cadastro multiperfil + CRU/TARM (ex-S67) | [ ] | 2026-12-08 09:00 | 2026-12-08 18:00 |
-| F4.S52.P2 | UAT multiator RN-INT-05 se SAMU on (ex-S43.P5) | [ ] | 2026-12-09 09:00 | 2026-12-10 18:00 |
-| F4.S53 | Gates N4 / transversais | [ ] | 2026-12-11 09:00 | 2026-12-12 18:00 |
-| F4.S53.P1 | Mural SAMU (**PEND-20260923-002**) como gate N4 | [ ] | 2026-12-11 09:00 | 2026-12-11 18:00 |
-| F4.S53.P2 | SMS contato + OEM Xiaomi (refs PEND-001/002) | [ ] | 2026-12-12 09:00 | 2026-12-12 18:00 |
-| F4.S54 | Aceite consolidado PO | [ ] | 2026-12-15 09:00 | 2026-12-15 18:00 |
-| F4.S54.P1 | Checklist TG completo Passou ou lista gaps | [ ] | 2026-12-15 09:00 | 2026-12-15 12:00 |
-| F4.S54.P2 | Decisao go/no-go + encerrar L8/L9 se aplicavel | [ ] | 2026-12-15 13:00 | 2026-12-15 18:00 |
+| F3.S30 | Prep smoke N1/N2 (pos L11 backend/clients) | [ ] | 2026-11-30 09:30 | 2026-12-01 14:00 |
+| F3.S30.P1 | Roteiro smoke interno por nivel (anexo TG) | [ ] | 2026-11-30 09:30 | 2026-11-30 14:00 |
+| F3.S30.P2 | Dry-run N1 e N2 em homolog (sem plateia) | [ ] | 2026-12-01 07:30 | 2026-12-01 14:00 |
+| F4.S50 | Homolog PWA (ex-F4.S1 L9) | [ ] | 2026-12-02 07:30 | 2026-12-03 08:00 |
+| F4.S50.P1 | Checklist triplo iPhone/Android PWA + regressao APK | [ ] | 2026-12-02 07:30 | 2026-12-02 11:30 |
+| F4.S50.P2 | Manuais iOS/PWA + go/no-go parcial PWA | [ ] | 2026-12-02 11:30 | 2026-12-03 08:00 |
+| F4.S51 | Demo estendida / chat+painel (ex-L8) | [ ] | 2026-12-03 08:00 | 2026-12-04 10:00 |
+| F4.S51.P1 | Roteiro 11 itens (alinhavel aceite N2) | [ ] | 2026-12-03 08:00 | 2026-12-04 08:00 |
+| F4.S51.P2 | Registrar Passou/Falhou no anexo TG | [ ] | 2026-12-04 08:00 | 2026-12-04 10:00 |
+| F4.S52 | Multiperfil + contingencia multiator | [ ] | 2026-12-04 10:00 | 2026-12-08 10:00 |
+| F4.S52.P1 | Cadastro multiperfil + CRU/TARM (ex-S67) | [ ] | 2026-12-04 10:00 | 2026-12-07 10:00 |
+| F4.S52.P2 | UAT multiator RN-INT-05 se SAMU on (ex-S43.P5) | [ ] | 2026-12-07 10:00 | 2026-12-08 10:00 |
+| F4.S53 | Gates N4 / transversais | [ ] | 2026-12-08 10:00 | 2026-12-09 11:00 |
+| F4.S53.P1 | Mural SAMU (**PEND-20260923-002**) como gate N4 | [ ] | 2026-12-08 10:00 | 2026-12-09 08:00 |
+| F4.S53.P2 | SMS contato + OEM Xiaomi (refs PEND-001/002) | [ ] | 2026-12-09 08:00 | 2026-12-09 11:00 |
+| F4.S54 | Aceite consolidado PO | [ ] | 2026-12-09 11:00 | 2026-12-10 10:30 |
+| F4.S54.P1 | Checklist TG completo Passou ou lista gaps | [ ] | 2026-12-09 11:00 | 2026-12-09 16:00 |
+| F4.S54.P2 | Decisao go/no-go + encerrar L8/L9 se aplicavel | [ ] | 2026-12-10 07:30 | 2026-12-10 10:30 |
 
 ## Fases e tarefas
 
@@ -77,18 +77,18 @@ Um unico plano de teste/homologacao que absorve roteiros UAT orfaos (L3/L4/L5), 
 ### F3.S30 — Prep smoke
 
 - [ ] **F3.S30** Smoke N1/N2 (L11 F2.S140–S142 + F3.S20 `[x]` 24/11)
-  - inicio: 2026-11-28 09:00
-  - fim: 2026-12-01 18:00
+  - inicio: 2026-11-30 09:30
+  - fim: 2026-12-01 14:00
   - inicio_real:
   - fim_real:
   - [ ] **F3.S30.P1** Roteiro smoke
-    - inicio: 2026-11-28 09:00
-    - fim: 2026-11-28 18:00
+    - inicio: 2026-11-30 09:30
+    - fim: 2026-11-30 14:00
     - inicio_real:
     - fim_real:
   - [ ] **F3.S30.P2** Dry-run N1/N2
-    - inicio: 2026-12-01 09:00
-    - fim: 2026-12-01 18:00
+    - inicio: 2026-12-01 07:30
+    - fim: 2026-12-01 14:00
     - inicio_real:
     - fim_real:
 
@@ -96,94 +96,94 @@ Um unico plano de teste/homologacao que absorve roteiros UAT orfaos (L3/L4/L5), 
 
 - [ ] **F4.S50** Homolog PWA
   Sem exigir cuidador browser. Fonte: anexo PWA matriz + secao TG.
-  - inicio: 2026-12-02 09:00
-  - fim: 2026-12-03 18:00
+  - inicio: 2026-12-02 07:30
+  - fim: 2026-12-03 08:00
   - inicio_real:
   - fim_real:
   - [ ] **F4.S50.P1** Checklist triplo
-    - inicio: 2026-12-02 09:00
-    - fim: 2026-12-02 18:00
+    - inicio: 2026-12-02 07:30
+    - fim: 2026-12-02 11:30
     - inicio_real:
     - fim_real:
   - [ ] **F4.S50.P2** Manuais + go/no-go parcial
-    - inicio: 2026-12-03 09:00
-    - fim: 2026-12-03 18:00
+    - inicio: 2026-12-02 11:30
+    - fim: 2026-12-03 08:00
     - inicio_real:
     - fim_real:
 
 ### F4.S51 — Demo estendida
 
 - [ ] **F4.S51** Chat+painel / demo estendida
-  - inicio: 2026-12-04 09:00
-  - fim: 2026-12-05 18:00
+  - inicio: 2026-12-03 08:00
+  - fim: 2026-12-04 10:00
   - inicio_real:
   - fim_real:
   - [ ] **F4.S51.P1** Roteiro 11 itens
-    - inicio: 2026-12-04 09:00
-    - fim: 2026-12-05 12:00
+    - inicio: 2026-12-03 08:00
+    - fim: 2026-12-04 08:00
     - inicio_real:
     - fim_real:
   - [ ] **F4.S51.P2** Registrar resultado
-    - inicio: 2026-12-05 13:00
-    - fim: 2026-12-05 18:00
+    - inicio: 2026-12-04 08:00
+    - fim: 2026-12-04 10:00
     - inicio_real:
     - fim_real:
 
 ### F4.S52 — Multiperfil + multiator
 
 - [ ] **F4.S52** Multiperfil e contingencia
-  - inicio: 2026-12-08 09:00
-  - fim: 2026-12-10 18:00
+  - inicio: 2026-12-04 10:00
+  - fim: 2026-12-08 10:00
   - inicio_real:
   - fim_real:
   - [ ] **F4.S52.P1** Multiperfil + CRU
-    - inicio: 2026-12-08 09:00
-    - fim: 2026-12-08 18:00
+    - inicio: 2026-12-04 10:00
+    - fim: 2026-12-07 10:00
     - inicio_real:
     - fim_real:
   - [ ] **F4.S52.P2** Multiator (se SAMU on)
-    - inicio: 2026-12-09 09:00
-    - fim: 2026-12-10 18:00
+    - inicio: 2026-12-07 10:00
+    - fim: 2026-12-08 10:00
     - inicio_real:
     - fim_real:
 
 ### F4.S53 — Gates transversais
 
 - [ ] **F4.S53** N4 / SMS / OEM
-  - inicio: 2026-12-11 09:00
-  - fim: 2026-12-12 18:00
+  - inicio: 2026-12-08 10:00
+  - fim: 2026-12-09 11:00
   - inicio_real:
   - fim_real:
   - [ ] **F4.S53.P1** Mural SAMU
-    - inicio: 2026-12-11 09:00
-    - fim: 2026-12-11 18:00
+    - inicio: 2026-12-08 10:00
+    - fim: 2026-12-09 08:00
     - inicio_real:
     - fim_real:
   - [ ] **F4.S53.P2** SMS + OEM refs
-    - inicio: 2026-12-12 09:00
-    - fim: 2026-12-12 18:00
+    - inicio: 2026-12-09 08:00
+    - fim: 2026-12-09 11:00
     - inicio_real:
     - fim_real:
 
 ### F4.S54 — Aceite
 
 - [ ] **F4.S54** Aceite consolidado PO
-  - inicio: 2026-12-15 09:00
-  - fim: 2026-12-15 18:00
+  - inicio: 2026-12-09 11:00
+  - fim: 2026-12-10 10:30
   - inicio_real:
   - fim_real:
   - [ ] **F4.S54.P1** Checklist TG
-    - inicio: 2026-12-15 09:00
-    - fim: 2026-12-15 12:00
+    - inicio: 2026-12-09 11:00
+    - fim: 2026-12-09 16:00
     - inicio_real:
     - fim_real:
   - [ ] **F4.S54.P2** Go/no-go + arquivo L8/L9
-    - inicio: 2026-12-15 13:00
-    - fim: 2026-12-15 18:00
+    - inicio: 2026-12-10 07:30
+    - fim: 2026-12-10 10:30
     - inicio_real:
     - fim_real:
 
 ## Proximo passo
 
-1. Homolog L12: **F3.S30** smoke N1/N2 — L11 **F3.S20 `[x]`** (24/11); precondicao F2.S140–S142 ja cumprida.
-2. PWA **F4.S50** pode antecipar se aparelhos estiverem prontos; L11 **F4.S40** homolog PO em paralelo.
+1. Homolog L12: **F3.S30** smoke N1/N2 em 30/11 09:30–01/12 14:00 — L11 **F3.S20 `[x]`** (24/11); precondicao F2.S140–S142 ja cumprida. Antes disso, L1 **F1.S1.P10** em 30/11 07:30–09:30.
+2. PWA **F4.S50** em 02/12 07:30–03/12 08:00, quando os aparelhos estiverem prontos.

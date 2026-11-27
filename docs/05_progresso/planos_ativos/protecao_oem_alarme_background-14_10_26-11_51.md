@@ -64,21 +64,23 @@ Estimativa total MVP (F2.S120–F2.S123): **~12–15 dias uteis** de implementac
 |------|--------|--------|----------|----------|
 | F2.S120 | Hotfix e linha de base | [A] | 2026-10-14 12:00 | 2026-10-15 18:00 |
 | F2.S120.P1–P3 + Guia Xiaomi | Absorvido → Auditoria **F2.S122.P8** | [A] | — | — |
-| F2.S121 | Observabilidade do aparelho | [ ] | 2026-10-16 09:00 | 2026-10-20 18:00 |
-| F2.S121.P1 | `device-info` + deps expo-device/battery | [ ] | 2026-10-16 09:00 | 2026-10-16 18:00 |
-| F2.S121.P2 | Log local de eventos de protecao | [ ] | 2026-10-17 09:00 | 2026-10-17 18:00 |
-| F2.S121.P3 | ExitInfo (Kotlin) + tela Diagnostico exportavel | [ ] | 2026-10-20 09:00 | 2026-10-20 18:00 |
-| F2.S121.P4 | Enviar fabricante/modelo no registro do push | [ ] | 2026-10-20 13:00 | 2026-10-20 18:00 |
-| F2.S122 | Protecao Xiaomi-first (L2–L5) | [ ] | 2026-10-21 09:00 | 2026-10-28 18:00 |
-| F2.S122.P1 | Perfis OEM embutidos + generico | [ ] | 2026-10-21 09:00 | 2026-10-21 18:00 |
-| F2.S122.P2 | Modulo nativo OemSettings | [~] | 2026-10-22 09:00 | 2026-10-23 18:00 |
-| F2.S122.P3 | Maquina `protection-state` unificada | [ ] | 2026-10-24 09:00 | 2026-10-24 18:00 |
+| F2.S121 | Observabilidade do aparelho | [ ] | 2026-12-10 10:30 | 2026-12-14 10:00 |
+| F2.S121.P1 | `device-info` + deps expo-device/battery | [ ] | 2026-12-10 10:30 | 2026-12-10 14:00 |
+| F2.S121.P2 | Log local de eventos de protecao | [ ] | 2026-12-11 07:30 | 2026-12-11 10:30 |
+| F2.S121.P3 | ExitInfo (Kotlin) + tela Diagnostico exportavel | [ ] | 2026-12-11 10:30 | 2026-12-14 08:00 |
+| F2.S121.P4 | Enviar fabricante/modelo no registro do push | [ ] | 2026-12-14 08:00 | 2026-12-14 10:00 |
+| F2.S122 | Protecao Xiaomi-first (L2–L5) | [ ] | 2026-12-14 10:00 | 2026-12-16 16:00 |
+| F2.S122.P1 | Perfis OEM embutidos + generico | [ ] | 2026-12-14 10:00 | 2026-12-14 13:30 |
+| F2.S122.P2 | Modulo nativo OemSettings | [~] | 2026-12-14 13:30 | 2026-12-15 13:30 |
+| F2.S122.P3 | Maquina `protection-state` unificada | [ ] | 2026-12-15 13:30 | 2026-12-16 11:00 |
 | F2.S122.P4 | UI guia Xiaomi MVP | [A] | — | — |
-| F2.S122.P5 | Evoluir UI multi-OEM | [ ] | 2026-10-27 09:00 | 2026-10-28 18:00 |
-| F2.S123 | Blindagem FSI, Android 14–16 e heartbeat | [ ] | 2026-10-29 09:00 | 2026-11-05 18:00 |
-| F2.S123.P1 | Plugin FSI fail-loud + canal emergencia | [ ] | 2026-10-29 09:00 | 2026-10-30 18:00 |
-| F2.S123.P2 | FGS / BG location / BOOT (sem mic no boot) | [ ] | 2026-10-31 09:00 | 2026-11-03 18:00 |
-| F2.S123.P3 | Heartbeat de cobertura + aviso painel | [ ] | 2026-11-04 09:00 | 2026-11-05 18:00 |
+| F2.S122.P5 | Evoluir UI multi-OEM | [ ] | 2026-12-16 11:00 | 2026-12-16 16:00 |
+| F2.S123 | Blindagem FSI, Android 14–16 e heartbeat | [ ] | 2026-12-17 07:30 | 2026-12-18 12:30 |
+| F2.S123.P1 | Plugin FSI fail-loud + canal emergencia | [ ] | 2026-12-17 07:30 | 2026-12-17 11:30 |
+| F2.S123.P2 | FGS / BG location / BOOT (sem mic no boot) | [ ] | 2026-12-17 11:30 | 2026-12-18 09:30 |
+| F2.S123.P3 | Heartbeat de cobertura + aviso painel | [ ] | 2026-12-18 09:30 | 2026-12-18 12:30 |
+
+Reestimado em 27/11/2026: a fila OEM entra depois do aceite L12 **F4.S54** (10/12 10:30 em diante). A lacuna Xiaomi segue **PEND-20261015-002**. **F2.S122.P2** continua `[~]` (`real_start` 19/10); a janela nova nao apaga o inicio real.
 
 Detalhe: [`anexos/OEM_alarme_background-14_10_26.md`](./anexos/OEM_alarme_background-14_10_26.md)
 
@@ -104,27 +106,27 @@ Detalhe: [`anexos/OEM_alarme_background-14_10_26.md`](./anexos/OEM_alarme_backgr
   priorizacao de perfis com fabricante/modelo no backend.
   Aceite: 8 h tela bloqueada na Poco deixa log exportavel com motivo de saida ou lacuna explicita.
   <!-- glpi-legacy: was="S1" -->
-    <!-- glpi: code="F2.S121" plan_start="2026-12-02 09:30" plan_end="2026-12-04 08:30" -->
+    <!-- glpi: code="F2.S121" plan_start="2026-12-10 10:30" plan_end="2026-12-14 10:00" -->
 
   - [ ] **F2.S121.P1** `device-info` + deps
     Criterio: fabricante, marca, modelo, API, variante, versao do app; modo economia via expo-battery.
     <!-- glpi-legacy: was="S1.P1" -->
-    <!-- glpi: code="F2.S121.P1" plan_start="2026-12-02 09:30" plan_end="2026-12-02 12:30" -->
+    <!-- glpi: code="F2.S121.P1" plan_start="2026-12-10 10:30" plan_end="2026-12-10 14:00" -->
 
   - [ ] **F2.S121.P2** Log local de eventos
     Criterio: ring buffer AsyncStorage (tamanho limitado); eventos app aberto, task registrada, push, alerta, permissao negada.
     <!-- glpi-legacy: was="S1.P2" -->
-    <!-- glpi: code="F2.S121.P2" plan_start="2026-12-02 12:30" plan_end="2026-12-03 09:00" -->
+    <!-- glpi: code="F2.S121.P2" plan_start="2026-12-11 07:30" plan_end="2026-12-11 10:30" -->
 
   - [ ] **F2.S121.P3** ExitInfo + tela Diagnostico
     Criterio: modulo Kotlin le `ApplicationExitInfo` (API 30+); tela oculta exporta JSON/texto.
     <!-- glpi-legacy: was="S1.P3" -->
-    <!-- glpi: code="F2.S121.P3" plan_start="2026-12-03 09:00" plan_end="2026-12-03 12:30" -->
+    <!-- glpi: code="F2.S121.P3" plan_start="2026-12-11 10:30" plan_end="2026-12-14 08:00" -->
 
   - [ ] **F2.S121.P4** Fabricante/modelo no token push
     Criterio: registro de `DeviceToken` (ou metadata) recebe manufacturer/brand/model/apiLevel.
     <!-- glpi-legacy: was="S1.P4" -->
-    <!-- glpi: code="F2.S121.P4" plan_start="2026-12-03 13:00" plan_end="2026-12-04 08:30" -->
+    <!-- glpi: code="F2.S121.P4" plan_start="2026-12-14 08:00" plan_end="2026-12-14 10:00" -->
 
 ### F2.S122 — Protecao Xiaomi-first (L2–L5)
 
@@ -133,23 +135,23 @@ Detalhe: [`anexos/OEM_alarme_background-14_10_26.md`](./anexos/OEM_alarme_backgr
   Aceite: pessoa leiga conclui o guia na Poco; "Testar protecao" confirma chegada do alerta de teste;
   camuflagem respeitada (`camouflage-copy.ts`).
   <!-- glpi-legacy: was="S2" -->
-    <!-- glpi: code="F2.S122" plan_start="2026-11-10 11:30" plan_end="2026-12-07 12:30" -->
+    <!-- glpi: code="F2.S122" plan_start="2026-12-14 10:00" plan_end="2026-12-16 16:00" -->
 
   - [ ] **F2.S122.P1** Perfis OEM embutidos + generico
     Criterio: match por manufacturer/brand; perfil generico (bateria + notificacoes + FSI); JSON embutido com gancho futuro remoto.
     <!-- glpi-legacy: was="S2.P1" -->
-    <!-- glpi: code="F2.S122.P1" plan_start="2026-12-04 08:30" plan_end="2026-12-04 11:30" -->
+    <!-- glpi: code="F2.S122.P1" plan_start="2026-12-14 10:00" plan_end="2026-12-14 13:30" -->
 
   - [~] **F2.S122.P2** Modulo nativo OemSettings
     Criterio: battery exempt; openAutostart / openBackgroundLaunch / openAppDetails com try/catch e candidatos Xiaomi; fallback detalhes do app; manifesto `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` + queries.
     Em curso: `OverlayPermission.isIgnoringBatteryOptimizations` + `openOemSettings(kind)` (AUTOSTART, BG_POPUP, LOCKSCREEN, BATTERY_EXEMPT, FSI, NOTIFICATIONS) com candidatos MIUI e fallback detalhes do app.
     <!-- glpi-legacy: was="S2.P2" -->
-    <!-- glpi: code="F2.S122.P2" plan_start="2026-11-10 11:30" plan_end="2026-11-11 11:30" real_start="2026-10-19 06:35" -->
+    <!-- glpi: code="F2.S122.P2" plan_start="2026-12-14 13:30" plan_end="2026-12-15 13:30" real_start="2026-10-19 06:35" -->
 
   - [ ] **F2.S122.P3** Maquina `protection-state`
     Criterio: unifica permissions / emergency / FSI / overlay / OEM; estados OK | FALTA | NAO_VERIFICAVEL; prompts so a partir de tela (nao no import do modulo); negar qualquer item **nao** bloqueia disparo do titular.
     <!-- glpi-legacy: was="S2.P3" -->
-    <!-- glpi: code="F2.S122.P3" plan_start="2026-12-04 11:30" plan_end="2026-12-07 09:30" -->
+    <!-- glpi: code="F2.S122.P3" plan_start="2026-12-15 13:30" plan_end="2026-12-16 11:00" -->
 
   - [A] **F2.S122.P4** UI guia Xiaomi (MVP) — absorvido na Auditoria **F2.S122.P8**
     Criterio original movido. Nesta linha concorrente: **evoluir** a tela ja entregue (banner permanente,
@@ -159,7 +161,7 @@ Detalhe: [`anexos/OEM_alarme_background-14_10_26.md`](./anexos/OEM_alarme_backgr
   - [ ] **F2.S122.P5** Evoluir UI apos protection-state (multi-OEM)
     Criterio: banner enquanto houver FALTA; "Ja fiz" para NAO_VERIFICAVEL; guia generico + perfis alem de Xiaomi; reusa a tela da Auditoria S2.P8.
     <!-- glpi-legacy: was="S2.P5" -->
-    <!-- glpi: code="F2.S122.P5" plan_start="2026-12-07 09:30" plan_end="2026-12-07 12:30" -->
+    <!-- glpi: code="F2.S122.P5" plan_start="2026-12-16 11:00" plan_end="2026-12-16 16:00" -->
 
 ### F2.S123 — Blindagem FSI, Android 14–16 e heartbeat
 
@@ -167,22 +169,22 @@ Detalhe: [`anexos/OEM_alarme_background-14_10_26.md`](./anexos/OEM_alarme_backgr
   Evitar regressao silenciosa do plugin; alinhar FGS/BG location; detectar "Forcar parada" via ausencia de heartbeat.
   Aceite: alerta do painel acende tela com app fechado na Poco **e** em 1 aparelho de baixo risco OEM; Forcar parada gera aviso de inatividade no prazo.
   <!-- glpi-legacy: was="S3" -->
-    <!-- glpi: code="F2.S123" plan_start="2026-12-07 13:00" plan_end="2026-12-09 11:30" -->
+    <!-- glpi: code="F2.S123" plan_start="2026-12-17 07:30" plan_end="2026-12-18 12:30" -->
 
   - [ ] **F2.S123.P1** Plugin FSI fail-loud
     Criterio: replace sem match falha o prebuild; `.kt` sem package fixo; `FLAG_KEEP_SCREEN_ON` so durante alerta; canal emergencia com ID novo se mudar importancia.
     <!-- glpi-legacy: was="S3.P1" -->
-    <!-- glpi: code="F2.S123.P1" plan_start="2026-12-07 13:00" plan_end="2026-12-08 10:30" -->
+    <!-- glpi: code="F2.S123.P1" plan_start="2026-12-17 07:30" plan_end="2026-12-17 11:30" -->
 
   - [ ] **F2.S123.P2** FGS / BG location / BOOT
     Criterio: tipos e permissoes conferidos; audio so com UI/bolha; BOOT_COMPLETED nao inicia mic; degradacao documentada.
     <!-- glpi-legacy: was="S3.P2" -->
-    <!-- glpi: code="F2.S123.P2" plan_start="2026-12-08 10:30" plan_end="2026-12-09 08:30" -->
+    <!-- glpi: code="F2.S123.P2" plan_start="2026-12-17 11:30" plan_end="2026-12-18 09:30" -->
 
   - [ ] **F2.S123.P3** Heartbeat de cobertura
     Criterio: POST periodico com estado L3 + bateria; painel marca sem cobertura apos X min; push "toque para corrigir".
     <!-- glpi-legacy: was="S3.P3" -->
-    <!-- glpi: code="F2.S123.P3" plan_start="2026-12-09 08:30" plan_end="2026-12-09 11:30" -->
+    <!-- glpi: code="F2.S123.P3" plan_start="2026-12-18 09:30" plan_end="2026-12-18 12:30" -->
 
 ## Backlog explicitamente fora do MVP (PEND)
 

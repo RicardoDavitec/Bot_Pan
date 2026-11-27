@@ -1,5 +1,7 @@
 # Cronograma de execução — planos ativos Bot_Pan
 
+> Historico de 05/11/2026. Vigente: [`cronograma_planos_ativos-27_11_26.md`](cronograma_planos_ativos-27_11_26.md).
+
 > Refatorado em 05/11/2026. **Início: segunda 09/11/2026.** Capacidade: **6 h/dia** (qua **6,5 h**).
 > Jornada: seg/ter/qui/sex **07:30–12:30** e **13:00–14:00**; qua **07:30–13:00** e **15:00–16:00**.
 > Semanas **segunda a sexta**. Exclui sáb/dom e feriados nacionais (incl. **20/11 Consciência Negra**, **25/12**, **01/01**).

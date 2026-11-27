@@ -59,6 +59,34 @@ def select_open(items: list[dict], now: datetime) -> list[dict]:
     return chosen
 
 
+_NEXT_ITEM = re.compile(r"^\s*[-*]\s*\[[ xX~tTA]\]\s+\*\*")
+_VISIBLE_DATE = re.compile(
+    r"^\s*-\s*(inicio|fim):\s*(\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?)\s*$",
+    re.M,
+)
+
+
+def _task_blob(lines: list[str], idx: int) -> str:
+    """Bloco do P ate o proximo checkbox. Campos visiveis e comentario glpi ficam ali."""
+    parts = [lines[idx]]
+    for line in lines[idx + 1 : idx + 40]:
+        if _NEXT_ITEM.match(line):
+            break
+        parts.append(line)
+    return "\n".join(parts)
+
+
+def _dates_from_blob(blob: str) -> tuple[str | None, str | None]:
+    visible = {found.group(1): found.group(2) for found in _VISIBLE_DATE.finditer(blob)}
+    commented: dict[str, str] = {}
+    for found in re.finditer(r"(plan_start|plan_end)\s*=\s*[\"']([^\"']+)[\"']", blob):
+        commented[found.group(1)] = found.group(2)
+    # inicio/fim visiveis prevalecem sobre o comentario, como na skill commit.
+    plan_start = visible.get("inicio") or commented.get("plan_start")
+    plan_end = visible.get("fim") or commented.get("plan_end")
+    return plan_start, plan_end
+
+
 def from_markdown(plans: Path) -> list[dict]:
     items: list[dict] = []
     if not plans.is_dir():
@@ -70,17 +98,7 @@ def from_markdown(plans: Path) -> list[dict]:
             if not match:
                 continue
             mark, code, title = match.groups()
-            blob = line
-            if idx + 1 < len(lines):
-                blob += "\n" + lines[idx + 1]
-            plan_start = plan_end = None
-            for found in re.finditer(
-                r"(plan_start|plan_end)\s*=\s*[\"']([^\"']+)[\"']", blob
-            ):
-                if found.group(1) == "plan_start":
-                    plan_start = found.group(2)
-                else:
-                    plan_end = found.group(2)
+            plan_start, plan_end = _dates_from_blob(_task_blob(lines, idx))
             items.append(
                 {
                     "code": code.upper(),
@@ -123,6 +141,11 @@ def from_report(path: Path) -> list[dict]:
             }
         )
     return items
+
+
+def _overlaps(start: datetime, end: datetime, other_start: datetime, other_end: datetime) -> bool:
+    """[start, end) cruza [other_start, other_end). Encostar na fronteira nao colide."""
+    return start < other_end and other_start < end
 
 
 def _actiontime(start: datetime | None, end: datetime | None) -> int:
@@ -203,19 +226,37 @@ def main() -> int:
         code, body = _request(api, headers, "GET", f"/Ticket/{ticket}/TicketTask?range=0-999")
         existing = json.loads(body) if code == 200 and body.strip().startswith("[") else []
         have = "\n".join((row.get("content") or "") for row in existing)
+        occupied: list[tuple[datetime, datetime, str]] = []
+        for row in existing:
+            other_start = _parse(row.get("begin"))
+            other_end = _parse(row.get("end"))
+            if other_start and other_end and other_end > other_start:
+                occupied.append((other_start, other_end, str(row.get("id") or "?")))
 
         def already(code: str) -> bool:
             return re.search(rf"(?<![\w.]){re.escape(code)}(?![\w.])", have) is not None
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        collided = 0
+        undated = 0
         for item in chosen:
             if already(item["code"]):
                 skipped += 1
+                print(f"PULADA existe {item['code']}")
                 continue
             start = _parse(item.get("plan_start"))
             end = _parse(item.get("plan_end"))
             if start is None or end is None or end <= start:
-                start = datetime.now().replace(hour=9, minute=0, second=0, microsecond=0)
-                end = start.replace(hour=11)
+                undated += 1
+                print(f"PULADA sem-data {item['code']}")
+                continue
+            hit = next((slot for slot in occupied if _overlaps(start, end, slot[0], slot[1])), None)
+            if hit:
+                collided += 1
+                print(
+                    f"PULADA colisao {item['code']} {_fmt(start)} {_fmt(end)} "
+                    f"cruza {hit[2]} {_fmt(hit[0])} {_fmt(hit[1])}"
+                )
+                continue
             payload = {
                 "input": {
                     "tickets_id": int(ticket),
@@ -236,7 +277,11 @@ def main() -> int:
                 print(f"ERRO {item['code']} HTTP {status}: {resp[:160]}")
                 continue
             created += 1
-        print(f"gravadas={created} ja_existiam={skipped} falhas={failed}")
+            occupied.append((start, end, item["code"]))
+        print(
+            f"gravadas={created} ja_existiam={skipped} "
+            f"puladas_colisao={collided} puladas_sem_data={undated} falhas={failed}"
+        )
     finally:
         kill_session(api, session, app)
     return 1 if failed else 0

@@ -92,6 +92,28 @@ Se a plataforma não tiver cron nativo, usar o hook/skill `loop` com intervalo a
 
 `gravadas=9 ja_existiam=0 falhas=0`. Teste do dia 06/11 (2653/2654) permanece no chamado.
 
+### Execucao 27/11/2026 (semana 30/11–04/12)
+
+Cronograma vigente: `docs/05_progresso/quadros_semanais/cronograma_planos_ativos-27_11_26.md`.
+Quadro: `docs/05_progresso/quadros_semanais/quadro_semanal-2026_S49.md`.
+
+Nenhum P novo passou a `[x]` neste ritual: a entrega de 26/11 ja tinha fechado F1.S1.P1–P9 e P11–P18. **F1.S1.P10** escorregou (o cronograma de 05/11 terminava em 27/11 08:30) e foi para 30/11 07:30–09:30.
+
+P da proxima semana (begin na semana; F4.S52.P1 termina 07/12 10:00):
+
+| Codigo | Janela |
+|--------|--------|
+| F1.S1.P10 | 30/11 07:30–09:30 |
+| F3.S30.P1 | 30/11 09:30–14:00 |
+| F3.S30.P2 | 01/12 07:30–14:00 |
+| F4.S50.P1 | 02/12 07:30–11:30 |
+| F4.S50.P2 | 02/12 11:30–03/12 08:00 |
+| F4.S51.P1 | 03/12 08:00–04/12 08:00 |
+| F4.S51.P2 | 04/12 08:00–10:00 |
+| F4.S52.P1 | 04/12 10:00–07/12 10:00 |
+
+Apply em producao so com `--only` desses codigos e sem colisao de `[begin,end)`. Sem `~/.secrets/glpi.env` o apply nao grava.
+
 ## Saídas esperadas
 
 1. Diff em planos + cronograma/quadro.
