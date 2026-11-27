@@ -75,7 +75,8 @@ export function AdminSamuChatPage() {
         <p className="muted">
           Informe o <code>attendanceId</code> retornado no SOS. Mensagens vão para a mesa TARM (RN-INT-05).
         </p>
-        <form className="form inline-form" onSubmit={onLoad}>
+        <form className="form inline-form elemento" onSubmit={onLoad} data-maint-id="ebusc1">
+          <span className="maint-tag">ebusc1</span>
           <label>
             attendanceId
             <input value={attendanceId} onChange={(e) => setAttendanceId(e.target.value)} required />
@@ -92,7 +93,8 @@ export function AdminSamuChatPage() {
             </li>
           ))}
         </ul>
-        <form className="form" onSubmit={onSend}>
+        <form className="form elemento" onSubmit={onSend} data-maint-id="eenvi1">
+          <span className="maint-tag">eenvi1</span>
           <label>
             Mensagem
             <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} />

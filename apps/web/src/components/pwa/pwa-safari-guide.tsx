@@ -56,7 +56,8 @@ export function PwaSafariGuide() {
   }
 
   return (
-    <div className="card">
+    <div className="card elemento" data-maint-id="csafa1">
+      <span className="maint-tag">csafa1</span>
       <h2>{TITLES[surface]}</h2>
       {installed ? (
         <p className="alert" role="status">

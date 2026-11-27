@@ -55,7 +55,8 @@ export function StationMapPicker({
   }
 
   return (
-    <div className="station-map-picker" style={height != null ? { height } : undefined}>
+    <div className="station-map-picker elemento" data-maint-id="cpick1" style={height != null ? { height } : undefined}>
+      <span className="maint-tag">cpick1</span>
       <GoogleMapCompat
         mapContainerClassName="station-map-picker-canvas"
         center={center}

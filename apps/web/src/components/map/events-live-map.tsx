@@ -232,6 +232,8 @@ export function EventsLiveMap({
   }
 
   return (
+    <div className="elemento" data-maint-id="cmapa1" style={{ height: '100%', position: 'relative' }}>
+      <span className="maint-tag">cmapa1</span>
     <GoogleMapCompat
       mapContainerClassName="events-map-canvas"
       center={DEFAULT_CENTER}
@@ -367,5 +369,6 @@ export function EventsLiveMap({
         </InfoWindowCompat>
       )}
     </GoogleMapCompat>
+    </div>
   );
 }

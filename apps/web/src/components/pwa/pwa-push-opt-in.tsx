@@ -25,7 +25,8 @@ export function PwaPushOptIn() {
   }
 
   return (
-    <div className="card">
+    <div className="card elemento" data-maint-id="cpush1">
+      <span className="maint-tag">cpush1</span>
       <h2>Notificações no navegador (opcional)</h2>
       <p className="muted">
         Best-effort. O SMS do backend continua sendo o canal de verdade. O aplicativo Android (APK)

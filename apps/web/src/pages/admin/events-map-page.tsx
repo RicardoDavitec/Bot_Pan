@@ -79,7 +79,8 @@ function UserDetailModal({ userId, apiClient, onClose }: { userId: string; apiCl
   const hasChanges = user && (editName !== user.name || editPhone !== (user.phone ?? ''));
 
   return (
-    <div className="user-detail-overlay" onClick={onClose}>
+    <div className="user-detail-overlay elemento" onClick={onClose} data-maint-id="musua1">
+      <span className="maint-tag">musua1</span>
       <div className="user-detail-modal" onClick={(e) => e.stopPropagation()}>
         <div className="user-detail-header">
           <h3>Detalhes do Usuário</h3>
@@ -1067,7 +1068,8 @@ export function EventsMapPage() {
       )}
 
       {recognitionPreview && recognitionStatus && (
-        <div className="recognize-overlay" onClick={closeRecognitionModal}>
+        <div className="recognize-overlay elemento" onClick={closeRecognitionModal} data-maint-id="jreco1">
+      <span className="maint-tag">jreco1</span>
           <div className="recognize-modal" onClick={(e) => e.stopPropagation()}>
             <div className="recognize-modal-header">
               <h3>Confirmar reconhecimento</h3>

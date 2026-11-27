@@ -228,7 +228,8 @@ export function AdminContactsPage() {
               <input type="radio" checked={addMode === 'invite'} onChange={() => setAddMode('invite')} /> Convite (entrada manual)
             </label>
           </div>
-          <form className="form split" onSubmit={addContact}>
+          <form className="form split elemento" onSubmit={addContact} data-maint-id="ectat1">
+            <span className="maint-tag">ectat1</span>
             {addMode === 'user' ? (
               <>
                 <label className="crud-field-span-2">

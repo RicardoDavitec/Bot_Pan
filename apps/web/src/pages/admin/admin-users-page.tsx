@@ -464,7 +464,8 @@ export function AdminUsersPage() {
 
       <div className="card stack">
         <p className="card-title">Cadastro de novo usuário</p>
-        <form className="form crud-form" onSubmit={createUser}>
+        <form className="form crud-form elemento" onSubmit={createUser} data-maint-id="eusua1">
+          <span className="maint-tag">eusua1</span>
           <fieldset className="crud-form-section">
             <legend>Dados pessoais</legend>
             <div className="crud-form-grid">

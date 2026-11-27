@@ -99,9 +99,11 @@ export function SamuCruActions({ caps, variant = 'card', messagesOpen = true }: 
 
   return (
     <div
-      className={`samu-cru-actions${isColumn ? ' samu-cru-actions--column' : ''}`}
+      className={`samu-cru-actions elemento${isColumn ? ' samu-cru-actions--column' : ''}`}
       data-testid="samu-cru-actions"
+      data-maint-id="cacr1"
     >
+      <span className="maint-tag">cacr1</span>
       {!isColumn ? <p className="samu-cru-actions-title">Interação com SAMU</p> : null}
       <div className="samu-cru-actions-row">
         {isSamuFeatureOn(resolved, 'sos') && user?.service === 'BOTH' ? (

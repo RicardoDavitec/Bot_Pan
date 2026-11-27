@@ -304,6 +304,176 @@
       "codigo": "qalar1",
       "caminho": "apps/web/src/components/admin/emergency-alarm-banner.tsx",
       "descricao": "Faixa de alarme"
+    },
+    {
+      "codigo": "elogi1",
+      "caminho": "apps/web/src/pages/login-page.tsx",
+      "descricao": "Entrar"
+    },
+    {
+      "codigo": "esque1",
+      "caminho": "apps/web/src/pages/login-page.tsx",
+      "descricao": "Esqueci a senha"
+    },
+    {
+      "codigo": "ecada1",
+      "caminho": "apps/web/src/pages/signup-page.tsx",
+      "descricao": "Cadastro"
+    },
+    {
+      "codigo": "esenh1",
+      "caminho": "apps/web/src/pages/change-password-page.tsx",
+      "descricao": "Nova senha"
+    },
+    {
+      "codigo": "efale1",
+      "caminho": "apps/web/src/pages/public/feedback-page.tsx",
+      "descricao": "Fale conosco"
+    },
+    {
+      "codigo": "edado1",
+      "caminho": "apps/web/src/pages/pwa/pwa-settings-page.tsx",
+      "descricao": "Dados do aplicativo web"
+    },
+    {
+      "codigo": "esen2",
+      "caminho": "apps/web/src/pages/pwa/pwa-settings-page.tsx",
+      "descricao": "Senha do aplicativo web"
+    },
+    {
+      "codigo": "einvi1",
+      "caminho": "apps/web/src/pages/pwa/pwa-contacts-page.tsx",
+      "descricao": "Convite"
+    },
+    {
+      "codigo": "ecuid1",
+      "caminho": "apps/web/src/pages/admin/admin-caregivers-page.tsx",
+      "descricao": "Cuidador"
+    },
+    {
+      "codigo": "eusua1",
+      "caminho": "apps/web/src/pages/admin/admin-users-page.tsx",
+      "descricao": "Usuário"
+    },
+    {
+      "codigo": "ebusc1",
+      "caminho": "apps/web/src/pages/admin/admin-samu-chat-page.tsx",
+      "descricao": "Carregar conversa"
+    },
+    {
+      "codigo": "eenvi1",
+      "caminho": "apps/web/src/pages/admin/admin-samu-chat-page.tsx",
+      "descricao": "Enviar mensagem"
+    },
+    {
+      "codigo": "edist1",
+      "caminho": "apps/web/src/pages/admin/admin-distribution-page.tsx",
+      "descricao": "Envio de pacote"
+    },
+    {
+      "codigo": "ectat1",
+      "caminho": "apps/web/src/pages/admin/admin-contacts-page.tsx",
+      "descricao": "Contato"
+    },
+    {
+      "codigo": "eesta1",
+      "caminho": "apps/web/src/pages/admin/admin-stations-page.tsx",
+      "descricao": "Estação"
+    },
+    {
+      "codigo": "jreco1",
+      "caminho": "apps/web/src/pages/admin/events-map-page.tsx",
+      "descricao": "Reconhecimento no mapa"
+    },
+    {
+      "codigo": "musua1",
+      "caminho": "apps/web/src/pages/admin/events-map-page.tsx",
+      "descricao": "Detalhe do usuário"
+    },
+    {
+      "codigo": "magd1",
+      "caminho": "apps/web/src/pages/admin/admin-caregivers-page.tsx",
+      "descricao": "Agenda do cuidador"
+    },
+    {
+      "codigo": "mfech1",
+      "caminho": "apps/web/src/components/admin/operator-close-modal.tsx",
+      "descricao": "Fechamento pelo operador"
+    },
+    {
+      "codigo": "mpaci1",
+      "caminho": "apps/web/src/components/sigs/sigs-patient-search-modal.tsx",
+      "descricao": "Busca de paciente"
+    },
+    {
+      "codigo": "cabas1",
+      "caminho": "apps/web/src/components/pwa/pwa-tab-bar.tsx",
+      "descricao": "Barra de abas"
+    },
+    {
+      "codigo": "cmapa1",
+      "caminho": "apps/web/src/components/map/events-live-map.tsx",
+      "descricao": "Mapa"
+    },
+    {
+      "codigo": "cctrl1",
+      "caminho": "apps/web/src/components/map/events-map-controls.tsx",
+      "descricao": "Controles do mapa"
+    },
+    {
+      "codigo": "cpick1",
+      "caminho": "apps/web/src/components/map/station-map-picker.tsx",
+      "descricao": "Escolha de ponto"
+    },
+    {
+      "codigo": "cacr1",
+      "caminho": "apps/web/src/components/samu/samu-cru-actions.tsx",
+      "descricao": "Ações da central"
+    },
+    {
+      "codigo": "cchat1",
+      "caminho": "apps/web/src/components/samu/samu-cru-chat.tsx",
+      "descricao": "Conversa da central"
+    },
+    {
+      "codigo": "cajda1",
+      "caminho": "apps/web/src/components/ajuda-icone.tsx",
+      "descricao": "Ícone de ajuda"
+    },
+    {
+      "codigo": "cpush1",
+      "caminho": "apps/web/src/components/pwa/pwa-push-opt-in.tsx",
+      "descricao": "Aviso de notificação"
+    },
+    {
+      "codigo": "csafa1",
+      "caminho": "apps/web/src/components/pwa/pwa-safari-guide.tsx",
+      "descricao": "Guia do navegador"
+    },
+    {
+      "codigo": "ctog1",
+      "caminho": "apps/web/src/components/admin/contact-toggle.tsx",
+      "descricao": "Interruptor de contato"
+    },
+    {
+      "codigo": "cbusc1",
+      "caminho": "apps/web/src/components/admin/user-search-field.tsx",
+      "descricao": "Busca de usuário"
+    },
+    {
+      "codigo": "csaud1",
+      "caminho": "apps/web/src/components/admin/caregiver-health-users-field.tsx",
+      "descricao": "Vínculo de saúde"
+    },
+    {
+      "codigo": "cemba1",
+      "caminho": "apps/web/src/components/admin/samu-integration-badge.tsx",
+      "descricao": "Selo da central"
+    },
+    {
+      "codigo": "cfilt1",
+      "caminho": "apps/web/src/components/admin/composite-filter-fields.tsx",
+      "descricao": "Campos de filtro"
     }
   ]
 }

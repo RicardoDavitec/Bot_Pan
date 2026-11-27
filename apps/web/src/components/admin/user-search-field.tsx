@@ -119,7 +119,8 @@ export function UserSearchField({
   }
 
   return (
-    <div className={`user-search-field ${compact ? 'user-search-field-compact' : ''}`.trim()} ref={rootRef}>
+    <div className={`user-search-field elemento ${compact ? 'user-search-field-compact' : ''}`.trim()} data-maint-id="cbusc1" ref={rootRef}>
+      <span className="maint-tag">cbusc1</span>
       <div className="user-search-input-wrap">
         <input
           type="search"

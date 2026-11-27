@@ -45,7 +45,8 @@ export function PwaTabBar() {
   tabs.push({ to: '/pwa/configuracoes', label: 'Configurações' });
 
   return (
-    <nav className="pwa-tabbar" aria-label="Menu principal">
+    <nav className="pwa-tabbar elemento" aria-label="Menu principal" data-maint-id="cabas1">
+      <span className="maint-tag">cabas1</span>
       {tabs.map((tab) => (
         <NavLink
           key={tab.to}

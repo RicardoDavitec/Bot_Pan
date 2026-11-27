@@ -75,7 +75,8 @@ export function SigsPatientSearchModal({ open, onClose, onSelect, initialQuery =
   }
 
   return (
-    <div className="user-detail-overlay" role="dialog" aria-modal="true" onClick={onClose}>
+    <div className="user-detail-overlay elemento" role="dialog" aria-modal="true" onClick={onClose} data-maint-id="mpaci1">
+      <span className="maint-tag">mpaci1</span>
       <div className="user-detail-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 720 }}>
         <div className="recognize-modal-header">
           <h3>Busca SIGS — Consulta de Pacientes</h3>

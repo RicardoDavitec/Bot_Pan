@@ -130,7 +130,8 @@ export function PwaContactsPage() {
       {canInvite && (
         <div className="card">
           <h2>Convidar contato</h2>
-          <form onSubmit={(e) => void onInvite(e)} className="pwa-invite-form">
+          <form onSubmit={(e) => void onInvite(e)} className="pwa-invite-form elemento" data-maint-id="einvi1">
+            <span className="maint-tag">einvi1</span>
             <label>
               Nome
               <input required value={name} onChange={(ev) => setName(ev.target.value)} maxLength={120} />

@@ -52,7 +52,8 @@ export function AjudaIcone({
 
   const href = `/manuais/${item.manual}.html#${item.ancora}`;
   return (
-    <span className="ajuda-icone">
+    <span className="ajuda-icone elemento" data-maint-id="cajda1">
+      <span className="maint-tag">cajda1</span>
       <button
         type="button"
         aria-expanded={aberto}

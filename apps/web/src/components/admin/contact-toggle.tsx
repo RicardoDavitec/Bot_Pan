@@ -11,7 +11,8 @@ type Props = {
 export function ContactToggle({ role, checked, disabled, onChange }: Props) {
   const locked = role === 'CONTATO';
   return (
-    <label className="row small" title={locked ? 'Perfil Contato é sempre contato' : undefined}>
+    <label className="row small elemento" data-maint-id="ctog1" title={locked ? 'Perfil Contato é sempre contato' : undefined}>
+      <span className="maint-tag">ctog1</span>
       <input
         type="checkbox"
         checked={contactForRole(role, checked)}

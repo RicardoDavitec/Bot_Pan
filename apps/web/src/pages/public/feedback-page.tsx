@@ -43,7 +43,8 @@ export function FeedbackPage() {
       <p className="muted">Canal: {CANAL}</p>
       {notice && <div className="alert">{notice}</div>}
       {error && <div className="alert alert-error">{error}</div>}
-      <form onSubmit={(event) => void submit(event)}>
+      <form className="elemento" onSubmit={(event) => void submit(event)} data-maint-id="efale1">
+        <span className="maint-tag">efale1</span>
         <label>
           Assunto
           <select value={kind} onChange={(e) => setKind(e.target.value as 'correcao' | 'duvida')}>

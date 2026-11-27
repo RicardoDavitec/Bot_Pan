@@ -229,7 +229,8 @@ function CaregiverScheduleModal({
   const previewLines = formatSchedulePreviewLines(rowsToSchedulePayloadSafe(rows));
 
   return (
-    <div className="caregiver-schedule-overlay" onClick={onClose} role="presentation">
+    <div className="caregiver-schedule-overlay elemento" onClick={onClose} role="presentation" data-maint-id="magd1">
+      <span className="maint-tag">magd1</span>
       <div
         className="caregiver-schedule-modal"
         onClick={(event) => event.stopPropagation()}
@@ -554,7 +555,8 @@ export function AdminCaregiversPage() {
 
       <div className="card stack caregiver-form-card">
         <p className="card-title">Novo cuidador</p>
-        <form className="form crud-form" onSubmit={(e) => void createCaregiver(e)}>
+        <form className="form crud-form elemento" onSubmit={(e) => void createCaregiver(e)} data-maint-id="ecuid1">
+          <span className="maint-tag">ecuid1</span>
           <fieldset className="crud-form-section">
             <legend>Dados cadastrais</legend>
             <div className="crud-form-grid caregiver-form-grid">

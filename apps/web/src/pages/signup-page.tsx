@@ -95,7 +95,8 @@ export function SignupPage() {
       <p className="muted small">
         Acesso administrativo (painel de operação) é concedido separadamente por um Administrador Master.
       </p>
-      <form className="form" onSubmit={handleSubmit}>
+      <form className="form elemento" onSubmit={handleSubmit} data-maint-id="ecada1">
+        <span className="maint-tag">ecada1</span>
         <label>
           Nome completo
           <input

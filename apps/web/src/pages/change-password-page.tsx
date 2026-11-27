@@ -47,7 +47,8 @@ export function ChangePasswordPage() {
     <div className="public-card">
       <h2>Definir nova senha</h2>
       <p>Sua senha atual é temporária. Defina uma senha pessoal para continuar.</p>
-      <form className="form" onSubmit={handleSubmit}>
+      <form className="form elemento" onSubmit={handleSubmit} data-maint-id="esenh1">
+        <span className="maint-tag">esenh1</span>
         <label>
           Senha temporária
           <input

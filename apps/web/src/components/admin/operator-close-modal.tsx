@@ -102,7 +102,8 @@ export function OperatorCloseModal({
   const nameOf = (id: string) => state?.members.find((m) => m.userId === id)?.name ?? id;
 
   return (
-    <div className="recognize-overlay" onClick={busy ? undefined : onClose}>
+    <div className="recognize-overlay elemento" onClick={busy ? undefined : onClose} data-maint-id="mfech1">
+      <span className="maint-tag">mfech1</span>
       <div className="recognize-modal" style={{ maxWidth: 640 }} onClick={(e) => e.stopPropagation()}>
         <div className="recognize-modal-header">
           <h3>Encerrar evento pela central</h3>

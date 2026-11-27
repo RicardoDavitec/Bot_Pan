@@ -103,7 +103,8 @@ export function CompositeFilterFields({
   );
 
   return (
-    <form className={formClassName} onSubmit={handleSubmit}>
+    <form className={`${formClassName} elemento`} onSubmit={handleSubmit} data-maint-id="cfilt1">
+      <span className="maint-tag">cfilt1</span>
       {twoRowLayout ? (
         <>
           <div className="crud-composite-filter-row crud-composite-filter-row-primary">

@@ -329,7 +329,8 @@ export function AdminDistributionPage() {
 
       <div className="card">
         <h2>{tab === 'apk' ? 'Upload APK (distribuível)' : 'Upload AAB / IPA (backup de loja)'}</h2>
-        <form className="form distribution-upload-form" onSubmit={(e) => void handleUpload(e)}>
+        <form className="form distribution-upload-form elemento" onSubmit={(e) => void handleUpload(e)} data-maint-id="edist1">
+          <span className="maint-tag">edist1</span>
           <label className="distribution-field-file">
             Arquivo
             <input

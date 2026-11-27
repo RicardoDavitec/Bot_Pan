@@ -57,7 +57,8 @@ export function SamuCruChat({ attendanceId }: { attendanceId?: string | null }) 
   }
 
   return (
-    <div className="samu-cru-chat" data-testid="samu-cru-chat">
+    <div className="samu-cru-chat elemento" data-testid="samu-cru-chat" data-maint-id="cchat1">
+      <span className="maint-tag">cchat1</span>
       {error ? <p className="samu-cru-chat-hint">{error}</p> : null}
       <div ref={listRef} className="samu-cru-chat-list">
         {messages.map((m) => (

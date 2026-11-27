@@ -108,7 +108,8 @@ export function LoginPage() {
     <div className="public-card">
       <h2>Entrar</h2>
       <p>Safe Vida — area autenticada para usuarios e administradores.</p>
-      <form className="form" onSubmit={handleSubmit}>
+      <form className="form elemento" onSubmit={handleSubmit} data-maint-id="elogi1">
+        <span className="maint-tag">elogi1</span>
         <label>
           E-mail, CPF ou telefone
           <input
@@ -158,7 +159,8 @@ export function LoginPage() {
         </button>
       </form>
       {forgotOpen ? (
-        <form className="form" onSubmit={handleForgot}>
+        <form className="form elemento" onSubmit={handleForgot} data-maint-id="esque1">
+          <span className="maint-tag">esque1</span>
           <p className="muted small">
             {codeSent
               ? 'Digite o código de 6 dígitos recebido por SMS e a nova senha (mínimo 8 caracteres).'

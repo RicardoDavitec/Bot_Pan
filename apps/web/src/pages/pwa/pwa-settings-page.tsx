@@ -157,7 +157,8 @@ export function PwaSettingsPage() {
 
       <div className="card">
         <h2>Dados pessoais</h2>
-        <form className="pwa-invite-form" onSubmit={(e) => void onSaveProfile(e)}>
+        <form className="pwa-invite-form elemento" onSubmit={(e) => void onSaveProfile(e)} data-maint-id="edado1">
+          <span className="maint-tag">edado1</span>
           <label>
             Nome
             <input value={name} onChange={(ev) => setName(ev.target.value)} maxLength={120} required />
@@ -170,7 +171,8 @@ export function PwaSettingsPage() {
 
       <div className="card">
         <h2>Trocar senha</h2>
-        <form className="pwa-invite-form" onSubmit={(e) => void onChangePassword(e)}>
+        <form className="pwa-invite-form elemento" onSubmit={(e) => void onChangePassword(e)} data-maint-id="esen2">
+          <span className="maint-tag">esen2</span>
           <label>
             Senha atual
             <input

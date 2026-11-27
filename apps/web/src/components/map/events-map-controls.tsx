@@ -66,7 +66,8 @@ export function EventsMapControls({
         : 'Estações móveis: pânico + saúde';
 
   return (
-    <div className={`events-map-controls ${compact ? 'events-map-controls--compact' : ''}`}>
+    <div className={`events-map-controls elemento ${compact ? 'events-map-controls--compact' : ''}`} data-maint-id="cctrl1">
+      <span className="maint-tag">cctrl1</span>
       <div className="events-map-controls-group">
         <span className="events-map-controls-label">Trilhas</span>
         <ToggleChip

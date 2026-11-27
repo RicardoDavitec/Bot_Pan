@@ -37,9 +37,11 @@ export function SamuIntegrationBadge() {
 
   return (
     <span
-      className={`badge ${status === 'on' ? 'badge-active' : 'badge-pending'}`}
+      className={`badge elemento ${status === 'on' ? 'badge-active' : 'badge-pending'}`}
+      data-maint-id="cemba1"
       title="Integração Botão do Pânico – SAMU (fail-closed)"
     >
+      <span className="maint-tag">cemba1</span>
       SAMU: {status}
     </span>
   );

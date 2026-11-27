@@ -46,7 +46,8 @@ export function CaregiverHealthUsersField({
   }
 
   return (
-    <div className="caregiver-health-users stack">
+    <div className="caregiver-health-users stack elemento" data-maint-id="csaud1">
+      <span className="maint-tag">csaud1</span>
       <UserSearchField
         users={users.filter((user) => !selectedIds.includes(user.id))}
         selectedUserId=""

@@ -423,7 +423,8 @@ export function AdminStationsPage() {
     const longitude = parseCoord(draft.longitude) ?? null;
 
     return (
-      <form className="stack station-form" onSubmit={onSubmit}>
+      <form className="stack station-form elemento" onSubmit={onSubmit} data-maint-id="eesta1">
+        <span className="maint-tag">eesta1</span>
         <div className="crud-form-grid station-form-grid">
           <label>
             Nome
