@@ -12,6 +12,7 @@ function comCodigo(codigo: string, Pagina: React.ComponentType) {
     return (
       <div className="elemento" data-maint-id={codigo}>
         <Pagina />
+        <span className="maint-tag">{codigo}</span>
       </div>
     );
   }

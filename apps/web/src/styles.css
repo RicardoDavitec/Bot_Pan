@@ -3240,3 +3240,32 @@ tbody tr:last-child td { border-bottom: none; }
   line-height: 16px;
   font-weight: 700;
 }
+
+.elemento {
+  position: relative;
+}
+
+.maint-tag {
+  display: none;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font-size: 0.75rem;
+  z-index: 5;
+}
+
+body:has(#exibir-codigo-manutencao:checked) .maint-tag,
+body.exibir-codigos-manutencao .maint-tag {
+  display: block;
+}
+
+@media print {
+  .maint-tag {
+    display: none;
+  }
+
+  body:has(#exibir-codigo-manutencao:checked) .maint-tag,
+  body.exibir-codigos-manutencao .maint-tag {
+    display: block;
+  }
+}
