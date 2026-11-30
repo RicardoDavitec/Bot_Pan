@@ -57,7 +57,7 @@ Plano da migração: `05_progresso/legados/migracao_padrao_documentacao_12-10_11
 - [00_visao_geral](00_visao_geral/README.md)
 - [01_requisitos](01_requisitos/README.md)
 - [02_arquitetura](02_arquitetura/README.md)
-- [03_implementacao](03_implementacao/README.md) — compilação em [compilacao](03_implementacao/compilacao/README.md)
+- [03_implementacao](03_implementacao/README.md) — compilação em [compilacao](03_implementacao/compilacao/README.md); códigos de manutenção em [manutencao](03_implementacao/manutencao/README.md)
 - [04_operacao](04_operacao/README.md) — guias em [guias_rapidos](04_operacao/guias_rapidos/README.md)
 - [05_progresso](05_progresso/README.md)
 - [06_glpi](06_glpi/README.md)

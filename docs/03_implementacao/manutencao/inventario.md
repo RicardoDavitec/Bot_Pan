@@ -2,6 +2,8 @@
 
 Forma do código: `^[pqjmec][a-z]{2,4}[0-9]{1,2}$`.
 
+A ligação de cada código com o arquivo e a função do elemento está na [lista cruzada](lista-cruzada.md). O registro lido pelos scripts do kit permanece em `.glpi/manutencao/registro-codigos.json`.
+
 ## Painéis
 Telas com rota. O arquivo `admin-events-page.tsx` não tem rota e não entra.
 
