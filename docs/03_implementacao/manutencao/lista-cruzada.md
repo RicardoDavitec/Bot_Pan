@@ -77,6 +77,18 @@ Telas com rota. A coluna Arquivo é a página. A marca está sempre em `main.tsx
 | qbar1 | Barra lateral do mapa | [events-live-sidebar.tsx](../../../apps/web/src/components/sidebar/events-live-sidebar.tsx) | Lista os eventos ao lado do mapa. |
 | qcolu1 | Coluna da central no mapa | [events-live-samu-column.tsx](../../../apps/web/src/components/samu/events-live-samu-column.tsx) | Coluna da central ao lado do mapa ao vivo. |
 | qalar1 | Faixa de alarme | [emergency-alarm-banner.tsx](../../../apps/web/src/components/admin/emergency-alarm-banner.tsx) | Faixa do alarme de pânico ou de saúde em curso. |
+| qpend2 | Usuários pendentes na tela de usuários | [admin-users-page.tsx](../../../apps/web/src/pages/admin/admin-users-page.tsx) | Fila de aprovação dentro da tela de usuários. |
+| qgera1 | Gerenciar usuários | [admin-users-page.tsx](../../../apps/web/src/pages/admin/admin-users-page.tsx) | Lista para consultar e alterar usuários. |
+| qnovc1 | Novo cuidador | [admin-caregivers-page.tsx](../../../apps/web/src/pages/admin/admin-caregivers-page.tsx) | Cartão de inclusão de cuidador. |
+| qdado1 | Dados cadastrais do cuidador | [admin-caregivers-page.tsx](../../../apps/web/src/pages/admin/admin-caregivers-page.tsx) | Nome, contato e documentos do cuidador. |
+| qhora1 | Horários semanais do cuidador | [admin-caregivers-page.tsx](../../../apps/web/src/pages/admin/admin-caregivers-page.tsx) | Grade semanal no cadastro do cuidador. |
+| qgerc1 | Gerenciar cuidadores | [admin-caregivers-page.tsx](../../../apps/web/src/pages/admin/admin-caregivers-page.tsx) | Lista para consultar e alterar cuidadores. |
+| qdest1 | Destino atual do download | [app-download-page.tsx](../../../apps/web/src/pages/portal/app-download-page.tsx) | Escolhe APK Android ou versão no navegador. |
+| qapk1 | Versão recomendada do APK | [app-download-page.tsx](../../../apps/web/src/pages/portal/app-download-page.tsx) | Pacote Android indicado para instalação. |
+| qsobr2 | Título Sobre | [admin-about-page.tsx](../../../apps/web/src/pages/admin/admin-about-page.tsx) | Cabeçalho da tela Sobre. |
+| qpain1 | Cartão Painel web | [admin-about-page.tsx](../../../apps/web/src/pages/admin/admin-about-page.tsx) | Nome e versão do painel. |
+| qapli1 | Cartão Aplicativo | [admin-about-page.tsx](../../../apps/web/src/pages/admin/admin-about-page.tsx) | Nome e versão do aplicativo. |
+| qdocu1 | Documentos públicos | [admin-about-page.tsx](../../../apps/web/src/pages/admin/admin-about-page.tsx) | Links de políticas e sugestão de correção. |
 
 ## Janelas
 
@@ -131,6 +143,8 @@ Telas com rota. A coluna Arquivo é a página. A marca está sempre em `main.tsx
 | csaud1 | Vínculo de saúde | [caregiver-health-users-field.tsx](../../../apps/web/src/components/admin/caregiver-health-users-field.tsx) | Vincula usuários de saúde ao cuidador. |
 | cemba1 | Selo da central | [samu-integration-badge.tsx](../../../apps/web/src/components/admin/samu-integration-badge.tsx) | Mostra se a integração SAMU está ligada, sem dado pessoal. |
 | cfilt1 | Campos de filtro | [composite-filter-fields.tsx](../../../apps/web/src/components/admin/composite-filter-fields.tsx) | Campos da busca e o envio do filtro. |
+| cpani1 | CHAT Portal do Pânico | [events-live-samu-column.tsx](../../../apps/web/src/components/samu/events-live-samu-column.tsx) | Sala do Portal do Pânico na coluna de eventos. |
+| cpsam1 | CHAT Portal SAMU | [events-live-samu-column.tsx](../../../apps/web/src/components/samu/events-live-samu-column.tsx) | Sala do Portal SAMU na coluna de eventos. |
 
 ## Aplicativo móvel
 

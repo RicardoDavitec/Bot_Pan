@@ -127,7 +127,8 @@ export function AppDownloadPage() {
         </p>
       </header>
 
-      <div className="card portal-install-switch" role="group" aria-label="Escolher forma de instalação">
+      <div className="card portal-install-switch elemento" role="group" aria-label="Escolher forma de instalação" data-maint-id="qdest1">
+        <span className="maint-tag">qdest1</span>
         <p className="muted">
           Destino atual: <strong>{showApk ? 'APK Android' : 'PWA (navegador)'}</strong>
         </p>
@@ -182,7 +183,8 @@ export function AppDownloadPage() {
           )}
 
           {recommended && (
-            <div className="card">
+            <div className="card elemento" data-maint-id="qapk1">
+              <span className="maint-tag">qapk1</span>
               <h2>Versão recomendada (APK)</h2>
               <dl className="release-meta">
                 <div>

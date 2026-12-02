@@ -69,17 +69,24 @@ export function AdminSamuChatPage() {
   return (
     <>
       <div className="page-header">
-        <h2>Chat SAMU (CRU) <AjudaIcone id="operador-salas" capability="samu" /></h2>
+        <h2>Chat SAMU (CRU) <AjudaIcone id="operador-chat-samu" capability="samu" /></h2>
       </div>
       <div className="card stack">
         <p className="muted">
-          Informe o <code>attendanceId</code> retornado no SOS. Mensagens vão para a mesa TARM (RN-INT-05).
+          Esta tela não cadastra pessoas. Ela abre a conversa com a mesa do SAMU sobre um atendimento
+          que o pedido de emergência já criou. Informe o identificador desse atendimento para ver as
+          mensagens e responder.
         </p>
         <form className="form inline-form elemento" onSubmit={onLoad} data-maint-id="ebusc1">
           <span className="maint-tag">ebusc1</span>
           <label>
-            attendanceId
-            <input value={attendanceId} onChange={(e) => setAttendanceId(e.target.value)} required />
+            Identificador do atendimento
+            <input
+              value={attendanceId}
+              onChange={(e) => setAttendanceId(e.target.value)}
+              placeholder="Identificador devolvido no pedido de emergência"
+              required
+            />
           </label>
           <button type="submit" className="btn btn-primary" disabled={busy}>
             Carregar

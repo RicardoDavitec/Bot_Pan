@@ -639,7 +639,8 @@ export function AdminUsersPage() {
         </form>
       </div>
 
-      <div className="card stack mt-16">
+      <div className="card stack mt-16 elemento" data-maint-id="qpend2">
+        <span className="maint-tag">qpend2</span>
         <div className="toolbar wrap">
           <p className="card-title">Usuários pendentes de aprovação (submenu Cadastro)</p>
           <span className="muted small">Pendentes atuais: {pendingUsers.length}</span>
@@ -760,7 +761,8 @@ export function AdminUsersPage() {
         </CrudTableWrap>
       </div>
 
-      <div className="card stack mt-16">
+      <div className="card stack mt-16 elemento" data-maint-id="qgera1">
+        <span className="maint-tag">qgera1</span>
         <p className="card-title">Gerenciar usuários</p>
 
         <CrudFilterBox

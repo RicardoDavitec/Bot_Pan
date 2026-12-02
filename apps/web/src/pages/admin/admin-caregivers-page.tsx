@@ -553,12 +553,14 @@ export function AdminCaregiversPage() {
       {error && <div className="alert alert-error">{error}</div>}
       {message && <div className="alert alert-ok">{message}</div>}
 
-      <div className="card stack caregiver-form-card">
+      <div className="card stack caregiver-form-card elemento" data-maint-id="qnovc1">
+        <span className="maint-tag">qnovc1</span>
         <p className="card-title">Novo cuidador</p>
         <form className="form crud-form elemento" onSubmit={(e) => void createCaregiver(e)} data-maint-id="ecuid1">
           <span className="maint-tag">ecuid1</span>
-          <fieldset className="crud-form-section">
+          <fieldset className="crud-form-section elemento" data-maint-id="qdado1">
             <legend>Dados cadastrais</legend>
+            <span className="maint-tag">qdado1</span>
             <div className="crud-form-grid caregiver-form-grid">
               <label className="crud-field-span-2">
                 Nome
@@ -631,8 +633,9 @@ export function AdminCaregiversPage() {
             />
           </fieldset>
 
-          <fieldset className="crud-form-section">
+          <fieldset className="crud-form-section elemento" data-maint-id="qhora1">
             <legend>Horários semanais</legend>
+            <span className="maint-tag">qhora1</span>
             <CaregiverScheduleEditor rows={newSchedules} onChange={setNewSchedules} disabled={saving === 'create'} />
           </fieldset>
 
@@ -644,7 +647,8 @@ export function AdminCaregiversPage() {
         </form>
       </div>
 
-      <div className="card stack caregiver-manage-card">
+      <div className="card stack caregiver-manage-card elemento" data-maint-id="qgerc1">
+        <span className="maint-tag">qgerc1</span>
         <p className="card-title">Gerenciar cuidadores</p>
 
         <CrudFilterBox title="Filtros">

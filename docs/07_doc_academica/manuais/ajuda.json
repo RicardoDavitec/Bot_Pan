@@ -58,6 +58,14 @@
       "nivel_minimo": "N3"
     },
     {
+      "id": "operador-chat-samu",
+      "texto": "Abre a conversa do atendimento já criado com a mesa do SAMU. Não cadastra pessoa.",
+      "perfil": "OPERADOR",
+      "manual": "operador",
+      "ancora": "ajuda-operador-chat-samu",
+      "nivel_minimo": "N4"
+    },
+    {
       "id": "operador-fila",
       "texto": "A fila se chama EVENTOS. Camuflagem aparece marcada para a central. Não ligue para o celular da pessoa.",
       "perfil": "OPERADOR",

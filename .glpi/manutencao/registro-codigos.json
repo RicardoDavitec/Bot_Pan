@@ -321,6 +321,76 @@
       "descricao": "Faixa de alarme"
     },
     {
+      "codigo": "cpani1",
+      "caminho": "apps/web/src/components/samu/events-live-samu-column.tsx",
+      "descricao": "CHAT Portal do Pânico"
+    },
+    {
+      "codigo": "cpsam1",
+      "caminho": "apps/web/src/components/samu/events-live-samu-column.tsx",
+      "descricao": "CHAT Portal SAMU"
+    },
+    {
+      "codigo": "qpend2",
+      "caminho": "apps/web/src/pages/admin/admin-users-page.tsx",
+      "descricao": "Usuários pendentes na tela de usuários"
+    },
+    {
+      "codigo": "qgera1",
+      "caminho": "apps/web/src/pages/admin/admin-users-page.tsx",
+      "descricao": "Gerenciar usuários"
+    },
+    {
+      "codigo": "qnovc1",
+      "caminho": "apps/web/src/pages/admin/admin-caregivers-page.tsx",
+      "descricao": "Novo cuidador"
+    },
+    {
+      "codigo": "qdado1",
+      "caminho": "apps/web/src/pages/admin/admin-caregivers-page.tsx",
+      "descricao": "Dados cadastrais do cuidador"
+    },
+    {
+      "codigo": "qhora1",
+      "caminho": "apps/web/src/pages/admin/admin-caregivers-page.tsx",
+      "descricao": "Horários semanais do cuidador"
+    },
+    {
+      "codigo": "qgerc1",
+      "caminho": "apps/web/src/pages/admin/admin-caregivers-page.tsx",
+      "descricao": "Gerenciar cuidadores"
+    },
+    {
+      "codigo": "qdest1",
+      "caminho": "apps/web/src/pages/portal/app-download-page.tsx",
+      "descricao": "Destino atual do download"
+    },
+    {
+      "codigo": "qapk1",
+      "caminho": "apps/web/src/pages/portal/app-download-page.tsx",
+      "descricao": "Versão recomendada do APK"
+    },
+    {
+      "codigo": "qsobr2",
+      "caminho": "apps/web/src/pages/admin/admin-about-page.tsx",
+      "descricao": "Título Sobre"
+    },
+    {
+      "codigo": "qpain1",
+      "caminho": "apps/web/src/pages/admin/admin-about-page.tsx",
+      "descricao": "Cartão Painel web"
+    },
+    {
+      "codigo": "qapli1",
+      "caminho": "apps/web/src/pages/admin/admin-about-page.tsx",
+      "descricao": "Cartão Aplicativo"
+    },
+    {
+      "codigo": "qdocu1",
+      "caminho": "apps/web/src/pages/admin/admin-about-page.tsx",
+      "descricao": "Documentos públicos"
+    },
+    {
       "codigo": "elogi1",
       "caminho": "apps/web/src/pages/login-page.tsx",
       "descricao": "Entrar"

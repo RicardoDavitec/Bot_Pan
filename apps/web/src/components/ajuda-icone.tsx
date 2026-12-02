@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
 import { useCoverageCapabilities } from '../hooks/use-coverage-capabilities';
 import type { CoverageCapabilitiesFlags } from '../lib/coverage-capabilities';
@@ -50,10 +51,12 @@ export function AjudaIcone({
     if (!flags[capability]) return null;
   }
 
-  const href = `/manuais/${item.manual}.html#${item.ancora}`;
+  const href = item.manual === 'operador'
+    ? `/admin/ajuda#${item.ancora}`
+    : `/manuais/${item.manual}.html#${item.ancora}`;
+  const linkInterno = href.startsWith('/admin');
   return (
     <span className="ajuda-icone elemento" data-maint-id="cajda1">
-      <span className="maint-tag">cajda1</span>
       <button
         type="button"
         aria-expanded={aberto}
@@ -63,14 +66,14 @@ export function AjudaIcone({
         onKeyDown={(event) => {
           if (event.key === 'Escape') setAberto(false);
         }}
-        style={{ minWidth: 32, minHeight: 32 }}
       >
         ?
       </button>
+      <span className="maint-tag">cajda1</span>
       {aberto ? (
         <span id={painelId} role="note">
           {textoPlano(item.texto)}{' '}
-          <a href={href}>Saiba mais</a>
+          {linkInterno ? <Link to={href}>Saiba mais</Link> : <a href={href}>Saiba mais</a>}
         </span>
       ) : null}
     </span>

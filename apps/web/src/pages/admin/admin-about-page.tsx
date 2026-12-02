@@ -3,12 +3,15 @@ import { CREDITS, MOBILE_APP, WEB_PANEL } from '../../lib/about';
 function Facts({
   title,
   rows,
+  codigo,
 }: {
   title: string;
   rows: { label: string; value: string }[];
+  codigo: string;
 }) {
   return (
-    <section className="card" style={{ marginBottom: 16 }}>
+    <section className="card elemento" style={{ marginBottom: 16 }} data-maint-id={codigo}>
+      <span className="maint-tag">{codigo}</span>
       <h2 style={{ marginTop: 0 }}>{title}</h2>
       <dl>
         {rows.map((row) => (
@@ -25,8 +28,12 @@ function Facts({
 export function AdminAboutPage() {
   return (
     <div>
-      <h1>Sobre</h1>
+      <div className="elemento" data-maint-id="qsobr2">
+        <span className="maint-tag">qsobr2</span>
+        <h1>Sobre</h1>
+      </div>
       <Facts
+        codigo="qpain1"
         title="Painel web"
         rows={[
           { label: 'Nome', value: WEB_PANEL.name },
@@ -37,6 +44,7 @@ export function AdminAboutPage() {
         ]}
       />
       <Facts
+        codigo="qapli1"
         title="Aplicativo"
         rows={[
           { label: 'Nome', value: MOBILE_APP.name },
@@ -45,7 +53,8 @@ export function AdminAboutPage() {
           { label: 'Descrição', value: MOBILE_APP.description },
         ]}
       />
-      <section className="card" style={{ marginBottom: 16 }}>
+      <section className="card elemento" style={{ marginBottom: 16 }} data-maint-id="qdocu1">
+        <span className="maint-tag">qdocu1</span>
         <h2 style={{ marginTop: 0 }}>Documentos Públicos</h2>
         <p>
           <a href="/politicas/" target="_blank" rel="noreferrer">

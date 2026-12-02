@@ -83,7 +83,8 @@ export function EventsLiveSamuColumn({
             <h3>{COLUMN_LABEL}</h3>
           </div>
           <div className="events-live-samu-col-body">
-            <section className="events-live-chat-area">
+            <section className="events-live-chat-area elemento" data-maint-id="cpani1">
+              <span className="maint-tag">cpani1</span>
               <button type="button" className="events-live-chat-toggle" onClick={() => setPanicOpen((open) => !open)}>
                 CHAT — Portal do Pânico
               </button>
@@ -112,7 +113,8 @@ export function EventsLiveSamuColumn({
                 )
               ) : null}
             </section>
-            <section className="events-live-chat-area">
+            <section className="events-live-chat-area elemento" data-maint-id="cpsam1">
+              <span className="maint-tag">cpsam1</span>
               <button type="button" className="events-live-chat-toggle" onClick={() => setSamuOpen((open) => !open)}>
                 CHAT — Portal SAMU
               </button>

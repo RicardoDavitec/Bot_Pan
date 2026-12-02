@@ -28,7 +28,7 @@ export function UserSearchField({
   onSearchUsers,
   disabled = false,
   placeholder = 'Digite nome ou email do titular...',
-  hint = 'Enter ou Tab confirma a primeira correspondencia e carrega os contatos.',
+  hint = 'Enter ou Tab confirma a primeira correspondência e carrega os contatos.',
   compact = false,
 }: UserSearchFieldProps) {
   const rootRef = useRef<HTMLDivElement>(null);

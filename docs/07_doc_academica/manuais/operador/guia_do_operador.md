@@ -134,7 +134,11 @@ Não responda ao usuário pelo SMS. Resposta por SMS ainda não existe.
 
 O Admin Master define, em Configurações, o prazo de escalonamento do pânico e o da emergência médica, em segundos. Também liga ou desliga **Importar dados cadastrais do sistema SIGS**. Isso é o cadastro da saúde, não o chat do SAMU.
 
-O caminho do SAMU no painel é o menu **Chat SAMU**, no nível N4 com a integração ligada.
+O caminho do SAMU no painel é o menu **Chat SAMU**, no nível N4 com a integração ligada. Essa tela não cadastra pessoa: ela abre a conversa que o pedido de emergência já criou com a mesa do SAMU. O operador informa o identificador do atendimento, lê o histórico e responde por ali.
+
+<!-- ajuda: operador-chat-samu nivel=N4 -->
+Abre a conversa do atendimento já criado com a mesa do SAMU. Não cadastra pessoa.
+<!-- /ajuda -->
 
 ## 6. Contas, estações, releases e auditoria
 

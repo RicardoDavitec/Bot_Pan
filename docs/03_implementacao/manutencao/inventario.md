@@ -77,6 +77,18 @@ Telas com rota. O arquivo `admin-events-page.tsx` não tem rota e não entra.
 | qbar1 | Barra lateral do mapa |
 | qcolu1 | Coluna da central no mapa |
 | qalar1 | Faixa de alarme |
+| qpend2 | Usuários pendentes na tela de usuários |
+| qgera1 | Gerenciar usuários |
+| qnovc1 | Novo cuidador |
+| qdado1 | Dados cadastrais do cuidador |
+| qhora1 | Horários semanais do cuidador |
+| qgerc1 | Gerenciar cuidadores |
+| qdest1 | Destino atual do download |
+| qapk1 | Versão recomendada do APK |
+| qsobr2 | Título Sobre |
+| qpain1 | Cartão Painel web |
+| qapli1 | Cartão Aplicativo |
+| qdocu1 | Documentos públicos |
 
 ## Janelas
 | Código | Elemento |
@@ -127,6 +139,8 @@ Telas com rota. O arquivo `admin-events-page.tsx` não tem rota e não entra.
 | csaud1 | Vínculo de saúde |
 | cemba1 | Selo da central |
 | cfilt1 | Campos de filtro |
+| cpani1 | CHAT Portal do Pânico |
+| cpsam1 | CHAT Portal SAMU |
 
 ## Aplicativo móvel
 Telas de abas, para o teste de layout.
