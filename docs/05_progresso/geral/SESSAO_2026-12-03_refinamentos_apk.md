@@ -14,8 +14,9 @@ Linha 13 concorrente: plano dos refinamentos do APK, kit de manutencao no reposi
 
 ## Problemas
 
-- `tsc` do aplicativo ainda acusa `buscar-cuidador.tsx` e `evento-salas.tsx`. Nao vieram deste ciclo.
-- O APK nao foi gerado nem instalado nesta estacao.
+- `tsc` dos arquivos deste ciclo passou. Restam erros antigos em `buscar-cuidador.tsx` e `evento-salas.tsx`.
+- A variante `paralelo` foi recusada pelo proprio script: o `google-services.json` e da variante VitaGuard.
+- APK gerado: `releases/mobile/apk/bot_pan_vitaguard_v2.30_vc70_03-12-26_12-28.apk`. A instalacao no aparelho fica com a pessoa.
 
 ## Decisoes
 
@@ -26,6 +27,6 @@ Linha 13 concorrente: plano dos refinamentos do APK, kit de manutencao no reposi
 
 ## Proximas acoes
 
-- Gerar o APK e instalar pelo PowerShell (`adb`). Roteiro no anexo F2.
+- Instalar o APK no aparelho e seguir o roteiro do anexo.
 - Conferir no aparelho os titulos, os dois filtros e as tres caixas de Pessoas.
 - L1 F1.S1.P10 da auditoria continua aberto, fora desta linha.
