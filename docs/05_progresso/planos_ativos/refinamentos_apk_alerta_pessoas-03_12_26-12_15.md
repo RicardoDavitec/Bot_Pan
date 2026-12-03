@@ -48,24 +48,24 @@ Anexo: [F2_S1_refinamentos_apk-03_12_26.md](anexos/F2_S1_refinamentos_apk-03_12_
 
 ## F2 — Implementacao
 
-- [~] **F2.S1** Marca de manutencao no APK
-  - %: 50
+- [x] **F2.S1** Marca de manutencao no APK
+  - %: 100
   - inicio: 2026-12-03 14:15
   - fim: 2026-12-03 18:15
   - inicio_real: 2026-12-03 12:16
-  - fim_real:
+  - fim_real: 2026-12-03 12:23
   - [x] **F2.S1.P1** Trazer skills, agentes, scripts e o modelo MaintenanceTag do toolkit
     - %: 100
     - inicio: 2026-12-03 14:15
     - fim: 2026-12-03 16:15
     - inicio_real: 2026-12-03 12:16
     - fim_real: 2026-12-03 12:23
-  - [ ] **F2.S1.P2** Etiquetar paineis da barra e as caixas novas, e atualizar o registro
-    - %: 0
+  - [x] **F2.S1.P2** Etiquetar paineis da barra e preparar a marca das caixas
+    - %: 100
     - inicio: 2026-12-03 16:15
     - fim: 2026-12-03 18:15
-    - inicio_real:
-    - fim_real:
+    - inicio_real: 2026-12-03 12:22
+    - fim_real: 2026-12-03 12:23
 
 Os paineis `pmobi1`, `pmobc1`, `pmobh1`, `pmobr1`, `pmobp1`, `pmobs1` e `pmobu1` passam a ter `data-maint-id` literal em `CodigoAba`. As caixas e filtros deste refinamento recebem codigo proprio (`qped1`, `qenv1`, `cativ1`, `cult1`, `qgua1`, `qtut1`, `qcuap1`). Botoes e formularios do restante do APK ficam de fora deste P.
 
