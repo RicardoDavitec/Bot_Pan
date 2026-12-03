@@ -15,6 +15,7 @@ import { auth, caregivers, setToken, type CaregiverProfile } from '@/lib/api';
 import { clearStorage } from '@/lib/storage';
 import { clearDeviceSigninToken } from '@/lib/device-signin';
 import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 import { AboutSystem } from '@/components/AboutSystem';
 import {
   fetchCoverageCapabilities,
@@ -23,6 +24,7 @@ import {
 } from '@/lib/coverage-capabilities';
 
 export default function CaregiverProfileScreen() {
+  const marca = useMarcaManutencao();
   const router = useRouter();
   const [profile, setProfile] = useState<CaregiverProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -87,9 +89,15 @@ export default function CaregiverProfileScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <Elemento className="elemento elemento-painel" data-maint-id="pcupr1">
+        <span className="maint-tag" style={marca.estilo}>pcupr1</span>
+      </Elemento>
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmcpr1">
+          <span className="maint-tag" style={marca.estilo}>qmcpr1</span>
+        </Elemento>
         <Text style={styles.sectionTitle}>Perfil de cuidador</Text>
         <Text style={styles.label}>Nome</Text>
         <Text style={styles.value}>{profile?.name ?? '—'}</Text>
@@ -109,6 +117,9 @@ export default function CaregiverProfileScreen() {
 
       {roomPrefsEditable && roomToolOpen ? (
         <View style={styles.card}>
+          <Elemento className="elemento" data-maint-id="qmcpf1">
+            <span className="maint-tag" style={marca.estilo}>qmcpf1</span>
+          </Elemento>
           <Text style={styles.sectionTitle}>Preferências</Text>
           <View style={styles.prefRow}>
             <Text style={styles.value}>Permitir MINHA inclusão/participação na Sala de comunicação</Text>
@@ -136,6 +147,9 @@ export default function CaregiverProfileScreen() {
       <AboutSystem />
 
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmcct1">
+          <span className="maint-tag" style={marca.estilo}>qmcct1</span>
+        </Elemento>
         <Text style={styles.sectionTitle}>Conta</Text>
         <TouchableOpacity style={styles.actionRow} onPress={() => router.push('/change-password')}>
           <Ionicons name="key-outline" size={20} color={colors.primary} />

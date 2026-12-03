@@ -18,6 +18,7 @@ import { auth, setToken, devices } from '@/lib/api';
 import { setStoredToken, setStoredRefreshToken, setStoredUser } from '@/lib/storage';
 import { registerPushTokenIfPossible } from '@/lib/push-notifications';
 import { bootstrapEmergencyNotifications } from '@/lib/panic-notification';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 import { markUserAsAlertRecipient } from '@/lib/alert-poll-policy';
 import { isContatoOnly, isCuidador, resolvePostAuthRoute } from '@/lib/user-profile';
 import {
@@ -33,6 +34,7 @@ import { getDisguiseMode, getHealthModeEnabled, getHealthRiskProfile } from '@/l
 import { fetchCoverageCapabilities } from '@/lib/coverage-capabilities';
 
 export default function LoginScreen() {
+  const marca = useMarcaManutencao();
   const router = useRouter();
   const params = useLocalSearchParams<{ email?: string; notice?: string }>();
   const [email, setEmail] = useState('');
@@ -162,6 +164,9 @@ export default function LoginScreen() {
         automaticallyAdjustKeyboardInsets
         showsVerticalScrollIndicator={false}
       >
+        <Elemento className="elemento elemento-painel" data-maint-id="plogm1">
+          <span className="maint-tag" style={marca.estilo}>plogm1</span>
+        </Elemento>
         <View style={styles.logoContainer}>
           <Image
             source={require('../assets/logo-prefeitura-franca.png')}
@@ -174,6 +179,9 @@ export default function LoginScreen() {
         <Text style={styles.subtitle}>Entre com sua conta para acessar o atendimento</Text>
 
         <View style={styles.card}>
+          <Elemento className="elemento" data-maint-id="qmlog1">
+            <span className="maint-tag" style={marca.estilo}>qmlog1</span>
+          </Elemento>
           {notice ? <Text style={styles.notice}>{notice}</Text> : null}
           {error ? <Text style={styles.error}>{error}</Text> : null}
           <AppTextInput

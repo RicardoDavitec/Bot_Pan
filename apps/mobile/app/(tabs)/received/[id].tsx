@@ -12,8 +12,10 @@ import {
   receivedStatusColor,
 } from '@/lib/received-alert';
 import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 export default function ReceivedDetailScreen() {
+  const marca = useMarcaManutencao();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const normalizedId = Array.isArray(id) ? id[0] : id;
@@ -175,6 +177,9 @@ export default function ReceivedDetailScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+      <Elemento className="elemento elemento-painel" data-maint-id="precd1">
+        <span className="maint-tag" style={marca.estilo}>precd1</span>
+      </Elemento>
       {mapThumbUrl ? (
         <TouchableOpacity onPress={() => Linking.openURL(mapUrl)} activeOpacity={0.85} style={styles.mapWrap}>
           <Image source={{ uri: mapThumbUrl }} style={styles.mapImage} resizeMode="cover" />
@@ -279,6 +284,9 @@ export default function ReceivedDetailScreen() {
         ) : null}
         {coContacts.length > 0 ? (
           <View style={styles.coContactsSection}>
+            <Elemento className="elemento" data-maint-id="qmout1">
+              <span className="maint-tag" style={marca.estilo}>qmout1</span>
+            </Elemento>
             <Text style={styles.coContactsTitle}>Outros contatos de emergencia</Text>
             <Text style={styles.coContactsHint}>
               Outras pessoas que tambem sao contato de {event.user?.name ?? 'esta pessoa'}.

@@ -6,8 +6,10 @@ import { Audio } from 'expo-av';
 import { authenticatedAudioSource, panicEvents, type PanicEventReceived, type NotificationStatusItem } from '@/lib/api';
 import { deliveryLine } from '@/lib/delivery-status';
 import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 export default function HistoryDetailScreen() {
+  const marca = useMarcaManutencao();
   const params = useLocalSearchParams();
   const id = typeof params.id === 'string' ? params.id : undefined;
   const router = useRouter();
@@ -109,7 +111,13 @@ export default function HistoryDetailScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: spacing.xl }}>
+      <Elemento className="elemento elemento-painel" data-maint-id="phisd1">
+        <span className="maint-tag" style={marca.estilo}>phisd1</span>
+      </Elemento>
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmhdc1">
+          <span className="maint-tag" style={marca.estilo}>qmhdc1</span>
+        </Elemento>
         <Text style={styles.title}>Detalhes do chamado</Text>
         <TouchableOpacity
           style={styles.audioButton}
@@ -134,6 +142,9 @@ export default function HistoryDetailScreen() {
       </View>
 
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmhnt1">
+          <span className="maint-tag" style={marca.estilo}>qmhnt1</span>
+        </Elemento>
         <Text style={styles.sectionTitle}>Notificações para contatos</Text>
         {statusList.length === 0 ? (
           <Text style={styles.meta}>Nenhum contato cadastrado para este chamado.</Text>

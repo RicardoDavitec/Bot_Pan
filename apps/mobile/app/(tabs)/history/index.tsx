@@ -5,8 +5,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { panicEvents, type PanicEventReceived } from '@/lib/api';
 import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
 import { AjudaIcone } from '@/components/AjudaIcone';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 export default function HistoryScreen() {
+  const marca = useMarcaManutencao();
   const router = useRouter();
   const [events, setEvents] = useState<PanicEventReceived[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,6 +39,9 @@ export default function HistoryScreen() {
   if (loading) {
     return (
       <View style={styles.centered}>
+        <Elemento className="elemento elemento-painel" data-maint-id="pmobh1">
+          <span className="maint-tag" style={marca.estilo}>pmobh1</span>
+        </Elemento>
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
@@ -44,6 +49,9 @@ export default function HistoryScreen() {
 
   return (
     <View style={styles.container}>
+      <Elemento className="elemento elemento-painel" data-maint-id="pmobh1">
+        <span className="maint-tag" style={marca.estilo}>pmobh1</span>
+      </Elemento>
       <AjudaIcone id="titular-avisado" />
       {!!error && <Text style={styles.error}>{error}</Text>}
       <FlatList
@@ -67,13 +75,11 @@ export default function HistoryScreen() {
           return (
             <TouchableOpacity
               style={styles.card}
-              onPress={() =>
-                router.push({
-                  pathname: '/(tabs)/history/[id]',
-                  params: { id: item.id },
-                })
-              }
+              onPress={() => router.push(`/(tabs)/history/${item.id}`)}
             >
+              <Elemento className="elemento" data-maint-id="qmhst1">
+                <span className="maint-tag" style={marca.estilo}>qmhst1</span>
+              </Elemento>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.xs }}>
                 <Text style={styles.cardTitle}>{item.status === 'OPEN' ? 'Chamado aberto' : 'Chamado encerrado'}</Text>
                 <View

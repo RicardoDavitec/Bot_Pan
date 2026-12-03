@@ -148,7 +148,7 @@ Telas com rota. A coluna Arquivo é a página. A marca está sempre em `main.tsx
 
 ## Aplicativo móvel
 
-A etiqueta de painel fica em [`CodigoAba.tsx`](../../../apps/mobile/components/CodigoAba.tsx), no canto inferior esquerdo, com `data-maint-id` literal. As caixas deste refinamento têm código próprio no arquivo da tela.
+A etiqueta fica no conteúdo da tela, no topo do painel, da caixa ou da janela. O interruptor de Configurações liga e desliga a exibição. A lista completa dos códigos do aplicativo está no registro `.glpi/manutencao/registro-codigos.json`, com o caminho de cada arquivo.
 
 | Código | Elemento | Arquivo | Função |
 |---|---|---|---|

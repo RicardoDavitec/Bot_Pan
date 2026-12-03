@@ -14,6 +14,7 @@ import { AppTextInput } from '@/components/AppTextInput';
 import { caregivers } from '@/lib/api';
 import { CAREGIVER_WEEK_DAYS } from '@/lib/caregiver-schedule-display';
 import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 type WindowDraft = { key: string; dayOfWeek: number; start: string; end: string };
 type Match = {
@@ -37,6 +38,7 @@ function parseOptionalTime(value: string): number | undefined {
 }
 
 export default function BuscarCuidadorScreen() {
+  const marca = useMarcaManutencao();
   const router = useRouter();
   const [titulars, setTitulars] = useState<{ id: string; name: string }[]>([]);
   const [titularId, setTitularId] = useState<string | undefined>();
@@ -123,9 +125,15 @@ export default function BuscarCuidadorScreen() {
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
     >
+      <Elemento className="elemento elemento-painel" data-maint-id="pbusm1">
+        <span className="maint-tag" style={marca.estilo}>pbusm1</span>
+      </Elemento>
       {!ready ? <ActivityIndicator color={colors.primary} /> : null}
       {titulars.length > 1 ? (
         <View style={styles.card}>
+          <Elemento className="elemento" data-maint-id="qmbu1">
+            <span className="maint-tag" style={marca.estilo}>qmbu1</span>
+          </Elemento>
           <Text style={styles.label}>Titular</Text>
           <View style={styles.chipRow}>
             {titulars.map((titular) => (
@@ -146,6 +154,9 @@ export default function BuscarCuidadorScreen() {
 
       {windows.map((window, index) => (
         <View key={window.key} style={styles.card}>
+          <Elemento className="elemento" data-maint-id="qmbu2">
+            <span className="maint-tag" style={marca.estilo}>qmbu2</span>
+          </Elemento>
           <Text style={styles.label}>Dia {index + 1}</Text>
           <View style={styles.chipRow}>
             {CAREGIVER_WEEK_DAYS.map((day) => (

@@ -381,6 +381,9 @@ export default function ContactsScreen() {
           />
         }
       >
+        <Elemento className="elemento elemento-painel" data-maint-id="pmobc1">
+          <span className="maint-tag" style={marca.estilo}>pmobc1</span>
+        </Elemento>
         <AjudaIcone id="titular-o-que-faz" />
         <Elemento className="elemento" data-maint-id="qgua1">
           <span className="maint-tag" style={marca.estilo}>qgua1</span>
@@ -448,6 +451,9 @@ export default function ContactsScreen() {
                 {error ? <Text style={styles.error}>{error}</Text> : null}
                 {list.map((item) => (
                   <View key={item.id} style={styles.card}>
+                    <Elemento className="elemento" data-maint-id="qmctt1">
+                      <span className="maint-tag" style={marca.estilo}>qmctt1</span>
+                    </Elemento>
                     <Text style={styles.cardName}>{item.name}</Text>
                     <Text style={[styles.cardDetail, item.status === 'ATIVO' ? styles.statusActive : styles.statusPending]}>
                       {statusLabel(item)}
@@ -533,6 +539,9 @@ export default function ContactsScreen() {
       )}
       <Modal visible={modalVisible} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
+          <Elemento className="elemento" data-maint-id="jconv1">
+            <span className="maint-tag" style={marca.estilo}>jconv1</span>
+          </Elemento>
           <ScrollView
             contentContainerStyle={styles.modalScroll}
             keyboardShouldPersistTaps="handled"
@@ -694,6 +703,9 @@ export default function ContactsScreen() {
       <Modal visible={editModalVisible} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
+            <Elemento className="elemento" data-maint-id="jedit1">
+              <span className="maint-tag" style={marca.estilo}>jedit1</span>
+            </Elemento>
             <Text style={styles.modalTitle}>Apelido do contato</Text>
             <Text style={styles.modalHint}>Como este contato aparece para você. Os dados cadastrais são da própria pessoa.</Text>
             <AppTextInput

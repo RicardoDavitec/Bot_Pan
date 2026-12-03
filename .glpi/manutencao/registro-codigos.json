@@ -629,6 +629,582 @@
       "codigo": "qcuap1",
       "caminho": "apps/mobile/app/(tabs)/contacts.tsx",
       "descricao": "Seus cuidadores"
+    },
+    {
+      "codigo": "qmcon1",
+      "caminho": "apps/mobile/components/SupportPanel.tsx",
+      "descricao": "Convites recebidos para apoiar",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmapo2",
+      "caminho": "apps/mobile/components/SupportPanel.tsx",
+      "descricao": "Pessoas que você apoia",
+      "aposentado": false
+    },
+    {
+      "codigo": "jdeix1",
+      "caminho": "apps/mobile/components/SupportPanel.tsx",
+      "descricao": "Janela para deixar de apoiar",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmpen2",
+      "caminho": "apps/mobile/components/CaregiverAssignments.tsx",
+      "descricao": "Pedidos de cuidador pendentes",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmvin1",
+      "caminho": "apps/mobile/components/CaregiverAssignments.tsx",
+      "descricao": "Cuidadores vinculados",
+      "aposentado": false
+    },
+    {
+      "codigo": "jatua1",
+      "caminho": "apps/mobile/components/AppUpdateModal.tsx",
+      "descricao": "Janela de atualização do aplicativo",
+      "aposentado": false
+    },
+    {
+      "codigo": "jacie1",
+      "caminho": "apps/mobile/components/AcknowledgeAlertModal.tsx",
+      "descricao": "Janela de alerta recebido",
+      "aposentado": false
+    },
+    {
+      "codigo": "psenm1",
+      "caminho": "apps/mobile/app/change-password.tsx",
+      "descricao": "Painel de nova senha obrigatória",
+      "aposentado": false
+    },
+    {
+      "codigo": "pboot1",
+      "caminho": "apps/mobile/app/index.tsx",
+      "descricao": "Painel de entrada do aplicativo",
+      "aposentado": false
+    },
+    {
+      "codigo": "pchcm1",
+      "caminho": "apps/mobile/app/cuidador-chat.tsx",
+      "descricao": "Painel do chat com o cuidador",
+      "aposentado": false
+    },
+    {
+      "codigo": "pbusm1",
+      "caminho": "apps/mobile/app/buscar-cuidador.tsx",
+      "descricao": "Painel de busca de cuidador",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmbu1",
+      "caminho": "apps/mobile/app/buscar-cuidador.tsx",
+      "descricao": "Caixa de escolha do titular",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmbu2",
+      "caminho": "apps/mobile/app/buscar-cuidador.tsx",
+      "descricao": "Caixa de horário da busca",
+      "aposentado": false
+    },
+    {
+      "codigo": "pperm1",
+      "caminho": "apps/mobile/app/alert-permissions.tsx",
+      "descricao": "Painel de permissões de alerta",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmalp1",
+      "caminho": "apps/mobile/app/alert-permissions.tsx",
+      "descricao": "Caixa de introdução das permissões",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmal2",
+      "caminho": "apps/mobile/app/alert-permissions.tsx",
+      "descricao": "Caixa de proteção do aparelho",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmal3",
+      "caminho": "apps/mobile/app/alert-permissions.tsx",
+      "descricao": "Caixa de cada permissão de alerta",
+      "aposentado": false
+    },
+    {
+      "codigo": "pcadm1",
+      "caminho": "apps/mobile/app/register.tsx",
+      "descricao": "Painel de cadastro",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmrdp1",
+      "caminho": "apps/mobile/app/register.tsx",
+      "descricao": "Caixa de dados pessoais do cadastro",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmrpr1",
+      "caminho": "apps/mobile/app/register.tsx",
+      "descricao": "Caixa de perfil do cadastro",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmren1",
+      "caminho": "apps/mobile/app/register.tsx",
+      "descricao": "Caixa de endereço do cadastro",
+      "aposentado": false
+    },
+    {
+      "codigo": "psals1",
+      "caminho": "apps/mobile/app/evento-salas.tsx",
+      "descricao": "Painel das salas de socorro",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmsal1",
+      "caminho": "apps/mobile/app/evento-salas.tsx",
+      "descricao": "Caixa de uma sala de socorro",
+      "aposentado": false
+    },
+    {
+      "codigo": "pprfm1",
+      "caminho": "apps/mobile/app/profile.tsx",
+      "descricao": "Painel de perfil avulso",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmpcf1",
+      "caminho": "apps/mobile/app/profile.tsx",
+      "descricao": "Caixa de configurações do perfil avulso",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmpdd1",
+      "caminho": "apps/mobile/app/profile.tsx",
+      "descricao": "Caixa de dados pessoais do perfil avulso",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmpsp1",
+      "caminho": "apps/mobile/app/profile.tsx",
+      "descricao": "Caixa de privacidade do perfil avulso",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmpen1",
+      "caminho": "apps/mobile/app/profile.tsx",
+      "descricao": "Caixa de endereço do perfil avulso",
+      "aposentado": false
+    },
+    {
+      "codigo": "pessm1",
+      "caminho": "apps/mobile/app/forgot-password.tsx",
+      "descricao": "Painel de nova senha por SMS",
+      "aposentado": false
+    },
+    {
+      "codigo": "pprot1",
+      "caminho": "apps/mobile/app/device-protection.tsx",
+      "descricao": "Painel de proteção do aparelho",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmpro1",
+      "caminho": "apps/mobile/app/device-protection.tsx",
+      "descricao": "Caixa do estado da proteção",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmstp1",
+      "caminho": "apps/mobile/app/device-protection.tsx",
+      "descricao": "Caixa de cada passo da proteção",
+      "aposentado": false
+    },
+    {
+      "codigo": "plogm1",
+      "caminho": "apps/mobile/app/login.tsx",
+      "descricao": "Painel de entrada",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmlog1",
+      "caminho": "apps/mobile/app/login.tsx",
+      "descricao": "Caixa de login",
+      "aposentado": false
+    },
+    {
+      "codigo": "psala1",
+      "caminho": "apps/mobile/app/evento-sala.tsx",
+      "descricao": "Painel da sala do socorro",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmapo1",
+      "caminho": "apps/mobile/app/(tabs)/index.tsx",
+      "descricao": "Caixa de quem só é contato",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmass1",
+      "caminho": "apps/mobile/app/(tabs)/index.tsx",
+      "descricao": "Caixa de assistência imediata",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmcam1",
+      "caminho": "apps/mobile/app/(tabs)/index.tsx",
+      "descricao": "Caixa do modo discreto",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmpan1",
+      "caminho": "apps/mobile/app/(tabs)/index.tsx",
+      "descricao": "Caixa do botão de pânico",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmcnf1",
+      "caminho": "apps/mobile/app/(tabs)/index.tsx",
+      "descricao": "Caixa de cancelamento do envio",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmgrv1",
+      "caminho": "apps/mobile/app/(tabs)/index.tsx",
+      "descricao": "Caixa de gravação",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmenv1",
+      "caminho": "apps/mobile/app/(tabs)/index.tsx",
+      "descricao": "Caixa de envio do alerta",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmsta1",
+      "caminho": "apps/mobile/app/(tabs)/index.tsx",
+      "descricao": "Caixa de status dos contatos",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmctt1",
+      "caminho": "apps/mobile/app/(tabs)/contacts.tsx",
+      "descricao": "Caixa de um contato de emergência",
+      "aposentado": false
+    },
+    {
+      "codigo": "jconv1",
+      "caminho": "apps/mobile/app/(tabs)/contacts.tsx",
+      "descricao": "Janela de convite de contato",
+      "aposentado": false
+    },
+    {
+      "codigo": "jedit1",
+      "caminho": "apps/mobile/app/(tabs)/contacts.tsx",
+      "descricao": "Janela de apelido do contato",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmman1",
+      "caminho": "apps/mobile/app/(tabs)/profile.tsx",
+      "descricao": "Caixa do interruptor de manutenção",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmcta1",
+      "caminho": "apps/mobile/app/(tabs)/profile.tsx",
+      "descricao": "Caixa Minha conta",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmest1",
+      "caminho": "apps/mobile/app/(tabs)/profile.tsx",
+      "descricao": "Caixa da estação móvel vinculada",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmper1",
+      "caminho": "apps/mobile/app/(tabs)/profile.tsx",
+      "descricao": "Caixa de permissões de alerta",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmatl1",
+      "caminho": "apps/mobile/app/(tabs)/profile.tsx",
+      "descricao": "Caixa do atalho flutuante",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmprf1",
+      "caminho": "apps/mobile/app/(tabs)/profile.tsx",
+      "descricao": "Caixa de preferências",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmdad1",
+      "caminho": "apps/mobile/app/(tabs)/profile.tsx",
+      "descricao": "Caixa de dados pessoais",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmend1",
+      "caminho": "apps/mobile/app/(tabs)/profile.tsx",
+      "descricao": "Caixa de endereço",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmapp1",
+      "caminho": "apps/mobile/app/(tabs)/profile.tsx",
+      "descricao": "Caixa do aplicativo e atualizações",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmsob1",
+      "caminho": "apps/mobile/app/(tabs)/profile.tsx",
+      "descricao": "Caixa sobre e privacidade",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmdis1",
+      "caminho": "apps/mobile/app/(tabs)/profile.tsx",
+      "descricao": "Caixa de dispositivos vinculados",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmpap1",
+      "caminho": "apps/mobile/app/(tabs)/profile.tsx",
+      "descricao": "Caixa do papel de contato",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmger1",
+      "caminho": "apps/mobile/app/(tabs)/profile.tsx",
+      "descricao": "Caixa de gerenciar conta",
+      "aposentado": false
+    },
+    {
+      "codigo": "jsair1",
+      "caminho": "apps/mobile/app/(tabs)/profile.tsx",
+      "descricao": "Janela para deixar o papel de contato",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmsoc1",
+      "caminho": "apps/mobile/app/(tabs)/samu.tsx",
+      "descricao": "Caixa do pedido de socorro no chat",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmrec1",
+      "caminho": "apps/mobile/app/(tabs)/received/index.tsx",
+      "descricao": "Caixa de um pedido recebido",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmenv2",
+      "caminho": "apps/mobile/app/(tabs)/received/index.tsx",
+      "descricao": "Caixa de um pedido enviado",
+      "aposentado": false
+    },
+    {
+      "codigo": "precd1",
+      "caminho": "apps/mobile/app/(tabs)/received/[id].tsx",
+      "descricao": "Painel do pedido recebido",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmout1",
+      "caminho": "apps/mobile/app/(tabs)/received/[id].tsx",
+      "descricao": "Caixa dos outros contatos",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmhst1",
+      "caminho": "apps/mobile/app/(tabs)/history/index.tsx",
+      "descricao": "Caixa de um chamado do histórico",
+      "aposentado": false
+    },
+    {
+      "codigo": "phisd1",
+      "caminho": "apps/mobile/app/(tabs)/history/[id].tsx",
+      "descricao": "Painel do detalhe do chamado",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmhdc1",
+      "caminho": "apps/mobile/app/(tabs)/history/[id].tsx",
+      "descricao": "Caixa do detalhe do chamado",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmhnt1",
+      "caminho": "apps/mobile/app/(tabs)/history/[id].tsx",
+      "descricao": "Caixa das notificações do chamado",
+      "aposentado": false
+    },
+    {
+      "codigo": "pcuho1",
+      "caminho": "apps/mobile/app/(caregiver)/index.tsx",
+      "descricao": "Painel inicial do cuidador",
+      "aposentado": false
+    },
+    {
+      "codigo": "qcher1",
+      "caminho": "apps/mobile/app/(caregiver)/index.tsx",
+      "descricao": "Caixa de saudação do cuidador",
+      "aposentado": false
+    },
+    {
+      "codigo": "qcsal1",
+      "caminho": "apps/mobile/app/(caregiver)/index.tsx",
+      "descricao": "Caixa das salas de socorro",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmche1",
+      "caminho": "apps/mobile/app/(caregiver)/index.tsx",
+      "descricao": "Caixa dos titulares de saúde",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmcac1",
+      "caminho": "apps/mobile/app/(caregiver)/index.tsx",
+      "descricao": "Caixa dos aceites pendentes",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmces1",
+      "caminho": "apps/mobile/app/(caregiver)/index.tsx",
+      "descricao": "Caixa da escala resumida",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmcal1",
+      "caminho": "apps/mobile/app/(caregiver)/index.tsx",
+      "descricao": "Caixa dos alertas de saúde",
+      "aposentado": false
+    },
+    {
+      "codigo": "pcusd1",
+      "caminho": "apps/mobile/app/(caregiver)/health-users.tsx",
+      "descricao": "Painel dos titulares do cuidador",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmsau1",
+      "caminho": "apps/mobile/app/(caregiver)/health-users.tsx",
+      "descricao": "Caixa de um titular de saúde",
+      "aposentado": false
+    },
+    {
+      "codigo": "pcupr1",
+      "caminho": "apps/mobile/app/(caregiver)/profile.tsx",
+      "descricao": "Painel do perfil do cuidador",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmcpr1",
+      "caminho": "apps/mobile/app/(caregiver)/profile.tsx",
+      "descricao": "Caixa do perfil do cuidador",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmcpf1",
+      "caminho": "apps/mobile/app/(caregiver)/profile.tsx",
+      "descricao": "Caixa de preferências do cuidador",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmcct1",
+      "caminho": "apps/mobile/app/(caregiver)/profile.tsx",
+      "descricao": "Caixa da conta do cuidador",
+      "aposentado": false
+    },
+    {
+      "codigo": "pcusu1",
+      "caminho": "apps/mobile/app/(caregiver)/support.tsx",
+      "descricao": "Painel de apoio do cuidador",
+      "aposentado": false
+    },
+    {
+      "codigo": "pcage1",
+      "caminho": "apps/mobile/app/(caregiver)/schedule.tsx",
+      "descricao": "Painel da escala do cuidador",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmesc1",
+      "caminho": "apps/mobile/app/(caregiver)/schedule.tsx",
+      "descricao": "Caixa de um dia da escala",
+      "aposentado": false
+    },
+    {
+      "codigo": "jedia1",
+      "caminho": "apps/mobile/app/(caregiver)/schedule.tsx",
+      "descricao": "Janela de edição da escala",
+      "aposentado": false
+    },
+    {
+      "codigo": "pcusa1",
+      "caminho": "apps/mobile/app/(caregiver)/samu.tsx",
+      "descricao": "Painel de chat do cuidador",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmcsa1",
+      "caminho": "apps/mobile/app/(caregiver)/samu.tsx",
+      "descricao": "Caixa de escolha do titular no chat",
+      "aposentado": false
+    },
+    {
+      "codigo": "pcalr1",
+      "caminho": "apps/mobile/app/(caregiver)/alerts/index.tsx",
+      "descricao": "Painel dos alertas do cuidador",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmcal2",
+      "caminho": "apps/mobile/app/(caregiver)/alerts/index.tsx",
+      "descricao": "Caixa de um alerta do cuidador",
+      "aposentado": false
+    },
+    {
+      "codigo": "pestm1",
+      "caminho": "apps/mobile/app/(station-tracker)/index.tsx",
+      "descricao": "Painel do rastreador da estação",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmsti1",
+      "caminho": "apps/mobile/app/(station-tracker)/index.tsx",
+      "descricao": "Caixa da estação vinculada",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmsti2",
+      "caminho": "apps/mobile/app/(station-tracker)/index.tsx",
+      "descricao": "Caixa do status do rastreio",
+      "aposentado": false
+    },
+    {
+      "codigo": "pests1",
+      "caminho": "apps/mobile/app/(station-tracker)/settings.tsx",
+      "descricao": "Painel de permissões do rastreador",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmst1",
+      "caminho": "apps/mobile/app/(station-tracker)/settings.tsx",
+      "descricao": "Caixa de introdução do rastreador",
+      "aposentado": false
+    },
+    {
+      "codigo": "qmst2",
+      "caminho": "apps/mobile/app/(station-tracker)/settings.tsx",
+      "descricao": "Caixa de cada permissão do rastreador",
+      "aposentado": false
     }
   ]
 }

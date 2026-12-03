@@ -10,8 +10,10 @@ import {
   receivedStatusColor,
 } from '@/lib/received-alert';
 import { colors, spacing, radius, typography, cardStyle, primaryButtonStyle } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 export default function CaregiverAlertsListScreen() {
+  const marca = useMarcaManutencao();
   const router = useRouter();
   const [list, setList] = useState<PanicEventReceived[]>([]);
   const [loading, setLoading] = useState(true);
@@ -68,6 +70,9 @@ export default function CaregiverAlertsListScreen() {
       <Text style={styles.subtitle}>
         Alertas de saúde dos titulares HEALTH vinculados a você. Toque para ver detalhes e confirmar leitura.
       </Text>
+      <Elemento className="elemento elemento-painel" data-maint-id="pcalr1">
+        <span className="maint-tag" style={marca.estilo}>pcalr1</span>
+      </Elemento>
       <FlatList
         data={list}
         keyExtractor={(item) => item.id}
@@ -82,6 +87,9 @@ export default function CaregiverAlertsListScreen() {
               style={[styles.card, { borderLeftWidth: 4, borderLeftColor: eventType.color }]}
               onPress={() => router.push(`/(caregiver)/alerts/${item.id}`)}
             >
+              <Elemento className="elemento" data-maint-id="qmcal2">
+                <span className="maint-tag" style={marca.estilo}>qmcal2</span>
+              </Elemento>
               <View style={styles.cardHeader}>
                 <Ionicons name={eventType.icon} size={20} color={eventType.color} style={{ marginRight: 8 }} />
                 <Text style={styles.title}>{formatReceivedAlertTitle(item)}</Text>

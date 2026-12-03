@@ -40,8 +40,10 @@ import {
 } from '@/lib/station-tracking/task';
 import { clearStorage } from '@/lib/storage';
 import { cardStyle, colors, primaryButtonStyle, radius, spacing, typography } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 export default function StationTrackerSettingsScreen() {
+  const marca = useMarcaManutencao();
   const router = useRouter();
   const [rows, setRows] = useState<TrackerPermissionRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -180,7 +182,13 @@ export default function StationTrackerSettingsScreen() {
         />
       }
     >
+      <Elemento className="elemento elemento-painel" data-maint-id="pests1">
+        <span className="maint-tag" style={marca.estilo}>pests1</span>
+      </Elemento>
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmst1">
+          <span className="maint-tag" style={marca.estilo}>qmst1</span>
+        </Elemento>
         <Text style={styles.intro}>
           Permissoes necessarias para o rastreador GPS de estacao movel. Apos alterar uma permissao
           no sistema, volte aqui e puxe para atualizar.
@@ -195,6 +203,9 @@ export default function StationTrackerSettingsScreen() {
 
       {rows.map((row) => (
         <View key={row.id} style={styles.card}>
+          <Elemento className="elemento" data-maint-id="qmst2">
+            <span className="maint-tag" style={marca.estilo}>qmst2</span>
+          </Elemento>
           <View style={styles.rowHeader}>
             <Text style={styles.title}>{row.title}</Text>
             <View

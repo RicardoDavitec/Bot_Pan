@@ -105,6 +105,9 @@ export default function ReceivedListScreen() {
         <RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[colors.primary]} />
       }
     >
+      <Elemento className="elemento elemento-painel" data-maint-id="pmobr1">
+        <span className="maint-tag" style={marca.estilo}>pmobr1</span>
+      </Elemento>
       <AjudaIcone id="contato-conduta" />
       <Text style={styles.subtitle}>
         Pedidos de ajuda recebidos e o histórico dos seus envios.
@@ -159,6 +162,9 @@ export default function ReceivedListScreen() {
                   router.push(`/received/${item.id}`);
                 }}
               >
+                <Elemento className="elemento" data-maint-id="qmrec1">
+                  <span className="maint-tag" style={marca.estilo}>qmrec1</span>
+                </Elemento>
                 <View style={styles.cardHeader}>
                   <Ionicons name={eventType.icon} size={20} color={eventType.color} style={{ marginRight: 8 }} />
                   <Text style={styles.cardTitle}>{formatReceivedAlertTitle(item)}</Text>
@@ -219,6 +225,9 @@ export default function ReceivedListScreen() {
                   })
                 }
               >
+                <Elemento className="elemento" data-maint-id="qmenv2">
+                  <span className="maint-tag" style={marca.estilo}>qmenv2</span>
+                </Elemento>
                 <Text style={styles.cardTitle}>
                   {item.status === 'OPEN' ? 'Chamado aberto' : 'Chamado encerrado'}
                 </Text>

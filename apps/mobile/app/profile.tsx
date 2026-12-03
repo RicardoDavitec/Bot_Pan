@@ -17,6 +17,7 @@ import { auth } from '@/lib/api';
 import { devices } from '@/lib/api';
 import { fetchAddressByCep } from '@/lib/viacep';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 import {
   getDisguiseMode,
   getHealthModeEnabled,
@@ -46,6 +47,7 @@ const HEALTH_RISK_LABEL: Record<'LOW' | 'MEDIUM' | 'HIGH', string> = {
 };
 
 export default function ProfileScreen() {
+  const marca = useMarcaManutencao();
   const [user, setUser] = useState<{
     id: string;
     name: string;
@@ -198,7 +200,13 @@ export default function ProfileScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <Elemento className="elemento elemento-painel" data-maint-id="pprfm1">
+        <span className="maint-tag" style={marca.estilo}>pprfm1</span>
+      </Elemento>
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmpcf1">
+          <span className="maint-tag" style={marca.estilo}>qmpcf1</span>
+        </Elemento>
         <Text style={styles.section}>Configurações</Text>
         <View style={styles.row}>
           <View style={{ flex: 1 }}>
@@ -269,6 +277,9 @@ export default function ProfileScreen() {
         ) : null}
       </View>
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmpdd1">
+          <span className="maint-tag" style={marca.estilo}>qmpdd1</span>
+        </Elemento>
         <Text style={styles.section}>Dados pessoais</Text>
         <Text style={styles.label}>Nome</Text>
         <AppTextInput
@@ -295,6 +306,9 @@ export default function ProfileScreen() {
       <AboutSystem />
 
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmpsp1">
+          <span className="maint-tag" style={marca.estilo}>qmpsp1</span>
+        </Elemento>
         <Text style={styles.section}>Sobre e privacidade</Text>
         <Text style={styles.hint}>
           Veja mais detalhes sobre como seus dados são tratados, como solicitar exclusão e os padrões de segurança adotados.
@@ -311,6 +325,9 @@ export default function ProfileScreen() {
       </View>
 
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmpen1">
+          <span className="maint-tag" style={marca.estilo}>qmpen1</span>
+        </Elemento>
         <Text style={styles.section}>Endereço</Text>
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <Text style={styles.label}>CEP</Text>

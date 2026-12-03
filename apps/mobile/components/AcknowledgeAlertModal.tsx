@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { startPanicAlarmLoop } from '@/lib/panic-alarm-loop';
 import { acknowledgePanicAlert, suppressPanicAlertImmediately } from '@/lib/panic-alert-session';
 import { isEmergencyAlarmActive } from '@/lib/emergency-alarm';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 interface AcknowledgeAlertModalProps {
   visible: boolean;
@@ -33,6 +34,7 @@ export const AcknowledgeAlertModal: React.FC<AcknowledgeAlertModalProps> = ({
   address,
   onAcknowledge,
 }) => {
+  const marca = useMarcaManutencao();
   const [loading, setLoading] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [soundError, setSoundError] = useState<string | null>(null);
@@ -93,6 +95,9 @@ export const AcknowledgeAlertModal: React.FC<AcknowledgeAlertModalProps> = ({
       }}
     >
       <SafeAreaView style={styles.container}>
+        <Elemento className="elemento" data-maint-id="jacie1">
+          <span className="maint-tag" style={marca.estilo}>jacie1</span>
+        </Elemento>
         <View style={styles.content}>
           <View style={styles.alertIconContainer}>
             <Text style={styles.alertIcon}>🚨</Text>

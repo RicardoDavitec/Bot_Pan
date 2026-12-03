@@ -6,6 +6,7 @@ import { AppTextInput } from '@/components/AppTextInput';
 import { panicEvents, type ApiError } from '@/lib/api';
 import { CAMOUFLAGE_CHAT_OPT_IN_COPY } from '@/lib/coverage-capabilities';
 import { colors, spacing, radius, typography } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 type Message = {
   id: string;
@@ -24,6 +25,7 @@ const ROLE_LABEL: Record<string, string> = {
 };
 
 export default function EventRoomScreen() {
+  const marca = useMarcaManutencao();
   const params = useLocalSearchParams<{ id?: string }>();
   const eventId = params.id ?? '';
   const [messages, setMessages] = useState<Message[]>([]);
@@ -123,6 +125,9 @@ export default function EventRoomScreen() {
       behavior="padding"
       keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 72}
     >
+      <Elemento className="elemento elemento-painel" data-maint-id="psala1">
+        <span className="maint-tag" style={marca.estilo}>psala1</span>
+      </Elemento>
       <ScrollView
         style={styles.flex}
         contentContainerStyle={styles.content}

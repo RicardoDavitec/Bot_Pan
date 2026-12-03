@@ -27,6 +27,7 @@ import { AboutSystem } from '@/components/AboutSystem';
 import { AjudaIcone } from '@/components/AjudaIcone';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
 import { gravarExibirCodigo, lerExibirCodigo } from '@/lib/maint-codigo';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 import {
   getDisguiseMode,
   getHealthModeEnabled,
@@ -79,6 +80,7 @@ const HEALTH_RISK_LABEL: Record<'LOW' | 'MEDIUM' | 'HIGH', string> = {
 
 function CodigoManutencao() {
   const [ligado, setLigado] = useState(false);
+  const marca = useMarcaManutencao();
 
   useEffect(() => {
     void lerExibirCodigo().then(setLigado);
@@ -86,6 +88,9 @@ function CodigoManutencao() {
 
   return (
     <View style={styles.card}>
+      <Elemento className="elemento" data-maint-id="qmman1">
+        <span className="maint-tag" style={marca.estilo}>qmman1</span>
+      </Elemento>
       <Text style={styles.section}>Manutenção</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Switch
@@ -102,6 +107,7 @@ function CodigoManutencao() {
 }
 
 export default function ProfileScreen() {
+  const marca = useMarcaManutencao();
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -520,8 +526,14 @@ export default function ProfileScreen() {
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
     >
+      <Elemento className="elemento elemento-painel" data-maint-id="pmobp1">
+        <span className="maint-tag" style={marca.estilo}>pmobp1</span>
+      </Elemento>
       {/* Conta */}
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmcta1">
+          <span className="maint-tag" style={marca.estilo}>qmcta1</span>
+        </Elemento>
         <Text style={styles.section}>Minha conta</Text>
         <Text style={styles.label}>Nome</Text>
         <Text style={styles.value}>{user.name || '-'}</Text>
@@ -539,6 +551,9 @@ export default function ProfileScreen() {
 
       {linkedStation ? (
         <View style={styles.card}>
+          <Elemento className="elemento" data-maint-id="qmest1">
+            <span className="maint-tag" style={marca.estilo}>qmest1</span>
+          </Elemento>
           <Text style={styles.section}>Estacao movel vinculada</Text>
           <Text style={styles.value}>{linkedStation.name}</Text>
           <Text style={styles.hint}>
@@ -557,6 +572,9 @@ export default function ProfileScreen() {
 
       {/* Preferências */}
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmper1">
+          <span className="maint-tag" style={marca.estilo}>qmper1</span>
+        </Elemento>
         <Text style={styles.section}>Permissoes de alerta</Text>
         <Text style={styles.hint}>
           Notificacoes, tela cheia (FSI), overlay, GPS e microfone — essenciais para contatos receberem
@@ -576,6 +594,9 @@ export default function ProfileScreen() {
 
       {Platform.OS === 'android' && isUserFloatingBubbleSupported() && !linkedStation ? (
         <View style={styles.card}>
+          <Elemento className="elemento" data-maint-id="qmatl1">
+            <span className="maint-tag" style={marca.estilo}>qmatl1</span>
+          </Elemento>
           <Text style={styles.section}>Atalho flutuante</Text>
           <View style={styles.row}>
             <View style={{ flex: 1 }}>
@@ -599,6 +620,9 @@ export default function ProfileScreen() {
 
       {/* Preferências app */}
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmprf1">
+          <span className="maint-tag" style={marca.estilo}>qmprf1</span>
+        </Elemento>
         <Text style={styles.section}>Preferências</Text>
         <View style={styles.row}>
           <View style={{ flex: 1 }}>
@@ -750,6 +774,9 @@ export default function ProfileScreen() {
         ) : null}
       </View>
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmdad1">
+          <span className="maint-tag" style={marca.estilo}>qmdad1</span>
+        </Elemento>
         <Text style={styles.section}>Dados pessoais</Text>
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <Text style={styles.label}>Nome</Text>
@@ -778,6 +805,9 @@ export default function ProfileScreen() {
       </View>
       {/* Endereço */}
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmend1">
+          <span className="maint-tag" style={marca.estilo}>qmend1</span>
+        </Elemento>
         <Text style={styles.section}>Endereço</Text>
         <AjudaIcone id="config-endereco" />
         {user.service === 'HEALTH' || user.service === 'BOTH' ? (
@@ -885,6 +915,9 @@ export default function ProfileScreen() {
       </View>
       {/* Sobre e privacidade */}
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmapp1">
+          <span className="maint-tag" style={marca.estilo}>qmapp1</span>
+        </Elemento>
         <Text style={styles.section}>App e atualizacoes</Text>
         <Text style={styles.label}>Versao instalada</Text>
         <Text style={styles.value}>
@@ -909,6 +942,9 @@ export default function ProfileScreen() {
       <AboutSystem />
 
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmsob1">
+          <span className="maint-tag" style={marca.estilo}>qmsob1</span>
+        </Elemento>
         <Text style={styles.section}>Sobre e privacidade</Text>
         <Text style={styles.hint}>
           Veja mais detalhes sobre como seus dados são tratados, como solicitar exclusão e os padrões de segurança adotados.
@@ -933,6 +969,9 @@ export default function ProfileScreen() {
       </View>
 
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmdis1">
+          <span className="maint-tag" style={marca.estilo}>qmdis1</span>
+        </Elemento>
         <Text style={styles.section}>Dispositivos vinculados</Text>
         <Text style={styles.hint}>
           Você pode remover este dispositivo local ou qualquer outro vinculado à sua conta.
@@ -971,6 +1010,9 @@ export default function ProfileScreen() {
 
       {canBeContact(user) ? (
         <View style={styles.card}>
+          <Elemento className="elemento" data-maint-id="qmpap1">
+            <span className="maint-tag" style={marca.estilo}>qmpap1</span>
+          </Elemento>
           <Text style={styles.section}>Papel de contato de emergencia</Text>
           <Text style={styles.hint}>
             Voce atua como contato de apoio. Para deixar esse papel, informe o motivo para cada pessoa vinculada.
@@ -1011,6 +1053,9 @@ export default function ProfileScreen() {
       ) : null}
 
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmger1">
+          <span className="maint-tag" style={marca.estilo}>qmger1</span>
+        </Elemento>
         <Text style={styles.section}>Gerenciar conta</Text>
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <TouchableOpacity
@@ -1036,6 +1081,9 @@ export default function ProfileScreen() {
         }}
       >
         <View style={styles.modalBackdrop}>
+          <Elemento className="elemento" data-maint-id="jsair1">
+            <span className="maint-tag" style={marca.estilo}>jsair1</span>
+          </Elemento>
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>Deixar papel de contato</Text>
             <Text style={styles.modalQuestion}>

@@ -6,9 +6,11 @@ import { AppTextInput } from '@/components/AppTextInput';
 import { contacts, type ContactInviteReceived, type SupportLink } from '@/lib/api';
 import { notifyProfileChanged } from '@/lib/profile-events';
 import { colors, spacing, typography, cardStyle, primaryButtonStyle } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 /** Aba «Apoio»: convites pendentes (aceitar/recusar) e titulares com vínculo ativo (deixar de apoiar). */
 export function SupportPanel({ embutido = false, recarga = 0 }: { embutido?: boolean; recarga?: number }) {
+  const marca = useMarcaManutencao();
   const [invites, setInvites] = useState<ContactInviteReceived[]>([]);
   const [links, setLinks] = useState<SupportLink[]>([]);
   const [loading, setLoading] = useState(true);
@@ -108,6 +110,9 @@ export function SupportPanel({ embutido = false, recarga = 0 }: { embutido?: boo
     <>
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
+      <Elemento className="elemento" data-maint-id="qmcon1">
+        <span className="maint-tag" style={marca.estilo}>qmcon1</span>
+      </Elemento>
       <Text style={styles.section}>Convites</Text>
       {invites.length === 0 ? (
         <Text style={styles.empty}>Nenhum convite pendente.</Text>
@@ -140,6 +145,9 @@ export function SupportPanel({ embutido = false, recarga = 0 }: { embutido?: boo
         ))
       )}
 
+      <Elemento className="elemento" data-maint-id="qmapo2">
+        <span className="maint-tag" style={marca.estilo}>qmapo2</span>
+      </Elemento>
       <Text style={styles.section}>Quem eu apoio</Text>
       {links.length === 0 ? (
         <Text style={styles.empty}>Você ainda não é contato de ninguém.</Text>
@@ -165,6 +173,9 @@ export function SupportPanel({ embutido = false, recarga = 0 }: { embutido?: boo
       )}
       <Modal visible={leaving !== null} transparent animationType="fade" onRequestClose={() => setLeaving(null)}>
         <View style={styles.overlay}>
+          <Elemento className="elemento" data-maint-id="jdeix1">
+            <span className="maint-tag" style={marca.estilo}>jdeix1</span>
+          </Elemento>
           <View style={[styles.card, styles.modal]}>
             <Text style={styles.title}>Deixar de apoiar {leaving?.user.name}</Text>
             <Text style={styles.hint}>Você deixa de receber os alertas desta pessoa. Informe o motivo.</Text>

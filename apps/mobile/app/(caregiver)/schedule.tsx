@@ -15,6 +15,7 @@ import { AppTextInput } from '@/components/AppTextInput';
 import { caregivers, type CaregiverHealthUser, type CaregiverScheduleSlot } from '@/lib/api';
 import { CAREGIVER_WEEK_DAYS, CAREGIVER_WORK_PERIODS } from '@/lib/caregiver-schedule-display';
 import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 type DraftSlot = { key: string; healthUserId: string; start: string; end: string };
 
@@ -39,6 +40,7 @@ function periodLabel(period: string) {
 }
 
 export default function CaregiverScheduleScreen() {
+  const marca = useMarcaManutencao();
   const [slots, setSlots] = useState<CaregiverScheduleSlot[]>([]);
   const [healthUsers, setHealthUsers] = useState<CaregiverHealthUser[]>([]);
   const [gapMinutes, setGapMinutes] = useState(10);
@@ -155,6 +157,9 @@ export default function CaregiverScheduleScreen() {
 
   return (
     <>
+      <Elemento className="elemento elemento-painel" data-maint-id="pcage1">
+        <span className="maint-tag" style={marca.estilo}>pcage1</span>
+      </Elemento>
       <ScrollView
         style={styles.container}
         contentContainerStyle={styles.content}
@@ -174,6 +179,9 @@ export default function CaregiverScheduleScreen() {
           return (
             <View key={day.value} style={styles.card}>
               <View style={styles.dayHeader}>
+                <Elemento className="elemento" data-maint-id="qmesc1">
+                  <span className="maint-tag" style={marca.estilo}>qmesc1</span>
+                </Elemento>
                 <Text style={styles.dayTitle}>{day.label}</Text>
                 <TouchableOpacity style={styles.editButton} onPress={() => openEdit(day.value)}>
                   <Text style={styles.editButtonText}>EDITAR</Text>
@@ -215,6 +223,9 @@ export default function CaregiverScheduleScreen() {
             keyboardShouldPersistTaps="handled"
             automaticallyAdjustKeyboardInsets
           >
+            <Elemento className="elemento" data-maint-id="jedia1">
+              <span className="maint-tag" style={marca.estilo}>jedia1</span>
+            </Elemento>
             <Text style={styles.dayTitle}>{dayLabel}</Text>
             <Text style={styles.subtitle}>Intervalo mínimo entre titulares diferentes: {gapMinutes} min.</Text>
             {healthUsers.length === 0 ? (

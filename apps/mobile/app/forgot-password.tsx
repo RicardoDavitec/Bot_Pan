@@ -4,9 +4,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AppTextInput } from '@/components/AppTextInput';
 import { auth } from '@/lib/api';
 import { colors, spacing, radius, typography } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 /** Esqueci a senha / reativar conta: e-mail ou CPF → código SMS → nova senha. */
 export default function ForgotPasswordScreen() {
+  const marca = useMarcaManutencao();
   const router = useRouter();
   const params = useLocalSearchParams<{ email?: string }>();
   const [identifier, setIdentifier] = useState(typeof params.email === 'string' ? params.email : '');
@@ -62,6 +64,9 @@ export default function ForgotPasswordScreen() {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <Elemento className="elemento elemento-painel" data-maint-id="pessm1">
+          <span className="maint-tag" style={marca.estilo}>pessm1</span>
+        </Elemento>
         <Text style={styles.title}>Criar nova senha</Text>
         <Text style={styles.hint}>
           {codeSent

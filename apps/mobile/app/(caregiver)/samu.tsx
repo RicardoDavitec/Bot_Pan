@@ -7,9 +7,11 @@ import { CaregiverTriggerAlert } from '@/components/CaregiverTriggerAlert';
 import { caregivers, type CaregiverHealthUser } from '@/lib/api';
 import { useSamuCapabilities } from '@/lib/use-samu-capabilities';
 import { colors, spacing, typography, cardStyle } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 /** CO2.P3 — SOS saúde + chat CRU para titular vinculado. */
 export default function CaregiverSamuScreen() {
+  const marca = useMarcaManutencao();
   const caps = useSamuCapabilities();
   const [healthUsers, setHealthUsers] = useState<CaregiverHealthUser[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -43,6 +45,9 @@ export default function CaregiverSamuScreen() {
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
+        <Elemento className="elemento elemento-painel" data-maint-id="pcusa1">
+          <span className="maint-tag" style={marca.estilo}>pcusa1</span>
+        </Elemento>
         <Text style={styles.title}>Chat</Text>
         <Text style={styles.subtitle}>
           Pedido de socorro em nome do titular vinculado: alerta de saúde ou pânico (conforme o perfil do titular) e chat com a central.
@@ -56,6 +61,9 @@ export default function CaregiverSamuScreen() {
         ) : null}
 
         <View style={styles.card}>
+          <Elemento className="elemento" data-maint-id="qmcsa1">
+            <span className="maint-tag" style={marca.estilo}>qmcsa1</span>
+          </Elemento>
           <Text style={styles.cardTitle}>Titular (paciente)</Text>
           {healthUsers.length === 0 ? (
             <Text style={styles.muted}>Vincule um titular HEALTH na administração ou em Titulares.</Text>

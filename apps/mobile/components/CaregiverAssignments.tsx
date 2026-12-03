@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { caregivers } from '@/lib/api';
 import { CAREGIVER_WEEK_DAYS } from '@/lib/caregiver-schedule-display';
 import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 type Assignment = {
   titular: { id: string; name: string };
@@ -44,6 +45,7 @@ function dayLabel(dayOfWeek: number) {
 }
 
 export function CaregiverAssignments({ embutido = false, recarga = 0 }: { embutido?: boolean; recarga?: number }) {
+  const marca = useMarcaManutencao();
   const router = useRouter();
   const [rows, setRows] = useState<Assignment[]>([]);
   const [pending, setPending] = useState<Hire[]>([]);
@@ -112,6 +114,9 @@ export function CaregiverAssignments({ embutido = false, recarga = 0 }: { embuti
         </Text>
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
+        <Elemento className="elemento" data-maint-id="qmpen2">
+          <span className="maint-tag" style={marca.estilo}>qmpen2</span>
+        </Elemento>
         <Text style={styles.section}>Pendentes</Text>
         {pending.length === 0 ? (
           <Text style={styles.muted}>Nenhum pedido aguardando aceite.</Text>
@@ -137,6 +142,9 @@ export function CaregiverAssignments({ embutido = false, recarga = 0 }: { embuti
           ))
         )}
 
+        <Elemento className="elemento" data-maint-id="qmvin1">
+          <span className="maint-tag" style={marca.estilo}>qmvin1</span>
+        </Elemento>
         <Text style={styles.section}>Vinculados</Text>
         {rows.length === 0 ? (
           <Text style={styles.muted}>Nenhum cuidador vinculado ainda.</Text>

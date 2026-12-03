@@ -13,10 +13,12 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { AppTextInput } from '@/components/AppTextInput';
 import { caregivers } from '@/lib/api';
 import { colors, spacing, radius, typography } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 type Message = { id: string; body: string; authorUserId: string; authorName: string; createdAt: string };
 
 export default function CuidadorChatScreen() {
+  const marca = useMarcaManutencao();
   const params = useLocalSearchParams<{ caregiverUserId?: string; titularUserId?: string; name?: string }>();
   const caregiverUserId = params.caregiverUserId ?? '';
   const titularUserId = params.titularUserId || undefined;
@@ -70,6 +72,9 @@ export default function CuidadorChatScreen() {
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
+        <Elemento className="elemento elemento-painel" data-maint-id="pchcm1">
+          <span className="maint-tag" style={marca.estilo}>pchcm1</span>
+        </Elemento>
         <Text style={styles.title}>{params.name || 'Chat com cuidador'}</Text>
         <Text style={styles.hint}>Conversa direta. O atendimento SAMU continua no chamado de emergência.</Text>
         {loading ? <ActivityIndicator color={colors.primary} /> : null}

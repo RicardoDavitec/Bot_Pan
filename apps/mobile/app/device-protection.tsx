@@ -22,6 +22,7 @@ import {
   type OemStepView,
 } from '@/lib/oem-protection';
 import { cardStyle, colors, primaryButtonStyle, radius, spacing, typography } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 const STATE_LABEL: Record<OemStepState, string> = {
   OK: 'Feito',
@@ -37,6 +38,7 @@ const STATE_COLOR: Record<OemStepState, string> = {
 
 /** S2.P8: guia de protecao do aparelho (Xiaomi/Redmi/Poco + generico) para o alarme com app fechado. */
 export default function DeviceProtectionScreen() {
+  const marca = useMarcaManutencao();
   const profile = useMemo(() => currentOemProfile(), []);
   const [steps, setSteps] = useState<OemStepView[]>([]);
   const [loading, setLoading] = useState(true);
@@ -112,7 +114,13 @@ export default function DeviceProtectionScreen() {
         />
       }
     >
+      <Elemento className="elemento elemento-painel" data-maint-id="pprot1">
+        <span className="maint-tag" style={marca.estilo}>pprot1</span>
+      </Elemento>
       <View style={[styles.card, { borderLeftWidth: 4, borderLeftColor: complete ? STATE_COLOR.OK : STATE_COLOR.FALTA }]}>
+        <Elemento className="elemento" data-maint-id="qmpro1">
+          <span className="maint-tag" style={marca.estilo}>qmpro1</span>
+        </Elemento>
         <Text style={styles.title}>Aparelho: {profile.label}</Text>
         <Text style={styles.hint}>
           {complete
@@ -123,6 +131,9 @@ export default function DeviceProtectionScreen() {
 
       {steps.map((step, index) => (
         <View key={step.id} style={styles.card}>
+          <Elemento className="elemento" data-maint-id="qmstp1">
+            <span className="maint-tag" style={marca.estilo}>qmstp1</span>
+          </Elemento>
           <View style={styles.rowHeader}>
             <Text style={styles.title}>
               {index + 1}. {step.title}

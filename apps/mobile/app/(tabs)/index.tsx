@@ -51,6 +51,7 @@ import {
   startPanicSubEventTracking,
   stopPanicSubEventTracking,
 } from '@/lib/panic-tracking/task';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 const COUNTDOWN_SECONDS = 3;
 const STATUS_REFRESH_MS = 5_000;
 const HEALTH_RISK_LABEL: Record<'LOW' | 'MEDIUM' | 'HIGH', string> = {
@@ -60,6 +61,7 @@ const HEALTH_RISK_LABEL: Record<'LOW' | 'MEDIUM' | 'HIGH', string> = {
 };
 
 export default function PanicScreen() {
+  const marca = useMarcaManutencao();
   const [noOwnAlert, setNoOwnAlert] = useState<boolean | null>(null);
   const [phase, setPhase] = useState<'idle' | 'confirm' | 'recording' | 'sending' | 'status'>('idle');
   const [countdown, setCountdown] = useState(COUNTDOWN_SECONDS);
@@ -543,6 +545,9 @@ export default function PanicScreen() {
   if (noOwnAlert === null) {
     return (
       <View style={styles.container}>
+        <Elemento className="elemento elemento-painel" data-maint-id="pmobi1">
+          <span className="maint-tag" style={marca.estilo}>pmobi1</span>
+        </Elemento>
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
@@ -551,7 +556,13 @@ export default function PanicScreen() {
   if (noOwnAlert === true) {
     return (
       <View style={styles.container}>
+        <Elemento className="elemento elemento-painel" data-maint-id="pmobi1">
+          <span className="maint-tag" style={marca.estilo}>pmobi1</span>
+        </Elemento>
         <View style={styles.noOwnAlertCard}>
+          <Elemento className="elemento" data-maint-id="qmapo1">
+            <span className="maint-tag" style={marca.estilo}>qmapo1</span>
+          </Elemento>
           <Ionicons name="shield-checkmark-outline" size={56} color={colors.primary} style={{ marginBottom: spacing.md, opacity: 0.9 }} />
           <Text style={styles.noOwnAlertTitle}>Você é apenas contato de apoio</Text>
           <Text style={styles.noOwnAlertText}>
@@ -564,6 +575,9 @@ export default function PanicScreen() {
 
   return (
     <View style={styles.container}>
+      <Elemento className="elemento elemento-painel" data-maint-id="pmobi1">
+        <span className="maint-tag" style={marca.estilo}>pmobi1</span>
+      </Elemento>
       <Text style={styles.title}>
         {healthUi
           ? 'Emergencia de Saude'
@@ -582,6 +596,9 @@ export default function PanicScreen() {
       {phase === 'idle' && (
         healthUi ? (
           <View style={styles.fakeCard}>
+            <Elemento className="elemento" data-maint-id="qmass1">
+              <span className="maint-tag" style={marca.estilo}>qmass1</span>
+            </Elemento>
             <Text style={styles.fakeTitle}>Assistencia imediata</Text>
             <Text style={styles.fakeHint}>Perfil de risco: {HEALTH_RISK_LABEL[healthRiskProfile]}</Text>
             <TouchableOpacity
@@ -600,6 +617,9 @@ export default function PanicScreen() {
           </View>
         ) : disguiseMode ? (
           <View style={styles.fakeCard}>
+            <Elemento className="elemento" data-maint-id="qmcam1">
+              <span className="maint-tag" style={marca.estilo}>qmcam1</span>
+            </Elemento>
             <Text style={styles.fakeTitle}>{camouflageCopy.cardTitle}</Text>
             <Text style={styles.fakeHint}>{camouflageCopy.cardHint}</Text>
             <View style={styles.fakeRow}>
@@ -632,6 +652,9 @@ export default function PanicScreen() {
           </View>
         ) : (
           <View style={styles.panicButtonWrap}>
+            <Elemento className="elemento" data-maint-id="qmpan1">
+              <span className="maint-tag" style={marca.estilo}>qmpan1</span>
+            </Elemento>
             <TouchableOpacity
               style={[styles.panicButton, panicSwitchOn && styles.panicButtonActive]}
               onPress={handleMainButtonPress}
@@ -650,6 +673,9 @@ export default function PanicScreen() {
 
       {phase === 'confirm' && (
         <View style={styles.confirmBox}>
+          <Elemento className="elemento" data-maint-id="qmcnf1">
+            <span className="maint-tag" style={marca.estilo}>qmcnf1</span>
+          </Elemento>
           <Text style={styles.confirmTitle}>
             {healthUi ? 'Cancelar envio de emergencia?' : disguiseMode ? camouflageCopy.confirmTitle : 'Cancelar?'}
           </Text>
@@ -664,6 +690,9 @@ export default function PanicScreen() {
 
       {phase === 'recording' && (
         <View style={styles.recordingBox}>
+          <Elemento className="elemento" data-maint-id="qmgrv1">
+            <span className="maint-tag" style={marca.estilo}>qmgrv1</span>
+          </Elemento>
           <Text style={styles.recordingTitle}>
             {healthUi ? 'Gravando relato de saude...' : disguiseMode ? camouflageCopy.recordingTitle : 'Gravando áudio...'}
           </Text>
@@ -675,6 +704,9 @@ export default function PanicScreen() {
 
       {phase === 'sending' && (
         <View style={styles.sendingBox}>
+          <Elemento className="elemento" data-maint-id="qmenv1">
+            <span className="maint-tag" style={marca.estilo}>qmenv1</span>
+          </Elemento>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.sendingText}>
             {healthUi ? 'Enviando emergencia de saude...' : disguiseMode ? camouflageCopy.sendingTitle : 'Enviando...'}
@@ -684,6 +716,9 @@ export default function PanicScreen() {
 
       {phase === 'status' && (
         <View style={styles.statusBox}>
+          <Elemento className="elemento" data-maint-id="qmsta1">
+            <span className="maint-tag" style={marca.estilo}>qmsta1</span>
+          </Elemento>
           <Text style={styles.statusTitle}>{disguiseMode ? camouflageCopy.statusTitle : 'Status dos contatos'}</Text>
           <Text style={styles.statusSubtitle}>
             {disguiseMode ? camouflageCopy.statusSubtitle : 'Quem recebeu e quem leu o alerta'}

@@ -12,6 +12,7 @@ import {
 import { useSamuCapabilities } from '@/lib/use-samu-capabilities';
 import { cardStyle, colors, spacing, typography } from '@/lib/theme';
 import { AjudaIcone } from '@/components/AjudaIcone';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 function optionLabel(option: SosPatientOption): string {
   return option.self ? 'Para mim' : `Para ${option.name}`;
@@ -23,6 +24,7 @@ function optionLabel(option: SosPatientOption): string {
  * 2) Central SAMU / Portal WEB SAMU (coverage.samu, N4 ∩ integração)
  */
 export default function SamuInterchangeScreen() {
+  const marca = useMarcaManutencao();
   const samuCaps = useSamuCapabilities();
   const [coverage, setCoverage] = useState<CoverageCapabilitiesResponse | null>(null);
   const [patients, setPatients] = useState<SosPatientOption[]>([]);
@@ -83,6 +85,9 @@ export default function SamuInterchangeScreen() {
       keyboardDismissMode="interactive"
       automaticallyAdjustKeyboardInsets
     >
+      <Elemento className="elemento elemento-painel" data-maint-id="pmobs1">
+        <span className="maint-tag" style={marca.estilo}>pmobs1</span>
+      </Elemento>
       <Text style={styles.title}>Chat</Text>
       <AjudaIcone id="titular-chat" capability="chat" />
       <Text style={styles.subtitle}>
@@ -95,6 +100,9 @@ export default function SamuInterchangeScreen() {
       {showPanicChat ? <CommunicationDesk /> : null}
       {samuActive && needsChoice ? (
         <View style={styles.card} testID="samu-sos-patient-choice">
+          <Elemento className="elemento" data-maint-id="qmsoc1">
+            <span className="maint-tag" style={marca.estilo}>qmsoc1</span>
+          </Elemento>
           <Text style={styles.cardTitle}>Pedido de socorro</Text>
           {patients.map((option) => (
             <TouchableOpacity

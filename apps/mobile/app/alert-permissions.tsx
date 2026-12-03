@@ -20,8 +20,10 @@ import {
   type AlertPermissionRow,
 } from '@/lib/alert-permissions';
 import { cardStyle, colors, primaryButtonStyle, radius, spacing, typography } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 export default function AlertPermissionsScreen() {
+  const marca = useMarcaManutencao();
   const [rows, setRows] = useState<AlertPermissionRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -79,7 +81,13 @@ export default function AlertPermissionsScreen() {
         />
       }
     >
+      <Elemento className="elemento elemento-painel" data-maint-id="pperm1">
+        <span className="maint-tag" style={marca.estilo}>pperm1</span>
+      </Elemento>
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmalp1">
+          <span className="maint-tag" style={marca.estilo}>qmalp1</span>
+        </Elemento>
         <Text style={styles.intro}>
           Contatos de emergencia precisam destas permissoes para receber e exibir alertas com o app
           fechado ou minimizado. Apos alterar uma permissao no sistema, volte aqui e puxe para
@@ -95,6 +103,9 @@ export default function AlertPermissionsScreen() {
       {Platform.OS === 'android' ? (
         <TouchableOpacity style={styles.card} onPress={() => router.push('/device-protection')}>
           <View style={styles.rowHeader}>
+            <Elemento className="elemento" data-maint-id="qmal2">
+              <span className="maint-tag" style={marca.estilo}>qmal2</span>
+            </Elemento>
             <Text style={styles.title}>Protecao do aparelho ({currentOemProfile().label})</Text>
             <Ionicons name="chevron-forward" size={20} color={colors.primary} />
           </View>
@@ -107,6 +118,9 @@ export default function AlertPermissionsScreen() {
 
       {rows.map((row) => (
         <View key={row.id} style={styles.card}>
+          <Elemento className="elemento" data-maint-id="qmal3">
+            <span className="maint-tag" style={marca.estilo}>qmal3</span>
+          </Elemento>
           <View style={styles.rowHeader}>
             <Text style={styles.title}>{row.title}</Text>
             <View

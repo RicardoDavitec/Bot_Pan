@@ -143,7 +143,7 @@ Telas com rota. O arquivo `admin-events-page.tsx` não tem rota e não entra.
 | cpsam1 | CHAT Portal SAMU |
 
 ## Aplicativo móvel
-Telas de abas, para o teste de layout.
+Telas, caixas e janelas. A etiqueta fica no conteúdo, no topo do elemento. A lista completa está no registro `.glpi/manutencao/registro-codigos.json`.
 
 | Código | Tela |
 |---|---|

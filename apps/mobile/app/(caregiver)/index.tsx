@@ -13,9 +13,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { caregivers, type CaregiverProfile } from '@/lib/api';
 import { formatCaregiverScheduleSummary } from '@/lib/caregiver-schedule-display';
 import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 import { AjudaIcone } from '@/components/AjudaIcone';
 
 export default function CaregiverHomeScreen() {
+  const marca = useMarcaManutencao();
   const router = useRouter();
   const [profile, setProfile] = useState<CaregiverProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -79,7 +81,13 @@ export default function CaregiverHomeScreen() {
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}
     >
+      <Elemento className="elemento elemento-painel" data-maint-id="pcuho1">
+        <span className="maint-tag" style={marca.estilo}>pcuho1</span>
+      </Elemento>
       <View style={styles.heroCard}>
+        <Elemento className="elemento" data-maint-id="qcher1">
+          <span className="maint-tag" style={marca.estilo}>qcher1</span>
+        </Elemento>
         <Text style={styles.heroTitle}>Olá, {profile?.name?.split(' ')[0] ?? 'cuidador(a)'}</Text>
         <AjudaIcone id="cuidador-em-nome" capability="health" respeitarCamuflagem={false} />
         <Text style={styles.heroSubtitle}>
@@ -88,6 +96,9 @@ export default function CaregiverHomeScreen() {
       </View>
 
       <TouchableOpacity style={styles.card} onPress={() => router.push('/evento-salas')}>
+        <Elemento className="elemento" data-maint-id="qcsal1">
+          <span className="maint-tag" style={marca.estilo}>qcsal1</span>
+        </Elemento>
         <Text style={styles.cardTitle}>Salas de socorro</Text>
         <Text style={styles.muted}>Eventos abertos dos titulares vinculados, sem sair do aplicativo.</Text>
       </TouchableOpacity>
@@ -106,6 +117,9 @@ export default function CaregiverHomeScreen() {
       </View>
 
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmche1">
+          <span className="maint-tag" style={marca.estilo}>qmche1</span>
+        </Elemento>
         <Text style={styles.cardTitle}>Titulares HEALTH</Text>
         {healthUsers.length === 0 ? (
           <Text style={styles.muted}>Nenhum titular vinculado no momento.</Text>
@@ -122,6 +136,9 @@ export default function CaregiverHomeScreen() {
       </View>
 
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmcac1">
+          <span className="maint-tag" style={marca.estilo}>qmcac1</span>
+        </Elemento>
         <Text style={styles.cardTitle}>Aceites pendentes</Text>
         {hires.filter((hire) => hire.status === 'PENDING').length === 0 ? (
           <Text style={styles.muted}>Nenhum pedido de horário aguardando aceite.</Text>
@@ -155,6 +172,9 @@ export default function CaregiverHomeScreen() {
       </View>
 
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmces1">
+          <span className="maint-tag" style={marca.estilo}>qmces1</span>
+        </Elemento>
         <Text style={styles.cardTitle}>Escala resumida</Text>
         <Text style={styles.scheduleSummary}>{scheduleSummary}</Text>
         <TouchableOpacity style={styles.linkButton} onPress={() => router.push('/(caregiver)/schedule')}>
@@ -163,6 +183,9 @@ export default function CaregiverHomeScreen() {
       </View>
 
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmcal1">
+          <span className="maint-tag" style={marca.estilo}>qmcal1</span>
+        </Elemento>
         <Text style={styles.cardTitle}>Alertas de saúde</Text>
         <Text style={styles.muted}>
           Receba e acompanhe eventos HEALTH dos titulares sob sua responsabilidade.

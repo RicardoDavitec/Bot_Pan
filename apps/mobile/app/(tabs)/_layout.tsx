@@ -1,7 +1,6 @@
 import { Tabs, useRouter, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, View, Image, Text } from 'react-native';
-import { CodigoAba } from '@/components/CodigoAba';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '@/lib/theme';
 import { CAMOUFLAGE_APP_NAME, camouflageCopy } from '@/lib/camouflage-copy';
@@ -209,7 +208,6 @@ export default function TabsLayout() {
         }}
       />
     </Tabs>
-    <CodigoAba />
     </View>
   );
 }

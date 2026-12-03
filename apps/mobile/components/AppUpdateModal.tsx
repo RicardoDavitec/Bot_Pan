@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { LatestAppRelease } from '@/lib/app-update';
 import { getAppDownloadUrl } from '@/lib/app-update';
 import { colors, spacing, radius, typography, cardStyle } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 type Props = {
   visible: boolean;
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export function AppUpdateModal({ visible, latest, localBuildNumber, required, onDismiss }: Props) {
+  const marca = useMarcaManutencao();
   async function openDownloadPage() {
     const url = getAppDownloadUrl();
     const canOpen = await Linking.canOpenURL(url);
@@ -25,6 +27,9 @@ export function AppUpdateModal({ visible, latest, localBuildNumber, required, on
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={required ? () => undefined : onDismiss}>
       <View style={styles.backdrop}>
+        <Elemento className="elemento" data-maint-id="jatua1">
+          <span className="maint-tag" style={marca.estilo}>jatua1</span>
+        </Elemento>
         <View style={styles.card}>
           <View style={styles.header}>
             <Ionicons name="cloud-download-outline" size={28} color={colors.primary} />

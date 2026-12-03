@@ -31,6 +31,7 @@ import { fetchAddressByCep } from '@/lib/viacep';
 import { ENABLE_REGISTRATION } from '@/lib/feature-flags';
 import { missingAddressMessage, SKIP_ADDRESS_LABEL, SKIP_ADDRESS_WARNING, SUS_ADDRESS_NOTICE } from '@/lib/address-cadastro';
 import { colors, spacing, radius, typography, cardStyle, inputStyle, primaryButtonStyle } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 import { getDisguiseMode, getHealthModeEnabled, getHealthRiskProfile } from '@/lib/settings';
 
 function stripDigits(value: string): string {
@@ -48,6 +49,7 @@ const PROFILE_FROM_PARAM: Record<string, RegisterProfile> = {
 };
 
 export default function RegisterScreen() {
+  const marca = useMarcaManutencao();
   const router = useRouter();
   const params = useLocalSearchParams<{ perfil?: string; convite?: string }>();
   const inviteCode = typeof params.convite === 'string' ? params.convite.trim() : '';
@@ -276,6 +278,9 @@ export default function RegisterScreen() {
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
+        <Elemento className="elemento elemento-painel" data-maint-id="pcadm1">
+          <span className="maint-tag" style={marca.estilo}>pcadm1</span>
+        </Elemento>
         <View style={styles.logoContainer}>
           <Image
             source={require('../assets/logo-prefeitura-franca.png')}
@@ -287,6 +292,9 @@ export default function RegisterScreen() {
         <Text style={styles.subtitle}>Cadastre-se para usar a Assistencia em Saude. CPF e obrigatorio.</Text>
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
+        <Elemento className="elemento" data-maint-id="qmrdp1">
+          <span className="maint-tag" style={marca.estilo}>qmrdp1</span>
+        </Elemento>
         <Text style={styles.section}>Dados pessoais</Text>
         <Text style={styles.label}>Nome *</Text>
         <AppTextInput
@@ -358,6 +366,9 @@ export default function RegisterScreen() {
           </TouchableOpacity>
         </View>
 
+        <Elemento className="elemento" data-maint-id="qmrpr1">
+          <span className="maint-tag" style={marca.estilo}>qmrpr1</span>
+        </Elemento>
         <Text style={styles.section}>Perfil</Text>
         {inviteCode ? (
           <Text style={styles.susNotice}>Você recebeu um convite. Após o cadastro, aceite o vínculo em «Convites».</Text>
@@ -424,6 +435,9 @@ export default function RegisterScreen() {
           </Text>
         </View>
 
+        <Elemento className="elemento" data-maint-id="qmren1">
+          <span className="maint-tag" style={marca.estilo}>qmren1</span>
+        </Elemento>
         <Text style={styles.section}>Endereço</Text>
         {profileType === 'titular_health' || profileType === 'titular_both' ? (
           <Text style={styles.susNotice}>{SUS_ADDRESS_NOTICE}</Text>

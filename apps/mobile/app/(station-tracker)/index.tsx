@@ -13,10 +13,12 @@ import {
 import { restoreTrackerBubble, syncTrackerBubble } from '@/lib/station-tracker-bubble';
 import type { StationTrackingState } from '@/lib/station-tracking/state';
 import { colors } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 const UI_REFRESH_MS = 5_000;
 
 export default function StationTrackerScreen() {
+  const marca = useMarcaManutencao();
   const [station, setStation] = useState<StationProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -148,7 +150,13 @@ export default function StationTrackerScreen() {
 
   return (
     <View style={styles.container}>
+      <Elemento className="elemento elemento-painel" data-maint-id="pestm1">
+        <span className="maint-tag" style={marca.estilo}>pestm1</span>
+      </Elemento>
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmsti1">
+          <span className="maint-tag" style={marca.estilo}>qmsti1</span>
+        </Elemento>
         <Text style={styles.title}>{station.name}</Text>
         <Text style={styles.subtitle}>
           Estacao movel — rastreio continuo com servico em primeiro plano (GPS ~30s)
@@ -158,6 +166,9 @@ export default function StationTrackerScreen() {
       </View>
 
       <View style={styles.card}>
+        <Elemento className="elemento" data-maint-id="qmsti2">
+          <span className="maint-tag" style={marca.estilo}>qmsti2</span>
+        </Elemento>
         <Text style={styles.label}>Status do rastreio</Text>
         <Text
           style={

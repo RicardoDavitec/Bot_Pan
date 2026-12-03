@@ -13,8 +13,10 @@ import { AppTextInput } from '@/components/AppTextInput';
 import { useFocusEffect } from 'expo-router';
 import { caregivers, type CaregiverHealthUser } from '@/lib/api';
 import { colors, spacing, radius, typography, cardStyle, inputStyle } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 export default function CaregiverHealthUsersScreen() {
+  const marca = useMarcaManutencao();
   const [users, setUsers] = useState<CaregiverHealthUser[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<CaregiverHealthUser[]>([]);
@@ -156,12 +158,22 @@ export default function CaregiverHealthUsersScreen() {
         keyExtractor={(item) => item.id}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}
         contentContainerStyle={users.length === 0 ? styles.emptyContainer : styles.listContent}
-        ListHeaderComponent={<Text style={styles.listTitle}>Titulares vinculados</Text>}
+        ListHeaderComponent={
+          <>
+            <Elemento className="elemento elemento-painel" data-maint-id="pcusd1">
+              <span className="maint-tag" style={marca.estilo}>pcusd1</span>
+            </Elemento>
+            <Text style={styles.listTitle}>Titulares vinculados</Text>
+          </>
+        }
         ListEmptyComponent={
           <Text style={styles.emptyText}>Nenhum titular HEALTH vinculado no momento.</Text>
         }
         renderItem={({ item }) => (
           <View style={styles.card}>
+            <Elemento className="elemento" data-maint-id="qmsau1">
+              <span className="maint-tag" style={marca.estilo}>qmsau1</span>
+            </Elemento>
             <Text style={styles.name}>{item.name}</Text>
             <Text style={styles.meta}>{item.email}</Text>
             {item.phone ? <Text style={styles.meta}>Tel: {item.phone}</Text> : null}

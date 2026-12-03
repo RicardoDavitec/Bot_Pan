@@ -14,8 +14,10 @@ import { auth, setToken, type User } from '@/lib/api';
 import { getStoredUser } from '@/lib/storage';
 import { resolvePostAuthRoute } from '@/lib/user-profile';
 import { colors, spacing, typography, inputStyle, primaryButtonStyle, radius } from '@/lib/theme';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 
 export default function ChangePasswordScreen() {
+  const marca = useMarcaManutencao();
   const router = useRouter();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -65,6 +67,9 @@ export default function ChangePasswordScreen() {
       behavior="padding"
     >
       <View style={styles.content}>
+        <Elemento className="elemento elemento-painel" data-maint-id="psenm1">
+          <span className="maint-tag" style={marca.estilo}>psenm1</span>
+        </Elemento>
         <Text style={styles.title}>Defina sua nova senha</Text>
         <Text style={styles.subtitle}>
           Para continuar, altere a senha inicial recebida como convidado.
