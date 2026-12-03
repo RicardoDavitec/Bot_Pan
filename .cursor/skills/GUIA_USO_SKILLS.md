@@ -15,6 +15,7 @@
 | glpi-task-upsert | ProjectTask S/P (`--attach=arquivo` opcional) |
 | glpi-project-create | Novo Project |
 | glpi-retro-scan | Candidatos a partir do markdown |
+| manutencao-identificar-elemento / manutencao-auditar-codigos / manutencao-localizar-codigo / manutencao-migrar-legado / manutencao-registrar-glpi | Codigos de manutencao da interface. Agentes: `manutencao-auditor`, `manutencao-localizador`, `manutencao-mapeador`. Scripts: `scripts/manutencao/`. |
 
 CLI: `tools/glpi/bin/*` (inclui `glpi-followup`, `glpi-document-attach`) · Docs: `docs/06_glpi/`  
 Sync kit: `./scripts/atualizar-kit --check-only` · `./scripts/atualizar-kit --profile=full-skeleton --yes`

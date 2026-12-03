@@ -1,0 +1,78 @@
+.elemento {
+  position: relative;
+}
+
+.maint-tag {
+  display: none;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: 100%;
+  font-size: 0.68rem;
+  line-height: 1.15;
+  z-index: 6;
+  pointer-events: none;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.maint-tag::before {
+  content: "\00a0";
+}
+
+body:has(#exibir-codigo-manutencao:checked) .maint-tag,
+body.exibir-codigos-manutencao .maint-tag {
+  display: block;
+  width: fit-content;
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  border-radius: 3px;
+  padding: 1px 4px 1px 0;
+}
+
+/* Linha propria no inicio do bloco. Nao cobre caption, botao nem hint. */
+body:has(#exibir-codigo-manutencao:checked) .elemento:not(.elemento-painel):not(.elemento-casca):not(.ajuda-icone) > .maint-tag,
+body.exibir-codigos-manutencao .elemento:not(.elemento-painel):not(.elemento-casca):not(.ajuda-icone) > .maint-tag {
+  position: static;
+  grid-column: 1 / -1;
+  align-self: flex-start;
+  margin: 0 0 4px;
+}
+
+body:has(#exibir-codigo-manutencao:checked) .bool-check.elemento,
+body.exibir-codigos-manutencao .bool-check.elemento {
+  flex-wrap: wrap;
+}
+
+body:has(#exibir-codigo-manutencao:checked) .bool-check.elemento > .maint-tag,
+body.exibir-codigos-manutencao .bool-check.elemento > .maint-tag {
+  flex: 1 0 100%;
+}
+
+body:has(#exibir-codigo-manutencao:checked) .elemento-painel-corpo,
+body.exibir-codigos-manutencao .elemento-painel-corpo,
+body:has(#exibir-codigo-manutencao:checked) .elemento-casca,
+body.exibir-codigos-manutencao .elemento-casca {
+  padding-bottom: 1.15rem;
+}
+
+body:has(#exibir-codigo-manutencao:checked) .ajuda-icone > .maint-tag,
+body.exibir-codigos-manutencao .ajuda-icone > .maint-tag {
+  position: static;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: fit-content;
+  margin: 0 0 0 0.35rem;
+  vertical-align: middle;
+}
+
+@media print {
+  .maint-tag {
+    display: none;
+  }
+
+  body:has(#exibir-codigo-manutencao:checked) .maint-tag,
+  body.exibir-codigos-manutencao .maint-tag {
+    display: block;
+  }
+}
