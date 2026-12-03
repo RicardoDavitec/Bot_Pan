@@ -19,6 +19,7 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 
 | Data | Arquivo |
 |------|---------|
+| 2026-12-03 | [`SESSAO_2026-12-03_F2S1_marca_apk.md`](SESSAO_2026-12-03_F2S1_marca_apk.md) · F2.S1 `[x]` |
 | 2026-12-03 | [`SESSAO_2026-12-03_refinamentos_apk.md`](SESSAO_2026-12-03_refinamentos_apk.md) · Linha 13 F2 `[x]` · F3.S1 `[t]` |
 | 2026-11-27 | [`SESSAO_2026-11-27_codigos_manutencao.md`](SESSAO_2026-11-27_codigos_manutencao.md) · F4.S2.P1–P9 `[x]` · P10 aberto |
 | 2026-11-26 | [`SESSAO_2026-11-26_kit_capturas_p8.md`](SESSAO_2026-11-26_kit_capturas_p8.md) · F1.S1.P8 `[x]` · P10 aberto |
