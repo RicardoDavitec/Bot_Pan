@@ -2,7 +2,7 @@
 
 ## Sumario executivo
 
-Linha 13 concorrente: plano dos refinamentos do APK, kit de manutencao no repositorio e telas Alerta e Pessoas. A F2 fechou. A F3 ficou em teste: `tsc` dos arquivos novos passou; a instalacao no aparelho ainda nao rodou.
+Linha 13 concorrente: plano dos refinamentos do APK, kit de manutencao no repositorio e telas Alerta e Pessoas. A F3 fechou em 2026-12-03 14:12: o APK 2.32 (versionCode 72) foi instalado e os códigos foram conferidos no aparelho.
 
 Os fechamentos por sessao, registrados depois porque faltaram no ciclo, estao em `SESSAO_2026-12-03_F2S1_marca_apk.md`, `SESSAO_2026-12-03_F2S2_janela_alerta.md` e `SESSAO_2026-12-03_F2S3_janela_pessoas.md`.
 
@@ -18,7 +18,7 @@ Os fechamentos por sessao, registrados depois porque faltaram no ciclo, estao em
 
 - `tsc` dos arquivos deste ciclo passou. Restam erros antigos em `buscar-cuidador.tsx` e `evento-salas.tsx`.
 - A variante `paralelo` foi recusada pelo proprio script: o `google-services.json` e da variante VitaGuard.
-- APK gerado: `releases/mobile/apk/bot_pan_vitaguard_v2.30_vc70_03-12-26_12-28.apk`. A instalacao no aparelho fica com a pessoa.
+- APK a instalar: `releases/mobile/apk/bot_pan_vitaguard_v2.32_vc72_03-12-26_14-03.apk` (versionName 2.32, versionCode 72). A instalacao no aparelho fica com a pessoa.
 
 ## Decisoes
 
@@ -29,6 +29,4 @@ Os fechamentos por sessao, registrados depois porque faltaram no ciclo, estao em
 
 ## Proximas acoes
 
-- Instalar o APK no aparelho e seguir o roteiro do anexo.
-- Conferir no aparelho os titulos, os dois filtros e as tres caixas de Pessoas.
 - L1 F1.S1.P10 da auditoria continua aberto, fora desta linha.

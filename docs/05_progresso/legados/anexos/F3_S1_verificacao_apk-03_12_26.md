@@ -6,7 +6,7 @@ Evidencia da compilacao: [resultado_F3S1P1_tsc-03_12_26.md](../../geral/resultad
 
 ## Roteiro no aparelho
 
-O APK gerado e `releases/mobile/apk/bot_pan_vitaguard_v2.30_vc70_03-12-26_12-28.apk`. A variante paralela foi recusada: o `google-services.json` e o do pacote VitaGuard.
+O APK a instalar e `releases/mobile/apk/bot_pan_vitaguard_v2.32_vc72_03-12-26_14-03.apk` (versionName 2.32, versionCode 72). A variante paralela foi recusada: o `google-services.json` e o do pacote VitaGuard.
 
 1. Em Configuracoes, ligar a identificacao de manutencao e ver o codigo da aba e o da caixa.
 2. Em Alerta, conferir os dois titulos, o checkbox e o limite de pedidos enviados.

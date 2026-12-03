@@ -1,6 +1,6 @@
 # Gate F2 — Refinamentos do APK
 
-Plano: `docs/05_progresso/planos_ativos/refinamentos_apk_alerta_pessoas-03_12_26-12_15.md`.
+Plano: `docs/05_progresso/legados/refinamentos_apk_alerta_pessoas-03_12_26-12_15.md`.
 
 Data: 2026-12-03 12:23.
 

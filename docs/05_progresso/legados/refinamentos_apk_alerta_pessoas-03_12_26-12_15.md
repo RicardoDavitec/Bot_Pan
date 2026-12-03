@@ -27,10 +27,10 @@ Ajustar as janelas Alerta e Pessoas do VitaGuard e levar a marca de manutencao a
 | F2.S2.P1 | Titulos e filtros | [x] | 2026-12-03 18:15 | 2026-12-03 20:15 | 2026-12-03 12:22 | 2026-12-03 12:23 |
 | F2.S3 | Janela Pessoas | [x] | 2026-12-03 20:15 | 2026-12-03 22:15 | 2026-12-03 12:22 | 2026-12-03 12:24 |
 | F2.S3.P1 | Tres caixas e fim da aba Apoio | [x] | 2026-12-03 20:15 | 2026-12-03 22:15 | 2026-12-03 12:22 | 2026-12-03 12:24 |
-| F3 | Testes internos | [t] | 2026-12-03 22:15 | 2026-12-04 00:15 | 2026-12-03 12:23 | |
-| F3.S1 | Compilacao e aparelho | [t] | 2026-12-03 22:15 | 2026-12-04 00:15 | 2026-12-03 12:23 | |
+| F3 | Testes internos | [x] | 2026-12-03 22:15 | 2026-12-04 00:15 | 2026-12-03 12:23 | 2026-12-03 14:12 |
+| F3.S1 | Compilacao e aparelho | [x] | 2026-12-03 22:15 | 2026-12-04 00:15 | 2026-12-03 12:23 | 2026-12-03 14:12 |
 | F3.S1.P1 | tsc e script de ajuda | [x] | 2026-12-03 22:15 | 2026-12-04 00:15 | 2026-12-03 12:23 | 2026-12-03 12:23 |
-| F3.S2 | Marcas em todo o APK | [t] | 2026-12-03 13:42 | 2026-12-03 17:42 | 2026-12-03 13:42 | |
+| F3.S2 | Marcas em todo o APK | [x] | 2026-12-03 13:42 | 2026-12-03 17:42 | 2026-12-03 13:42 | 2026-12-03 14:12 |
 | F3.S2.P1 | Paineis, caixas e janelas | [x] | 2026-12-03 13:42 | 2026-12-03 17:42 | 2026-12-03 13:42 | 2026-12-03 13:47 |
 
 ## Fases e tarefas
@@ -135,22 +135,22 @@ Ajustar as janelas Alerta e Pessoas do VitaGuard e levar a marca de manutencao a
 
 ### F3 — Testes internos
 
-- [t] **F3** Testes internos
-  - %: 80
+- [x] **F3** Testes internos
+  - %: 100
   - inicio: 2026-12-03 22:15
   - fim: 2026-12-04 00:15
   - inicio_real: 2026-12-03 12:23
-  - fim_real:
+  - fim_real: 2026-12-03 14:12
 
-- [t] **F3.S1** Compilacao e roteiro no aparelho
+- [x] **F3.S1** Compilacao e roteiro no aparelho
   A compilacao local fecha nesta sessao. O roteiro de layout e funcao foi conferido no aparelho em 2026-12-03 13:36 e respondeu OK. A marca so apareceu nas caixas de Pessoas e Alerta; o restante ficou em F3.S2.
   Aceite: `tsc` dos arquivos do ciclo e o script de ajuda sem falha; instalacao conferida no aparelho.
   Detalhe: [`anexos/F3_S1_verificacao_apk-03_12_26.md`](anexos/F3_S1_verificacao_apk-03_12_26.md)
-  - %: 80
+  - %: 100
   - inicio: 2026-12-03 22:15
   - fim: 2026-12-04 00:15
   - inicio_real: 2026-12-03 12:23
-  - fim_real:
+  - fim_real: 2026-12-03 14:12
 
   - [x] **F3.S1.P1** tsc e script de ajuda
     Criterio: evidencia em `docs/05_progresso/geral/resultado_F3S1P1_tsc-03_12_26.md`.
@@ -160,15 +160,15 @@ Ajustar as janelas Alerta e Pessoas do VitaGuard e levar a marca de manutencao a
     - inicio_real: 2026-12-03 12:23
     - fim_real: 2026-12-03 12:23
 
-- [t] **F3.S2** Marcas em todo o APK
+- [x] **F3.S2** Marcas em todo o APK
   Cada painel, cada caixa e cada janela do aplicativo mostra o codigo no proprio conteudo quando o interruptor de manutencao esta ligado.
-  Aceite: a marca nao fica restrita as caixas de Pessoas e Alerta. A conferencia no aparelho espera o APK novo.
+  Aceite: a marca nao fica restrita as caixas de Pessoas e Alerta. Conferido no aparelho em 2026-12-03 14:12, no APK 2.32 (versionCode 72).
   Detalhe: [`anexos/F3_S2_marcas_apk-03_12_26.md`](anexos/F3_S2_marcas_apk-03_12_26.md)
-  - %: 80
+  - %: 100
   - inicio: 2026-12-03 13:42
   - fim: 2026-12-03 17:42
   - inicio_real: 2026-12-03 13:42
-  - fim_real:
+  - fim_real: 2026-12-03 14:12
 
   - [x] **F3.S2.P1** Paineis, caixas e janelas
     Criterio: `data-maint-id` literal e etiqueta visivel em cada painel, caixa e janela.
