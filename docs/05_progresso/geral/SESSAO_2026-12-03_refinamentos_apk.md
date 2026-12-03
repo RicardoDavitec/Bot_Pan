@@ -4,6 +4,8 @@
 
 Linha 13 concorrente: plano dos refinamentos do APK, kit de manutencao no repositorio e telas Alerta e Pessoas. A F2 fechou. A F3 ficou em teste: `tsc` dos arquivos novos passou; a instalacao no aparelho ainda nao rodou.
 
+Os fechamentos por sessao, registrados depois porque faltaram no ciclo, estao em `SESSAO_2026-12-03_F2S1_marca_apk.md`, `SESSAO_2026-12-03_F2S2_janela_alerta.md` e `SESSAO_2026-12-03_F2S3_janela_pessoas.md`.
+
 ## Commits da sessao
 
 - `a91e4bb` F1.S1.P1 plano

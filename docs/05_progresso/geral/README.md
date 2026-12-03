@@ -19,6 +19,7 @@ Hierarquia S/P + comentarios `<!-- glpi: ... -->`. Rascunho/paralelo não declar
 
 | Data | Arquivo |
 |------|---------|
+| 2026-12-03 | [`SESSAO_2026-12-03_F2S3_janela_pessoas.md`](SESSAO_2026-12-03_F2S3_janela_pessoas.md) · F2.S3 `[x]` |
 | 2026-12-03 | [`SESSAO_2026-12-03_F2S2_janela_alerta.md`](SESSAO_2026-12-03_F2S2_janela_alerta.md) · F2.S2 `[x]` |
 | 2026-12-03 | [`SESSAO_2026-12-03_F2S1_marca_apk.md`](SESSAO_2026-12-03_F2S1_marca_apk.md) · F2.S1 `[x]` |
 | 2026-12-03 | [`SESSAO_2026-12-03_refinamentos_apk.md`](SESSAO_2026-12-03_refinamentos_apk.md) · Linha 13 F2 `[x]` · F3.S1 `[t]` |
