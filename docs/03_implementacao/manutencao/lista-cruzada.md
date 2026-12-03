@@ -148,14 +148,21 @@ Telas com rota. A coluna Arquivo é a página. A marca está sempre em `main.tsx
 
 ## Aplicativo móvel
 
-A etiqueta cobre a aba inteira. Botões, cartões e formulários dessas telas ainda não têm código próprio.
+A etiqueta de painel fica em [`CodigoAba.tsx`](../../../apps/mobile/components/CodigoAba.tsx), no canto inferior esquerdo, com `data-maint-id` literal. As caixas deste refinamento têm código próprio no arquivo da tela.
 
 | Código | Elemento | Arquivo | Função |
 |---|---|---|---|
 | pmobi1 | Início | [index.tsx](../../../apps/mobile/app/%28tabs%29/index.tsx) | Botão de emergência e acompanhamento do alerta aberto. |
-| pmobc1 | Contatos | [contacts.tsx](../../../apps/mobile/app/%28tabs%29/contacts.tsx) | Rede de contatos do aplicativo. |
+| pmobc1 | Pessoas | [contacts.tsx](../../../apps/mobile/app/%28tabs%29/contacts.tsx) | Guardiães, tutelados e cuidadores. |
 | pmobh1 | Histórico | [history/index.tsx](../../../apps/mobile/app/%28tabs%29/history/index.tsx) | Histórico dos alertas da conta. |
-| pmobr1 | Recebidos | [received/index.tsx](../../../apps/mobile/app/%28tabs%29/received/index.tsx) | Alertas recebidos pelo contato. |
+| pmobr1 | Alerta | [received/index.tsx](../../../apps/mobile/app/%28tabs%29/received/index.tsx) | Pedidos recebidos e enviados. |
 | pmobp1 | Perfil | [profile.tsx](../../../apps/mobile/app/%28tabs%29/profile.tsx) | Configurações do aplicativo, inclusive o interruptor da marca. |
 | pmobs1 | Central | [samu.tsx](../../../apps/mobile/app/%28tabs%29/samu.tsx) | Chat do aplicativo e conversa com a central SAMU. |
-| pmobu1 | Apoio | [support.tsx](../../../apps/mobile/app/%28tabs%29/support.tsx) | Quem a pessoa apoia. |
+| pmobu1 | Apoio | [support.tsx](../../../apps/mobile/app/%28tabs%29/support.tsx) | Rota antiga: abre Pessoas. |
+| qped1 | Pedidos de ajuda para você | [received/index.tsx](../../../apps/mobile/app/%28tabs%29/received/index.tsx) | Caixa dos pedidos recebidos. |
+| cativ1 | Exibir apenas pedidos ativos | [received/index.tsx](../../../apps/mobile/app/%28tabs%29/received/index.tsx) | Filtra eventos que não estão encerrados. |
+| qenv1 | Seus pedidos de ajuda | [received/index.tsx](../../../apps/mobile/app/%28tabs%29/received/index.tsx) | Caixa dos pedidos enviados. |
+| cult1 | Mostrar últimos pedidos | [received/index.tsx](../../../apps/mobile/app/%28tabs%29/received/index.tsx) | Limita a quantidade de pedidos enviados. |
+| qgua1 | Contatos de emergência (guardiães) | [contacts.tsx](../../../apps/mobile/app/%28tabs%29/contacts.tsx) | Convite de até três pessoas. |
+| qtut1 | Seus tutelados | [contacts.tsx](../../../apps/mobile/app/%28tabs%29/contacts.tsx) | Convites pendentes e vínculos aceitos. |
+| qcuap1 | Seus cuidadores | [contacts.tsx](../../../apps/mobile/app/%28tabs%29/contacts.tsx) | Contratação e escala dos cuidadores. |

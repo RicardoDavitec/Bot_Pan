@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  FlatList,
   TouchableOpacity,
   Modal,
   Alert,
@@ -27,6 +26,10 @@ import {
 } from '@/lib/api';
 import { canBeContact, hasHealth, isContatoOnly, isTitular } from '@/lib/user-profile';
 import { CaregiverAssignments } from '@/components/CaregiverAssignments';
+import { CollapsibleListSection } from '@/components/CollapsibleListSection';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
+import { SupportPanel } from '@/components/SupportPanel';
+import { fetchCoverageCapabilities } from '@/lib/coverage-capabilities';
 import { colors, spacing, radius, typography, cardStyle, primaryButtonStyle } from '@/lib/theme';
 import { AjudaIcone } from '@/components/AjudaIcone';
 import { deliveryLine } from '@/lib/delivery-status';
@@ -45,36 +48,14 @@ function statusLabel(c: Contact): string {
   return 'Ativo';
 }
 
-function PeopleSwitch({
-  value,
-  onChange,
-}: {
-  value: 'contacts' | 'caregivers';
-  onChange: (next: 'contacts' | 'caregivers') => void;
-}) {
-  return (
-    <View style={styles.switchRow}>
-      <TouchableOpacity
-        style={[styles.switchButton, value === 'contacts' && styles.switchButtonOn]}
-        onPress={() => onChange('contacts')}
-      >
-        <Text style={[styles.switchText, value === 'contacts' && styles.switchTextOn]}>Emergência</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={[styles.switchButton, value === 'caregivers' && styles.switchButtonOn]}
-        onPress={() => onChange('caregivers')}
-      >
-        <Text style={[styles.switchText, value === 'caregivers' && styles.switchTextOn]}>Cuidadores</Text>
-      </TouchableOpacity>
-    </View>
-  );
-}
-
 export default function ContactsScreen() {
   const params = useLocalSearchParams<{ aba?: string }>();
   const [contatoOnly, setContatoOnly] = useState<boolean | null>(null);
   const [managesCaregivers, setManagesCaregivers] = useState(false);
-  const [segment, setSegment] = useState<'contacts' | 'caregivers'>('contacts');
+  const [apoioVisivel, setApoioVisivel] = useState(false);
+  const [saudeLigada, setSaudeLigada] = useState(true);
+  const [recarga, setRecarga] = useState(0);
+  const marca = useMarcaManutencao();
   const [list, setList] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -119,11 +100,19 @@ export default function ContactsScreen() {
           setManagesCaregivers(false);
         }
         if (onlyContato) {
+          setApoioVisivel(true);
           return contactsApi.listPeers().then((groups) => {
             setPeerGroups(groups);
             setList([]);
           });
         }
+        setApoioVisivel(canBeContact(user));
+        void contactsApi.listMyInvites().then((invites) => {
+          setApoioVisivel(canBeContact(user) || invites.length > 0);
+        }).catch(() => {});
+        void fetchCoverageCapabilities().then((cobertura) => {
+          setSaudeLigada(cobertura.capabilities.health !== false);
+        }).catch(() => {});
         return contactsApi.list().then((contacts) => {
           setList(contacts);
           setPeerGroups([]);
@@ -152,10 +141,6 @@ export default function ContactsScreen() {
       setHasStatus(false);
     }
   }
-
-  useEffect(() => {
-    if (params.aba === 'cuidadores') setSegment('caregivers');
-  }, [params.aba]);
 
   useFocusEffect(
     useCallback(() => {
@@ -374,149 +359,169 @@ export default function ContactsScreen() {
     );
   }
 
-  if (managesCaregivers && segment === 'caregivers') {
-    return (
-      <View style={styles.container}>
-        <PeopleSwitch value={segment} onChange={setSegment} />
-        <CaregiverAssignments />
-      </View>
-    );
-  }
-
-  if (contatoOnly === true) {
-    return (
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={{ paddingBottom: spacing.xl }}
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} colors={[colors.primary]} />
-        }
-      >
-        {managesCaregivers ? <PeopleSwitch value={segment} onChange={setSegment} /> : null}
-        <Text style={styles.contatoOnlyHeader}>Contatos de emergencia vinculados</Text>
-        <Text style={styles.contatoOnlyIntro}>
-          Outras pessoas que também são contato de quem te cadastrou.
-        </Text>
-        {peerGroups.length === 0 ? (
-          <View style={styles.contatoOnlyCard}>
-            <Ionicons name="people-outline" size={56} color={colors.primary} style={{ marginBottom: spacing.md, opacity: 0.9 }} />
-            <Text style={styles.contatoOnlyTitle}>Nenhum co-contato disponivel</Text>
-            <Text style={styles.contatoOnlyText}>
-              Voce ainda nao tem outros contatos de emergencia visiveis para as pessoas que te cadastraram.
-            </Text>
-          </View>
-        ) : (
-          peerGroups.map((group) => (
-            <View key={group.owner.id} style={styles.peerGroupCard}>
-              <Text style={styles.peerGroupTitle}>Contatos de {group.owner.name}</Text>
-              {group.peers.map((peer) => (
-                <View key={peer.id} style={styles.peerCard}>
-                  <Text style={styles.peerName}>{peer.name}</Text>
-                </View>
-              ))}
-            </View>
-          ))
-        )}
-      </ScrollView>
-    );
-  }
-
   const maxContacts = 3;
   const totalContacts = list.length;
   const remainingContacts = Math.max(0, maxContacts - totalContacts);
+  const cuidadoresAbertos = params.aba === 'cuidadores';
 
   return (
     <View style={styles.container}>
-      {managesCaregivers ? <PeopleSwitch value={segment} onChange={setSegment} /> : null}
-      <View style={styles.headerBox}>
-        <AjudaIcone id="titular-o-que-faz" />
-        <Text style={styles.counterText}>
-          {totalContacts} de {maxContacts} contatos de emergência cadastrados
-        </Text>
-        <View style={styles.progressRow}>
-          {Array.from({ length: maxContacts }).map((_, idx) => {
-            const filled = idx < totalContacts;
-            return (
-              <View
-                key={idx}
-                style={[
-                  styles.progressStep,
-                  filled ? styles.progressStepFilled : styles.progressStepEmpty,
-                ]}
-              />
-            );
-          })}
-        </View>
-        {remainingContacts > 0 ? (
-          <Text style={styles.subtitle}>
-            Cadastre mais {remainingContacts} contato{remainingContacts > 1 ? 's' : ''} de confiança. Eles
-            receberao alerta imediato quando voce acionar uma emergencia.
-          </Text>
-        ) : (
-          <Text style={styles.subtitle}>
-            Voce ja cadastrou os 3 contatos. Eles serao avisados sempre que voce acionar uma emergencia.
-          </Text>
-        )}
-      </View>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-      <FlatList
-        data={list}
-        keyExtractor={(item) => item.id}
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 96 }}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} colors={[colors.primary]} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => {
+              setRecarga((n) => n + 1);
+              load(true);
+            }}
+            colors={[colors.primary]}
+          />
         }
-        renderItem={({ item }) => (
-          <View style={styles.card}>
-            <Text style={styles.cardName}>{item.name}</Text>
-            <Text style={[styles.cardDetail, item.status === 'ATIVO' ? styles.statusActive : styles.statusPending]}>
-              {statusLabel(item)}
-            </Text>
-            {item.phone ? <Text style={styles.cardDetail}>{formatPhoneDisplay(item.phone)}</Text> : null}
-            {item.email ? <Text style={styles.cardDetail}>{item.email}</Text> : null}
-            {hasStatus && statusByContact[item.id] && (
+      >
+        <AjudaIcone id="titular-o-que-faz" />
+        <Elemento className="elemento" data-maint-id="qgua1">
+          <span className="maint-tag" style={marca.estilo}>qgua1</span>
+          <CollapsibleListSection
+            title="Contatos de Emergência (Guardiães)"
+            subtitle={
+              contatoOnly
+                ? 'Pessoas que também são contato de quem te cadastrou.'
+                : 'Convide até três pessoas para seu apoio.'
+            }
+            defaultOpen={!cuidadoresAbertos}
+          >
+            {contatoOnly === true ? (
+              peerGroups.length === 0 ? (
+                <View style={styles.contatoOnlyCard}>
+                  <Ionicons name="people-outline" size={56} color={colors.primary} style={{ marginBottom: spacing.md, opacity: 0.9 }} />
+                  <Text style={styles.contatoOnlyTitle}>Nenhum co-contato disponível</Text>
+                  <Text style={styles.contatoOnlyText}>
+                    Você ainda não tem outros contatos de emergência visíveis para as pessoas que te cadastraram.
+                  </Text>
+                </View>
+              ) : (
+                peerGroups.map((group) => (
+                  <View key={group.owner.id} style={styles.peerGroupCard}>
+                    <Text style={styles.peerGroupTitle}>Contatos de {group.owner.name}</Text>
+                    {group.peers.map((peer) => (
+                      <View key={peer.id} style={styles.peerCard}>
+                        <Text style={styles.peerName}>{peer.name}</Text>
+                      </View>
+                    ))}
+                  </View>
+                ))
+              )
+            ) : (
               <>
-                <Text style={styles.cardDetail}>
-                  Último chamado:{' '}
-                  {deliveryLine(statusByContact[item.id]!, item.name)}
-                </Text>
-                <Text style={styles.cardDetail}>
-                  {statusByContact[item.id]?.readAt
-                    ? `Leitura confirmada às ${new Date(
-                        statusByContact[item.id]!.readAt!,
-                      ).toLocaleTimeString('pt-BR')}`
-                    : 'Aguardando leitura'}
-                </Text>
+                <View style={styles.headerBox}>
+                  <Text style={styles.counterText}>
+                    {totalContacts} de {maxContacts} contatos de emergência cadastrados
+                  </Text>
+                  <View style={styles.progressRow}>
+                    {Array.from({ length: maxContacts }).map((_, idx) => {
+                      const filled = idx < totalContacts;
+                      return (
+                        <View
+                          key={idx}
+                          style={[
+                            styles.progressStep,
+                            filled ? styles.progressStepFilled : styles.progressStepEmpty,
+                          ]}
+                        />
+                      );
+                    })}
+                  </View>
+                  {remainingContacts > 0 ? (
+                    <Text style={styles.subtitle}>
+                      Cadastre mais {remainingContacts} contato{remainingContacts > 1 ? 's' : ''} de confiança. Eles
+                      receberão alerta imediato quando você acionar uma emergência.
+                    </Text>
+                  ) : (
+                    <Text style={styles.subtitle}>
+                      Você já cadastrou os 3 contatos. Eles serão avisados sempre que você acionar uma emergência.
+                    </Text>
+                  )}
+                </View>
+                {error ? <Text style={styles.error}>{error}</Text> : null}
+                {list.map((item) => (
+                  <View key={item.id} style={styles.card}>
+                    <Text style={styles.cardName}>{item.name}</Text>
+                    <Text style={[styles.cardDetail, item.status === 'ATIVO' ? styles.statusActive : styles.statusPending]}>
+                      {statusLabel(item)}
+                    </Text>
+                    {item.phone ? <Text style={styles.cardDetail}>{formatPhoneDisplay(item.phone)}</Text> : null}
+                    {item.email ? <Text style={styles.cardDetail}>{item.email}</Text> : null}
+                    {hasStatus && statusByContact[item.id] && (
+                      <>
+                        <Text style={styles.cardDetail}>
+                          Último chamado:{' '}
+                          {deliveryLine(statusByContact[item.id]!, item.name)}
+                        </Text>
+                        <Text style={styles.cardDetail}>
+                          {statusByContact[item.id]?.readAt
+                            ? `Leitura confirmada às ${new Date(
+                                statusByContact[item.id]!.readAt!,
+                              ).toLocaleTimeString('pt-BR')}`
+                            : 'Aguardando leitura'}
+                        </Text>
+                      </>
+                    )}
+                    <View style={styles.cardActions}>
+                      {item.kind === 'LINK' ? (
+                        <TouchableOpacity onPress={() => openEdit(item)} style={styles.editButton}>
+                          <Ionicons name="pencil-outline" size={18} color={colors.primary} style={{ marginRight: 4 }} />
+                          <Text style={styles.linkEdit}>Apelido</Text>
+                        </TouchableOpacity>
+                      ) : null}
+                      {item.status !== 'ATIVO' ? (
+                        <TouchableOpacity onPress={() => handleResend(item)} style={styles.editButton}>
+                          <Ionicons name="refresh-outline" size={18} color={colors.primary} style={{ marginRight: 4 }} />
+                          <Text style={styles.linkEdit}>Reenviar</Text>
+                        </TouchableOpacity>
+                      ) : null}
+                      <TouchableOpacity onPress={() => handleDelete(item)} style={styles.removeButton}>
+                        <Ionicons name="trash-outline" size={18} color={colors.error} style={{ marginRight: 4 }} />
+                        <Text style={styles.linkDanger}>{item.kind === 'INVITE' ? 'Cancelar' : 'Remover'}</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                ))}
               </>
             )}
-            <View style={styles.cardActions}>
-              {item.kind === 'LINK' ? (
-                <TouchableOpacity onPress={() => openEdit(item)} style={styles.editButton}>
-                  <Ionicons name="pencil-outline" size={18} color={colors.primary} style={{ marginRight: 4 }} />
-                  <Text style={styles.linkEdit}>Apelido</Text>
-                </TouchableOpacity>
-              ) : null}
-              {item.status !== 'ATIVO' ? (
-                <TouchableOpacity onPress={() => handleResend(item)} style={styles.editButton}>
-                  <Ionicons name="refresh-outline" size={18} color={colors.primary} style={{ marginRight: 4 }} />
-                  <Text style={styles.linkEdit}>Reenviar</Text>
-                </TouchableOpacity>
-              ) : null}
-              <TouchableOpacity onPress={() => handleDelete(item)} style={styles.removeButton}>
-                <Ionicons name="trash-outline" size={18} color={colors.error} style={{ marginRight: 4 }} />
-                <Text style={styles.linkDanger}>{item.kind === 'INVITE' ? 'Cancelar' : 'Remover'}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
-        ListFooterComponent={() => null}
-      />
+          </CollapsibleListSection>
+        </Elemento>
+
+        {apoioVisivel ? (
+          <Elemento className="elemento" data-maint-id="qtut1">
+            <span className="maint-tag" style={marca.estilo}>qtut1</span>
+            <CollapsibleListSection title="Seus Tutelados" subtitle="Pessoas que você apoia" defaultOpen={false}>
+              <SupportPanel embutido recarga={recarga} />
+            </CollapsibleListSection>
+          </Elemento>
+        ) : null}
+
+        {managesCaregivers && saudeLigada ? (
+          <Elemento className="elemento" data-maint-id="qcuap1">
+            <span className="maint-tag" style={marca.estilo}>qcuap1</span>
+            <CollapsibleListSection
+              title="Seus cuidadores"
+              subtitle="Contrate cuidadores pessoais"
+              defaultOpen={cuidadoresAbertos}
+            >
+              <CaregiverAssignments embutido recarga={recarga} />
+            </CollapsibleListSection>
+          </Elemento>
+        ) : null}
+      </ScrollView>
+      {contatoOnly === true ? null : (
       <TouchableOpacity
         style={styles.fab}
         onPress={() => {
           if (list.length >= 3) {
-            Alert.alert('Limite atingido', 'Você já cadastrou 3 contatos de emergência. Remova um para adicionar outro, ou solicite liberaçãoao administrador .');
+            Alert.alert('Limite atingido', 'Você já cadastrou 3 contatos de emergência. Remova um para adicionar outro, ou solicite liberação ao administrador.');
           } else {
             openAdd();
           }
@@ -525,6 +530,7 @@ export default function ContactsScreen() {
       >
         <Ionicons name="person-add" size={26} color={colors.onPrimary} />
       </TouchableOpacity>
+      )}
       <Modal visible={modalVisible} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
           <ScrollView

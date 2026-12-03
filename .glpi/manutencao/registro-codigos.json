@@ -593,7 +593,42 @@
     {
       "codigo": "pmobu1",
       "caminho": "apps/mobile/app/(tabs)/support.tsx",
-      "descricao": "Apoio do aplicativo"
+      "descricao": "Apoio do aplicativo, redireciona para Pessoas"
+    },
+    {
+      "codigo": "qped1",
+      "caminho": "apps/mobile/app/(tabs)/received/index.tsx",
+      "descricao": "Pedidos de ajuda para você"
+    },
+    {
+      "codigo": "cativ1",
+      "caminho": "apps/mobile/app/(tabs)/received/index.tsx",
+      "descricao": "Exibir apenas pedidos ativos"
+    },
+    {
+      "codigo": "qenv1",
+      "caminho": "apps/mobile/app/(tabs)/received/index.tsx",
+      "descricao": "Seus pedidos de ajuda"
+    },
+    {
+      "codigo": "cult1",
+      "caminho": "apps/mobile/app/(tabs)/received/index.tsx",
+      "descricao": "Mostrar últimos pedidos"
+    },
+    {
+      "codigo": "qgua1",
+      "caminho": "apps/mobile/app/(tabs)/contacts.tsx",
+      "descricao": "Contatos de emergência (guardiães)"
+    },
+    {
+      "codigo": "qtut1",
+      "caminho": "apps/mobile/app/(tabs)/contacts.tsx",
+      "descricao": "Seus tutelados"
+    },
+    {
+      "codigo": "qcuap1",
+      "caminho": "apps/mobile/app/(tabs)/contacts.tsx",
+      "descricao": "Seus cuidadores"
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl, Alert, Modal } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,7 +8,7 @@ import { notifyProfileChanged } from '@/lib/profile-events';
 import { colors, spacing, typography, cardStyle, primaryButtonStyle } from '@/lib/theme';
 
 /** Aba «Apoio»: convites pendentes (aceitar/recusar) e titulares com vínculo ativo (deixar de apoiar). */
-export function SupportPanel() {
+export function SupportPanel({ embutido = false, recarga = 0 }: { embutido?: boolean; recarga?: number }) {
   const [invites, setInvites] = useState<ContactInviteReceived[]>([]);
   const [links, setLinks] = useState<SupportLink[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,6 +39,10 @@ export function SupportPanel() {
       load(false);
     }, [load]),
   );
+
+  useEffect(() => {
+    if (recarga > 0) load(true);
+  }, [recarga, load]);
 
   async function accept(invite: ContactInviteReceived) {
     setAccepting(invite.id);
@@ -100,12 +104,8 @@ export function SupportPanel() {
     );
   }
 
-  return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}
-    >
+  const corpo = (
+    <>
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
       <Text style={styles.section}>Convites</Text>
@@ -192,12 +192,25 @@ export function SupportPanel() {
           </View>
         </View>
       </Modal>
+    </>
+  );
+
+  if (embutido) return <View style={styles.embutido}>{corpo}</View>;
+
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}
+    >
+      {corpo}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  embutido: { gap: spacing.md },
   content: { padding: spacing.lg, gap: spacing.md },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background },
   section: { ...typography.section, color: colors.primary, marginTop: spacing.sm },

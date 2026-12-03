@@ -153,4 +153,11 @@ Telas de abas, para o teste de layout.
 | pmobr1 | Recebidos |
 | pmobp1 | Perfil |
 | pmobs1 | Central |
-| pmobu1 | Apoio |
+| pmobu1 | Apoio (redireciona para Pessoas) |
+| qped1 | Pedidos de ajuda para você |
+| cativ1 | Exibir apenas pedidos ativos |
+| qenv1 | Seus pedidos de ajuda |
+| cult1 | Mostrar últimos pedidos |
+| qgua1 | Contatos de emergência (guardiães) |
+| qtut1 | Seus tutelados |
+| qcuap1 | Seus cuidadores |

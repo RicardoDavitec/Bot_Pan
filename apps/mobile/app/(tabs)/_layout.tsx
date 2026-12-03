@@ -8,15 +8,11 @@ import { CAMOUFLAGE_APP_NAME, camouflageCopy } from '@/lib/camouflage-copy';
 import { getDisguiseMode, subscribeDisguiseMode } from '@/lib/settings';
 import { bootstrapUserFloatingBubble } from '@/lib/user-floating-lifecycle';
 import { restoreUserFloatingBubble } from '@/lib/user-floating-bubble';
-import { auth, caregivers, contacts, type User } from '@/lib/api';
+import { auth, contacts, type User } from '@/lib/api';
 import { subscribeProfileChanged } from '@/lib/profile-events';
 import {
-  canBeContact,
-  hasHealth,
-  isTitular,
   showsAlertHome,
   showsReceivedAlerts,
-  showsSupportTab,
 } from '@/lib/user-profile';
 import {
   fetchCoverageCapabilities,
@@ -37,7 +33,6 @@ function handleFloatingDeepLink(url: string, router: ReturnType<typeof useRouter
 export default function TabsLayout() {
   const router = useRouter();
   const [disguiseMode, setDisguiseMode] = useState(false);
-  const [peopleTab, setPeopleTab] = useState(false);
   const [profileUser, setProfileUser] = useState<User | null>(null);
   const [pendingInvites, setPendingInvites] = useState(0);
   const [profileVersion, setProfileVersion] = useState(0);
@@ -71,7 +66,7 @@ export default function TabsLayout() {
     let cancelled = false;
     auth
       .me()
-      .then(async (user) => {
+      .then((user) => {
         if (!cancelled) setProfileUser(user);
         contacts
           .listMyInvites()
@@ -79,21 +74,8 @@ export default function TabsLayout() {
             if (!cancelled) setPendingInvites(invites.length);
           })
           .catch(() => {});
-        const healthSelf = isTitular(user) && hasHealth(user);
-        if (healthSelf) {
-          if (!cancelled) setPeopleTab(true);
-          return;
-        }
-        if (!canBeContact(user)) {
-          if (!cancelled) setPeopleTab(false);
-          return;
-        }
-        const context = await caregivers.searchContext().catch(() => ({ titulars: [] }));
-        if (!cancelled) setPeopleTab(context.titulars.length > 0);
       })
-      .catch(() => {
-        if (!cancelled) setPeopleTab(false);
-      });
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -103,7 +85,6 @@ export default function TabsLayout() {
   const caps = coverage?.capabilities;
   const homeVisible = (!profileKnown || showsAlertHome(profileUser)) && caps?.panic !== false;
   const receivedVisible = !profileKnown || showsReceivedAlerts(profileUser);
-  const supportVisible = profileKnown && showsSupportTab(profileUser, pendingInvites);
   // Aba Chat: sala VitaGuard/portal Pânico ≥ N2 (caps.chat) e/ou CRU SAMU = N4 ∩ SAMU (caps.samu).
   // Até carregar o cache, mantém a aba (fail-open de navegação; conteúdo interno é gated).
   const chatVisible = caps ? caps.chat || caps.samu : true;
@@ -198,18 +179,18 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="contacts"
         options={{
-          title: peopleTab && caps?.health !== false ? 'Contatos e cuidadores' : 'Contatos',
-          tabBarLabel: peopleTab && caps?.health !== false ? 'Pessoas' : 'Contatos',
+          title: 'Pessoas',
+          tabBarLabel: 'Pessoas',
+          tabBarBadge: pendingInvites > 0 ? pendingInvites : undefined,
           tabBarIcon: ({ color, size }) => <Ionicons name="people" size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="support"
         options={{
-          href: supportVisible ? undefined : null,
+          href: null,
           title: 'Quem eu apoio',
           tabBarLabel: 'Apoio',
-          tabBarBadge: pendingInvites > 0 ? pendingInvites : undefined,
           tabBarIcon: ({ color, size }) => <Ionicons name="heart-outline" size={size} color={color} />,
         }}
       />

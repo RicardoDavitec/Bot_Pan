@@ -48,6 +48,13 @@ Anexo: [F2_S1_refinamentos_apk-03_12_26.md](anexos/F2_S1_refinamentos_apk-03_12_
 
 ## F2 — Implementacao
 
+- [x] **F2** Refinamentos do APK
+  - %: 100
+  - inicio: 2026-12-03 14:15
+  - fim: 2026-12-03 22:15
+  - inicio_real: 2026-12-03 12:16
+  - fim_real: 2026-12-03 12:23
+
 - [x] **F2.S1** Marca de manutencao no APK
   - %: 100
   - inicio: 2026-12-03 14:15
@@ -82,32 +89,32 @@ Os paineis `pmobi1`, `pmobc1`, `pmobh1`, `pmobr1`, `pmobp1`, `pmobs1` e `pmobu1`
     - inicio_real: 2026-12-03 12:22
     - fim_real: 2026-12-03 12:23
 
-- [ ] **F2.S3** Janela do botao Pessoas
-  - %: 0
+- [x] **F2.S3** Janela do botao Pessoas
+  - %: 100
   - inicio: 2026-12-03 20:15
   - fim: 2026-12-03 22:15
-  - inicio_real:
-  - fim_real:
-  - [ ] **F2.S3.P1** Uma aba Pessoas com as tres caixas e o conteudo de Apoio e Cuidadores
-    - %: 0
+  - inicio_real: 2026-12-03 12:22
+  - fim_real: 2026-12-03 12:23
+  - [x] **F2.S3.P1** Uma aba Pessoas com as tres caixas e o conteudo de Apoio e Cuidadores
+    - %: 100
     - inicio: 2026-12-03 20:15
     - fim: 2026-12-03 22:15
-    - inicio_real:
-    - fim_real:
+    - inicio_real: 2026-12-03 12:22
+    - fim_real: 2026-12-03 12:23
 
 ## F3 — Testes internos
 
-- [ ] **F3.S1** Compilacao e roteiro no aparelho
-  - %: 0
+- [t] **F3.S1** Compilacao e roteiro no aparelho
+  - %: 80
   - inicio: 2026-12-03 22:15
   - fim: 2026-12-04 00:15
-  - inicio_real:
+  - inicio_real: 2026-12-03 12:23
   - fim_real:
-  - [ ] **F3.S1.P1** `tsc` do aplicativo e script do icone de ajuda
-    - %: 0
+  - [x] **F3.S1.P1** `tsc` do aplicativo e script do icone de ajuda
+    - %: 100
     - inicio: 2026-12-03 22:15
     - fim: 2026-12-04 00:15
-    - inicio_real:
-    - fim_real:
+    - inicio_real: 2026-12-03 12:23
+    - fim_real: 2026-12-03 12:23
 
 O APK no aparelho depende de `adb` no Windows. Se a estacao nao concluir a instalacao, a fase para nesse ponto e o roteiro fica no anexo.

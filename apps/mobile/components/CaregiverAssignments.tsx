@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -43,7 +43,7 @@ function dayLabel(dayOfWeek: number) {
   return CAREGIVER_WEEK_DAYS.find((day) => day.value === dayOfWeek)?.label ?? `Dia ${dayOfWeek}`;
 }
 
-export function CaregiverAssignments() {
+export function CaregiverAssignments({ embutido = false, recarga = 0 }: { embutido?: boolean; recarga?: number }) {
   const router = useRouter();
   const [rows, setRows] = useState<Assignment[]>([]);
   const [pending, setPending] = useState<Hire[]>([]);
@@ -73,6 +73,10 @@ export function CaregiverAssignments() {
     }, [load]),
   );
 
+  useEffect(() => {
+    if (recarga > 0) load(true);
+  }, [recarga, load]);
+
   function confirmRemove(row: Assignment) {
     Alert.alert(
       'Remover cuidador',
@@ -101,12 +105,8 @@ export function CaregiverAssignments() {
     );
   }
 
-  return (
-    <View style={styles.flex}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} colors={[colors.primary]} />}
-      >
+  const lista = (
+    <>
         <Text style={styles.intro}>
           Cuidadores vinculados e pedidos que ainda esperam o aceite digital. A busca por dia e horário fica em adicionar.
         </Text>
@@ -189,6 +189,28 @@ export function CaregiverAssignments() {
             </View>
           ))
         )}
+      </>
+  );
+
+  if (embutido) {
+    return (
+      <View style={styles.embutido}>
+        <TouchableOpacity style={styles.addButton} onPress={() => router.push('/buscar-cuidador')}>
+          <Ionicons name="person-add" size={18} color={colors.onPrimary} style={{ marginRight: 8 }} />
+          <Text style={styles.addButtonText}>Adicionar cuidador</Text>
+        </TouchableOpacity>
+        {lista}
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.flex}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} colors={[colors.primary]} />}
+      >
+        {lista}
       </ScrollView>
       <TouchableOpacity
         style={styles.fab}
@@ -203,6 +225,17 @@ export function CaregiverAssignments() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.background },
+  embutido: { gap: spacing.sm },
+  addButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+    borderRadius: radius.sm,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+  },
+  addButtonText: { ...typography.bodySmall, color: colors.onPrimary, fontWeight: '700' },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.sm, paddingBottom: 96 },
   intro: { ...typography.bodySmall, color: colors.gray },

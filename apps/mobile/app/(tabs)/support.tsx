@@ -1,5 +1,6 @@
-import { SupportPanel } from '@/components/SupportPanel';
+import { Redirect } from 'expo-router';
 
+/** A aba Apoio foi absorvida por Pessoas. */
 export default function SupportTab() {
-  return <SupportPanel />;
+  return <Redirect href="/(tabs)/contacts" />;
 }
