@@ -7,7 +7,7 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 | Documento | Papel |
 |-----------|--------|
 | [`auditoria_corretiva_botpan-01_10_26-10_32.md`](auditoria_corretiva_botpan-01_10_26-10_32.md) | **Linha 1 (vigente desde 13/10/2026, decisão A)** — F2.S1–F2.S5 `[x]` + manuais **F1.S1 `[~]`**. **F1.S1.P8 `[x]`** em 26/11 13:40 (kit ao vivo no lugar do Playwright). **F1.S1.P10** leitura humana. L11 aceita 26/11. |
-| [`refinamentos_apk_alerta_pessoas-03_12_26-12_15.md`](refinamentos_apk_alerta_pessoas-03_12_26-12_15.md) | **Linha 13 (concorrente explícita, 03/12/2026)** — Refinamentos do APK: marca de manutenção, janela Alerta e junção Pessoas/Apoio. Anexo: [`anexos/F2_S1_refinamentos_apk-03_12_26.md`](anexos/F2_S1_refinamentos_apk-03_12_26.md). |
+| [`refinamentos_apk_alerta_pessoas-03_12_26-12_15.md`](refinamentos_apk_alerta_pessoas-03_12_26-12_15.md) | **Linha 13 (concorrente explícita, 03/12/2026)** — Refinamentos do APK. Anexos: F1.S1, F2.S1, F2.S2, F2.S3 e F3.S1 em [`anexos/`](anexos/). |
 | [`pwa_paliativo_pre_ios-28_10_26-11_21.md`](pwa_paliativo_pre_ios-28_10_26-11_21.md) | **Linha 9** — PWA: F2.S101–S109 + S111 `[x]`; **F2.S110** → **PEND-20261118-003**. Homolog **F4.S1** absorvida por L12 **F4.S50** |
 | [`protecao_oem_alarme_background-14_10_26-11_51.md`](protecao_oem_alarme_background-14_10_26-11_51.md) | **Linha 6** — OEM F2.S121–S123; lacuna Xiaomi = **PEND-20261015-002**. Anexo: [`anexos/OEM_alarme_background-14_10_26.md`](anexos/OEM_alarme_background-14_10_26.md) |
 | [`demonstracao_panico_basico_estendida-19_10_26-08_59.md`](demonstracao_panico_basico_estendida-19_10_26-08_59.md) | **Linha 8** — Demo estendida F4.S20+ `[ ]` (roteiro executa em L12 **F4.S51**) |
