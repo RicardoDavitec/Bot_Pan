@@ -69,18 +69,18 @@ Anexo: [F2_S1_refinamentos_apk-03_12_26.md](anexos/F2_S1_refinamentos_apk-03_12_
 
 Os paineis `pmobi1`, `pmobc1`, `pmobh1`, `pmobr1`, `pmobp1`, `pmobs1` e `pmobu1` passam a ter `data-maint-id` literal em `CodigoAba`. As caixas e filtros deste refinamento recebem codigo proprio (`qped1`, `qenv1`, `cativ1`, `cult1`, `qgua1`, `qtut1`, `qcuap1`). Botoes e formularios do restante do APK ficam de fora deste P.
 
-- [ ] **F2.S2** Janela do botao Alerta
-  - %: 0
+- [x] **F2.S2** Janela do botao Alerta
+  - %: 100
   - inicio: 2026-12-03 18:15
   - fim: 2026-12-03 20:15
-  - inicio_real:
-  - fim_real:
-  - [ ] **F2.S2.P1** Titulos, textos, checkbox de ativos e limite dos ultimos pedidos
-    - %: 0
+  - inicio_real: 2026-12-03 12:22
+  - fim_real: 2026-12-03 12:23
+  - [x] **F2.S2.P1** Titulos, textos, checkbox de ativos e limite dos ultimos pedidos
+    - %: 100
     - inicio: 2026-12-03 18:15
     - fim: 2026-12-03 20:15
-    - inicio_real:
-    - fim_real:
+    - inicio_real: 2026-12-03 12:22
+    - fim_real: 2026-12-03 12:23
 
 - [ ] **F2.S3** Janela do botao Pessoas
   - %: 0

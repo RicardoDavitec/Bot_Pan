@@ -18,10 +18,14 @@ import {
   formatReceivedAlertTitle,
   formatReceivedEventType,
   isOpenReceivedEvent,
+  isPedidoAtivo,
   receivedStatusColor,
   toAlertData,
+  ultimosPedidos,
 } from '@/lib/received-alert';
+import { AppTextInput } from '@/components/AppTextInput';
 import { CollapsibleListSection } from '@/components/CollapsibleListSection';
+import { Elemento, useMarcaManutencao } from '@/components/ElementoManutencao';
 import { colors, spacing, radius, typography, cardStyle, primaryButtonStyle } from '@/lib/theme';
 import { AjudaIcone } from '@/components/AjudaIcone';
 
@@ -33,6 +37,9 @@ export default function ReceivedListScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const [somenteAtivos, setSomenteAtivos] = useState(false);
+  const [limiteTexto, setLimiteTexto] = useState('05');
+  const marca = useMarcaManutencao();
 
   function load(background = false) {
     if (!background) setLoading(true);
@@ -87,6 +94,9 @@ export default function ReceivedListScreen() {
     );
   }
 
+  const recebidos = somenteAtivos ? list.filter((item) => isPedidoAtivo(item.status)) : list;
+  const enviados = ultimosPedidos(history, limiteTexto);
+
   return (
     <ScrollView
       style={styles.container}
@@ -97,22 +107,43 @@ export default function ReceivedListScreen() {
     >
       <AjudaIcone id="contato-conduta" />
       <Text style={styles.subtitle}>
-        Alertas recebidos e historico dos seus envios Safe Vida (VitaGuard).
+        Pedidos de ajuda recebidos e o histórico dos seus envios.
       </Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
+      <Elemento className="elemento" data-maint-id="qped1">
+        <span className="maint-tag" style={marca.estilo}>qped1</span>
       <CollapsibleListSection
-        title="Alertas"
-        subtitle="De contatos que confiam em voce"
+        title="Pedidos de ajuda p/ você"
+        subtitle="De amigos sob sua guarda"
         defaultOpen
       >
-        {list.length === 0 ? (
+        <Elemento className="elemento bool-check" data-maint-id="cativ1">
+          <span className="maint-tag" style={marca.estilo}>cativ1</span>
+          <TouchableOpacity
+            style={styles.checkRow}
+            onPress={() => setSomenteAtivos((atual) => !atual)}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: somenteAtivos }}
+          >
+            <Ionicons
+              name={somenteAtivos ? 'checkbox' : 'square-outline'}
+              size={22}
+              color={colors.primary}
+              style={{ marginRight: 8 }}
+            />
+            <Text style={styles.checkLabel}>Exibir apenas pedidos ativos</Text>
+          </TouchableOpacity>
+        </Elemento>
+        {recebidos.length === 0 ? (
           <View style={styles.empty}>
             <Ionicons name="notifications-off-outline" size={40} color={colors.gray} />
-            <Text style={styles.emptyText}>Nenhum alerta recebido ainda.</Text>
+            <Text style={styles.emptyText}>
+              {somenteAtivos ? 'Nenhum pedido ativo no momento.' : 'Nenhum pedido recebido ainda.'}
+            </Text>
           </View>
         ) : (
-          list.map((item) => {
+          recebidos.map((item) => {
             const status = formatReceivedEventStatus(item.status);
             const eventType = formatReceivedEventType(item.eventType);
             return (
@@ -143,14 +174,36 @@ export default function ReceivedListScreen() {
           })
         )}
       </CollapsibleListSection>
+      </Elemento>
 
-      <CollapsibleListSection title="Historico" subtitle="Seus pedidos de socorro enviados" defaultOpen={false}>
-        {history.length === 0 ? (
+      <Elemento className="elemento" data-maint-id="qenv1">
+        <span className="maint-tag" style={marca.estilo}>qenv1</span>
+      <CollapsibleListSection
+        title="Seus pedidos de ajuda"
+        subtitle="Pedidos de socorro que você enviou"
+        defaultOpen={false}
+      >
+        <Elemento className="elemento" data-maint-id="cult1">
+          <span className="maint-tag" style={marca.estilo}>cult1</span>
+          <View style={styles.limitRow}>
+            <Text style={styles.checkLabel}>Mostrar últimos</Text>
+            <AppTextInput
+              style={styles.limitInput}
+              value={limiteTexto}
+              onChangeText={(texto) => setLimiteTexto(texto.replace(/\D/g, '').slice(0, 2))}
+              keyboardType="number-pad"
+              maxLength={2}
+              accessibilityLabel="Quantidade de pedidos enviados"
+            />
+            <Text style={styles.checkLabel}>pedidos.</Text>
+          </View>
+        </Elemento>
+        {enviados.length === 0 ? (
           <View style={styles.empty}>
-            <Text style={styles.emptyText}>Voce ainda nao acionou nenhum alerta.</Text>
+            <Text style={styles.emptyText}>Você ainda não acionou nenhum alerta.</Text>
           </View>
         ) : (
-          history.map((item) => {
+          enviados.map((item) => {
             const hasAddress = item.addressNeighborhood || item.addressCity || item.addressStreet;
             const address = hasAddress
               ? [item.addressStreet, item.addressNeighborhood, item.addressCity].filter(Boolean).join(', ')
@@ -176,6 +229,7 @@ export default function ReceivedListScreen() {
           })
         )}
       </CollapsibleListSection>
+      </Elemento>
     </ScrollView>
   );
 }
@@ -185,6 +239,20 @@ const styles = StyleSheet.create({
   scrollContent: { padding: spacing.lg, paddingBottom: spacing.xl * 2 },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background },
   subtitle: { ...typography.bodySmall, color: colors.gray, marginBottom: spacing.md },
+  checkRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm },
+  checkLabel: { ...typography.bodySmall, color: colors.text, flexShrink: 1 },
+  limitRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
+  limitInput: {
+    width: 56,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+    color: colors.text,
+    textAlign: 'center',
+    backgroundColor: colors.background,
+  },
   error: { ...typography.bodySmall, color: colors.error, marginBottom: spacing.md },
   retryButton: { ...primaryButtonStyle, marginTop: spacing.md, paddingVertical: 12, paddingHorizontal: 24 },
   retryButtonText: { ...typography.button, color: colors.onPrimary },

@@ -63,6 +63,25 @@ export function isOpenReceivedEvent(status: string): boolean {
   return status === 'OPEN';
 }
 
+/** Pedido ainda em curso: aberto ou em atendimento. Encerrado fica de fora. */
+export function isPedidoAtivo(status: string): boolean {
+  return status !== 'CLOSED';
+}
+
+/** Texto do campo "Mostrar ultimos". Invalido ou menor que 1 volta ao padrao 5. Teto 99. */
+export function lerLimitePedidos(texto: string): number {
+  const n = Number.parseInt(texto, 10);
+  if (!Number.isFinite(n) || n < 1) return 5;
+  return Math.min(n, 99);
+}
+
+export function ultimosPedidos<T extends { capturedAt: string }>(itens: T[], textoLimite: string): T[] {
+  const limite = lerLimitePedidos(textoLimite);
+  return [...itens]
+    .sort((a, b) => new Date(b.capturedAt).getTime() - new Date(a.capturedAt).getTime())
+    .slice(0, limite);
+}
+
 export function formatReceivedEventStatus(status: string): {
   label: string;
   tone: 'open' | 'acknowledged' | 'closed';
