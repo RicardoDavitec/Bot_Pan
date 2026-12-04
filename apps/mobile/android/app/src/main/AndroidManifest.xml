@@ -47,18 +47,18 @@
         <category android:name="android.intent.category.BROWSABLE"/>
         <data android:scheme="vitaguard"/>
       </intent-filter>
+      <intent-filter android:autoVerify="true" data-generated="true">
+        <action android:name="android.intent.action.VIEW"/>
+        <data android:scheme="https" android:host="panico.franca.sp.gov.br" android:pathPrefix="/alerta/"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+      </intent-filter>
       <intent-filter data-generated="true">
         <action android:name="android.intent.action.VIEW"/>
         <data android:scheme="vitaguard"/>
         <data android:scheme="botaodopanico"/>
         <category android:name="android.intent.category.BROWSABLE"/>
         <category android:name="android.intent.category.DEFAULT"/>
-      </intent-filter>
-      <intent-filter android:autoVerify="true">
-        <action android:name="android.intent.action.VIEW"/>
-        <category android:name="android.intent.category.DEFAULT"/>
-        <category android:name="android.intent.category.BROWSABLE"/>
-        <data android:scheme="https" android:host="panico.franca.sp.gov.br" android:pathPrefix="/alerta/"/>
       </intent-filter>
     </activity>
   </application>

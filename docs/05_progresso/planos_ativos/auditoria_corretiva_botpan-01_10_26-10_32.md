@@ -910,7 +910,7 @@ Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
 
 ## Concluido nesta sessao (04/12)
 
-Hotfix sem item F/S/P: SMS de panico e saude usa `https://panico.franca.sp.gov.br/alerta/<id>` (App Link). O scheme `botaodopanico://received/<id>` continua valido. `onNewIntent` grava o intent. Pagina publica abre o app. Versao mobile 2.33 (versionCode 73). F1.S1.P10 segue aberto.
+Hotfix sem item F/S/P: SMS de panico e saude usa `https://panico.franca.sp.gov.br/alerta/<id>` (App Link). O scheme `botaodopanico://received/<id>` continua valido. `onNewIntent` grava o intent. Pagina publica abre o app. Versao mobile 2.33 (versionCode 73). APK `bot_pan_vitaguard_v2.33_vc73_04-12-26_07-01.apk`. AAB `bot_pan_vitaguard_v2.33_vc73_04-12-26_07-03.aab`. F1.S1.P10 segue aberto.
 
 ## Concluido nesta sessao (02/12)
 
