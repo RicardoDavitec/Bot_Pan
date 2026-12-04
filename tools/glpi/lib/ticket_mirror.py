@@ -42,12 +42,29 @@ def _fmt(value: datetime) -> str:
     return value.strftime("%Y-%m-%d %H:%M:%S")
 
 
+ITEM_HEAD = re.compile(r"^\s*[-*]\s*\[[^\]]+\]\s+\*\*F\d+")
+
+
+def _overlaps(start: datetime, end: datetime, other_start: datetime, other_end: datetime) -> bool:
+    """Intervalo meio-aberto [start, end) cruza [other_start, other_end)."""
+    return start < other_end and other_start < end
+
+
+def _task_blob(lines: list[str], idx: int) -> str:
+    chunk = [lines[idx]]
+    for line in lines[idx + 1 : idx + 31]:
+        if ITEM_HEAD.match(line):
+            break
+        chunk.append(line)
+    return "\n".join(chunk)
+
+
 def select_open(items: list[dict], now: datetime) -> list[dict]:
     """[~]/[t] entram. [ ] entra se o início planejado é agora ou depois, ou se não há data."""
     chosen = []
     for item in items:
         status = str(item.get("status") or "").lower()
-        if status in ("done", "archived"):
+        if status in ("done", "archived", "covered"):
             continue
         if status == "pending":
             start = _parse(item.get("plan_start"))
@@ -70,9 +87,7 @@ def from_markdown(plans: Path) -> list[dict]:
             if not match:
                 continue
             mark, code, title = match.groups()
-            blob = line
-            if idx + 1 < len(lines):
-                blob += "\n" + lines[idx + 1]
+            blob = _task_blob(lines, idx)
             plan_start = plan_end = None
             for found in re.finditer(
                 r"(plan_start|plan_end)\s*=\s*[\"']([^\"']+)[\"']", blob
@@ -81,11 +96,28 @@ def from_markdown(plans: Path) -> list[dict]:
                     plan_start = found.group(2)
                 else:
                     plan_end = found.group(2)
+            if plan_start is None:
+                found = re.search(
+                    r"(?m)^\s*- inicio:\s*([0-9]{4}-[0-9]{2}-[0-9]{2}(?:[ T][0-9]{2}:[0-9]{2})?)\s*$",
+                    blob,
+                )
+                if found:
+                    plan_start = found.group(1)
+            if plan_end is None:
+                found = re.search(
+                    r"(?m)^\s*- fim:\s*([0-9]{4}-[0-9]{2}-[0-9]{2}(?:[ T][0-9]{2}:[0-9]{2})?)\s*$",
+                    blob,
+                )
+                if found:
+                    plan_end = found.group(1)
+            status = MARK.get(mark, "pending")
+            if re.search(r"covered_by\s*=", blob):
+                status = "covered"
             items.append(
                 {
                     "code": code.upper(),
                     "title": title.strip(),
-                    "status": MARK.get(mark, "pending"),
+                    "status": status,
                     "plan_start": plan_start,
                     "plan_end": plan_end,
                     "source": str(path),
@@ -175,10 +207,14 @@ def main() -> int:
     only = {c.strip().upper() for c in args.only.split(",") if c.strip()}
     if only:
         items = [i for i in items if i["code"] in only]
+    covered = [i for i in items if i.get("status") == "covered"]
     chosen = select_open(items, datetime.now())
-    print(f"env={args.env} chamado={ticket} candidatos={len(items)} espelho={len(chosen)} modo={'APPLY' if args.apply else 'DRY-RUN'}")
+    print(f"env={args.env} chamado={ticket} candidatos={len(items)} espelho={len(chosen)} cobertos={len(covered)} modo={'APPLY' if args.apply else 'DRY-RUN'}")
     for item in chosen:
-        print(f"  {item['code']} {item['status']} {item.get('plan_start') or 'sem-data'} {item['title'][:60]}")
+        fim = item.get("plan_end") or "sem-fim"
+        print(f"  {item['code']} {item['status']} {item.get('plan_start') or 'sem-data'} → {fim} {item['title'][:60]}")
+    if covered:
+        print("  cobertos (sem TicketTask): " + ", ".join(i["code"] for i in covered))
     if not args.apply:
         print("dry-run. Reexecute com --apply para gravar TicketTask.")
         return 0
@@ -190,6 +226,9 @@ def main() -> int:
     api = info["api_url"].rstrip("/")
     if args.env == "homolog" and "suporte-homolog" not in api:
         print(f"recusa: URL nao e homolog ({api})")
+        return 2
+    if not os.environ.get("GLPI_USER_TOKEN") or not api:
+        print("sem GLPI_USER_TOKEN ou sem URL. Nada foi gravado no chamado.")
         return 2
     app = os.environ.get("GLPI_APP_TOKEN")
     session = init_session(api, os.environ["GLPI_USER_TOKEN"], app)
@@ -203,6 +242,14 @@ def main() -> int:
         code, body = _request(api, headers, "GET", f"/Ticket/{ticket}/TicketTask?range=0-999")
         existing = json.loads(body) if code == 200 and body.strip().startswith("[") else []
         have = "\n".join((row.get("content") or "") for row in existing)
+        occupied: list[tuple[datetime, datetime, str]] = []
+        for row in existing:
+            begin = _parse(row.get("begin"))
+            end = _parse(row.get("end"))
+            if begin is None or end is None or end <= begin:
+                continue
+            label = f"TicketTask {row.get('id')}"
+            occupied.append((begin, end, label))
 
         def already(code: str) -> bool:
             return re.search(rf"(?<![\w.]){re.escape(code)}(?![\w.])", have) is not None
@@ -210,12 +257,19 @@ def main() -> int:
         for item in chosen:
             if already(item["code"]):
                 skipped += 1
+                print(f"PULADA {item['code']} ja_existe")
                 continue
             start = _parse(item.get("plan_start"))
             end = _parse(item.get("plan_end"))
             if start is None or end is None or end <= start:
-                start = datetime.now().replace(hour=9, minute=0, second=0, microsecond=0)
-                end = start.replace(hour=11)
+                skipped += 1
+                print(f"PULADA {item['code']} sem-data")
+                continue
+            hit = next((label for b, e, label in occupied if _overlaps(start, end, b, e)), "")
+            if hit:
+                skipped += 1
+                print(f"PULADA {item['code']} colisao {hit} [{_fmt(start)} , {_fmt(end)})")
+                continue
             payload = {
                 "input": {
                     "tickets_id": int(ticket),
@@ -236,7 +290,19 @@ def main() -> int:
                 print(f"ERRO {item['code']} HTTP {status}: {resp[:160]}")
                 continue
             created += 1
-        print(f"gravadas={created} ja_existiam={skipped} falhas={failed}")
+            new_id = ""
+            try:
+                body = json.loads(resp) if resp else {}
+                if isinstance(body, dict):
+                    new_id = str(body.get("id") or "")
+                elif isinstance(body, int):
+                    new_id = str(body)
+            except json.JSONDecodeError:
+                new_id = resp.strip()[:20]
+            print(f"GRAVADA {item['code']} id={new_id or '?'} {_fmt(start)} → {_fmt(end)}")
+            occupied.append((start, end, f"TicketTask {new_id or 'nova'}"))
+            have += f"\n{item['code']}"
+        print(f"gravadas={created} puladas={skipped} falhas={failed}")
     finally:
         kill_session(api, session, app)
     return 1 if failed else 0

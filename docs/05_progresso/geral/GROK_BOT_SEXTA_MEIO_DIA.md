@@ -92,6 +92,21 @@ Se a plataforma não tiver cron nativo, usar o hook/skill `loop` com intervalo a
 
 `gravadas=9 ja_existiam=0 falhas=0`. Teste do dia 06/11 (2653/2654) permanece no chamado.
 
+### Execucao 04/12/2026 (semana 07–11/12)
+
+Nenhum P aberto dos planos ativos fechou na semana 30/11–04/12. Linha 13 já estava `[x]` em `legados/`. Fila reestimada em [`../quadros_semanais/cronograma_planos_ativos-04_12_26.md`](../quadros_semanais/cronograma_planos_ativos-04_12_26.md).
+
+| Código | Janela | Horas |
+|--------|--------|-------|
+| F1.S1.P10 | 07/12 07:30–09:30 | 2,0 |
+| F3.S30.P1 | 07/12 09:30–14:00 | 4,0 |
+| F3.S30.P2 | 08/12 07:30–14:00 | 6,0 |
+| F4.S50.P1 | 09/12 07:30–11:30 | 4,0 |
+| F4.S50.P2 | 10/12 07:30–10:30 | 3,0 |
+| F4.S51.P1 | 11/12 07:30–14:00 | 6,0 |
+
+O espelho só grava com `GLPI_USER_TOKEN`. Sem o token, o apply para antes de criar TicketTask. O comando também pula código já presente, tarefa sem data e intervalo `[begin, end)` que cruze outra TicketTask.
+
 ## Saídas esperadas
 
 1. Diff em planos + cronograma/quadro.
