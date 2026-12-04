@@ -17,11 +17,13 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 
 **Hotfix 04/12/2026 (fora do checklist):** SMS de alerta com App Link `https://panico.franca.sp.gov.br/alerta/<id>`. APK/AAB 2.33 (versionCode 73). **F1.S1.P10** segue aberto.
 
-**Sequencia (26/11/2026):**
-1. **L1 F1.S1.P10** leitura humana, axe/pa11y, veraPDF e privacidade. F1.S1.P8 aceito em 26/11 13:40.
-2. **L12 F3.S30** smoke N1/N2 (L11 ja aceita).
-3. **L12 F4.S50** PWA quando os aparelhos estiverem prontos; depois F4.S51–S54.
-4. L6 OEM / Xiaomi permanece **PEND-20261015-002**.
+**Nesta semana (30/11–04/12/2026):** fechou a **Linha 13** (já `[x]` em `../legados/`, APK 2.32 em 03/12). Nenhum P aberto dos planos ativos virou `[x]`. Escorregaram **F3.S30**, **F4.S50** e o início de **F4.S51** (janela do organograma L12) e **F2.S121** / **F2.S122.P1** (janela W49 do cronograma de 05/11). Cronograma vigente: [`../quadros_semanais/cronograma_planos_ativos-04_12_26.md`](../quadros_semanais/cronograma_planos_ativos-04_12_26.md).
+
+**Sequencia (04/12/2026):**
+1. **L1 F1.S1.P10** em 07/12 07:30–09:30 (leitura humana, axe/pa11y, veraPDF e privacidade). F1.S1.P8 aceito em 26/11 13:40.
+2. **L12 F3.S30** smoke N1/N2 em 07/12 09:30–08/12 14:00 (L11 já aceita).
+3. **L12 F4.S50–S54** na sequência; a demo L8 corre dentro de **F4.S51**, sem janela própria.
+4. L6 OEM começa em **F2.S121.P1** (21/12 09:30). Xiaomi continua **PEND-20261015-002**. **F2.S122.P2** segue `[~]`, em 28/12 07:30–14:00.
 
 **Nesta sessao (18/11/2026 09:40):** **F2.S140.P1 `[x]`**; **Linha 12** criada + **F1.S120 `[x]`**; **PEND-20261118-004 `[x]`**; F4.S1 L9 absorvida por F4.S50.
 

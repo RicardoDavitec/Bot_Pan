@@ -147,7 +147,7 @@ com arquivo e trecho de codigo de origem.
 | F2.S5.P8 | Consentimento especifico do audio (RN-014)     | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
 | F2.S5.P9 | Operador encerra evento com aviso ao grupo     | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
 | F2.S5.P10 | Configuracoes do painel no banco              | [x]    | 2026-10-15 13:10 | 2026-10-15 18:00 |
-| F1.S1     | Onda 5 - Manuais por perfil (replanejada 26/11)     | [~]    | 2026-11-26 09:00 | 2026-12-16 18:00 |
+| F1.S1     | Onda 5 - Manuais por perfil (replanejada 26/11)     | [~]    | 2026-11-26 09:00 | 2026-12-07 09:30 |
 | F1.S1.P15 | Pacote piloto: modulo comum 0.3.0 + Contato 0.5.0   | [x]    | 2026-10-16       | 2026-10-16 14:35 |
 | F1.S1.P17 | Matriz manual x nivel (N1-N4) x superficie (APK/PWA) | [x]    | 2026-11-26 09:00 | 2026-11-26 12:00 |
 | F1.S1.P6  | Fundacao: template, glossario, clausula, mapa fonte | [x]    | 2026-11-26 13:00 | 2026-11-26 18:00 |
@@ -165,7 +165,7 @@ com arquivo e trecho de codigo de origem.
 | F1.S1.P12 | Ajuda contextual: icones no painel web e PWA        | [x]    | 2026-12-11 13:00 | 2026-12-11 18:00 |
 | F1.S1.P13 | Ajuda contextual: icones no APK (codigo)            | [x]    | 2026-12-14 09:00 | 2026-12-14 13:00 |
 | F1.S1.P16 | Remover visao panic_event_recognized_compat         | [x]    | 2026-12-14 13:00 | 2026-12-14 16:00 |
-| F1.S1.P10 | Aceite de homologacao e encerramento                | [ ]    | 2026-12-15 09:00 | 2026-12-16 18:00 |
+| F1.S1.P10 | Aceite de homologacao e encerramento                | [ ]    | 2026-12-07 07:30 | 2026-12-07 09:30 |
 
 ---
 
@@ -679,7 +679,7 @@ com arquivo e trecho de codigo de origem.
 
 - [~] **F1.S1** Manual de usuario segmentado
   - inicio: 2026-11-26 09:00
-  - fim: 2026-12-16 18:00
+  - fim: 2026-12-07 09:30
   - inicio_real: 2026-10-16
   - fim_real:
   Publicar cinco manuais (um por perfil) a partir de fonte unica Markdown em
@@ -705,7 +705,7 @@ com arquivo e trecho de codigo de origem.
   -> P10.
   Detalhe: `[anexos/F1_S1_manuais_usuario-01_10_26.md](./anexos/F1_S1_manuais_usuario-01_10_26.md)`
   <!-- glpi-legacy: was="S5" -->
-    <!-- glpi: code="F1.S1" plan_start="2026-11-26 09:00" plan_end="2026-12-16 18:00" real_start="2026-10-16" -->
+    <!-- glpi: code="F1.S1" plan_start="2026-11-26 09:00" plan_end="2026-12-07 09:30" real_start="2026-10-16" -->
   - [x] **F1.S1.P15** Pacote piloto: modulo comum 0.3.0 e Guia do Contato 0.5.0
     Entregue 16/10/2026 fora do checklist (formalizado na revisao de 26/11): `_comum/cadastro-instalacao.md`
     0.3.0, `contato_de_seguranca/guia_do_contato_de_confianca.md` 0.5.0-homologacao e `_fontes.md`;
@@ -893,7 +893,7 @@ com arquivo e trecho de codigo de origem.
     `revisar-docs`; `planos_ativos/README.md` atualizado; pendencia de cobertura total de ajuda registrada
     (`inserir-pendencia`); `encerrar-sessao`.
     <!-- glpi-legacy: was="S5.P10" -->
-    <!-- glpi: code="F1.S1.P10" plan_start="2026-12-15 09:00" plan_end="2026-12-16 18:00" -->
+    <!-- glpi: code="F1.S1.P10" plan_start="2026-12-07 07:30" plan_end="2026-12-07 09:30" -->
 
 
 ---
@@ -918,6 +918,6 @@ Hotfix sem item F/S/P: codigos de manutencao do painel web na primeira linha do 
 
 ## Proximo passo sugerido
 
-1. **F1.S1.P10** leitura humana, axe/pa11y, veraPDF e privacidade. F1.S1.P8 aceito em 26/11 13:40.
+1. **F1.S1.P10** leitura humana, axe/pa11y, veraPDF e privacidade, em 07/12 07:30–09:30. F1.S1.P8 aceito em 26/11 13:40.
 2. Validacao juridica da tensao C2/C9 ("Estou indo ajudar" x nao ir ao local). D15 e D18 fechadas.
 3. Rodar `glpi-retro-scan` para refletir P6 e P14-P18 (nao executar sem pedido).

@@ -47,18 +47,18 @@ Roteiro unico + checklist de 11 itens demonstrando cadastro, APK, rede de confia
 
 | Code | Titulo | Status | Plan ini | Plan fim |
 |------|--------|--------|----------|----------|
-| F4.S20 | Preparacao e dry-run | [ ] | 2026-10-19 09:00 | 2026-10-20 18:00 |
-| F4.S20.P1 | APK 2.27 (68) no portal + alinhar build.gradle | [ ] | 2026-10-19 09:00 | 2026-10-19 12:00 |
-| F4.S20.P2 | Elenco T/C1/C2/O/A + 3 chips SMS | [ ] | 2026-10-19 13:00 | 2026-10-19 18:00 |
-| F4.S20.P3 | Dry-run interno do roteiro | [ ] | 2026-10-20 09:00 | 2026-10-20 18:00 |
-| F4.S21 | Demonstracao formal (checklist 11 itens) | [ ] | 2026-10-21 09:00 | 2026-10-22 18:00 |
-| F4.S21.P1 | Atos 1–3: cadastro T, APK T, rede C1/C2 | [ ] | 2026-10-21 09:00 | 2026-10-21 13:00 |
-| F4.S21.P2 | Atos 4–5: toggle camuflagem + perfil contato | [ ] | 2026-10-21 13:00 | 2026-10-21 15:00 |
-| F4.S21.P3 | Ato 6: disparo, painel, respostas, chat, encerramento, 2o ciclo camuflado | [ ] | 2026-10-21 15:00 | 2026-10-22 13:00 |
-| F4.S21.P4 | Preencher checklist 1–11 (Passou/Falhou/Contornado) | [ ] | 2026-10-22 13:00 | 2026-10-22 18:00 |
-| F4.S22 | Aceite e portao OEM | [ ] | 2026-10-23 09:00 | 2026-10-23 18:00 |
-| F4.S22.P1 | Decisao PO: portao OEM Sim / Sim com pendencias / Nao | [ ] | 2026-10-23 09:00 | 2026-10-23 13:00 |
-| F4.S22.P2 | Registrar resultado + liberar ou manter bloqueio da Linha 6 | [ ] | 2026-10-23 13:00 | 2026-10-23 18:00 |
+| F4.S20 | Preparacao e dry-run | [ ] | coberto por F4.S51 | coberto por F4.S51 |
+| F4.S20.P1 | APK 2.27 (68) no portal + alinhar build.gradle | [ ] | coberto por F4.S51 | coberto por F4.S51 |
+| F4.S20.P2 | Elenco T/C1/C2/O/A + 3 chips SMS | [ ] | coberto por F4.S51 | coberto por F4.S51 |
+| F4.S20.P3 | Dry-run interno do roteiro | [ ] | coberto por F4.S51 | coberto por F4.S51 |
+| F4.S21 | Demonstracao formal (checklist 11 itens) | [ ] | coberto por F4.S51 | coberto por F4.S51 |
+| F4.S21.P1 | Atos 1–3: cadastro T, APK T, rede C1/C2 | [ ] | coberto por F4.S51 | coberto por F4.S51 |
+| F4.S21.P2 | Atos 4–5: toggle camuflagem + perfil contato | [ ] | coberto por F4.S51 | coberto por F4.S51 |
+| F4.S21.P3 | Ato 6: disparo, painel, respostas, chat, encerramento, 2o ciclo camuflado | [ ] | coberto por F4.S51 | coberto por F4.S51 |
+| F4.S21.P4 | Preencher checklist 1–11 (Passou/Falhou/Contornado) | [ ] | coberto por F4.S51 | coberto por F4.S51 |
+| F4.S22 | Aceite e portao OEM | [ ] | coberto por F4.S51 | coberto por F4.S51 |
+| F4.S22.P1 | Decisao PO: portao OEM Sim / Sim com pendencias / Nao | [ ] | coberto por F4.S51 | coberto por F4.S51 |
+| F4.S22.P2 | Registrar resultado + liberar ou manter bloqueio da Linha 6 | [ ] | coberto por F4.S51 | coberto por F4.S51 |
 
 Detalhe do roteiro e checklist: [`anexos/DP_checklist_demonstracao_panico_estendida-19_10_26.md`](./anexos/DP_checklist_demonstracao_panico_estendida-19_10_26.md)
 
@@ -70,22 +70,22 @@ Detalhe do roteiro e checklist: [`anexos/DP_checklist_demonstracao_panico_estend
   Garantir APK no portal, elenco com SMS real e um ensaio sem plateia.
   Aceite: dry-run percorre atos 1–6 sem bloqueio estrutural (SMS chega; portal serve APK).
   <!-- glpi-legacy: was="S0" -->
-    <!-- glpi: code="F4.S20" plan_start="2026-12-09 11:30" plan_end="2026-12-10 12:00" -->
+    <!-- glpi: code="F4.S20" covered_by="F4.S51" -->
 
   - [ ] **F4.S20.P1** APK no portal
     Criterio: variante `vitaguard` **2.27 (68)** publicada em `/portal/app`; `app.config.js` e `android/app/build.gradle` alinhados.
     <!-- glpi-legacy: was="S0.P1" -->
-    <!-- glpi: code="F4.S20.P1" plan_start="2026-12-09 11:30" plan_end="2026-12-09 15:30" -->
+    <!-- glpi: code="F4.S20.P1" covered_by="F4.S51" -->
 
   - [ ] **F4.S20.P2** Elenco e chips
     Criterio: contas T (Usuario panico), C1/C2 (Contato), O, A; tres celulares com SMS; aviso verbal dos tres nomes do sistema.
     <!-- glpi-legacy: was="S0.P2" -->
-    <!-- glpi: code="F4.S20.P2" plan_start="2026-12-09 15:30" plan_end="2026-12-10 09:00" -->
+    <!-- glpi: code="F4.S20.P2" covered_by="F4.S51" -->
 
   - [ ] **F4.S20.P3** Dry-run
     Criterio: percorrer o anexo uma vez; anotar contornos; checklist em branco pronto para a formal.
     <!-- glpi-legacy: was="S0.P3" -->
-    <!-- glpi: code="F4.S20.P3" plan_start="2026-12-10 09:00" plan_end="2026-12-10 12:00" -->
+    <!-- glpi: code="F4.S20.P3" covered_by="F4.S51" -->
 
 ### F4.S21 — Demonstracao formal
 
@@ -93,27 +93,27 @@ Detalhe do roteiro e checklist: [`anexos/DP_checklist_demonstracao_panico_estend
   Executar o roteiro do anexo; evidência = checklist dos 11 itens.
   Aceite: itens **1–4** e **6–10** marcados Passou (5 e 11 informativos).
   <!-- glpi-legacy: was="S1" -->
-    <!-- glpi: code="F4.S21" plan_start="2026-12-10 12:00" plan_end="2026-12-14 11:30" -->
+    <!-- glpi: code="F4.S21" covered_by="F4.S51" -->
 
   - [ ] **F4.S21.P1** Cadastro, APK titular, rede de 2 contatos
     Criterio: atos 1–3 do anexo; SMS real de aprovacao e convite; Aceitar em Apoio → Convites.
     <!-- glpi-legacy: was="S1.P1" -->
-    <!-- glpi: code="F4.S21.P1" plan_start="2026-12-10 12:00" plan_end="2026-12-11 09:00" -->
+    <!-- glpi: code="F4.S21.P1" covered_by="F4.S51" -->
 
   - [ ] **F4.S21.P2** Toggle camuflagem e perfil contato
     Criterio: atos 4–5; C1/C2 sem botao de panico.
     <!-- glpi-legacy: was="S1.P2" -->
-    <!-- glpi: code="F4.S21.P2" plan_start="2026-12-11 09:00" plan_end="2026-12-11 11:30" -->
+    <!-- glpi: code="F4.S21.P2" covered_by="F4.S51" -->
 
   - [ ] **F4.S21.P3** Ciclo de socorro + chat + camuflagem
     Criterio: ato 6 — disparo normal → painel → respostas C → chat com evento aberto → encerramento O → segundo disparo apos encerrar o 1o com camuflagem ligada → voltar ao modo normal.
     <!-- glpi-legacy: was="S1.P3" -->
-    <!-- glpi: code="F4.S21.P3" plan_start="2026-12-11 11:30" plan_end="2026-12-14 09:30" -->
+    <!-- glpi: code="F4.S21.P3" covered_by="F4.S51" -->
 
   - [ ] **F4.S21.P4** Checklist 1–11 preenchido
     Criterio: cada item Passou / Falhou / Contornado com observacao curta; sem video obrigatorio.
     <!-- glpi-legacy: was="S1.P4" -->
-    <!-- glpi: code="F4.S21.P4" plan_start="2026-12-14 09:30" plan_end="2026-12-14 11:30" -->
+    <!-- glpi: code="F4.S21.P4" covered_by="F4.S51" -->
 
 ### F4.S22 — Aceite e portao OEM
 
@@ -121,17 +121,17 @@ Detalhe do roteiro e checklist: [`anexos/DP_checklist_demonstracao_panico_estend
   PO decide liberacao da prioridade forte da Linha 6.
   Aceite: decisao registrada neste plano (ou SESSAO_*) e README de planos_ativos atualizado.
   <!-- glpi-legacy: was="S2" -->
-    <!-- glpi: code="F4.S22" plan_start="2026-12-14 11:30" plan_end="2026-12-15 09:00" -->
+    <!-- glpi: code="F4.S22" covered_by="F4.S51" -->
 
   - [ ] **F4.S22.P1** Decisao do portao
     Criterio: **Sim** | **Sim com pendencias** | **Nao** — com base nos itens 1–4 e 6–10.
     <!-- glpi-legacy: was="S2.P1" -->
-    <!-- glpi: code="F4.S22.P1" plan_start="2026-12-14 11:30" plan_end="2026-12-14 14:00" -->
+    <!-- glpi: code="F4.S22.P1" covered_by="F4.S51" -->
 
   - [ ] **F4.S22.P2** Registrar e encaminhar
     Criterio: se Sim / Sim com pendencias → Linha 6 retoma F4.S21.P1 / fecho F4.S22.P2 OemSettings; se Nao → listar bloqueios no anexo.
     <!-- glpi-legacy: was="S2.P2" -->
-    <!-- glpi: code="F4.S22.P2" plan_start="2026-12-15 07:30" plan_end="2026-12-15 09:00" -->
+    <!-- glpi: code="F4.S22.P2" covered_by="F4.S51" -->
 
 ## Portao OEM (resumo)
 
@@ -141,6 +141,7 @@ Itens **5** (toggle camuflagem visivel) e **11** (app morto Xiaomi) sao informat
 
 ## Proximo passo
 
-1. Roteiro de plateia tambem em **L12 F4.S51** (teste geral); prep local permanece **F4.S20.P1** (APK no portal + `build.gradle`).
-2. Montar elenco **F4.S20.P2** e dry-run **F4.S20.P3** (ou executar via L12 se o PO unificar).
-3. Demonstracao formal **F4.S21** com o anexo checklist.
+Reestimado em 04/12/2026: esta linha **nao tem janela propria**. O roteiro corre dentro de **L12 F4.S51** (P1 em 11/12 07:30–14:00; P2 em 14/12 07:30–09:30). Os P abaixo ficam abertos so como rastreio e nao entram no cronograma nem no espelho do chamado 15817.
+
+1. Executar o roteiro de 11 itens em **L12 F4.S51**, com o anexo desta linha.
+2. Registrar Passou/Falhou/Contornado no fechamento de **F4.S51.P2**.
