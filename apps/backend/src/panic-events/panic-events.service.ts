@@ -27,6 +27,7 @@ import { ConfigAdminService } from '../admin/config.service';
 import { clampAudioDurationS, defaultAudioDurationS, type TrailSource } from '../config/panic.config';
 import { isSelfAlertRecipient, samePhone } from './self-alert-recipients';
 import { camouflageResponderSuffix } from './camouflage-notice';
+import { panicAlertSmsSuffix } from '../notifications/panic-alert-link';
 import { CoverageGuardService } from '../coverage-level/coverage-guard.service';
 
 const panicEventSelect = {
@@ -557,7 +558,7 @@ export class PanicEventsService {
     panicEventId?: string,
     triggerMode?: string | null,
   ) {
-    const linkPart = panicEventId ? ` Acesse: botaodopanico://received/${panicEventId}` : '';
+    const linkPart = panicAlertSmsSuffix(panicEventId);
     const camo = camouflageResponderSuffix(triggerMode);
     if (eventType === 'HEALTH') {
       return `Alerta de saude: ${ownerName ?? 'Uma pessoa'} acionou um evento de saude.${camo}${linkPart} Abra o app.`;

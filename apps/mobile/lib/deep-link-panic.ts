@@ -1,20 +1,10 @@
 import * as Linking from 'expo-linking';
 import { panicEvents } from '@/lib/api';
 import type { AlertData } from '@/contexts/AlertContext';
+import { parsePanicEventIdFromUrl } from '@/lib/panic-alert-url';
 import { toAlertData } from '@/lib/received-alert';
 
-const RECEIVED_PATH = /^\/?received\/([^/?#]+)/i;
-
-export function parsePanicEventIdFromUrl(url: string): string | null {
-  try {
-    const parsed = Linking.parse(url);
-    const path = parsed.path ?? '';
-    const match = path.match(RECEIVED_PATH);
-    return match?.[1] ?? null;
-  } catch {
-    return null;
-  }
-}
+export { parsePanicEventIdFromUrl };
 
 export async function resolveAlertFromDeepLink(url: string): Promise<AlertData | null> {
   const eventId = parsePanicEventIdFromUrl(url);

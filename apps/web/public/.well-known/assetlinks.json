@@ -1,0 +1,32 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.gov.sp.franca.vitaguard",
+      "sha256_cert_fingerprints": [
+        "99:86:FB:2C:86:11:D4:BC:54:12:88:DA:DD:6D:DA:78:B2:F7:9E:D2:A6:34:5A:F7:82:CB:26:DD:65:F2:A5:60"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.botaodopanico.app",
+      "sha256_cert_fingerprints": [
+        "99:86:FB:2C:86:11:D4:BC:54:12:88:DA:DD:6D:DA:78:B2:F7:9E:D2:A6:34:5A:F7:82:CB:26:DD:65:F2:A5:60"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.botaodopanico.app.qa",
+      "sha256_cert_fingerprints": [
+        "99:86:FB:2C:86:11:D4:BC:54:12:88:DA:DD:6D:DA:78:B2:F7:9E:D2:A6:34:5A:F7:82:CB:26:DD:65:F2:A5:60"
+      ]
+    }
+  }
+]

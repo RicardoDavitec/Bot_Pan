@@ -370,6 +370,13 @@ const router = createBrowserRouter([
     ],
   },
   {
+    path: '/alerta/:id',
+    lazy: async () => {
+      const { AlertOpenPage } = await import('./pages/public/alert-open-page');
+      return { Component: AlertOpenPage };
+    },
+  },
+  {
     path: '*',
     lazy: async () => {
       const { NotFoundPage } = await import('./pages/not-found-page');

@@ -15,6 +15,8 @@ Skill `documente-o-plano` grava **novos** planos aqui **só** se forem a linha v
 
 **Arquivados:** Linhas **2, 3, 4, 5, 7, 10** na Onda 0 (18/11/2026), **Linha 11** em 26/11/2026 (aceite F4.S40) e **Linha 13** em 03/12/2026 (APK 2.32 conferido no aparelho) → [`../legados/`](../legados/). Gate: [`../geral/PRECONDICOES_ARQUIVO_LINHAS_2026-11-18.md`](../geral/PRECONDICOES_ARQUIVO_LINHAS_2026-11-18.md). Inventario UAT: [`../geral/INVENTARIO_UAT_PARA_PLANO_TESTE_GERAL_2026-11-18.md`](../geral/INVENTARIO_UAT_PARA_PLANO_TESTE_GERAL_2026-11-18.md) → checklist TG. **PEND-20261118-004 `[x]`**.
 
+**Hotfix 04/12/2026 (fora do checklist):** SMS de alerta com App Link `https://panico.franca.sp.gov.br/alerta/<id>`. APK/AAB 2.33 (versionCode 73). **F1.S1.P10** segue aberto.
+
 **Sequencia (26/11/2026):**
 1. **L1 F1.S1.P10** leitura humana, axe/pa11y, veraPDF e privacidade. F1.S1.P8 aceito em 26/11 13:40.
 2. **L12 F3.S30** smoke N1/N2 (L11 ja aceita).

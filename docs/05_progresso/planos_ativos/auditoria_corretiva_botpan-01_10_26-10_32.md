@@ -908,6 +908,10 @@ Ver `docs/05_progresso/pendencias/PEND-20261001-samu-operacional.md`.
 
 
 
+## Concluido nesta sessao (04/12)
+
+Hotfix sem item F/S/P: SMS de panico e saude usa `https://panico.franca.sp.gov.br/alerta/<id>` (App Link). O scheme `botaodopanico://received/<id>` continua valido. `onNewIntent` grava o intent. Pagina publica abre o app. Versao mobile 2.33 (versionCode 73). F1.S1.P10 segue aberto.
+
 ## Concluido nesta sessao (02/12)
 
 Hotfix sem item F/S/P: codigos de manutencao do painel web na primeira linha do bloco, com espaco no CSS, sem cobrir caption. Chat SAMU com a finalidade explicita na tela. Checkbox de usuario no tamanho das configuracoes. Inventario de codigos atualizado. F1.S1.P10 segue aberto.

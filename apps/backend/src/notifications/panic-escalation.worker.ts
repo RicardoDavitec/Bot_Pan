@@ -11,6 +11,7 @@ import {
   emergencyNumberFor,
   resolveEscalationSlas,
 } from './escalation-policy';
+import { panicAlertSmsSuffix } from './panic-alert-link';
 import { SmsNotificationService } from './sms-notification.service';
 import { VoiceNotificationService } from './voice-notification.service';
 
@@ -448,7 +449,7 @@ export class PanicEscalationWorkerService implements OnModuleInit, OnModuleDestr
   ) {
     const subject = eventType === 'HEALTH' ? 'Alerta de saude' : 'Alerta de panico';
     const kind = eventType === 'HEALTH' ? 'saude' : 'panico';
-    const linkPart = panicEventId ? ` Acesse: botaodopanico://received/${panicEventId}` : '';
+    const linkPart = panicAlertSmsSuffix(panicEventId);
     const camo = triggerMode === 'CAMOUFLAGE' ? ' Titular em modo camuflado.' : '';
     return `${subject}: ${ownerName ?? 'Uma pessoa'} acionou um evento de ${kind}. Sem resp. em ${slaSeconds}s.${camo}${linkPart} Abra o app.`;
   }

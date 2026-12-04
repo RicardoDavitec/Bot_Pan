@@ -87,4 +87,24 @@ it('S2.P2 entrega: falha diz o nome e todos falharam liga 190 (192 em saude)', (
 it('S2.P2 entrega: canal informado', () => {
   assert.equal(del.deliveryLine({ deliveryStatus: 'DELIVERED', channels: { push: true, sms: true } }, 'Ana'), '✓ Avisado por app e SMS');
 });
+
+const alertUrl = await load('lib/panic-alert-url.ts');
+const eventId = '11111111-2222-4333-8444-555555555555';
+it('SMS antigo: host received ainda entrega o id', () => {
+  assert.equal(
+    alertUrl.parsePanicEventIdFromUrl(`botaodopanico://received/${eventId}`),
+    eventId,
+  );
+  assert.equal(alertUrl.parsePanicEventIdFromUrl(`vitaguard://received/${eventId}`), eventId);
+});
+it('App Link https /alerta/<id> entrega o id', () => {
+  assert.equal(
+    alertUrl.parsePanicEventIdFromUrl(`https://panico.franca.sp.gov.br/alerta/${eventId}`),
+    eventId,
+  );
+});
+it('URL sem id de alerta devolve nulo', () => {
+  assert.equal(alertUrl.parsePanicEventIdFromUrl('https://panico.franca.sp.gov.br/login'), null);
+  assert.equal(alertUrl.parsePanicEventIdFromUrl('botaodopanico://station-tracker'), null);
+});
 console.log(`${n} testes ok (total)`);

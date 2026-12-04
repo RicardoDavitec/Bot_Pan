@@ -10,8 +10,8 @@
 
 Conferir em `apps/mobile/app.config.js`:
 
-- `version` — versionName exibido ao usuario (atual: `2.32`)
-- `android.versionCode` — inteiro monotonico exigido pelo Play (atual: `72`)
+- `version` — versionName exibido ao usuario (atual: `2.33`)
+- `android.versionCode` — inteiro monotonico exigido pelo Play (atual: `73`)
 
 Nota (23/11/2026): o APK `bot_pan_vitaguard_v2.29_vc699_*` foi nomeado/gerado com `versionCode` 699 por engano (confundiu-se com o `buildNumber` do portal). A linha local correta apos `2.27`/`68` e **`2.29` / `69`**. Use o AAB com `vc69` para a Play (teste interno / homologacao).
 

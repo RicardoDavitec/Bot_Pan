@@ -550,17 +550,20 @@ capability `chat` não há sala; com `chat`, esta regra ainda restringe o titula
 
 ### RN-034 - SMS leva deep link para o alerta
 
-**Regra:** O SMS imediato e o SMS de fallback por SLA incluem o link `botaodopanico://received/<id>` para
-abrir o alerta no app, com texto distinto para saúde e pânico.
+**Regra:** O SMS imediato e o SMS de fallback por SLA incluem o link
+`https://panico.franca.sp.gov.br/alerta/<id>` para abrir o alerta. No Android esse endereço é App Link
+do VitaGuard (`/.well-known/assetlinks.json`). O esquema `botaodopanico://received/<id>` continua válido
+para mensagens antigas. O texto distingue saúde e pânico.
 
-**Origem:** `apps/backend/src/panic-events/panic-events.service.ts` - `buildImmediateSmsMessage`;
+**Origem:** `apps/backend/src/notifications/panic-alert-link.ts`;
+`apps/backend/src/panic-events/panic-events.service.ts` - `buildImmediateSmsMessage`;
 `apps/backend/src/notifications/panic-escalation.worker.ts` - `buildSmsMessage`.
 
 ```ts
-const linkPart = panicEventId ? ` Acesse: botaodopanico://received/${panicEventId}` : '';
+const linkPart = panicAlertSmsSuffix(panicEventId);
 ```
 
-**Teste:** sem teste dedicado.
+**Teste:** `apps/backend/src/notifications/panic-alert-link.spec.ts`.
 
 ---
 

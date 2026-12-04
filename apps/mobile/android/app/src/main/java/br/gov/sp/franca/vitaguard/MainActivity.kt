@@ -54,6 +54,9 @@ class MainActivity : ReactActivity() {
     * @see <a href="https://developer.android.com/reference/android/app/Activity#onBackPressed()">onBackPressed</a>
     */
   override fun onNewIntent(intent: android.content.Intent?) {
+    if (intent != null) {
+      setIntent(intent)
+    }
     super.onNewIntent(intent)
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
       setShowWhenLocked(true)

@@ -27,7 +27,7 @@ module.exports = {
   expo: {
     name: appName,
     slug: 'vitaguard-franca',
-    version: '2.32',
+    version: '2.33',
     orientation: 'portrait',
     // Troca de ícone só é viável via build (não muda em runtime no Expo Go).
     // Para usar: coloque um arquivo ./assets/icon-disguised.png e rode com EXPO_PUBLIC_DISGUISE_ICON=1
@@ -73,7 +73,7 @@ module.exports = {
         backgroundColor: '#ffffff',
       },
       package: androidPackage,
-      versionCode: 72,
+      versionCode: 73,
       softwareKeyboardLayoutMode: 'resize',
       googleServicesFile: './google-services.json',
       permissions: [
@@ -95,6 +95,18 @@ module.exports = {
         'USE_EXACT_ALARM',
       ],
       intentFilters: [
+        {
+          action: 'VIEW',
+          autoVerify: true,
+          category: ['BROWSABLE', 'DEFAULT'],
+          data: [
+            {
+              scheme: 'https',
+              host: 'panico.franca.sp.gov.br',
+              pathPrefix: '/alerta/',
+            },
+          ],
+        },
         {
           action: 'VIEW',
           category: ['BROWSABLE', 'DEFAULT'],

@@ -71,7 +71,18 @@ function withPanicKotlinFile(config) {
 function withMainActivityLockScreen(config) {
   return withMainActivity(config, (modConfig) => {
     let src = modConfig.modResults.contents;
+    if (
+      src.includes('override fun onNewIntent') &&
+      !src.includes('setIntent(intent)')
+    ) {
+      src = src.replace(
+        'override fun onNewIntent(intent: android.content.Intent?) {\n    super.onNewIntent(intent)',
+        'override fun onNewIntent(intent: android.content.Intent?) {\n    if (intent != null) {\n      setIntent(intent)\n    }\n    super.onNewIntent(intent)',
+      );
+    }
+
     if (src.includes('setShowWhenLocked(true)')) {
+      modConfig.modResults.contents = src;
       return modConfig;
     }
 
@@ -84,6 +95,9 @@ function withMainActivityLockScreen(config) {
       src = src.replace(
         '  override fun invokeDefaultOnBackPressed() {',
         `  override fun onNewIntent(intent: android.content.Intent?) {
+    if (intent != null) {
+      setIntent(intent)
+    }
     super.onNewIntent(intent)
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
       setShowWhenLocked(true)

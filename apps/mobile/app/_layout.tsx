@@ -223,6 +223,7 @@ function RootLayoutContent() {
         <Stack.Screen name="evento-sala" options={{ title: 'Sala do socorro' }} />
         <Stack.Screen name="evento-salas" options={{ title: 'Salas de socorro' }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="alerta/[id]" options={{ headerShown: false }} />
       </Stack>
 
       {alert && (
